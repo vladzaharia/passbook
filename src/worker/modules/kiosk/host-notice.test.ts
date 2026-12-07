@@ -6,6 +6,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { ENQUEUE_MS, handleKioskHostNotice, notifyHost } from './host-notice.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { insertHost } from './repo-hosts.ts';
@@ -99,7 +100,7 @@ describe('guest code arrival', () => {
     const send = vi.spyOn(kit.env.JOBS, 'send');
     const pass = await guest({ phone: '555-0100', company: 'Acme', email: 'anna@guest.test' });
     const choose = (await (
-      await kit.post(kiosk.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+      await kit.post(kiosk.headers, '/kiosk/code', { code: await shownGuestCode(kit.env, pass) })
     ).json()) as { rows: { handle: string }[] };
     const res = await kit.post(kiosk.headers, '/kiosk/confirm', {
       handles: [choose.rows[0]?.handle],
@@ -120,7 +121,7 @@ describe('guest code arrival', () => {
     vi.spyOn(kit.env.JOBS, 'send').mockRejectedValue(new Error('queue down'));
     const pass = await guest();
     const choose = (await (
-      await kit.post(kiosk.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+      await kit.post(kiosk.headers, '/kiosk/code', { code: await shownGuestCode(kit.env, pass) })
     ).json()) as { rows: { handle: string }[] };
     const res = await kit.post(kiosk.headers, '/kiosk/confirm', {
       handles: [choose.rows[0]?.handle],

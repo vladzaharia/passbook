@@ -6,6 +6,7 @@ import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { PREVIEW_CONTENT_TYPE, PREVIEW_OBJECT_SUFFIX } from '../developer/fence.ts';
+import { toMarkedJson } from '../kiosk/guest-code-mark.ts';
 import { brandingWarnings, type TenantBranding, tenantPassJson } from './branding.ts';
 import type { Artifact, BuildRequest } from './builder.ts';
 import { applyChangeMessages, stripChangeMessages } from './change-messages.ts';
@@ -93,9 +94,10 @@ export async function artifactOf(input: {
   const lookupValue = lookupInput ? lookupValueOf(req.personalization, lookupInput) : null;
   // The signed bytes carry the device token; the copy kept in the database never does.
   const { authenticationToken: _token, ...plainPassJson } = built.passJson;
+  const marked = toMarkedJson(plainPassJson, req.guestMarks ?? []);
   const storedPassJson = req.scanCode
-    ? toStoredPassJson(plainPassJson, req.scanCode)
-    : (plainPassJson as StoredPassJson);
+    ? toStoredPassJson(marked, req.scanCode)
+    : (marked as StoredPassJson);
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,

@@ -13,6 +13,7 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
 import { sweepGuestCodes } from './guest-code-jobs.ts';
+import { guestCodeOfValue } from './guest-code-mark.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
@@ -94,7 +95,7 @@ const rowsOf = (passId: string) =>
     'SELECT code_digest, expires_at FROM pass_guest_codes WHERE pass_id = ?',
     [passId],
   );
-const fieldOf = async (passId: string) => {
+const rawOf = async (passId: string) => {
   const row = await first<{ personalization: string }>(
     kit.env.DB,
     'SELECT personalization FROM passes WHERE id = ?',
@@ -102,6 +103,8 @@ const fieldOf = async (passId: string) => {
   );
   return JSON.parse(row?.personalization ?? '{}').memberNo as string;
 };
+const fieldOf = async (passId: string) =>
+  guestCodeOfValue(kit.env, { id: passId, orgId: kit.org.id }, await rawOf(passId));
 const digestOf = (code: string) => guestCodeDigest(kit.env, kit.org.id, 'live', code);
 const setPreset = (preset: string) =>
   run(kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [preset, kit.org.id]);
@@ -151,7 +154,7 @@ describe('rotate interleaved with another rotate', () => {
 describe('the code field of a pass', () => {
   it('cannot be edited by a pass update, but the same value may be sent back', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const shown = await fieldOf(pass.id);
+    const shown = await rawOf(pass.id);
     const bad = await send(admin(), 'PATCH', `/passes/${pass.id}`, {
       input: { memberNo: 'ZZZZZZ' },
     });
@@ -160,7 +163,7 @@ describe('the code field of a pass', () => {
     expect(gone.status).toBe(422);
     const same = await send(admin(), 'PATCH', `/passes/${pass.id}`, { input: { memberNo: shown } });
     expect(same.status).toBe(200);
-    expect(await fieldOf(pass.id)).toBe(shown);
+    expect(await rawOf(pass.id)).toBe(shown);
   });
 
   it('moves its expiry when an update moves the guest window', async () => {

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const boom = vi.hoisted(() => ({ on: false }));
@@ -37,7 +38,7 @@ describe('code entry candidate failure', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     boom.on = true;
     const res = await kit.post(device.headers, '/kiosk/code', {
-      code: String(pass.personalization.memberNo),
+      code: await shownGuestCode(kit.env, pass),
     });
     expect(await res.json()).toEqual({ screen: 'see_desk' });
     const lines = error.mock.calls.map(([l]) => String(l));

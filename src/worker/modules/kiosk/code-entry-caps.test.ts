@@ -4,6 +4,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { ORG_CODE_MISSES_PER_HOUR } from './code-caps.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { RESPONSE_FLOOR_MS } from './lookup-floor.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -38,7 +39,7 @@ async function total(prefix: string, holds = ''): Promise<number> {
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
-  return String(pass.personalization.memberNo);
+  return await shownGuestCode(kit.env, pass);
 }
 
 beforeEach(async () => {

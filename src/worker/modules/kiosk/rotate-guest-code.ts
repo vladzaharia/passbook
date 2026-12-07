@@ -11,6 +11,7 @@ import type { Actor } from '../passes/service.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import { guestCodeDigest, guestCodeSlot, reserveGuestCode } from './guest-code.ts';
 import { countGuestCodeRotate } from './guest-code-limits.ts';
+import { guestCodeOfValue, guestCounterOf } from './guest-code-mark.ts';
 import { deleteOtherGuestCodes, insertGuestCodeIfMissing } from './repo-guest-codes.ts';
 
 const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
@@ -29,8 +30,9 @@ async function settle(
   let last: string | null = null;
   for (let n = 0; n < 4; n++) {
     const current = await getPassForWrite(ctx.env.DB, pass.id, scope);
-    const code = current.personalization[slot.field];
-    if (typeof code !== 'string') return null;
+    const value = current.personalization[slot.field];
+    if (typeof value !== 'string') return null;
+    const code = await guestCodeOfValue(ctx.env, pass, value);
     if (code === last) return code;
     const digest = await guestCodeDigest(ctx.env, pass.orgId, pass.mode, code);
     await insertGuestCodeIfMissing(ctx.env.DB, {
@@ -71,12 +73,11 @@ export async function rotateGuestCode(
   });
   if (!slot) throw new ConflictError('This pass has no guest code.', 'GUEST_CODE_NOT_ENABLED');
   await countGuestCodeRotate(ctx, pass.orgId, actor);
-  const reserved = await reserveGuestCode(ctx, {
-    orgId: pass.orgId,
-    mode: pass.mode,
-    passId: pass.id,
-    expiresAt: slot.expiresAt,
-  });
+  const reserved = await reserveGuestCode(
+    ctx,
+    { orgId: pass.orgId, mode: pass.mode, passId: pass.id, expiresAt: slot.expiresAt },
+    guestCounterOf(pass.personalization[slot.field]),
+  );
   let failure: unknown;
   try {
     await publishPass(ctx, {
@@ -87,7 +88,7 @@ export async function rotateGuestCode(
       actor,
       ...(authority ? { authority } : {}),
       mutate: (current) => ({
-        personalization: { ...current.personalization, [slot.field]: reserved.code },
+        personalization: { ...current.personalization, [slot.field]: reserved.mark },
         fieldSources: { ...current.fieldSources },
       }),
     });

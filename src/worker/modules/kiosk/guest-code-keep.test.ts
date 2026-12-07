@@ -6,6 +6,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
+import { guestCodeOfValue } from './guest-code-mark.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -35,7 +36,14 @@ const stored = async (passId: string) => {
 const agree = async (passId: string, was: string | undefined) => {
   const now = await stored(passId);
   expect(now.code).toBe(was);
-  expect(now.digests).toEqual([await guestCodeDigest(kit.env, kit.org.id, 'live', was ?? '')]);
+  expect(now.digests).toEqual([
+    await guestCodeDigest(
+      kit.env,
+      kit.org.id,
+      'live',
+      await guestCodeOfValue(kit.env, { id: passId, orgId: kit.org.id }, was ?? ''),
+    ),
+  ]);
 };
 
 // Import, import undo, bulk change and connection sync all write through publishPass with a `mutate` that

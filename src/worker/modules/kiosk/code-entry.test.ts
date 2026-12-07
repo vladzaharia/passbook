@@ -6,6 +6,7 @@ import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { ORG_CODE_MISSES_PER_DAY, ORG_CODE_MISSES_PER_HOUR } from './code-caps.ts';
 import { LOCK_MS } from './device-lock.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { RESPONSE_FLOOR_MS } from './lookup-floor.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -27,7 +28,7 @@ const WRONG = { code: 'ZZZZZZ' };
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
-  return { pass, code: String(pass.personalization.memberNo) };
+  return { pass, code: await shownGuestCode(kit.env, pass) };
 }
 
 beforeEach(async () => {

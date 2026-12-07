@@ -1,5 +1,6 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { blankMarkedJson, openMarkedJson } from '../kiosk/guest-code-mark.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import {
   atRest,
@@ -43,10 +44,10 @@ export async function openStored(
   stored: StoredPassJson,
   code?: string | null,
 ): Promise<PassJson> {
-  if (!atRest.redact) return stored;
+  if (!atRest.redact) return openMarkedJson(ctx.env, pass, stored);
   const opened = code === undefined ? await scanCodeOf(ctx, pass) : code;
   assertCodeForSentinel(stored, opened);
-  return opened === null ? stored : openPassJson(stored, opened);
+  return openMarkedJson(ctx.env, pass, opened === null ? stored : openPassJson(stored, opened));
 }
 
 /** `openStored` for a raw stored string. */
@@ -60,7 +61,7 @@ export async function openStoredPassJson(
 
 /** The JSON with the code's place left empty while the stored JSON holds the placeholder; unchanged otherwise. */
 export function stripStored<T extends PassJson>(json: T): T {
-  return atRest.redact ? (stripScanCode(json) as T) : json;
+  return blankMarkedJson(atRest.redact ? (stripScanCode(json) as T) : json);
 }
 
 /** A stored pass.json with the code's place left empty, for a surface that never shows it. */

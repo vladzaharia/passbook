@@ -4,6 +4,7 @@ import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { codeOf } from '../scan/test-kit.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let tpl: string;
@@ -152,7 +153,7 @@ describe('a guest scan on a kiosk with a live staff binding (K-D4)', () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
     await signIn();
     const view = (await (
-      await kit.post(kiosk.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+      await kit.post(kiosk.headers, '/kiosk/code', { code: await shownGuestCode(kit.env, pass) })
     ).json()) as { rows?: { handle: string }[] };
     const handle = view.rows?.[0]?.handle ?? '';
     expect(handle).not.toBe('');

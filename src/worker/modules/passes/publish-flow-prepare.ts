@@ -5,6 +5,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
 import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
+import { openMarkedJson } from '../kiosk/guest-code-mark.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
@@ -146,7 +147,11 @@ export async function preparePublishAttempt(
       : {
           changeMessages: {
             previous: previous
-              ? openPassJson(JSON.parse(previous) as PassJson, existingCode ?? '')
+              ? await openMarkedJson(
+                  ctx.env,
+                  current,
+                  openPassJson(JSON.parse(previous) as PassJson, existingCode ?? ''),
+                )
               : null,
             notify: options.notify,
             ...(options.changeText === undefined
@@ -217,7 +222,11 @@ export async function preparePublishAttempt(
     ),
   };
   const previousParsed = previousJson
-    ? openPassJson(JSON.parse(previousJson) as PassJson, existingCode ?? '')
+    ? await openMarkedJson(
+        ctx.env,
+        current,
+        openPassJson(JSON.parse(previousJson) as PassJson, existingCode ?? ''),
+      )
     : null;
   const passJson = JSON.stringify(artifact.storedPassJson);
   // A template upgrade that leaves pass.json and every asset unchanged is not a new pass:

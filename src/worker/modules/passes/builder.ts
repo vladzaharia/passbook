@@ -7,7 +7,6 @@ import {
   packagePassBytes,
   signPass,
 } from '../../../passkit/index.ts';
-import { sha1Hex } from '../../../passkit/sign/index.ts';
 import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/template/registry.ts';
 import type {
   AssetEntry,
@@ -20,12 +19,13 @@ import { type FieldIssue, NotFoundError, ValidationError } from '../../platform/
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import type { IdentityRow } from '../identities/repo.ts';
-import { brandingFiles } from '../orgs/branding-files.ts';
+import { type GuestMark, openGuestInput } from '../kiosk/guest-code-mark.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { parseAssetName, replacedBy } from './assets.ts';
-import { appliedBranding, readBranding, type TenantBranding } from './branding.ts';
+import { appliedBranding, readBranding } from './branding.ts';
 import { type PrefetchedAuthSeal, plainAuthToken } from './build-auth-token.ts';
 import { type BuildInputs, readBuildInputs } from './build-reads.ts';
+import { brandedOverrides } from './builder-branding.ts';
 import { artifactOf, editPass, tenantOf } from './builder-finish.ts';
 import { buildIssue } from './builder-issues.ts';
 import { backContactsFor } from './contacts.ts';
@@ -54,6 +54,8 @@ export interface BuildRequest {
   templateId: string;
   templateVersion?: string;
   personalization: Personalization;
+  /** Set by the build: the guest code inputs it opened, put back as marks in the stored JSON. */
+  guestMarks?: GuestMark[];
   status: PassStatus;
   /** Bound as `{{pass.scanCode}}`. */
   scanCode?: string;
@@ -161,47 +163,14 @@ async function legacyCrc(bucket: R2Bucket, a: AssetRow): Promise<number> {
   return crc32(new Uint8Array(await object.arrayBuffer()));
 }
 
-/** The org's uploaded logo and icon as asset rows (digests read from the stored PNGs). */
-async function brandingRows(
-  bucket: R2Bucket,
-  orgId: string,
-  branding: TenantBranding,
-): Promise<AssetRow[]> {
-  const files = await brandingFiles(bucket, orgId, branding.images);
-  return Promise.all(
-    files.map(async (f) => {
-      const object = await bucket.get(f.r2Key);
-      if (!object) throw new NotFoundError(`Image ${f.name} is missing.`, 'ASSET_NOT_FOUND');
-      const bytes = new Uint8Array(await object.arrayBuffer());
-      return {
-        name: f.name,
-        r2Key: f.r2Key,
-        sha1: await sha1Hex(bytes),
-        size: bytes.length,
-        width: f.width,
-        height: f.height,
-        crc32: crc32(bytes),
-        createdAt: 0,
-      };
-    }),
-  );
-}
-
-/** Org branding fills the slots a per-pass override leaves; overrides win. */
-async function brandedOverrides(
-  bucket: R2Bucket,
-  orgId: string,
-  overrides: AssetRow[],
-  branding: TenantBranding,
-): Promise<AssetRow[]> {
-  if (branding.images.length === 0) return overrides;
-  const taken = replacedBy(overrides.map((a) => a.name));
-  const rows = await brandingRows(bucket, orgId, branding);
-  return [...overrides, ...rows.filter((b) => !taken(b.name))];
-}
-
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
-export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Promise<Artifact> {
+export async function buildArtifact(ctx: ServiceContext, asked: BuildRequest): Promise<Artifact> {
+  const opened = await openGuestInput(
+    ctx.env,
+    { id: asked.passId, orgId: asked.orgId },
+    asked.personalization,
+  );
+  const req: BuildRequest = { ...asked, personalization: opened.input, guestMarks: opened.marks };
   const deps = depsOf(ctx.env);
   const held = req.prefetched?.template;
   const resolved =

@@ -5,6 +5,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const seen: Pick<ScanActor, 'staff'>[] = [];
@@ -88,7 +89,7 @@ describe('kiosk own acts with staff sign-in on', () => {
       { plan: 'guest', firstName: 'Anna' },
       { holderEmail: 'anna@example.com' },
     );
-    const code = String(pass.personalization.memberNo);
+    const code = await shownGuestCode(kit.env, pass);
     const k = await pairKiosk(
       kit,
       templateId,

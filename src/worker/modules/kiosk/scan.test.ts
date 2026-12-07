@@ -6,6 +6,7 @@ import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { shownGuestCode } from './guest-code-test-fixtures.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
@@ -240,7 +241,7 @@ describe('scans.via', () => {
     await kit.post(kiosk.headers, '/kiosk/confirm', { handles: [lookup.rows[0]?.handle] });
     const coded = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Bo' });
     const choose = (await (
-      await kit.post(kiosk.headers, '/kiosk/code', { code: String(coded.personalization.memberNo) })
+      await kit.post(kiosk.headers, '/kiosk/code', { code: await shownGuestCode(kit.env, coded) })
     ).json()) as { rows: { handle: string }[] };
     await kit.post(kiosk.headers, '/kiosk/confirm', { handles: [choose.rows[0]?.handle] });
     expect(find.id).not.toBe(coded.id);
