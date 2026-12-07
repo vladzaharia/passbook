@@ -68,6 +68,8 @@ export interface Found extends ReleaseSnapshot, WalletSnapshot, CredentialTombst
    * Such a Found may only commit a tap-out (OC4); evaluation refuses every other action on it.
    */
   inactive?: 'voided' | 'expired';
+  /** The scan code the request carried, when the read came by code: scrubbed like the pass's own code. */
+  presentedCode?: string;
   /** An Access card on hold that is tapping out (OC4): recorded on the scan, never a refusal. */
   suspended?: boolean;
 }

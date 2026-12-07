@@ -1,12 +1,12 @@
 import { expect } from 'vitest';
 import type { ScannerFixture } from '../../../../test/helpers/index.ts';
 import { type ScanOutcome, ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { expectNoSecrets, kit, PUBLIC } from './console-privacy-test-fixtures.ts';
 import { findScanClaim } from './repo-console-privacy-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
 
-export async function action(scanner: ScannerFixture, pass: Pass, actionId = 'check_in') {
+export async function action(scanner: ScannerFixture, pass: IssuedPass, actionId = 'check_in') {
   const request = {
     idempotencyKey: key(),
     input: codeOf(pass),
@@ -82,7 +82,7 @@ export async function replay(send: () => Promise<Response>) {
   return data;
 }
 
-export function expectMasked(outcome: ScanOutcome, original: ScanOutcome, pass: Pass) {
+export function expectMasked(outcome: ScanOutcome, original: ScanOutcome, pass: IssuedPass) {
   expect(outcome).toMatchObject({
     kind: 'refused',
     scanId: null,
@@ -100,7 +100,7 @@ export function expectMasked(outcome: ScanOutcome, original: ScanOutcome, pass: 
   expect(JSON.stringify(outcome)).not.toContain(original.scanId);
 }
 
-export function expectSafeReceipt(outcome: ScanOutcome, original: ScanOutcome, pass: Pass) {
+export function expectSafeReceipt(outcome: ScanOutcome, original: ScanOutcome, pass: IssuedPass) {
   expect(outcome).toMatchObject({
     kind: original.kind,
     scanId: original.scanId,
@@ -112,7 +112,11 @@ export function expectSafeReceipt(outcome: ScanOutcome, original: ScanOutcome, p
   expectNoSecrets(outcome, pass);
 }
 
-export function expectRedactedReceipt(outcome: ScanOutcome, original: ScanOutcome, pass: Pass) {
+export function expectRedactedReceipt(
+  outcome: ScanOutcome,
+  original: ScanOutcome,
+  pass: IssuedPass,
+) {
   expect(outcome).toMatchObject({
     kind: original.kind,
     scanId: original.scanId,

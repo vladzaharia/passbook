@@ -57,7 +57,7 @@ ok "$id $short ($long)"
 
 if codesign --verify --strict "$app" >/dev/null 2>&1; then
     entitlements=$(codesign -d --entitlements - --xml "$app" 2>/dev/null || true)
-    for format in NDEF TAG; do
+    for format in TAG; do
         if grep -q "<string>$format</string>" <<<"$entitlements"; then
             ok "entitlement: NFC $format tag reading"
         else

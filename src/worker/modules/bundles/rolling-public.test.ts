@@ -3,11 +3,12 @@ import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { BundleSchema } from '../../../shared/contracts/index.ts';
 import { createApp } from '../../app.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { first, run } from '../../platform/db.ts';
+import { run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { prepareRollingSeed } from '../passes/rolling-keys.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { seedBundlePrincipal } from './test-auth-fixtures.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -31,12 +32,7 @@ const makePass = async (rolling: boolean) => {
     mode: 'live',
     actor: { type: 'system', id: null },
   });
-  const row = await first<{ scan_code: string }>(
-    kit.env.DB,
-    'SELECT scan_code FROM passes WHERE id = ?',
-    [pass.id],
-  );
-  const scanCode = row?.scan_code ?? '';
+  const scanCode = await revealedCode(kit, pass.id);
   await run(kit.env.DB, 'UPDATE pass_versions SET pass_json = ? WHERE pass_id = ?', [
     JSON.stringify({
       formatVersion: 1,

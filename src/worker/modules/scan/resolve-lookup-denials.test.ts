@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { stagePendingCredentialTransfer } from '../../../../test/helpers/credential-transfer.ts';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { type ScanKit, setupScanKit, startScanCredentialTransfer } from './test-kit.ts';
 
 /*
@@ -54,7 +54,7 @@ async function subject(
 }
 
 /** The card and the lookup item answer for this pass under these headers. */
-async function answers(headers: Record<string, string>, pass: Pass, lookupQuery = pass.id) {
+async function answers(headers: Record<string, string>, pass: IssuedPass, lookupQuery = pass.id) {
   const resolved = await resolveOf(headers, pass.scanCode!);
   const found = await lookupOf(headers, lookupQuery);
   return {
@@ -67,7 +67,7 @@ async function answers(headers: Record<string, string>, pass: Pass, lookupQuery 
 
 function expectDenied(
   denied: Awaited<ReturnType<typeof answers>>,
-  pass: Pass,
+  pass: IssuedPass,
   reason: string | null = 'not_found',
 ) {
   expect(denied.card).toBe(false);
