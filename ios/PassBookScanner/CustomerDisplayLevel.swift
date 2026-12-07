@@ -1,0 +1,162 @@
+import Foundation
+
+/// The customer display bridge's wire level (src/shared/contracts/customer-display-bridge.ts and scan-customer.ts).
+/// A role page says its level in `hello`; a message for an older page is downgraded as `downgradeCustomerView` does.
+enum CustomerDisplayLevel {
+    static let current = 2
+    /// `DISPLAY_MESSAGE_MAX_BYTES`, in UTF-8 bytes.
+    static let maxBytes = 16 * 1024
+    /// The page's hello is a few keys; anything larger is not one.
+    static let maxHelloBytes = 1024
+
+    private static let statuses: Set<String> = ["ready", "checking", "accepted", "checkedOut", "rejected", "failed"]
+    /// The keys `downgradeCustomerView` strips.
+    private static let level2Keys = ["liveCode", "partial", "direction", "progress", "until", "glyph", "mark", "route", "lane"]
+    private static let screens: Set<String> = ["ready", "review", "ok", "hold", "see_desk"]
+
+    /// The level in a page's hello (`DisplayPageHelloSchema`): an integer 1 to 9, else absent. Unknown keys are ignored.
+    static func level(fromHello json: String) -> Int? {
+        guard json.utf8.count <= maxHelloBytes,
+              let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { return nil }
+        return integer(object["level"]).flatMap { (1...9).contains($0) ? $0 : nil }
+    }
+
+    /// What a page at `level` (nil: 1) gets for `raw`, or nil when the message is dropped (`downgradeDisplayMessage`):
+    /// over `maxBytes`, not a JSON object, or an invalid `status`, `revision`, `branding` or `sound`. At level 2 and
+    /// above it is `raw` unchanged. Below, `level` is removed and `view` is downgraded; a `view` that is not null or a
+    /// valid view (`ScanCustomerViewSchema`) is removed. Other keys stay.
+    static func message(_ raw: String, level: Int?) -> String? {
+        guard raw.utf8.count <= maxBytes,
+              var object = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
+              let status = object["status"] as? String, statuses.contains(status),
+              let revision = integer(object["revision"]), revision >= 0,
+              validBranding(object["branding"]),
+              object["sound"] == nil || bool(object["sound"]) != nil else { return nil }
+        if (level ?? 1) >= current { return raw }
+        object["level"] = nil
+        if let view = object["view"], !(view is NSNull) {
+            if let view = view as? [String: Any], validView(view) { object["view"] = downgrade(view) } else { object["view"] = nil }
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// `downgradeCustomerView` for a client below level 2: `hold` reads as `see_desk` and every level-2 key goes.
+    static func downgrade(_ view: [String: Any]) -> [String: Any] {
+        var view = view
+        for key in level2Keys { view[key] = nil }
+        if view["screen"] as? String == "hold" { view["screen"] = "see_desk" }
+        return view
+    }
+
+    private static let goGlyphs: Set<String> = ["check", "check-circle", "arrow", "door-open", "walk", "ticket", "wave", "star", "sparkles", "gift", "none"]
+    private static let deskGlyphs: Set<String> = ["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"]
+    private static let routes: Set<String> = ["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"]
+    private static let baseKeys: Set<String> = ["v", "ref", "at", "where", "band", "greet", "chips", "panel", "lines", "milestone", "test", "figure", "welcome", "screen"]
+
+    /// `ScanCustomerViewSchema`: strict keys, scalar limits and the screen matrix. Text lengths count UTF-16 units, as zod does.
+    /// The inside of `chips`, `panel` and `lines` items is checked only by shape (the icon names live in the passkit).
+    static func validView(_ view: [String: Any]) -> Bool {
+        guard Set(view.keys).isSubset(of: baseKeys.union(level2Keys)),
+              integer(view["v"]) == 1, text(view["ref"], 1...64) != nil, let at = integer(view["at"]), at >= 0,
+              text(view["where"], 0...40) != nil, let screen = view["screen"] as? String, screens.contains(screen),
+              validBand(view["band"]), nullableText(view["greet"], 24), validChips(view["chips"]), view["panel"] is NSNull || view["panel"] is [String: Any],
+              validLines(view["lines"]), view["milestone"] is NSNull || ["count", "all_in", "reward"].contains(view["milestone"] as? String ?? ""),
+              bool(view["test"]) != nil,
+              view["figure"] == nil || text(view["figure"], 0...24) != nil,
+              view["welcome"] == nil || text(view["welcome"], 0...40) != nil else { return false }
+        let desk = screen == "hold" || screen == "see_desk"
+        if view["liveCode"] != nil, bool(view["liveCode"]) != true { return false }
+        if view["partial"] != nil, bool(view["partial"]) != true { return false }
+        if let direction = view["direction"], !["in", "out"].contains(direction as? String ?? "") { return false }
+        if let until = view["until"], text(until, 0...24) == nil { return false }
+        if let mark = view["mark"], !((mark as? String)?.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil) { return false }
+        if let route = view["route"], !routes.contains(route as? String ?? "") { return false }
+        if let lane = view["lane"], !validLane(lane) { return false }
+        if let progress = view["progress"] {
+            guard let progress = progress as? [String: Any], Set(progress.keys) == ["n", "goal"],
+                  let n = integer(progress["n"]), let goal = integer(progress["goal"]),
+                  (0...20).contains(n), (1...20).contains(goal), n <= goal, screen == "ok" || screen == "review" else { return false }
+        }
+        if view["partial"] != nil, screen != "ok" { return false }
+        if desk, ["liveCode", "partial", "progress", "until"].contains(where: { view[$0] != nil }) { return false }
+        if let glyph = view["glyph"] {
+            guard let glyph = glyph as? String, goGlyphs.contains(glyph) || deskGlyphs.contains(glyph) else { return false }
+            let deskGlyph = deskGlyphs.contains(glyph)
+            if (screen == "ok" && deskGlyph) || (desk && !deskGlyph) { return false }
+        }
+        return true
+    }
+
+    private static func validBand(_ value: Any?) -> Bool {
+        guard let band = value as? [String: Any], Set(band.keys).isSubset(of: ["headline", "sub"]) else { return false }
+        return text(band["headline"], 0...40) != nil && nullableText(band["sub"], 40)
+    }
+
+    private static func validChips(_ value: Any?) -> Bool {
+        guard let chips = value as? [Any] else { return false }
+        return chips.count <= 2 && chips.allSatisfy { $0 is [String: Any] }
+    }
+
+    private static func validLines(_ value: Any?) -> Bool {
+        guard let lines = value as? [Any], lines.count <= 2 else { return false }
+        return lines.allSatisfy { line in
+            guard let line = line as? [String: Any], Set(line.keys) == ["icon", "text"] else { return false }
+            return text(line["icon"], 1...64) != nil && text(line["text"], 0...40) != nil
+        }
+    }
+
+    /// `PlainLineSchema(10)`: trimmed, 1 to 10 characters, no controls, line separators or bidi marks.
+    private static func validLane(_ value: Any) -> Bool {
+        guard let lane = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), (1...10).contains(lane.utf16.count) else { return false }
+        return !lane.unicodeScalars.contains { (0...0x1f).contains($0.value) || (0x7f...0x9f).contains($0.value) || [0x2028, 0x2029].contains($0.value) || (0x202a...0x202e).contains($0.value) || (0x2066...0x2069).contains($0.value) }
+    }
+
+    /// `DisplayBrandingSchema`, nullable and optional: strict keys, a trimmed name of 1 to 120, `#rrggbb` or null, 64 hex or null.
+    private static func validBranding(_ value: Any?) -> Bool {
+        guard let value, !(value is NSNull) else { return true }
+        guard let branding = value as? [String: Any], Set(branding.keys) == ["name", "accent", "logoSha"],
+              let name = (branding["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), (1...120).contains(name.utf16.count) else { return false }
+        func matches(_ key: String, _ pattern: String) -> Bool {
+            if branding[key] is NSNull { return true }
+            return (branding[key] as? String)?.range(of: pattern, options: .regularExpression) != nil
+        }
+        return matches("accent", "^#[0-9a-fA-F]{6}$") && matches("logoSha", "^[0-9a-f]{64}$")
+    }
+
+    private static func text(_ value: Any?, _ length: ClosedRange<Int>) -> String? {
+        guard let string = value as? String, length.contains(string.utf16.count) else { return nil }
+        return string
+    }
+
+    private static func nullableText(_ value: Any?, _ max: Int) -> Bool {
+        value is NSNull || text(value, 0...max) != nil
+    }
+
+    private static func bool(_ value: Any?) -> Bool? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { return nil }
+        return number.boolValue
+    }
+
+    /// A JSON integer: not a Bool, and no fraction (`2.0` is 2, as in JavaScript).
+    private static func integer(_ value: Any?) -> Int? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        let double = number.doubleValue
+        guard double == double.rounded(), abs(double) < 1e15 else { return nil }
+        return Int(double)
+    }
+}
+
+/// The level a role page's hello gave, for the document that is on screen. A hello from the document being left, which
+/// can arrive after the next navigation started, is ignored; the level is forgotten again when the new document commits.
+struct DisplayHelloState {
+    private(set) var level: Int?
+    private var committed = false
+
+    mutating func started() { level = nil; committed = false }
+    mutating func didCommit() { level = nil; committed = true }
+    mutating func hello(_ json: String) {
+        guard committed else { return }
+        level = CustomerDisplayLevel.level(fromHello: json)
+    }
+}
