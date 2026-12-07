@@ -14,7 +14,7 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
-    file: '0574_status_incident_updates.sql',
+    file: '0592_status_incident_updates.sql',
     kind: 'table-rebuild',
     table: 'status_incidents',
     reason:
@@ -172,7 +172,7 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
   },
   {
-    file: '0582_org_sso_sessions.sql',
+    file: '0597_org_sso_sessions.sql',
     kind: 'table-rebuild',
     table: 'sessions',
     reason:
