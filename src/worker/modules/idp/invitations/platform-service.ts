@@ -3,6 +3,7 @@ import type {
   PlatformInvitationCreated,
 } from '../../../../shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
+import { normalizeEmail } from '../../../../shared/email.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { baseUrl } from '../../../platform/env.ts';
@@ -15,15 +16,16 @@ import {
 } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { recordAudit } from '../../audit/service.ts';
-import { createEmailBindingMailer } from '../../delivery/mailer.ts';
-import { userName } from '../../orgs/repo-members.ts';
+import { notPending } from '../../access-requests/errors.ts';
 import {
   assertRequestPending,
   markInvitedStmts,
   requestBlocked,
+  requestStatus,
 } from '../../access-requests/links.ts';
-import { notPending } from '../../access-requests/errors.ts';
+import { recordAudit } from '../../audit/service.ts';
+import { createEmailBindingMailer } from '../../delivery/mailer.ts';
+import { userName } from '../../orgs/repo-members.ts';
 import { auditActorOf } from '../actor.ts';
 import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
@@ -47,6 +49,7 @@ import {
 import {
   groupNames,
   insertPlatform,
+  isGuardAbort,
   openPlatformFor,
   platformById,
   revokePlatform,
@@ -61,6 +64,20 @@ const pending = () =>
     'This address already has a pending invitation. Revoke it to send a new one.',
     'PLATFORM_INVITE_PENDING',
   );
+
+/** True when the request guard is what stopped the batch; a failed check never hides the original error. */
+async function guardFailed(ctx: ServiceContext, input: Issued, now: number): Promise<boolean> {
+  try {
+    return await requestBlocked(ctx.env.DB, input.accessRequestId as string, now, {
+      email: normalizeEmail(input.email),
+    });
+  } catch {
+    ctx.log.warn('platform_invitation.guard_check_failed', {
+      code: 'PROVISION_GUARD_CHECK_FAILED',
+    });
+    return false;
+  }
+}
 
 /** Writes the rows and mails the link; a failed mail revokes both rows. The link comes back once. */
 async function issue(
@@ -149,6 +166,7 @@ async function issue(
         ? markInvitedStmts(ctx, {
             requestId: input.accessRequestId,
             invitationId: id,
+            email: input.email,
             now,
             actor: auditActorOf(actor),
           })
@@ -157,7 +175,7 @@ async function issue(
   } catch (error) {
     await undoAll();
     if (await secondOpen(db, input.email, now, error)) throw pending();
-    if (input.accessRequestId && (await requestBlocked(db, input.accessRequestId, now)))
+    if (input.accessRequestId && isGuardAbort(error) && (await guardFailed(ctx, input, now)))
       throw notPending();
     throw error;
   }
@@ -233,7 +251,7 @@ export async function createPlatformInvitation(
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
-  if (input.accessRequestId) await assertRequestPending(ctx, input.accessRequestId);
+  if (input.accessRequestId) await assertRequestPending(ctx, input.accessRequestId, input.email);
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
   await checkProvisionRate(ctx, actor, input.orgs.filter((o) => o.mode === 'new').length);
   return issue(ctx, actor, 'create', {
@@ -271,6 +289,18 @@ export async function resendPlatformInvitation(
   const orgNames: (string | null)[] = [];
   for (const [i, o] of orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i, id));
   await checkProvisionRate(ctx, actor);
+  // A request that was deleted is no link; one that cannot take the invitation refuses before the old row ends.
+  let accessRequestId = old.access_request_id;
+  if (accessRequestId) {
+    if ((await requestStatus(ctx.env.DB, accessRequestId)) === null) accessRequestId = null;
+    else if (
+      await requestBlocked(ctx.env.DB, accessRequestId, ctx.clock.now(), {
+        except: old.id,
+        email: normalizeEmail(old.email),
+      })
+    )
+      throw notPending();
+  }
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   return issue(ctx, actor, 'resend', {
@@ -282,7 +312,7 @@ export async function resendPlatformInvitation(
     platformAdmin: invite.platformAdmin,
     orgs,
     orgNames,
-    accessRequestId: old.access_request_id,
+    accessRequestId,
   });
 }
 

@@ -103,16 +103,17 @@ export const openPlatformFor = (db: D1Database, email: string, now: number) => {
 };
 
 /** The insert's closing check: a second open invitation to one address (two sends at once) aborts the batch. */
+/** The failure of a batch guard written as `json('{')`. */
+export const isGuardAbort = (error: unknown): boolean =>
+  error instanceof Error && /malformed JSON/i.test(`${error.message} ${String(error.cause)}`);
+
 export async function secondOpen(
   db: D1Database,
   email: string,
   now: number,
   error: unknown,
 ): Promise<boolean> {
-  if (
-    !(error instanceof Error && /malformed JSON/i.test(`${error.message} ${String(error.cause)}`))
-  )
-    return false;
+  if (!isGuardAbort(error)) return false;
   // Any other malformed-JSON failure leaves no open invitation to the address: that is not this guard.
   return (await openPlatformFor(db, email, now)) !== null;
 }
