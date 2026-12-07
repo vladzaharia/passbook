@@ -77,12 +77,16 @@
 }
 /* Landscape Greeting idle with info tiles: the headline and Buddy lift clear of the tiles under them. */
 @media (min-aspect-ratio: 5 / 4) {
-  .cstage .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty])) .bdy[data-kind="idle"] {
+  .cstage
+    .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty]))
+    .bdy[data-kind="idle"] {
     margin-bottom: 33vh;
   }
 }
 @media (max-aspect-ratio: 5 / 4) {
-  .cstage .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty])) .bdy[data-kind="idle"] {
+  .cstage
+    .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty]))
+    .bdy[data-kind="idle"] {
     margin-bottom: 22vh;
   }
 }
