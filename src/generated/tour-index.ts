@@ -9,6 +9,7 @@ export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
   {"id":"create-an-api-key","kind":"lesson","version":1,"title":"Create an API key","area":"API","minutes":4,"scope":"org","paths":["build-on-the-api"],"routes":["/admin/o/$orgId/api-keys/"],"needs":{"caps":["integrations:manage"]},"chapters":[{"title":"Make a key","minutes":3,"steps":8},{"title":"Revoke it","minutes":1,"steps":2}]},
+  {"id":"open-the-lobby","kind":"lesson","version":1,"title":"Opening the Lobby","area":"Scanning","minutes":6,"scope":"org","paths":["set-up-a-lobby"],"routes":["/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId"],"needs":{"caps":["scanning:manage"],"features":["scanning.selfCheckIn"]},"requiresContext":["deviceId"],"chapters":[{"title":"Read the page","minutes":2,"steps":2},{"title":"Pause and resume","minutes":3,"steps":2},{"title":"What guests see","minutes":1,"steps":2}]},
   {"id":"quickstart","kind":"lesson","version":1,"title":"Quickstart","area":"Workbench","minutes":5,"scope":"org","paths":["build-on-the-api"],"routes":[],"needs":{"caps":["integrations:manage"]},"blockedUntil":"marker:workbench-lesson-host","chapters":[{"title":"Your first pass","minutes":5,"steps":2}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
 ] as const satisfies readonly LessonMeta[];
