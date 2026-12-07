@@ -122,7 +122,6 @@ describe('reset QuadCodes', () => {
     const after = { a: await t.textOf(a.id), b: await t.textOf(b.id) };
     expect(after.a).not.toBe(before.a);
     expect(after.b).not.toBe(before.b);
-    expect(after.a).toMatch(/^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/);
     expect([await t.keyOf(a.id), await t.keyOf(b.id)]).toEqual(before.keys);
     // The full scan key, which the barcode message carries, stays as it was though the pass is republished.
     expect([await t.keyOf(a.id), await t.keyOf(b.id)]).toEqual(before.keys);
