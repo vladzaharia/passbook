@@ -8,6 +8,7 @@ import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { paperTicket } from './paper.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
 import { printPageModel } from './page.ts';
+import { pdfText } from './pdf-read.ts';
 import { setup } from './prints-page-test-fixtures.ts';
 
 const QUAD_PASS = {
@@ -70,5 +71,18 @@ describe('a print never carries the pass QuadCode', () => {
     if (model.state !== 'ready') throw new Error('print not ready');
     expect(model.quad).toMatch(/^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/);
     expect(model.quad).not.toBe(passQ);
+
+    const html = await (
+      await kit.api(`/passes/${pass.id}/print`, { headers: kit.auth.admin() })
+    ).text();
+    const pdfRes = await kit.api(`/passes/${pass.id}/print/pdf`, { headers: kit.auth.admin() });
+    expect(pdfRes.status).toBe(200);
+    const bytes = new Uint8Array(await pdfRes.arrayBuffer());
+    const rendered = [html, new TextDecoder('latin1').decode(bytes), await pdfText(bytes)];
+    for (const out of rendered) {
+      expect(hasCode(out, passQ as string)).toBe(false);
+      for (const placeholder of ['[[pb-quad-code]]', '[[pb-guest-code]]'])
+        expect(out).not.toContain(placeholder);
+    }
   });
 });
