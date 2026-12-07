@@ -6,7 +6,7 @@ import { type SunSeen, sunFollowupFrom, sunStoredFrom, sunStoredStmt } from '../
 import { assuranceOfSystem, recogniseTag } from '../nfc/systems/registry.ts';
 import type { TagEnv } from '../nfc/systems/types.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
-import { doorCodesWith, orgCodesOf } from './accepted.ts';
+import { doorCodesOf, orgCodesOf } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { type Candidate, candidatesOf } from './repo-lookup.ts';
@@ -22,7 +22,7 @@ import {
   tagsOn,
   tagsSwitchStmt,
 } from './repo-tags-resolve.ts';
-import { candidateTakesTagWith, levelAllows } from './tag-assurance.ts';
+import { candidateTakesTagAtWith, levelAllows } from './tag-assurance.ts';
 import { sunFollowupStmt, sunUse, type TagId } from './tags-sun.ts';
 
 /** Step 1: an incomplete read is no read (the staff member taps again); a fixed UID is a tag; a SUN URL is a Secure tag (verified next); other NDEF text is a pass code. */
@@ -130,7 +130,8 @@ export async function planTagReads(
       });
       const assurance = assuranceOfSystem(tag.system);
       // The session's level: a Secure-only door never takes a Basic tag, whatever the template says.
-      if (!levelAllows(doorCodesWith(actor, org).kinds, assurance)) {
+      // The door's own side only: the org default applies per candidate, where neither side holds a set (D4).
+      if (!levelAllows(doorCodesOf(actor).kinds, assurance)) {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_NOT_ACCEPTED' });
         return halt('tag_not_allowed');
       }
@@ -163,7 +164,7 @@ export async function planTagReads(
       if (binding.scope === 'user') candidates = candidates.filter((c) => !c.transferPending);
       if (!candidates.length) return halt('not_found');
       // A template that asks for a stronger tag than this one is never admitted on it.
-      candidates = candidates.filter((c) => candidateTakesTagWith(ctx, c, assurance, org));
+      candidates = candidates.filter((c) => candidateTakesTagAtWith(ctx, actor, c, assurance, org));
       if (!candidates.length) {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_ASSURANCE_LOW' });
         return halt('tag_not_allowed');

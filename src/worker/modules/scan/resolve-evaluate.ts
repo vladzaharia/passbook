@@ -4,13 +4,11 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import {
-  doorCodes,
   kindStop,
   lookupNeedsApproval,
   readKindOf,
   rollingStaticStop,
   type SeenRead,
-  staleStop,
 } from './accepted.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
@@ -41,7 +39,7 @@ import { channelVerdict } from './resolve-channels.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
 import { stop, type Waive, windowStop } from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
-import { candidateTakesTag, levelAllows } from './tag-assurance.ts';
+import { candidateTakesTagAt } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
 
 /** Additional request-local reads sharing the admission snapshot transaction. */
@@ -131,7 +129,6 @@ async function evaluateObserved(
     return stop('refused', 'not_found', { stale: true });
   const first = all[0];
   if (options.seen) options.seen.code = readKindOf(actor, input, undefined);
-  if (first && options.candidateRead?.live === 'stale') return await staleStop(ctx, actor, first);
   if (!first)
     return 'passId' in input ||
       !(await codeRotatedOut(ctx.env.DB, actor.orgId, actor.mode, refs.credentialTombstoneRefs))
@@ -170,11 +167,7 @@ async function evaluateObserved(
   // The release read at commit may differ from the one the tag was chosen on.
   if (
     actor.tag &&
-    !(
-      (await candidateTakesTag(ctx, one, actor.tag.assurance)) &&
-      levelAllows((await doorCodes(ctx, actor)).kinds, actor.tag.assurance) &&
-      tagTypeHolds(actor, one)
-    )
+    !((await candidateTakesTagAt(ctx, actor, one, actor.tag.assurance)) && tagTypeHolds(actor, one))
   )
     return stop('refused', 'tag_not_allowed');
   if (one.orgRevision == null || one.templateRevision == null || !hasScanPolicy(one))
@@ -182,7 +175,7 @@ async function evaluateObserved(
   // A rolling pass's static scan code is old: the live code, or the print code, is what the door takes (BL12b).
   const staticRead = await rollingStaticStop(ctx, actor, one, input, matchedBy);
   if (staticRead) return staticRead;
-  const refusedKind = await kindStop(ctx, actor, one, read);
+  const refusedKind = await kindStop(ctx, actor, one, read, options.candidateRead?.live);
   if (refusedKind) return refusedKind;
   const printed = printRefusal(one);
   if (printed)

@@ -2,7 +2,7 @@ import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
-import { orgCodesOf, passCodesWith } from './accepted.ts';
+import { gatherLayers, mergeAcceptedLayers, orgCodesOf, passCodesWith } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import { type Candidate, candidatesByScopes } from './repo-lookup.ts';
 import { ownerPassIds } from './repo-tags-bind.ts';
@@ -38,18 +38,30 @@ export async function tagFit(
   return tagFitWith(ctx, c, tag, await orgCodesOf(ctx, c.pass.orgId));
 }
 
-export const candidateTakesTagWith = (
+/** The door's check for one candidate (D4): this pass's side and this door's side, the org only where neither holds a set. */
+export function candidateTakesTagAtWith(
   ctx: ServiceContext,
+  actor: ScanActor,
   c: Candidate,
   tag: Assurance,
   org: OrgLayer,
-): boolean => tagFitWith(ctx, c, tag, org) === 'ok';
+): boolean {
+  const layers = gatherLayers(actor, c, org);
+  if (!layers) {
+    ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
+    return false;
+  }
+  return levelAllows(mergeAcceptedLayers(layers).kinds, tag);
+}
 
-export const candidateTakesTag = async (
+export async function candidateTakesTagAt(
   ctx: ServiceContext,
+  actor: ScanActor,
   c: Candidate,
-  tag: Assurance = UID_SYSTEM.assurance,
-): Promise<boolean> => (await tagFit(ctx, c, tag)) === 'ok';
+  tag: Assurance,
+): Promise<boolean> {
+  return candidateTakesTagAtWith(ctx, actor, c, tag, await orgCodesOf(ctx, c.pass.orgId));
+}
 
 /** Titles of the owner's live passes this scanner takes and a Basic tag will not open, for the user-fob preview. */
 export async function skippedTitles(

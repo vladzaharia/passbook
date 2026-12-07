@@ -12,6 +12,7 @@ import type { CountsPlan } from './counts.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { knownPhotoUrl } from './member-photo.ts';
+import { countRollingMiss } from './misses.ts';
 import { blankOutcome, notAcceptedOutcome, stopOutcome } from './outcome.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { SESSION_READ, scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
@@ -52,7 +53,7 @@ export async function resolveObserved(
   actor: ScanActor,
   req: Omit<z.infer<typeof ScanResolveRequestSchema>, 'input'> & { input: ScanCodeInput },
   credentials: CredentialTombstoneSnapshot,
-  candidateRead: { candidates: Candidate[] | null },
+  candidateRead: { candidates: Candidate[] | null; live?: 'verified' | 'stale' },
   counts: CountsPlan,
   undoWindowMinutes: number,
   defaultAction: (actor: ScanActor, scan: ResolvedScanManifest) => ResolvedScanAction | null,
@@ -79,7 +80,7 @@ async function resolveRead(
   actor: ScanActor,
   req: Omit<z.infer<typeof ScanResolveRequestSchema>, 'input'> & { input: ScanCodeInput },
   credentials: CredentialTombstoneSnapshot,
-  candidateRead: { candidates: Candidate[] | null },
+  candidateRead: { candidates: Candidate[] | null; live?: 'verified' | 'stale' },
   counts: CountsPlan,
   undoWindowMinutes: number,
   defaultAction: (actor: ScanActor, scan: ResolvedScanManifest) => ResolvedScanAction | null,
@@ -247,6 +248,8 @@ async function resolveRead(
       reason === 'not_found' || reason === 'code_replaced' || (observed && reason !== 'ambiguous')
         ? await inputMatch(ctx, actor, req.input, credentials)
         : null;
+    // An expired LiveCode is a miss, counted as /actions and /identify count it.
+    if (reason === 'code_expired') await countRollingMiss(ctx, actor);
     // A miss is counted, in one grant that also holds the actor and the credential's refs.
     const current =
       reason === 'not_found' || reason === 'code_replaced'
