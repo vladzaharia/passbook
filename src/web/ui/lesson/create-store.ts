@@ -37,7 +37,19 @@ export const SETTLE_MS = 600;
  */
 export const LESSON_WAIT_MS = 4500;
 /** Clock skew allowed between this page and the server for `since` checks. */
-const START_SKEW_MS = 60_000;
+const START_SKEW_MS = 15_000;
+const stampKey = (lessonId: string) => `lesson-start:${lessonId}`;
+/** The start of a run, kept in this browser so a reload keeps the cut-off: absent when none was kept. */
+function readStamp(lessonId: string): number | undefined {
+  if (typeof localStorage === 'undefined') return undefined;
+  const n = Number(localStorage.getItem(stampKey(lessonId)));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+function writeStamp(lessonId: string, at: number | undefined): void {
+  if (typeof localStorage === 'undefined') return;
+  if (at === undefined) localStorage.removeItem(stampKey(lessonId));
+  else localStorage.setItem(stampKey(lessonId), String(at));
+}
 
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
@@ -54,7 +66,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   /** The page a click on the step's own control led to: seen as part of the step. */
   let reanchor: RouteRef | null = null;
   let pressedNext = false;
-  /** When this run began, less clock skew; a resumed lesson has no cut-off. */
+  /** When this run began, less clock skew; a resume restores the kept stamp, and with none a `since` check fails closed. */
   let startedAt: number | undefined;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
@@ -232,6 +244,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function endLesson() {
+    if (def) writeStamp(def.id, undefined);
     if (def && state.phase !== 'idle' && state.phase !== 'finished')
       deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
     reset();
@@ -247,7 +260,11 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
-      startedAt = opts.resume ? undefined : Date.now() - START_SKEW_MS;
+      if (opts.resume) startedAt = readStamp(next.id);
+      else {
+        startedAt = Date.now() - START_SKEW_MS;
+        writeStamp(next.id, startedAt);
+      }
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);
       dispatch({ type: 'start', lessonId: next.id, plan, at });
@@ -298,11 +315,17 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         settle();
       },
       keep() {
-        if (def) deps.onKeep?.(def.id);
+        if (def) {
+          writeStamp(def.id, undefined);
+          deps.onKeep?.(def.id);
+        }
         reset();
       },
       discard() {
-        if (def) deps.onDiscard?.(def.id);
+        if (def) {
+          writeStamp(def.id, undefined);
+          deps.onDiscard?.(def.id);
+        }
         reset();
       },
       end: endLesson,

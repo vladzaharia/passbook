@@ -446,6 +446,21 @@ describe('panel actions', () => {
 });
 
 describe('resume and end', () => {
+  it('restores the kept start stamp on resume, and drops it when the lesson ends', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def);
+    const kept = Number(localStorage.getItem('lesson-start:demo'));
+    expect(kept).toBeGreaterThan(0);
+    store.stop();
+    localStorage.setItem('lesson-start:demo', String(kept));
+    store.start(def, { resume: { step: 5, chapter: 2, version: 2, context: null } });
+    expect(localStorage.getItem('lesson-start:demo')).toBe(String(kept));
+    store.actions.end();
+    expect(localStorage.getItem('lesson-start:demo')).toBeNull();
+  });
+
   it('resumes at the stored step when the version matches, with the stored context', () => {
     html(visible('last'));
     const store = createLessonStore(deps);

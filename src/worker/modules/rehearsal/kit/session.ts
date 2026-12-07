@@ -1,3 +1,4 @@
+import { DOOR_SESSION_NAME } from '../../../../shared/copy/rehearsal-open-a-door.ts';
 import { NotFoundError } from '../../../platform/errors.ts';
 import { readOrgTimeZone } from '../../scan/repo-org-clock.ts';
 import { captureConsoleSessionCountAuthority } from '../../scan/scanning-session-dto.ts';
@@ -8,7 +9,7 @@ import type { KitBuilder } from '../types.ts';
 
 /** A Test scanning session that admits a kit template, made under the person's own scanning grants: Front desk takes the stamp card, Front door the door day pass. */
 const FRONT_DESK = { name: 'Front desk', template: 'template' };
-const FRONT_DOOR = { name: 'Front door', template: 'template:door' };
+const FRONT_DOOR = { name: DOOR_SESSION_NAME, template: 'template:door' };
 
 const SESSIONS: Readonly<Record<string, { name: string; template: string }>> = {
   session: FRONT_DESK,

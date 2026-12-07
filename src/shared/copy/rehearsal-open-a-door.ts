@@ -7,6 +7,9 @@ const type = SCAN_BAR_COPY.type;
 const undo = SCAN_COPY.actions.undo;
 const letIn = SCAN_COPY.actions.letIn;
 
+/** The door session the lesson makes; each learner's carries a short suffix, so the lesson says "the newest". */
+export const DOOR_SESSION_NAME = 'Front door';
+
 /** Words of the open-a-door lesson. The scanner's own labels come from its copy files. */
 export const OPEN_A_DOOR_COPY = {
   title: 'Open a door',
@@ -15,8 +18,8 @@ export const OPEN_A_DOOR_COPY = {
     chapter: 'Open the scanner',
     result: 'Alex is checked in.',
     openTitle: 'Open the scanner',
-    openBody: 'In the scanner, join Front door and press Start.',
-    openHint: 'Not open yet? Press Scan as Admin on the newest Front door under Sessions.',
+    openBody: `In the scanner, join the newest ${DOOR_SESSION_NAME} and press Start.`,
+    openHint: `Not open yet? Press Scan as Admin on the newest ${DOOR_SESSION_NAME} under Sessions.`,
     alexTitle: 'Check in Alex',
     alexBody: `Press ${SCAN_BAR_COPY.type}, type the email alex@example.com, then ${letIn}.`,
     alexHint: `No reader or camera? ${type} works on any device.`,

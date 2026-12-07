@@ -91,11 +91,14 @@ function checkOpen(c: Extract<Check, { open: string }>, snap: Snapshot): boolean
 function checkEntity(c: Extract<Check, { entity: EntityKind }>, snap: Snapshot): Verdict {
   const wanted = Object.entries(c.where).map(([k, v]) => [k, resolve(v, snap)] as const);
   if (wanted.some(([, v]) => v === undefined)) return NO;
-  const from = c.since === undefined ? undefined : snap.startedAt;
+  const field = c.since;
   const hits = (snap.entities[c.entity] ?? []).filter(
     (row) =>
       wanted.every(([k, v]) => row[k] === v) &&
-      (from === undefined || Number(row[c.since as string]) >= from),
+      // With no start stamp the field must still be set (an undo happened); it never opens up.
+      (field === undefined ||
+        (row[field] != null &&
+          (snap.startedAt === undefined || Number(row[field]) >= snap.startedAt))),
   );
   if (hits.length < (c.min ?? 1)) return NO;
   const id = hits[0]?.id;

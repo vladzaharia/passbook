@@ -87,6 +87,17 @@ export async function listPractice(
  * Makes each missing kit piece once per person and org. A piece whose entity is gone is made again;
  * one that still exists is returned as it is, so a reload or a second tab never makes a second.
  */
+const WINNER_TRIES = 8;
+const WINNER_WAIT_MS = 100;
+async function winnerOf(ctx: ServiceContext, orgId: string, userId: string, piece: string) {
+  for (let i = 0; i < WINNER_TRIES; i++) {
+    const row = await practiceOfPiece(ctx.env.DB, orgId, userId, piece);
+    if (row) return row;
+    await new Promise((r) => setTimeout(r, WINNER_WAIT_MS));
+  }
+  return null;
+}
+
 export async function makeKit(
   ctx: ServiceContext,
   auth: SessionAuth,
@@ -118,7 +129,18 @@ export async function makeKit(
       limited = true;
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
-    const entity = await builder.build(scope, piece);
+    let entity: Awaited<ReturnType<typeof builder.build>>;
+    try {
+      entity = await builder.build(scope, piece);
+    } catch (error) {
+      // A concurrent build of this learner's piece took the name first: its registry row is the answer,
+      // written a moment after its entity (the wait is bounded; a lone conflict still throws).
+      const winner =
+        error instanceof ConflictError ? await winnerOf(ctx, orgId, auth.userId, piece) : null;
+      if (!winner) throw error;
+      made[piece] = { kind: winner.entityKind, id: winner.entityId };
+      continue;
+    }
     const row: PracticeRow = {
       orgId,
       userId: auth.userId,

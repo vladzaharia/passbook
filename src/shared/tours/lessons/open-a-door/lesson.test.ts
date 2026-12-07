@@ -101,6 +101,11 @@ describe('open-a-door', () => {
       expect(evaluate(undoStep, snap([row({ undoneAt: NOW + 20 })])).ok).toBe(true);
     });
 
+    it('fails closed on the undo step with no start stamp', () => {
+      expect(evaluate(undoStep, snap([row({})], null)).ok).toBe(false);
+      expect(evaluate(undoStep, snap([row({ undoneAt: NOW - 1 })], null)).ok).toBe(true);
+    });
+
     it('does not tick "again" after the undo without a second check-in', () => {
       const undone = [row({ undoneAt: NOW + 20 })];
       expect(evaluate(againStep, snap(undone)).ok).toBe(false);

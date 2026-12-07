@@ -68,10 +68,8 @@ describe('door kit pieces', () => {
   it('builds one door kit when two calls race', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
-    const raced = await Promise.allSettled([kit(auth, org.id), kit(auth, org.id)]);
-    expect(raced.some((r) => r.status === 'fulfilled')).toBe(true);
-    for (const r of raced)
-      if (r.status === 'rejected') expect(r.reason).toMatchObject({ status: 409 });
+    const [a, b] = await Promise.all([kit(auth, org.id), kit(auth, org.id)]);
+    expect(b.pieces).toEqual(a.pieces);
     await kit(auth, org.id);
     expect(await count('templates', org.id, "AND status != 'archived'")).toBe(1);
     expect(await count('passes', org.id, 'AND deleted_at IS NULL')).toBe(3);

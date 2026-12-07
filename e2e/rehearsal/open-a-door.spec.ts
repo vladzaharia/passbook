@@ -112,15 +112,17 @@ test('open-a-door: every chapter ticks in the Console as the scanner is used', a
     await page.bringToFront();
     await tick(2);
 
-    // A dev build also runs the chapters that wait on unlanded work: skip them to reach the finish.
+    // A dev build also runs the chapters that wait on unlanded work: skip each until the lesson ends.
+    const discard = panel.getByRole('button', { name: 'Discard', exact: true });
     const skip = panel.getByRole('button', { name: 'Skip step', exact: true });
     for (let held = lesson.chapters.length - chapters.length; held > 0; held--) {
+      await expect(skip.or(discard)).toBeVisible(TICK);
       if (await skip.isVisible()) await skip.click();
     }
 
     // The lesson ends; Discard removes every kit row.
-    await expect(panel.getByRole('button', { name: 'Discard', exact: true })).toBeVisible(TICK);
-    await panel.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect(discard).toBeVisible(TICK);
+    await discard.click();
     await expect(panel).toBeHidden({ timeout: 60_000 });
     started = false;
     const left = await api.send(
@@ -137,6 +139,26 @@ test('open-a-door: every chapter ticks in the Console as the scanner is used', a
       TEST,
     );
     expect(sessions.items.find((s: { id: string }) => s.id === session)).toBeUndefined();
+    // Every kit row kind is gone: the passes, the door template and the session.
+    for (const piece of pieces) expect(JSON.stringify(left)).not.toContain(kit.pieces[piece]?.id);
+    const tpl = await api
+      .send(
+        'GET',
+        `/api/v1/templates/${kit.pieces['template:door']?.id}?orgId=${orgId}`,
+        undefined,
+        TEST,
+      )
+      .catch(() => null);
+    expect(tpl === null || tpl.status === 'archived').toBe(true);
+    const passes = await api.send(
+      'GET',
+      `/api/v1/passes?orgId=${orgId}&limit=100`,
+      undefined,
+      TEST,
+    );
+    const remaining = new Set((passes.items ?? []).map((p: { id: string }) => p.id));
+    for (const piece of pieces.filter((p) => p.startsWith('pass:')))
+      expect(remaining.has(kit.pieces[piece]?.id)).toBe(false);
   } finally {
     if (started)
       await api.send(
