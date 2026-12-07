@@ -108,7 +108,7 @@ test('a wrong personal PIN on the unpair step keeps the Lobby paired', async () 
   await expect(page.getByTestId('kiosk-staff-menu')).toBeVisible();
   await page.getByTestId('kiosk-staff-exit').click();
   await expect(page.getByTestId('kiosk-staff-unpair')).toBeVisible();
-  await keys(page, MANAGER_PIN === '000000' ? '111111' : '000000');
+  await keys(page, '000000');
   await expect(page.getByTestId('kiosk-staff-unpair')).toContainText('Wrong PIN');
   await expect(page.getByTestId('scan-pair')).toHaveCount(0);
 });
