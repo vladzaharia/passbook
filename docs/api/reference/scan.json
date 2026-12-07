@@ -4805,6 +4805,7 @@
             "figure": "$12.00",
             "welcome": "Welcome to Northwind",
             "screen": "ok",
+            "liveCode": true,
             "partial": true,
             "direction": "in",
             "progress": {
