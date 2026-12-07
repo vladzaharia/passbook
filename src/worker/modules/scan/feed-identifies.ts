@@ -1,3 +1,4 @@
+import { hasContactShape, leaksSecret } from '../../../passkit/template/scan-display/privacy.ts';
 import type { ScanIdentifyRow } from '../../../shared/contracts/scan-identify.ts';
 import type { ScanRecordDto } from '../../../shared/contracts/scanners.ts';
 import type { ApiKeyAuth, SessionAuth } from '../../platform/auth.ts';
@@ -48,17 +49,24 @@ const feedRow = (r: IdentifyRaw) => ({
   passId: r.pass_id,
   templateId: r.template_id,
   scannerId: r.scanner_id,
-  scannerName: r.scanner_name,
+  scannerName: null,
   usedScanId: r.used_scan_id,
 });
+
+/** Names are shown only when plain text: no template syntax, contact data or secret spellings. */
+const plain = (value: string | null): string | null =>
+  value !== null && !value.includes('{{') && !hasContactShape(value) && !leaksSecret(value, [])
+    ? value
+    : null;
 
 const consoleRow = (r: IdentifyRaw): ScanIdentifyRow =>
   ({
     ...feedRow(r),
-    passTitle: r.pass_title,
-    templateName: r.template_name,
+    scannerName: r.scanner_name,
+    passTitle: plain(r.pass_title),
+    templateName: plain(r.template_name),
     staffId: r.staff_id,
-    staffName: r.staff_name,
+    staffName: plain(r.staff_name),
     apiKeyId: r.api_key_id,
     helpRequestId: null,
   }) as ScanIdentifyRow;
@@ -206,16 +214,40 @@ export async function listKeyActivity(
   };
   const readIdentifies = async (after: ScanCursorPosition | undefined, size: number) => {
     const now = ctx.clock.now();
-    const { authorized, rows } = await listIdentifyRows(
-      ctx.env.DB,
-      apiKeyReadAuthority(auth, orgId, now),
-      { ...filterOf(scoped), q: undefined, after, limit: size },
-    );
-    if (!authorized) {
+    const read = (from: ScanCursorPosition | undefined, limit: number) =>
+      listIdentifyRows(ctx.env.DB, apiKeyReadAuthority(auth, orgId, now), {
+        ...filterOf(scoped),
+        // The scan feed matches these after projection: never in SQL.
+        q: undefined,
+        staffId: undefined,
+        passId: undefined,
+        after: from,
+        limit,
+      });
+    const refuse = async () => {
       assertFeedKey(await getApiKeyFeedStatus(ctx.env.DB, auth, scoped, now));
       throw new ForbiddenError();
+    };
+    if (scoped.staffId) {
+      // As the scan feed: a key never filters by staff.
+      assertFeedKey(await getApiKeyFeedStatus(ctx.env.DB, auth, scoped, now));
+      return [];
     }
-    return rows;
+    if (!scoped.passId) {
+      const { authorized, rows } = await read(after, size);
+      return authorized ? rows : refuse();
+    }
+    const matched: IdentifyRaw[] = [];
+    let from = after;
+    for (let round = 0; round < 10 && matched.length < size; round += 1) {
+      const { authorized, rows } = await read(from, 200);
+      if (!authorized) return refuse();
+      matched.push(...rows.filter((r) => r.pass_id === scoped.passId));
+      const last = rows.at(-1);
+      if (rows.length < 200 || !last) break;
+      from = { at: last.at, id: last.id };
+    }
+    return matched.slice(0, size);
   };
   if (kind === 'all')
     return activity<Feed, ReturnType<typeof feedRow>>(
@@ -254,4 +286,26 @@ export async function identifyRecord(
   const [row] = rows;
   if (!authorized || !row) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
   return consoleRow(row);
+}
+
+/** One identify row for an API key: ids only, as the key feed shows it. */
+export async function identifyKeyRecord(ctx: ServiceContext, auth: ApiKeyAuth, id: string) {
+  const orgId = await identifyOrgOf(ctx.env.DB, id);
+  if (!orgId || (auth.orgId && auth.orgId !== orgId))
+    throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
+  const now = ctx.clock.now();
+  const { authorized, rows } = await listIdentifyRows(
+    ctx.env.DB,
+    apiKeyReadAuthority(auth, orgId, now),
+    { id, limit: 1 },
+  );
+  if (!authorized) {
+    assertFeedKey(
+      await getApiKeyFeedStatus(ctx.env.DB, auth, { orgId, mode: auth.mode, limit: 1 }, now),
+    );
+    throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
+  }
+  const [row] = rows;
+  if (!row) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
+  return feedRow(row);
 }

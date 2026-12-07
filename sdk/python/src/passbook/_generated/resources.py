@@ -5147,6 +5147,14 @@ class ScansResource:
         """List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`"""
         return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
 
+    def retrieve_identify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansRetrieveIdentifyResult:
+        """Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`"""
+        return self._core.request("GET", f"/api/v1/scans/identifies/{_p(id)}", result=m.ScansRetrieveIdentifyResult, **opts)
+
 
 class TemplatesReviewsResource:
     def __init__(self, core: Core) -> None:

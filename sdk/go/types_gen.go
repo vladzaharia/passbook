@@ -26226,7 +26226,9 @@ type ScansListResponse6ItemsItem1 struct {
 	UsedScanID  *string `json:"usedScanId"`
 }
 
-type ScansRetrieveIdentifyResponse struct {
+type ScansRetrieveIdentifyResponse = any
+
+type ScansRetrieveIdentifyResponse1 struct {
 	ID            string  `json:"id"`
 	At            int64   `json:"at"`
 	Kind          string  `json:"kind"`
@@ -26246,6 +26248,23 @@ type ScansRetrieveIdentifyResponse struct {
 	APIKeyID      *string `json:"apiKeyId"`
 	HelpRequestID *string `json:"helpRequestId"`
 }
+
+type ScansRetrieveIdentifyResponse2 struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
+type ScansRetrieveIdentifyResult = ScansRetrieveIdentifyResponse
 
 type ScansUndoParams struct {
 	IdempotencyKey string `json:"idempotencyKey"`

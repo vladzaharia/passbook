@@ -13335,6 +13335,8 @@
   "scans get /identifies/{id}": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
+    "INVALID_API_KEY",
+    "MISSING_SCOPE",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",

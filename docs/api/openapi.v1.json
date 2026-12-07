@@ -140872,205 +140872,363 @@
         ]
       },
       "ScansRetrieveIdentifyResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "at": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "identify"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "identify"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "identified",
+                  "not_found",
+                  "refused"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "not_found",
+                  "code_replaced",
+                  "ambiguous",
+                  "test_pass",
+                  "live_pass",
+                  "not_accepted",
+                  "wrong_event",
+                  "removed",
+                  "voided",
+                  "expired",
+                  "no_balance",
+                  "card_full",
+                  "managed_elsewhere",
+                  "limit_reached",
+                  "zone_not_included",
+                  "outside_hours",
+                  "guest_expired",
+                  "guest_visits_used",
+                  "suspended",
+                  "tag_lost",
+                  "tag_not_allowed",
+                  "tag_invalid",
+                  "tag_expired",
+                  "channel_off",
+                  "print_replaced",
+                  "print_voided",
+                  "code_expired",
+                  "code_used",
+                  "level_too_low",
+                  "rolling_failed",
+                  "rolling_static",
+                  "already_done",
+                  "cooldown",
+                  "not_yet_valid",
+                  "ended",
+                  "capacity_full",
+                  "check_required",
+                  "needs_approval",
+                  "stale",
+                  "in_progress",
+                  "still_inside",
+                  "not_inside",
+                  "choose",
+                  null
+                ]
+              },
+              "via": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "lookup",
+                  "help"
+                ]
+              },
+              "method": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "camera",
+                  "wedge",
+                  "nfc",
+                  "manual",
+                  "auto",
+                  null
+                ]
+              },
+              "passId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "usedScanId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTitle": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "templateName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "staffId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "staffName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "apiKeyId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "helpRequestId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "at",
+              "kind",
+              "outcome",
+              "reason",
+              "via",
+              "method",
+              "passId",
+              "templateId",
+              "scannerId",
+              "scannerName",
+              "usedScanId",
+              "passTitle",
+              "templateName",
+              "staffId",
+              "staffName",
+              "apiKeyId",
+              "helpRequestId"
             ]
           },
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "identified",
-              "not_found",
-              "refused"
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "identify"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "identified",
+                  "not_found",
+                  "refused"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "not_found",
+                  "code_replaced",
+                  "ambiguous",
+                  "test_pass",
+                  "live_pass",
+                  "not_accepted",
+                  "wrong_event",
+                  "removed",
+                  "voided",
+                  "expired",
+                  "no_balance",
+                  "card_full",
+                  "managed_elsewhere",
+                  "limit_reached",
+                  "zone_not_included",
+                  "outside_hours",
+                  "guest_expired",
+                  "guest_visits_used",
+                  "suspended",
+                  "tag_lost",
+                  "tag_not_allowed",
+                  "tag_invalid",
+                  "tag_expired",
+                  "channel_off",
+                  "print_replaced",
+                  "print_voided",
+                  "code_expired",
+                  "code_used",
+                  "level_too_low",
+                  "rolling_failed",
+                  "rolling_static",
+                  "already_done",
+                  "cooldown",
+                  "not_yet_valid",
+                  "ended",
+                  "capacity_full",
+                  "check_required",
+                  "needs_approval",
+                  "stale",
+                  "in_progress",
+                  "still_inside",
+                  "not_inside",
+                  "choose",
+                  null
+                ]
+              },
+              "via": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "lookup",
+                  "help"
+                ]
+              },
+              "method": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "camera",
+                  "wedge",
+                  "nfc",
+                  "manual",
+                  "auto",
+                  null
+                ]
+              },
+              "passId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "usedScanId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "at",
+              "kind",
+              "outcome",
+              "reason",
+              "via",
+              "method",
+              "passId",
+              "templateId",
+              "scannerId",
+              "scannerName",
+              "usedScanId"
             ]
-          },
-          "reason": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "not_found",
-              "code_replaced",
-              "ambiguous",
-              "test_pass",
-              "live_pass",
-              "not_accepted",
-              "wrong_event",
-              "removed",
-              "voided",
-              "expired",
-              "no_balance",
-              "card_full",
-              "managed_elsewhere",
-              "limit_reached",
-              "zone_not_included",
-              "outside_hours",
-              "guest_expired",
-              "guest_visits_used",
-              "suspended",
-              "tag_lost",
-              "tag_not_allowed",
-              "tag_invalid",
-              "tag_expired",
-              "channel_off",
-              "print_replaced",
-              "print_voided",
-              "code_expired",
-              "code_used",
-              "level_too_low",
-              "rolling_failed",
-              "rolling_static",
-              "already_done",
-              "cooldown",
-              "not_yet_valid",
-              "ended",
-              "capacity_full",
-              "check_required",
-              "needs_approval",
-              "stale",
-              "in_progress",
-              "still_inside",
-              "not_inside",
-              "choose",
-              null
-            ]
-          },
-          "via": {
-            "type": "string",
-            "enum": [
-              "scan",
-              "lookup",
-              "help"
-            ]
-          },
-          "method": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "camera",
-              "wedge",
-              "nfc",
-              "manual",
-              "auto",
-              null
-            ]
-          },
-          "passId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "templateId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "scannerId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "scannerName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "usedScanId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "passTitle": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "templateName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "staffId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "staffName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "apiKeyId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "helpRequestId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
           }
-        },
-        "required": [
-          "id",
-          "at",
-          "kind",
-          "outcome",
-          "reason",
-          "via",
-          "method",
-          "passId",
-          "templateId",
-          "scannerId",
-          "scannerName",
-          "usedScanId",
-          "passTitle",
-          "templateName",
-          "staffId",
-          "staffName",
-          "apiKeyId",
-          "helpRequestId"
         ]
       },
       "ScansUndoParams": {
@@ -297731,7 +297889,7 @@
     },
     "/api/v1/scans/identifies/{id}": {
       "get": {
-        "summary": "Get an identify",
+        "summary": "Get an identify (console sessions, or API keys with scans:read: ids only)",
         "tags": [
           "scans"
         ],
@@ -297794,16 +297952,25 @@
           "resource": "scans",
           "method": "retrieveIdentify"
         },
+        "description": "Returns one Look up record. A key with `scans:read` gets ids and outcomes, without names.",
         "security": [
+          {
+            "apiKey": [
+              "scans:read"
+            ]
+          },
           {
             "session": []
           }
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",

@@ -77,7 +77,7 @@ describe('GET /scans?kind=', () => {
       staffName: staff.name,
       scannerId: scanner.id,
     });
-    expect(only.items[0]?.passTitle).toBeTruthy();
+    expect(only.items[0]).toHaveProperty('passTitle');
   });
 
   it('merges both kinds newest first and pages them without gaps', async () => {
@@ -148,13 +148,60 @@ describe('GET /scans/identifies/{id}', () => {
     expect((await get(`/identifies/${kit.fx.ids.id()}`)).status).toBe(404);
   });
 
-  it('is not open to API keys', async () => {
+  it('gives a scans:read key the key projection', async () => {
     const { scanner, pass } = await setup();
     const one = await seedIdentify(scanner.id, pass.id);
-    const res = await get(
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] });
+    const res = await get(`/identifies/${one.id}`, key);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ id: one.id, kind: 'identify', scannerName: null });
+    expect(body).not.toHaveProperty('staffName');
+    expect(body).not.toHaveProperty('passTitle');
+  });
+
+  it('refuses a key without scans:read', async () => {
+    const { scanner, pass } = await setup();
+    const one = await seedIdentify(scanner.id, pass.id);
+    const noScope = await get(
       `/identifies/${one.id}`,
-      fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] }),
+      fake.apiKey({ orgId: kit.org.id, scopes: ['passes:read'] }),
     );
-    expect([401, 403]).toContain(res.status);
+    expect(noScope.status).toBe(403);
+  });
+});
+
+describe('identify projection rules', () => {
+  it('returns no scanner name to keys and no staff filter', async () => {
+    const { staff, scanner, pass } = await setup();
+    await seedIdentify(scanner.id, pass.id, { staffId: staff.id });
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] });
+    const feed = await read('?kind=identify', key);
+    expect(feed.items.length).toBeGreaterThan(0);
+    for (const item of feed.items) expect(item.scannerName).toBeNull();
+    const byStaff = await get(`?kind=identify&staffId=${staff.id}`, key);
+    if (byStaff.status === 200) expect(((await byStaff.json()) as Page).items).toEqual([]);
+    else expect(byStaff.status).toBe(403);
+    const admins = await read(`?orgId=${kit.org.id}&kind=identify&staffId=${staff.id}`);
+    expect(admins.items.length).toBeGreaterThan(0);
+    expect(admins.items[0]?.scannerName).toEqual(expect.any(String));
+  });
+
+  it('applies the pass filter after projection for keys', async () => {
+    const { scanner, pass } = await setup();
+    const mine = await seedIdentify(scanner.id, pass.id);
+    for (let i = 0; i < 3; i++) await seedIdentify(scanner.id, null, { outcome: 'not_found' });
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] });
+    const page = await read(`?kind=identify&passId=${pass.id}&limit=1`, key);
+    expect(page.items.map((i) => i.id)).toEqual([mine.id]);
+  });
+
+  it('hides names that are not plain text from console rows', async () => {
+    const { staff, scanner, pass } = await setup();
+    await run(kit.env.DB, 'UPDATE scan_staff SET name = ? WHERE id = ?', ['{{secret}}', staff.id]);
+    await seedIdentify(scanner.id, pass.id, { staffId: staff.id });
+    const rows = (await read(`?orgId=${kit.org.id}&kind=identify`)).items;
+    const row = rows.find((i) => i.staffId === staff.id);
+    expect(row?.staffName).toBeNull();
   });
 });

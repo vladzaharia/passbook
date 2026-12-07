@@ -22714,6 +22714,19 @@ export type ScansRetrieveIdentifyResponse = {
   staffName: string | null;
   apiKeyId: string | null;
   helpRequestId: string | null;
+} | {
+  id: string;
+  at: number;
+  kind: "identify";
+  outcome: "identified" | "not_found" | "refused";
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  via: "scan" | "lookup" | "help";
+  method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+  passId: string | null;
+  templateId: string | null;
+  scannerId: string | null;
+  scannerName: string | null;
+  usedScanId: string | null;
 };
 
 export type ScansUndoParams = {

@@ -14,6 +14,7 @@ import {
   ScanActivityListSchema,
   ScanIdentifyFeedSchema,
   ScanIdentifyListSchema,
+  ScanIdentifyFeedRowSchema,
   ScanIdentifyRowSchema,
 } from '../../../shared/contracts/scan-identify.ts';
 import { assertOrgAccess, modeOf, type SessionAuth } from '../../platform/auth.ts';
@@ -46,6 +47,7 @@ import {
   UNDO_MAX_MS,
 } from './feed.ts';
 import {
+  identifyKeyRecord,
   identifyRecord,
   listConsoleActivity,
   listKeyActivity,
@@ -90,10 +92,10 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
     '*',
     declareKeyAccess(
       createMiddleware<AppBindings>(async (c, next) => {
-        const isList = c.req.method === 'GET' && /\/scans\/?$/.test(c.req.path);
+        const isList = c.req.method === 'GET' && /\/scans(?:\/identifies\/[^/]+)?\/?$/.test(c.req.path);
         return isList ? keyOrSession(c, next) : requireTenantSession(c, next);
       }),
-      { read: ['scans:read'], only: /\/scans\/?$/ },
+      { read: ['scans:read'], only: /\/scans(?:\/identifies\/[^/]+)?\/?$/ },
     ),
   );
   routes.use('*', limitBody(16 * 1024));
@@ -181,15 +183,16 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
     {
       method: 'get',
       path: '/identifies/{id}',
-      summary: 'Get an identify',
+      summary: 'Get an identify (console sessions, or API keys with scans:read: ids only)',
       params: IdParamSchema,
-      response: ScanIdentifyRowSchema,
+      response: z.union([ScanIdentifyRowSchema, ScanIdentifyFeedRowSchema]),
     },
     async (c) => {
       const session = c.var.auth;
-      if (session?.kind !== 'session') throw new UnauthenticatedError();
       const ctx = serviceContext(c);
       const id = c.req.valid('param').id;
+      if (session?.kind === 'api_key') return c.json(await identifyKeyRecord(ctx, session, id));
+      if (session?.kind !== 'session') throw new UnauthenticatedError();
       const orgId = await loadIdentifyOrg(ctx, id);
       const authority = orgId ? await scanAuthority(ctx, session, orgId, 'scanning:read') : null;
       if (!authority) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');

@@ -3420,6 +3420,9 @@ __all__ = [
     "ScansListResponse6ItemsItem1",
     "ScansListResult",
     "ScansRetrieveIdentifyResponse",
+    "ScansRetrieveIdentifyResponse1",
+    "ScansRetrieveIdentifyResponse2",
+    "ScansRetrieveIdentifyResult",
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
@@ -25525,7 +25528,7 @@ class ScansListResponse6ItemsItem1(_Model):
     scannerName: str | None
     usedScanId: str | None
 
-class ScansRetrieveIdentifyResponse(_Model):
+class ScansRetrieveIdentifyResponse1(_Model):
     id: str
     at: int
     kind: _Literal["identify"] | str
@@ -25544,6 +25547,20 @@ class ScansRetrieveIdentifyResponse(_Model):
     staffName: str | None
     apiKeyId: str | None
     helpRequestId: str | None
+
+class ScansRetrieveIdentifyResponse2(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
 
 class ScansUndoParams(_Model):
     idempotencyKey: str
@@ -29257,6 +29274,10 @@ ScanningSessionsUpdateResult = ScanningSessionDetail
 ScansListResponse = ScansListResponse1 | ScansListResponse2 | ScansListResponse3 | ScansListResponse4 | ScansListResponse5 | ScansListResponse6
 
 ScansListResult = ScansListResponse
+
+ScansRetrieveIdentifyResponse = ScansRetrieveIdentifyResponse1 | ScansRetrieveIdentifyResponse2
+
+ScansRetrieveIdentifyResult = ScansRetrieveIdentifyResponse
 
 TemplateImportsListResult = TemplateImportsListResponse
 

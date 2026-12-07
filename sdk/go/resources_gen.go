@@ -5534,6 +5534,13 @@ func (r *ScansResource) List(ctx context.Context, query *ScansListQuery, opts ..
 	return newPager[any](r.c, call{method: "GET", path: "/api/v1/scans", query: queryValues(query)}, "cursor", opts)
 }
 
+// RetrieveIdentify Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`
+func (r *ScansResource) RetrieveIdentify(ctx context.Context, id string, opts ...RequestOption) (ScansRetrieveIdentifyResult, error) {
+	var out ScansRetrieveIdentifyResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/identifies/" + pathEscape(id)}, &out, opts)
+	return out, err
+}
+
 type TemplatesReviewsResource struct {
 	c *core
 }
