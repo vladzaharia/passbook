@@ -37,7 +37,7 @@ async function checkContext(
   orgId: string | undefined,
   context: NonNullable<SetLessonProgress['context']>,
 ): Promise<void> {
-  const entries = Object.entries(context);
+  const entries = Object.entries(context).filter(([key]) => key !== 'orgId');
   if (entries.length === 0) return;
   if (!orgId) throw new ValidationError('A lesson context needs the org it runs in.');
   await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
@@ -68,9 +68,14 @@ export async function setMyTour(
       'This lesson works in Test mode. Switch to Test.',
       'PRACTICE_TEST_ONLY',
     );
-  const context = input.context ?? null;
-  if (context) await checkContext(ctx, auth, orgId, context);
+  const given = input.context ?? null;
+  if (given) await checkContext(ctx, auth, orgId, given);
   const before = isLesson ? await tourOfUser(ctx.env.DB, userId, tourId) : null;
+  // A Test-only lesson remembers the org it runs in, so its guards reach that org alone.
+  const { orgId: _client, ...ids } = given ?? {};
+  const runsIn = meta && 'testOnly' in meta ? (orgId ?? before?.context?.orgId) : undefined;
+  const hasIds = Object.keys(ids).length > 0;
+  const context = runsIn ? { ...ids, orgId: runsIn } : hasIds ? ids : null;
   const progress: LessonProgress = {
     tourId,
     status: input.status,

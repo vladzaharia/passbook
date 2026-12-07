@@ -21,7 +21,11 @@ import { personKey, setPerson } from '../../lib/person.ts';
 import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
-import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
+import {
+  type LessonProgressMap,
+  useLessonProgress,
+  useSetLessonProgress,
+} from '../lesson/progress.ts';
 import { useLessonResume } from '../lesson/resume.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
 import { useStopTestOnlyLesson } from '../lesson/test-only-stop.ts';
@@ -196,9 +200,23 @@ export function TourHost({ children }: { children: ReactNode }) {
 
   const idle = !!lessonsSettled && !!authed && !lesson && !request && !welcome;
   useLessonResume({ idle, orgId, onPlatform, where, lessons, startLesson });
+  const saveLesson = useSetLessonProgress();
   useStopTestOnlyLesson(
     lesson?.lessonId ?? null,
-    useCallback(() => setLesson(null), []),
+    useCallback(() => {
+      // Ending it for the mode leaves the row `dismissed`, so a stale `started` never restricts later.
+      const id = lesson?.lessonId;
+      const row = id ? lessonsRef.current[id] : undefined;
+      if (id && row)
+        saveLesson(id, {
+          status: 'dismissed',
+          step: row.step,
+          chapter: row.chapter,
+          version: row.version,
+          context: row.context,
+        });
+      setLesson(null);
+    }, [lesson?.lessonId, saveLesson]),
   );
 
   const raisePointer = useCallback(() => {

@@ -208,8 +208,8 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
-      startImports(request.resume);
-      startInvites(request.resume);
+      startImports(Boolean(request.resume));
+      startInvites(Boolean(request.resume));
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);
     })();

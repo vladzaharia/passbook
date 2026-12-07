@@ -212,6 +212,31 @@ describe('practice invitation kind', () => {
     expect((await invitePost(c, 'real.person@corp.test')).status).toBe(201);
   });
 
+  it("does not restrict another org's Test invitations", async () => {
+    const c = await setup();
+    const elsewhere = await makeOrg(f());
+    await join(c.admin.user.id, elsewhere.id, 'org_admin');
+    const res = await h.call(`/api/v1/orgs/${elsewhere.id}/invitations`, {
+      method: 'POST',
+      headers: c.admin.test,
+      json: { email: 'real.person@corp.test', roles: ['read_only'] },
+    });
+    expect(res.status).toBe(201);
+    await expectProblem(await invitePost(c, 'real.person@corp.test'), 422, 'PRACTICE_ADDRESS_ONLY');
+  });
+
+  it('stops restricting once the lesson is dismissed', async () => {
+    const c = await setup();
+    await expectProblem(await invitePost(c, 'real.person@corp.test'), 422, 'PRACTICE_ADDRESS_ONLY');
+    const end = await h.call(`/api/v1/me/tours/${LESSON}?orgId=${c.org.id}`, {
+      method: 'PUT',
+      headers: { ...c.admin.test, 'x-passbook-mode': 'live' },
+      json: { status: 'dismissed', step: 0, version: 1, chapter: 0, context: null },
+    });
+    expect(end.status).toBe(200);
+    expect((await invitePost(c, 'real.person@corp.test')).status).toBe(201);
+  });
+
   it('does not restrict Live invitations', async () => {
     const c = await setup();
     const res = await h.call(`/api/v1/orgs/${c.org.id}/invitations`, {
@@ -226,7 +251,7 @@ describe('practice invitation kind', () => {
     const c = await setup();
     const unmarked = await invite(c, PRACTICE);
     // Another lesson's Discard leaves the unmarked invitation alone.
-    await post(c, '/discard', { lessonId: 'import-a-spreadsheet' });
+    expect((await post(c, '/discard', { lessonId: 'import-a-spreadsheet' })).status).toBe(200);
     expect(await revokedAt(unmarked)).toBeNull();
     // Keep it: a later Discard of the invite lesson does not revoke it.
     expect((await post(c, '/keep', { lessonId: LESSON })).status).toBe(200);

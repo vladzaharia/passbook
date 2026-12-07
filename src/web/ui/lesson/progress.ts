@@ -35,12 +35,12 @@ const RowSchema = LessonProgressSchema.extend({
 });
 const AnswerSchema = z.strictObject({ items: z.array(RowSchema) });
 
-/** A write that carries a context names the org it is for, so the server can check the entities. */
-export function lessonPath(lessonId: string, next: SetLessonProgress): string {
+/** A write inside an org names it, so the server can check context ids and note where a Test-only lesson runs. */
+export function lessonPath(lessonId: string): string {
   const scope = parseAdminPath(window.location.pathname).scope;
   const orgId = scope?.kind === 'org' ? scope.orgId : undefined;
   const base = `${PATH}/${encodeURIComponent(lessonId)}`;
-  return next.context && orgId ? `${base}?orgId=${encodeURIComponent(orgId)}` : base;
+  return orgId ? `${base}?orgId=${encodeURIComponent(orgId)}` : base;
 }
 
 /** The browser's copy for the current person; nothing when storage is blocked or the copy is bad. */
@@ -128,7 +128,7 @@ export function useSetLessonProgress(): (lessonId: string, next: SetLessonProgre
     // One write at a time, in the order made, so a late step cannot land after the end.
     scope: { id: 'lessons' },
     mutationFn: ({ lessonId, next }: { lessonId: string; next: SetLessonProgress }) =>
-      api.put(lessonPath(lessonId, next), RowSchema, next),
+      api.put(lessonPath(lessonId), RowSchema, next),
     onSuccess: (row) => {
       const map = mergeLessonProgress(
         [row],

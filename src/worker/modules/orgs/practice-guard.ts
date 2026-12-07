@@ -13,11 +13,13 @@ const LESSON = 'invite-a-member';
 export async function assertPracticeAddress(
   ctx: ServiceContext,
   auth: AuthContext,
+  orgId: string,
   email: string,
 ): Promise<void> {
   if (auth.mode !== 'test' || auth.kind !== 'session' || email === COPY.email) return;
   const lesson = await tourOfUser(ctx.env.DB, auth.userId, LESSON);
-  if (lesson?.status === 'started')
+  // The lesson row names the org it runs in; another org's Test invitations are not restricted.
+  if (lesson?.status === 'started' && lesson.context?.orgId === orgId)
     throw new ValidationError(
       'While the invite lesson runs, Test invitations go only to colleague@example.com. Finish or leave the lesson first.',
       [],

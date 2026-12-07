@@ -202,7 +202,7 @@ export async function inviteOrgMember(
   if (!parsed.success) throw new ValidationError();
   keyGrantGuard(actor, parsed.data.roles);
   await assertRolesEntitled(ctx, orgId, parsed.data.roles);
-  await assertPracticeAddress(ctx, auth, parsed.data.email);
+  await assertPracticeAddress(ctx, auth, orgId, parsed.data.email);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();
   const token = `${INVITE_PREFIX.member}${ctx.ids.token(32)}`;

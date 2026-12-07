@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { evaluate, type Snapshot } from '../../../../web/ui/lesson/evaluate.ts';
 import { COPY } from './copy.ts';
@@ -67,7 +69,7 @@ describe('invite-a-member', () => {
       '../../../../web/admin/orgs/member-invite.tsx',
       '../../../../web/admin/users/invite/invite-wizard.tsx',
     ]
-      .map((p) => readFileSync(new URL(p, import.meta.url), 'utf8'))
+      .map((p) => readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), p), 'utf8'))
       .join('\n');
     for (const id of new Set(steps.map((s) => s.target)))
       expect(src, id).toContain(`data-tour="${id}"`);
