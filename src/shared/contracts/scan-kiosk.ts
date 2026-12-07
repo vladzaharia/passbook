@@ -182,11 +182,7 @@ export const KioskViewSchema = z.strictObject({
 });
 export type KioskView = z.infer<typeof KioskViewSchema>;
 
-/**
- * `GET /scan/kiosk/config`: the privacy boundary. Settings the screen needs, the agreement words,
- * and nothing else. No staff name, role, reason, CIDR, retention or member data. No template id;
- * accepted passes only as `ScreenInfo`.
- */
+/** `GET /scan/kiosk/config`: the privacy boundary. Screen settings and agreement words only: no staff name, role, reason, CIDR, retention, member data or template id; accepted passes only as `ScreenInfo`. */
 export const KioskConfigSchema = z.strictObject({
   /** The device's name, such as "Kiosk 1", for the staff PIN card. */
   name: PlainLineSchema(80),
@@ -282,10 +278,7 @@ export const KioskStaffAdmitSchema = z.union([
 ]);
 /** Exit needs a fresh PIN with the binding. */
 export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
-/**
- * What `POST|DELETE /scan/staff` and `POST /scan/device` answer a kiosk: who is signed in and when it
- * ends, never the staff list, the workspace or the session. `expiresAt` is the idle end, null when nobody is in.
- */
+/** `POST|DELETE /scan/staff` and `POST /scan/device` to a kiosk: who is in and until when (`expiresAt`, null when nobody), never the staff list, workspace or session. */
 export const KioskStaffSessionSchema = z.strictObject({
   staff: z.strictObject({ name: z.string().max(80), role: ScanRoleSchema }).nullable(),
   expiresAt: TimestampSchema.nullable(),
