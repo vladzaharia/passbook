@@ -8,7 +8,7 @@ import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
 import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
-import { staffUsableSql } from './staff-usable.ts';
+import { type StaffScope, staffUsableSql } from './staff-usable.ts';
 
 type Db = D1Database;
 
@@ -102,7 +102,7 @@ export const adminStaffStatement = (db: Db, orgId: string, id: string): D1Prepar
 export const managerRosterStatement = (
   db: Db,
   orgId: string,
-  mode: Mode,
+  mode: StaffScope,
   deskOk = false,
 ): D1PreparedStatement =>
   stmt(
@@ -121,7 +121,7 @@ export const pinOnlyCandidatesStatement = (
   db: Db,
   orgId: string,
   tag: string,
-  mode: Mode,
+  mode: StaffScope,
 ): D1PreparedStatement =>
   stmt(
     db,
@@ -139,7 +139,7 @@ export const approverStatement = (
   db: Db,
   orgId: string,
   staffId: string | undefined,
-  mode: Mode,
+  mode: StaffScope,
   deskOk = false,
 ) =>
   staffId

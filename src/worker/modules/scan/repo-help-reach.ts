@@ -3,7 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { all } from '../../platform/db.ts';
 import { managersStmt } from './repo-counts.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
-import { staffUsableAs } from './staff-usable.ts';
+import { type StaffScope, staffUsableAs } from './staff-usable.ts';
 
 interface ReachRow {
   staff_via: string | null;
@@ -36,7 +36,7 @@ export function reachRows(
       WHERE s.org_id = ? AND s.mode = ? AND d.session_id = ? AND s.id <> ?
         AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL AND s.staff_id IS NOT NULL
         AND d.admin_user_id IS NULL${notSelf} AND s.device_role = 'scan'
-        AND st.role IN (${at.needs === 'manager' ? "'manager'" : "'desk', 'manager'"}) AND ${staffUsableAs('s.mode', 'st')} AND ${live.sql}`,
+        AND st.role IN (${at.needs === 'manager' ? "'manager'" : "'desk', 'manager'"}) AND ${staffUsableAs('s.mode', 'st', 's.id')} AND ${live.sql}`,
     [
       at.orgId,
       at.mode,
@@ -49,6 +49,10 @@ export function reachRows(
 }
 
 /** Someone with a role that can answer a help request. */
-export async function respondersExist(db: D1Database, orgId: string, mode: Mode): Promise<boolean> {
+export async function respondersExist(
+  db: D1Database,
+  orgId: string,
+  mode: StaffScope,
+): Promise<boolean> {
   return (await managersStmt(db, orgId, mode, true).first<{ has: number }>())?.has === 1;
 }

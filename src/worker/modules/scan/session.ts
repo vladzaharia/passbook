@@ -40,6 +40,7 @@ import {
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
+import { staffScope } from './staff-usable.ts';
 
 export async function buildSession(
   context: ServiceContext,
@@ -104,7 +105,7 @@ async function sessionFor(
     actor.principal === 'admin'
       ? userNameStmt(db, actor.actor.id)
       : listStaff
-        ? staffListStmt(db, actor.orgId, actor.mode)
+        ? staffListStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id))
         : null;
   const sealStmt =
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
@@ -117,7 +118,7 @@ async function sessionFor(
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
   const helpStmt = helpDeviceMayRaise(actor)
-    ? managersStmt(db, actor.orgId, actor.mode, true)
+    ? managersStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id), true)
     : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;

@@ -26,6 +26,7 @@ import {
 } from './staff-pin.ts';
 import { pinOnlyDecision } from './staff-pin-decide.ts';
 import { pinMatcher, pinTag } from './staff-pin-hash.ts';
+import { staffScope } from './staff-usable.ts';
 
 /** Past this many active staff a PIN alone is not accepted: a name is asked for. */
 export const PIN_ONLY_MAX_STAFF = 100;
@@ -169,7 +170,7 @@ export async function checkPinOnly(
   const { orgId } = scanner;
   const scannerId = scanner.id;
   const [lock, setting, total, zone] = await db.batch([
-    ...pinOnlyGateStatements(db, orgId, scanner.mode),
+    ...pinOnlyGateStatements(db, orgId, staffScope(scanner.mode, scanner.id)),
     orgTimeZoneStmt(db, orgId),
   ]);
   const staff = countOf(total) ?? 0;
@@ -211,7 +212,7 @@ export async function checkPinOnly(
   try {
     const tag = await pinTag(ctx.env, orgId, pin);
     const results = await db.batch([
-      pinOnlyCandidatesStatement(db, orgId, tag, scanner.mode),
+      pinOnlyCandidatesStatement(db, orgId, tag, staffScope(scanner.mode, scanner.id)),
       ...reservation.stmts,
     ]);
     const keyEnv = captureCredentialKeyEnv(ctx.env);
