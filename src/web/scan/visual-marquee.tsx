@@ -1,8 +1,10 @@
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { STAFF_ACT_COPY } from '../../shared/copy/staff-sheet.ts';
+import { customerDisplayDefaults } from '../../shared/scan-screen-defaults.ts';
 import { ATTRACT_MS } from './marquee/idle.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import type { MarqueeExtras } from './marquee/presets/types.ts';
+import { howtoOn, screenModules } from './marquee/screen-wiring.tsx';
 import { StaffMenu } from './marquee/staff-menu.tsx';
 import { VSTYLES } from './marquee/styles/index.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
@@ -208,6 +210,17 @@ function modulesFromUrl(params: URLSearchParams) {
   );
 }
 
+/** The door's info as production sends it, for `?wired=1`: the default modules through the real wiring. */
+const WIRED_INFO = {
+  media: ['wallet', 'print', 'tag'],
+  passes: PASSES,
+  more: 0,
+  ways: ['camera', 'nfc', 'typed'],
+  liveCodeMark: true,
+} as unknown as Parameters<typeof screenModules>[1];
+const wiredSettings = () =>
+  customerDisplayDefaults() as unknown as Parameters<typeof screenModules>[0];
+
 /** `?mods=hours,event,getpass,message,wifi,help` fills the modules slot with the info modules. */
 function infoModules(params: URLSearchParams) {
   const on = (params.get('mods') ?? '').split(',');
@@ -247,7 +260,16 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}
-      modules={infoModules(params) ?? modulesFromUrl(params)}
+      modules={
+        params.get('wired') === '1'
+          ? screenModules(wiredSettings(), WIRED_INFO)
+          : (infoModules(params) ?? modulesFromUrl(params))
+      }
+      howto={
+        params.get('wired') === '1'
+          ? howtoOn(wiredSettings(), WIRED_INFO)
+          : params.get('modules') === 'both' || params.get('modules') === 'howto'
+      }
       seal={params.get('seal') === '1'}
       style={scanBrandStyle({ accent: '#0b7a6f', logo: null })}
     />

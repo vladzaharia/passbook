@@ -17,7 +17,7 @@ import { customerLook } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { resolvedPreset } from '../marquee/resolved-preset.ts';
-import { cueNfc, screenModules, sealOf } from '../marquee/screen-wiring.tsx';
+import { cueNfc, howtoOn, screenModules, sealOf } from '../marquee/screen-wiring.tsx';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
@@ -164,6 +164,7 @@ export function LiveScreen({
         nfc={cueNfc(session.screenInfo, getNativeCapabilities()?.nfc?.available === true)}
         modules={screenModules(display, session.screenInfo, look.edge)}
         seal={sealOf(view, session.screenInfo)}
+        howto={howtoOn(display, session.screenInfo)}
         staff={
           api ? (
             <StaffEntry

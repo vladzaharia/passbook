@@ -16,6 +16,12 @@ describe('the LiveCode seal', () => {
     expect(s?.textContent).toBe('LiveCode');
     expect(s?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
+  it('sits in the verdict group, after the validity line, not as a free-floating mark', () => {
+    const c = show({ tone: 'accepted', seal: true, until: 'Good until 10 PM' });
+    const s = seal(c);
+    expect(s?.closest('.bdy')).not.toBeNull();
+    expect(s?.previousElementSibling?.textContent).toBe('Good until 10 PM');
+  });
   it('is absent when the seal is off or unset', () => {
     expect(seal(show({ tone: 'accepted', seal: false }))).toBeNull();
     expect(seal(show({ tone: 'accepted' }))).toBeNull();

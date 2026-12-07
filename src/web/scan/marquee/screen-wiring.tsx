@@ -91,3 +91,16 @@ export const sealOf = (
 /** The reader cue says Tap when the door reads NFC; without info, when the device does. */
 export const cueNfc = (info: Pick<ScreenInfo, 'ways'> | undefined, device: boolean): boolean =>
   info && info.ways.length > 0 ? info.ways.includes('nfc') : device;
+
+/** The how-to list is among the modules on screen: the reader cue then keeps only its arrow. */
+export function howtoOn(
+  settings: CustomerDisplaySettings | undefined,
+  info: Pick<ScreenInfo, 'ways'> | undefined,
+): boolean {
+  return (
+    !!settings &&
+    !!info &&
+    info.ways.length > 0 &&
+    ordered(settings).some((m) => m.kind === 'howto')
+  );
+}

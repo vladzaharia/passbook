@@ -10,7 +10,7 @@ import { toneOfStatus } from './bridge-tone.ts';
 import { usePreset } from './marquee/defaults.ts';
 import { customerLook } from './marquee/display-settings.ts';
 import { MarqueeScreen } from './marquee/marquee-screen.tsx';
-import { cueNfc, screenModules, sealOf } from './marquee/screen-wiring.tsx';
+import { cueNfc, howtoOn, screenModules, sealOf } from './marquee/screen-wiring.tsx';
 import { viewExtras, viewTitle } from './marquee/view-props.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
 import { useScreenCue } from './sound/use-screen-cue.ts';
@@ -133,6 +133,7 @@ export function CustomerDisplayPage() {
       nfc={cueNfc(display.screenInfo, false)}
       modules={screenModules(settings, display.screenInfo, look.edge)}
       seal={sealOf(view, display.screenInfo)}
+      howto={howtoOn(settings, display.screenInfo)}
       style={scanBrandStyle({ accent: display.branding?.accent ?? null, logo: null })}
     />
   );

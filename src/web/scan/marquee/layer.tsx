@@ -5,7 +5,6 @@ import { Cue } from './cue.tsx';
 import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
 import { PausedBody } from './idle.tsx';
 import { layerHooks, PRESETS } from './presets/index.ts';
-import { Seal } from './seal.tsx';
 import { ValidatorBody } from './validator.tsx';
 import { slotOf } from './words.ts';
 
@@ -46,10 +45,18 @@ export function Layer({
   const edge = c.edge ?? DEFAULT_READER_EDGE;
   const nfc = c.nfc ?? false;
   // The cue is the content the preset's cue slot waits for; every preset draws it there.
-  const content: LayerContent =
-    idle && !paused
-      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
-      : c;
+  // The seal draws only on a verified entry, in the verdict group (Extras), never on a hold or pause.
+  const sealed = c.seal === true && slot.kind === 'in' && !paused;
+  const content: LayerContent = {
+    ...(idle && !paused
+      ? {
+          ...c,
+          title: welcomeOf(nfc, c.title),
+          cue: c.cue ?? <Cue edge={edge} nfc={nfc} bare={c.howto === true} />,
+        }
+      : c),
+    seal: sealed,
+  };
   const preset = c.preset ? PRESETS[c.preset] : undefined;
   // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
   const h = paused ? null : layerHooks(c);
@@ -89,7 +96,6 @@ export function Layer({
           </Copy>
         </>
       )}
-      {c.seal && slot.kind === 'in' && !paused ? <Seal /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>

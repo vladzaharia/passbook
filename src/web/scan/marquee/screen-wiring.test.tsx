@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { CustomerDisplaySettings } from '../../../shared/contracts/scan-customer-display.ts';
-import { cueNfc, screenModules, sealOf } from './screen-wiring.tsx';
+import { cueNfc, howtoOn, screenModules, sealOf } from './screen-wiring.tsx';
 
 const info = {
   media: ['wallet', 'tag'],
@@ -84,5 +84,15 @@ describe('sealOf and cueNfc', () => {
     expect(cueNfc({ ways: ['nfc'] }, false)).toBe(true);
     expect(cueNfc({ ways: [] }, true)).toBe(true);
     expect(cueNfc(undefined, false)).toBe(false);
+  });
+});
+
+describe('howtoOn', () => {
+  it('is true only when the how-to module is on and there are ways to show', () => {
+    expect(howtoOn(settings([on('howto')]), info)).toBe(true);
+    expect(howtoOn(settings([{ ...on('howto'), on: false }]), info)).toBe(false);
+    expect(howtoOn(settings([on('help')]), info)).toBe(false);
+    expect(howtoOn(settings([on('howto')]), { ...info, ways: [] })).toBe(false);
+    expect(howtoOn(undefined, info)).toBe(false);
   });
 });

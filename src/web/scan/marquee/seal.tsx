@@ -9,8 +9,10 @@ import './seal.css';
 export function Seal() {
   return (
     <div className="mq-seal" data-testid="marquee-seal">
-      <LiveCodeMark size={48} tone="mono" state="sealed" decorative />
-      <span className="mq-seal-word">{LIVE_CODE_CUE_COPY.word}</span>
+      <span className="mq-seal-in">
+        <LiveCodeMark size={48} tone="mono" state="sealed" decorative />
+        <span className="mq-seal-word">{LIVE_CODE_CUE_COPY.word}</span>
+      </span>
     </div>
   );
 }

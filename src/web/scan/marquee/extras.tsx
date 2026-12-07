@@ -1,6 +1,7 @@
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import type { LayerContent } from './content.ts';
 import './extras.css';
+import { Seal } from './seal.tsx';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -29,7 +30,7 @@ export function Extras({
   from?: number;
 }) {
   const until = saysUntil(c.until, shown) ? undefined : c.until;
-  if (!until && !c.progress) return null;
+  if (!until && !c.progress && !c.seal) return null;
   const { progress } = c;
   const text = progress
     ? CUSTOMER_COPY.ofGoal
@@ -43,6 +44,7 @@ export function Extras({
           {until}
         </p>
       ) : null}
+      {c.seal ? <Seal /> : null}
       {progress ? (
         <div className="pg stg" style={stg(from + 1)} role="img" aria-label={text}>
           <span className="pg-dots" aria-hidden="true">

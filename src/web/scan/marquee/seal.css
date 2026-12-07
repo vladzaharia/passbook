@@ -1,18 +1,19 @@
-/* The LiveCode seal on a verified entry: the mark first, the word slides out after 220 ms. */
+/* The LiveCode seal on a verified entry: in the verdict group under the validity line, the mark
+   first, the word slides out after 220 ms. Left edge of the words; centred where the body is. */
 .mq-seal {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: max(5vmin, env(safe-area-inset-bottom, 0px));
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
+  align-self: stretch;
+  text-align: inherit;
+  margin-block-start: var(--s3, 1.2vmin);
   color: var(--w-ok-on);
   font-size: clamp(14px, 2.4vmin, 28px);
   font-weight: 700;
   letter-spacing: 0.02em;
   pointer-events: none;
+}
+.mq-seal-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
 }
 .mq-seal svg {
   flex: none;
