@@ -3,6 +3,7 @@ import {
   filterDoc,
   migrateScanDisplay,
 } from '../../../passkit/template/scan-display/index.ts';
+import { readScanDisplay } from '../../../passkit/template/scan-display/read.ts';
 import type {
   ScanDisplayDoc,
   ScanPanelDoc,
@@ -80,7 +81,8 @@ export function authorizedDocument(
   if (current === found.template) return selected;
   const originals = [found.template, current].map((template) =>
     migrateScanDisplay(
-      template.manifest.scan?.display ?? defaultScanDisplay(template.manifest, found.passJson),
+      readScanDisplay(template.manifest.scan?.display) ??
+        defaultScanDisplay(template.manifest, found.passJson),
     ),
   );
   const policies = originals.map((policy) => filterDoc(policy, role, terminal));

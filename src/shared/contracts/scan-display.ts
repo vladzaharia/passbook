@@ -29,16 +29,20 @@ export const SCAN_PRESET_KINDS = [
   'custom',
 ] as const;
 
-const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
-  const ScanChipSchema = z.object({
+/**
+ * `obj` is `z.strictObject` for what the server writes (a chip, row or panel with a key this
+ * contract does not name is refused) and `z.object` for what a client reads (extra keys dropped).
+ */
+const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>, obj: typeof z.strictObject) => {
+  const ScanChipSchema = obj({
     id: z.string(),
     text: z.string().min(1).max(16),
     tone: ScanDisplayToneSchema,
     icon: Icon.nullable(),
   });
 
-  const ColumnItemSchema = z.object({ label: z.string().max(12), value: z.string().max(16) });
-  const HistoryItemSchema = z.object({
+  const ColumnItemSchema = obj({ label: z.string().max(12), value: z.string().max(16) });
+  const HistoryItemSchema = obj({
     at: z.number().int().nullable(),
     when: z.string().nullable(),
     amount: z.string().nullable(),
@@ -49,13 +53,13 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
   });
 
   const ScanDisplayRowSchema = z.discriminatedUnion('type', [
-    z.object({
+    obj({
       type: z.literal('heading'),
       id: z.string(),
       text: z.string().max(24),
       detail: z.string().max(24).nullable(),
     }),
-    z.object({
+    obj({
       type: z.literal('field'),
       id: z.string(),
       label: z.string().max(20),
@@ -63,7 +67,7 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
       icon: Icon.nullable(),
       strong: z.boolean(),
     }),
-    z.object({
+    obj({
       type: z.literal('big'),
       id: z.string(),
       label: z.string().max(20).nullable(),
@@ -87,7 +91,7 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
           message: 'A big row holds values of 8 characters at most.',
         },
       ),
-    z.object({
+    obj({
       type: z.literal('progress'),
       id: z.string(),
       value: z.number(),
@@ -98,7 +102,7 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
       rewards: z.number().int().nonnegative(),
       caption: z.string().max(48),
     }),
-    z.object({
+    obj({
       type: z.literal('money'),
       id: z.string(),
       label: z.string().max(20).nullable(),
@@ -113,13 +117,13 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
       low: z.boolean(),
       pending: z.array(z.string()).max(6),
     }),
-    z.object({
+    obj({
       type: z.literal('history'),
       id: z.string(),
       items: z.array(HistoryItemSchema).max(6),
       empty: z.string().nullable(),
     }),
-    z.object({
+    obj({
       type: z.literal('image'),
       id: z.string(),
       source: z.enum(['thumbnail', 'strip']),
@@ -128,19 +132,19 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
       title: z.string().max(32).nullable(),
       detail: z.string().max(40).nullable(),
     }),
-    z.object({
+    obj({
       type: z.literal('chips'),
       id: z.string(),
       items: z.array(ScanChipSchema).min(1).max(4),
     }),
-    z.object({
+    obj({
       type: z.literal('list'),
       id: z.string(),
       pair: z.boolean(),
       oneLine: z.boolean(),
       items: z
         .array(
-          z.object({
+          obj({
             id: z.string(),
             icon: Icon,
             text: z.string().max(32),
@@ -150,17 +154,17 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
         .min(1)
         .max(4),
     }),
-    z.object({
+    obj({
       type: z.literal('note'),
       id: z.string(),
       text: z.string().max(140),
       tone: ScanNoteToneSchema,
       icon: Icon.nullable(),
     }),
-    z.object({ type: z.literal('divider'), id: z.string() }),
+    obj({ type: z.literal('divider'), id: z.string() }),
   ]);
 
-  const ScanDisplayPanelSchema = z.object({
+  const ScanDisplayPanelSchema = obj({
     id: z.string(),
     kind: z.enum(SCAN_PRESET_KINDS),
     title: z.string().max(24).nullable(),
@@ -197,11 +201,11 @@ const displaySchemas = (Icon: z.ZodType<ScanIcon, unknown>) => {
   return { ScanChipSchema, ScanDisplayRowSchema, ScanDisplayPanelSchema, ScanDisplaySchema };
 };
 
-const strict = displaySchemas(ScanIconSchema);
+const strict = displaySchemas(ScanIconSchema, z.strictObject);
 export const { ScanChipSchema, ScanDisplayRowSchema, ScanDisplayPanelSchema, ScanDisplaySchema } =
   strict;
 /** The outcome's `display` as a scanner client parses it: tolerant of icon ids it does not know. */
-const read = displaySchemas(ScanIconReadSchema);
+const read = displaySchemas(ScanIconReadSchema, z.object as unknown as typeof z.strictObject);
 export const ScanDisplayReadSchema = read.ScanDisplaySchema;
 export const ScanChipReadSchema = read.ScanChipSchema;
 export const ScanDisplayPanelReadSchema = read.ScanDisplayPanelSchema;

@@ -1,5 +1,6 @@
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import { HIDDEN_STOP_LABEL } from '../../../passkit/template/scan-display/privacy.ts';
+import { readScanDisplay } from '../../../passkit/template/scan-display/read.ts';
 import type { PassJson, PassStyle } from '../../../passkit/types.ts';
 import { PASS_STYLES } from '../../../passkit/types.ts';
 import type { Channel } from '../../../shared/contracts/channels.ts';
@@ -227,7 +228,7 @@ export async function foundOf(
     const rules = c.checkInRules ?? {};
     const scan = scanOf(template.manifest);
     // A custom scan screen rides the plan in Live (Test is waived): without it the default screen shows.
-    const configured = scanOf(activeTemplate.manifest).display;
+    const configured = readScanDisplay(scanOf(activeTemplate.manifest).display);
     const display =
       configured &&
       c.pass.mode === 'live' &&
