@@ -1,12 +1,11 @@
-import { TAG_JOB_STARTS_PER_TAG } from '../../../shared/contracts/nfc-tag-jobs-core.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
-import { tenantCheck } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { programError } from './program-recover.ts';
 import { unhex } from './program-seal.ts';
 import { bindKeying, keyingByProgram, moveKeying } from './repo-keying.ts';
+import { keyingsBelowCap, noStationKey } from './repo-keying-checks.ts';
 import {
   type ProgramAuthority,
   type ProgramKeyset,
@@ -38,22 +37,7 @@ export function keyingChecks(a: ProgramAuthority, bind = false): Check[] {
       undefined,
       'stale',
     ),
-    ...(bind
-      ? [
-          tenantCheck(
-            'limit',
-            `(SELECT COALESCE(SUM(k.attempts), 0) FROM nfc_tag_keying k JOIN nfc_tag_keying r ON r.id = ?
-               WHERE k.org_id = {org} AND k.mode = {mode} AND k.job_id = r.job_id AND k.tag_ref = r.tag_ref) < ?`,
-            [a.keying.id, TAG_JOB_STARTS_PER_TAG],
-          ),
-          tenantCheck(
-            'config',
-            `NOT EXISTS (SELECT 1 FROM api_key_keysets b JOIN api_keys ak ON ak.id = b.key_id
-                WHERE ak.org_id = {org} AND b.keyset_id = ?)`,
-            [a.keysetId],
-          ),
-        ]
-      : []),
+    ...(bind ? [keyingsBelowCap(a.keying.id), noStationKey(a.keysetId)] : []),
   ];
 }
 

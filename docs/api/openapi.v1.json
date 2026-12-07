@@ -148695,6 +148695,9 @@
                   true
                 ]
               },
+              "pageKeying": {
+                "type": "boolean"
+              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -148725,6 +148728,9 @@
                 "enum": [
                   true
                 ]
+              },
+              "pageKeying": {
+                "type": "boolean"
               },
               "metaKey": {
                 "type": "string",

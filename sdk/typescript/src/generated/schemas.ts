@@ -5729,11 +5729,13 @@ export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   metaKey: string;
   fileKey: string;
 } | {

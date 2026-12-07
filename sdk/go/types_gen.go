@@ -6958,6 +6958,7 @@ type NfcKeysetsCreateParams1 struct {
 	Name          string `json:"name"`
 	Diversify     *bool  `json:"diversify,omitempty"`
 	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	PageKeying    *bool  `json:"pageKeying,omitempty"`
 	Generate      bool   `json:"generate"`
 }
 
@@ -6965,6 +6966,7 @@ type NfcKeysetsCreateParams2 struct {
 	Name          string `json:"name"`
 	Diversify     *bool  `json:"diversify,omitempty"`
 	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	PageKeying    *bool  `json:"pageKeying,omitempty"`
 	MetaKey       string `json:"metaKey"`
 	FileKey       string `json:"fileKey"`
 }
