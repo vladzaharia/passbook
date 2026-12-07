@@ -61,7 +61,12 @@ export function TopBar({
           aria-controls="dev-menu"
         />
       }
-      brand={<Wordmark to={PATHS.home} reload hello={false} surface={surface} tight />}
+      brand={
+        // The box decides compact by its own width (wordmark.css); a fixed 12.5rem once the nav sits beside it.
+        <div className="wl-lk-box min-w-0 flex-1 min-[1180px]:w-[12.5rem] min-[1180px]:flex-none">
+          <Wordmark to={PATHS.home} reload hello={false} surface={surface} />
+        </div>
+      }
       nav={
         // The wrapper keeps the nav out of the flex row (display: contents); it shows from 1180 px (dev-layout.css).
         <div className="dev-nav">

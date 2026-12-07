@@ -84,14 +84,16 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   const bar: NonNullable<AppShellProps['bar']> = {
     // Below lg the sidebar is a drawer: its button and the mark open the bar.
     brand: (
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
         <IconButton
           label="Menu"
           data-tour="nav-menu"
           icon={<Menu aria-hidden />}
           onClick={() => setNavOpen(true)}
         />
-        <Wordmark to={home} surface={SURFACE_WORDS.console} tight />
+        <div className="wl-lk-box min-w-0 flex-1">
+          <Wordmark to={home} surface={SURFACE_WORDS.console} />
+        </div>
       </div>
     ),
     nav: (

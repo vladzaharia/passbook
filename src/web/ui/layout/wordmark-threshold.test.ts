@@ -27,6 +27,11 @@ describe('lockup compact threshold', () => {
     expect(px(sheetW / 4) - 1 - 32 - 8 - 44).toBeGreaterThanOrEqual(px(threshold));
   });
 
+  it('puts the phone bar and Developers lockups in a sized container', () => {
+    expect(read('./admin-layout.tsx')).not.toMatch(/Wordmark[^>]*\btight\b/);
+    expect(read('../../developers/pages/layout.tsx')).toContain('wl-lk-box min-w-0 flex-1');
+  });
+
   it('gives the sheet lockup the room: min-w-0 flex-1', () => {
     expect(read('./admin-layout.tsx')).toContain('className="wl-lk-box min-w-0 flex-1"');
   });

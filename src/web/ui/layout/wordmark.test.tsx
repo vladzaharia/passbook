@@ -33,13 +33,13 @@ describe('every wordmark wears the face', () => {
     expect(word).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('in the phone top bar, "PassBook" drops below 26 rem and the mark, bar and word stay; the sidebar keeps it', async () => {
+  it('in the phone top bar and the sidebar the lockup sits in its own container, so its width decides, never the viewport', async () => {
     await renderApp('/admin', { session: 'admin' });
     const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
-    const dropped = links.map((link) =>
-      link.querySelector('.wl-lk > span:not([aria-hidden])')?.classList.contains('wl-lk-tight'),
-    );
-    expect(dropped).toEqual([false, true]);
+    for (const link of links) {
+      expect(link.closest('.wl-lk-box')).not.toBeNull();
+      expect(link.querySelector('.wl-lk-tight')).toBeNull();
+    }
     for (const link of links) {
       expect(link.querySelector('.wl-lk-bar')).not.toBeNull();
       expect(link.querySelector('.wl-lk-word')).not.toBeNull();

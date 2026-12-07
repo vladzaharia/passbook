@@ -61,7 +61,7 @@ export function Wordmark({
   reload?: boolean;
   /** The surface this lockup sits on (Console, Workbench, Developers): a foil bar, then the word. `null` is the bare wordmark in the lockup's markup, so a later surface can arrive with the bar and word. */
   surface?: string | null;
-  /** In the phone top bar and the Developers header: below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
+  /** Sign-in header only (no container box): below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
   tight?: boolean;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
