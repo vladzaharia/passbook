@@ -42,7 +42,7 @@ public final class CustomerDisplayHelloTest {
         return new JSONObject(out);
     }
 
-    private static boolean keepsLevel(JSONArray got) {
+    private static boolean keepsLevel(JSONArray got) throws Exception {
         assertEquals(1, got.length());
         return new JSONObject(got.getString(0)).has("level");
     }
