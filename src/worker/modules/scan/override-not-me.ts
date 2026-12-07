@@ -4,8 +4,8 @@ import { grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { NotFoundError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { codeHashOfColumn } from '../passes/scan-code-at-rest.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addBadgeDisowned } from './repo-approvals.ts';
 import { type OverrideReceipt, receiptOf } from './repo-override.ts';
@@ -72,7 +72,7 @@ export async function endDisowned(
   addBadgeDisowned(g, {
     id: r.badgeId,
     now,
-    codeHash: r.scanCode ? await sha256Hex(r.scanCode) : null,
+    codeHash: r.scanCode ? await codeHashOfColumn(r.scanCode) : null,
   });
   g.add(
     audited(g, ctx, {

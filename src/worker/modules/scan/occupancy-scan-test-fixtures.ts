@@ -1,6 +1,6 @@
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { makeDoor, makeZone, uid } from './access-test-fixtures.ts';
 import { act, HOUR, kit, out } from './act-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
@@ -46,7 +46,7 @@ export async function zoneDoor(tpl: string, zoneIds: string[], direction?: 'in' 
 /** Scan at a door; `direction` is the pinned or dock direction. */
 export const scanAt = async (
   d: { headers: Record<string, string> },
-  pass: Pass,
+  pass: IssuedPass,
   direction?: 'in' | 'out',
 ): Promise<ScanOutcome> =>
   out(
