@@ -7,7 +7,7 @@ type Release = Awaited<ReturnType<typeof publishTemplateVersion>>;
 type Manifest = {
   bindings: { to?: { barcode?: unknown; prop?: string }; value?: unknown }[];
   inputs: { required?: string[]; properties: Record<string, unknown> };
-  scan: { roles?: Record<string, string> };
+  scan: { roles?: Record<string, string>; actions?: Record<string, unknown>[] };
 };
 
 const EMAIL_INPUT = { type: 'string', 'x-label': 'Email', maxLength: 120 };
@@ -70,6 +70,7 @@ export async function issue(
   template: { id: string; release: Release },
   input: Record<string, unknown>,
   email?: string,
+  rules: { mode: string } | null = { mode: 'in_out' },
 ) {
   const pass = await api.send(
     'POST',
@@ -86,7 +87,7 @@ export async function issue(
     },
     { 'Idempotency-Key': uid('idem'), 'x-passbook-mode': 'live' },
   );
-  await api.send('PUT', `/api/v1/passes/${pass.id}/check-in`, { rules: { mode: 'in_out' } });
+  if (rules) await api.send('PUT', `/api/v1/passes/${pass.id}/check-in`, { rules });
   return pass as { id: string };
 }
 

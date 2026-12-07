@@ -1,9 +1,9 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { CUSTOMER_COPY } from '../src/shared/copy/scan-customer.ts';
 import { BADGE_IN_COPY } from '../src/shared/copy/staff-sheet.ts';
-import { type Api, recentAdminApi } from './helpers/api.ts';
+import { type Api, GENERIC_BLUEPRINT, recentAdminApi, uid } from './helpers/api.ts';
 import { setBadgesEnabled } from './helpers/badge-setup.ts';
-import { holdHotspot, keys, makeKiosk, memberTemplate, pairedKiosk } from './helpers/kiosk.ts';
+import { cloneEdited, holdHotspot, keys, makeKiosk, pairedKiosk } from './helpers/kiosk.ts';
 import { type PinnedBadge, pinnedBadge, refuseAtDesk } from './helpers/kiosk-badge.ts';
 import { d1 } from './helpers/platform-root.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
@@ -18,7 +18,7 @@ const A = BADGE_IN_COPY.approve;
 let api: Api;
 let context: BrowserContext;
 let page: Page;
-let template: Awaited<ReturnType<typeof memberTemplate>>;
+let template: Awaited<ReturnType<typeof cloneEdited>>;
 let orgId: string;
 let deviceId: string;
 let manager: PinnedBadge;
@@ -27,7 +27,13 @@ let door: PinnedBadge;
 test.beforeAll(async ({ browser }) => {
   api = await recentAdminApi();
   orgId = readSeed().org.id;
-  template = await memberTemplate(api, orgId);
+  // The refusal Admit anyway can lift: the action's own once-only repeat, not an entry rule (a `single` session is refused for good).
+  template = await cloneEdited(api, orgId, GENERIC_BLUEPRINT, uid('Kiosk member'), (m) => {
+    for (const b of m.bindings)
+      if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{memberId}}';
+    m.inputs.properties.email = { type: 'string', 'x-label': 'Email', maxLength: 120 };
+    m.scan.actions = [{ id: 'enter', label: 'Check in', kind: 'check_in', repeat: 'once' }];
+  });
   await setBadgesEnabled(api, orgId, true);
   manager = await pinnedBadge(browser, api, orgId, 'manager', MANAGER_PIN);
   door = await pinnedBadge(browser, api, orgId, 'door', DOOR_PIN);
@@ -40,9 +46,7 @@ test.afterAll(async () => {
 
 // Each test pairs its own kiosk: a paired kiosk is not reloaded (see 99-kiosk-staff.spec.ts).
 test.beforeEach(async ({ browser }) => {
-  const kiosk = await makeKiosk(api, orgId, [template.id], {
-    settings: { checkIn: { mode: 'single' } },
-  });
+  const kiosk = await makeKiosk(api, orgId, [template.id]);
   deviceId = kiosk.device.id;
   ({ context, page } = await pairedKiosk(browser, kiosk.code));
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
@@ -67,9 +71,7 @@ async function reviewSheet() {
   await expect(page.getByTestId('kiosk-approve')).toBeVisible();
 }
 
-// Product bug: a refusal from a session or pass `single` mode is `hard` (resolve-evaluate.ts:299-305), so
-// Admit anyway (SOFT_REASONS lists already_done, staff-menu.ts:31) returns see_desk and audits KIOSK_NO_REFUSAL.
-test.fixme('a refused scan, the manager badge and PIN, then Admit anyway admits the guest once', async () => {
+test('a refused scan, the manager badge and PIN, then Admit anyway admits the guest once', async () => {
   await reviewSheet();
   await expect(page.getByTestId('kiosk-approve-guest')).toContainText(A.reason.already_done);
   await page.getByTestId('kiosk-approve-admit').click();

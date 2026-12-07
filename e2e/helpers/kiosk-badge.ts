@@ -60,7 +60,8 @@ export async function refuseAtDesk(
   holder: string,
 ) {
   const memberId = uid('REF').toUpperCase();
-  const pass = await issue(api, orgId, template, { holder, memberId });
+  // No pass-level entry rule: the action's own once-only repeat refuses the second read, and that refusal can be lifted.
+  const pass = await issue(api, orgId, template, { holder, memberId }, undefined, null);
   const scanCode = d1<{ scan_code: string }>(
     `SELECT scan_code FROM passes WHERE id = '${pass.id}'`,
   )[0]?.scan_code;

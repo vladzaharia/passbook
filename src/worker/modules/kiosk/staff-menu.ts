@@ -27,7 +27,11 @@ import { lastRefusalOf } from './repo-staff-menu.ts';
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
-/** Admit anyway is for soft refusals only; anything else stays refused. */
+/**
+ * Admit anyway is for soft refusals only; anything else stays refused. A refusal from a pass or kiosk
+ * entry rule (`checkIn` single or daily, resolve-evaluate's `hard`) shares these reasons but the scan's
+ * own act still refuses it, so it answers see_desk.
+ */
 export const SOFT_REASONS = new Set([
   'capacity_full',
   'already_done',
