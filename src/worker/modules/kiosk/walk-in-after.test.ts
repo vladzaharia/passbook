@@ -64,7 +64,7 @@ describe.each([
 });
 
 describe('a throw out of createPassIdempotent after the pass committed', () => {
-  it('is settled: see_desk, the slot stays spent, the check-in is written and a replay writes nothing', async () => {
+  it('is settled: welcome without a handoff, the slot stays spent, the check-in is written and a replay writes nothing', async () => {
     const paired = await fx.pair([], {}, { handoff: 'email' });
     const db = fx.kit.env.DB;
     const prepare = db.prepare.bind(db);
@@ -77,14 +77,17 @@ describe('a throw out of createPassIdempotent after the pass committed', () => {
     const b = fx.body({ acceptances: [] });
     const res = await post(b, paired);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual(SEE_DESK);
+    const first = (await res.json()) as Record<string, unknown>;
+    expect(first.screen).toBe('welcome');
+    expect(first).not.toHaveProperty('handoff');
+    expect(first).not.toHaveProperty('maskedEmail');
     spy.mockRestore();
     const [passes, , , scans] = [...(await state()), await fx.count('scans')];
     expect(passes).toBe(1);
     expect(scans).toBeGreaterThan(0);
     expect(await spent()).toBe(1);
     const before = await state();
-    expect(await (await post(b, paired)).json()).toEqual(SEE_DESK);
+    expect(await (await post(b, paired)).json()).toEqual(first);
     expect(await state()).toEqual(before);
     expect(await spent()).toBe(1);
   });
@@ -101,12 +104,13 @@ describe('a run that finds the pass already has its acceptances', () => {
       return prepare(sql);
     });
     const b = fx.body();
-    expect(await (await post(b, agreed)).json()).toEqual(SEE_DESK);
+    expect(await (await post(b, agreed)).json()).toMatchObject({ screen: 'welcome' });
     const once = await state();
     expect(once[1]).toBe(1);
     // The settled answer is lost (a crash before it was stored): the retry re-runs the whole request.
     await run(db, 'DELETE FROM idempotent_requests');
-    expect(await (await post(b, agreed)).json()).toEqual(SEE_DESK);
+    // Same key, no stored answer: the guest is already checked in, so the re-run still answers welcome.
+    expect(await (await post(b, agreed)).json()).toMatchObject({ screen: 'welcome' });
     spy.mockRestore();
     expect(await state()).toEqual(once);
   });
@@ -193,9 +197,16 @@ describe('the real seams', () => {
     const first = (await (await post(b, paired)).json()) as {
       screen: string;
       hostNotified?: boolean;
+      hostName?: string;
       handoff?: { id: string; url: string };
     };
-    expect(first).toMatchObject({ screen: 'welcome', hostNotified: true });
+    expect(first).toMatchObject({ screen: 'welcome', hostNotified: true, hostName: 'Sam' });
+    const rows = await all<{ body: string }>(
+      fx.kit.env.DB,
+      'SELECT body FROM idempotent_requests WHERE key = ?',
+      [b.idempotencyKey],
+    );
+    expect(rows[0]?.body ?? '').not.toContain('Sam');
     expect(first.handoff?.url).toMatch(/^https:\/\/.+\/h\/[^/]+$/);
     const notices = () =>
       send.mock.calls.filter((c) => (c[0] as { kind: string }).kind === 'kiosk.host_notice');
@@ -209,6 +220,7 @@ describe('the real seams', () => {
     expect(notices()).toHaveLength(1);
     const again = (await (await post(b, paired)).json()) as typeof first;
     expect(again.hostNotified).toBeUndefined();
+    expect(again).toMatchObject({ hostName: 'Sam' });
     expect(again.handoff?.id).not.toBe(first.handoff?.id);
     expect(await open()).toEqual([{ id: again.handoff?.id }]);
     expect(notices()).toHaveLength(1);
@@ -256,5 +268,24 @@ describe('what the walk-in must not leak', () => {
     expect(text).toContain('kiosk.walk_in.refused');
     for (const secret of ['Zelda', 'Quartermain', 'example.com'])
       expect(text).not.toContain(secret);
+  });
+});
+
+describe('the stored replay answer', () => {
+  it('holds no name or address; a replay names the guest from its own request', async () => {
+    const paired = await fx.pair([], {}, { handoff: 'email' });
+    const b = fx.body({ acceptances: [] });
+    const first = (await (await post(b, paired)).json()) as Record<string, unknown>;
+    expect(first).toMatchObject({ screen: 'welcome', greet: 'Zelda', maskedEmail: 'z•••@e•••.com' });
+    const rows = await all<{ body: string }>(
+      fx.kit.env.DB,
+      'SELECT body FROM idempotent_requests WHERE key = ?',
+      [b.idempotencyKey],
+    );
+    expect(rows).toHaveLength(1);
+    const stored = rows[0]?.body ?? '';
+    expect(stored).not.toMatch(/Zelda|z•••|example/i);
+    const again = (await (await post(b, paired)).json()) as Record<string, unknown>;
+    expect(again).toMatchObject({ screen: 'welcome', greet: 'Zelda', maskedEmail: 'z•••@e•••.com' });
   });
 });

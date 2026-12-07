@@ -18450,8 +18450,8 @@ export type ScanAgreementsUpdateResponse = {
 };
 
 export type ScanAgreementsUpdateVersionParams = {
-  title: string;
-  body: string;
+  title?: string;
+  body?: string;
   requiresReaccept?: boolean;
 };
 

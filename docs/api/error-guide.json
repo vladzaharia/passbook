@@ -23,6 +23,12 @@
     "fix": "Restore it with PATCH /api/v1/scan-agreements/{id} and archived false, then send the request again.",
     "retryable": false
   },
+  "AGREEMENT_IN_USE": {
+    "title": "Agreement in use",
+    "when": "A Lobby still asks guests to accept this agreement, so it cannot be archived.",
+    "fix": "Remove the agreement from that Lobby's walk-in settings, then archive it again.",
+    "retryable": false
+  },
   "AGREEMENT_NOT_FOUND": {
     "title": "Agreement not found",
     "when": "No agreement with that id exists in this organization and mode.",

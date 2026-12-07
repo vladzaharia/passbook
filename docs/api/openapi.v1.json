@@ -147653,14 +147653,9 @@
             "maxLength": 20000
           },
           "requiresReaccept": {
-            "type": "boolean",
-            "default": false
+            "type": "boolean"
           }
         },
-        "required": [
-          "title",
-          "body"
-        ],
         "additionalProperties": false
       },
       "ScanAgreementsUpdateVersionResponse": {
@@ -306565,6 +306560,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "AGREEMENT_ARCHIVED",
+          "AGREEMENT_IN_USE",
           "AGREEMENT_NOT_FOUND",
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
