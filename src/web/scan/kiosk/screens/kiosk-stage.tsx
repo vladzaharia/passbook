@@ -26,6 +26,7 @@ import './kiosk-home.css';
 import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
 import './kiosk-idle.css';
+import './kiosk-controls.css';
 
 /** Closed and lapsed stand dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
 export const dimmed = (state: KioskState): boolean =>

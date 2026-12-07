@@ -92,7 +92,6 @@
 }
 .kpanel .ssheet-btn {
   gap: 0.5em;
-  min-height: max(56px, 2.9em);
 }
 .kpanel-foot {
   display: grid;
@@ -109,10 +108,7 @@
 .kpanel-del {
   display: grid;
   place-items: center;
-  width: max(56px, 2.9em);
-  height: max(56px, 2.9em);
   border: 1px solid var(--pk-border-strong);
-  border-radius: 1em;
   background: var(--pk-surface-page);
   color: var(--pk-text-strong);
   cursor: pointer;
@@ -144,7 +140,6 @@
 }
 /* One control height: the inputs, the code field and the buttons stand 64 px or more. */
 .kiosk .kpanel-input {
-  height: max(56px, 2.9em);
   padding: 0 0.8em;
   border-radius: 1em;
   font-size: 1.25em;
@@ -174,8 +169,3 @@
   font-weight: 650;
 }
 
-@media (max-width: 480px) {
-  .kiosk .kpanel-input {
-    height: 52px;
-  }
-}

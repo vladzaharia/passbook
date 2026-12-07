@@ -1,0 +1,90 @@
+/* One control size for Lobby: every button, pill, input and key shares these. Absolute lengths, so an input and a button beside it match whatever font-size each sets. */
+.kiosk {
+  --kfs: clamp(16px, calc(1.7vmin + 10px), 30px);
+  --kbtn-h: max(56px, calc(var(--kfs) * 3.2));
+  --kbtn-w: 44px;
+  --kbtn-r: 1em;
+  --ssheet-h: var(--kbtn-h);
+  font-size: var(--kfs);
+}
+.kiosk .kbtn,
+.kiosk .ssheet-btn,
+.kpanel .ssheet-btn {
+  box-sizing: border-box;
+  min-height: var(--kbtn-h);
+  min-width: max(var(--kbtn-w), 56px);
+  border-radius: var(--kbtn-r);
+  white-space: nowrap;
+}
+.kiosk .kpanel-input,
+.kiosk .kwalk-visit-btn {
+  box-sizing: border-box;
+  height: var(--kbtn-h);
+  min-height: var(--kbtn-h);
+  border-radius: var(--kbtn-r);
+}
+.kiosk .kpanel-del {
+  width: var(--kbtn-h);
+  height: var(--kbtn-h);
+  border-radius: var(--kbtn-r);
+}
+.kiosk .kiosk-action {
+  min-height: var(--kbtn-h);
+  border-radius: var(--kbtn-r);
+}
+.kiosk .kpanel-link,
+.kiosk .ssheet-back {
+  min-height: max(var(--kbtn-w), 56px);
+  min-width: max(var(--kbtn-w), 56px);
+  border-radius: var(--kbtn-r);
+}
+.kiosk .kkey,
+.kiosk .kkeys .scan-key {
+  min-width: var(--kbtn-w);
+}
+
+/* A busy button shows a spinner and keeps its size. */
+.kbtn[aria-busy="true"] {
+  cursor: progress;
+}
+.kbtn-spin {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  border: 3px solid color-mix(in oklab, currentcolor 30%, transparent);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  animation: kbtn-spin 800ms linear infinite;
+}
+@keyframes kbtn-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kbtn-spin {
+    animation-duration: 2400ms !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* The staff sheet inside Lobby: the body scrolls, the head stays; a locked pad drops its keys. */
+.kiosk .ssheet {
+  overflow: hidden;
+}
+.kiosk .ssheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: -4px;
+  padding-bottom: 0.6em;
+}
+.kiosk .ssheet-device {
+  margin-top: 0.4em;
+}
+.kiosk .badge-in[data-locked] .ssheet-keys {
+  display: none;
+}
+.kiosk .ssheet-head h2 {
+  text-wrap: balance;
+}
