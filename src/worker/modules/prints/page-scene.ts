@@ -42,7 +42,7 @@ export async function pageScene(
       ...(files.photo ? { photo: present } : {}),
       print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
     });
-    const sample = preview ? undefined : sampleCodeRefusal(pass, full.code);
+    const sample = preview ? undefined : sampleCodeRefusal(full);
     if (sample) return refuse(sample);
     const made = specScene(pass, full, spec, zone);
     return 'refused' in made ? refuse(made.refused) : made.scene;
