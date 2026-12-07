@@ -6070,5 +6070,17 @@
     "when": "Apple's web service refused the request as unauthorized.",
     "fix": "Send the request again with the pass's current authentication token.",
     "retryable": false
+  },
+  "SCIM_PERSONAL_ORG": {
+    "title": "No team sync on a personal organization",
+    "when": "A team sync token was requested for a personal organization.",
+    "fix": "Create the token in a shared organization instead.",
+    "retryable": false
+  },
+  "SCIM_TOKEN_HUMAN_ONLY": {
+    "title": "Sign in to manage team sync",
+    "when": "An API key called the team sync token endpoints, which need a signed-in person.",
+    "fix": "Sign in to the console and manage the token there.",
+    "retryable": false
   }
 }

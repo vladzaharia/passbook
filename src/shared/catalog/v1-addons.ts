@@ -151,6 +151,15 @@ export const ADDONS_V1: readonly Addon[] = [
     plans: at(1900, 'standard'),
   }),
   addon({
+    id: 'org-team-sync',
+    includedFrom: 'enterprise',
+    name: 'Team sync',
+    kind: 'feature',
+    grants: [{ key: 'members.sync', set: 1 }],
+    iconKey: 'author-reviewer-publisher-and-integration-roles',
+    plans: at(4900, 'standard', 'business', 'premium'),
+  }),
+  addon({
     id: 'copy-proof-nfc',
     includedFrom: 'premium',
     name: 'TrueTag',

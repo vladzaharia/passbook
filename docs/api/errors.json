@@ -8765,7 +8765,17 @@
         401
       ],
       "modules": [
-        "idp"
+        "idp",
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_IMMUTABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "org-scim"
       ]
     },
     {
@@ -8774,7 +8784,62 @@
         400
       ],
       "modules": [
-        "idp"
+        "idp",
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_INVALID_FILTER",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_PERSONAL_ORG",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_PROTECTED_MEMBER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_TOKEN_HUMAN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_UNIQUENESS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-scim"
       ]
     },
     {

@@ -3765,11 +3765,40 @@ func (r *OrgsRolesResource) List(ctx context.Context, id string, opts ...Request
 	return &out, nil
 }
 
+type OrgsScimTokenResource struct {
+	c *core
+}
+
+func newOrgsScimTokenResource(c *core) *OrgsScimTokenResource {
+	return &OrgsScimTokenResource{
+		c: c,
+	}
+}
+
+// Create Make the organization's team sync token, shown once. It replaces the previous one. Needs the Team sync feature. `POST /api/v1/orgs/{id}/scim-token`
+func (r *OrgsScimTokenResource) Create(ctx context.Context, id string, opts ...RequestOption) (*OrgsScimTokenCreateResult, error) {
+	var out OrgsScimTokenCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/scim-token"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Revoke Revoke the organization's team sync token. The directory's next call is refused. `DELETE /api/v1/orgs/{id}/scim-token`
+func (r *OrgsScimTokenResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*OrgsScimTokenRevokeResult, error) {
+	var out OrgsScimTokenRevokeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/scim-token"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
 	Plan         *OrgsPlanResource
 	Roles        *OrgsRolesResource
+	ScimToken    *OrgsScimTokenResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3778,6 +3807,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		Entitlements: newOrgsEntitlementsResource(c),
 		Plan:         newOrgsPlanResource(c),
 		Roles:        newOrgsRolesResource(c),
+		ScimToken:    newOrgsScimTokenResource(c),
 	}
 }
 

@@ -8338,6 +8338,52 @@
   }
  },
  {
+  "id": "orgs.postOrgScimToken",
+  "call": "orgs.scim_token.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/scim-token",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "token": "x",
+   "baseUrl": "x",
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "orgs.deleteOrgScimToken",
+  "call": "orgs.scim_token.revoke",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/scim-token",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "revoked": false
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,

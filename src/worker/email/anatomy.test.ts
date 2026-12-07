@@ -4,6 +4,7 @@ import { renderBundleEmail } from './bundle.ts';
 import { identityLinkedEmail } from './identity-linked.ts';
 import { kioskHostEmail } from './kiosk-host.ts';
 import { orgClosedEmail, orgReopenedEmail } from './org-closed.ts';
+import { orgScimTokenEmail } from './org-scim-token.ts';
 import { renderPassEmail } from './pass.ts';
 import { pinDigestEmail, pinOrgCapEmail } from './pin-digest.ts';
 import { pinOnlyOffEmail } from './pin-only-off.ts';
@@ -89,6 +90,7 @@ const EMAILS: Record<string, { html: string; buddy: boolean }> = {
   'pin digest': { html: pinDigestEmail(BASE, ORG, ['PIN shared.']).html, buddy: true },
   'pin cap': { html: pinOrgCapEmail(BASE, ORG).html, buddy: true },
   'pin only off': { html: pinOnlyOffEmail(BASE, ORG).html, buddy: true },
+  'org scim token': { html: orgScimTokenEmail(BASE, ORG, 'made').html, buddy: true },
   'platform admin granted': {
     html: platformAdminGrantedEmail(BASE, 'ada@example.test', 'bo@example.test').html,
     buddy: true,
