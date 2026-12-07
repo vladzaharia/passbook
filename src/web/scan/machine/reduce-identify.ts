@@ -77,9 +77,11 @@ function setMode(s: MachineState, mode: ScanMode, env: Env): Out {
   if (mode === id.mode) return same(s);
   if (mode === 'identify' && !id.access?.allowed) return same(s);
   const l = s.loop;
+  // A request still out would answer into the wrong mode: the switch waits for the verdict.
+  if (l.s === 'checking' || l.s === 'applying' || s.pipe) return same(s);
   // A parked next read must not start in the other mode.
   const parked: MachineState =
-    l.s === 'verdict' || l.s === 'checking' || l.s === 'applying'
+    l.s === 'verdict'
       ? { ...s, loop: { ...l, next: null } }
       : l.s === 'member' || l.s === 'reviewing'
         ? { ...s, loop: { ...l, held: null } }
@@ -102,7 +104,8 @@ export function resetIdentify(s: MachineState): Out {
   const id = st(s);
   if (!s.identify) return same(s);
   const mode = startOf(id.access);
-  return out(put(s, { mode, view: null, dropped: false }), [
+  // The access goes too: the next session read is a fresh start and loads the stored mode.
+  return out(put(s, { mode, access: null, view: null, dropped: false }), [
     cmd({ c: 'identify.persist', mode: null }),
   ]);
 }
@@ -213,6 +216,14 @@ export function identifyEvent(s: MachineState, ev: IdentifyEvent, env: Env): Out
       if (view?.s !== 'checking' || view.key !== ev.key) return same(s);
       if (BLOCKING.has(ev.error))
         return fail(s, { type: 'fail', key: ev.key, error: ev.error }, env);
+      // No answer from the server: the roster's status read stands in, as for a door scan.
+      if (
+        (ev.error === 'network' || ev.error === 'timeout') &&
+        s.offline.mode !== 'stop' &&
+        view.input.code !== undefined &&
+        !view.input.tag
+      )
+        return out(s, [cmd({ c: 'identify.look', key: ev.key, input: view.input })]);
       return out(
         put(s, {
           view: {
