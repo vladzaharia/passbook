@@ -8,9 +8,11 @@ import {
 import { PngError } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/template/registry.ts';
 import type { Personalization } from '../../../passkit/types.ts';
+import { trueTagMarked } from '../../../shared/true-tag-mark.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
 import { parseAssetName } from './assets.ts';
-import { deferArt, liveCodeArtOf, liveCodeVariant } from './pass-art-live-code.ts';
+import { deferArt, liveCodeArtOf } from './pass-art-live-code.ts';
+import { logMarkDropped, markVariant, trueTagArtOf } from './pass-art-marks.ts';
 import { passArtPrefix } from './pass-art-prefix.ts';
 import { bytesOf, colorsOf, deleteArtExcept, rowOf } from './pass-art-rows.ts';
 import type { AssetRow } from './repo-history-assets.ts';
@@ -68,9 +70,13 @@ export async function passArt(
 ): Promise<AssetRow[]> {
   const art = template.manifest.art;
   const layer = art?.layers[0];
+  const marked = trueTagMarked(template.manifest.scan);
   if (!art || !layer)
-    return who.rolling
-      ? liveCodeVariant(ctx, who, template, registry, overrides, () => spendMiss(ctx))
+    return who.rolling || marked
+      ? markVariant(ctx, who, template, registry, overrides, () => spendMiss(ctx), {
+          rolling: !!who.rolling,
+          marked,
+        })
       : [];
   if (overrides.some((a) => parseAssetName(a.name).slot === 'artwork'))
     return clearPassArt(ctx, who);
@@ -91,6 +97,7 @@ export async function passArt(
       base: { 2: b2, 3: b3 },
       photo: object ? new Uint8Array(await object.arrayBuffer()) : null,
       liveCode: who.rolling ? liveCodeArtOf(template, 'photo') : null,
+      trueTag: marked ? trueTagArtOf(template) : null,
     };
     // The photo's own hash leads the name, so a deferred build can keep art of the same photo only.
     const generation = `${passArtPrefix(who.orgId, who.passId)}${photo?.sha1.slice(0, 16) ?? 'none'}-`;
@@ -105,16 +112,14 @@ export async function passArt(
       files = await Promise.all(held.map(async (h) => new Uint8Array(await h.arrayBuffer())));
     else {
       if (!spendMiss(ctx)) {
-        await deferArt(ctx, who);
+        await deferArt(ctx, { ...who, marked });
         const kept = await heldArt(ctx.env.BUCKET, generation);
         return kept.length > 0 ? kept : await clearPassArt(ctx, who);
       }
       stage = 'render';
       const pic = decodeArtPhoto(render);
       files = keys.map((k) =>
-        renderArt(render, k.scale, pic, (code) =>
-          ctx.log.warn('pass.art_live_code_dropped', { code, orgId: who.orgId }),
-        ),
+        renderArt(render, k.scale, pic, (code) => logMarkDropped(ctx, who.orgId, code)),
       );
       stage = 'store';
       await Promise.all(

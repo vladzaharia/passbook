@@ -41,6 +41,8 @@ const FIRST_BUILD_DELAY_S = 60;
 
 interface Who {
   rolling?: boolean;
+  /** The template's passes carry the TrueTag mark. */
+  marked?: boolean;
   orgId: string;
   passId: string;
 }
@@ -158,15 +160,15 @@ export async function liveCodeVariant(
 
 /**
  * A build past its render budget ships without the mark, and an Apple fetch only re-signs the stored
- * package, so a rolling pass queues the forced republish of the existing job path to build it again.
+ * package, so a rolling or TrueTag-marked pass queues the forced republish of the existing job path to build it again.
  * The version is the one that publish will make, so the job still runs when it arrives after it.
  */
 export async function deferArt(
   ctx: ServiceContext,
-  who: { orgId: string; passId: string; rolling?: boolean },
+  who: { orgId: string; passId: string; rolling?: boolean; marked?: boolean },
 ): Promise<void> {
   ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
-  if (!who.rolling) return;
+  if (!who.rolling && !who.marked) return;
   try {
     const pass = await getPass(ctx.env.DB, who.passId);
     // A first build has no row yet: the job waits for it to commit and then rebuilds from version 1.
@@ -185,7 +187,7 @@ export async function deferArt(
 }
 
 /** The rows of a variant's files: held ones read back, else rendered and stored in one counted miss. */
-async function variantRows<
+export async function variantRows<
   F extends { name: string; r2Key: string; scale: 1 | 2 | 3; source?: Uint8Array },
 >(
   ctx: ServiceContext,
