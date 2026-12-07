@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { SCAN_ICONS } from '../src/passkit/template/scan-display/icons.ts';
 import {
   DISPLAY_MESSAGE_MAX_BYTES,
   DisplayPageHelloSchema,
@@ -52,16 +53,17 @@ const views: Record<string, unknown> = {
 const status = { status: 'accepted', revision: 4, branding: null, sound: true };
 const screenInfo = { rev: '0123456789abcdef', media: [], passes: [], more: 0, ways: [], marks: [] };
 
-type Case = { name: string; level: number | null; input: string; expected: unknown };
+type Case = { name: string; level: number | null; input: string; expected: unknown; page?: string };
 
 const messages: Case[] = [];
-const add = (name: string, level: number | null, message: unknown) => {
+const add = (name: string, level: number | null, message: unknown, page?: string) => {
   const input = typeof message === 'string' ? message : JSON.stringify(message);
   messages.push({
     name,
     level,
     input,
     expected: downgradeDisplayMessage(input, level ?? undefined),
+    ...(page ? { page } : {}),
   });
 };
 for (const [name, view] of Object.entries(views)) {
@@ -115,7 +117,12 @@ add('screenInfo with liveCodeMark, level 1', 1, {
   view: views.ready,
 });
 const holdLive = { ...base, screen: 'hold', glyph: 'hand-raised', liveCode: true };
-add('liveCode on hold passes through at level 2', 2, { ...status, view: holdLive });
+add(
+  'liveCode on hold passes through at level 2',
+  2,
+  { ...status, view: holdLive },
+  'The page does not show the liveCode cue on hold.',
+);
 add('liveCode on hold is an invalid view at level 1', 1, { ...status, view: holdLive });
 add('unknown view key drops the view at level 1', 1, {
   ...status,
@@ -125,13 +132,160 @@ add('unknown screen drops the view at level 1', 1, {
   ...status,
   view: { ...base, screen: 'later' },
 });
-add('unknown screen passes through at level 2', 2, {
-  ...status,
-  view: { ...base, screen: 'later' },
-});
+add(
+  'unknown screen passes through at level 2',
+  2,
+  { ...status, view: { ...base, screen: 'later' } },
+  'The page maps an unknown screen to see_desk.',
+);
 add('wrong glyph family drops the view at level 1', 1, {
   ...status,
   view: { ...base, screen: 'ok', glyph: 'desk' },
+});
+
+const chip = { id: 'c1', text: 'VIP', tone: 'gold', icon: 'user' };
+const row = (r: object) => ({ id: 'r1', ...r });
+const panelOf = (rows: object[]) => ({
+  id: 'p1',
+  kind: 'membership',
+  title: 'Plan',
+  icon: 'user',
+  tone: null,
+  rows,
+});
+const withView = (patch: object) => ({ ...status, view: { ...base, screen: 'ok', ...patch } });
+const vb = (name: string, patch: object) => {
+  add(`${name}, level 1 drops the view`, 1, withView(patch));
+  add(`${name}, level 2 passes through`, 2, withView(patch));
+};
+add(
+  'valid chips, panel rows and lines pass at level 1',
+  1,
+  withView({
+    chips: [chip, { ...chip, id: 'c2', icon: null }],
+    lines: [{ icon: 'user', text: 'Hello' }],
+    panel: panelOf([
+      row({ type: 'heading', text: 'Hi', detail: null }),
+      row({ type: 'field', label: 'L', value: 'V', icon: 'user', strong: true }),
+      row({ type: 'big', label: null, value: '12', unit: null, tone: 'teal' }),
+      row({
+        type: 'columns',
+        size: 'big',
+        oneLine: true,
+        items: [
+          { label: 'A', value: '1' },
+          { label: 'B', value: '2' },
+        ],
+      }),
+      row({
+        type: 'progress',
+        value: 2,
+        goal: 5,
+        before: null,
+        style: 'bar',
+        icon: null,
+        rewards: 0,
+        caption: 'c',
+      }),
+      row({
+        type: 'list',
+        pair: false,
+        oneLine: true,
+        items: [{ id: 'i', icon: 'user', text: 't', detail: null }],
+      }),
+    ]),
+  }),
+);
+add(
+  'more valid rows pass at level 1',
+  1,
+  withView({
+    panel: panelOf([
+      row({
+        type: 'money',
+        label: null,
+        amount: 5,
+        currency: 'USD',
+        text: '$5',
+        before: null,
+        change: null,
+        low: false,
+        pending: [],
+      }),
+      row({
+        type: 'history',
+        items: [
+          {
+            at: 1,
+            when: null,
+            amount: null,
+            delta: null,
+            where: null,
+            label: null,
+            elsewhere: false,
+          },
+        ],
+        empty: null,
+      }),
+      row({ type: 'image', source: 'strip', url: null, alt: '', title: null, detail: null }),
+      row({ type: 'chips', items: [chip] }),
+      row({ type: 'note', text: 'n', tone: 'info', icon: null }),
+      row({ type: 'divider' }),
+    ]),
+  }),
+);
+vb('unknown icon in a chip', { chips: [{ ...chip, icon: 'nope' }] });
+vb('unknown icon in a line', { lines: [{ icon: 'nope', text: 'x' }] });
+vb('null icon in a line', { lines: [{ icon: null, text: 'x' }] });
+vb('unknown icon in the panel', {
+  panel: { ...panelOf([row({ type: 'divider' })]), icon: 'nope' },
+});
+vb('unknown icon in a field row', {
+  panel: panelOf([row({ type: 'field', label: 'L', value: 'V', icon: 'nope', strong: false })]),
+});
+vb('null icon in a list row', {
+  panel: panelOf([
+    row({
+      type: 'list',
+      pair: false,
+      oneLine: false,
+      items: [{ id: 'i', icon: null, text: 't', detail: null }],
+    }),
+  ]),
+});
+vb('chip without a tone', { chips: [{ id: 'c1', text: 'VIP', icon: null }] });
+vb('chip with empty text', { chips: [{ ...chip, text: '' }] });
+vb('three chips', { chips: [chip, chip, chip] });
+vb('panel without rows', { panel: panelOf([]) });
+vb('panel with an unknown kind', { panel: { ...panelOf([row({ type: 'divider' })]), kind: 'x' } });
+vb('panel row of an unknown type', { panel: panelOf([row({ type: 'carousel' })]) });
+vb('panel row missing a field', { panel: panelOf([row({ type: 'heading', text: 'Hi' })]) });
+vb('big columns value over 8 characters', {
+  panel: panelOf([
+    row({
+      type: 'columns',
+      size: 'big',
+      oneLine: false,
+      items: [
+        { label: 'A', value: '123456789' },
+        { label: 'B', value: '2' },
+      ],
+    }),
+  ]),
+});
+vb('progress goal of zero', {
+  panel: panelOf([
+    row({
+      type: 'progress',
+      value: 0,
+      goal: 0,
+      before: null,
+      style: 'bar',
+      icon: null,
+      rewards: 0,
+      caption: '',
+    }),
+  ]),
 });
 
 const helloInputs: unknown[] = [
@@ -155,8 +309,9 @@ const hellos = helloInputs.map((input) => ({
 
 const doc = {
   version: 1,
-  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Expected values come from downgradeDisplayMessage.',
+  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage.',
   maxBytes: DISPLAY_MESSAGE_MAX_BYTES,
+  icons: [...SCAN_ICONS],
   hellos,
   messages,
 };

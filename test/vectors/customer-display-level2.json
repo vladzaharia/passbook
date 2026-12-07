@@ -1,7 +1,52 @@
 {
   "version": 1,
-  "note": "Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Expected values come from downgradeDisplayMessage.",
+  "note": "Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage.",
   "maxBytes": 16384,
+  "icons": [
+    "user",
+    "users",
+    "child",
+    "accessible",
+    "id-card",
+    "crown",
+    "star",
+    "gem",
+    "award",
+    "medal",
+    "trophy",
+    "sparkles",
+    "ticket",
+    "door-open",
+    "armchair",
+    "map-pin",
+    "mic",
+    "music",
+    "parking",
+    "key",
+    "cloakroom",
+    "coffee",
+    "utensils",
+    "wine",
+    "cake",
+    "vegetarian",
+    "gluten-free",
+    "gift",
+    "stamp",
+    "coins",
+    "wallet",
+    "card",
+    "percent",
+    "tag",
+    "dumbbell",
+    "pool",
+    "health",
+    "info",
+    "hand",
+    "calendar",
+    "infinity",
+    "clock",
+    "plane"
+  ],
   "hellos": [
     {
       "input": "{}",
@@ -1474,7 +1519,8 @@
           "glyph": "hand-raised",
           "liveCode": true
         }
-      }
+      },
+      "page": "The page does not show the liveCode cue on hold."
     },
     {
       "name": "liveCode on hold is an invalid view at level 1",
@@ -1535,7 +1581,8 @@
           "test": false,
           "screen": "later"
         }
-      }
+      },
+      "page": "The page maps an unknown screen to see_desk."
     },
     {
       "name": "wrong glyph family drops the view at level 1",
@@ -1546,6 +1593,990 @@
         "revision": 4,
         "branding": null,
         "sound": true
+      }
+    },
+    {
+      "name": "valid chips, panel rows and lines pass at level 1",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"},{\"id\":\"c2\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":null}],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"heading\",\"text\":\"Hi\",\"detail\":null},{\"id\":\"r1\",\"type\":\"field\",\"label\":\"L\",\"value\":\"V\",\"icon\":\"user\",\"strong\":true},{\"id\":\"r1\",\"type\":\"big\",\"label\":null,\"value\":\"12\",\"unit\":null,\"tone\":\"teal\"},{\"id\":\"r1\",\"type\":\"columns\",\"size\":\"big\",\"oneLine\":true,\"items\":[{\"label\":\"A\",\"value\":\"1\"},{\"label\":\"B\",\"value\":\"2\"}]},{\"id\":\"r1\",\"type\":\"progress\",\"value\":2,\"goal\":5,\"before\":null,\"style\":\"bar\",\"icon\":null,\"rewards\":0,\"caption\":\"c\"},{\"id\":\"r1\",\"type\":\"list\",\"pair\":false,\"oneLine\":true,\"items\":[{\"id\":\"i\",\"icon\":\"user\",\"text\":\"t\",\"detail\":null}]}]},\"lines\":[{\"icon\":\"user\",\"text\":\"Hello\"}],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [
+            {
+              "id": "c1",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": "user"
+            },
+            {
+              "id": "c2",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": null
+            }
+          ],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "heading",
+                "text": "Hi",
+                "detail": null
+              },
+              {
+                "id": "r1",
+                "type": "field",
+                "label": "L",
+                "value": "V",
+                "icon": "user",
+                "strong": true
+              },
+              {
+                "id": "r1",
+                "type": "big",
+                "label": null,
+                "value": "12",
+                "unit": null,
+                "tone": "teal"
+              },
+              {
+                "id": "r1",
+                "type": "columns",
+                "size": "big",
+                "oneLine": true,
+                "items": [
+                  {
+                    "label": "A",
+                    "value": "1"
+                  },
+                  {
+                    "label": "B",
+                    "value": "2"
+                  }
+                ]
+              },
+              {
+                "id": "r1",
+                "type": "progress",
+                "value": 2,
+                "goal": 5,
+                "before": null,
+                "style": "bar",
+                "icon": null,
+                "rewards": 0,
+                "caption": "c"
+              },
+              {
+                "id": "r1",
+                "type": "list",
+                "pair": false,
+                "oneLine": true,
+                "items": [
+                  {
+                    "id": "i",
+                    "icon": "user",
+                    "text": "t",
+                    "detail": null
+                  }
+                ]
+              }
+            ]
+          },
+          "lines": [
+            {
+              "icon": "user",
+              "text": "Hello"
+            }
+          ],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "more valid rows pass at level 1",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"money\",\"label\":null,\"amount\":5,\"currency\":\"USD\",\"text\":\"$5\",\"before\":null,\"change\":null,\"low\":false,\"pending\":[]},{\"id\":\"r1\",\"type\":\"history\",\"items\":[{\"at\":1,\"when\":null,\"amount\":null,\"delta\":null,\"where\":null,\"label\":null,\"elsewhere\":false}],\"empty\":null},{\"id\":\"r1\",\"type\":\"image\",\"source\":\"strip\",\"url\":null,\"alt\":\"\",\"title\":null,\"detail\":null},{\"id\":\"r1\",\"type\":\"chips\",\"items\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"}]},{\"id\":\"r1\",\"type\":\"note\",\"text\":\"n\",\"tone\":\"info\",\"icon\":null},{\"id\":\"r1\",\"type\":\"divider\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "money",
+                "label": null,
+                "amount": 5,
+                "currency": "USD",
+                "text": "$5",
+                "before": null,
+                "change": null,
+                "low": false,
+                "pending": []
+              },
+              {
+                "id": "r1",
+                "type": "history",
+                "items": [
+                  {
+                    "at": 1,
+                    "when": null,
+                    "amount": null,
+                    "delta": null,
+                    "where": null,
+                    "label": null,
+                    "elsewhere": false
+                  }
+                ],
+                "empty": null
+              },
+              {
+                "id": "r1",
+                "type": "image",
+                "source": "strip",
+                "url": null,
+                "alt": "",
+                "title": null,
+                "detail": null
+              },
+              {
+                "id": "r1",
+                "type": "chips",
+                "items": [
+                  {
+                    "id": "c1",
+                    "text": "VIP",
+                    "tone": "gold",
+                    "icon": "user"
+                  }
+                ]
+              },
+              {
+                "id": "r1",
+                "type": "note",
+                "text": "n",
+                "tone": "info",
+                "icon": null
+              },
+              {
+                "id": "r1",
+                "type": "divider"
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unknown icon in a chip, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"nope\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "unknown icon in a chip, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"nope\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [
+            {
+              "id": "c1",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": "nope"
+            }
+          ],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unknown icon in a line, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[{\"icon\":\"nope\",\"text\":\"x\"}],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "unknown icon in a line, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[{\"icon\":\"nope\",\"text\":\"x\"}],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [
+            {
+              "icon": "nope",
+              "text": "x"
+            }
+          ],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "null icon in a line, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[{\"icon\":null,\"text\":\"x\"}],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "null icon in a line, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[{\"icon\":null,\"text\":\"x\"}],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [
+            {
+              "icon": null,
+              "text": "x"
+            }
+          ],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unknown icon in the panel, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"nope\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"divider\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "unknown icon in the panel, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"nope\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"divider\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "nope",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "divider"
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unknown icon in a field row, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"field\",\"label\":\"L\",\"value\":\"V\",\"icon\":\"nope\",\"strong\":false}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "unknown icon in a field row, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"field\",\"label\":\"L\",\"value\":\"V\",\"icon\":\"nope\",\"strong\":false}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "field",
+                "label": "L",
+                "value": "V",
+                "icon": "nope",
+                "strong": false
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "null icon in a list row, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"list\",\"pair\":false,\"oneLine\":false,\"items\":[{\"id\":\"i\",\"icon\":null,\"text\":\"t\",\"detail\":null}]}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "null icon in a list row, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"list\",\"pair\":false,\"oneLine\":false,\"items\":[{\"id\":\"i\",\"icon\":null,\"text\":\"t\",\"detail\":null}]}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "list",
+                "pair": false,
+                "oneLine": false,
+                "items": [
+                  {
+                    "id": "i",
+                    "icon": null,
+                    "text": "t",
+                    "detail": null
+                  }
+                ]
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "chip without a tone, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"icon\":null}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "chip without a tone, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"icon\":null}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [
+            {
+              "id": "c1",
+              "text": "VIP",
+              "icon": null
+            }
+          ],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "chip with empty text, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"\",\"tone\":\"gold\",\"icon\":\"user\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "chip with empty text, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"\",\"tone\":\"gold\",\"icon\":\"user\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [
+            {
+              "id": "c1",
+              "text": "",
+              "tone": "gold",
+              "icon": "user"
+            }
+          ],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "three chips, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"},{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"},{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "three chips, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"},{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"},{\"id\":\"c1\",\"text\":\"VIP\",\"tone\":\"gold\",\"icon\":\"user\"}],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [
+            {
+              "id": "c1",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": "user"
+            },
+            {
+              "id": "c1",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": "user"
+            },
+            {
+              "id": "c1",
+              "text": "VIP",
+              "tone": "gold",
+              "icon": "user"
+            }
+          ],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "panel without rows, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "panel without rows, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": []
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "panel with an unknown kind, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"x\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"divider\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "panel with an unknown kind, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"x\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"divider\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "x",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "divider"
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "panel row of an unknown type, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"carousel\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "panel row of an unknown type, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"carousel\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "carousel"
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "panel row missing a field, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"heading\",\"text\":\"Hi\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "panel row missing a field, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"heading\",\"text\":\"Hi\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "heading",
+                "text": "Hi"
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "big columns value over 8 characters, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"columns\",\"size\":\"big\",\"oneLine\":false,\"items\":[{\"label\":\"A\",\"value\":\"123456789\"},{\"label\":\"B\",\"value\":\"2\"}]}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "big columns value over 8 characters, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"columns\",\"size\":\"big\",\"oneLine\":false,\"items\":[{\"label\":\"A\",\"value\":\"123456789\"},{\"label\":\"B\",\"value\":\"2\"}]}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "columns",
+                "size": "big",
+                "oneLine": false,
+                "items": [
+                  {
+                    "label": "A",
+                    "value": "123456789"
+                  },
+                  {
+                    "label": "B",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "progress goal of zero, level 1 drops the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"progress\",\"value\":0,\"goal\":0,\"before\":null,\"style\":\"bar\",\"icon\":null,\"rewards\":0,\"caption\":\"\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "progress goal of zero, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":{\"id\":\"p1\",\"kind\":\"membership\",\"title\":\"Plan\",\"icon\":\"user\",\"tone\":null,\"rows\":[{\"id\":\"r1\",\"type\":\"progress\",\"value\":0,\"goal\":0,\"before\":null,\"style\":\"bar\",\"icon\":null,\"rewards\":0,\"caption\":\"\"}]},\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": {
+            "id": "p1",
+            "kind": "membership",
+            "title": "Plan",
+            "icon": "user",
+            "tone": null,
+            "rows": [
+              {
+                "id": "r1",
+                "type": "progress",
+                "value": 0,
+                "goal": 0,
+                "before": null,
+                "style": "bar",
+                "icon": null,
+                "rewards": 0,
+                "caption": ""
+              }
+            ]
+          },
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
       }
     }
   ]

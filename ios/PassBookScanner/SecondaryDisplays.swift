@@ -172,6 +172,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        // The level is forgotten here and a hello is ignored until commit, so a failed navigation fails safe to level 1.
         hello.started()
         gate.started()
     }
