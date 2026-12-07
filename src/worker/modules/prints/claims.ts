@@ -18,7 +18,7 @@ import { notifyClaimed } from './claim-notice.ts';
 import { queueClaimedRotate } from './claim-rotate.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { printCodeGlobalRefs } from './codes.ts';
-import { specDesignOf } from './pdf-spec.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';
 

@@ -33,6 +33,8 @@ export interface NotesQuery {
   /** Only notes before this (time, id), the history cursor. */
   before?: { at: number; id: string };
   limit: number;
+  /** Other passes of the same holder, read in the same statement (a record with several passes). */
+  also?: { passId: string; templateId: string; generation: number }[];
 }
 
 /**
@@ -40,7 +42,11 @@ export interface NotesQuery {
  * life: a deleted, removed or quarantined pass has no notes to read.
  */
 function notesStmt(db: D1Database, auth: ScanReadAuthority, q: NotesQuery): D1PreparedStatement {
-  const params: SqlValue[] = [q.passId, q.templateId, q.generation];
+  const pairs = [q, ...(q.also ?? [])];
+  const params: SqlValue[] = pairs.flatMap((x) => [x.passId, x.templateId, x.generation]);
+  const which = pairs
+    .map(() => '(n.pass_id = ? AND p.template_id = ? AND n.credential_generation = ?)')
+    .join(' OR ');
   let cursor = '';
   if (q.since !== undefined) {
     cursor += ' AND n.created_at >= ?';
@@ -59,7 +65,7 @@ function notesStmt(db: D1Database, auth: ScanReadAuthority, q: NotesQuery): D1Pr
      JOIN passes p ON p.id = n.pass_id AND p.org_id = n.org_id AND p.mode = n.mode
        AND p.credential_generation = n.credential_generation
      WHERE ${auth.present} AND ${auth.tenantOnce('n', 'pass_notes')}
-       AND n.pass_id = ? AND p.template_id = ? AND n.credential_generation = ?
+       AND (${which})
        AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined = 0${cursor}
      ORDER BY n.created_at DESC, n.id DESC LIMIT ?`,
     params,
@@ -84,6 +90,21 @@ export function noteByKey(db: D1Database, scope: NoteScope, key: string): Promis
     `SELECT id, ${COLUMNS} FROM pass_notes
      WHERE org_id = ? AND mode = ? AND pass_id = ? AND credential_generation = ? AND idempotency_key = ?`,
     [scope.orgId, scope.mode, scope.passId, scope.generation, key],
+  );
+}
+
+/** A note this device already saved under the key, on a pass still at that note's generation. */
+export function noteByDeviceKey(
+  db: D1Database,
+  q: { orgId: string; mode: string; scannerId: string },
+  key: string,
+): Promise<NoteRow | null> {
+  return first<NoteRow>(
+    db,
+    `SELECT n.id, n.created_at, n.body, n.author_name, n.author_staff_id, n.scanner_id, n.edited_at
+     FROM pass_notes n JOIN passes p ON p.id = n.pass_id AND p.credential_generation = n.credential_generation
+     WHERE n.org_id = ? AND n.mode = ? AND n.scanner_id = ? AND n.idempotency_key = ?`,
+    [q.orgId, q.mode, q.scannerId, key],
   );
 }
 

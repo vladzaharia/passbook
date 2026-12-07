@@ -99,15 +99,20 @@ describe('reading a newer server', () => {
   // The strict forms are for what a server writes; a shipped client reads with these.
   const newer = {
     ...info,
-    liveCodeMark: true,
-    passes: [{ ...pass, liveCodeMark: true }],
+    future: true,
+    passes: [{ ...pass, future: true }],
   };
   it('drops keys an old client does not know, at the top and on a pass', () => {
     const parsed = ScreenInfoReadSchema.parse(newer);
-    expect(parsed).not.toHaveProperty('liveCodeMark');
-    expect(parsed?.passes[0]).not.toHaveProperty('liveCodeMark');
+    expect(parsed).not.toHaveProperty('future');
+    expect(parsed?.passes[0]).not.toHaveProperty('future');
     expect(parsed?.passes[0]?.name).toBe('Day pass');
     expect(ScreenInfoSchema.safeParse(newer).success).toBe(false);
+  });
+  it('reads an absent liveCodeMark as false and keeps a true one', () => {
+    expect(ScreenInfoReadSchema.parse(info)?.liveCodeMark).toBe(false);
+    expect(ScreenInfoReadSchema.parse({ ...info, liveCodeMark: true })?.liveCodeMark).toBe(true);
+    expect(ScreenInfoSchema.safeParse({ ...info, liveCodeMark: true }).success).toBe(true);
   });
   it('reads an unreadable body as absent', () => {
     expect(ScreenInfoReadSchema.parse({ ...info, rev: 'xyz' })).toBeUndefined();
@@ -116,7 +121,7 @@ describe('reading a newer server', () => {
   it('gives a kiosk the same tolerance and only its fields', () => {
     const parsed = KioskScreenReadSchema.parse(newer);
     expect(Object.keys(parsed ?? {}).sort()).toEqual(
-      ['marks', 'media', 'more', 'passes', 'rev', 'ways'].sort(),
+      ['liveCodeMark', 'marks', 'media', 'more', 'passes', 'rev', 'ways'].sort(),
     );
   });
 });
@@ -137,6 +142,13 @@ describe('canonicalScreenInfo', () => {
   it('does not depend on key order', () => {
     const reordered = { marks: [], ways: ['camera'], more: 3, passes: [pass], media: info.media };
     expect(canonicalScreenInfo(reordered as never)).toBe(canonicalScreenInfo(body));
+  });
+  it('changes with liveCodeMark and keeps the text of an absent or false one', () => {
+    const on = canonicalScreenInfo({ ...(body as object), liveCodeMark: true } as never);
+    expect(on).not.toBe(canonicalScreenInfo(body));
+    expect(canonicalScreenInfo({ ...(body as object), liveCodeMark: false } as never)).toBe(
+      canonicalScreenInfo(body),
+    );
   });
   it('changes when a field does', () => {
     expect(canonicalScreenInfo({ ...(body as object), more: 4 } as never)).not.toBe(
