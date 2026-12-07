@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanInput } from '../../../shared/contracts/scan-act.ts';
@@ -24,12 +24,15 @@ import { PRINT_SLOT } from './repo-practice-print.ts';
 
 setupPairingAuthorityFixture();
 
-// Each case builds a kit and signs people in: slow on a loaded machine.
-vi.setConfig({ testTimeout: 120_000 });
-
 const PER_STAFF_PERSONAS = ['p1', 'p9'];
 
 async function prepared() {
+  // Earlier cases' staff would raise the spare target and make every sync sign more passes.
+  await run(
+    kit.env.DB,
+    `UPDATE scan_staff SET disabled_at=1 WHERE org_id=? AND disabled_at IS NULL`,
+    [kit.org.id],
+  );
   const live = await liveSession();
   const { body: kitBody } = await sync(await headers(), live);
   await run(
