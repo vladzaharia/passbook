@@ -1,21 +1,21 @@
 -- The scan code column holds a digest: 64 lower-case hex characters, or NULL before a code is minted.
--- A row that still holds a 26-character code moves to its digest only through the conversion job, which
--- leaves the credential's version and generation alone and never touches a pass with a pending transfer.
+-- A row that still holds a 26-character code moves to its digest through the conversion job, which leaves
+-- the credential's version and generation alone, or through the finish of a pending credential transfer.
+-- An update that leaves the column as it is passes every trigger here, so an unconverted row stays writable.
 
 CREATE TRIGGER passes_scan_code_is_digest_insert BEFORE INSERT ON passes
 WHEN NEW.scan_code IS NOT NULL AND (length(NEW.scan_code) != 64 OR NEW.scan_code GLOB '*[^0-9a-f]*')
 BEGIN SELECT RAISE(ABORT, 'scan_code must be a digest'); END;
 
 CREATE TRIGGER passes_scan_code_is_digest_update BEFORE UPDATE OF scan_code ON passes
-WHEN NEW.scan_code IS NOT NULL AND (length(NEW.scan_code) != 64 OR NEW.scan_code GLOB '*[^0-9a-f]*')
+WHEN NEW.scan_code IS NOT NULL AND NEW.scan_code IS NOT OLD.scan_code AND (length(NEW.scan_code) != 64 OR NEW.scan_code GLOB '*[^0-9a-f]*')
 BEGIN SELECT RAISE(ABORT, 'scan_code must be a digest'); END;
 
 CREATE TRIGGER pass_scan_code_legacy_move BEFORE UPDATE OF scan_code ON passes
-WHEN length(OLD.scan_code) = 26
+WHEN length(OLD.scan_code) = 26 AND NEW.scan_code IS NOT OLD.scan_code
   AND NOT (COALESCE(length(NEW.scan_code), 0) = 64
-    AND NEW.version IS OLD.version
-    AND NEW.credential_generation IS OLD.credential_generation
-    AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = OLD.id AND t.state = 'pending'))
+    AND (EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = OLD.id AND t.state = 'pending')
+      OR (NEW.version IS OLD.version AND NEW.credential_generation IS OLD.credential_generation)))
 BEGIN SELECT RAISE(ABORT, 'legacy scan code moves only to its digest'); END;
 
 DROP TRIGGER pass_credential_transfer_required;
