@@ -59,10 +59,24 @@ describe('verdict words group', () => {
     expect(errors.some((issue) => issue.severity === 'error')).toBe(true);
   });
 
-  it('shows the default as a placeholder', () => {
-    render(<Harness onDisplay={() => {}} />);
-    expect(
-      within(screen.getByRole('group', { name: 'In' })).getByRole('textbox', { name: 'Word' }),
-    ).toHaveAttribute('placeholder', 'Go');
+  it('treats a blank word and line as cleared', () => {
+    let display = withVerdictSlot(base, 'in', { word: 'Hi', sub: 'There' });
+    display = withVerdictSlot(display, 'in', { word: '   ', sub: ' ' });
+    expect(display.customer).toBeUndefined();
+  });
+
+  it('reports the refused word at its path and keeps other customer keys through a save round trip', () => {
+    const withGreet = ScanDisplayDocSchema.parse({ ...base, customer: { greet: true } });
+    const refused = withVerdictSlot(withGreet, 'in', { word: 'Denied' });
+    expect(ScanDisplayDocSchema.safeParse(refused).error?.issues[0]?.path).toEqual([
+      'customer',
+      'verdict',
+      'in',
+      'word',
+    ]);
+    const ok = withVerdictSlot(withGreet, 'in', { word: 'Welcome' });
+    const again = ScanDisplayDocSchema.parse(JSON.parse(JSON.stringify(ok)));
+    expect(again.customer).toEqual(ok.customer);
+    expect(again.customer?.verdict?.in?.word).toBe('Welcome');
   });
 });

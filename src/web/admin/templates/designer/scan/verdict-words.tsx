@@ -13,6 +13,7 @@ type Slot = NonNullable<Verdict[VerdictSlotName]>;
 type Glyph = (typeof VERDICT_GLYPHS_GO)[number];
 
 const DEFAULT = '__default';
+const ORG = '__org';
 const GLYPH_OPTIONS = [
   { value: DEFAULT, label: COPY.defaultIcon },
   ...VERDICT_GLYPHS_GO.map((glyph) => ({ value: glyph, label: COPY.glyphs[glyph] })),
@@ -27,8 +28,9 @@ export function withVerdictSlot(
   const { verdict: oldVerdict, ...rest } = display.customer ?? {};
   const old = oldVerdict?.[name];
   const slot: Slot = { ...old };
-  if (patch.word !== undefined) slot.word = patch.word || undefined;
-  if (patch.sub !== undefined) slot.sub = patch.sub ? { kind: 'text', text: patch.sub } : undefined;
+  if (patch.word !== undefined) slot.word = patch.word?.trim() ? patch.word : undefined;
+  if (patch.sub !== undefined)
+    slot.sub = patch.sub?.trim() ? { kind: 'text', text: patch.sub } : undefined;
   if (patch.icon !== undefined) slot.icon = patch.icon ?? undefined;
   const clean = Object.fromEntries(Object.entries(slot).filter(([, v]) => v !== undefined)) as Slot;
   const verdict: Verdict = { ...oldVerdict, [name]: Object.keys(clean).length ? clean : undefined };
@@ -46,7 +48,7 @@ function SlotFields({ editor: e, name }: { editor: Editor; name: VerdictSlotName
   const slot = e.display.customer?.verdict?.[name];
   const word = slot?.word ?? '';
   const sub = slot?.sub?.kind === 'text' ? (slot.sub.text ?? '') : '';
-  const icon = typeof slot?.icon === 'string' ? slot.icon : DEFAULT;
+  const icon = typeof slot?.icon === 'string' ? slot.icon : slot?.icon ? ORG : DEFAULT;
   const wordError = word ? verdictWordIssue(word, name) : null;
   const subError = sub ? verdictLineIssue(sub, name) : null;
   const edit = (patch: Parameters<typeof withVerdictSlot>[2], key: string) =>
@@ -61,7 +63,6 @@ function SlotFields({ editor: e, name }: { editor: Editor; name: VerdictSlotName
           <Input
             {...control}
             value={word}
-            placeholder={COPY.defaults[name]}
             onChange={(event) => edit({ word: event.target.value }, 'word')}
           />
         )}
@@ -80,10 +81,14 @@ function SlotFields({ editor: e, name }: { editor: Editor; name: VerdictSlotName
           <Select
             id={control.id}
             aria-describedby={control['aria-describedby']}
-            options={GLYPH_OPTIONS}
+            options={
+              icon === ORG ? [...GLYPH_OPTIONS, { value: ORG, label: COPY.orgIcon }] : GLYPH_OPTIONS
+            }
             value={icon}
             onValueChange={(next) =>
-              edit({ icon: next === DEFAULT ? null : (next as Glyph) }, 'icon')
+              next === ORG
+                ? undefined
+                : edit({ icon: next === DEFAULT ? null : (next as Glyph) }, 'icon')
             }
           />
         )}

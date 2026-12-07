@@ -1,11 +1,11 @@
 export const VERDICT_WORDS_COPY = {
   title: 'Customer screen',
   slots: { in: 'In', out: 'Out', value: 'Value' },
-  defaults: { in: 'Go', out: 'Exit', value: 'Paid' },
   word: 'Word',
   sub: 'Line',
   icon: 'Icon',
   defaultIcon: 'Default',
+  orgIcon: 'Org mark',
   glyphs: {
     check: 'Check',
     'check-circle': 'Check circle',
