@@ -11,6 +11,9 @@
 .wl-buddy[data-pose="sleep"] [data-k="zz"] {
   translate: 9px -7px;
 }
+.wl-buddy[data-pose="sleep"] [data-k="zz"][data-side="l"] {
+  translate: -9px -7px;
+}
 @keyframes wl-b-breathe {
   50% {
     scale: 1.012 1.022;

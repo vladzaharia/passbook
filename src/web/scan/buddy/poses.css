@@ -1,0 +1,124 @@
+/* Marquee poses (src/web/scan/buddy/poses.tsx): aim toward the reader, hold a pass, hold its own plug.
+   The end pose is static, so frame 0 paints it; the beat runs once on [data-run], its keyframes only
+   set the middle stop, so it starts and ends on the pose. Transform and opacity only. Reduced motion:
+   the still. Units are the art's (viewBox 96 x 72). */
+
+/* aim: the trunk leans toward the reader, the eyes follow, the nearest pass points that way. */
+.wl-buddy[data-aim="left"] {
+  --pt-r: -7deg;
+  --pt-x: -0.5px;
+  --pt-y: 0px;
+  --pt-br: -10deg;
+  --pt-bx: -2.5px;
+  --pt-by: 0px;
+}
+.wl-buddy[data-aim="right"] {
+  --pt-r: 7deg;
+  --pt-x: 0.5px;
+  --pt-y: 0px;
+  --pt-br: 10deg;
+  --pt-bx: 2.5px;
+  --pt-by: 0px;
+}
+.wl-buddy[data-aim="top"] {
+  --pt-r: 0deg;
+  --pt-x: 0px;
+  --pt-y: -1px;
+  --pt-br: 0deg;
+  --pt-bx: 0px;
+  --pt-by: -3.5px;
+}
+.wl-buddy[data-aim="bottom"] {
+  --pt-r: 0deg;
+  --pt-x: 0px;
+  --pt-y: 1.2px;
+  --pt-br: 0deg;
+  --pt-bx: 0px;
+  --pt-by: 3px;
+}
+.wl-buddy[data-pose="aim"][data-aim] [data-trunk] {
+  rotate: var(--pt-r);
+  translate: var(--pt-x) var(--pt-y);
+}
+.wl-buddy[data-pose="aim"][data-aim="left"] [data-look] {
+  translate: -2px 0.4px;
+}
+.wl-buddy[data-pose="aim"][data-aim="right"] [data-look] {
+  translate: 2px 0.4px;
+}
+.wl-buddy[data-pose="aim"][data-aim="top"] [data-look] {
+  translate: 0 -2px;
+}
+.wl-buddy[data-pose="aim"][data-aim="bottom"] [data-look] {
+  translate: 0 2.2px;
+}
+.wl-buddy[data-pose="aim"][data-aim="left"] [data-part="c1"] {
+  rotate: -14deg;
+}
+.wl-buddy[data-pose="aim"][data-aim="right"] [data-part="c3"] {
+  rotate: 14deg;
+}
+.wl-buddy[data-pose="aim"][data-aim="top"] [data-part="c2"] {
+  translate: 0 -6px;
+}
+/* Peering over the edge: the outer passes fold in. */
+.wl-buddy[data-pose="aim"][data-aim="bottom"] [data-part="c1"] {
+  rotate: 9deg;
+}
+.wl-buddy[data-pose="aim"][data-aim="bottom"] [data-part="c3"] {
+  rotate: -9deg;
+}
+
+/* hold: eyes up on you, its pass held up sideways over its head (card "in" hides it in the fan). */
+.wl-buddy[data-pose="hold"] [data-look] {
+  translate: 0 -1px;
+}
+.wl-buddy[data-pose="hold"] [data-k="hold"] {
+  rotate: -3deg;
+}
+
+/* unplugged: eyes on the plug held out at its side, a sheepish tilt toward it. */
+.wl-buddy[data-pose="unplugged"] [data-trunk] {
+  rotate: -3deg;
+}
+.wl-buddy[data-pose="unplugged"] [data-look] {
+  translate: -1.6px -0.4px;
+}
+.wl-buddy[data-pose="unplugged"] [data-k="plug"] {
+  rotate: -12deg;
+}
+
+@keyframes wl-b-point {
+  50% {
+    rotate: var(--pt-br);
+    translate: var(--pt-bx) var(--pt-by);
+  }
+}
+@keyframes wl-b-present {
+  50% {
+    translate: 0 -2.5px;
+    rotate: 0deg;
+  }
+}
+@keyframes wl-b-jiggle {
+  25% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: -20deg;
+  }
+  75% {
+    rotate: -8deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-buddy[data-pose="aim"][data-aim][data-beat="point"][data-run] [data-trunk] {
+    animation: wl-b-point 420ms var(--art-mv) var(--wl-beat-at) backwards;
+  }
+  .wl-buddy[data-pose="hold"][data-beat="present"][data-run] [data-k="hold"] {
+    animation: wl-b-present 400ms var(--art-mv) var(--wl-beat-at) backwards;
+  }
+  .wl-buddy[data-pose="unplugged"][data-beat="jiggle"][data-run] [data-k="plug"] {
+    animation: wl-b-jiggle 420ms ease-in-out var(--wl-beat-at) backwards;
+  }
+}
