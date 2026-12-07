@@ -106,7 +106,7 @@ export const SCREEN_INFO: NonNullable<KioskConfig['screen']> = {
   }),
   more: 2,
   ways: ['camera', 'nfc'],
-  liveCodeMark: false,
+  marks: [],
 };
 export const SCREEN_CAMERA_ONLY: NonNullable<KioskConfig['screen']> = {
   ...SCREEN_INFO,

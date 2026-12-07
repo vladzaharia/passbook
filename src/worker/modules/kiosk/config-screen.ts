@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import type { PassJson } from '../../../passkit/types.ts';
 import {
-  KIOSK_ACCEPTED_PASS_CAP,
-  type KioskAcceptedPass,
-  type KioskScreenInfo,
-} from '../../../shared/contracts/scan-kiosk-screen.ts';
+  ACCEPTED_PASS_CAP,
+  type ScreenAcceptedPass,
+  type ScreenInfo,
+} from '../../../shared/contracts/scan-screen.ts';
+import { kioskWaysOf } from '../../../shared/scan-screen-defaults.ts';
 import { PassStyleSchema } from '../../../shared/contracts/templates.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
@@ -21,7 +22,7 @@ import {
   type ScreenTemplateRow,
 } from './repo-config-screen.ts';
 import { kioskStatusRow } from './repo-status.ts';
-import { hexOf, kioskMediaOf, kioskWaysOf, readerOfStored } from './screen-ways.ts';
+import { hexOf, kioskMediaOf, readerOfStored } from './screen-ways.ts';
 
 const NEUTRAL = { bg: '#ffffff', fg: '#111111', label: '#555555' };
 const PLAIN = z.string().trim().min(1).max(40);
@@ -64,7 +65,7 @@ async function passOf(
   row: ScreenTemplateRow,
   sessionKey: string,
   accent: string | null,
-): Promise<KioskAcceptedPass | null> {
+): Promise<ScreenAcceptedPass | null> {
   let passJson: PassJson;
   try {
     passJson = (await resolveTemplate(ctx, actor.orgId, row.id)).passJson;
@@ -93,7 +94,7 @@ async function passOf(
 }
 
 /** A 16-hex digest of the parts that make up the screen, so the Lobby redraws only on a change. */
-async function revOf(ctx: ServiceContext, body: Omit<KioskScreenInfo, 'rev'>): Promise<string> {
+async function revOf(ctx: ServiceContext, body: Omit<ScreenInfo, 'rev'>): Promise<string> {
   return (await keyedDigest(ctx.env, 'kiosk.screen-rev.v1', JSON.stringify(body))).slice(0, 16);
 }
 
@@ -104,7 +105,7 @@ async function revOf(ctx: ServiceContext, body: Omit<KioskScreenInfo, 'rev'>): P
 export async function kioskScreenInfo(
   ctx: ServiceContext,
   actor: ScanActor,
-): Promise<KioskScreenInfo | undefined> {
+): Promise<ScreenInfo | undefined> {
   try {
     return await buildScreen(ctx, actor);
   } catch (error) {
@@ -117,14 +118,18 @@ export async function kioskScreenInfo(
   }
 }
 
-async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<KioskScreenInfo> {
+async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<ScreenInfo> {
   const scanner = actor.scanner;
   const settings = kioskSettingsOf(actor);
   const status = scanner
     ? await kioskStatusRow(ctx.env.DB, actor.orgId, actor.mode, scanner.id)
     : null;
+  const reader = status ? readerOfStored(status.nfc_reader) : null;
   const ways = kioskWaysOf(
-    status ? { camera: status.camera, nfcReader: readerOfStored(status.nfc_reader) } : null,
+    {
+      camera: status?.camera === 'available' ? 'available' : undefined,
+      nfcReader: reader ? { state: reader.state } : undefined,
+    },
     settings?.nfcReader.use ?? false,
   );
   const { sessionKey, ids } = await acceptedIds(ctx, actor);
@@ -140,16 +145,13 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Kiosk
         });
   const accent = (await orgBrandOf(ctx, actor.orgId)).accent;
   // Skipped templates make room for the next ones, within two batches so a config load stays cheap.
-  const resolved: KioskAcceptedPass[] = [];
-  for (
-    let at = 0;
-    at < KIOSK_ACCEPTED_PASS_CAP * 2 && resolved.length < KIOSK_ACCEPTED_PASS_CAP;
-  ) {
-    const batch = ordered.slice(at, at + KIOSK_ACCEPTED_PASS_CAP - resolved.length);
+  const resolved: ScreenAcceptedPass[] = [];
+  for (let at = 0; at < ACCEPTED_PASS_CAP * 2 && resolved.length < ACCEPTED_PASS_CAP; ) {
+    const batch = ordered.slice(at, at + ACCEPTED_PASS_CAP - resolved.length);
     if (batch.length === 0) break;
     at += batch.length;
     const got = await Promise.all(batch.map((r) => passOf(ctx, actor, r, sessionKey, accent)));
-    resolved.push(...got.filter((p): p is KioskAcceptedPass => p !== null));
+    resolved.push(...got.filter((p): p is ScreenAcceptedPass => p !== null));
   }
   // The session's order holds; an `all` door lists by name, which the query already did.
   const nfcTags =
@@ -160,8 +162,7 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Kiosk
     passes: resolved,
     more: Math.min(100, Math.max(0, ordered.length - resolved.length)),
     ways,
-    // LiveCode wiring arrives with G13.
-    liveCodeMark: false,
+    marks: [],
   };
   return { rev: await revOf(ctx, body), ...body };
 }

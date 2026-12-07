@@ -121,7 +121,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -182,7 +183,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -247,7 +249,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -317,7 +320,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -409,7 +413,8 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "operator-customer"
+              "arrangement": "operator-customer",
+              "customer": {}
             },
             "identify": "off",
             "camera": "on"
@@ -484,7 +489,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -1594,7 +1600,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -1656,7 +1663,8 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "operator-customer"
+              "arrangement": "operator-customer",
+              "customer": {}
             },
             "identify": "off",
             "camera": "on"
@@ -1735,7 +1743,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -1814,7 +1823,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -2248,7 +2258,8 @@
         "monitorAudience": "public",
         "sound": false,
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "identify": "off",
         "camera": "on"
@@ -3142,7 +3153,8 @@
         "monitorAudience": "public",
         "appearance": "system",
         "display": {
-          "arrangement": "operator-customer"
+          "arrangement": "operator-customer",
+          "customer": {}
         },
         "follows": ["follow"],
         "identify": "off",
@@ -4113,7 +4125,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -4231,6 +4244,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
