@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlainLineSchema } from './common.ts';
+import { IdSchema, PlainLineSchema } from './common.ts';
 import { SCREEN_POSTER_CAP, ScreenShaSchema } from './scan-screen.ts';
 
 /**
@@ -97,22 +97,22 @@ function uploadFactsOf(kind: ScreenArtKind) {
   const longMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minLongSide : limits.minSide;
   const shortMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minShortSide : limits.minSide;
   const maxPixels = limits.maxPixels;
-  const side = z.number().int().max(limits.maxSide);
+  const side = z.number().int('IMAGE_INVALID').max(limits.maxSide, 'IMAGE_SIZE');
   return z
     .strictObject({
-      contentType: z.string().refine((value) => mimeTypes.includes(value), 'Unsupported type.'),
-      bytes: z.number().int().min(1).max(limits.maxUploadBytes),
-      width: side.min(shortMin),
-      height: side.min(shortMin),
+      contentType: z.string().refine((value) => mimeTypes.includes(value), 'IMAGE_FORMAT'),
+      bytes: z.number().int().min(1, 'IMAGE_INVALID').max(limits.maxUploadBytes, 'IMAGE_BYTES'),
+      width: side.min(shortMin, 'IMAGE_SIZE'),
+      height: side.min(shortMin, 'IMAGE_SIZE'),
     })
     .superRefine((facts, ctx) => {
       const long = Math.max(facts.width, facts.height);
       const aspect = facts.width / facts.height;
-      if (long < longMin) ctx.addIssue({ code: 'custom', message: 'Too small.' });
+      if (long < longMin) ctx.addIssue({ code: 'custom', message: 'IMAGE_SIZE' });
       if (aspect < limits.minAspect || aspect > limits.maxAspect)
-        ctx.addIssue({ code: 'custom', message: 'Aspect out of range.' });
+        ctx.addIssue({ code: 'custom', message: 'IMAGE_ASPECT' });
       if (facts.width * facts.height > maxPixels)
-        ctx.addIssue({ code: 'custom', message: 'Too many pixels.' });
+        ctx.addIssue({ code: 'custom', message: 'IMAGE_SIZE' });
     });
 }
 export const ScreenArtMarkUploadFactsSchema = uploadFactsOf('mark');
@@ -120,11 +120,16 @@ export const ScreenArtPosterUploadFactsSchema = uploadFactsOf('poster');
 
 /** Query of `POST /screen-art/marks`. */
 export const ScreenArtMarkUploadQuerySchema = z.strictObject({ name: ArtNameSchema });
+/** An empty `fx` or `fy` is the default, not 0. */
+const FocusQuerySchema = z.preprocess(
+  (value) => (value === '' || value === undefined ? FOCUS_DEFAULT : value),
+  z.coerce.number().int().min(0).max(100),
+);
 /** Query of `POST /screen-art/posters`: `fx` and `fy` are the focus percent. */
 export const ScreenArtPosterUploadQuerySchema = z.strictObject({
   name: ArtNameSchema,
-  fx: z.coerce.number().int().min(0).max(100).optional(),
-  fy: z.coerce.number().int().min(0).max(100).optional(),
+  fx: FocusQuerySchema,
+  fy: FocusQuerySchema,
 });
 export type ScreenArtPosterUploadQuery = z.infer<typeof ScreenArtPosterUploadQuerySchema>;
 
@@ -135,13 +140,13 @@ export type ScreenArtStatus = z.infer<typeof ScreenArtStatusSchema>;
 /** Who added it: a user, or an API key (the Console shows the key's name). */
 export const ScreenArtCreatedBySchema = z.strictObject({
   type: z.enum(['user', 'api_key']),
-  id: z.string().min(1),
-  keyName: z.string().max(80).optional(),
+  id: IdSchema,
+  keyName: z.string().max(120).optional(),
 });
 
 /** Stored art as the Console and API see it. */
 const screenArtShape = {
-  id: z.string().min(1),
+  id: IdSchema,
   kind: ScreenArtKindSchema,
   sha: ScreenShaSchema,
   contentType: z.enum(SCREEN_ART_STORED_MIME_TYPES),
@@ -176,18 +181,30 @@ export type ScreenArtList = z.infer<typeof ScreenArtListSchema>;
 /** `PATCH /screen-art/{id}`: `focus` applies to posters only. */
 export const ScreenArtPatchSchema = z
   .strictObject({ name: ArtNameSchema, focus: ScreenArtFocusSchema })
-  .partial();
+  .partial()
+  .refine((patch) => patch.name !== undefined || patch.focus !== undefined, 'Nothing to change.');
 export type ScreenArtPatch = z.infer<typeof ScreenArtPatchSchema>;
 
-/** What a read client parses a list with: unknown keys from a newer server are dropped. */
-export const ScreenArtReadSchema = z.object(screenArtShape);
+/**
+ * What a read client parses with: unknown keys from a newer server are dropped, and an odd
+ * `createdBy` reads as absent rather than failing the row.
+ */
+export const ScreenArtReadSchema = z.object({
+  ...screenArtShape,
+  createdBy: ScreenArtCreatedBySchema.partial().passthrough().optional().catch(undefined),
+});
+/** A list read: one unreadable item is skipped, not the whole list. */
+export const ScreenArtListReadSchema = z.object({
+  items: z.array(ScreenArtReadSchema.nullable().catch(null)).transform((items) => items.filter((item) => item !== null)),
+  nextCursor: z.string().nullable().catch(null),
+});
 
 /**
  * Two image routes, two principals. The tenant route (`GET /screen-art/{id}/image`, Console preview)
  * is addressed by row id and needs read authority; the device route serves a sha issued to the
  * calling paired device only. They share no parameters.
  */
-export const ScreenArtTenantImageParamsSchema = z.strictObject({ id: z.string().min(1) });
+export const ScreenArtTenantImageParamsSchema = z.strictObject({ id: IdSchema });
 export const ScreenArtDeviceImageParamsSchema = z.strictObject({ sha: ScreenShaSchema });
 
 /** Platform takedown (`platform:orgs` with step-up). */
@@ -205,5 +222,5 @@ export const ScreenArtQuarantineSchema = z.strictObject({
 });
 /** Release takes no body. */
 export const ScreenArtReleaseSchema = z.strictObject({});
-/** Deleting the kept evidence for a quarantined item, by a platform admin. */
-export const ScreenArtEvidenceDeleteSchema = z.strictObject({ evidenceId: z.string().min(1) });
+/** Deleting the kept evidence for a quarantined item, by a platform admin: route params, no body. */
+export const ScreenArtEvidenceDeleteParamsSchema = z.strictObject({ id: IdSchema, evidenceId: IdSchema });

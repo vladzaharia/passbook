@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   SCREEN_ART_LIMITS,
+  ScreenArtEvidenceDeleteParamsSchema,
+  ScreenArtListReadSchema,
   ScreenArtListSchema,
   ScreenArtMarkUploadFactsSchema,
   ScreenArtPatchSchema,
@@ -81,5 +83,30 @@ describe('art DTOs', () => {
     expect(ScreenArtPosterUploadQuerySchema.safeParse({ name: 'A', fy: '101' }).success).toBe(
       false,
     );
+  });
+  it('accepts a key name up to 120 and reads an odd createdBy as absent', () => {
+    const keyName = 'k'.repeat(120);
+    expect(ScreenArtSchema.safeParse({ ...art, createdBy: { type: 'api_key', id: 'k1', keyName } }).success).toBe(true);
+    expect(ScreenArtSchema.safeParse({ ...art, createdBy: { type: 'api_key', id: 'k1', keyName: `${keyName}k` } }).success).toBe(false);
+    expect(ScreenArtReadSchema.parse({ ...art, createdBy: 'who' }).createdBy).toBeUndefined();
+  });
+  it('a list read skips an unreadable item', () => {
+    const list = ScreenArtListReadSchema.parse({ items: [art, { id: 1 }], nextCursor: 5 });
+    expect(list.items).toHaveLength(1);
+    expect(list.nextCursor).toBeNull();
+  });
+  it('refuses an empty patch and defaults an empty focus query', () => {
+    expect(ScreenArtPatchSchema.safeParse({}).success).toBe(false);
+    const query = ScreenArtPosterUploadQuerySchema.parse({ name: 'A', fx: '', fy: '' });
+    expect([query.fx, query.fy]).toEqual([50, 50]);
+  });
+  it('reports upload refusals as image codes', () => {
+    const result = ScreenArtMarkUploadFactsSchema.safeParse({ contentType: 'image/gif', bytes: 10, width: 200, height: 200 });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toContain('IMAGE_FORMAT');
+  });
+  it('takes the evidence ids as params', () => {
+    expect(ScreenArtEvidenceDeleteParamsSchema.safeParse({ id: 'a', evidenceId: 'b' }).success).toBe(true);
+    expect(ScreenArtEvidenceDeleteParamsSchema.safeParse({ id: 'a' }).success).toBe(false);
   });
 });

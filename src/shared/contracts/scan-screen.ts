@@ -90,7 +90,7 @@ export const ScreenAcceptedPassReadSchema = z.object(acceptedPassShape);
 export const ScreenInfoReadObjectSchema = z.object({
   ...screenInfoShape,
   liveCodeMark: z.boolean().default(false),
-  posters: z.array(ScreenPosterReadSchema).max(SCREEN_POSTER_CAP).optional(),
+  posters: z.array(ScreenPosterReadSchema).max(SCREEN_POSTER_CAP).optional().catch(undefined),
   passes: z.array(ScreenAcceptedPassReadSchema).max(ACCEPTED_PASS_CAP),
 });
 export const ScreenInfoReadSchema = ScreenInfoReadObjectSchema.optional().catch(undefined).meta({

@@ -183,6 +183,12 @@ describe('ScreenInfo.posters', () => {
     expect(ScreenInfoSchema.safeParse({ ...info, posters: [...five, poster] }).success).toBe(false);
   });
 
+  it('reads a bad posters value as absent without blanking the screen', () => {
+    const read = ScreenInfoReadObjectSchema.parse({ ...info, posters: 'nope' });
+    expect(read.posters).toBeUndefined();
+    expect(read.passes).toBeDefined();
+  });
+
   it('keeps rev input unchanged when empty or absent, and changes it when set', () => {
     const { rev: _rev, ...rest } = info;
     const base = canonicalScreenInfo(rest as never);
