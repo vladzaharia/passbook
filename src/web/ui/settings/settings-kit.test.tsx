@@ -198,6 +198,39 @@ describe('BrightnessEditor', () => {
     });
   });
 
+  it('Fixed still shows Idle after and Sleep hours; Device setting hides both', () => {
+    const { rerender } = render(
+      <BrightnessEditor value={{ ...value, mode: 'fixed' }} error={undefined} onChange={vi.fn()} />,
+    );
+    expect(screen.getByLabelText('Idle after')).toBeInTheDocument();
+    expect(screen.getByText('Sleep hours')).toBeInTheDocument();
+    rerender(
+      <BrightnessEditor
+        value={{ ...value, mode: 'system' }}
+        error={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByLabelText('Idle after')).toBeNull();
+    expect(screen.queryByText('Sleep hours')).toBeNull();
+  });
+
+  it('puts days in numeric order and names the zone on the Sleep hours label', async () => {
+    const onChange = vi.fn();
+    const sleep = [{ days: [2, 7], from: '22:00', to: '06:00' }];
+    render(
+      <BrightnessEditor
+        value={{ ...value, sleep }}
+        error={undefined}
+        timeZone="America/Los_Angeles"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText('Sleep hours · America/Los_Angeles')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Mon' }));
+    expect(onChange.mock.calls[0]?.[0].sleep[0].days).toEqual([1, 2, 7]);
+  });
+
   it('shows only the level in Fixed and nothing but the mode in Device setting', () => {
     const { rerender } = render(
       <BrightnessEditor value={{ ...value, mode: 'fixed' }} error={undefined} onChange={vi.fn()} />,

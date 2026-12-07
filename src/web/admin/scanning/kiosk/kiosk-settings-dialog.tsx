@@ -32,12 +32,14 @@ export function KioskSettingsDialog({
   sessionId,
   device,
   settings,
+  timeZone,
   open,
   onOpenChange,
 }: {
   sessionId: string;
   device: ScanningDevice;
   settings: KioskDeviceSettings;
+  timeZone: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -204,6 +206,7 @@ export function KioskSettingsDialog({
             value={draft.brightness}
             error={check.errors.brightness}
             source={settings.brightness ? 'device' : 'default'}
+            timeZone={timeZone}
             onChange={(brightness) => set({ brightness })}
           />
         </FieldGroup>
