@@ -54,6 +54,7 @@ export type LifecycleActor =
   | { kind: 'platform'; userId: string; sessionId: string }
   | { kind: 'owner'; userId: string; sessionId: string };
 
+// STRONG only: org deletion and transfer need Polaris ID (an exempt admin or a platform admin), never an org sign-on.
 const liveSession = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
   WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
     AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`;

@@ -14,6 +14,7 @@ const BY_CODE: Record<string, string> = {
   STAFF_REQUIRED: S.signInAgain,
   KIOSK_NO_REFUSAL: S.noRefusal,
   KIOSK_HANDLE_STALE: S.noRefusal,
+  KIOSK_REFUSAL_NOT_OVERRIDABLE: S.notOverridable,
   PIN_INVALID: S.pinWrong,
   // Several people share this PIN: the kiosk never asks for a name, so it reads as a wrong PIN.
   STAFF_NAME_REQUIRED: S.pinWrong,

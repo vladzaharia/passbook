@@ -8,7 +8,7 @@ import {
   type OverrideStartSchema,
   type StaffStepUpSchema,
 } from '../../../shared/contracts/scan-badges.ts';
-import { ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
+import { ScanSessionReadSchema } from '../../../shared/contracts/scan-session-read.ts';
 import { ScanApiError } from './errors.ts';
 import type { Call, ScanRequest } from './scan-api-support.ts';
 
@@ -66,11 +66,11 @@ export function badgeCalls(request: ScanRequest) {
   const send = badgeSend(request);
   return {
     badgeSignIn: (body: z.infer<typeof BadgeSignInSchema>, call?: Call) =>
-      send('/staff/badge', ScanSessionSchema, body, call),
+      send('/staff/badge', ScanSessionReadSchema, body, call),
     badgePin: (body: z.infer<typeof BadgePinSchema>, call?: Call) =>
-      send('/staff/badge/pin', ScanSessionSchema, body, call),
+      send('/staff/badge/pin', ScanSessionReadSchema, body, call),
     staffStepUp: (body: z.infer<typeof StaffStepUpSchema>, call?: Call) =>
-      send('/staff/step-up', ScanSessionSchema, body, call),
+      send('/staff/step-up', ScanSessionReadSchema, body, call),
     overrideStart: (body: z.infer<typeof OverrideStartSchema>, call?: Call) =>
       send('/approvals/override', OverrideChallengeSchema, body, call),
     overrideConfirm: (

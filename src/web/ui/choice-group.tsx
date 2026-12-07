@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import { ErrorLine } from './error-line.tsx';
+import { PillFace, pillClass, pillGrid } from './pill-face.tsx';
 import { PlanIcon } from './plan-icon.tsx';
 import { ChoiceMark, TileFace } from './tile-face.tsx';
 
@@ -16,8 +17,8 @@ export interface ChoiceOption<V extends string> {
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
   /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
   gate?: { plan: { id: string; name: string }; href: string; canManage: boolean };
-  /** Why it cannot be chosen now ("Checking the file"): shown in place of the tag, aria-disabled. */
-  disabled?: string;
+  /** Shown but not choosable; a string is the reason ("Checking the file"), shown in place of the tag. */
+  disabled?: boolean | string;
 }
 
 export interface ChoiceSection<V extends string> {
@@ -30,9 +31,10 @@ type ChoiceBase<V extends string> = {
   label: string;
   hideLabel?: boolean;
   sections: readonly ChoiceSection<V>[];
-  layout?: 'rows' | 'tiles';
-  /** Tiles only; narrow containers use fewer. */
-  columns?: 2 | 3;
+  /** Pills: one line each, icon and word, a check when chosen; two to a row on a phone. */
+  layout?: 'rows' | 'tiles' | 'pills';
+  /** Tiles and pills; narrow containers use fewer. */
+  columns?: 2 | 3 | 4;
   error?: string | undefined;
   /** Enter or double-click on a single choice: pick and move on. */
   onCommit?: () => void;
@@ -77,6 +79,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const uid = useId();
   const errorId = error ? `${uid}-error` : undefined;
   const tiles = layout === 'tiles';
+  const pills = layout === 'pills';
   // With section labels each section is its own group; otherwise the fieldset is the group.
   const labelled = sections.some((s) => s.label);
   const groupRole = props.multiple ? 'group' : 'radiogroup';
@@ -162,13 +165,15 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
             ) : null}
             <div
               className={cn(
-                tiles
-                  ? cn(
-                      'grid gap-2 @min-[26rem]:auto-rows-fr',
-                      columns === 2 ? 'grid-cols-2' : 'grid-cols-3 @max-[34rem]:grid-cols-2',
-                      '@max-[26rem]:grid-cols-1',
-                    )
-                  : 'flex flex-col gap-2',
+                pills
+                  ? pillGrid(columns)
+                  : tiles
+                    ? cn(
+                        'grid gap-2 @min-[26rem]:auto-rows-fr',
+                        columns === 2 ? 'grid-cols-2' : 'grid-cols-3 @max-[34rem]:grid-cols-2',
+                        '@max-[26rem]:grid-cols-1',
+                      )
+                    : 'flex flex-col gap-2',
               )}
             >
               {s.options.map((o) => {
@@ -195,7 +200,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                         <PlanIcon id={o.gate.plan.id} className="size-4" />
                         Included from {o.gate.plan.name}
                       </>
-                    ) : o.disabled ? (
+                    ) : typeof o.disabled === 'string' ? (
                       o.disabled
                     ) : (
                       <>
@@ -223,7 +228,9 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                         tiles && 'flex flex-1',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                         gated ? 'cursor-not-allowed' : 'cursor-pointer',
+                        pills && pillClass(on, gated),
                         !tiles &&
+                          !pills &&
                           cn(
                             'relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 border p-3 wl-colors pointer-coarse:min-h-11',
                             on
@@ -251,6 +258,8 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                             ) : undefined
                           }
                         />
+                      ) : pills ? (
+                        <PillFace label={o.label} icon={Icon} checked={on} />
                       ) : (
                         <>
                           <span

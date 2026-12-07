@@ -131,6 +131,7 @@ export async function finishEffectStop(
   const reason = stop.reason;
   const refusal: Stop = {
     stop: true,
+    source: 'gate',
     kind: reason === 'stale' ? 'heads_up' : 'refused',
     reason,
     pass: found.pass,

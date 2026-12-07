@@ -65,6 +65,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'members',
       'members.developers',
       'roles.advanced',
+      'members.sync',
     ],
   },
   { title: 'Data', keys: ['audit.retentionDays', 'audit.export', 'reports.full'] },

@@ -154,6 +154,7 @@ describe('assembled restricted tables', () => {
       event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
+      status_incident_orgs: ['platform.status.incident_open', 'platform.status.incident_edit'],
     });
     expect(INSERT_ONLY_PURPOSES).toEqual({
       billing_accounts: CREATE,
