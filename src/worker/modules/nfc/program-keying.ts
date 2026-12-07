@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { programError } from './program-recover.ts';
 import { unhex } from './program-seal.ts';
 import { bindKeying, keyingByProgram, moveKeying } from './repo-keying.ts';
-import type { ProgramAuthority, ProgramKeyset } from './repo-programs.ts';
+import type { ProgramAuthority, ProgramKeyset, ProgramRow } from './repo-programs.ts';
 
 /** The tables a program grant writes: a `key` job's also moves its keying row. */
 export const programTables = (a: ProgramAuthority): readonly string[] =>
@@ -29,6 +29,21 @@ export function refuseKeyFence(a: ProgramAuthority, rekey: boolean, keyset: Prog
   if (rekey) return;
   if (keyset.pageKeying !== (a.jobKind === 'key')) throw programError('KEYSET_NOT_PROGRAMMABLE');
   if (a.jobKind === 'key' && !a.keying) throw programError('TAG_PROGRAM_FAILED');
+}
+
+/**
+ * The one thing an `nfc:keys` station may do on a page-keying keyset: finish a blank a key job tore (its keying row
+ * is still `started`). Never a fresh start, so a station still keys no blank on that keyset itself.
+ */
+export async function finishesTornKey(
+  ctx: ServiceContext,
+  a: ProgramAuthority,
+  open: ProgramRow | null,
+  keyset: ProgramKeyset,
+): Promise<boolean> {
+  if (!open || open.purpose !== 'blank' || !keyset.pageKeying) return false;
+  if (a.jobKind || a.actor.type !== 'api_key') return false;
+  return (await keyingByProgram(ctx.env.DB, a.orgId, a.mode, open.id)) !== null;
 }
 
 const TRANSPORTS = ['builtin', 'usb', 'bluetooth'] as const;

@@ -3,7 +3,7 @@ import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { programAudit } from './program-hold.ts';
-import { moveKeying } from './repo-keying.ts';
+import { keyingByProgram, moveKeying } from './repo-keying.ts';
 import { insertRecord, keyedRecordOf, replaceRecord } from './repo-keying-record.ts';
 import type { ProgramAuthority, ProgramRow } from './repo-programs.ts';
 import { jobRow } from './repo-tag-jobs.ts';
@@ -40,7 +40,13 @@ export async function keyedEffects(
     );
     return;
   }
-  if (a.actor.type === 'api_key')
+  if (a.actor.type === 'api_key') {
+    // A station finishing a blank a key job tore: that keying row is the record, and it stays `via device`.
+    const torn = await keyingByProgram(ctx.env.DB, a.orgId, a.mode, row.id);
+    if (torn) {
+      moveKeying(g, torn.id, { status: 'keyed', tagId, at: now });
+      return;
+    }
     insertRecord(g, {
       id: ctx.ids.id(),
       via: 'station',
@@ -52,6 +58,7 @@ export async function keyedEffects(
       apiKeyId: a.actor.id,
       now,
     });
+  }
 }
 
 /** A station's rekey of a tag a device keyed: the device's record is replaced by the station's. */

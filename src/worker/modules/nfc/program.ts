@@ -27,6 +27,7 @@ import {
 } from './program-hold.ts';
 import {
   bindKeyingHold,
+  finishesTornKey,
   keyingChecks,
   programTables,
   programTransport,
@@ -182,11 +183,12 @@ export async function startProgram(
     const keyset = keysetId ? await programKeyset(db, a.orgId, a.mode, keysetId) : null;
     if (!keyset?.perTag || (!rekey && !keyset.programmable) || keyset.disabled)
       throw programError(rekey ? 'TAG_NOT_REKEYABLE' : 'KEYSET_NOT_PROGRAMMABLE');
-    refuseKeyFence(a, rekey, keyset);
+    const torn = await finishesTornKey(ctx, a, open, keyset);
+    if (!torn) refuseKeyFence(a, rekey, keyset);
     if (open && req.keysetId && req.keysetId !== open.keysetId)
       throw programError('TAG_PROGRAM_FAILED');
     const started = open
-      ? await resume(ctx, a, ring, open, req)
+      ? await resume(ctx, a, ring, open, req, torn)
       : await begin(ctx, a, ring, { keysetId: keyset.id, ref, hint }, req);
     if (started) return started;
   }
@@ -268,6 +270,7 @@ async function resume(
   ring: KekRing,
   open: ProgramRow,
   req: StartRequest,
+  torn = false,
 ): Promise<Started | null> {
   if (open.state === 'failed') throw programError('TAG_PROGRAM_FAILED');
   const now = ctx.clock.now();
@@ -287,7 +290,7 @@ async function resume(
   }
   // The keys go back to the device that first released them, or to a Manager.
   const original = open.releasedBy === null || open.releasedBy === by;
-  if (!original && !a.manager) throw finishOnOriginal();
+  if (!original && !a.manager && !torn) throw finishOnOriginal();
   const old = open.purpose === 'rekey' ? await loadRekey(ctx, open) : null;
   if (open.purpose === 'rekey' && !old) throw programError('TAG_NOT_REKEYABLE');
   const hold = await newHold(by, req, a.relay, old?.keys[0]);

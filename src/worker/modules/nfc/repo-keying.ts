@@ -110,7 +110,7 @@ export async function openKeyingOf(
   const r = await first<Raw>(
     db,
     `SELECT ${COLUMNS} FROM nfc_tag_keying WHERE org_id = ? AND mode = ? AND job_id = ? AND tag_ref = ?
-       AND status = 'started' AND program_id IS NULL AND expires_at > ? ORDER BY started_at DESC LIMIT 1`,
+       AND status = 'started' AND program_id IS NULL AND expires_at > ? ORDER BY started_at DESC, id DESC LIMIT 1`,
     [orgId, mode, jobId, tagRef, now],
   );
   return r && rowOf(r);
@@ -132,7 +132,6 @@ export async function keyingCountOf(
   return r?.n ?? 0;
 }
 
-/** The scanner's started job keying row for this tag, for a torn row to be finished by a later job of the same scanner. */
 /** The keying a program was bound to, in any state: a result retried after the commit still finds it. */
 export async function keyingOfProgram(
   db: D1Database,
@@ -142,7 +141,7 @@ export async function keyingOfProgram(
 ): Promise<KeyingRow | null> {
   const r = await first<Raw>(
     db,
-    `SELECT ${COLUMNS} FROM nfc_tag_keying WHERE org_id = ? AND mode = ? AND program_id = ? ORDER BY started_at DESC LIMIT 1`,
+    `SELECT ${COLUMNS} FROM nfc_tag_keying WHERE org_id = ? AND mode = ? AND program_id = ? ORDER BY started_at DESC, id DESC LIMIT 1`,
     [orgId, mode, programId],
   );
   return r && rowOf(r);

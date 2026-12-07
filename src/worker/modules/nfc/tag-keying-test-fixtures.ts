@@ -84,6 +84,8 @@ export async function keyTag(
   jobId: string,
   sim: Ntag424Sim,
   transport = 'builtin',
+  /** Lose the tag this many commands into the hold (the caller expects a `TagLostError`). */
+  tearAfter?: number,
 ) {
   const r = await startKeying(h, d.scanner.headers, jobId, sim, transport);
   const keying = (await r.json()) as { holdId: string };
@@ -103,6 +105,7 @@ export async function keyTag(
       return r.json();
     },
   } as typeof inner;
+  if (tearAfter) sim.tearAt(sim.commands + tearAfter, 'after');
   await programTag(h.f.sendOf(sim), port, 'blank');
   return keying.holdId;
 }
