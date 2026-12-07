@@ -157,3 +157,18 @@
     animation: none;
   }
 }
+
+/* Look up's row: the primary takes the room, Done and Add note stay compact so "Check in now" fits at 360. */
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-checkin"],
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-search"],
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-retry"] {
+  flex: 2 1 0;
+}
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-done"][data-size="fixed"] {
+  flex: 0 0 auto;
+  width: auto;
+  padding-inline: 18px;
+}
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
+  padding-inline: 10px;
+}
