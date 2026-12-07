@@ -749,7 +749,7 @@ Feeds:
 
 Install by channel:
 
-- AltStore, SideStore: add the source, install PassBook Scanner. Free Apple ID: 7-day refresh, 3 apps, and NFC Tag Reading may be missing after re-signing.
+- AltStore, SideStore: add the source, install PassBook. Free Apple ID: 7-day refresh, 3 apps, and NFC Tag Reading may be missing after re-signing.
 - F-Droid, Droid-ify: add the repo with the link or QR on the install page; confirm the fingerprint.
 - Obtainium: add the GitHub URL.
 - TestFlight internal: add the tester to the internal group; the build appears after processing. External: add a group, submit for Beta App Review, share the public link (`TESTFLIGHT_PUBLIC_URL`).
