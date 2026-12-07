@@ -172,13 +172,15 @@ register(
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       // A bound origin is its own permission: `act` refuses an invalid one, so only a bare pick needs the rule.
       if (!req.origin) assertPickAllowed(actor, req.input);
-      const input = (await practicePrintAliasOf(ctx, actor, req.input, req.scope)) ?? req.input;
+      const aliased = await practicePrintAliasOf(ctx, actor, req.input, req.scope);
+      const input = aliased ?? req.input;
       const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
       if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
+      const hashCode = aliased && 'code' in req.input ? { hashCode: req.input.code } : {};
       const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })
-          : await actGroup(ctx, actor, { ...req, input });
+          : await actGroup(ctx, actor, { ...req, input, ...hashCode });
       if (!outcome.replay)
         publishScan(
           ctx,
