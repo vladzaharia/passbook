@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
 import { useLogoHello } from '../use-logo-motion.ts';
-import { BrandMark } from './brand-mark.tsx';
+import { StaticSurfaceLockup } from './surface-lockup-static.tsx';
 import './wordmark.css';
 
 /** The old word going back into the bar (wl-lk-back); a cross-fade is two halves of 75. */
@@ -116,23 +115,16 @@ export function SurfaceLockup({
     return () => clearTimeout(t);
   }, [motion, inMs, fromBareMs]);
 
-  const tag =
-    word === undefined ? null : (
-      <>
-        <span aria-hidden className="wl-lk-bar" />
-        <span aria-hidden className="wl-lk-word">
-          <span>{word}</span>
-        </span>
-      </>
-    );
-
   return (
-    <span
-      ref={root}
-      className="wl-lk"
-      data-motion={motion}
-      data-mono={mono || undefined}
-      data-stack={stack || undefined}
+    <StaticSurfaceLockup
+      rootRef={root}
+      markRef={markRef}
+      hello={hello}
+      motion={motion}
+      surface={word}
+      mono={mono}
+      stack={stack}
+      nameClassName={nameClassName}
       style={
         {
           '--wl-lk-out': reduced ? `${outMs}ms` : undefined,
@@ -140,12 +132,6 @@ export function SurfaceLockup({
           minWidth: pin,
         } as React.CSSProperties
       }
-    >
-      <BrandMark ref={markRef} hello={hello} className={mono ? undefined : 'text-accent-fg'} />
-      <span className={cn('wl-lk-name', nameClassName)}>PassBook</span>
-      {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}
-      {tag && ' '}
-      {stack && tag ? <span className="wl-lk-tag">{tag}</span> : tag}
-    </span>
+    />
   );
 }

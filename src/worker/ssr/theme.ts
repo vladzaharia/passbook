@@ -5,7 +5,7 @@ import tokensCss from '../../generated/ssr-tokens.css?raw';
 import { escapeHtml } from '../../shared/html.ts';
 import markCss from '../../web/ui/layout/brand-mark.css?raw';
 import { BrandMark } from '../../web/ui/layout/brand-mark.tsx';
-import { SurfaceLockup } from '../../web/ui/layout/surface-lockup.tsx';
+import { StaticSurfaceLockup } from '../../web/ui/layout/surface-lockup-static.tsx';
 import lockupCss from '../../web/ui/layout/wordmark.css?raw';
 
 /**
@@ -48,6 +48,6 @@ export const wordmarkHtml = (href = '/') =>
  * page also needs LOCKUP_CSS. The link's name carries the surface; the word is for the eye.
  */
 export const surfaceLockupHtml = (surface: string, href = '/') =>
-  `<a class="mark" href="${escapeHtml(href)}" aria-label="PassBook ${escapeHtml(surface)}">${renderToStaticMarkup(createElement(SurfaceLockup, { surface, hello: false }))}</a>`;
+  `<a class="mark" href="${escapeHtml(href)}" aria-label="PassBook ${escapeHtml(surface)}">${renderToStaticMarkup(createElement(StaticSurfaceLockup, { surface }))}</a>`;
 
 export { escapeHtml };

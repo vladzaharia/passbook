@@ -175,7 +175,7 @@ describe('email anatomy', () => {
 
     it('names its sender in the band', () => {
       // A staff email adds its surface word after the name.
-      expect(bandText(html).replace(/ (Console|Developers)$/, '')).toBe(markOf(name));
+      expect(bandText(html).replace(/ (CONSOLE|DEVELOPERS)$/, '')).toBe(markOf(name));
     });
 
     it('has one line under the title, and one fine-print line', () => {
@@ -214,10 +214,11 @@ describe('email anatomy', () => {
       version: '2',
       by: 'Ada',
     }).html;
-    expect(html).toMatch(/class="e-bar"[^>]*bgcolor="#7A2FFF"/);
+    expect(html).toMatch(/class="e-bar e-sf"[^>]*bgcolor="#7A2FFF"/);
     expect(html).toContain('.e-bar{background-color:#9A5CFF!important}');
-    expect(html).toMatch(/text-transform:uppercase[^>]*>Console<\/td>/);
-    const bar = /<td class="e-bar"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(html).toMatch(/text-transform:uppercase[^>]*>CONSOLE<\/td>/);
+    expect(html).toContain('@media (max-width:420px){.e-sf{display:none!important}}');
+    const bar = /<td class="e-bar e-sf"[^>]*>/.exec(html)?.[0] ?? '';
     expect(bar).not.toMatch(/gradient|clip/);
     // The sign-in email is holder-facing: the name alone.
     expect(signIn().html).not.toContain('e-bar');

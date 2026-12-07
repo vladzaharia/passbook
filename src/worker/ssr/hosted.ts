@@ -110,7 +110,7 @@ export function hostedPage(input: HostedPageInput): string {
     : '';
   const { brand } = input;
   const sheet = `${brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : ORG_SHELL_CSS}${input.surface && !brand ? `\n${LOCKUP_CSS}` : ''}`;
-  const suffix = brand ? brand.name : 'PassBook';
+  const suffix = brand ? brand.name : input.surface ? `PassBook ${input.surface}` : 'PassBook';
   const card = hostedCardHtml({
     wide: input.wide,
     state: input.art,

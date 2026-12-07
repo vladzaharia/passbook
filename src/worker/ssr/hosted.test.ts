@@ -303,6 +303,7 @@ describe('holder text size', () => {
     const html = breakglassPage(NONCE, {});
     expect(html).toContain('aria-label="PassBook Console"');
     expect(html).toContain('wl-lk-bar');
+    expect(html).toMatch(/<title>Break-glass sign-in · PassBook Console<\/title>/);
     expect(html).not.toMatch(/\sstyle="/);
     expect(signInErrorPage(NONCE, 'NO_ACCESS').html).not.toContain('wl-lk-bar');
   });

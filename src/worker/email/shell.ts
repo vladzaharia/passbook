@@ -213,7 +213,7 @@ export function emailShell(input: ShellInput): string {
   const word = T.text.xl.size * 0.6875;
   const surfaceCells =
     input.surface && !input.brand && input.headerMark
-      ? `<td width="${Math.round(T.text.xl.size * 0.625)}" style="width:${Math.round(T.text.xl.size * 0.625)}px;font-size:0;line-height:0">&nbsp;</td><td class="e-bar" width="3" valign="middle" style="width:3px;padding:0;background-color:${BAR.light};font-size:0;line-height:0;mso-line-height-rule:exactly" bgcolor="${BAR.light}"><div style="width:3px;height:${Math.round(T.text.xl.size * 0.875)}px;font-size:0;line-height:0">&nbsp;</div></td><td class="e-muted" valign="middle" style="padding:0 0 0 ${Math.round(word)}px;font-size:${word}px;line-height:${T.text.xl.line}px;mso-line-height-rule:exactly;font-weight:${T.weight.semibold};letter-spacing:0.1em;text-transform:uppercase;color:${c.muted}">${escapeHtml(input.surface)}</td>`
+      ? `<td class="e-sf" width="${Math.round(T.text.xl.size * 0.625)}" style="width:${Math.round(T.text.xl.size * 0.625)}px;font-size:0;line-height:0">&nbsp;</td><td class="e-bar e-sf" width="3" valign="middle" style="width:3px;padding:0;background-color:${BAR.light};font-size:0;line-height:0;mso-line-height-rule:exactly" bgcolor="${BAR.light}"><div style="width:3px;height:${Math.round(T.text.xl.size * 0.875)}px;font-size:0;line-height:0">&nbsp;</div></td><td class="e-muted e-sf" valign="middle" style="padding:0 0 0 ${Math.round(word)}px;font-size:${word}px;line-height:${T.text.xl.line}px;mso-line-height-rule:exactly;font-weight:${T.weight.semibold};letter-spacing:0.1em;text-transform:uppercase;color:${c.muted}">${escapeHtml(input.surface.toUpperCase())}</td>`
       : '';
   const wordmark = logo
     ? `<img src="${escapeHtml(logo.url)}" alt="${escapeHtml(input.header)}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0">`
@@ -244,7 +244,7 @@ export function emailShell(input: ShellInput): string {
 <meta name="supported-color-schemes" content="light dark">
 <title>${escapeHtml(input.title)}</title>
 ${MSO_HEAD}
-<style>${DARK_CSS}${surfaceCells ? `\n@media (prefers-color-scheme:dark){.e-bar{background-color:${BAR.dark}!important}}` : ''}</style>
+<style>${DARK_CSS}${surfaceCells ? `\n@media (prefers-color-scheme:dark){.e-bar{background-color:${BAR.dark}!important}}\n@media (max-width:420px){.e-sf{display:none!important}}` : ''}</style>
 </head>
 <body class="e-page" style="margin:0;padding:0;background:${c.page};color:${c.text};font-family:${FONT};-webkit-text-size-adjust:100%;text-size-adjust:100%">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${c.page}" class="e-page" style="background:${c.page}">
