@@ -54,11 +54,11 @@ function ProviderAccount({
         channels: { [provider]: 'allowed' },
       });
       if (saved.view.channels[provider]?.account?.state === 'on') return true;
-      toast.error(COPY.notReady(PROVIDER_NAME[provider]));
+      toast.warning(COPY.notReady(PROVIDER_NAME[provider]));
       return false;
     } catch (cause) {
       if (!isSetupChanged(cause)) throw cause;
-      toast.error(COPY.pageChanged);
+      toast.warning(COPY.pageChanged);
       return false;
     }
   }

@@ -80,7 +80,7 @@ describe('designer Paper tab', () => {
     const user = userEvent.setup();
     const onPaper = vi.fn();
     renderTags(stage(undefined, onPaper), { '/api/v1/templates/t1/channels': channels(on) });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     await user.click(await screen.findByRole('combobox', { name: /Size/ }));
     await user.click(await screen.findByRole('option', { name: /^Card, landscape/ }));
     expect(onPaper).toHaveBeenCalledWith({ size: 'cr80' });
