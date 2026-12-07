@@ -13,6 +13,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks } from '../passes/repo-authority.ts';
@@ -59,7 +60,7 @@ register(
       new NotFoundError('Preview not found.', 'SCAN_DISPLAY_PREVIEW_NOT_FOUND');
     if (auth.mode !== mode) throw notFound();
     // Deny an unauthorized org before attempting any credential-keyset bootstrap.
-    const membership = await getOrgAccess(ctx, auth.userId, orgId);
+    const membership = await getOrgAccess(ctx, orgActorOf(auth), orgId);
     if (!membership) throw notFound();
     // Custom scan screens ride the plan; a Test session is waived (billing E6), and the grant checks it again.
     if (mode === 'live') await requireEntitled(ctx, orgId, 'scanning.displayCustom');

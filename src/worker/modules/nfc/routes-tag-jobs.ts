@@ -14,6 +14,7 @@ import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { orgOf } from '../scan/key-credentials.ts';
 import { passFacts } from './repo-tag-bindings.ts';
@@ -67,7 +68,7 @@ async function acting(c: C, orgId: string, kind: 'rekey' | 'other', missing: () 
     };
   }
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw missing();
+  if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw missing();
   return {
     ctx,
     authority: await tenantAuthorityOf(

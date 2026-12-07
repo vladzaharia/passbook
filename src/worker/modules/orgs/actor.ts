@@ -17,6 +17,7 @@ import {
   tenantPrincipal,
 } from '../passes/repo-authority.ts';
 import { requireOrgCapability } from './access.ts';
+import { orgActorOf as accessActorOf } from './org-actor.ts';
 import * as repo from './repo-members.ts';
 
 type ApiScope = z.infer<typeof ApiScopeSchema>;
@@ -49,7 +50,7 @@ export async function managerOf(
       principal: { kind: 'platform', userId: auth.userId, sessionIdHash: auth.sessionId, orgId },
       checks: [],
     };
-  const membership = await requireOrgCapability(ctx, auth.userId, orgId, 'members:manage');
+  const membership = await requireOrgCapability(ctx, accessActorOf(auth), orgId, 'members:manage');
   return {
     principal: {
       kind: 'membership',

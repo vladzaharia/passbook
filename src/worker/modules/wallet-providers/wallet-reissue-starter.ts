@@ -1,6 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { hasLiveAdminSession } from '../idp/repo-sources.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { OrgActor } from '../orgs/org-actor.ts';
 import { keyCanReissue } from './repo-wallet-reissue.ts';
 
 /**
@@ -16,7 +17,7 @@ export async function reissueStarterStill(
   if (!starter.id) return false;
   const now = ctx.clock.now();
   if (starter.type === 'user') {
-    const access = await getOrgAccess(ctx, starter.id, orgId);
+    const access = await getOrgAccess(ctx, OrgActor.unscoped(starter.id), orgId);
     if (access?.capabilities.includes('passes:operate')) return true;
     return hasLiveAdminSession(ctx.env.DB, starter.id, now);
   }

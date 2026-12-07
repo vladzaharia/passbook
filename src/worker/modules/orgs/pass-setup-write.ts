@@ -10,6 +10,7 @@ import { checkValues } from '../settings/service.ts';
 import { planEnable } from '../wallet-providers/enrolment-service.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
 import { getOrgAccess } from './access.ts';
+import { orgActorOf } from './org-actor.ts';
 import { getPassSetup } from './pass-setup.ts';
 import { afterCommit, type Builder, commit, lacks } from './pass-setup-commit.ts';
 import { impactOf } from './pass-setup-impact.ts';
@@ -29,8 +30,9 @@ async function holdsWalletWrite(
 ): Promise<boolean> {
   if (auth.kind === 'session')
     return (
-      (await getOrgAccess(ctx, auth.userId, orgId))?.capabilities.includes('integrations:manage') ??
-      false
+      (await getOrgAccess(ctx, orgActorOf(auth), orgId))?.capabilities.includes(
+        'integrations:manage',
+      ) ?? false
     );
   return auth.kind === 'api_key' && auth.scopes.includes('wallet:write');
 }

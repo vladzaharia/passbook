@@ -8,6 +8,7 @@ import {
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { ORG_CAPABILITIES, ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { OrgActor } from './org-actor.ts';
 import { viewerOrgName } from './personal-names.ts';
 import { activeMembership, type MembershipRow, myMemberships } from './repo-members.ts';
 
@@ -61,38 +62,35 @@ export function membershipDto(row: MembershipRow, own = false): OrgMembership {
 }
 export async function getOrgAccess(
   ctx: ServiceContext,
-  userId: string,
+  actor: OrgActor,
   orgId: string,
 ): Promise<OrgMembership | null> {
-  const scope = ctx.orgScope?.();
-  if (scope) {
+  if (actor.scopeOrg) {
     // Org sign-on: the session's other memberships do not exist for it.
-    if (scope.orgId !== orgId) return null;
-    scope.check.done = true;
+    if (actor.scopeOrg !== orgId) return null;
+    if (actor.check) actor.check.done = true;
   }
-  const row = await activeMembership(ctx.env.DB, userId, orgId);
+  const row = await activeMembership(ctx.env.DB, actor.userId, orgId);
   return row ? membershipDto(row, true) : null;
 }
 export async function requireOrgCapability(
   ctx: ServiceContext,
-  userId: string,
+  actor: OrgActor,
   orgId: string,
   capability: OrgCapability,
 ): Promise<OrgMembership> {
   if (!ORG_CAPABILITIES.includes(capability)) throw new ForbiddenError();
-  const scope = ctx.orgScope?.();
-  if (scope && scope.orgId !== orgId) throw new NotFoundError();
-  const membership = await getOrgAccess(ctx, userId, orgId);
+  if (actor.scopeOrg && actor.scopeOrg !== orgId) throw new NotFoundError();
+  const membership = await getOrgAccess(ctx, actor, orgId);
   if (!membership?.capabilities.includes(capability)) throw new ForbiddenError();
   return membership;
 }
 export async function listMyOrgMemberships(
   ctx: ServiceContext,
-  userId: string,
+  actor: OrgActor,
 ): Promise<OrgMembership[]> {
-  const scope = ctx.orgScope?.();
-  if (scope) scope.check.done = true;
-  return (await myMemberships(ctx.env.DB, userId))
-    .filter((row) => !scope || row.org_id === scope.orgId)
+  if (actor.scopeOrg && actor.check) actor.check.done = true;
+  return (await myMemberships(ctx.env.DB, actor.userId))
+    .filter((row) => !actor.scopeOrg || row.org_id === actor.scopeOrg)
     .map((row) => membershipDto(row, true));
 }

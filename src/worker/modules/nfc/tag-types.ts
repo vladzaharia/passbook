@@ -19,6 +19,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import {
@@ -47,7 +48,8 @@ export async function tagTypeAccess(
 ): Promise<TenantPassWrite> {
   if (!auth) throw new UnauthenticatedError();
   if (auth.kind === 'scanner') throw new ForbiddenError();
-  if (auth.kind === 'session' && !(await getOrgAccess(ctx, auth.userId, orgId))) throw notFound();
+  if (auth.kind === 'session' && !(await getOrgAccess(ctx, orgActorOf(auth), orgId)))
+    throw notFound();
   if (auth.kind === 'api_key' && auth.orgId !== orgId) throw notFound();
   assertOrgAccess(auth, orgId);
   return tenantAuthorityOf(ctx, auth, orgId, capability);

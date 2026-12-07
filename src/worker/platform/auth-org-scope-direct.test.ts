@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { makeEnv } from '../../../test/helpers/index.ts';
 import { heldStepUpUser } from '../modules/auth/step-up.ts';
 import { getOrgAccess } from '../modules/orgs/access.ts';
+import { orgActorOf } from '../modules/orgs/org-actor.ts';
 import { SESSION_COOKIE } from './auth.ts';
 import { fenceOrgSessions } from './auth-org-scope.ts';
 import type { AuthStores, SessionAuth } from './auth-types.ts';
@@ -83,11 +84,12 @@ describe('org sign-on: direct session resolvers', () => {
 describe('getOrgAccess under an org sign-on scope', () => {
   it('marks the check done only when the org matches', async () => {
     const env = await makeEnv();
-    const scope = { orgId: 'org-a', check: { done: false } };
-    const ctx = { ...createServiceContext(env), orgScope: () => scope };
-    expect(await getOrgAccess(ctx, 'u1', 'org-b')).toBeNull();
-    expect(scope.check.done).toBe(false);
-    await getOrgAccess(ctx, 'u1', 'org-a');
-    expect(scope.check.done).toBe(true);
+    const check = { done: false };
+    const ctx = createServiceContext(env);
+    const actor = orgActorOf({ userId: 'u1', scopeOrg: 'org-a', orgCheck: check });
+    expect(await getOrgAccess(ctx, actor, 'org-b')).toBeNull();
+    expect(check.done).toBe(false);
+    await getOrgAccess(ctx, actor, 'org-a');
+    expect(check.done).toBe(true);
   });
 });
