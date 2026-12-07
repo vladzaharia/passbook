@@ -1,10 +1,10 @@
 import type { LessonContext } from '../../../shared/contracts/tours.ts';
 import type { LessonDefinition, LessonStep } from '../../../shared/tours/lesson-types.ts';
-import { entityKinds, evaluate, type Mark, type Snapshot } from './evaluate.ts';
+import { evaluate, type Mark, type Snapshot } from './evaluate.ts';
 import { toView } from './lesson-view.ts';
 import { IDLE, type LessonAction, lessonReducer, type RouteRef } from './machine.ts';
-import { createObserver, type Observer } from './observe.ts';
-import { findTarget, labelOf, watchDom } from './probes.ts';
+import type { Observer } from './observe.ts';
+import { findTarget, labelOf } from './probes.ts';
 import { progressFor, rowAt } from './progress-writes.ts';
 import {
   afterClick,
@@ -14,6 +14,7 @@ import {
   seekGaveUp,
   wandered,
 } from './route-guard.ts';
+import { startStampOf, writeStamp } from './start-stamp.ts';
 import type { LessonView } from './store.ts';
 import {
   buildSnapshot,
@@ -26,6 +27,7 @@ import {
   resumeAt,
   type StoreDeps,
 } from './store-support.ts';
+import { startWatch } from './store-watch.ts';
 
 export type { LessonEngine, StoreDeps } from './store-support.ts';
 
@@ -36,20 +38,6 @@ export const SETTLE_MS = 600;
  * wait: a lesson's next page may load data first. The wait starts over when the page changes.
  */
 export const LESSON_WAIT_MS = 4500;
-/** Clock skew allowed between this page and the server for `since` checks. */
-const START_SKEW_MS = 15_000;
-const stampKey = (lessonId: string) => `lesson-start:${lessonId}`;
-/** The start of a run, kept in this browser so a reload keeps the cut-off: absent when none was kept. */
-function readStamp(lessonId: string): number | undefined {
-  if (typeof localStorage === 'undefined') return undefined;
-  const n = Number(localStorage.getItem(stampKey(lessonId)));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-}
-function writeStamp(lessonId: string, at: number | undefined): void {
-  if (typeof localStorage === 'undefined') return;
-  if (at === undefined) localStorage.removeItem(stampKey(lessonId));
-  else localStorage.setItem(stampKey(lessonId), String(at));
-}
 
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
@@ -66,7 +54,6 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   /** The page a click on the step's own control led to: seen as part of the step. */
   let reanchor: RouteRef | null = null;
   let pressedNext = false;
-  /** When this run began, less clock skew; a resume restores the kept stamp, and with none a `since` check fails closed. */
   let startedAt: number | undefined;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
@@ -208,29 +195,13 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function watch() {
-    const current =
-      observer ??
-      createObserver({
-        qc: deps.qc,
-        adapters: deps.adapters,
-        kinds: () => entityKinds(step() ? checkOf(step() as LessonStep) : undefined),
-        scope: deps.scope,
-        onChange: settle,
-      });
-    observer = current;
-    watchers = [
-      watchDom(
-        {
-          onClick: (id) => {
-            clicked.add(id);
-            current.trigger();
-          },
-          onChange: current.trigger,
-        },
-        root,
-      ),
-      deps.route.subscribe(current.trigger),
-    ];
+    const started = startWatch(deps, root, observer, {
+      check: () => (step() ? checkOf(step() as LessonStep) : undefined),
+      onChange: settle,
+      onClick: (id) => clicked.add(id),
+    });
+    observer = started.observer;
+    watchers = started.watchers;
   }
 
   function reset() {
@@ -241,6 +212,14 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     context = null;
     made = [];
     emit();
+  }
+
+  function finish(done: ((lessonId: string) => void) | undefined) {
+    if (def) {
+      writeStamp(def.id, undefined);
+      done?.(def.id);
+    }
+    reset();
   }
 
   function endLesson() {
@@ -260,15 +239,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
-      if (opts.resume) {
-        // The server's stamp wins and refreshes the browser's cache; with neither, a `since` check fails closed.
-        const server = opts.resume.startedAt ?? undefined;
-        startedAt = server === undefined ? readStamp(next.id) : server - START_SKEW_MS;
-        if (server !== undefined) writeStamp(next.id, startedAt);
-      } else {
-        startedAt = Date.now() - START_SKEW_MS;
-        writeStamp(next.id, startedAt);
-      }
+      startedAt = startStampOf(next.id, !!opts.resume, opts.resume?.startedAt);
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);
       dispatch({ type: 'start', lessonId: next.id, plan, at });
@@ -284,7 +255,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         const current = step();
         if (current) deps.spotlight?.(findTarget(current.target, root));
       },
-      toggleHint() {
+      toggleHint: () => {
         hintOpen = !hintOpen;
         emit();
       },
@@ -293,9 +264,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         else dispatch({ type: 'skip' });
         settle();
       },
-      pause() {
-        dispatch({ type: 'pause' });
-      },
+      pause: () => dispatch({ type: 'pause' }),
       resume() {
         dispatch({ type: 'resume' });
         settle();
@@ -310,7 +279,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         dispatch({ type: 'back' });
         settle();
       },
-      setCollapsed(next) {
+      setCollapsed: (next) => {
         collapsed = next;
         emit();
       },
@@ -318,20 +287,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         dispatch({ type: 'nextChapter' });
         settle();
       },
-      keep() {
-        if (def) {
-          writeStamp(def.id, undefined);
-          deps.onKeep?.(def.id);
-        }
-        reset();
-      },
-      discard() {
-        if (def) {
-          writeStamp(def.id, undefined);
-          deps.onDiscard?.(def.id);
-        }
-        reset();
-      },
+      keep: () => finish(deps.onKeep),
+      discard: () => finish(deps.onDiscard),
       end: endLesson,
       startNext() {
         if (def) deps.onStartNext?.(def.id, deps.upNext?.(def.id)?.id ?? null);

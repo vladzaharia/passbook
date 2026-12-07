@@ -472,6 +472,18 @@ describe('resume and end', () => {
     store.stop();
   });
 
+  it('fails closed on resume with no stamp anywhere: the cut-off is the read time', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const before = Date.now();
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: null },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBeGreaterThanOrEqual(before);
+    store.stop();
+  });
+
   it('resumes at the stored step when the version matches, with the stored context', () => {
     html(visible('last'));
     const store = createLessonStore(deps);

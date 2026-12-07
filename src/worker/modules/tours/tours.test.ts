@@ -191,4 +191,26 @@ describe('lessons', () => {
     await lesson(s.headers, org.id, { ...base, version: 2, step: 0, chapter: 0 });
     expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 0 });
   });
+
+  it('moves startedAt on a fresh start, keeps it on a resume, and hides it when not running', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const read = async () =>
+      (await list(s.headers)).items[0] as unknown as { startedAt: number | null };
+    const first = h.clock.now();
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first);
+    h.clock.set(first + 1000);
+    await lesson(s.headers, org.id, { ...base, step: 3, chapter: 1 });
+    expect((await read()).startedAt).toBe(first);
+    h.clock.set(first + 2000);
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first + 2000);
+    h.clock.set(first + 3000);
+    await lesson(s.headers, org.id, { ...base, status: 'done', step: 5, chapter: 2 });
+    expect((await read()).startedAt).toBeNull();
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first + 3000);
+  });
 });

@@ -150,6 +150,20 @@ describe('practice routes', () => {
     await expectProblem(await post(c, '/items', body), 409, 'PRACTICE_TOO_OLD');
   });
 
+  it('refuses what an earlier run made once the lesson starts fresh again', async () => {
+    const c = await setup();
+    await startLesson(c);
+    h.clock.set(h.clock.now() + 1000);
+    const earlier = await testKey(c);
+    h.clock.set(h.clock.now() + 1000);
+    await startLesson(c);
+    await expectProblem(
+      await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: earlier.id }),
+      409,
+      'PRACTICE_TOO_OLD',
+    );
+  });
+
   it('marks, lists, and discards what the lesson made; discarding again is a no-op', async () => {
     const c = await setup();
     await startLesson(c);

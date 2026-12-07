@@ -28,6 +28,12 @@ async function postKit(
   return out;
 }
 
+/** The wait before the one retry; tests replace it. */
+export const kitRetry = {
+  delayMs: 250,
+  sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+};
+
 /** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
 export function makeKit(
   orgId: string,
@@ -38,7 +44,7 @@ export function makeKit(
   const once = () =>
     postKit(orgId, lessonId, pieces).catch((error: unknown) =>
       error instanceof ApiError && error.status === 409
-        ? postKit(orgId, lessonId, pieces)
+        ? kitRetry.sleep(kitRetry.delayMs).then(() => postKit(orgId, lessonId, pieces))
         : Promise.reject(error),
     );
   const made = kitQueue.then(once);
