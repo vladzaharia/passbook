@@ -79,6 +79,15 @@ describe('AcceptedHere', () => {
     expect(container.querySelector('section')).not.toHaveClass('sm-acc-inline');
   });
 
+  it('draws a plain LiveCode mark by the title only when the door accepts LiveCode', () => {
+    const { container, rerender } = render(
+      <AcceptedHere media={[...MEDIA]} passes={[]} more={0} look="inline" liveCodeMark />,
+    );
+    expect(container.querySelector('.sm-title svg.sm-title-mark')).not.toBeNull();
+    rerender(<AcceptedHere media={[...MEDIA]} passes={[]} more={0} look="inline" />);
+    expect(container.querySelector('.sm-title svg')).toBeNull();
+  });
+
   it('leads with illustrated media tiles, each with a label', () => {
     const { container } = render(<AcceptedHere media={[...MEDIA, 'code']} passes={[]} more={0} />);
     expect(screen.getAllByRole('listitem').map((e) => e.textContent)).toEqual([

@@ -75,3 +75,52 @@
     grid-template-rows: auto minmax(0, 28fr) minmax(0, 72fr);
   }
 }
+/* Landscape Greeting idle with info tiles: the tiles take a full-width band along the bottom; the
+   headline and Buddy keep the stage above it (--mq-band is the band's reserved height). */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty])) {
+    --mq-band: clamp(150px, 27vh, 280px);
+  }
+  .cstage
+    .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty]))
+    .bdy[data-kind="idle"] {
+    margin-bottom: var(--mq-band);
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules:not([data-empty]) {
+    right: 0;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules .sm-stack {
+    width: 100%;
+    gap: 0.4rem;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules .sm-how {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.2rem;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules .sm-way {
+    gap: 8px;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules .sm-way b {
+    font-size: 1rem;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules svg.sm-hw {
+    width: 64px;
+    height: 44px;
+  }
+}
+@media (min-aspect-ratio: 5 / 4) and (max-height: 700px) {
+  .cstage .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty])) {
+    --mq-band: 112px;
+  }
+  .cstage .layer[data-preset="greeting"] .mq-slot-modules .sm-stack > :not(.sm-how) {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 5 / 4) {
+  .cstage
+    .layer[data-preset="greeting"]:has(.mq-slot-modules:not([data-empty]))
+    .bdy[data-kind="idle"] {
+    margin-bottom: 22vh;
+  }
+}

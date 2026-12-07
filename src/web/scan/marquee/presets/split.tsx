@@ -13,6 +13,7 @@ import type { PresetDef } from './types.ts';
 export const split: PresetDef = {
   cls: 'p2',
   header: true,
+  modules: true,
   Body: ValidatorBody,
   Layout: ({ c, live }) => {
     const kind = slotOf(c).kind;
