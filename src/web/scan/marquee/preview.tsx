@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanCustomerViewReadSchema } from '../../../shared/contracts/scan-customer.ts';
-import type { PresetId, VStyle } from './content.ts';
+import type { MarqueeExtras, PresetId, VStyle } from './content.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee-screen.tsx';
 import { viewExtras, viewTitle } from './view-props.ts';
 
@@ -23,6 +23,8 @@ export interface MarqueePreviewProps {
   vstyle?: VStyle | undefined;
   /** The preview's scan step: Idle shows Ready, Scan shows Checking, Verdict shows the view. */
   step?: 'idle' | 'scan' | 'verdict' | undefined;
+  /** What the org or draft sets: slot words, and the route keys when the plan has them. */
+  look?: Pick<MarqueeExtras, 'words' | 'route' | 'deskRoute' | 'routeStyle'> | undefined;
   brandName?: string;
   timeZone?: string;
 }
@@ -53,6 +55,7 @@ export function MarqueePreview({
   resolved,
   vstyle,
   step = 'verdict',
+  look,
   brandName = 'Sample',
   timeZone = 'America/Los_Angeles',
 }: MarqueePreviewProps) {
@@ -69,7 +72,7 @@ export function MarqueePreview({
   }, []);
   const tone: Tone = step === 'idle' ? 'ready' : step === 'scan' ? 'checking' : toneOf(view);
   const shows = step === 'verdict' && tone !== 'ready';
-  const extras = shows ? viewExtras(view, timeZone) : {};
+  const extras: MarqueeExtras = shows ? { ...look, ...viewExtras(view, timeZone) } : {};
   const title = shows ? viewTitle(view) : undefined;
   return (
     <div

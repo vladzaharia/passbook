@@ -21,10 +21,11 @@ import { useUpdateSession, useUpdateSessionDevice } from '../sessions/api.ts';
 import { type CustomerAt, customerKeys, useCustomerPresets, useCustomerView } from './api.ts';
 import { ModulesFields, VerdictFields } from './customer-editors.tsx';
 import { RoutesFields, TimingFields, WordsFields } from './customer-editors-text.tsx';
-import { CustomerPreview, LazyMarqueePreview, lookOf } from './customer-preview.tsx';
+import { CustomerPreview, LazyMarqueePreview, lookExtras, lookOf } from './customer-preview.tsx';
 import { summaryOf } from './customer-summary.ts';
 import {
   applyLook,
+  asRecord,
   type CustomerDraft,
   changeCount,
   EMPTY_DRAFT,
@@ -50,11 +51,13 @@ export interface CustomerSheetProps {
   at: CustomerAt;
   /** What is being set: the scanner, session or device name. */
   name: string;
+  /** What the page holds for the level: scanner display, device overrides or session customer. */
+  stored?: unknown;
   onSaved?: () => void;
 }
 
 /** The customer screen's settings, on the shared kit: one level, one draft, one save. */
-export function CustomerSheet({ at, name, onSaved }: CustomerSheetProps) {
+export function CustomerSheet({ at, name, stored, onSaved }: CustomerSheetProps) {
   const client = useQueryClient();
   const orgId = useOrgScope().orgId;
   const read = useCustomerView(at);
@@ -88,10 +91,17 @@ export function CustomerSheet({ at, name, onSaved }: CustomerSheetProps) {
 
   const dirty = changeCount(draft) > 0;
   const groupValue = (key: string) => local.groups.find((g) => g.key === key)?.value;
+  const parentValue = (key: string) => local.groups.find((g) => g.key === key)?.parentValue;
+  const inheritedGroup = (key: string) =>
+    (local.groups.find((g) => g.key === key)?.source ?? at.level) !== at.level;
+  const styleNow =
+    [asRecord(groupValue('verdict')).style, asRecord(parentValue('verdict')).style].find(
+      (x) => typeof x === 'string',
+    ) ?? 'v1';
   const edit = (key: string) => (value: unknown) => setDraft((d) => setGroup(d, key, value));
   const saving = updateScanner.isPending || updateDevice.isPending || updateSession.isPending;
   const save = async () => {
-    const body = saveBody(at, local, base.revision);
+    const body = saveBody(at, base, draft, stored, base.revision);
     try {
       if (at.level === 'setup') await updateScanner.mutateAsync(body as never);
       else if (at.level === 'device') await updateDevice.mutateAsync(body as never);
@@ -106,8 +116,9 @@ export function CustomerSheet({ at, name, onSaved }: CustomerSheetProps) {
       else toast.error(cause, 'Screen settings not saved');
     }
   };
-  const ids = looks.data?.items.length
-    ? looks.data.items
+  const lookItems = looks.data?.items ?? [];
+  const ids = lookItems.length
+    ? lookItems
     : MARQUEE_PRESETS.map((id) => ({ id, replaces: [...LOOK_REPLACES] }));
   const resolved = lookOf(base)?.auto?.resolved as PresetId | undefined;
   const cards: PresetCardSpec[] = ids.map((item) => ({
@@ -115,7 +126,10 @@ export function CustomerSheet({ at, name, onSaved }: CustomerSheetProps) {
     label: presetLabel(item.id),
     preview: (outcome) => (
       <LazyMarqueePreview
-        view={customerSampleView(outcome === 'ok' ? 'in' : 'desk')}
+        view={customerSampleView(outcome === 'ok' ? 'in' : 'desk', {
+          words: lookExtras(local).words ?? {},
+        })}
+        look={lookExtras(local)}
         preset={item.id as PresetId | 'auto'}
         resolved={resolved}
       />
@@ -163,12 +177,19 @@ export function CustomerSheet({ at, name, onSaved }: CustomerSheetProps) {
             {key === 'modules' ? (
               <ModulesFields value={groupValue(key)} onChange={edit(key)} />
             ) : key === 'verdict' ? (
-              <VerdictFields value={groupValue(key)} onChange={edit(key)} />
+              <VerdictFields
+                value={groupValue(key)}
+                onChange={edit(key)}
+                parent={parentValue(key)}
+                inherited={inheritedGroup(key)}
+              />
             ) : key === 'words' ? (
               <WordsFields
                 value={groupValue(key)}
                 onChange={edit(key)}
                 session={at.level === 'session'}
+                parent={parentValue(key)}
+                style={String(styleNow)}
               />
             ) : key === 'routes' ? (
               <RoutesFields value={groupValue(key)} onChange={edit(key)} />

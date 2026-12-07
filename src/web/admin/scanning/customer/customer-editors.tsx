@@ -12,6 +12,7 @@ import { Select, type SelectOption } from '@/web/ui/select.tsx';
 import { ModulesEditor } from '@/web/ui/settings/index.ts';
 import { SwitchRow } from '@/web/ui/switch-row.tsx';
 import { asRecord } from './draft.ts';
+import { verdictDefault } from './style-defaults.ts';
 
 export interface EditorProps {
   value: unknown;
@@ -39,16 +40,33 @@ export function Pick({
   value,
   options,
   onChange,
+  fallback,
 }: {
   id: string;
   label: string;
   value: string | undefined;
   options: readonly SelectOption[];
   onChange: (v: string) => void;
+  /** What shows while nothing is set here: the effective value and where it comes from. */
+  fallback?: { value: string | undefined; from: 'Inherited' | 'Default' };
 }) {
+  const unset = value === undefined && fallback?.value !== undefined;
   return (
     <Row label={label} id={id}>
-      <Select id={id} options={options} value={value} onValueChange={onChange} className="w-full" />
+      <div className="flex items-center gap-2">
+        <Select
+          id={id}
+          options={options}
+          value={value ?? fallback?.value}
+          onValueChange={onChange}
+          className="w-full"
+        />
+        {unset && fallback ? (
+          <span className="shrink-0 text-xs text-fg-muted" data-effective={fallback.from}>
+            {fallback.from}
+          </span>
+        ) : null}
+      </div>
     </Row>
   );
 }
@@ -144,59 +162,51 @@ const ROUTE_STYLES = [
   { value: 'rail', label: 'Rail' },
 ];
 
-export function VerdictFields({ value, onChange }: EditorProps) {
+export function VerdictFields({
+  value,
+  onChange,
+  parent,
+  inherited,
+}: EditorProps & { parent?: unknown; inherited?: boolean }) {
   const v = asRecord(value);
+  const up = asRecord(parent);
   const set = (key: string, next: unknown) => onChange({ ...v, [key]: next });
-  const str = (key: string) => (typeof v[key] === 'string' ? (v[key] as string) : undefined);
+  const str = (r: Record<string, unknown>, key: string) =>
+    typeof r[key] === 'string' ? (r[key] as string) : undefined;
+  const style = str(v, 'style') ?? str(up, 'style') ?? 'v1';
+  const pick = (id: string, label: string, key: string, options: readonly SelectOption[]) => {
+    const own = str(v, key);
+    const above = str(up, key);
+    const fallback =
+      above !== undefined
+        ? { value: above, from: 'Inherited' as const }
+        : { value: verdictDefault(style, key) as string, from: 'Default' as const };
+    return (
+      <Pick
+        id={id}
+        label={label}
+        value={inherited && own !== undefined ? undefined : own}
+        onChange={(x) => set(key, x)}
+        options={options}
+        fallback={inherited && own !== undefined ? { value: own, from: 'Inherited' } : fallback}
+      />
+    );
+  };
+  const caps = typeof v.caps === 'boolean' ? v.caps : (up.caps ?? verdictDefault(style, 'caps'));
   return (
     <div className="flex flex-col gap-2">
-      <Pick
-        id="vd-style"
-        label="Style"
-        value={str('style')}
-        onChange={(x) => set('style', x)}
-        options={opts(Object.keys(CUSTOMER_VERDICT_STYLE_NAMES), CUSTOMER_VERDICT_STYLE_NAMES)}
-      />
-      <Pick
-        id="vd-layout"
-        label="Layout"
-        value={str('layout')}
-        onChange={(x) => set('layout', x)}
-        options={opts(VERDICT_LAYOUTS)}
-      />
-      <Pick
-        id="vd-arrows"
-        label="Arrows"
-        value={str('arrows')}
-        onChange={(x) => set('arrows', x)}
-        options={opts(VERDICT_ARROWS)}
-      />
-      <Pick
-        id="vd-fill"
-        label="Fill"
-        value={str('fill')}
-        onChange={(x) => set('fill', x)}
-        options={FILLS}
-      />
-      <Pick
-        id="vd-size"
-        label="Glyph"
-        value={str('glyphSize')}
-        onChange={(x) => set('glyphSize', x)}
-        options={SIZES}
-      />
-      <Pick
-        id="vd-route"
-        label="Route"
-        value={str('routeStyle')}
-        onChange={(x) => set('routeStyle', x)}
-        options={ROUTE_STYLES}
-      />
-      <SwitchRow
-        label="Capitals"
-        checked={v.caps === true}
-        onCheckedChange={(caps) => set('caps', caps)}
-      />
+      {pick(
+        'vd-style',
+        'Style',
+        'style',
+        opts(Object.keys(CUSTOMER_VERDICT_STYLE_NAMES), CUSTOMER_VERDICT_STYLE_NAMES),
+      )}
+      {pick('vd-layout', 'Layout', 'layout', opts(VERDICT_LAYOUTS))}
+      {pick('vd-arrows', 'Arrows', 'arrows', opts(VERDICT_ARROWS))}
+      {pick('vd-fill', 'Fill', 'fill', FILLS)}
+      {pick('vd-size', 'Glyph', 'glyphSize', SIZES)}
+      {pick('vd-route', 'Route', 'routeStyle', ROUTE_STYLES)}
+      <SwitchRow label="Capitals" checked={caps === true} onCheckedChange={(c) => set('caps', c)} />
     </div>
   );
 }

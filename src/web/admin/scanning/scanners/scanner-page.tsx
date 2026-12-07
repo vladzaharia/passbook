@@ -156,7 +156,11 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
           canManage ? (
             <>
               {s.deviceRole === 'customer' && !revoked ? (
-                <CustomerSheetButton at={{ level: 'setup', deviceId: s.id }} name={s.name} />
+                <CustomerSheetButton
+                  at={{ level: 'setup', deviceId: s.id }}
+                  name={s.name}
+                  stored={s.settings.display}
+                />
               ) : null}
               {revoked || !movable ? null : pair}
               {revoked && movable ? (

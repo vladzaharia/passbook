@@ -11,11 +11,12 @@ const CustomerSheet = lazy(() =>
 export interface CustomerSheetButtonProps {
   at: CustomerAt;
   name: string;
+  stored?: unknown;
   disabled?: boolean;
 }
 
 /** Opens the customer screen's settings in a bottom sheet; the editor loads on first open. */
-export function CustomerSheetButton({ at, name, disabled }: CustomerSheetButtonProps) {
+export function CustomerSheetButton({ at, name, stored, disabled }: CustomerSheetButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -34,7 +35,7 @@ export function CustomerSheetButton({ at, name, disabled }: CustomerSheetButtonP
           <div className="px-4 pb-6">
             {open ? (
               <Suspense fallback={null}>
-                <CustomerSheet at={at} name={name} onSaved={() => setOpen(false)} />
+                <CustomerSheet at={at} name={name} stored={stored} onSaved={() => setOpen(false)} />
               </Suspense>
             ) : null}
           </div>

@@ -95,6 +95,12 @@ describe('CustomerSheet', () => {
     expect(document.querySelector('[data-tour="customer-modules"]')).toBeTruthy();
   });
 
+  it('shows effective values and no Select placeholder', async () => {
+    await mount();
+    await screen.findByText('Front screen');
+    expect(screen.queryByText('Select')).toBeNull();
+  });
+
   it('gates a group the plan lacks and links to the plan page', async () => {
     await mount();
     expect(await screen.findByText('Included from Backstage')).toBeTruthy();
@@ -153,9 +159,9 @@ describe('customer client paths', () => {
     await getCustomerView(AT);
     await getCustomerPresets('look');
     expect(state.get.mock.calls[0]?.[0]).toBe('/api/v1/screen-settings');
-    expect(state.get.mock.calls[0]?.[2].query).toMatchObject({
+    expect(state.get.mock.calls[0]?.[2].query).toEqual({
       kind: 'customer',
-      level: 'device',
+      level: AT.level,
       sessionId: 's1',
       deviceId: 'd1',
     });

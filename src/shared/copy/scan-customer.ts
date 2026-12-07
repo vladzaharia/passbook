@@ -168,14 +168,14 @@ export const CUSTOMER_PRESET_NAMES = {
   desk: 'Staff desk',
 } as const;
 
-/** Verdict styles by use; the ids are the contract's, the names are ours. */
+/** Verdict styles: the ids are the contract's (v4 is retired), the names are the design's (05-verdict-styles §3). */
 export const CUSTOMER_VERDICT_STYLE_NAMES = {
-  v1: 'Plain',
-  v2: 'Bold',
-  v3: 'Banner',
-  v5: 'Ticket',
-  v6: 'Soft',
-  v7: 'Stamp',
-  v8: 'Split',
-  v9: 'Queue',
+  v1: 'Classic',
+  v2: 'Transit GO',
+  v3: 'Lane arrows',
+  v5: 'Welcome',
+  v6: 'Showtime',
+  v7: 'Calm',
+  v8: 'Big icon',
+  v9: 'Word only',
 } as const;

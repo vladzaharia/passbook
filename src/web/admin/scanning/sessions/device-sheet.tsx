@@ -239,6 +239,7 @@ export function DeviceSheet({
                     <CustomerSheetButton
                       at={{ level: 'device', sessionId: session.id, deviceId: device.id }}
                       name={device.name}
+                      stored={device.overrides}
                     />
                   ) : null}
                   <DeviceFollows

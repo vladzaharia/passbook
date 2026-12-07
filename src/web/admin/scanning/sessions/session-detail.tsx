@@ -91,7 +91,11 @@ export function SessionDetail({
         actions={
           canManage ? (
             <>
-              <CustomerSheetButton at={{ level: 'session', sessionId: s.id }} name={s.name} />
+              <CustomerSheetButton
+                at={{ level: 'session', sessionId: s.id }}
+                name={s.name}
+                stored={s.settings.customer}
+              />
               <SessionActions
                 session={s}
                 onPair={() => setDialog('pair')}

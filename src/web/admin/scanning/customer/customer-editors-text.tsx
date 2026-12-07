@@ -5,6 +5,7 @@ import { NumberField } from '@/web/ui/number-field.tsx';
 import type { SelectOption } from '@/web/ui/select.tsx';
 import { cap, type EditorProps, Pick, Row } from './customer-editors.tsx';
 import { asRecord } from './draft.ts';
+import { defaultWord } from './style-defaults.ts';
 
 const SLOT_LABEL: Record<string, string> = {
   in: 'In',
@@ -21,8 +22,15 @@ const wordOf = (slot: unknown): string =>
       ? (asRecord(slot).word as string)
       : '';
 
-export function WordsFields({ value, onChange, session }: EditorProps & { session: boolean }) {
+export function WordsFields({
+  value,
+  onChange,
+  session,
+  parent,
+  style,
+}: EditorProps & { session: boolean; parent?: unknown; style: string }) {
   const v = asRecord(value);
+  const up = asRecord(parent);
   const write = (slot: string, word: string) => {
     const current = v[slot];
     const next =
@@ -42,6 +50,7 @@ export function WordsFields({ value, onChange, session }: EditorProps & { sessio
               <Input
                 id={`wd-${slot}`}
                 value={word}
+                placeholder={wordOf(up[slot]) || defaultWord(style, slot)}
                 maxLength={40}
                 aria-invalid={issue ? true : undefined}
                 onChange={(e) => write(slot, e.target.value)}
