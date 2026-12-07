@@ -27,6 +27,7 @@ export function StepBasics({
           <Input
             {...p}
             data-autofocus
+            data-tour="ak-name"
             autoComplete="off"
             placeholder="Box office sync"
             value={form.name}

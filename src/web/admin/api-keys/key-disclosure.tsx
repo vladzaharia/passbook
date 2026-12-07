@@ -87,24 +87,26 @@ export function KeyDisclosure({
     },
   ];
   return (
-    <RevealPanel
-      onceNote
-      zone={zone}
-      expiresAt={created.expiresAt ?? undefined}
-      values={[
-        {
-          kind: 'secret',
-          label: 'API key',
-          value: created.secret,
-          filename: `${created.name}.txt`,
-          copyLabel: 'Copy API key',
-        },
-      ]}
-    >
-      <p className="text-xs text-fg-muted">
-        {[orgName, created.mode === 'test' ? 'Test' : 'Live'].filter(Boolean).join(' \u00b7 ')}
-      </p>
-      <Instructions label="After creating the key" steps={steps} zone={zone} />
-    </RevealPanel>
+    <div data-tour="ak-secret">
+      <RevealPanel
+        onceNote
+        zone={zone}
+        expiresAt={created.expiresAt ?? undefined}
+        values={[
+          {
+            kind: 'secret',
+            label: 'API key',
+            value: created.secret,
+            filename: `${created.name}.txt`,
+            copyLabel: 'Copy API key',
+          },
+        ]}
+      >
+        <p className="text-xs text-fg-muted">
+          {[orgName, created.mode === 'test' ? 'Test' : 'Live'].filter(Boolean).join(' \u00b7 ')}
+        </p>
+        <Instructions label="After creating the key" steps={steps} zone={zone} />
+      </RevealPanel>
+    </div>
   );
 }

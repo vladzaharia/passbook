@@ -64,38 +64,40 @@ export function StepLimits({
           error="Key limit reached. Revoke a key first."
         />
       ) : null}
-      <SectionHead
-        icon={Network}
-        title="IP allowlist"
-        id="key-ips"
-        {...(orgId === null || gated
-          ? {}
-          : { toggle: { checked: form.ipOn, onChange: form.changeIpOn, label: 'Limit to IPs' } })}
-      >
-        {gated ? (
-          <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm">
-            <span className="min-w-0 text-fg-muted">
-              Included from {from?.name ?? PRESET_LABEL.premium}
-            </span>
-            <Link
-              to="/admin/o/$orgId/plan"
-              params={{ orgId: orgId ?? '' }}
-              className="shrink-0 cursor-pointer font-medium text-accent hover:underline"
-            >
-              Compare plans
-            </Link>
-          </div>
-        ) : (
-          <IpChips
-            value={form.ips}
-            onChange={form.setIps}
-            draft={form.draft}
-            onDraft={form.setDraft}
-            required={orgId === null}
-            error={errors.ipAllow ?? (form.draft ? form.errors.limits?.ipAllow : undefined)}
-          />
-        )}
-      </SectionHead>
+      <div data-tour="ak-ips">
+        <SectionHead
+          icon={Network}
+          title="IP allowlist"
+          id="key-ips"
+          {...(orgId === null || gated
+            ? {}
+            : { toggle: { checked: form.ipOn, onChange: form.changeIpOn, label: 'Limit to IPs' } })}
+        >
+          {gated ? (
+            <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm">
+              <span className="min-w-0 text-fg-muted">
+                Included from {from?.name ?? PRESET_LABEL.premium}
+              </span>
+              <Link
+                to="/admin/o/$orgId/plan"
+                params={{ orgId: orgId ?? '' }}
+                className="shrink-0 cursor-pointer font-medium text-accent hover:underline"
+              >
+                Compare plans
+              </Link>
+            </div>
+          ) : (
+            <IpChips
+              value={form.ips}
+              onChange={form.setIps}
+              draft={form.draft}
+              onDraft={form.setDraft}
+              required={orgId === null}
+              error={errors.ipAllow ?? (form.draft ? form.errors.limits?.ipAllow : undefined)}
+            />
+          )}
+        </SectionHead>
+      </div>
       <SectionHead icon={CalendarClock} title="Expiry" id="key-expiry">
         <ChoiceGroup
           idPrefix="key-expiry"
