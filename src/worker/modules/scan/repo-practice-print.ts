@@ -19,7 +19,7 @@ export const printPasses = (
     db,
     `SELECT pp.pass_id,pp.persona_id,pp.template_id,pp.staff_id,pp.generation,p.scan_code,p.status
      FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id AND p.org_id=pp.org_id
-     WHERE pp.org_id=? AND pp.live_session_id=? AND pp.template_id=? AND pp.archived_at IS NULL
+     WHERE pp.org_id=? AND pp.live_session_id=? AND pp.template_id=? AND pp.archived_at IS NULL AND pp.voided_at IS NULL
        AND p.mode='test' AND pp.slot=? AND pp.staff_id IS NULL
      ORDER BY pp.persona_id`,
     [orgId, liveSessionId, templateId, PRINT_SLOT],

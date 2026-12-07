@@ -134,6 +134,21 @@ it('the device kit view lists a digest for the print code of P1 and P9', async (
   ).toEqual(PER_STAFF_PERSONAS);
 });
 
+it('a voided print pass is not listed in the kit view or on the print sheet', async () => {
+  const { live } = await prepared();
+  const [voided] = await rowsOf(live, 'p1', `slot=${PRINT_SLOT}`);
+  await run(kit.env.DB, 'UPDATE scan_practice_passes SET voided_at=1 WHERE pass_id=?', [
+    voided?.pass_id ?? '',
+  ]);
+  const { body: view } = await sync(await headers(), live);
+  const sheet = await practicePrintCodes(kit.ctx, kit.org.id, live, null);
+  const digest = await practiceCodeDigest(view.codeSalt, await printCode(live, 'p1'));
+  expect(view.passes.filter((p) => p.personaId === 'p1' && p.staffId === null)).not.toContainEqual(
+    expect.objectContaining({ codeDigest: digest }),
+  );
+  expect(sheet.some((c) => c.passId === voided?.pass_id)).toBe(false);
+});
+
 it('a person-scoped print never carries the print pass', async () => {
   const { live } = await prepared();
   const staffId = await staffMember('Own');
