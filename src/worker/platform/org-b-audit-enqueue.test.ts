@@ -7,11 +7,14 @@ import {
   type AuditWorld,
   asSso,
   auditWorld,
+  dbDigest,
   expectRefusedInOrgB,
+  memberOf,
 } from './org-b-audit-test-fixtures.ts';
 
 // Item 10: a sign-on session for org A starts a bulk reissue, an import commit or a broadcast against org B.
-// The org is checked at enqueue time: 404, no row written, nothing on the queue or the workflows.
+// A sign-on session is scope-refused (403) before the org lookup; a plain member of org A only is refused by the
+// org membership check (403 FORBIDDEN). Either way no row is written and nothing reaches the queue or the workflows.
 const workflow = (): FakeWorkflow => {
   const wf: FakeWorkflow = {
     created: [],
@@ -100,13 +103,13 @@ const cases = (orgId: string): AuditCase[] => {
 };
 
 describe('enqueue entry points refuse org B', () => {
-  it('org B named: 404, no write, nothing enqueued', async () => {
+  it('org B named: scope-refused 403, no write, nothing enqueued', async () => {
     const before = sent();
     for (const c of cases(w.orgB)) await expectRefusedInOrgB(w, c);
     expect(sent()).toEqual(before);
   });
 
-  it("org B's template and import under org A: 404, no write, nothing enqueued", async () => {
+  it("org B's template and import under org A: scope-refused 403, no write, nothing enqueued", async () => {
     const before = sent();
     for (const c of cases(w.orgA)) await expectRefusedInOrgB(w, c);
     expect(sent()).toEqual(before);
@@ -149,5 +152,56 @@ describe('enqueue entry points refuse org B', () => {
     // Org A reaches template resolution; org B's request never gets that far.
     expect(((await send.json()) as { code: string }).code).toBe('TEMPLATE_NOT_FOUND');
     expect(bulk.created.length).toBeGreaterThan(0);
+  });
+
+  it('a member of org A only is refused org B targets (403 FORBIDDEN), nothing enqueued and no row written', async () => {
+    const userId = await memberOf(w, w.orgA);
+    // One session, used once up front so its user and session rows exist before the digest.
+    const session = w.fake.user(userId);
+    await w.app.request(`/api/v1/orgs/${w.orgA}/roles`, { headers: session }, w.env);
+    const as = (path: string, body: unknown) =>
+      w.app.request(
+        path,
+        {
+          method: 'POST',
+          headers: { ...session, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        w.env,
+      );
+    const targets: [string, string, unknown][] = [
+      [
+        'reissue',
+        '/api/v1/passes/bulk-reissue',
+        { orgId: w.orgB, templateId: tplB, cause: 'resign' },
+      ],
+      [
+        'commit',
+        `/api/v1/pass-imports/${importB}/commit?orgId=${w.orgB}`,
+        { skipInvalid: true, email: false },
+      ],
+      [
+        'send',
+        '/api/v1/broadcasts',
+        {
+          orgId: w.orgB,
+          kind: 'message',
+          send: 'now',
+          target: { templateIds: [tplB] },
+          patch: { message: 'Hi' },
+        },
+      ],
+    ];
+    const before = sent();
+    const digest = await dbDigest(w.env.DB);
+    const got: Record<string, string> = {};
+    for (const [name, path, body] of targets) {
+      const res = await as(path, body);
+      got[name] = `${res.status} ${((await res.json()) as { code: string }).code}`;
+    }
+    const forbidden = '403 FORBIDDEN';
+    expect(got).toEqual({ reissue: forbidden, commit: forbidden, send: forbidden });
+    expect(sent()).toEqual(before);
+    expect(await dbDigest(w.env.DB)).toBe(digest);
   });
 });

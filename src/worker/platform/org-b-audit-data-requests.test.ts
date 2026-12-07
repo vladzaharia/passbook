@@ -7,7 +7,7 @@ import {
   type AuditWorld,
   asSso,
   auditWorld,
-  expectRefusedInOrgB,
+  expectAllRefusedInOrgB,
 } from './org-b-audit-test-fixtures.ts';
 import { expectTwins } from './org-b-audit-twin-test-fixtures.ts';
 
@@ -25,11 +25,11 @@ beforeAll(async () => {
 
 describe('data-requests refuse org B', () => {
   it('names org B directly: 404, no write', async () => {
-    for (const c of dataRequestRows(w.orgB, reqB, true)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, dataRequestRows(w.orgB, reqB, true));
   });
 
   it("org B's request id under org A: 404, no write", async () => {
-    for (const c of dataRequestRows(w.orgA, reqB, false)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, dataRequestRows(w.orgA, reqB, false));
   });
 
   it('org A twins: the same rows for org A are not 404', async () => {

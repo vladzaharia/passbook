@@ -4,7 +4,7 @@ import {
   type AuditWorld,
   asSso,
   auditWorld,
-  expectRefusedInOrgB,
+  expectAllRefusedInOrgB,
 } from './org-b-audit-test-fixtures.ts';
 import { expectTwins } from './org-b-audit-twin-test-fixtures.ts';
 
@@ -31,12 +31,12 @@ beforeAll(async () => {
 
 describe('passes, imports, assistant, identities, audit, metrics, logs refuse org B', () => {
   it('org B named with ?orgId=: 404, no write', async () => {
-    for (const c of restRows(w.orgB, b, true)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, restRows(w.orgB, b, true));
   });
 
   it("org B's ids under ?orgId=A: 404, no write", async () => {
     // The identity route has no org parameter: the row's own org is checked, so it repeats as above.
-    for (const c of restRows(w.orgA, b, false)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, restRows(w.orgA, b, false));
   });
 
   it('org A twins: the same rows for org A are not 404', async () => {

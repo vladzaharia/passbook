@@ -11,6 +11,7 @@ import { createApp } from '../app.ts';
 import { ManualClock } from './clock.ts';
 import { all, run } from './db.ts';
 import type { AppEnv } from './env.ts';
+import { seedTwinRows, type TwinRows } from './org-b-audit-seed-test-fixtures.ts';
 
 /** One request of an org-B audit: the path and body may name org B or an org B resource. */
 export interface AuditCase {
@@ -39,7 +40,7 @@ export interface AuditWorld {
   a: OrgRows;
 }
 
-export interface OrgRows {
+export interface OrgRows extends TwinRows {
   membershipId: string;
   invitationId: string;
   brandId: string;
@@ -59,6 +60,8 @@ export async function auditWorld(overrides: Partial<AppEnv> = {}): Promise<Audit
     membershipId: crypto.randomUUID(),
     invitationId: crypto.randomUUID(),
     brandId: crypto.randomUUID(),
+    devInvitationId: '',
+    credentialId: '',
   });
   const a = rows();
   const b = rows();
@@ -102,6 +105,7 @@ export async function auditWorld(overrides: Partial<AppEnv> = {}): Promise<Audit
       'INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
       [r.brandId, orgId, `${orgId === orgB ? 'B' : 'A'} brand`, now, now],
     );
+    Object.assign(r, await seedTwinRows(env, orgId, r.brandId, userId, now));
   }
   fake.bindSessions(env.DB, clock);
   const app = createApp({ stores: fake.stores, clock });
@@ -109,6 +113,25 @@ export async function auditWorld(overrides: Partial<AppEnv> = {}): Promise<Audit
   // The first request seeds the session and user rows; later digests then compare like with like.
   await app.request(`/api/v1/orgs/${orgA}/roles`, { headers: sso }, env);
   return { env, f, orgA, orgB, userId, app, fake, sso, a, b };
+}
+
+/** A user who is org_admin of one org only, as a non-sign-on session would be. */
+export async function memberOf(w: AuditWorld, orgId: string): Promise<string> {
+  const userId = (await makeUser(w.f)).id;
+  const inv = crypto.randomUUID();
+  const now = Date.now();
+  await run(
+    w.env.DB,
+    `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [inv, orgId, `${inv}@x.test`, '["org_admin"]', inv, now, now + 3_600_000, now],
+  );
+  await run(
+    w.env.DB,
+    'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [crypto.randomUUID(), orgId, userId, inv, '["org_admin"]', now],
+  );
+  return userId;
 }
 
 /** Every table's rows as one string, to prove a refused request wrote nothing. */
@@ -153,4 +176,17 @@ export async function expectRefusedInOrgB(w: AuditWorld, c: AuditCase): Promise<
     status: want,
   });
   expect(await dbDigest(w.env.DB), `${c.method} ${c.path} wrote`).toBe(before);
+}
+
+/** Every row refused in org B, reporting all failures together instead of stopping at the first. */
+export async function expectAllRefusedInOrgB(w: AuditWorld, rows: AuditCase[]): Promise<void> {
+  const failures: string[] = [];
+  for (const c of rows) {
+    try {
+      await expectRefusedInOrgB(w, c);
+    } catch (error) {
+      failures.push(`${c.method} ${c.path}: ${(error as Error).message.slice(0, 160)}`);
+    }
+  }
+  expect(failures).toEqual([]);
 }

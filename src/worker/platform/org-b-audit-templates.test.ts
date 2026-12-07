@@ -5,7 +5,7 @@ import {
   type AuditWorld,
   asSso,
   auditWorld,
-  expectRefusedInOrgB,
+  expectAllRefusedInOrgB,
 } from './org-b-audit-test-fixtures.ts';
 import { expectTwins } from './org-b-audit-twin-test-fixtures.ts';
 
@@ -30,11 +30,11 @@ beforeAll(async () => {
 
 describe('templates refuse org B', () => {
   it('org B named in the body: 404, no write', async () => {
-    for (const c of templateRows(w.orgB, tplB, w.b.brandId)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, templateRows(w.orgB, tplB, w.b.brandId));
   });
 
   it("org B's template under org A: 404, no write", async () => {
-    for (const c of templateRows(w.orgA, tplB, w.b.brandId)) await expectRefusedInOrgB(w, c);
+    await expectAllRefusedInOrgB(w, templateRows(w.orgA, tplB, w.b.brandId));
   });
 
   it('org A twins: the same rows for org A and its template are not 404', async () => {

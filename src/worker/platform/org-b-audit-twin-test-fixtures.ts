@@ -20,11 +20,18 @@ export async function expectTwin(w: AuditWorld, c: AuditCase): Promise<void> {
     });
     return;
   }
+  // The router's own 404 is the generic NOT_FOUND, so only a handler-specific code proves the handler ran.
   if (c.ownRowMissing) {
+    expect(c.ownRowMissing, `${label}: name a handler-specific code`).not.toBe('NOT_FOUND');
     expect({ s: res.status, code }, label).toEqual({ s: 404, code: c.ownRowMissing });
     return;
   }
   expect(res.status, label).not.toBe(404);
+  expect(res.status, label).not.toBe(401);
+  expect({ s: res.status, t: text.includes('ORG_SSO_SCOPE') }, label).not.toEqual({
+    s: 403,
+    t: true,
+  });
 }
 
 /** Workflow bindings that record a start and run nothing, so an org A twin leaves no instance running. */

@@ -42,7 +42,13 @@ const scoped = routes.filter(
 
 const ID = '019b76da-0000-7000-8000-000000000001';
 const org = 'org-x';
-const rowIds: OrgRows = { membershipId: ID, invitationId: ID, brandId: ID };
+const rowIds: OrgRows = {
+  membershipId: ID,
+  invitationId: ID,
+  brandId: ID,
+  devInvitationId: ID,
+  credentialId: ID,
+};
 const rest: RestIds = { pass: ID, import: ID, thread: ID, identity: ID, log: ID, job: 'job-x' };
 const rows = [
   ...orgsRows({ userId: ID } as AuditWorld, org, rowIds),

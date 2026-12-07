@@ -7,46 +7,47 @@ const png =
 /** Every orgs route, for `org` and the rows of `r`; `ids` names the org of the path and the rows. */
 export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] => {
   const o = `/api/v1/orgs/${org}`;
-  const { membershipId, invitationId, brandId } = r;
+  const { membershipId, invitationId, brandId, devInvitationId, credentialId } = r;
   const date = '2026-07-01';
   return [
     { method: 'GET', path: `${o}/billing` },
     { method: 'GET', path: `${o}/billing/addons` },
-    { method: 'POST', path: `${o}/billing/close` },
     {
       method: 'POST',
       path: `${o}/billing/event-passes`,
       body: { size: 'S', templateIds: [ID], onSaleFrom: date, doorDays: [date] },
     },
-    { method: 'GET', path: `${o}/billing/event-passes/${ID}`, ownRowMissing: 'ORG_NOT_FOUND' },
+    {
+      method: 'GET',
+      path: `${o}/billing/event-passes/${ID}`,
+      ownRowMissing: 'EVENT_PASS_NOT_FOUND',
+    },
     { method: 'GET', path: `${o}/billing/overage-cap` },
     { method: 'PUT', path: `${o}/billing/overage-cap`, body: { capMinor: 100, alerts: true } },
     {
       method: 'POST',
       path: `${o}/billing/plan-change`,
       body: { plan: 'stub', interval: 'month' },
-      ownRowMissing: 'ORG_NOT_FOUND',
     },
     {
       method: 'GET',
       path: `${o}/billing/plan-change/preview?plan=stub&interval=month`,
-      ownRowMissing: 'ORG_NOT_FOUND',
     },
-    { method: 'POST', path: `${o}/billing/plan-change/undo`, ownRowMissing: 'ORG_NOT_FOUND' },
+    { method: 'POST', path: `${o}/billing/plan-change/undo` },
     { method: 'GET', path: `${o}/billing/projection` },
-    { method: 'GET', path: `${o}/billing/purchases`, ownRowMissing: 'ORG_NOT_FOUND' },
+    { method: 'GET', path: `${o}/billing/purchases` },
     { method: 'POST', path: `${o}/billing/purchases`, body: { addonId: 'x', quantity: 1 } },
-    { method: 'DELETE', path: `${o}/billing/purchases/${ID}`, ownRowMissing: 'ORG_NOT_FOUND' },
+    { method: 'DELETE', path: `${o}/billing/purchases/${ID}`, ownRowMissing: 'PURCHASE_NOT_FOUND' },
     {
       method: 'POST',
       path: `${o}/billing/purchases/preview`,
       body: { addonId: 'x', quantity: 1 },
-      ownRowMissing: 'ORG_NOT_FOUND',
+      ownRowMissing: 'ADDON_NOT_FOUND',
     },
-    { method: 'DELETE', path: `${o}/billing/scheduled-change`, ownRowMissing: 'ORG_NOT_FOUND' },
+    { method: 'DELETE', path: `${o}/billing/scheduled-change` },
     { method: 'GET', path: `${o}/developer-invitations` },
     { method: 'POST', path: `${o}/developer-invitations`, body: { email: 'dev@example.com' } },
-    { method: 'DELETE', path: `${o}/developer-invitations/${ID}`, ownRowMissing: 'NOT_FOUND' },
+    { method: 'DELETE', path: `${o}/developer-invitations/${devInvitationId}` },
     { method: 'GET', path: `${o}/developers` },
     { method: 'DELETE', path: `${o}/developers/${w.userId}` },
     { method: 'GET', path: `${o}/entitlements` },
@@ -79,11 +80,12 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'GET', path: `${o}/print-designs/calibration.pdf` },
     {
       method: 'POST',
-      path: `${o}/wallet-accounts/google/${ID}/retire`,
-      ownRowMissing: 'NOT_FOUND',
+      path: `${o}/wallet-accounts/google/${credentialId}/retire`,
     },
     { method: 'POST', path: `${o}/wallet-accounts/google/managed`, body: { mode: 'live' } },
     { method: 'GET', path: `${o}/wallet-health` },
     { method: 'POST', path: `${o}/wallet-health/google/recheck` },
+    // Last: closing the org makes every billing row after it answer ORG_NOT_FOUND.
+    { method: 'POST', path: `${o}/billing/close` },
   ];
 };
