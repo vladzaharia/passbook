@@ -44,6 +44,7 @@ import {
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { screenInfoOf } from './screen-info.ts';
+import { shownSettings } from './session-settings.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
@@ -251,7 +252,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: screen ? omitRoutingSettings(actor.settings) : actor.settings,
+          settings: shownSettings(screen ? omitRoutingSettings(actor.settings) : actor.settings),
         }
       : null,
     admin:

@@ -30,7 +30,7 @@ test.beforeAll(async ({ browser }) => {
   // The refusal Admit anyway can lift: the action's own once-only repeat, not an entry rule (a `single` session is refused for good).
   template = await cloneEdited(api, orgId, GENERIC_BLUEPRINT, uid('Kiosk member'), (m) => {
     for (const b of m.bindings)
-      if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{memberId}}';
+      if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{pass.scanCode}}';
     m.inputs.properties.email = { type: 'string', 'x-label': 'Email', maxLength: 120 };
     m.scan.actions = [{ id: 'enter', label: 'Check in', kind: 'check_in', repeat: 'once' }];
   });

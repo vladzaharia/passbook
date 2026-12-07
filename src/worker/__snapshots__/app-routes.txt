@@ -590,15 +590,6 @@ GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale orgSso:scoped
 ALL /api/v1/orgs/*
-POST /api/v1/orgs/:id/scim-token
-POST /api/v1/orgs/:id/scim-token
-POST /api/v1/orgs/:id/scim-token
-POST /api/v1/orgs/:id/scim-token orgSso:scoped
-DELETE /api/v1/orgs/:id/scim-token
-DELETE /api/v1/orgs/:id/scim-token
-DELETE /api/v1/orgs/:id/scim-token
-DELETE /api/v1/orgs/:id/scim-token orgSso:scoped
-ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
 ALL /api/v1/orgs/:id/*
 GET /api/v1/orgs/invitations/accept
@@ -4141,20 +4132,6 @@ GET /scim/v2/Groups/:id
 POST /scim/v2/Groups
 PUT /scim/v2/Groups/:id
 DELETE /scim/v2/Groups/:id
-ALL /scim/orgs/:id/v2/*
-ALL /scim/orgs/:id/v2/*
-GET /scim/orgs/:id/v2/Users
-GET /scim/orgs/:id/v2/Groups
-POST /scim/orgs/:id/v2/Users
-GET /scim/orgs/:id/v2/Users/:rid
-PUT /scim/orgs/:id/v2/Users/:rid
-PATCH /scim/orgs/:id/v2/Users/:rid
-DELETE /scim/orgs/:id/v2/Users/:rid
-POST /scim/orgs/:id/v2/Groups
-GET /scim/orgs/:id/v2/Groups/:rid
-PUT /scim/orgs/:id/v2/Groups/:rid
-PATCH /scim/orgs/:id/v2/Groups/:rid
-DELETE /scim/orgs/:id/v2/Groups/:rid
 ALL /developers/*
 ALL /developers/beacon
 ALL /developers/beacon

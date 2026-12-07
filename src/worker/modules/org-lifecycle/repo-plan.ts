@@ -196,8 +196,6 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
     table: 'org_invitation_setups',
     where: 'invitation_id IN (SELECT id FROM org_invitations WHERE org_id = ?1)',
   },
-  inOrg('org_scim_links'),
-  inOrg('org_scim_tokens'),
   inOrg('org_memberships'),
   inOrg('org_invitations'),
   inOrg('template_release_reissues'),

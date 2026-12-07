@@ -5657,17 +5657,6 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
-  "orgs delete /{id}/scim-token": [
-    "CONSOLE_ACCESS_REQUIRED",
-    "FORBIDDEN",
-    "NOT_FOUND",
-    "ORG_FORBIDDEN",
-    "SANDBOX_TEST_ONLY",
-    "SCIM_PERSONAL_ORG",
-    "SCIM_TOKEN_HUMAN_ONLY",
-    "UNAUTHENTICATED",
-    "WORKBENCH_TEST_ONLY"
-  ],
   "orgs get /": [],
   "orgs get /personal-org-labels": [],
   "orgs get /{id}": [
@@ -5767,29 +5756,6 @@
     "ORG_NOT_SUSPENDED",
     "UNAUTHENTICATED",
     "VALIDATION"
-  ],
-  "orgs post /{id}/scim-token": [
-    "ACTOR_CHANGED",
-    "AUTHORITY_DENIED",
-    "CONSOLE_ACCESS_REQUIRED",
-    "FEATURE_LIMIT_REACHED",
-    "FEATURE_NOT_INCLUDED",
-    "FORBIDDEN",
-    "LINEAGE_CHANGED",
-    "NOT_FOUND",
-    "ORG_ACCESS_CHANGED",
-    "ORG_FORBIDDEN",
-    "RETENTION_CHANGED",
-    "SANDBOX_TEST_ONLY",
-    "SCANNER_REPAIR",
-    "SCAN_CONFIG_CHANGED",
-    "SCAN_STAFF_CHANGED",
-    "SCIM_PERSONAL_ORG",
-    "SCIM_TOKEN_HUMAN_ONLY",
-    "STALE",
-    "TEMPLATE_RELEASE_CHANGED",
-    "UNAUTHENTICATED",
-    "WORKBENCH_TEST_ONLY"
   ],
   "orgs post /{id}/status": [
     "FORBIDDEN",
