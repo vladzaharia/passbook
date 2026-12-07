@@ -24,7 +24,6 @@ import {
   touchAgreementStmt,
   updateAgreementStmt,
   updateDraftStmt,
-  usedByKiosk,
   type VersionRow,
   versionByNumber,
   versionRows,
@@ -141,18 +140,24 @@ export async function updateAgreement(
   if (edits && row.archivedAt !== null && input.archived !== false) throw archived();
   const archive = input.archived === true && row.archivedAt === null;
   const restore = input.archived === false && row.archivedAt !== null;
-  if (archive && (await usedByKiosk(ctx.env.DB, row.orgId, row.mode, row.id)))
-    throw new ConflictError(
-      'A Lobby still asks guests to accept this agreement. Remove it there first.',
-      'AGREEMENT_IN_USE',
-    );
   const set = {
     ...(input.title === undefined ? {} : { title: input.title }),
     ...(input.minors === undefined ? {} : { minors: input.minors }),
     ...(archive ? { archivedAt: now } : restore ? { archivedAt: null } : {}),
   };
   if (Object.keys(set).length > 0) {
-    await updateAgreementStmt(ctx.env.DB, row.id, set, now).run();
+    const done = await updateAgreementStmt(
+      ctx.env.DB,
+      row.id,
+      set,
+      now,
+      archive ? { orgId: row.orgId, mode: row.mode } : undefined,
+    ).run();
+    if (archive && done.meta.changes === 0)
+      throw new ConflictError(
+        'A Lobby still asks guests to accept this agreement. Remove it there first.',
+        'AGREEMENT_IN_USE',
+      );
     await audit(ctx, actor, row.orgId, 'scan_agreement.update', row.id, {
       ...(archive ? { archived: true } : restore ? { archived: false } : {}),
     });
