@@ -26,11 +26,11 @@ import {
   withdrawDataRequest,
 } from './service.ts';
 
-/** Holder data requests, worked by an org: /api/v1/data-requests. Reads need `org:read`, the rest `org:manage`. */
+/** Holder data requests, worked by an org: /api/v1/data-requests. Reads need `passes:read`, the rest `org:manage`. */
 export const dataRequestRoutes = createRouter();
 dataRequestRoutes.use('*', limitBody(16 * 1024));
 
-const READ = { scope: 'data-requests:read', capability: 'org:read' } as const;
+const READ = { scope: 'data-requests:read', capability: 'passes:read' } as const;
 const WRITE = { scope: 'data-requests:write', capability: 'org:manage' } as const;
 const STEP_UP = { ...WRITE, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 const OrgQuery = z.object({ orgId: IdSchema.optional() });
@@ -40,7 +40,7 @@ const reader = async (c: Parameters<typeof authOf>[0], orgId: string | undefined
   const ctx = svc(c);
   const auth = authOf(c);
   const org = orgIdOf(auth, orgId);
-  await tenantAuthorityOf(ctx, auth, org, 'org:read');
+  await tenantAuthorityOf(ctx, auth, org, 'passes:read');
   return {
     ctx,
     org,

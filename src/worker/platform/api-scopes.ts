@@ -65,7 +65,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
-  'data-requests:read': 'org:read',
+  'data-requests:read': 'passes:read',
   'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
