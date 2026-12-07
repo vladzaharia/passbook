@@ -1,4 +1,5 @@
 import {
+  type AcceptedLayers,
   acceptedCodesFor,
   type CodeRead,
   codeAccepted,
@@ -14,6 +15,7 @@ import type {
 import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getOrgSettings } from '../settings/service.ts';
 import type { ScanActor } from './actor.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
 import type { Candidate } from './repo-lookup.ts';
@@ -29,30 +31,69 @@ import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 const eventLayer = (actor: ScanActor) =>
   layerOf((actor.event as { acceptedCodes?: unknown } | null)?.acceptedCodes);
 
-/** The door's side of the set: this scanner's, else the event's. A tag read, with no pass read yet, is judged by it. */
-export const doorCodes = (actor: ScanActor): AcceptedResult =>
-  acceptedCodesFor({ scanner: actor.settings.checkIn?.acceptedCodes, event: eventLayer(actor) });
-
-/** The pass's side: its own rules, else its template's. Null when the template snapshot is unreadable (fail closed). */
-export function passCodes(c: Candidate): AcceptedResult | null {
-  const templates = resolveCandidateReadTemplates(c);
-  if (!templates) return null;
-  return acceptedCodesFor({
-    template: templates.active.manifest.scan?.acceptedCodes,
-    pass: c.checkInRules?.acceptedCodes,
-  });
+/** The org default (`scan.acceptedCodes`): used only where neither side holds a set (D4, D5). */
+export async function orgCodesOf(ctx: ServiceContext, orgId: string) {
+  return layerOf((await getOrgSettings(ctx, orgId))['scan.acceptedCodes']);
 }
 
-/** The effective set for this candidate at this door, from the one candidate read and the actor. Null: unreadable. */
-export function candidateCodes(actor: ScanActor, c: Candidate): AcceptedResult | null {
+type OrgLayer = ReturnType<typeof layerOf>;
+
+/**
+ * Every layer for one pass at one door: org, template, pass, scanner, event. The one place the layers are
+ * gathered, for the online door, the roster and batch replay. The template is the pinned version, the one
+ * the check-in rules read (`resolve.ts`: `scanOf(verified.pinned.manifest)`). Null when the template
+ * snapshot is unreadable (fail closed). Without an actor only the pass side and the org apply.
+ */
+export function gatherLayers(
+  actor: ScanActor | null,
+  c: Candidate,
+  org: OrgLayer,
+): AcceptedLayers | null {
   const templates = resolveCandidateReadTemplates(c);
   if (!templates) return null;
-  return acceptedCodesFor({
-    template: templates.active.manifest.scan?.acceptedCodes,
+  return {
+    org,
+    template: templates.pinned.manifest.scan?.acceptedCodes,
     pass: c.checkInRules?.acceptedCodes,
+    ...(actor ? { scanner: actor.settings.checkIn?.acceptedCodes, event: eventLayer(actor) } : {}),
+  };
+}
+
+/** `gatherLayers` with the org default read from settings. */
+export async function layersForPass(
+  ctx: ServiceContext,
+  actor: ScanActor | null,
+  c: Candidate,
+): Promise<AcceptedLayers | null> {
+  return gatherLayers(actor, c, await orgCodesOf(ctx, c.pass.orgId));
+}
+
+/** The door's side of the set, from a read with no pass yet (a tag): this scanner's, else the event's, else the org's. */
+export const doorCodesWith = (actor: ScanActor, org: OrgLayer): AcceptedResult =>
+  acceptedCodesFor({
+    org,
     scanner: actor.settings.checkIn?.acceptedCodes,
     event: eventLayer(actor),
   });
+
+export async function doorCodes(ctx: ServiceContext, actor: ScanActor): Promise<AcceptedResult> {
+  return doorCodesWith(actor, await orgCodesOf(ctx, actor.orgId));
+}
+
+/** The pass's side: its own rules, else its template's, else the org's. Null when unreadable (fail closed). */
+export function passCodesWith(c: Candidate, org: OrgLayer): AcceptedResult | null {
+  const layers = gatherLayers(null, c, org);
+  return layers && acceptedCodesFor(layers);
+}
+
+/** The effective set for this candidate at this door. Null: unreadable. */
+export async function candidateCodes(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  c: Candidate,
+): Promise<AcceptedResult | null> {
+  const layers = await layersForPass(ctx, actor, c);
+  return layers && acceptedCodesFor(layers);
 }
 
 /**
@@ -83,24 +124,28 @@ export function readKindOf(
 }
 
 /** A read of a kind outside the effective set: a bare refusal that names no pass (D7). Tags are judged apart. */
-export function kindStop(
+export async function kindStop(
   ctx: ServiceContext,
   actor: ScanActor,
   c: Candidate,
   code: PresentedCode,
-): Stop | null {
+): Promise<Stop | null> {
   if (code === 'static' || code === 'secure-nfc' || code === 'basic-nfc') return null;
   // A void or removal is the stronger refusal: it shows its own reason.
   if (c.pass.status !== 'active' || c.pass.removedAt !== null) return null;
-  const set = candidateCodes(actor, c);
+  const set = await candidateCodes(ctx, actor, c);
   if (set && codeAccepted(set.kinds, code)) return null;
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
   return stop('refused', 'code_not_accepted');
 }
 
 /** A LiveCode whose handle has a row but did not verify: expired where the door takes `live`, else not accepted. */
-export function staleStop(ctx: ServiceContext, actor: ScanActor, c: Candidate): Stop {
-  const set = candidateCodes(actor, c);
+export async function staleStop(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  c: Candidate,
+): Promise<Stop> {
+  const set = await candidateCodes(ctx, actor, c);
   if (set?.kinds.includes('live')) {
     ctx.log.info('scan.live_code_stale', { orgId: actor.orgId, code: 'LIVE_CODE_STALE' });
     return stop('refused', 'code_expired');
@@ -113,18 +158,19 @@ export function staleStop(ctx: ServiceContext, actor: ScanActor, c: Candidate): 
  * A name search or a typed serial or number is not a kind (D2). On a LiveCode pass whose door set is only
  * dynamic kinds it still needs a Manager: a heads-up through approvals, never a refusal.
  */
-export function lookupNeedsApproval(
+export async function lookupNeedsApproval(
+  ctx: ServiceContext,
   actor: ScanActor,
   c: Candidate,
   input: ScanCodeInput,
   matchedBy: Candidate['matchedBy'],
   waive: Waive,
-): boolean {
+): Promise<boolean> {
   const looked =
     input.method === 'manual' &&
     ('passId' in input || matchedBy === 'lookup' || matchedBy === 'serial');
   if (!looked || c.rollingOn !== true) return false;
-  const set = candidateCodes(actor, c);
+  const set = await candidateCodes(ctx, actor, c);
   if (!set?.kinds.every((k) => (DYNAMIC_KINDS as readonly string[]).includes(k))) return false;
   return !(waive.approved || (actor.role !== null && ROLE_RANK[actor.role] >= ROLE_RANK.manager));
 }

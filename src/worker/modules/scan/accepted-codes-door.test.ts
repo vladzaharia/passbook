@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { TEST_NOW } from '../../../../test/helpers/index.ts';
+import { makeOrg, TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import { first, run } from '../../platform/db.ts';
 import type { Pass } from '../passes/repo-map.ts';
@@ -279,5 +279,62 @@ describe('Look up on a LiveCode pass', () => {
     const dyn = await door(['live', 'secure-nfc']);
     const c = await kit.scanPass(dyn.tpl);
     expect((await out(await act(dyn.headers, pick(c)))).reason).not.toBe('needs_approval');
+  });
+});
+
+describe('another org', () => {
+  it('answers a foreign pass print code not_found, whatever the set, never code_not_accepted', async () => {
+    const foreign = await makeOrg(kit.fx);
+    const otherTpl = await kit.scanTemplate(
+      'Foreign accepted',
+      { actions: [CHECK_IN] },
+      { orgId: foreign.id },
+    );
+    const theirs = await kit.scanPass(otherTpl, {}, { orgId: foreign.id });
+    const code = await addPrint(theirs);
+    for (const set of [['live'], ['print'], undefined] as (AcceptedCodeKind[] | undefined)[]) {
+      const { headers } = await door(set);
+      const o = await out(await act(headers, { code, method: 'camera' }));
+      expect(o).toMatchObject({ kind: 'refused', reason: 'not_found' });
+      expect(JSON.stringify(o)).not.toContain(theirs.id);
+    }
+  });
+});
+
+describe('the org default', () => {
+  const putOrg = async (kinds: AcceptedCodeKind[] | null) => {
+    await run(kit.env.DB, "DELETE FROM settings WHERE scope = ? AND key = 'scan.acceptedCodes'", [
+      `org:${kit.org.id}`,
+    ]);
+    if (kinds)
+      await run(
+        kit.env.DB,
+        "INSERT INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'scan.acceptedCodes', ?, 'test', 1)",
+        [`org:${kit.org.id}`, JSON.stringify(kinds)],
+      );
+    clearSettingsCache(kit.env.DB);
+  };
+  afterEach(() => putOrg(null));
+
+  it('refuses a kind the org leaves out when neither side holds a set', async () => {
+    await putOrg(['live']);
+    const { tpl, headers } = await door();
+    const pass = await kit.scanPass(tpl);
+    const code = await addPrint(pass);
+    await expectBare(
+      await out(await act(headers, { code, method: 'camera' })),
+      pass,
+      'code_not_accepted',
+    );
+  });
+
+  it('is ignored once either side holds a set', async () => {
+    await putOrg(['live']);
+    const { tpl, headers } = await door(['print']);
+    const pass = await kit.scanPass(tpl);
+    const code = await addPrint(pass);
+    expect((await out(await act(headers, { code, method: 'camera' }))).reason).not.toBe(
+      'code_not_accepted',
+    );
   });
 });

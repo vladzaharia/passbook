@@ -131,7 +131,7 @@ async function evaluateObserved(
     return stop('refused', 'not_found', { stale: true });
   const first = all[0];
   if (options.seen) options.seen.code = readKindOf(actor, input, undefined);
-  if (first && options.candidateRead?.live === 'stale') return staleStop(ctx, actor, first);
+  if (first && options.candidateRead?.live === 'stale') return await staleStop(ctx, actor, first);
   if (!first)
     return 'passId' in input ||
       !(await codeRotatedOut(ctx.env.DB, actor.orgId, actor.mode, refs.credentialTombstoneRefs))
@@ -171,8 +171,8 @@ async function evaluateObserved(
   if (
     actor.tag &&
     !(
-      candidateTakesTag(ctx, one, actor.tag.assurance) &&
-      levelAllows(doorCodes(actor).kinds, actor.tag.assurance) &&
+      (await candidateTakesTag(ctx, one, actor.tag.assurance)) &&
+      levelAllows((await doorCodes(ctx, actor)).kinds, actor.tag.assurance) &&
       tagTypeHolds(actor, one)
     )
   )
@@ -182,7 +182,7 @@ async function evaluateObserved(
   // A rolling pass's static scan code is old: the live code, or the print code, is what the door takes (BL12b).
   const staticRead = await rollingStaticStop(ctx, actor, one, input, matchedBy);
   if (staticRead) return staticRead;
-  const refusedKind = kindStop(ctx, actor, one, read);
+  const refusedKind = await kindStop(ctx, actor, one, read);
   if (refusedKind) return refusedKind;
   const printed = printRefusal(one);
   if (printed)
@@ -308,7 +308,7 @@ async function evaluateObserved(
   const tagged = exiting ? null : tagCheck(actor, waive);
   if (tagged?.kind === 'manager')
     return stop('heads_up', 'needs_approval', { ...known, at: null, flags: [tagged.flag] });
-  if (!exiting && lookupNeedsApproval(actor, one, input, matchedBy, waive))
+  if (!exiting && (await lookupNeedsApproval(ctx, actor, one, input, matchedBy, waive)))
     return stop('heads_up', 'needs_approval', { ...known, at: null });
   const flagged = activeFlags(found).filter((flag) => flag.stop);
   const typed = channel?.kind === 'typed';

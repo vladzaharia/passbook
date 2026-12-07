@@ -43,7 +43,7 @@ export async function presentedOf(
   } = {},
 ): Promise<Presented | null> {
   const presented = await presentedKind(ctx, actor, input, o);
-  const accepted = presented && o.candidate ? candidateCodes(actor, o.candidate) : null;
+  const accepted = presented && o.candidate ? await candidateCodes(ctx, actor, o.candidate) : null;
   return presented && accepted ? { ...presented, accepted } : presented;
 }
 

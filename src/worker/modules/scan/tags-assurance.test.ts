@@ -80,10 +80,10 @@ describe('template accepted tags', () => {
     await expect(assertBindable(f.kit.ctx, f.kit.org.id, basic.id)).resolves.toBeUndefined();
     const candidate = await candidateById(f.kit.env.DB, f.kit.org.id, basic.id);
     if (!candidate) throw new Error('no candidate');
-    expect(candidateTakesTag(f.kit.ctx, candidate)).toBe(true);
+    expect(await candidateTakesTag(f.kit.ctx, candidate)).toBe(true);
     expect(resolveCandidateReadTemplates(candidate)).not.toBeNull();
     const unreadable = { ...candidate, templateSnapshot: null };
-    expect(candidateTakesTag(f.kit.ctx, unreadable)).toBe(false);
+    expect(await candidateTakesTag(f.kit.ctx, unreadable)).toBe(false);
   });
 
   it('a user fob opens basic passes, skips secure ones, and the preview names them', async () => {

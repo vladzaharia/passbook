@@ -2,7 +2,7 @@ import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
-import { passCodes } from './accepted.ts';
+import { orgCodesOf, passCodesWith } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import { type Candidate, candidatesByScopes } from './repo-lookup.ts';
 import { ownerPassIds } from './repo-tags-bind.ts';
@@ -17,13 +17,12 @@ const MAX_SKIPPED = 8;
 export const levelAllows = (kinds: readonly AcceptedCodeKind[], tag: Assurance): boolean =>
   kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
 
-/** Whether a tag may admit on, or bind to, the candidate by its active release. An unreadable snapshot fails closed. */
-export function tagFit(
-  ctx: ServiceContext,
-  c: Candidate,
-  tag: Assurance = UID_SYSTEM.assurance,
-): 'ok' | 'low' | 'unreadable' {
-  const set = passCodes(c);
+type Fit = 'ok' | 'low' | 'unreadable';
+type OrgLayer = Parameters<typeof passCodesWith>[1];
+
+/** Whether a tag may admit on, or bind to, the candidate by its release, with the org default already read. */
+export function tagFitWith(ctx: ServiceContext, c: Candidate, tag: Assurance, org: OrgLayer): Fit {
+  const set = passCodesWith(c, org);
   if (!set) {
     ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
     return 'unreadable';
@@ -31,11 +30,26 @@ export function tagFit(
   return levelAllows(set.kinds, tag) ? 'ok' : 'low';
 }
 
-export const candidateTakesTag = (
+export async function tagFit(
   ctx: ServiceContext,
   c: Candidate,
   tag: Assurance = UID_SYSTEM.assurance,
-): boolean => tagFit(ctx, c, tag) === 'ok';
+): Promise<Fit> {
+  return tagFitWith(ctx, c, tag, await orgCodesOf(ctx, c.pass.orgId));
+}
+
+export const candidateTakesTagWith = (
+  ctx: ServiceContext,
+  c: Candidate,
+  tag: Assurance,
+  org: OrgLayer,
+): boolean => tagFitWith(ctx, c, tag, org) === 'ok';
+
+export const candidateTakesTag = async (
+  ctx: ServiceContext,
+  c: Candidate,
+  tag: Assurance = UID_SYSTEM.assurance,
+): Promise<boolean> => (await tagFit(ctx, c, tag)) === 'ok';
 
 /** Titles of the owner's live passes this scanner takes and a Basic tag will not open, for the user-fob preview. */
 export async function skippedTitles(
@@ -51,8 +65,10 @@ export async function skippedTitles(
     ctx.env.DB,
     ids.map((passId) => ({ orgId, mode, passId })),
   );
-  return found
-    .filter((c) => accepts(actor, c.pass) && tagFit(ctx, c, tag) === 'low')
+  const low: Candidate[] = [];
+  for (const c of found)
+    if (accepts(actor, c.pass) && (await tagFit(ctx, c, tag)) === 'low') low.push(c);
+  return low
     .map(
       (c) =>
         c.pass.displayTitle ?? resolveCandidateReadTemplates(c)?.active.manifest.name ?? 'Pass',
