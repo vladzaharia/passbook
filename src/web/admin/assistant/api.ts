@@ -6,6 +6,7 @@ import {
   StartRunResponseSchema,
 } from '@/shared/contracts/assistant.ts';
 import { api } from '../../lib/api.ts';
+import { useAskBuddyHidden } from '../../lib/ask-buddy-flag.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { templateKeys } from '../templates/keys.ts';
 
@@ -39,7 +40,8 @@ export function useDescribeEntry(): { visible: boolean; orgId: string | undefine
     status.data.reason === 'no_key' ||
     status.data.reason === 'platform_off' ||
     status.data.reason === 'org_off';
-  return { visible: canAuthor && !off, orgId };
+  const hidden = useAskBuddyHidden();
+  return { visible: canAuthor && !off && !hidden, orgId };
 }
 
 export function useStartRun(orgId: string | undefined) {

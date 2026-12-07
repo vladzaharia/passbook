@@ -164211,6 +164211,13 @@
                                     "null"
                                   ]
                                 },
+                                "tier": {
+                                  "type": "string",
+                                  "enum": [
+                                    "basic",
+                                    "secure"
+                                  ]
+                                },
                                 "hint": {
                                   "type": "string",
                                   "pattern": "^[0-9A-F]{4}$"
@@ -164237,6 +164244,7 @@
                               "required": [
                                 "id",
                                 "label",
+                                "tier",
                                 "hint",
                                 "scope",
                                 "boundAt",
@@ -165395,6 +165403,13 @@
                               "null"
                             ]
                           },
+                          "tier": {
+                            "type": "string",
+                            "enum": [
+                              "basic",
+                              "secure"
+                            ]
+                          },
                           "hint": {
                             "type": "string",
                             "pattern": "^[0-9A-F]{4}$"
@@ -165421,6 +165436,7 @@
                         "required": [
                           "id",
                           "label",
+                          "tier",
                           "hint",
                           "scope",
                           "boundAt",
