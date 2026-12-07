@@ -34,10 +34,23 @@ const SCRIPT = ['cc', 'dd', 'ee'];
 const READ = { tech: 'iso14443-4', uid: '04AABBCCDDEE80', source: 'builtin' } as never;
 
 /** A tag on a reader: answers the G-8 frames, part 1, part 2 and the script. `lose` drops it at one frame, once. */
-function fakeBridge(o: { lose?: string; hang?: boolean } = {}) {
+function fakeBridge(
+  o: {
+    lose?: string;
+    loseAlways?: boolean;
+    hang?: boolean;
+    refuseHold?: number;
+    script?: string[];
+    readBackLost?: boolean;
+    partial?: string[];
+    onApdu?: (frame: string) => void;
+    auth?: (n: number) => string[];
+  } = {},
+) {
   const log: string[] = [];
   let lose = o.lose;
   let versionParts = 0;
+  let holds = 0;
   const bridge: KeyBridge = {
     transport: 'builtin',
     open: async ({ signal }) =>
@@ -46,14 +59,17 @@ function fakeBridge(o: { lose?: string; hang?: boolean } = {}) {
         : { type: 'tag', session: 's1', uid: '04AABBCCDDEE80' },
     hold: async () => {
       log.push('hold');
+      holds++;
+      if (o.refuseHold === holds) return { type: 'refused', code: 'HOLD_UNVERIFIED' };
       return { type: 'ok', value: true };
     },
     apdu: async (_s, apdus) => {
       const f = apdus[0] ?? '';
       log.push(f.slice(0, 4));
+      o.onApdu?.(f);
       if (lose && f.startsWith(lose)) {
-        lose = undefined;
-        return { type: 'lost' };
+        if (!o.loseAlways) lose = undefined;
+        return { type: 'lost', ...(o.partial ? { partial: o.partial } : {}) };
       }
       if (f === '9060000000') return { type: 'ok', value: [`${'11'.repeat(7)}91AF`] };
       if (f === '90AF000000') {
@@ -65,9 +81,12 @@ function fakeBridge(o: { lose?: string; hang?: boolean } = {}) {
       }
       if (f === '903C0000010000') return { type: 'ok', value: [`${'33'.repeat(56)}9100`] };
       if (f === '9071000002000000') return { type: 'ok', value: [`${'44'.repeat(16)}91AF`] };
-      return { type: 'ok', value: apdus.map(() => '9100') };
+      return {
+        type: 'ok',
+        value: o.script && apdus.length > 1 ? o.script : apdus.map(() => '9100'),
+      };
     },
-    readBack: async () => ({ type: 'ok', value: READ }),
+    readBack: async () => (o.readBackLost ? { type: 'lost' } : { type: 'ok', value: READ }),
     end: () => log.push('end'),
   };
   return { bridge, log };
@@ -75,6 +94,7 @@ function fakeBridge(o: { lose?: string; hang?: boolean } = {}) {
 
 function fakeApi(over: Record<string, unknown> = {}) {
   let done = 0;
+  const holdIds = new Map<string, string>();
   const api = {
     currentTagJob: vi.fn(async () => ({
       job: job({ targetCount: 2, doneCount: done, state: done >= 2 ? 'done' : 'pending' }),
@@ -82,7 +102,11 @@ function fakeApi(over: Record<string, unknown> = {}) {
     shownTagJob: vi.fn(async () => undefined),
     abortItem: vi.fn(async () => undefined),
     cancelTagJob: vi.fn(async () => undefined),
-    startTagJobKeying: vi.fn(async () => ({ holdId: 'h1', expiresAt: 9e12 })),
+    // The same UID gets the same hold back, as an open keying is reused.
+    startTagJobKeying: vi.fn(async (_id: string, body: { uid: string }) => {
+      if (!holdIds.has(body.uid)) holdIds.set(body.uid, `h${holdIds.size + 1}`);
+      return { holdId: holdIds.get(body.uid), expiresAt: 9e12 };
+    }),
     startTagProgram: vi.fn(async () => ({
       id: 'p1',
       resume: false,
@@ -154,19 +178,165 @@ describe('createKeyPerform', () => {
     expect(api.tagProgramResult).not.toHaveBeenCalled();
     const second = await perform(job(), ctx(api));
     expect(second).toMatchObject({ type: 'written' });
-    const holds = api.startTagJobKeying.mock.results.map((x) => x.value);
-    expect(await Promise.all(holds)).toEqual([
-      { holdId: 'h1', expiresAt: 9e12 },
-      { holdId: 'h1', expiresAt: 9e12 },
+    const keyingIds = api.startTagProgram.mock.calls.map((c) => c[0].keyingId);
+    expect(keyingIds).toEqual(['h1', 'h1']);
+    expect(api.startTagJobKeying.mock.calls.map((c) => c[1].uid)).toEqual([
+      '04AABBCCDDEE80',
+      '04AABBCCDDEE80',
     ]);
     expect(api.tagProgramResult).toHaveBeenCalledOnce();
   });
 
-  it('a sheet cancelled mid-tag sends no /result', async () => {
+  it('a tag lost at part 1 sends no /result', async () => {
     const { bridge } = fakeBridge({ lose: '9071' });
     const api = fakeApi();
     const r = await createKeyPerform(bridge)(job(), ctx(api));
     expect(r).toMatchObject({ type: 'tagLost' });
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('a cancel once the tag is held lets it finish and posts /result', async () => {
+    const abort = new AbortController();
+    const { bridge } = fakeBridge({ onApdu: (f) => f.startsWith('bb') && abort.abort() });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api, abort.signal));
+    expect(r).toEqual({ type: 'written', tag: '04AABBCCDDEE80' });
+    expect(api.tagProgramResult).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [1, undefined],
+    [2, { kind: 'program', id: 'p1' }],
+  ])('a refused hold %i is a refusal with its code, not a lost tag', async (n, session) => {
+    const { bridge, log } = fakeBridge({ refuseHold: n });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toEqual({
+      type: 'refused',
+      code: 'HOLD_UNVERIFIED',
+      tag: '04AABBCCDDEE80',
+      ...(session ? { session } : {}),
+    });
+    expect(keyErrorCopy('HOLD_UNVERIFIED')).toBe("Couldn't check this write. Try again.");
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+    expect(log).not.toContain('bbbb');
+    expect(log.at(-1)).toBe('end');
+  });
+
+  it('a script answer other than 9100 sends no /result and carries the responses', async () => {
+    const { bridge } = fakeBridge({ script: ['9100', '911E', '9100'] });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toEqual({
+      type: 'failed',
+      code: 'TAG_PROGRAM_FAILED',
+      tag: '04AABBCCDDEE80',
+      session: { kind: 'program', id: 'p1' },
+      responses: ['9100', '911E', '9100'],
+    });
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('a script torn mid-way returns the answers so far', async () => {
+    const { bridge } = fakeBridge({ lose: 'cc', partial: ['9100'] });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'tagLost', responses: ['9100'] });
+  });
+
+  it('a read-back lost after a clean script sends no /result', async () => {
+    const { bridge } = fakeBridge({ readBackLost: true });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'tagLost', session: { kind: 'program', id: 'p1' } });
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('a rejected /result fails with its code and is not resent', async () => {
+    const { bridge } = fakeBridge();
+    const api = fakeApi({
+      tagProgramResult: vi.fn(async () => {
+        throw new ApiError({ status: 409, code: 'TAG_KNOWN', title: 'x' });
+      }),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({
+      type: 'failed',
+      code: 'TAG_KNOWN',
+      session: { kind: 'program', id: 'p1' },
+      responses: ['9100', '9100', '9100'],
+    });
+    expect(api.tagProgramResult).toHaveBeenCalledOnce();
+  });
+
+  it('a /result lost on the network is resent once with the same body', async () => {
+    const { bridge } = fakeBridge();
+    let n = 0;
+    const api = fakeApi({
+      tagProgramResult: vi.fn(async () => {
+        if (++n === 1) throw new ApiError({ status: 0, code: 'NETWORK', title: 'x' });
+        return { state: 'done', tag: null, binding: null, refusal: null };
+      }),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toEqual({ type: 'written', tag: '04AABBCCDDEE80' });
+    expect(api.tagProgramResult).toHaveBeenCalledTimes(2);
+    const calls = api.tagProgramResult.mock.calls as unknown as unknown[][];
+    expect(calls[1]).toEqual(calls[0]);
+  });
+
+  it('a /result lost twice fails', async () => {
+    const { bridge } = fakeBridge();
+    const api = fakeApi({
+      tagProgramResult: vi.fn(async () => {
+        throw new ApiError({ status: 0, code: 'NETWORK', title: 'x' });
+      }),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({
+      type: 'failed',
+      code: 'TAG_PROGRAM_RELAY',
+      session: { kind: 'program', id: 'p1' },
+    });
+    expect(api.tagProgramResult).toHaveBeenCalledTimes(2);
+  });
+
+  it('a probe step runs its frames, then the script', async () => {
+    const { bridge, log } = fakeBridge();
+    const api = fakeApi({
+      tagProgramAuth: vi.fn(async () => ({ next: 'probe', apdus: ['aa01'] })),
+      tagProgramProbe: vi.fn(async () => ({ next: 'script', apdus: SCRIPT, stopOn: '9100' })),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'written' });
+    expect(api.tagProgramProbe).toHaveBeenCalledWith('p1', ['9100']);
+    expect(log).toEqual(expect.arrayContaining(['aa01', 'cc']));
+  });
+
+  it('a reauth step sends the new part 2, then the script', async () => {
+    const { bridge, log } = fakeBridge();
+    const api = fakeApi({
+      tagProgramAuth: vi
+        .fn()
+        .mockResolvedValueOnce({ next: 'reauth', apdus: ['ab01'] })
+        .mockResolvedValueOnce({ next: 'script', apdus: SCRIPT, stopOn: '9100' }),
+      tagProgramReauth: vi.fn(async () => ({ apdus: ['dd02'] })),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'written' });
+    expect(api.tagProgramReauth).toHaveBeenCalledWith('p1', ['9100']);
+    expect(log).toEqual(expect.arrayContaining(['ab01', 'dd02', 'cc']));
+  });
+
+  it('reauth that never settles fails TAG_PROGRAM_FAILED after the cap', async () => {
+    const { bridge } = fakeBridge();
+    const api = fakeApi({
+      tagProgramAuth: vi.fn(async () => ({ next: 'reauth', apdus: ['ab01'] })),
+      tagProgramReauth: vi.fn(async () => ({ apdus: ['dd02'] })),
+    });
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'failed', code: 'TAG_PROGRAM_FAILED' });
+    expect(api.tagProgramAuth).toHaveBeenCalledTimes(4);
     expect(api.tagProgramResult).not.toHaveBeenCalled();
   });
 
@@ -249,6 +419,57 @@ describe('a key job in the runner', () => {
     await flush();
     expect(r.getState().phase).toBe('cancelled');
     expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('a 4th attempt on the same tag is refused and the card offers no retry', async () => {
+    const { bridge } = fakeBridge({ lose: '9071', loseAlways: true });
+    let calls = 0;
+    const api = fakeApi({
+      startTagJobKeying: vi.fn(async () => {
+        if (++calls > 3)
+          throw new ApiError({ status: 409, code: 'TAG_JOB_TAG_RETRIES', title: 'x' });
+        return { holdId: 'h1', expiresAt: 9e12 };
+      }),
+    });
+    const r = run(bridge, api);
+    r.restore();
+    await flush();
+    expect(r.getState()).toMatchObject({ phase: 'failed', reason: 'moved', canRetry: true });
+    r.tryAgain();
+    await flush();
+    r.tryAgain();
+    await flush();
+    expect(r.getState()).toMatchObject({ phase: 'failed', canRetry: false });
+    r.tryAgain();
+    await flush();
+    expect(api.startTagJobKeying).toHaveBeenCalledTimes(3);
+  });
+
+  it('a device-level refusal offers no Next tag', async () => {
+    const { bridge } = fakeBridge();
+    const api = fakeApi({
+      startTagJobKeying: vi.fn(async () => {
+        throw new ApiError({ status: 409, code: 'TAG_DEVICE_CANNOT_KEY', title: 'x' });
+      }),
+    });
+    const r = run(bridge, api);
+    r.restore();
+    await flush();
+    expect(r.getState()).toMatchObject({ phase: 'failed', canRetry: false, canNext: false });
+  });
+
+  it('a refused hold ends as failed with a retry', async () => {
+    const { bridge } = fakeBridge({ refuseHold: 1 });
+    const api = fakeApi();
+    const r = run(bridge, api);
+    r.restore();
+    await flush();
+    expect(r.getState()).toMatchObject({
+      phase: 'failed',
+      code: 'HOLD_UNVERIFIED',
+      reason: 'failed',
+      canRetry: true,
+    });
   });
 
   it('a key job with spares goes on with another tag after the retries ran out', async () => {

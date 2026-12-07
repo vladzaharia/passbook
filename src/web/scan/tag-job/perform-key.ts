@@ -1,5 +1,7 @@
+import type { z } from 'zod';
 import { TagJobAnyErrorCodeSchema } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tag-read.ts';
+import type { TagHoldFailureSchema } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { ApiError } from '../../lib/errors.ts';
 import type { ItemSession } from './api.ts';
 import type { ErrorCode, Perform, PerformResult } from './runner-types.ts';
@@ -7,13 +9,22 @@ import type { ErrorCode, Perform, PerformResult } from './runner-types.ts';
 /** The three G-8 keyless frames and the signature read (`blank-keying.md` §1), each its own bridge op. */
 const GET_VERSION = ['9060000000', '90AF000000', '90AF000000'] as const;
 const READ_SIG = '903C0000010000';
-/** Auth part 1 under the zero key: the one frame the shell lifts for a `blank` hold. */
+/** Auth part 1 under the zero key: the one `90 71` allowed before the lift (the lifted frame is the server's part 2). */
 const AUTH_PART_1 = '9071000002000000';
 const SW_OK = '9100';
+const SW_MORE = '91AF';
 const MAX_REAUTH = 3;
 
-/** What the bridge answers; `lost` is a `tagLost` event or a refused frame, the tag is gone either way. */
-export type BridgeStep<T> = { type: 'ok'; value: T } | { type: 'lost' };
+export type HoldFailure = z.infer<typeof TagHoldFailureSchema>;
+
+/**
+ * What the bridge answers. `lost` is a `tagLost` event or a refused frame, the tag is gone either way
+ * (`partial` holds the answers that came before a mid-script tear). `refused` is a hold the shell would not act on.
+ */
+export type BridgeStep<T> =
+  | { type: 'ok'; value: T }
+  | { type: 'lost'; partial?: string[] }
+  | { type: 'refused'; code: HoldFailure };
 
 /** The page's side of the program bridge for one tag (`tag-program-bridge.ts`), over a key transport. */
 export interface KeyBridge {
@@ -33,9 +44,9 @@ export interface KeyBridge {
   end(session: string): void;
 }
 
-const hex = (r: string | undefined, bytes: number): string | null => {
+const hex = (r: string | undefined, bytes: number, sw: string): string | null => {
   const body = r?.toUpperCase();
-  if (!body?.endsWith(SW_OK) && !body?.endsWith('91AF')) return null;
+  if (!body?.endsWith(sw)) return null;
   const data = body.slice(0, -4);
   return data.length === bytes * 2 ? data : null;
 };
@@ -54,8 +65,15 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
     ctx.onHolding();
     let program: ItemSession | undefined;
     let responses: string[] | undefined;
-    const lost = (): PerformResult => ({
+    const lost = (partial?: string[]): PerformResult => ({
       type: 'tagLost',
+      tag: uid,
+      ...(program ? { session: program } : {}),
+      ...(partial?.length ? { responses: partial } : {}),
+    });
+    const refused = (code: HoldFailure): PerformResult => ({
+      type: 'refused',
+      code,
       tag: uid,
       ...(program ? { session: program } : {}),
     });
@@ -70,12 +88,12 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       const frames: string[] = [];
       for (const f of [...GET_VERSION, READ_SIG]) {
         const r = await bridge.apdu(session, [f]);
-        if (r.type === 'lost') return lost();
+        if (r.type !== 'ok') return lost();
         frames.push(r.value[0] ?? '');
       }
       // GetVersion answers 7, 7 and 14 bytes: 28 in all.
-      const version = [7, 7, 14].map((n, i) => hex(frames[i], n)).join('');
-      const sig = hex(frames[3], 56);
+      const version = [7, 7, 14].map((n, i) => hex(frames[i], n, i < 2 ? SW_MORE : SW_OK)).join('');
+      const sig = hex(frames[3], 56, SW_OK);
       if (version.length !== 56 || !sig) return fail('TAG_NOT_GENUINE');
       const transport = bridge.transport;
       const keying = await ctx.api.startTagJobKeying(job.id, {
@@ -86,10 +104,12 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
         transport,
       });
       const hold = () => bridge.hold(session, keying.holdId, keying.expiresAt);
-      if ((await hold()).type === 'lost') return lost();
+      const held1 = await hold();
+      if (held1.type === 'refused') return refused(held1.code);
+      if (held1.type === 'lost') return lost();
       const p1 = await bridge.apdu(session, [AUTH_PART_1]);
-      if (p1.type === 'lost') return lost();
-      const auth1 = hex(p1.value[0], 16);
+      if (p1.type !== 'ok') return lost();
+      const auth1 = hex(p1.value[0], 16, SW_MORE);
       if (!auth1) return fail('TAG_PROGRAM_RELAY');
       const started = await ctx.api.startTagProgram({
         jobId: job.id,
@@ -103,38 +123,43 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       });
       program = { kind: 'program', id: started.id };
       // The second fetch carries `challenge` and `part2Sha256`: the shell sends part 2 only if both match.
-      if ((await hold()).type === 'lost') return lost();
+      const held2 = await hold();
+      if (held2.type === 'refused') return refused(held2.code);
+      if (held2.type === 'lost') return lost();
       let part2 = started.apdus;
       let step: Awaited<ReturnType<typeof ctx.api.tagProgramAuth>> | undefined;
       for (let tries = 0; tries <= MAX_REAUTH; tries++) {
         const sent = await bridge.apdu(session, part2);
-        if (sent.type === 'lost') return lost();
+        if (sent.type !== 'ok') return lost();
         step = await ctx.api.tagProgramAuth(program.id, sent.value.slice(0, 1));
         while (step.next === 'probe') {
           const probed = await bridge.apdu(session, step.apdus);
-          if (probed.type === 'lost') return lost();
+          if (probed.type !== 'ok') return lost();
           step = await ctx.api.tagProgramProbe(program.id, probed.value);
         }
         if (step.next !== 'reauth') break;
         const again = await bridge.apdu(session, step.apdus);
-        if (again.type === 'lost') return lost();
+        if (again.type !== 'ok') return lost();
         part2 = (await ctx.api.tagProgramReauth(program.id, again.value.slice(0, 1))).apdus;
       }
       if (step?.next !== 'script') return fail('TAG_PROGRAM_FAILED');
       const ran = await bridge.apdu(session, step.apdus);
-      if (ran.type === 'lost') return lost();
+      if (ran.type !== 'ok') return lost(ran.type === 'lost' ? ran.partial : undefined);
       responses = ran.value;
       const clean =
         responses.length === step.apdus.length &&
         responses.every((r) => r.toUpperCase().endsWith(SW_OK));
       if (!clean) return fail('TAG_PROGRAM_FAILED');
       const readback = await bridge.readBack(session);
-      if (readback.type === 'lost') return lost();
-      const done = await ctx.api.tagProgramResult(program.id, {
-        jobId: job.id,
-        responses,
-        readback: readback.value,
+      if (readback.type !== 'ok') return lost();
+      const pid = program.id;
+      const body = { jobId: job.id, responses, readback: readback.value };
+      const done = await ctx.api.tagProgramResult(pid, body).catch((error: unknown) => {
+        // The answer never came: the server may have keyed and counted this tag. A repeat gets the first answer.
+        if ((error as { status?: unknown }).status !== 0) throw error;
+        return ctx.api.tagProgramResult(pid, body);
       });
+      // Blank keying never asks to prove (`askProve` is rekey only); a step here is a failure the abort keeps recoverable.
       if (!('state' in done)) return fail('TAG_PROGRAM_FAILED');
       return { type: 'written', tag: uid };
     } catch (error) {

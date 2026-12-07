@@ -13,11 +13,18 @@ export const TAG_KEY_COPY: Partial<Record<TagJobErrorCode, string>> = {
 /** The Key tags dialog line: the transcript is visible to the reader. */
 export const KEY_TAGS_NOTE = "The device and its reader see this tag's keys.";
 
+const HOLD_REFUSED = "Couldn't check this write. Try again.";
+
 /** The other codes a `key` job can stop on: the tag's own refusals and the job's. */
 const KEY_JOB_COPY: Record<string, string> = {
   TAG_NOT_BLANK: 'This tag is already set up elsewhere.',
   TAG_KNOWN: 'This tag is already yours.',
-  TAG_JOB_TAG_RETRIES: 'Three tries on this tag. Use another one.',
+  TAG_JOB_TAG_RETRIES: 'Three tries on this tag. It may be locked; use another one.',
+  HOLD_UNVERIFIED: HOLD_REFUSED,
+  HOLD_UID_MISMATCH: HOLD_REFUSED,
+  HOLD_INTENT_MISMATCH: HOLD_REFUSED,
+  HOLD_EXPIRED: HOLD_REFUSED,
+  SESSION_NOT_READ: HOLD_REFUSED,
   TAG_JOB_MISMATCH: 'This is not the job’s tag.',
 };
 
