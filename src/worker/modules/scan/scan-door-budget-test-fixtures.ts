@@ -81,4 +81,13 @@ export const resolve = (h: Headers, pass: Parameters<typeof codeOf>[0]) => (ec: 
     ec,
   );
 
+/** A code typed by hand into the resolve, as a QuadCode is. */
+export const resolveTyped = (h: Headers, code: string) => (ec: ExecutionContext) =>
+  kit.post(
+    h,
+    '/resolve',
+    { idempotencyKey: key(), input: { code, method: 'manual' }, clientTs: kit.clock.now() },
+    ec,
+  );
+
 export { kit };

@@ -6,7 +6,12 @@ import type {
 import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
-import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
+import {
+  decodePlatformSettings,
+  orgSettingsStmtIfCold,
+  platformSettingsStmt,
+  primeOrgSettings,
+} from '../settings/service.ts';
 import { narrowForCandidates } from './admits.ts';
 import { type CountsPlan, planCounts } from './counts.ts';
 import {
@@ -72,13 +77,20 @@ export async function resolveOutcome(
   const plan = await planCandidateReads(ctx, actor, req.input, credentialContext);
   if (!plan.stmts.length) return refused;
   const countPlan = planCounts({ ...ctx, clock: { now: () => plan.now } }, actor, req.dayStart);
+  // A typed QuadCode is judged against the door's accepted kinds, so the org default rides along when cold.
+  const orgSettings = plan.matchInput?.quadRefs?.length
+    ? orgSettingsStmtIfCold(ctx, actor.orgId)
+    : null;
   // One round trip: the candidates, the day's counts, the platform settings and the miss counter.
   const results = await ctx.env.DB.batch([
     ...plan.stmts,
     ...countPlan.stmts,
     platformSettingsStmt(ctx.env.DB),
     missCounterRead(ctx.env.DB, actor, plan.now),
+    ...(orgSettings ? [orgSettings] : []),
   ]);
+  const orgSettingsResult = orgSettings ? results[results.length - 1] : undefined;
+  if (orgSettingsResult) primeOrgSettings(ctx, actor.orgId, orgSettingsResult);
   const found = plan.finish(results.slice(0, plan.stmts.length));
   const countResults = results.slice(plan.stmts.length, plan.stmts.length + countPlan.stmts.length);
   const settingsResult = results[plan.stmts.length + countPlan.stmts.length];

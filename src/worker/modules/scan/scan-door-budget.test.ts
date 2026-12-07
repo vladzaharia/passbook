@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
 import {
   checkIn,
   checkInById,
@@ -9,6 +12,7 @@ import {
   type Measure,
   measure,
   resolve,
+  resolveTyped,
   setupDoorBudget,
 } from './scan-door-budget-test-fixtures.ts';
 
@@ -44,6 +48,12 @@ const CEILING = {
   'session lookup then check-in': { trips: 5, stmts: null },
   'session resolve miss': { trips: 5, stmts: 25 },
   'session resolve hit': { trips: 5, stmts: 18 },
+  // A typed QuadCode reads its cap counters and the org's accepted kinds in the candidate batch, so it costs
+  // the resolve's trips; the rolling form verifies its sealed rows before it can name a pass, one dependent read more.
+  'session typed quad miss': { trips: 5, stmts: 29 },
+  'session typed quad hit': { trips: 5, stmts: 22 },
+  'session typed rolling quad miss': { trips: 6, stmts: 30 },
+  'session typed rolling quad hit': { trips: 6, stmts: 23 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
@@ -136,6 +146,29 @@ describe('scan door budget', () => {
     const { miss, hit } = await coldWarm(() => resolve(f.sessionHeaders, pass));
     within('session resolve miss', miss);
     within('session resolve hit', hit);
+  });
+
+  it('keeps a typed QuadCode resolve within its trips and statements', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    const text = await quadCodeOfPass(kit.ctx, {
+      id: pass.id,
+      orgId: kit.org.id,
+      mode: 'live',
+      scanCodeDigest: await scanCodeDigest(await kit.codeOf(pass.id)),
+    });
+    if (!text) throw new Error('no quad');
+    const { miss, hit } = await coldWarm(() => resolveTyped(f.sessionHeaders, text));
+    within('session typed quad miss', miss);
+    within('session typed quad hit', hit);
+  });
+
+  it('keeps a typed rolling QuadCode resolve within its trips and statements', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    const rolling = await seedRolling(kit, pass, 600);
+    const code = await rolling.quadAtStep(rolling.quadStepAt(kit.clock.now()));
+    const { miss, hit } = await coldWarm(() => resolveTyped(f.sessionHeaders, code));
+    within('session typed rolling quad miss', miss);
+    within('session typed rolling quad hit', hit);
   });
 
   it('answers every measured check-in from the claim batch (the speculative hit rate)', () => {

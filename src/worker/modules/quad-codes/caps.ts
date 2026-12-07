@@ -1,7 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { normaliseQuadCode } from '../../../shared/quad-code.ts';
 import type { GrantPart } from '../../platform/authority-include.ts';
-import { read } from '../../platform/counters.ts';
+import { stmt } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadRefsOf } from './derive.ts';
@@ -39,27 +39,38 @@ export async function typedQuadMiss(
   return (await typedQuadRefs(env, actor.orgId, actor.mode, input)).length > 0;
 }
 
+/** The org's hour and day miss counters, read in one statement so a candidate batch can carry them. */
+export function quadCapStmt(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  now: number,
+): D1PreparedStatement {
+  return stmt(
+    db,
+    'SELECT key, count FROM counters WHERE (key = ? AND window_start = ?) OR (key = ? AND window_start = ?)',
+    [hourKey(orgId, mode), now - (now % HOUR_MS), dayKey(orgId, mode), now - (now % DAY_MS)],
+  );
+}
+
 /** Typed quad entry is closed for the org: a 429 to refuse with while scans and name lookup keep working; null when open. */
-export async function quadCapError(
+export function quadCapErrorOf(
   ctx: ServiceContext,
   orgId: string,
   mode: Mode,
-): Promise<AppError | null> {
-  const now = ctx.clock.now();
-  const hourAt = now - (now % HOUR_MS);
-  const dayAt = now - (now % DAY_MS);
-  const [hour, day] = await Promise.all([
-    read(ctx.env.DB, hourKey(orgId, mode), hourAt),
-    read(ctx.env.DB, dayKey(orgId, mode), dayAt),
-  ]);
-  const hourClosed = hour >= QUAD_ORG_MISSES_PER_HOUR;
-  if (!hourClosed && day < QUAD_ORG_MISSES_PER_DAY) return null;
+  counters: D1Result | undefined,
+  now: number,
+): AppError | null {
+  const rows = (counters?.results ?? []) as { key: string; count: number }[];
+  const countOf = (key: string) => rows.find((row) => row.key === key)?.count ?? 0;
+  const hourClosed = countOf(hourKey(orgId, mode)) >= QUAD_ORG_MISSES_PER_HOUR;
+  if (!hourClosed && countOf(dayKey(orgId, mode)) < QUAD_ORG_MISSES_PER_DAY) return null;
   ctx.log.warn('quad.cap_hit', {
     orgId,
     mode,
     code: hourClosed ? 'QUAD_CAP_HOUR' : 'QUAD_CAP_DAY',
   });
-  const until = hourClosed ? hourAt + HOUR_MS : dayAt + DAY_MS;
+  const until = hourClosed ? now - (now % HOUR_MS) + HOUR_MS : now - (now % DAY_MS) + DAY_MS;
   return new AppError(
     'SCAN_TOO_MANY_MISSES',
     429,
@@ -68,6 +79,17 @@ export async function quadCapError(
       headers: { 'retry-after': String(Math.max(1, Math.ceil((until - now) / 1000))) },
     },
   );
+}
+
+/** As `quadCapErrorOf`, with its own read. */
+export async function quadCapError(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+): Promise<AppError | null> {
+  const now = ctx.clock.now();
+  const counters = await quadCapStmt(ctx.env.DB, orgId, mode, now).all();
+  return quadCapErrorOf(ctx, orgId, mode, counters, now);
 }
 
 /** As `quadCapError`, thrown. */
