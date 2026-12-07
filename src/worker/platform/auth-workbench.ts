@@ -62,15 +62,16 @@ export async function consoleOf(
   ownOnlyAdmitted: boolean,
   sessionKind: string,
 ): Promise<{ consoleAccess: boolean; ownPersonalOrg?: string }> {
-  const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
+  // `routeOrg` is for the own-personal and console-group checks only (never null for a scoped session: see above).
+  const routeOrg = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
   // An org sign-on session names its own org or none: another org in `:orgId` or `?orgId` is not found. A bare
   // `:id` is not read as an org here (most are not); a route whose `:id` is the org is fenced by its handler.
   const named = c.req.param('orgId') ?? c.req.query('orgId');
   if (session.scopeOrg && named !== undefined) assertScopeOrg(session, named, false);
-  const ownPersonal = await ownPersonalOrgFor(c, session, [orgId]);
+  const ownPersonal = await ownPersonalOrgFor(c, session, [routeOrg]);
   const open = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
   if (sessionKind === 'tenant' && open)
-    assertConsoleGroup(c, session, { orgId: orgId ?? '', ownSandbox: null, ownPersonal });
+    assertConsoleGroup(c, session, { orgId: routeOrg ?? '', ownSandbox: null, ownPersonal });
   // The console-group exemption was used for this org alone: any other org the handler acts on is refused
   // in `assertWorkbenchOrg` (a body can name an org the query did not).
   const pinned = ownPersonal !== null && !hasConsoleAccess(c, session);
