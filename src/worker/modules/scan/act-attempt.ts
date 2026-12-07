@@ -142,6 +142,7 @@ export async function attempt(
     if (evaluated.reason === 'test_pass' || evaluated.reason === 'live_pass') {
       const generic: Stop = {
         stop: true,
+        source: 'gate',
         kind: 'refused',
         reason: 'not_found',
         pass: null,

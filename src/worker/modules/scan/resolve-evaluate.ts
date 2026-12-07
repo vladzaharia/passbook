@@ -299,7 +299,7 @@ async function evaluateObserved(
     ? null
     : accessStop(ctx, actor, found, known, accessReads, now, waive.access);
   if (denied) return denied;
-  if (admission?.reason) return admissionStop(admission, known);
+  if (admission?.reason) return admissionStop({ ...admission, reason: admission.reason }, known);
   // An Access card has its own window (the plan and the pass's start and end): AX 3.4 skips 11-12.
   const held = exiting || found.access ? null : windowStop(actor, found, now, waive);
   if (held) return held;

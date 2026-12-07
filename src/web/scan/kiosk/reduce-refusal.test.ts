@@ -21,6 +21,22 @@ describe('the last refusal', () => {
     expect(ok.lastRefusal).toBeNull();
   });
 
+  it('is not remembered when the desk cannot lift the refusal', () => {
+    const s1 = sent(fresh());
+    const refused = run(s1, [
+      [
+        T0 + 5,
+        {
+          type: 'view',
+          epoch: s1.epoch,
+          source: 'pass',
+          view: { screen: 'see_desk', overridable: false },
+        },
+      ],
+    ]).state;
+    expect(refused.lastRefusal).toBeNull();
+  });
+
   it('is not set by a miss in Find me, and survives opening the staff pad', () => {
     const s = run(fresh(), [[T0 + 1, { type: 'open', to: 'lookup', kind: 'email' }]]).state;
     const missed = run(s, [

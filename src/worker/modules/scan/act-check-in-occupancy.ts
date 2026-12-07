@@ -203,7 +203,9 @@ export function planOccupancyCommit(
           },
         ]
       : []),
-    ...(wait !== null ? [{ reason: 'cooldown' as const, holds: quiet }] : []),
+    ...(wait !== null
+      ? [{ source: 'gate' as const, reason: 'cooldown' as const, holds: quiet }]
+      : []),
     ...(visit
       ? [
           {
