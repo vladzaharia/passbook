@@ -114,10 +114,11 @@ describe('a child of a station key bound to a page keying keyset', () => {
       pageKeying: true,
     });
     const parent = await unboundStation(plain.id);
-    await run(h.env.DB, 'INSERT INTO api_key_keysets (key_id, keyset_id) VALUES (?, ?)', [
-      parent.id,
-      page.id,
-    ]);
+    await run(
+      h.env.DB,
+      'INSERT INTO api_key_keysets (key_id, keyset_id, created_at) VALUES (?, ?, ?)',
+      [parent.id, page.id, h.clock.now()],
+    );
     const authority = { kind: 'api_key', keyId: parent.id } as ApiKeyAuthority;
     const input = { scopes: ['nfc:program'], roles: [], keysetId: page.id } as never;
     await expect(

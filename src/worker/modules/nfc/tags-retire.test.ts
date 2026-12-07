@@ -45,8 +45,11 @@ async function call(
   path: string,
   body?: unknown,
 ) {
+  const url = path.includes('orgId=')
+    ? path
+    : `${path}${path.includes('?') ? '&' : '?'}orgId=${f.kit.org.id}`;
   const res = await app.request(
-    `https://wallet.test/api/v1/nfc${path}`,
+    `https://wallet.test/api/v1/nfc${url}`,
     {
       method,
       headers: {
@@ -62,7 +65,7 @@ async function call(
 }
 
 /** An active tag of the org keyed by `scannerId` (a current, supplier-written keying record naming the device). */
-async function keyedTag(orgId: string, scannerId: string, status = 'keyed') {
+async function keyedTag(orgId: string, scannerId: string, status = 'keyed', mode = 'live') {
   const n = ++seq;
   const id = `rt-${n}`;
   const ref = n.toString(16).padStart(4, '0') + 'e'.repeat(60);
@@ -70,17 +73,26 @@ async function keyedTag(orgId: string, scannerId: string, status = 'keyed') {
   await run(
     db(),
     `INSERT INTO nfc_tags (id, org_id, mode, tag_ref, system, type_id, hint, status, created_at)
-     VALUES (?, ?, 'live', ?, 'uid', ?, ?, 'active', ?)`,
-    [id, orgId, ref, orgId === f.kit.org.id ? typeId : null, ref.slice(0, 4).toUpperCase(), now],
+     VALUES (?, ?, ?, ?, 'uid', ?, ?, 'active', ?)`,
+    [
+      id,
+      orgId,
+      mode,
+      ref,
+      orgId === f.kit.org.id ? typeId : null,
+      ref.slice(0, 4).toUpperCase(),
+      now,
+    ],
   );
   await run(
     db(),
     `INSERT INTO nfc_tag_keying (id, org_id, mode, tag_ref, hint, tag_id, via, scanner_id, status, started_at,
        expires_at, keyed_at)
-     VALUES (?, ?, 'live', ?, ?, ?, 'supplier', ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, 'supplier', ?, ?, ?, ?, ?)`,
     [
       `rk-${n}`,
       orgId,
+      mode,
       ref,
       ref.slice(0, 4).toUpperCase(),
       id,
@@ -237,7 +249,9 @@ describe('bulk retire', () => {
     });
     expect(denied.status).toBe(403);
     expect(await activeOf(ids)).toBe(2);
-    const ok = await call(await member(['org_admin']), 'POST', '/tags/retire', { keyedBy: d.id });
+    const ok = await call(await member(['org_admin']), 'POST', '/tags/retire', {
+      keyedBy: d.id,
+    });
     expect(ok.body).toEqual({ retired: 2, remaining: 0 });
     const audit = (await bulkAudits()).at(-1);
     expect(audit?.actor_type).toBe('user');
@@ -246,32 +260,20 @@ describe('bulk retire', () => {
   it('refuses a key of another org as not found', async () => {
     const d = await f.kit.scanner();
     const ids = await keyedMany(f.kit.org.id, d.id, 1);
-    const res = await call(
-      await key(['nfc:keys'], otherOrgId),
-      'POST',
-      `/tags/retire?orgId=${f.kit.org.id}`,
-      {
-        keyedBy: d.id,
-      },
-    );
+    const res = await call(await key(['nfc:keys'], otherOrgId), 'POST', '/tags/retire', {
+      keyedBy: d.id,
+    });
     expect(res.status).toBe(404);
     expect(res.body.code).toBe('ORG_NOT_FOUND');
     expect(await activeOf(ids)).toBe(1);
   });
 
   it('retires test mode tags with a test key', async () => {
-    const d = await f.kit.scanner();
-    const ids = await keyedMany(f.kit.org.id, d.id, 2);
-    await run(
-      db(),
-      "UPDATE nfc_tags SET mode = 'test' WHERE id IN (?, ?)",
-      ids as [string, string],
-    );
-    await run(
-      db(),
-      "UPDATE nfc_tag_keying SET mode = 'test' WHERE tag_id IN (?, ?)",
-      ids as [string, string],
-    );
+    const d = await makeScanner(f.kit.fx, { orgId: f.kit.org.id, mode: 'test' });
+    const ids = [
+      await keyedTag(f.kit.org.id, d.id, 'keyed', 'test'),
+      await keyedTag(f.kit.org.id, d.id, 'keyed', 'test'),
+    ];
     const live = await call(await key(['nfc:keys']), 'POST', '/tags/retire', { keyedBy: d.id });
     expect(live.body).toEqual({ retired: 0, remaining: 0 });
     const testKey = await makeApiKey(f.kit.fx, {
