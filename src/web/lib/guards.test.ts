@@ -4,7 +4,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrgCapability, OrgMembership } from '@/shared/contracts/org-membership.ts';
-import { ROLE_GRANTS } from '../worker/platform/org-role-grants.ts';
+import { ROLE_GRANTS } from '../../worker/platform/org-role-grants.ts';
 import { ApiError } from './errors.ts';
 import {
   canAccessAdminPath,
