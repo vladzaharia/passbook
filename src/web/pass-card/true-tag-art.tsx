@@ -2,7 +2,7 @@ import { type CSSProperties, createElement } from 'react';
 import { WALLET_MARK_NODES } from '../../generated/brand-marks/wallet-nodes.ts';
 import { LIVE_CODE_THUMBNAIL } from '../../passkit/art/live-code-geometry.ts';
 import { POSTER } from '../../passkit/art/schema.ts';
-import { TRUE_TAG_BADGE } from '../../passkit/art/true-tag.ts';
+import { TRUE_TAG_BADGE } from '../../passkit/art/true-tag-geometry.ts';
 import type { LiveCodeNode } from '../../shared/live-code-mark-paint.ts';
 import type { TrueTagView } from '../../shared/pass-view/index.ts';
 

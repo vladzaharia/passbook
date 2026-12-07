@@ -11,7 +11,7 @@ import {
   liveCodeBox,
   liveCodePlacementSchema,
 } from '../../passkit/art/placement.ts';
-import { trueTagBadgeBoxes, trueTagBox, trueTagInk } from '../../passkit/art/true-tag.ts';
+import { trueTagBadgeBoxes, trueTagBox, trueTagInk } from '../../passkit/art/true-tag-geometry.ts';
 import type { PassJson } from '../../passkit/types.ts';
 import { withLiveCodeFields } from '../live-code-fields.ts';
 import { resolveColors } from './color.ts';
