@@ -11,7 +11,7 @@ import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan
 import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
 import { KioskHostSchema } from './scan-hosts.ts';
 import { KioskApprovalSchema } from './scan-kiosk-approval.ts';
-import { KioskScreenInfoSchema } from './scan-kiosk-screen.ts';
+import { KioskScreenReadSchema } from './scan-screen.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
 
 export type { KioskApproval } from './scan-kiosk-approval.ts';
@@ -182,8 +182,8 @@ export type KioskView = z.infer<typeof KioskViewSchema>;
 
 /**
  * `GET /scan/kiosk/config`: the privacy boundary. Settings the screen needs, the agreement words,
- * and nothing else. No staff name, role, reason, CIDR, retention, template id or member data.
- * No template id; accepted passes only as `screen`.
+ * and nothing else. No staff name, role, reason, CIDR, retention or member data. No template id;
+ * accepted passes only as `ScreenInfo`.
  */
 export const KioskConfigSchema = z.strictObject({
   /** The device's name, such as "Kiosk 1", for the staff PIN card. */
@@ -213,11 +213,16 @@ export const KioskConfigSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
-  /** Accepted here and How to scan. Absent: neither shows. */
-  screen: KioskScreenInfoSchema.optional(),
+  /** Accepted here and How to scan modules (`ways` is `kioskWaysOf`). Unreadable is absent. */
+  screen: KioskScreenReadSchema,
   ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;
+/** What the kiosk client parses: unknown keys are dropped, so a newer server never blanks an older kiosk. */
+export const KioskConfigReadSchema = z.object({
+  ...KioskConfigSchema.shape,
+  walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
+});
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
 export const KioskHeartbeatSchema = z.strictObject({

@@ -174,7 +174,8 @@ describe('email anatomy', () => {
     });
 
     it('names its sender in the band', () => {
-      expect(bandText(html)).toBe(markOf(name));
+      // A staff email adds its surface word after the name.
+      expect(bandText(html).replace(/ (CONSOLE|DEVELOPERS)$/, '')).toBe(markOf(name));
     });
 
     it('has one line under the title, and one fine-print line', () => {
@@ -203,5 +204,23 @@ describe('email anatomy', () => {
       expect(html).toContain('@media (prefers-color-scheme:dark)');
       expect(html).toContain('.e-page{background:');
     });
+  });
+
+  it('a staff email wears the Rule: a solid bar cell and the surface word, no gradient or clip', () => {
+    const html = templateReviewEmail({
+      base: BASE,
+      link: `${BASE}/t`,
+      template: 'Day pass',
+      version: '2',
+      by: 'Ada',
+    }).html;
+    expect(html).toMatch(/class="e-bar e-sf"[^>]*bgcolor="#7A2FFF"/);
+    expect(html).toContain('.e-bar{background-color:#9A5CFF!important}');
+    expect(html).toMatch(/text-transform:uppercase[^>]*>CONSOLE<\/td>/);
+    expect(html).toContain('@media (max-width:420px){.e-sf{display:none!important}}');
+    const bar = /<td class="e-bar e-sf"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(bar).not.toMatch(/gradient|clip/);
+    // The sign-in email is holder-facing: the name alone.
+    expect(signIn().html).not.toContain('e-bar');
   });
 });

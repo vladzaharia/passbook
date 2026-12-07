@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LiveCodeOutcomeSchema, PresentedCodeSchema } from './accepted-codes.ts';
 import { IdSchema, pageOf, TimestampSchema } from './common.ts';
 import { ScanOutcomeKindSchema, ScanReasonSchema, ScanRecordMethodSchema } from './scan.ts';
 import { ScanResolveRequestSchema } from './scan-act.ts';
@@ -19,18 +20,21 @@ export const IDENTIFY_ERROR_CODES = [
   'IDENTIFY_NOT_ALLOWED',
   'IDENTIFY_DEVICE',
   'IDENTIFY_ORIGIN',
+  'IDENTIFY_KEY_REUSED',
 ] as const;
 export const IdentifyErrorCodeSchema = z.enum(IDENTIFY_ERROR_CODES);
 export type IdentifyErrorCode = z.infer<typeof IdentifyErrorCodeSchema>;
 /**
  * `IDENTIFY_NOT_ALLOWED`: neither the staff member nor the device may identify.
  * `IDENTIFY_DEVICE`: a kiosk, customer screen, monitor or terminal.
+ * `IDENTIFY_KEY_REUSED`: an idempotency key already used for another code, pass or start.
  * `IDENTIFY_ORIGIN`: an act's `origin.identifyId` is stale, foreign, used or not for this pass.
  */
 export const IDENTIFY_ERROR_STATUS: Record<IdentifyErrorCode, 403 | 409> = {
   IDENTIFY_NOT_ALLOWED: 403,
   IDENTIFY_DEVICE: 403,
   IDENTIFY_ORIGIN: 409,
+  IDENTIFY_KEY_REUSED: 409,
 };
 
 /** Where the identify started: a read, a name search pick, or a help request's Open record. */
@@ -80,8 +84,10 @@ export const IdentifyPassSchema = z.object({
   validity: z.object({ from: TimestampSchema.nullable(), until: TimestampSchema.nullable() }),
   /** A neutral fact, never a warning. */
   inNow: z.object({ since: TimestampSchema }).nullable(),
-  /** The read was a live rolling code: a check-in raises its mark. */
-  rolling: z.object({ fresh: z.literal(true) }).optional(),
+  /** What was read (`accepted-codes.ts`); absent on a name search. */
+  code: PresentedCodeSchema.optional(),
+  /** Only when the pass has LiveCode, as the scan outcome's. */
+  liveCode: LiveCodeOutcomeSchema.optional(),
   actions: z.array(IdentifyActionSchema).max(1),
 });
 export const IdentifyRecentSchema = z.object({

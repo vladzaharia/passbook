@@ -1,5 +1,6 @@
 /** The verdict line of an outcome, filled from the outcome alone. Pure: every marker has a value. */
 
+import { PRESENTED_CODE_LABEL } from '../../../shared/copy/accepted-codes.ts';
 import { CHANNEL_LABEL } from '../../../shared/copy/channels.ts';
 import {
   SCAN_COPY,
@@ -82,6 +83,7 @@ export function lineValues(o: ScanOutcome, now: number): Values {
       flag: o.flags[0],
       input: v?.label,
     }),
+    kind: o.code ? PRESENTED_CODE_LABEL[o.code] : '',
     channel: channelName(o.channel),
     type: o.admit?.type ?? '',
     plan: 'This plan',
@@ -101,6 +103,8 @@ function pick(o: ScanOutcome, desk: boolean, short: boolean): ScanLine | null {
   if (counter) return counter;
   if (reason === 'check_required' && o.flags[0] === TYPED_NUMBER_FLAG)
     return { ...line, sub: v.check_required.typedNumber };
+  if (reason === 'code_not_accepted' && !o.code)
+    return { ...line, sub: v.code_not_accepted.noKind };
   if (reason === 'needs_approval' && desk) return v.needs_approval;
   if (reason === 'already_done' && !o.previous) return { ...line, sub: v.already_done.noPrevious };
   // The glance card's note carries the instruction; the sub says when and where.

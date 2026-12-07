@@ -13,6 +13,7 @@ import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
 import { ACCEPTED_CASES, AcceptedVisual } from './visual-accepted.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
+import { CallManagerVisual, callCase } from './visual-call-manager.tsx';
 import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
@@ -294,6 +295,7 @@ export function ScanVisualGallery() {
   if (surface === 'door')
     return <DoorVisual scenario={pick(DOOR_CASES, params.get('case'), 'ready')} />;
   if (surface === 'sound') return <SoundVisual muted={params.get('case') === 'muted'} />;
+  if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;
   if (surface === 'offline')
     return (

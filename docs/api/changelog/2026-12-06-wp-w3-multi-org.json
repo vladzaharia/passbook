@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].org.staff: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].org.staff: field added",
+      "note": "An invitation's organization can also link the person as scan staff."
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].orgs: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].orgs: field added",
+      "note": "An invitation can carry several organizations, each with roles and an optional staff link; the old single org is still read and returned."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.org.staff: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.org.staff: field added",
+      "note": "An invitation's organization can also link the person as scan staff."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.orgs: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.orgs: field added",
+      "note": "An invitation can carry several organizations, each with roles and an optional staff link; the old single org is still read and returned."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org|0.roles: default [] added",
+      "class": "notable",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org|0.roles: default [] added",
+      "note": "An existing organization's roles may be empty when staff is true: the person gets the scan staff link and no Console membership."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org|0.staff: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org|0.staff: optional input field added",
+      "note": "An invitation's organization can also link the person as scan staff."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org|1.staff: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org|1.staff: optional input field added",
+      "note": "An invitation's organization can also link the person as scan staff."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.orgs: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.orgs: optional input field added",
+      "note": "An invitation can carry several organizations, each with roles and an optional staff link; the old single org is still read and returned."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.org.staff: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.org.staff: field added",
+      "note": "An invitation's organization can also link the person as scan staff."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.orgs: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.orgs: field added",
+      "note": "An invitation can carry several organizations, each with roles and an optional staff link; the old single org is still read and returned."
+    }
+  ]
+}

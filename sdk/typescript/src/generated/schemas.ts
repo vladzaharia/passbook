@@ -3433,6 +3433,7 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -3447,6 +3448,7 @@ export type CreatedScanningDevice = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -3466,7 +3468,6 @@ export type CreatedScanningDevice = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
@@ -5638,7 +5639,7 @@ export type NfcEnrollmentsCancelResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -5675,7 +5676,7 @@ export type NfcEnrollmentsCreateResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -5721,7 +5722,7 @@ export type NfcEnrollmentsRetrieveResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -5970,12 +5971,12 @@ export type NfcTagJobsCancelResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -6015,12 +6016,12 @@ export type NfcTagJobsCreateResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -6049,12 +6050,12 @@ export type NfcTagJobsRetrieveResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -6083,12 +6084,12 @@ export type NfcTagJobsTakeOverResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_NOT_ACCEPTED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -9897,6 +9898,7 @@ export type PassesCheckInRulesRetrieveResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   defaults: {
     mode?: "single" | "daily" | "unlimited" | "in_out";
@@ -9906,6 +9908,7 @@ export type PassesCheckInRulesRetrieveResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   effective: {
     mode?: "single" | "daily" | "unlimited" | "in_out";
@@ -9915,6 +9918,7 @@ export type PassesCheckInRulesRetrieveResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   updatedAt: number | null;
 };
@@ -9928,6 +9932,7 @@ export type PassesCheckInRulesUpdateParams = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
 };
 
@@ -9942,6 +9947,7 @@ export type PassesCheckInRulesUpdateResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   defaults: {
     mode?: "single" | "daily" | "unlimited" | "in_out";
@@ -9951,6 +9957,7 @@ export type PassesCheckInRulesUpdateResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   effective: {
     mode?: "single" | "daily" | "unlimited" | "in_out";
@@ -9960,6 +9967,7 @@ export type PassesCheckInRulesUpdateResponse = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   updatedAt: number | null;
 };
@@ -13960,13 +13968,27 @@ export type PlatformInvitationsCreateParams = {
   org?: {
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff?: boolean;
   } | {
     mode: "new";
     name: string;
     slug: string;
     preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+    staff?: boolean;
   };
+  orgs?: Array<{
+    mode: "existing";
+    orgId: string;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff?: boolean;
+  } | {
+    mode: "new";
+    name: string;
+    slug: string;
+    preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+    staff?: boolean;
+  }>;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -13983,7 +14005,15 @@ export type PlatformInvitationsCreateResponse = {
     id: string | null;
     name: string;
     roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
   } | null;
+  orgs: Array<{
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
+  }>;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -14012,7 +14042,15 @@ export type PlatformInvitationsListResponse = {
       id: string | null;
       name: string;
       roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+      staff: boolean;
     } | null;
+    orgs: Array<{
+      mode: "existing" | "new";
+      id: string | null;
+      name: string;
+      roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+      staff: boolean;
+    }>;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -14041,7 +14079,15 @@ export type PlatformInvitationsResendResponse = {
     id: string | null;
     name: string;
     roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
   } | null;
+  orgs: Array<{
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
+  }>;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -18702,7 +18748,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -18858,6 +18904,7 @@ export type ScanEvent = {
   reentry: boolean;
   hardLimit?: boolean;
   note: string | null;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
   status: "upcoming" | "live" | "ended" | "archived";
   arrived: number;
   expected: number;
@@ -18883,6 +18930,7 @@ export type ScanEventsCreateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
+  acceptedCodes?: unknown;
 };
 
 export type ScanEventsListInsideResponse = {
@@ -18937,6 +18985,7 @@ export type ScanEventsUpdateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
+  acceptedCodes?: unknown;
   archived?: boolean;
 };
 
@@ -18950,7 +18999,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -19114,7 +19163,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -19132,6 +19181,8 @@ export type ScanOutcome = {
     pin: "personal" | "staff" | null;
     level: "low" | "medium" | "high" | "top";
   } | null;
+  code?: "live" | "secure-nfc" | "basic-nfc" | "typed" | "print" | "static";
+  liveCode?: "verified" | "unverified" | "other";
   template: ScanTemplateRef;
   at: number | null;
   cooldownRemainingMs: number | null;
@@ -19399,6 +19450,7 @@ export type ScanOutcome = {
       refused: string | null;
     };
   } | null;
+  customer?: Record<string, unknown>;
 };
 
 export type ScanPrevious = {
@@ -19415,7 +19467,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -19439,7 +19491,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -19485,6 +19537,7 @@ export type ScanRoster = {
     state: "in" | "out" | null;
     day?: boolean;
     gone?: boolean;
+    refuse?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     g?: string;
   }>;
   cursor: string | null;
@@ -19585,7 +19638,6 @@ export type ScanSession = {
   levels?: {
     signIn: "low" | "medium" | "high" | "top";
     approve: "low" | "medium" | "high" | "top";
-    access: "low" | "medium";
   };
   badges?: boolean;
   staffEnded?: {
@@ -19612,6 +19664,7 @@ export type ScanSession = {
     nfc?: boolean;
     externalReaders?: boolean;
   };
+  screenInfo?: Record<string, unknown>;
   linked?: Array<{
     id: string;
     name: string;
@@ -19619,7 +19672,7 @@ export type ScanSession = {
     online: boolean;
     lastScan?: {
       verdict: "ok" | "out" | "heads_up" | "refused" | "undone";
-      reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+      reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
       at: number;
     };
   }>;
@@ -19776,6 +19829,7 @@ export type ScanSetupAnswer = {
         durationMinutes?: number | null;
         durationFrom?: "first_scan" | "issued";
         days?: number | null;
+        acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
       };
       direction?: "in" | "out" | "both";
       showPhoto?: boolean;
@@ -19795,11 +19849,12 @@ export type ScanSetupAnswer = {
       tags?: {
         assign?: "desk" | "manager" | "never";
         assignAll?: "desk" | "manager" | "never";
-        level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
         chooseSeconds?: 0 | 3 | 5 | 10;
         offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+        level?: unknown;
+        min?: unknown;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -19810,6 +19865,15 @@ export type ScanSetupAnswer = {
       customer?: {
         welcome?: string;
         refusedLine?: string;
+        verdict?: {
+          words?: {
+            in?: string;
+            out?: string;
+            value?: string;
+            hold?: string;
+            desk?: string;
+          };
+        };
         greet?: boolean;
         showReady?: boolean;
         showDraft?: boolean;
@@ -19829,6 +19893,7 @@ export type ScanSetupAnswer = {
         appearance?: "system" | "light" | "dark";
         display?: {
           arrangement?: string;
+          customer?: Record<string, unknown>;
         };
         follows?: Array<string>;
         identify?: "off" | "allowed" | "default";
@@ -19890,6 +19955,7 @@ export type ScanSetupsCreateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -19909,17 +19975,143 @@ export type ScanSetupsCreateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -20102,6 +20294,7 @@ export type ScanSetupsUpdateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -20121,17 +20314,143 @@ export type ScanSetupsUpdateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -20646,6 +20965,7 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       display?: {
         arrangement?: string;
+        customer?: Record<string, unknown>;
       };
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
@@ -20659,6 +20979,7 @@ export type ScanWorkspace = {
         durationMinutes?: number | null;
         durationFrom?: "first_scan" | "issued";
         days?: number | null;
+        acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
       };
       direction?: "in" | "out" | "both";
       showPhoto?: boolean;
@@ -20678,7 +20999,6 @@ export type ScanWorkspace = {
       tags?: {
         assign?: "desk" | "manager" | "never";
         assignAll?: "desk" | "manager" | "never";
-        level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
         chooseSeconds?: 0 | 3 | 5 | 10;
@@ -20978,6 +21298,7 @@ export type ScannerSettings = {
     durationMinutes?: number | null;
     durationFrom?: "first_scan" | "issued";
     days?: number | null;
+    acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
   };
   direction?: "in" | "out" | "both";
   showPhoto?: boolean;
@@ -20997,7 +21318,6 @@ export type ScannerSettings = {
   tags?: {
     assign?: "desk" | "manager" | "never";
     assignAll?: "desk" | "manager" | "never";
-    level?: "off" | "basic" | "secure";
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
     chooseSeconds?: 0 | 3 | 5 | 10;
@@ -21008,6 +21328,7 @@ export type ScannerSettings = {
   sound?: boolean;
   display?: {
     arrangement?: string;
+    customer?: Record<string, unknown>;
   };
   identify?: "off" | "allowed" | "default";
   camera?: "on" | "off";
@@ -21096,6 +21417,7 @@ export type ScannersCreateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21115,17 +21437,143 @@ export type ScannersCreateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -21198,6 +21646,7 @@ export type ScannersUpdateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21217,17 +21666,143 @@ export type ScannersUpdateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -21283,6 +21858,7 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -21297,6 +21873,7 @@ export type ScanningDevice = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21316,7 +21893,6 @@ export type ScanningDevice = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
@@ -21370,6 +21946,7 @@ export type ScanningSession = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21389,7 +21966,6 @@ export type ScanningSession = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
@@ -21404,6 +21980,15 @@ export type ScanningSession = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21468,6 +22053,7 @@ export type ScanningSessionDetail = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21487,7 +22073,6 @@ export type ScanningSessionDetail = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
@@ -21502,6 +22087,15 @@ export type ScanningSessionDetail = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21551,7 +22145,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -21580,6 +22174,7 @@ export type ScanningSessionsCreateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -21599,11 +22194,12 @@ export type ScanningSessionsCreateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -21614,6 +22210,15 @@ export type ScanningSessionsCreateParams = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21745,6 +22350,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       display?: {
         arrangement?: string;
+        customer?: Record<string, unknown>;
       };
       follows?: Array<string>;
       identify?: "off" | "allowed" | "default";
@@ -21759,6 +22365,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         durationMinutes?: number | null;
         durationFrom?: "first_scan" | "issued";
         days?: number | null;
+        acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
       };
       direction?: "in" | "out" | "both";
       showPhoto?: boolean;
@@ -21778,7 +22385,6 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       tags?: {
         assign?: "desk" | "manager" | "never";
         assignAll?: "desk" | "manager" | "never";
-        level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
         chooseSeconds?: 0 | 3 | 5 | 10;
@@ -21850,6 +22456,131 @@ export type ScanningSessionsDevicesCreateParams = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22081,6 +22812,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22095,6 +22827,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -22114,7 +22847,6 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
@@ -22178,6 +22910,131 @@ export type ScanningSessionsDevicesUpdateParams = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22503,6 +23360,7 @@ export type ScanningSessionsSetupParams = {
         durationMinutes?: number | null;
         durationFrom?: "first_scan" | "issued";
         days?: number | null;
+        acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
       };
       direction?: "in" | "out" | "both";
       showPhoto?: boolean;
@@ -22522,11 +23380,12 @@ export type ScanningSessionsSetupParams = {
       tags?: {
         assign?: "desk" | "manager" | "never";
         assignAll?: "desk" | "manager" | "never";
-        level?: "off" | "basic" | "secure";
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
         chooseSeconds?: 0 | 3 | 5 | 10;
         offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+        level?: unknown;
+        min?: unknown;
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
@@ -22537,6 +23396,15 @@ export type ScanningSessionsSetupParams = {
       customer?: {
         welcome?: string;
         refusedLine?: string;
+        verdict?: {
+          words?: {
+            in?: string;
+            out?: string;
+            value?: string;
+            hold?: string;
+            desk?: string;
+          };
+        };
         greet?: boolean;
         showReady?: boolean;
         showDraft?: boolean;
@@ -22565,6 +23433,7 @@ export type ScanningSessionsUpdateParams = {
       durationMinutes?: number | null;
       durationFrom?: "first_scan" | "issued";
       days?: number | null;
+      acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     };
     direction?: "in" | "out" | "both";
     showPhoto?: boolean;
@@ -22584,11 +23453,12 @@ export type ScanningSessionsUpdateParams = {
     tags?: {
       assign?: "desk" | "manager" | "never";
       assignAll?: "desk" | "manager" | "never";
-      level?: "off" | "basic" | "secure";
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
       chooseSeconds?: 0 | 3 | 5 | 10;
       offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      level?: unknown;
+      min?: unknown;
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
@@ -22599,6 +23469,15 @@ export type ScanningSessionsUpdateParams = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -22644,7 +23523,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -22657,7 +23536,7 @@ export type SettingsBadgePolicyRetrieveResponse = {
   levels: {
     signIn: "low" | "medium" | "high" | "top";
     approve: "low" | "medium" | "high" | "top";
-    access: "low" | "medium";
+    access?: "low";
   };
   overrideFactor: "any" | "dynamic";
   overrideBudgetPerHour: number;
@@ -24065,6 +24944,239 @@ export type TerminalActParams = {
   };
   origin?: {
     identifyId: string;
+  };
+};
+
+export type TerminalIdentifyParams = {
+  idempotencyKey: string;
+  input: {
+    code: string;
+    method: "camera" | "wedge" | "nfc" | "manual";
+  } | {
+    passId: string;
+    method: "manual";
+  } | {
+    tag: {
+      uid?: string;
+      uidRandom?: boolean;
+      tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+      type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+      chip?: string;
+      ndefWritable?: boolean;
+      capacity?: number;
+      locked?: boolean;
+      ndef?: {
+        type: "U" | "T";
+        value: string;
+      };
+      incomplete?: boolean;
+      record?: string;
+      source: "native" | "webnfc" | "reader" | "keyboard";
+    };
+    method: "nfc";
+    passId?: string;
+    chooseOf?: string;
+    choice?: number;
+  };
+  clientTs: number;
+  dayStart?: number;
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  via: "scan" | "lookup" | "help";
+  helpRequestId?: string;
+};
+
+export type TerminalIdentifyResponse = {
+  id: string;
+  at: number;
+  outcome: "identified" | "not_found" | "refused";
+  reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose";
+  record?: {
+    holder: {
+      title: string;
+      subtitle: string | null;
+      photoUrl: string | null;
+      display: {
+        v: 1;
+        screen: "ready" | "ok" | "heads_up" | "refused";
+        templateVersion: string;
+        variant: string | null;
+        identity: {
+          holder: string;
+          initials: string;
+          photo: {
+            url: string | null;
+            alt: string;
+          } | null;
+        };
+        header: {
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          title: string | null;
+          titleLines: 1 | 2;
+          meta: string | null;
+          chips: Array<{
+            id: string;
+            text: string;
+            tone: "neutral" | "teal" | "violet" | "gold";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          }>;
+        };
+        panels: Array<{
+          id: string;
+          kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
+          title: string | null;
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          tone: "neutral" | "teal" | "violet" | "gold" | null;
+          rows: Array<{
+            type: "heading";
+            id: string;
+            text: string;
+            detail: string | null;
+          } | {
+            type: "field";
+            id: string;
+            label: string;
+            value: string;
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            strong: boolean;
+          } | {
+            type: "big";
+            id: string;
+            label: string | null;
+            value: string;
+            unit: string | null;
+            tone: "neutral" | "teal" | "violet" | "gold" | null;
+          } | {
+            type: "columns";
+            id: string;
+            size: "big" | "normal";
+            oneLine: boolean;
+            items: Array<{
+              label: string;
+              value: string;
+            }>;
+          } | {
+            type: "progress";
+            id: string;
+            value: number;
+            goal: number;
+            before: number | null;
+            style: "stamps" | "bar";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            rewards: number;
+            caption: string;
+          } | {
+            type: "money";
+            id: string;
+            label: string | null;
+            amount: number;
+            currency: string | null;
+            text: string;
+            before: number | null;
+            change: number | null;
+            low: boolean;
+            pending: Array<string>;
+          } | {
+            type: "history";
+            id: string;
+            items: Array<{
+              at: number | null;
+              when: string | null;
+              amount: string | null;
+              delta: number | null;
+              where: string | null;
+              label: string | null;
+              elsewhere: boolean;
+            }>;
+            empty: string | null;
+          } | {
+            type: "image";
+            id: string;
+            source: "thumbnail" | "strip";
+            url: string | null;
+            alt: string;
+            title: string | null;
+            detail: string | null;
+          } | {
+            type: "chips";
+            id: string;
+            items: Array<{
+              id: string;
+              text: string;
+              tone: "neutral" | "teal" | "violet" | "gold";
+              icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            }>;
+          } | {
+            type: "list";
+            id: string;
+            pair: boolean;
+            oneLine: boolean;
+            items: Array<{
+              id: string;
+              icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+              text: string;
+              detail: string | null;
+            }>;
+          } | {
+            type: "note";
+            id: string;
+            text: string;
+            tone: "neutral" | "info" | "attention";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          } | {
+            type: "divider";
+            id: string;
+          }>;
+        }>;
+        notes: {
+          staff: string | null;
+          refused: string | null;
+        };
+      } | null;
+    };
+    passes: Array<{
+      passId: string;
+      title: string;
+      status: "active" | "voided" | "expired" | "removed";
+      validity: {
+        from: number | null;
+        until: number | null;
+      };
+      inNow: {
+        since: number;
+      } | null;
+      code?: "live" | "secure-nfc" | "basic-nfc" | "typed" | "print" | "static";
+      liveCode?: "verified" | "unverified" | "other";
+      actions: Array<{
+        id: "check_in";
+        label: string;
+        allowed: boolean;
+        reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose";
+      }>;
+    }>;
+    recent: Array<{
+      scanId: string;
+      at: number;
+      actionLabel: string;
+      outcome: "ok" | "heads_up" | "refused" | "ready";
+      scannerName: string;
+    }>;
+    notes?: {
+      items: Array<{
+        id: string;
+        at: number;
+        body: string;
+        by: string;
+        own: boolean;
+        edited: boolean;
+      }>;
+      total: number;
+    };
   };
 };
 

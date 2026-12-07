@@ -1,5 +1,6 @@
 import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
@@ -255,7 +256,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: actor.settings,
+          settings: screen ? omitRoutingSettings(actor.settings) : actor.settings,
         }
       : null,
     admin:

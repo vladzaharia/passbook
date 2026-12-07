@@ -32,7 +32,11 @@ describe('a release that raises the tag minimum between read and commit', () => 
         reviseReplayTemplate(
           template,
           (manifest) => {
-            manifest.scan = { ...manifest.scan, actions: [CHECK_IN], tags: { min: 'secure' } };
+            manifest.scan = {
+              ...manifest.scan,
+              actions: [CHECK_IN],
+              acceptedCodes: ['live', 'secure-nfc'],
+            };
           },
           ['live'],
           db,

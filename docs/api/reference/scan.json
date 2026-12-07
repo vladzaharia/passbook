@@ -900,7 +900,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -963,7 +962,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1125,7 +1123,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1135,7 +1132,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1201,8 +1199,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -1254,6 +1251,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
@@ -1305,7 +1303,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1368,7 +1365,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1530,7 +1526,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1540,7 +1535,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1606,8 +1602,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -1659,6 +1654,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
@@ -1731,7 +1727,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1794,7 +1789,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1956,7 +1950,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1966,7 +1959,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2032,8 +2026,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -2085,6 +2078,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-108d25dad527",
@@ -2136,7 +2130,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2199,7 +2192,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2361,7 +2353,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -2371,7 +2362,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2437,8 +2429,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -2490,6 +2481,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-98524b531238",
@@ -2543,7 +2535,6 @@
               "tags": {
                 "assign": "desk",
                 "assignAll": "desk",
-                "level": "off",
                 "types": ["generic"],
                 "confirmBasic": "staff",
                 "chooseSeconds": 0,
@@ -2606,7 +2597,6 @@
               "tags": {
                 "assign": "desk",
                 "assignAll": "desk",
-                "level": "off",
                 "types": ["generic"],
                 "confirmBasic": "staff",
                 "chooseSeconds": 0,
@@ -2768,7 +2758,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["scan"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2778,7 +2767,8 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "operator-customer"
+              "arrangement": "operator-customer",
+              "customer": {}
             },
             "identify": "off",
             "camera": "on"
@@ -2844,8 +2834,7 @@
         },
         "levels": {
           "signIn": "low",
-          "approve": "low",
-          "access": "low"
+          "approve": "low"
         },
         "badges": false,
         "staffEnded": {
@@ -2897,6 +2886,7 @@
           "nfc": false,
           "externalReaders": false
         },
+        "screenInfo": {},
         "linked": [
           {
             "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
@@ -3828,6 +3818,7 @@
           "state": "in",
           "day": false,
           "gone": false,
+          "refuse": ["live"],
           "g": "1"
         }
       ],
@@ -4351,7 +4342,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["generic"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -4414,7 +4404,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["generic"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -4774,7 +4763,6 @@
           "replaces": "0193a1b2-7c00-7000-8000-c7dd3bf79506",
           "customer": {
             "v": 1,
-            "screen": "ok",
             "ref": "booking_8841",
             "at": 1795570500000,
             "where": "passes",
@@ -4815,7 +4803,19 @@
             "milestone": null,
             "test": false,
             "figure": "$12.00",
-            "welcome": "Welcome to Northwind"
+            "welcome": "Welcome to Northwind",
+            "screen": "ok",
+            "partial": true,
+            "direction": "in",
+            "progress": {
+              "n": 17,
+              "goal": 6
+            },
+            "until": "Good until 1:07 PM",
+            "glyph": "check",
+            "mark": "69d92ca1cee71266d968b6718fc36a595bd30661250b01cb0c3ec7c3ab84c656",
+            "route": "ahead",
+            "lane": "A"
           }
         }
       ],
@@ -5293,7 +5293,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -5356,7 +5355,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -5518,7 +5516,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -5528,7 +5525,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -5594,8 +5592,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -5647,6 +5644,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
@@ -6350,7 +6348,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6413,7 +6410,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6575,7 +6571,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -6585,7 +6580,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -6651,8 +6647,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -6704,6 +6699,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
@@ -6759,7 +6755,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6822,7 +6817,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6984,7 +6978,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -6994,7 +6987,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -7060,8 +7054,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -7113,6 +7106,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
@@ -7167,7 +7161,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -7230,7 +7223,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -7392,7 +7384,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -7402,7 +7393,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -7468,8 +7460,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -7521,6 +7512,7 @@
         "nfc": false,
         "externalReaders": false
       },
+      "screenInfo": {},
       "linked": [
         {
           "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
@@ -7619,7 +7611,8 @@
           "h": "60b3de0c71978be13cc004e3fc023546",
           "status": "active",
           "state": "in",
-          "day": false
+          "day": false,
+          "refuse": ["live"]
         }
       ],
       "cursor": "c1.4812",
@@ -8156,6 +8149,71 @@
       ]
     }
   },
+  "scan.postScanIdentify": {
+    "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "input": {
+        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+        "method": "camera"
+      },
+      "clientTs": 1795570500000,
+      "dayStart": 1795507200000,
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "timeZone": "America/Los_Angeles"
+      },
+      "via": "scan"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-1b2a48fa8e08",
+      "at": 1795572000000,
+      "outcome": "identified",
+      "record": {
+        "holder": {
+          "title": "Ada Example",
+          "subtitle": null,
+          "photoUrl": null,
+          "display": null
+        },
+        "passes": [
+          {
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+            "title": "Day pass",
+            "status": "active",
+            "validity": {
+              "from": null,
+              "until": null
+            },
+            "inNow": null,
+            "actions": [
+              {
+                "id": "check_in",
+                "label": "Check in",
+                "allowed": true
+              }
+            ]
+          }
+        ],
+        "recent": []
+      }
+    }
+  },
+  "scan.postScanHelpByIdNotes": {
+    "request": {
+      "body": "Waiver signed on paper; scan it to the file.",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "body": "Waiver signed on paper; scan it to the file.",
+      "by": "Sam Rivera",
+      "side": "requester",
+      "inFlight": false
+    }
+  },
   "scan.postScanScreenActRead": {
     "request": {
       "act": "pause",
@@ -8190,20 +8248,6 @@
     "response": {
       "ok": true,
       "act": "pause"
-    }
-  },
-  "scan.postScanHelpByIdNotes": {
-    "request": {
-      "body": "Waiver signed on paper; scan it to the file.",
-      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
-    },
-    "response": {
-      "id": "0193a1b2-7c00-7000-8000-000000000043",
-      "at": 1795570500000,
-      "body": "Waiver signed on paper; scan it to the file.",
-      "by": "Sam Rivera",
-      "side": "requester",
-      "inFlight": false
     }
   }
 }
