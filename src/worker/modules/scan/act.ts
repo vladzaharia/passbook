@@ -7,7 +7,7 @@ import {
 } from '../../platform/errors.ts';
 import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
+import { decodePlatformSettings } from '../settings/service.ts';
 import {
   type ActRequest,
   type ActRequestInput,
@@ -32,6 +32,7 @@ import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.t
 import { readInitial } from './act-initial-reads.ts';
 import { boundOrigin, readOrigin } from './act-origin.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
+import { planClaimSettings } from './act-settings-read.ts';
 import { planSpecReads } from './act-spec-reads.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -190,6 +191,7 @@ async function actOnce(
       fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
         ? planSpecReads(ctx, actor, plan.matchInput, plan.now)
         : null;
+    const settingsRead = planClaimSettings(ctx, actor.orgId);
     const claimed = claimOnGrant(g, claim);
     tagSeenOnGrant(g, claim);
     sunSeenOnGrant(g, claim);
@@ -214,9 +216,7 @@ async function actOnce(
               ]
             : []),
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
-          ...(fast
-            ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
-            : []),
+          ...(fast ? [settingsRead.stmt, entitlementRowsStmt(ctx.env.DB, actor.orgId)] : []),
           ...(spec?.stmts ?? []),
         ]),
       );
@@ -252,7 +252,7 @@ async function actOnce(
     if (fast) {
       const settings = results[collisionIndex + 1];
       if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
-      undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
+      undoWindow = decodePlatformSettings(settingsRead.take(settings))['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
         actor.orgId,
