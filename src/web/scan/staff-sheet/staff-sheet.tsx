@@ -60,7 +60,7 @@ export function StaffSheet({
       title={title}
       onBack={onDone}
       backLabel={backLabel}
-      aside={<ScanLockup />}
+      aside={<ScanLockup mono />}
     >
       <div className="ssheet-rows">
         <SheetRow
