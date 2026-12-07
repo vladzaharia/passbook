@@ -55,7 +55,6 @@ export interface ScanKit extends Kit {
       passStyle?: Record<string, unknown>;
       assets?: Record<string, Uint8Array>;
       releaseModes?: readonly ('live' | 'test')[];
-      /** The barcode message binding; the scan code by default. */
       barcode?: string;
       paper?: Record<string, unknown>;
     },
@@ -213,7 +212,6 @@ export async function approveScanReleases(
 export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {}): Promise<ScanKit> {
   const kit = await setupKit({ ...options, clockStart: options.clockStart ?? TEST_NOW });
   await pinOrgClock(kit.env.DB, kit.org.id);
-  // Storage is per file, and kits are often built in beforeEach.
   const adminId = 'admin-1';
   if (!(await first(kit.env.DB, 'SELECT 1 FROM users WHERE id=?', [adminId])))
     await makeUser(kit.fx, { id: adminId });
