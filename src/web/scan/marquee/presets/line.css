@@ -12,6 +12,9 @@
   min-height: 0;
   text-align: left;
 }
+.cstage .p6 .lane[data-kind="idle"] {
+  position: static;
+}
 .cstage .p6 .lane .gl,
 .cstage .p6 .lane .ld {
   width: var(--lg);

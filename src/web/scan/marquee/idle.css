@@ -206,3 +206,13 @@
   align-items: flex-start;
   gap: var(--s1);
 }
+/* Strip: the ways are smaller than the headline so the row keeps two lines for it. */
+.cstage.mq .layer[data-preset="strip"] .cue-way {
+  font-size: calc(var(--mq-line) * 0.7);
+}
+/* Split and Desk: the cue sits beside the Buddy in a narrow column, so its ways stack. */
+.cstage.mq .layer:is([data-preset="split"], [data-preset="desk"]) .cue-ways {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}
