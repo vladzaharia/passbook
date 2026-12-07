@@ -63,6 +63,8 @@ export const LessonProgressSchema = TourProgressSchema.extend({
   kind: TourKindSchema,
   chapter: z.number().int().min(0).max(LESSON_CHAPTER_MAX),
   context: LessonContextSchema.nullable(),
+  /** When the current run of a lesson began, in ms; null when it is not running. */
+  startedAt: z.number().int().nullable().optional(),
 });
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
 

@@ -10,6 +10,7 @@ interface TourRow {
   kind: 'tour' | 'lesson';
   chapter: number;
   context: string | null;
+  started_at: number | null;
 }
 
 const toProgress = (r: TourRow): LessonProgress => ({
@@ -21,12 +22,13 @@ const toProgress = (r: TourRow): LessonProgress => ({
   kind: r.kind,
   chapter: r.chapter,
   context: r.context ? (JSON.parse(r.context) as LessonProgress['context']) : null,
+  startedAt: r.status === 'started' ? r.started_at : null,
 });
 
 export async function toursOfUser(db: D1Database, userId: string): Promise<LessonProgress[]> {
   const rows = await all<TourRow>(
     db,
-    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context FROM user_tours WHERE user_id = ? ORDER BY tour_id',
+    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context, started_at FROM user_tours WHERE user_id = ? ORDER BY tour_id',
     [userId],
   );
   return rows.map(toProgress);
@@ -39,7 +41,7 @@ export async function tourOfUser(
 ): Promise<LessonProgress | null> {
   const rows = await all<TourRow>(
     db,
-    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context FROM user_tours WHERE user_id = ? AND tour_id = ?',
+    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context, started_at FROM user_tours WHERE user_id = ? AND tour_id = ?',
     [userId, tourId],
   );
   return rows[0] ? toProgress(rows[0]) : null;

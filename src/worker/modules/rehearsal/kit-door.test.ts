@@ -68,7 +68,12 @@ describe('door kit pieces', () => {
   it('builds one door kit when two calls race', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
-    const [a, b] = await Promise.all([kit(auth, org.id), kit(auth, org.id)]);
+    // The loser may see no registry row yet and get a Conflict; the client retries once, after the
+    // winner has finished.
+    const [first, second] = await Promise.allSettled([kit(auth, org.id), kit(auth, org.id)]);
+    if (first.status !== 'fulfilled') throw first.reason;
+    const a = first.value;
+    const b = second.status === 'fulfilled' ? second.value : await kit(auth, org.id);
     expect(b.pieces).toEqual(a.pieces);
     await kit(auth, org.id);
     expect(await count('templates', org.id, "AND status != 'archived'")).toBe(1);

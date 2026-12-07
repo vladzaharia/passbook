@@ -4,6 +4,7 @@ import {
   PracticeKitSchema,
 } from '../../../shared/contracts/rehearsal.ts';
 import { api } from '../../lib/api.ts';
+import { ApiError } from '../../lib/errors.ts';
 
 const BASE = '/api/v1/practice';
 const at = (path: string, orgId: string) => `${BASE}${path}?orgId=${encodeURIComponent(orgId)}`;
@@ -33,7 +34,14 @@ export function makeKit(
   lessonId: string,
   pieces: readonly string[],
 ): Promise<Record<string, string>> {
-  const made = kitQueue.then(() => postKit(orgId, lessonId, pieces));
+  // A concurrent build may not have written its row yet; one retry then finds it.
+  const once = () =>
+    postKit(orgId, lessonId, pieces).catch((error: unknown) =>
+      error instanceof ApiError && error.status === 409
+        ? postKit(orgId, lessonId, pieces)
+        : Promise.reject(error),
+    );
+  const made = kitQueue.then(once);
   // The caller sees this call's failure; the next call starts regardless.
   kitQueue = made.catch(() => undefined);
   return made;

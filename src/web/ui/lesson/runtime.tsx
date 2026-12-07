@@ -27,7 +27,14 @@ export interface LessonRequest {
   lessonId: string;
   context: LessonContext | null;
   /** Stored progress, when the lesson comes back after a reload. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
+  resume?: {
+    step: number;
+    chapter: number;
+    version: number;
+    context: LessonContext | null;
+    /** The server's start of this run, in ms. */
+    startedAt?: number | null;
+  };
   /** Tells a restart of the same lesson from the one before. */
   nonce: number;
 }

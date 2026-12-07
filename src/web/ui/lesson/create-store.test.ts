@@ -461,6 +461,17 @@ describe('resume and end', () => {
     expect(localStorage.getItem('lesson-start:demo')).toBeNull();
   });
 
+  it("takes the server's start stamp on resume with an empty browser cache", () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: 1_700_000_000_000 },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBe(1_700_000_000_000 - 15_000);
+    store.stop();
+  });
+
   it('resumes at the stored step when the version matches, with the stored context', () => {
     html(visible('last'));
     const store = createLessonStore(deps);

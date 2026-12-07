@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/tours 200.items[].startedAt: field added",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "200.items[].startedAt: field added",
+      "note": "A lesson in progress reports when its current run began, in ms; null otherwise."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} 200.startedAt: field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "200.startedAt: field added",
+      "note": "A lesson in progress reports when its current run began, in ms; null otherwise."
+    }
+  ]
+}

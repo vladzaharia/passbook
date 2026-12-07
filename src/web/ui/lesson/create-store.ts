@@ -260,8 +260,12 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
-      if (opts.resume) startedAt = readStamp(next.id);
-      else {
+      if (opts.resume) {
+        // The server's stamp wins and refreshes the browser's cache; with neither, a `since` check fails closed.
+        const server = opts.resume.startedAt ?? undefined;
+        startedAt = server === undefined ? readStamp(next.id) : server - START_SKEW_MS;
+        if (server !== undefined) writeStamp(next.id, startedAt);
+      } else {
         startedAt = Date.now() - START_SKEW_MS;
         writeStamp(next.id, startedAt);
       }
