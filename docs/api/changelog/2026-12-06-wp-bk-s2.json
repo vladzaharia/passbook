@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/tags/retire added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsRetire",
+      "op": "POST /api/v1/nfc/tags/retire",
+      "change": "operation added",
+      "note": "Retires up to 100 tags per call, by keying device or by tag ids; repeat until remaining is 0."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.keyedTags: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.keyedTags: field added",
+      "note": "Revoking a device reports how many tags it keyed."
+    }
+  ]
+}
