@@ -16,6 +16,10 @@ export const SCAN_SETUP_PRESET_LABELS: Readonly<Record<ScanSetupPreset, string>>
   capacity: 'Capacity',
 };
 
+/** A label for any stored id; an id this build does not know reads as a neutral name. */
+export const scanSetupPresetLabel = (id: string): string =>
+  (SCAN_SETUP_PRESET_LABELS as Readonly<Record<string, string>>)[id] ?? 'Preset';
+
 /** Setup checks and plan errors, shared by the server, the wizard and the session page. `{x}` marks a value. */
 export const SCAN_SETUP_COPY = {
   checks: {

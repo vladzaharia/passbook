@@ -1,199 +1,214 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import {
-  CustomerDisplayPreviewSchema,
-  GroupKeySchema,
-  type GroupSpec,
-  SCENES_GROUP,
-  ScreenPresetListSchema,
-  ScreenPreviewRequestSchema,
-  ScreenPreviewSchema,
-  ScreenSettingsQuerySchema,
-  SettingsViewSchema,
-} from './scan-settings-view.ts';
+import { ScreenSettingsQuerySchema, SettingsViewSchema } from './scan-settings-view.ts';
 
 const roundTrips = (schema: z.ZodType, value: unknown) =>
   expect(schema.parse(JSON.parse(JSON.stringify(value)))).toEqual(value);
 
+const group = (key: string, extra: Record<string, unknown> = {}) => ({
+  key,
+  source: 'device',
+  value: null,
+  parentValue: null,
+  parentSource: 'default',
+  levels: ['org', 'setup', 'session', 'device'],
+  ...extra,
+});
+
+/** A guest screen inside a session: three galleries, Verdict, Words and Routes as separate groups. */
 const deviceView = {
   kind: 'customer',
   level: 'device',
   revision: 3,
-  preset: {
-    id: 'auto',
-    source: 'setup',
-    edited: true,
-    auto: {
-      resolved: 'validator',
-      viewport: { width: 1920, height: 1080 },
-      orientation: 'landscape',
-    },
-  },
-  groups: [
+  presets: [
     {
-      key: 'verdict',
-      source: 'device',
+      gallery: 'look',
+      id: 'auto',
+      source: 'setup',
+      edited: true,
+      auto: {
+        resolved: 'validator',
+        viewport: { width: 1920, height: 1080 },
+        orientation: 'landscape',
+      },
+    },
+    { gallery: 'verdict_style', id: 'v3', source: 'session', edited: false },
+    { gallery: 'arrangement', id: 'split', source: 'setup', edited: false },
+  ],
+  groups: [
+    group('verdict', {
       value: { style: 'v3' },
       parentValue: { style: 'v1' },
       parentSource: 'session',
-      levels: ['org', 'session', 'device', 'template'],
-      gate: { plan: 'standard', included: true },
-    },
-    {
-      key: 'scenes',
-      source: 'org',
-      value: 'idle',
-      parentValue: 'off',
-      parentSource: 'default',
-      levels: ['org', 'session', 'device'],
-    },
-    {
-      key: 'camera',
-      source: 'default',
-      value: null,
-      parentValue: null,
-      parentSource: 'default',
-      levels: ['session', 'device'],
-      hidden: 'capability',
-    },
-    {
-      key: 'acceptedCodes',
+      levels: ['org', 'setup', 'session', 'device', 'template'],
+      gate: { key: 'scanning.displayCustom', included: false, includedFrom: 'standard' },
+    }),
+    group('words', {
+      source: 'session',
+      value: { in: 'Welcome', out: 'Bye' },
+      fields: [
+        { key: 'in', source: 'template', value: 'Welcome', template: { name: 'Gym member' } },
+        { key: 'out', source: 'device', value: 'Bye' },
+        { key: 'value', source: 'session', value: null },
+        { key: 'hold', source: 'default', value: null },
+      ],
+    }),
+    group('routes', { source: 'setup', value: [{ to: 'Desk' }] }),
+    group('scenes', { source: 'org', value: 'idle', parentValue: 'off' }),
+    group('camera', { source: 'default', levels: ['session', 'device'], hidden: 'capability' }),
+    group('acceptedCodes', {
       source: 'session',
       value: ['qr'],
       parentValue: ['qr', 'livecode'],
       parentSource: 'org',
-      levels: ['org', 'session'],
       effective: [
         { label: 'Effective', value: 'QR', sources: ['org', 'session'], rule: 'intersect' },
       ],
       warning: { code: 'resolve_fallback', from: 'session' },
-    },
+    }),
+    group('networks', {
+      effective: [{ label: 'Effective', value: 'none', sources: ['org', 'session'], rule: 'deny' }],
+    }),
   ],
 };
 
-describe('SettingsViewSchema', () => {
-  it('round-trips a device view with every optional part', () => {
+const patched = (patch: Record<string, unknown>) =>
+  SettingsViewSchema.safeParse({ ...deviceView, ...patch }).success;
+const withGroup = (g: Record<string, unknown>) => patched({ groups: [g] });
+
+describe('SettingsViewSchema (strict, server-built)', () => {
+  it('round-trips a device view with three galleries and per-row sources', () => {
     roundTrips(SettingsViewSchema, deviceView);
   });
-  it('takes an org view with no preset', () => {
-    roundTrips(SettingsViewSchema, { ...deviceView, level: 'org', preset: null, groups: [] });
+
+  it('takes an org view with no presets, and a kiosk device view with a Lobby preset', () => {
+    roundTrips(SettingsViewSchema, { ...deviceView, level: 'org', presets: [], groups: [] });
+    roundTrips(SettingsViewSchema, {
+      kind: 'kiosk',
+      level: 'device',
+      revision: 0,
+      presets: [{ gallery: 'look', id: 'museum', source: 'device', edited: false }],
+      groups: [],
+    });
   });
-  it('refuses a template-level sheet, an unknown source and extra keys', () => {
-    const bad = (patch: Record<string, unknown>) =>
-      SettingsViewSchema.safeParse({ ...deviceView, ...patch }).success;
-    expect(bad({ level: 'template' })).toBe(false);
-    expect(bad({ groups: [{ ...deviceView.groups[0], source: 'staff' }] })).toBe(false);
-    expect(bad({ orgId: 'o1' })).toBe(false);
+
+  it('refuses a template sheet, an unknown source, an extra key and the old plan gate', () => {
+    expect(patched({ level: 'template' })).toBe(false);
+    expect(patched({ orgId: 'o1' })).toBe(false);
+    expect(withGroup(group('verdict', { source: 'staff' }))).toBe(false);
+    expect(withGroup(group('verdict', { gate: { plan: 'standard', included: true } }))).toBe(false);
     expect(
-      bad({ groups: [{ ...deviceView.groups[0], gate: { plan: 'gold', included: true } }] }),
+      withGroup(group('verdict', { gate: { key: 'nope', included: false, includedFrom: null } })),
     ).toBe(false);
+  });
+
+  it('sends only "Not on this device": any other hidden reason is refused', () => {
+    expect(withGroup(group('camera', { hidden: 'capability' }))).toBe(true);
+    expect(withGroup(group('camera', { hidden: 'platform' }))).toBe(false);
+    expect(withGroup(group('buddy', { hidden: 'white_label' }))).toBe(false);
+  });
+
+  it('needs every value present: null is the only unset', () => {
+    const { value: _v, ...noValue } = group('verdict');
+    const { parentValue: _p, ...noParent } = group('verdict');
+    expect(withGroup(noValue)).toBe(false);
+    expect(withGroup(noParent)).toBe(false);
+    expect(withGroup(group('verdict', { value: null }))).toBe(true);
+  });
+
+  it('names a template on Template rows only', () => {
+    const words = (field: Record<string, unknown>) =>
+      withGroup(group('words', { fields: [field] }));
+    expect(words({ key: 'in', source: 'template', value: 'Hi' })).toBe(false);
+    expect(words({ key: 'in', source: 'org', value: 'Hi', template: { name: 'Gym' } })).toBe(false);
+    expect(words({ key: 'in', source: 'template', value: 'Hi', template: { name: 'Gym' } })).toBe(
+      true,
+    );
+  });
+
+  it('takes the deny rule and refuses an effective line without a source', () => {
+    const line = (l: Record<string, unknown>) =>
+      withGroup(group('networks', { effective: [{ label: 'Effective', value: 'none', ...l }] }));
+    expect(line({ sources: ['org'], rule: 'deny' })).toBe(true);
+    expect(line({ sources: [], rule: 'deny' })).toBe(false);
+    expect(line({ sources: ['org'], rule: 'union' })).toBe(false);
+  });
+
+  it('refuses one group twice', () => {
+    expect(patched({ groups: [group('verdict'), group('verdict')] })).toBe(false);
+  });
+
+  it('holds one preset per gallery, each an id of that gallery for this kind', () => {
+    const preset = (p: Record<string, unknown>) => ({ source: 'org', edited: false, ...p });
+    const presets = (...list: Record<string, unknown>[]) => patched({ presets: list.map(preset) });
+    expect(presets({ gallery: 'look', id: 'greeting' })).toBe(true);
+    expect(presets({ gallery: 'look', id: 'greeting' }, { gallery: 'look', id: 'line' })).toBe(
+      false,
+    );
+    expect(presets({ gallery: 'look', id: 'museum' })).toBe(false);
+    expect(presets({ gallery: 'verdict_style', id: 'v4' })).toBe(false);
+    expect(presets({ gallery: 'arrangement', id: 'validator' })).toBe(false);
+  });
+
+  it('lets only Automatic carry a resolution', () => {
+    const auto = {
+      resolved: 'split',
+      viewport: { width: 800, height: 1280 },
+      orientation: 'portrait',
+    };
+    const one = (p: Record<string, unknown>) =>
+      patched({ presets: [{ source: 'org', edited: false, auto, ...p }] });
+    expect(one({ gallery: 'arrangement', id: 'auto' })).toBe(true);
+    expect(one({ gallery: 'arrangement', id: 'split' })).toBe(false);
+    expect(one({ gallery: 'verdict_style', id: 'v1' })).toBe(false);
+  });
+
+  it('refuses a kiosk preset outside the Lobby ids, an arrangement and a setup sheet', () => {
+    const kiosk = (patch: Record<string, unknown>) =>
+      SettingsViewSchema.safeParse({
+        kind: 'kiosk',
+        level: 'device',
+        revision: 0,
+        presets: [],
+        groups: [],
+        ...patch,
+      }).success;
+    const look = (id: string, gallery = 'look') => ({
+      gallery,
+      id,
+      source: 'device',
+      edited: false,
+    });
+    expect(kiosk({ presets: [look('gym_front_door')] })).toBe(true);
+    expect(kiosk({ presets: [look('validator')] })).toBe(false);
+    expect(kiosk({ presets: [look('front_desk')] })).toBe(false);
+    expect(kiosk({ presets: [look('split', 'arrangement')] })).toBe(false);
+    expect(kiosk({ level: 'setup' })).toBe(false);
   });
 });
 
 describe('ScreenSettingsQuerySchema', () => {
-  it('reads org, session or device; a device needs its session', () => {
-    const q = (extra: Record<string, unknown>) =>
-      ScreenSettingsQuerySchema.safeParse({ orgId: 'o1', kind: 'kiosk', ...extra }).success;
-    expect(q({})).toBe(true);
-    expect(q({ sessionId: 's1' })).toBe(true);
-    expect(q({ sessionId: 's1', deviceId: 'd1' })).toBe(true);
-    expect(q({ deviceId: 'd1' })).toBe(false);
-    expect(q({ kind: 'monitor' })).toBe(false);
-  });
-});
+  const q = (extra: Record<string, unknown>) =>
+    ScreenSettingsQuerySchema.safeParse({ orgId: 'o1', kind: 'customer', ...extra }).success;
 
-describe('ScreenPresetListSchema', () => {
-  const item = (id: string) => ({ id, kind: 'scanner', replaces: ['flow'], semantics: 'stamped' });
-  const ids = ['a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'g1', 'h1', 'i1'];
-  it('round-trips nine presets and refuses eight', () => {
-    roundTrips(ScreenPresetListSchema, { kind: 'scanner', items: ids.map(item) });
-    expect(
-      ScreenPresetListSchema.safeParse({ kind: 'scanner', items: ids.slice(1).map(item) }).success,
-    ).toBe(false);
+  it('takes each level with exactly its ids', () => {
+    expect(q({ level: 'org' })).toBe(true);
+    expect(q({ level: 'session', sessionId: 's1' })).toBe(true);
+    expect(q({ level: 'setup', deviceId: 'd1' })).toBe(true);
+    expect(q({ level: 'device', sessionId: 's1', deviceId: 'd1' })).toBe(true);
   });
-  it('carries ids only, never a label', () => {
-    expect(
-      ScreenPresetListSchema.safeParse({
-        kind: 'scanner',
-        items: ids.map((id) => ({ ...item(id), label: 'Door' })),
-      }).success,
-    ).toBe(false);
-  });
-});
 
-describe('ScreenPreviewRequestSchema', () => {
-  const req = {
-    orgId: 'o1',
-    at: { sessionId: 's1' },
-    draft: { groups: { sound: { mute: true } } },
-  };
-  it('takes each kind with its own states', () => {
-    roundTrips(ScreenPreviewRequestSchema, { ...req, kind: 'scanner', sample: { state: 'ok' } });
-    roundTrips(ScreenPreviewRequestSchema, {
-      ...req,
-      kind: 'customer',
-      sample: { state: 'value' },
-    });
-    roundTrips(ScreenPreviewRequestSchema, { ...req, kind: 'kiosk', sample: { state: 'locked' } });
+  it('refuses a missing or extra id, a template sheet and no level', () => {
+    expect(q({})).toBe(false);
+    expect(q({ level: 'org', sessionId: 's1' })).toBe(false);
+    expect(q({ level: 'session' })).toBe(false);
+    expect(q({ level: 'setup', sessionId: 's1', deviceId: 'd1' })).toBe(false);
+    expect(q({ level: 'device', deviceId: 'd1' })).toBe(false);
+    expect(q({ level: 'template' })).toBe(false);
   });
-  it('refuses another kind’s state, live ids in the sample and a bad group key', () => {
-    const ok = (v: Record<string, unknown>) =>
-      ScreenPreviewRequestSchema.safeParse({ ...req, ...v }).success;
-    expect(ok({ kind: 'scanner', sample: { state: 'attract' } })).toBe(false);
-    expect(ok({ kind: 'kiosk', sample: { state: 'attract', templateId: 't1' } })).toBe(false);
-    expect(
-      ok({ kind: 'operator', sample: { state: 'ready' }, draft: { groups: { 'a.b': 1 } } }),
-    ).toBe(false);
-  });
-});
 
-const customerView = {
-  v: 1,
-  ref: 'r1',
-  at: 1,
-  where: 'Front door',
-  band: { headline: 'Welcome', sub: null },
-  greet: 'Priya',
-  chips: [],
-  panel: null,
-  lines: [],
-  milestone: null,
-  test: false,
-  screen: 'ok',
-  liveCode: true,
-};
-
-describe('ScreenPreviewSchema', () => {
-  const marks = ['a'.repeat(64)];
-  const resolution = { viewport: { width: 1080, height: 1920 }, orientation: 'portrait' };
-  it('round-trips the customer and kiosk branches', () => {
-    roundTrips(ScreenPreviewSchema, { kind: 'customer', view: customerView, marks, resolution });
-    roundTrips(ScreenPreviewSchema, {
-      kind: 'kiosk',
-      view: { screen: 'welcome', greet: 'Priya' },
-      marks: [],
-      resolution: null,
-    });
-    roundTrips(ScreenPreviewSchema, { kind: 'kiosk', view: null, marks: [], resolution: null });
-  });
-  it('takes a null staff view on Ready and refuses a customer view without one', () => {
-    roundTrips(ScreenPreviewSchema, { kind: 'scanner', view: null, marks: [], resolution: null });
-    expect(
-      ScreenPreviewSchema.safeParse({ kind: 'customer', view: null, marks, resolution }).success,
-    ).toBe(false);
-  });
-  it('keeps the S1b customer preview shape', () => {
-    roundTrips(CustomerDisplayPreviewSchema, { view: customerView, marks });
-  });
-});
-
-describe('SCENES_GROUP', () => {
-  it('is a non-presetable Org, Session and Device group', () => {
-    const spec: GroupSpec = SCENES_GROUP;
-    expect(spec.presetable).toBe(false);
-    expect(spec.levels).toEqual(['org', 'session', 'device']);
-    expect(GroupKeySchema.parse(spec.key)).toBe('scenes');
-    expect(spec.schema.safeParse('lively').success).toBe(true);
-    expect(spec.schema.safeParse('loud').success).toBe(false);
+  it('refuses a kiosk setup sheet: its scanner row is its device level', () => {
+    expect(q({ kind: 'kiosk', level: 'setup', deviceId: 'd1' })).toBe(false);
+    expect(q({ kind: 'kiosk', level: 'device', sessionId: 's1', deviceId: 'd1' })).toBe(true);
   });
 });
