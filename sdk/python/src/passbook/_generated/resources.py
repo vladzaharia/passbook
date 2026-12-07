@@ -549,6 +549,31 @@ class PlatformOrgsResource:
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/status", body=body, result=m.PlatformOrgsSetStatusResult, **opts)
 
 
+class PlatformAccessRequestsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        *,
+        state: _Literal["pending", "invited", "done", "declined", "all"] | None = None,
+        q: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformAccessRequestsListItem]:
+        """List requests to join PassBook `GET /api/v1/platform/access-requests`"""
+        return self._core.paginate("GET", "/api/v1/platform/access-requests", query={"state": state, "q": q, "cursor": cursor, "limit": limit}, result=m.PlatformAccessRequestsListResult, cursor_param="cursor", **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformAccessRequestsRetrieveResult:
+        """Get one request to join PassBook `GET /api/v1/platform/access-requests/{id}`"""
+        return self._core.request("GET", f"/api/v1/platform/access-requests/{_p(id)}", result=m.PlatformAccessRequestsRetrieveResult, **opts)
+
+
 class PlatformAppleCallsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1331,14 +1356,29 @@ class PlatformStatusResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def add_incident_update(
+        self,
+        id: str,
+        body: m.PlatformStatusAddIncidentUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusAddIncidentUpdateResult:
+        """Post an update on an open incident note `POST /api/v1/status/incidents/{id}/updates`"""
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/updates", body=body, result=m.PlatformStatusAddIncidentUpdateResult, **opts)
+
     def list_incidents(
         self,
         *,
         cursor: str | None = None,
+        state: _Literal["open", "closed", "resolved", "withdrawn"] | None = None,
+        impact: _Literal["notice", "degraded", "outage"] | None = None,
+        component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", "all"] | None = None,
+        audience: _Literal["all", "orgs"] | None = None,
+        q: str | None = None,
+        limit: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformStatusListIncidentsItem]:
-        """Incident notes on the public status page `GET /api/v1/status/incidents`"""
-        return self._core.paginate("GET", "/api/v1/status/incidents", query={"cursor": cursor}, result=m.PlatformStatusListIncidentsResult, cursor_param="cursor", **opts)
+        """Every incident note, filtered and paged, with updates and target orgs `GET /api/v1/status/incidents`"""
+        return self._core.paginate("GET", "/api/v1/status/incidents", query={"cursor": cursor, "state": state, "impact": impact, "component": component, "audience": audience, "q": q, "limit": limit}, result=m.PlatformStatusListIncidentsResult, cursor_param="cursor", **opts)
 
     def list_workflow_runs(
         self,
@@ -1354,16 +1394,17 @@ class PlatformStatusResource:
         body: m.PlatformStatusOpenIncidentBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformStatusOpenIncidentResult:
-        """Open an incident note on the public status page `POST /api/v1/status/incidents`"""
+        """Open an incident note: platform-wide, or for named organizations `POST /api/v1/status/incidents`"""
         return self._core.request("POST", "/api/v1/status/incidents", body=body, result=m.PlatformStatusOpenIncidentResult, **opts)
 
     def resolve_incident(
         self,
         id: str,
+        body: m.PlatformStatusResolveIncidentBody | _Dict[str, _Any] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformStatusResolveIncidentResult:
         """Resolve an incident note `POST /api/v1/status/incidents/{id}/resolve`"""
-        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/resolve", result=m.PlatformStatusResolveIncidentResult, **opts)
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/resolve", body=body, result=m.PlatformStatusResolveIncidentResult, **opts)
 
     def retrieve(
         self,
@@ -1373,6 +1414,41 @@ class PlatformStatusResource:
     ) -> m.PlatformStatusRetrieveResult:
         """Component health `GET /api/v1/status`"""
         return self._core.request("GET", "/api/v1/status", query={"fresh": fresh}, result=m.PlatformStatusRetrieveResult, **opts)
+
+    def retrieve_incident(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusRetrieveIncidentResult:
+        """One incident note, with its updates and target orgs `GET /api/v1/status/incidents/{id}`"""
+        return self._core.request("GET", f"/api/v1/status/incidents/{_p(id)}", result=m.PlatformStatusRetrieveIncidentResult, **opts)
+
+    def update_incident(
+        self,
+        id: str,
+        body: m.PlatformStatusUpdateIncidentBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusUpdateIncidentResult:
+        """Edit an incident note: its title, or the organizations of an open targeted note `PATCH /api/v1/status/incidents/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/status/incidents/{_p(id)}", body=body, result=m.PlatformStatusUpdateIncidentResult, **opts)
+
+    def update_incident_update(
+        self,
+        id: str,
+        update_id: str,
+        body: m.PlatformStatusUpdateIncidentUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusUpdateIncidentUpdateResult:
+        """Edit the text of an update within a day of posting `PATCH /api/v1/status/incidents/{id}/updates/{updateId}`"""
+        return self._core.request("PATCH", f"/api/v1/status/incidents/{_p(id)}/updates/{_p(update_id)}", body=body, result=m.PlatformStatusUpdateIncidentUpdateResult, **opts)
+
+    def withdraw_incident(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusWithdrawIncidentResult:
+        """Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`"""
+        return self._core.request("POST", f"/api/v1/status/incidents/{_p(id)}/withdraw", result=m.PlatformStatusWithdrawIncidentResult, **opts)
 
 
 class PlatformUsersAccessResource:
@@ -1516,6 +1592,7 @@ class PlatformResource:
         self.audit_entries = PlatformAuditEntriesResource(core)
         self.metrics = PlatformMetricsResource(core)
         self.orgs = PlatformOrgsResource(core)
+        self.access_requests = PlatformAccessRequestsResource(core)
         self.apple_calls = PlatformAppleCallsResource(core)
         self.apple_identities = PlatformAppleIdentitiesResource(core)
         self.apple_identity_moves = PlatformAppleIdentityMovesResource(core)
@@ -3432,6 +3509,19 @@ class OrgsEntitlementsResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/entitlements", result=m.OrgsEntitlementsRetrieveResult, **opts)
 
 
+class OrgsNoticesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsNoticesListResult:
+        """Platform notices for an organization: platform-wide and aimed at it `GET /api/v1/orgs/{id}/notices`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/notices", result=m.OrgsNoticesListResult, **opts)
+
+
 class OrgsPlanResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3462,6 +3552,7 @@ class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = OrgsEntitlementsResource(core)
+        self.notices = OrgsNoticesResource(core)
         self.plan = OrgsPlanResource(core)
         self.roles = OrgsRolesResource(core)
 

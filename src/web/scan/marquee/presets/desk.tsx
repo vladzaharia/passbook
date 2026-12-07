@@ -1,8 +1,8 @@
-import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
 import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
+import { IdleBuddy } from '../idle.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
 import { PartialMark } from './glyph-mark.tsx';
@@ -26,7 +26,7 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   const buddy =
     slot.kind !== 'idle' ? null : (
       <div className="dk-buddy" aria-hidden="true">
-        <CustomerBuddy status="ready" replay={c.replay} />
+        <IdleBuddy c={c} />
       </div>
     );
   const verdict = slot.glyph !== null;

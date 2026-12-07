@@ -1,5 +1,5 @@
-import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
+import { IdleBuddy } from '../idle.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf } from '../words.ts';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
@@ -29,7 +29,7 @@ export const split: PresetDef = {
               c={c}
               buddy={
                 <div aria-hidden="true" className="cstage-buddy">
-                  <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+                  <IdleBuddy c={c} className="cstage-buddy-art" />
                 </div>
               }
             />

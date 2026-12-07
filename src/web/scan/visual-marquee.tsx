@@ -1,5 +1,6 @@
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { STAFF_ACT_COPY } from '../../shared/copy/staff-sheet.ts';
+import { ATTRACT_MS } from './marquee/idle.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import type { MarqueeExtras } from './marquee/presets/types.ts';
 import { StaffMenu } from './marquee/staff-menu.tsx';
@@ -21,6 +22,7 @@ import { BadgeIn } from './staff-sheet/badge-in.tsx';
 export const MARQUEE_CASES = [
   'idle',
   'idle-tap',
+  'idle-asleep',
   'paused',
   'staff',
   'staff-pin',
@@ -50,6 +52,7 @@ const FIXTURE: Record<
 > = {
   idle: { tone: 'ready' },
   'idle-tap': { tone: 'ready', nfc: true },
+  'idle-asleep': { tone: 'ready' },
   paused: { tone: 'ready', paused: true },
   staff: { tone: 'ready' },
   'staff-pin': { tone: 'ready' },
@@ -107,6 +110,11 @@ function extrasFromUrl(): MarqueeExtras {
 
 /** The gallery never drifts or dims: a frame is the same on every shot. */
 const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined };
+/** The attract dwell elapses at once, so the asleep frame needs no ten-minute wait. */
+const dwelledClock = {
+  setTimeout: (fn: () => void, ms: number) => (ms === ATTRACT_MS ? window.setTimeout(fn, 0) : 0),
+  clearTimeout: (h: unknown) => window.clearTimeout(h as number),
+};
 /** A frame's reading clock: 400 ms in shows "Checking pass", 2 s in shows "Still checking…". */
 const READING_NOW = 100_000;
 const readingClockFor = (scenario: MarqueeCase) => ({
@@ -235,7 +243,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       rows={ROWS}
       replay={1}
       readingClock={readingClockFor(scenario)}
-      clock={frozenClock}
+      clock={scenario === 'idle-asleep' ? dwelledClock : frozenClock}
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}
