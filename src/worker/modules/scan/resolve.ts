@@ -30,6 +30,7 @@ import {
   type WalletSnapshot,
 } from './repo-lookup.ts';
 import { candidateWallet, matchesEvent, type TemplateRef } from './resolve-candidates.ts';
+import { readDisplay } from './resolve-display.ts';
 import { currentActions } from './resolve-policy.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 
@@ -226,7 +227,7 @@ export async function foundOf(
     const rules = c.checkInRules ?? {};
     const scan = scanOf(template.manifest);
     // A custom scan screen rides the plan in Live (Test is waived): without it the default screen shows.
-    const configured = scanOf(activeTemplate.manifest).display;
+    const configured = readDisplay(ctx, c.pass.orgId, scanOf(activeTemplate.manifest).display);
     const display =
       configured &&
       c.pass.mode === 'live' &&
