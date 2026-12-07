@@ -6,7 +6,7 @@ import {
   asSso,
   auditWorld,
   expectRefusedInOrgB,
-} from './org-b-audit-harness.ts';
+} from './org-b-audit-test-fixtures.ts';
 
 // Layer 3 by route, templates group: a template owned by org B, named with org B and with org A as the
 // body's org. Org A's sign-on session gets 404 and no write either way.

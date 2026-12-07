@@ -6,7 +6,7 @@ import {
   asSso,
   auditWorld,
   expectRefusedInOrgB,
-} from './org-b-audit-harness.ts';
+} from './org-b-audit-test-fixtures.ts';
 
 // Layer 3 by route, data-requests group: the org comes from ?orgId=. Org B named directly is refused by the
 // org fence; org B's request id under ?orgId=A is not found by the org-scoped read. Both: 404, no write.

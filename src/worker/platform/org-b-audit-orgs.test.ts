@@ -5,7 +5,7 @@ import {
   asSso,
   auditWorld,
   expectRefusedInOrgB,
-} from './org-b-audit-harness.ts';
+} from './org-b-audit-test-fixtures.ts';
 
 // Layer 3 by route, orgs group: org A's sign-on session names org B (path or resource of B): 404 and no write.
 let w: AuditWorld;

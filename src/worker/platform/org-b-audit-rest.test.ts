@@ -8,7 +8,7 @@ import {
   asSso,
   auditWorld,
   expectRefusedInOrgB,
-} from './org-b-audit-harness.ts';
+} from './org-b-audit-test-fixtures.ts';
 
 // Layer 3 by route, passes and imports, assistant, identities, audit, metrics and request-logs: each resource
 // lives in org B. Org B named with ?orgId=, and org B's id under ?orgId=A: 404 and no write.
