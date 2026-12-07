@@ -162,4 +162,25 @@ describe('practice staff admin', () => {
     ]);
     expect(left?.id).toBe(real.staff.id);
   });
+
+  it('deletes a learner who has a practice row and leaves Sam intact', async () => {
+    const learner = (await makeUser(kit.f)).id;
+    const own = { staff: { id: `own-${learner}` } };
+    const sam = `sam-${learner}`;
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,practice,created_by,created_at,updated_at)
+       VALUES (?, ?, 'Practice Lou','door','x',1,1,?,1,1)`,
+      [own.staff.id, kit.orgId, learner],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,practice,created_at,updated_at)
+       VALUES (?, ?, 'Sam Practice','manager','x',1,1,1,1)`,
+      [sam, kit.orgId],
+    );
+    expect(await present(own.staff.id, sam)).toHaveLength(2);
+    await run(kit.env.DB, 'DELETE FROM users WHERE id = ?', [learner]);
+    expect(await present(own.staff.id, sam)).toEqual([sam]);
+  });
 });
