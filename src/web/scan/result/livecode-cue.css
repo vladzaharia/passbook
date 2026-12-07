@@ -30,14 +30,9 @@
   font-size: var(--lcr-fs);
   line-height: 1;
   white-space: nowrap;
-  cursor: pointer;
-  pointer-events: auto;
+  pointer-events: none;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-}
-.lcr:focus-visible {
-  outline: 2px solid var(--w-neu-on);
-  outline-offset: 2px;
 }
 .lcr-mark {
   display: grid;
@@ -105,11 +100,6 @@
   opacity: 1;
   animation: none;
 }
-.lcr[data-expanded="false"] .lcr-text {
-  grid-template-columns: 0fr;
-  opacity: 0;
-  animation: none;
-}
 @keyframes lcr-unfold {
   from {
     grid-template-columns: 0fr;
@@ -131,11 +121,8 @@
     grid-template-columns: 1fr;
     opacity: 1;
   }
-  .lcr[data-expanded="false"] .lcr-text {
-    grid-template-columns: 0fr;
-    opacity: 0;
   }
-}
-.lcr[data-lc="offline"] .lcr-words b {
+.lcr[data-lc="offline"] .lcr-words b,
+.lcr[data-lc="unverified"] .lcr-words b {
   font-weight: 400;
 }

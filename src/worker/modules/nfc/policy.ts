@@ -1,6 +1,7 @@
 import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
 import type { TagType } from '../../../shared/contracts/nfc-tag-admin.ts';
 import type { TagUse } from '../../../shared/contracts/nfc-tags.ts';
+import { ACCEPTED_CODES_REFUSAL } from '../../../shared/copy/accepted-codes.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { ConflictError, FeatureNotIncludedError, NotFoundError } from '../../platform/errors.ts';
@@ -111,11 +112,16 @@ export const doorConfirm = (
   );
 
 /** A door whose accepted codes take no tag of this system refuses to bind one: it would never open this door. */
-export function assertSessionLevel(kinds: AcceptedCodes | undefined, system: TagSystemId): void {
+export function assertSessionLevel(
+  kinds: AcceptedCodes | null | undefined,
+  system: TagSystemId,
+): void {
   if (levelAllows(kinds, assuranceOfSystem(system))) return;
-  throw levelAllows(kinds, 'secure')
-    ? new ConflictError('This site takes TrueTags only.', 'TAG_SECURE_REQUIRED')
-    : new ConflictError('Tags are off at this site.', 'TAGS_OFF');
+  if (levelAllows(kinds, 'secure'))
+    throw new ConflictError('This site takes TrueTags only.', 'TAG_SECURE_REQUIRED');
+  if (levelAllows(kinds, 'basic'))
+    throw new ConflictError(ACCEPTED_CODES_REFUSAL.tagNotTaken, 'TAG_NOT_ACCEPTED');
+  throw new ConflictError('Tags are off at this site.', 'TAGS_OFF');
 }
 
 export interface BindPolicyInput {

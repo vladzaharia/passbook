@@ -5,6 +5,11 @@ import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  TAG_JOB_TABLE,
+} from '../scan/device-job-cancel.ts';
 import { addScannerRevoke } from '../scan/repo-scanner-state.ts';
 import { addAdminDeviceRelease } from '../scan/repo-scanning-devices.ts';
 import type { OrgAdmin } from './repo-org-writes.ts';
@@ -58,7 +63,7 @@ export async function revokeOrgCredentialsSince(
   scanners: readonly RevokedScanner[],
   admin: OrgAdmin,
   audit: AuditEntry,
-): Promise<RevokedCounts> {
+): Promise<{ counts: RevokedCounts; cancelled: CancelledJob[] }> {
   const now = ctx.clock.now();
   const g = grant(ctx, {
     purpose: 'org.org.credentials_revoke',
@@ -82,6 +87,7 @@ export async function revokeOrgCredentialsSince(
       'scan_staff',
       'scan_staff_badges',
       'webhook_endpoints',
+      TAG_JOB_TABLE,
     ],
   });
   g.add(grantedAudit(g, ctx, audit));
@@ -91,6 +97,19 @@ export async function revokeOrgCredentialsSince(
     where: { ...open, created_at: gte(since) },
     returning: ['id'],
   });
+  // D15: a revoked device's live tag job ends here, with its audit row; the caller rings after the commit.
+  const cancelled: CancelledJob[] = [];
+  for (const mode of ['live', 'test'] as const)
+    cancelled.push(
+      ...(await cancelJobsOnDeviceChange(
+        ctx,
+        g,
+        orgId,
+        mode,
+        scanners.filter((s) => s.mode === mode).map((s) => s.id),
+        'DEVICE_REVOKED',
+      )),
+    );
   for (const s of scanners) {
     // Idempotent: a scanner revoked since the read is not a reason to fail the batch.
     addScannerRevoke(g, s.id, now, 'credentials_revoked', { require: false });
@@ -144,7 +163,7 @@ export async function revokeOrgCredentialsSince(
   });
   const results = await g.commit();
   const n = (s: Parameters<typeof g.indexOf>[0]) => results[g.indexOf(s)]?.results.length ?? 0;
-  return {
+  const counts: RevokedCounts = {
     keys: n(keys),
     scanners: scanners.length,
     invitations: n(invitations),
@@ -153,4 +172,5 @@ export async function revokeOrgCredentialsSince(
     staff: n(staffAdded) + n(staffPin) + n(staffBadgePin),
     endpoints: n(endpoints),
   };
+  return { counts, cancelled };
 }

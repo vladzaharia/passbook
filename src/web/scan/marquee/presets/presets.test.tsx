@@ -24,7 +24,8 @@ describe.each(['greeting', 'line', 'strip'] as const)('preset %s', (preset) => {
       const layer = container.querySelector('.layer');
       expect(layer?.classList.contains(PRESET_CLASS[preset])).toBe(true);
       expect(layer?.getAttribute('data-slot')).toBe(SLOT[tone].kind);
-      expect(container.querySelector('h1')?.textContent).toBeTruthy();
+      const reading = SLOT[tone].kind === 'reading';
+      expect(container.querySelector(reading ? '[data-testid="mq-reading"]' : 'h1')).not.toBeNull();
       kinds.add(SLOT[tone].kind);
       unmount();
     }
@@ -79,12 +80,10 @@ describe('preset parts', () => {
     expect(draw('line', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
     expect(draw('greeting', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
   });
-  it('greeting draws the real Buddy, the strip and line draw none', () => {
-    expect(
-      draw('greeting', 'accepted').container.querySelector('.cstage-buddy-art'),
-    ).not.toBeNull();
-    expect(draw('line', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
-    expect(draw('strip', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
+  it('greeting draws the real Buddy on idle only, the strip and line draw none', () => {
+    expect(draw('greeting', 'ready').container.querySelector('.cstage-buddy-art')).not.toBeNull();
+    expect(draw('line', 'ready').container.querySelector('.cstage-buddy-art')).toBeNull();
+    expect(draw('strip', 'ready').container.querySelector('.cstage-buddy-art')).toBeNull();
   });
   it('draws the reader cue in the cue slot on idle, a passed-in cue replacing it', () => {
     for (const preset of ['greeting', 'line', 'strip'] as const) {
@@ -97,10 +96,10 @@ describe('preset parts', () => {
     }
     expect(draw('greeting', 'ready').container.querySelector('.mq-slot-modules')).not.toBeNull();
   });
-  it('greeting shows the Buddy drooping offline, with no glyph disc', () => {
+  it('greeting shows a glyph disc offline, with no Buddy', () => {
     const { container } = draw('greeting', 'offline');
-    expect(container.querySelector('.cstage-buddy-art')).not.toBeNull();
-    expect(container.querySelector('.gl')).toBeNull();
+    expect(container.querySelector('.cstage-buddy-art')).toBeNull();
+    expect(container.querySelector('.gl')).not.toBeNull();
   });
   it('shows an amount under review in every preset', () => {
     for (const preset of ['greeting', 'line', 'strip'] as const) {
@@ -147,5 +146,49 @@ describe('defaults', () => {
     };
     expect(classes(1024, 600)).not.toMatch(/\bp[367]\b/);
     expect(classes(1080, 1920)).toMatch(/\bp3\b/);
+  });
+});
+
+describe('Buddy', () => {
+  const ALL = [
+    'validator',
+    'greeting',
+    'line',
+    'strip',
+    'receipt',
+    'frame',
+    'split',
+    'desk',
+  ] as const satisfies readonly PresetId[];
+  const VERDICTS: ScreenTone[] = [
+    'checking',
+    'accepted',
+    'checkedOut',
+    'rejected',
+    'attention',
+    'undone',
+    'failed',
+    'offline',
+  ];
+
+  it('is on idle only, in every preset', () => {
+    for (const preset of ALL) {
+      for (const tone of VERDICTS) {
+        const { container, unmount } = draw(preset, tone);
+        expect(
+          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
+          `${preset} ${tone}`,
+        ).toBeNull();
+        unmount();
+      }
+      for (const more of [{ hold: true }, { draft: { label: 'To pay', value: '$12.00' } }]) {
+        const { container, unmount } = draw(preset, more.hold ? 'accepted' : 'review', more);
+        expect(
+          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
+          `${preset} ${JSON.stringify(more)}`,
+        ).toBeNull();
+        unmount();
+      }
+    }
   });
 });

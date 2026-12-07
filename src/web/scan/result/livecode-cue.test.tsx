@@ -47,7 +47,6 @@ describe('LiveCodeCue', () => {
       </ResultSheet>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Checked in|Add stamp/);
-    expect(cue()).toHaveAttribute('aria-expanded', 'false');
     expect(cue()).not.toHaveAttribute('data-expanded');
   });
 
@@ -55,27 +54,35 @@ describe('LiveCodeCue', () => {
     motion(false);
     render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
     animationEnd(cue(), 'lc-seal');
-    expect(cue()).toHaveAttribute('aria-expanded', 'false');
+    expect(cue()).not.toHaveAttribute('data-expanded');
     animationEnd(cue(), 'lcr-unfold');
-    expect(cue()).toHaveAttribute('aria-expanded', 'true');
+    expect(cue()).toHaveAttribute('data-expanded', 'true');
     expect(cue()).toHaveTextContent('LiveCode verified');
   });
 
   it('shows the expanded end state at T0 under reduced motion', () => {
     motion(true);
     render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
-    expect(cue()).toHaveAttribute('aria-expanded', 'true');
     expect(cue()).toHaveAttribute('data-expanded', 'true');
   });
 
-  it('lets a tap win over the animation', () => {
+  it('is not interactive and stays open after a tap', () => {
     motion(false);
     render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
-    fireEvent.click(cue());
-    expect(cue()).toHaveAttribute('aria-expanded', 'true');
     animationEnd(cue(), 'lcr-unfold');
     fireEvent.click(cue());
-    expect(cue()).toHaveAttribute('aria-expanded', 'false');
+    expect(cue().tagName).not.toBe('BUTTON');
+    expect(cue()).toHaveAttribute('data-expanded', 'true');
+  });
+
+  it('announces the words once, only after the unfold', () => {
+    motion(false);
+    render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
+    const live = screen.getByTestId('scan-livecode-status');
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveTextContent('');
+    animationEnd(cue(), 'lcr-unfold');
+    expect(live).toHaveTextContent('LiveCode verified');
   });
 
   it('wears the sealed mark beside an admit check and the plain check elsewhere', () => {
@@ -111,7 +118,10 @@ describe('LiveCodeCue', () => {
     [{ liveCode: 'verified' as const, reason: 'rolling_static' }, `LiveCode ${WORDS.expected}`],
     [{ liveCode: 'verified' as const, reason: 'code_expired' }, `LiveCode ${WORDS.expired}`],
     [{ liveCode: 'verified' as const, reason: 'expired' }, `LiveCode ${WORDS.expired}`],
-    [{ liveCode: 'unverified' as const }, `LiveCode ${WORDS.offline}`],
+    [{ liveCode: 'unverified' as const }, `LiveCode ${WORDS.unverified}`],
+    [{ liveCode: 'unverified' as const, reason: 'rate_limited' }, `LiveCode ${WORDS.unverified}`],
+    [{ liveCode: 'unverified' as const, reason: 'saved_offline' }, `LiveCode ${WORDS.offline}`],
+    [{ liveCode: 'unverified' as const, reason: 'network' }, `LiveCode ${WORDS.offline}`],
     [{ liveCode: 'other' as const, reason: 'rolling_failed' }, `LiveCode ${WORDS.refused}`],
     [{ liveCode: 'other' as const }, LIVE_CODE_CUE_COPY.other],
   ])('words %j', (outcome, text) => {

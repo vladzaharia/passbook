@@ -5,6 +5,7 @@ export const LIVE_CODE_CUE_COPY = {
     verified: 'verified',
     expected: 'expected',
     expired: 'expired',
+    unverified: 'not checked',
     offline: 'not checked · offline',
     refused: 'refused',
   },

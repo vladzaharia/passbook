@@ -72,6 +72,8 @@ export function doorbellSockets(
   screens: boolean,
 ): WebSocket[] {
   const isDevice = (s: WebSocket) => state.getTags(s).some((t) => t.startsWith(DEVICE_TAG));
+  // An empty id is a caller bug, never "every device".
+  if (to.scannerId === '') return [];
   if (to.scannerId)
     return [
       ...state.getWebSockets(deviceTag(to.scannerId)),

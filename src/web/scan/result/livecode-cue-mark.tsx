@@ -28,8 +28,16 @@ export function CueMark({ status, admit }: { status: LiveCodeCueStatus; admit: b
         decorative
       />
     );
-  if (status === 'expired' || status === 'offline')
-    return <LiveCodeMark size={22} tone="mono" state={status} className="lcr-svg" decorative />;
+  if (status === 'expired' || status === 'offline' || status === 'unverified')
+    return (
+      <LiveCodeMark
+        size={22}
+        tone="mono"
+        state={status === 'unverified' ? 'offline' : status}
+        className="lcr-svg"
+        decorative
+      />
+    );
   return (
     <svg
       className="lcr-svg lc lcr-glyph"

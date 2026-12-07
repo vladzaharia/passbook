@@ -9,7 +9,7 @@ import {
   CreatableDeviceRoleSchema,
   DevicePairingSchema,
   ScanDeviceOverridesSchema,
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsWriteSchema,
   ScanSurfaceSchema,
   SessionDatesSchema,
   SessionHoursSchema,
@@ -107,7 +107,7 @@ export const SetupDoorSchema = z.strictObject({
   scanners: SetupScannersSchema.optional(),
   /** Absent: one Automatic device. */
   devices: z.array(SetupDeviceSchema).min(1).max(10).optional(),
-  more: ScanningSessionSettingsSchema.partial().optional(),
+  more: ScanningSessionSettingsWriteSchema.partial().optional(),
 });
 export type SetupDoor = z.infer<typeof SetupDoorSchema>;
 
@@ -190,7 +190,7 @@ export const PlannedSessionSchema = z.strictObject({
     .nullable(),
   zones: z.array(SetupLinkSchema).max(8),
   hours: SessionHoursSchema.nullable(),
-  settings: ScanningSessionSettingsSchema.partial(),
+  settings: ScanningSessionSettingsWriteSchema.partial(),
   devices: z.array(PlannedDeviceSchema).min(1).max(10),
 });
 export type PlannedSession = z.infer<typeof PlannedSessionSchema>;

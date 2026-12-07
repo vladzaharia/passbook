@@ -2,24 +2,26 @@ import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-bud
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { ReadingTicket } from '../reading-ticket.tsx';
 import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
 import './greeting.css';
 import { CueSlot, ModulesSlot } from './slots.tsx';
 import type { PresetDef } from './types.ts';
 
+/** The Buddy greets on idle only; every other state is Buddy-free, so a verdict is never shared with art. */
 const BUDDY: Record<SlotKind, CustomerBuddyStatus | null> = {
   idle: 'ready',
-  reading: 'checking',
-  review: 'review',
-  value: 'accepted',
-  partial: 'accepted',
-  hold: 'needsStaff',
-  in: 'accepted',
-  out: 'checkedOut',
-  desk: 'needsStaff',
-  undone: 'undone',
-  offline: 'needsStaff',
+  reading: null,
+  review: null,
+  value: null,
+  partial: null,
+  hold: null,
+  in: null,
+  out: null,
+  desk: null,
+  undone: null,
+  offline: null,
 };
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -38,9 +40,14 @@ function Body({ c }: { c: LayerContent }) {
       {w.slot.glyph ? <Glyph name={w.slot.glyph} /> : null}
     </div>
   );
+  if (kind === 'reading')
+    return (
+      <div className="bdy" data-kind={kind}>
+        <ReadingTicket />
+      </div>
+    );
   let text: React.ReactNode;
   if (kind === 'idle') text = <h1 className="hl">{w.words}</h1>;
-  else if (kind === 'reading') text = <h1 className="hl late">{w.words}</h1>;
   else if (kind === 'review')
     text = c.draft ? (
       <div className="rv">

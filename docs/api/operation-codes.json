@@ -4531,8 +4531,16 @@
     "STEP_UP_REQUIRED"
   ],
   "me put /tours/{tourId}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "LESSON_CONTEXT_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
     "TOUR_NOT_FOUND",
-    "UNAUTHENTICATED"
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",
@@ -8885,6 +8893,64 @@
   "public post /{token}": [
     "TOKEN_SEAL_MISMATCH"
   ],
+  "rehearsal get /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /discard": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /items": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_LESSON_NOT_STAMPED",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "PRACTICE_TOO_OLD",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /keep": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /kit": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_PIECE_UNKNOWN",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "retention get /orgs/{orgId}/retention/holds": [
     "ORG_NOT_FOUND"
   ],
@@ -9561,9 +9627,16 @@
     "TEMPLATE_NOT_FOUND"
   ],
   "scan get /kiosk/config": [
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
     "KIOSK_ONLY",
     "KIOSK_SETTINGS_INVALID",
-    "SCANNER_UNAUTHENTICATED"
+    "ORG_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TEMPLATE_NOT_FOUND"
   ],
   "scan get /kiosk/hosts": [
     "KIOSK_ONLY",
@@ -11280,6 +11353,41 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "scan post /screen/act": [
+    "BADGE_CHALLENGE_INVALID",
+    "BADGE_NOT_ACCEPTED",
+    "ORG_NOT_FOUND",
+    "PRACTICE_REQUIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCREEN_ACT_NOT_ALLOWED"
+  ],
+  "scan post /screen/act/pin": [
+    "BADGE_CHALLENGE_INVALID",
+    "BADGE_NOT_ACCEPTED",
+    "KIOSK_PIN_LOCKED",
+    "ORG_NOT_FOUND",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCREEN_ACT_NOT_ALLOWED"
+  ],
+  "scan post /screen/act/read": [
+    "BADGE_CODE_USED",
+    "BADGE_NOT_ACCEPTED",
+    "KIOSK_PIN_LOCKED",
+    "ORG_NOT_FOUND",
+    "PRACTICE_REQUIRED",
+    "RATE_LIMITED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_PASS_CHANGED",
+    "SCREEN_ACT_NOT_ALLOWED",
+    "TAG_CHECK_FAILED",
+    "TAG_SUN_RATE_LIMITED",
+    "TAG_UID_RANDOM",
+    "TAG_UNREADABLE"
+  ],
   "scan post /session/open-now": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
@@ -11524,6 +11632,7 @@
     "TAG_CHECK_FAILED",
     "TAG_HOLDER_CHANGED",
     "TAG_LIMIT",
+    "TAG_NOT_ACCEPTED",
     "TAG_PASS_EXPIRED",
     "TAG_REQUEST_EXPIRED",
     "TAG_SCANNER_ONLY",
@@ -11656,6 +11765,7 @@
     "TAG_CHECK_FAILED",
     "TAG_HOLDER_CHANGED",
     "TAG_LIMIT",
+    "TAG_NOT_ACCEPTED",
     "TAG_NOT_FOUND",
     "TAG_NO_ACCOUNT",
     "TAG_PASS_EXPIRED",

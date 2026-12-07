@@ -117,6 +117,7 @@ export function SheetActions({
           {verb.label}
         </ActionButton>
       ))}
+      <SheetRecent onUndo={onUndo} />
       <ActionButton
         primary={!unknown}
         variant={unknown ? 'gray' : 'filled'}

@@ -2,6 +2,14 @@
   "date": "2026-12-06",
   "changes": [
     {
+      "key": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.deleteNfcPassesByPassIdEnrollmentsById",
+      "op": "DELETE /api/v1/nfc/passes/{passId}/enrollments/{id}",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
       "key": "DELETE /api/v1/scan/staff 200|0.levels.access: field removed",
       "class": "breaking",
       "operationId": "scan.deleteScanStaff",
@@ -60,6 +68,30 @@
       "change": "200|0.workspace.session.settings.tags.level: field removed",
       "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
       "notice": "tags-level-retired"
+    },
+    {
+      "key": "GET /api/v1/nfc/passes/{passId}/enrollments/{id} 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.getNfcPassesByPassIdEnrollmentsById",
+      "op": "GET /api/v1/nfc/passes/{passId}/enrollments/{id}",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-jobs/{id} 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.getNfcTagJobsById",
+      "op": "GET /api/v1/nfc/tag-jobs/{id}",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-jobs/{id} 200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.getNfcTagJobsById",
+      "op": "GET /api/v1/nfc/tag-jobs/{id}",
+      "change": "200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
     },
     {
       "key": "GET /api/v1/passes/{id}/check-in 200.defaults.acceptedCodes: field added",
@@ -427,13 +459,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "PATCH /api/v1/scan-setups/{id} body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "PATCH /api/v1/scanners/{id} 200.settings.checkIn.acceptedCodes: field added",
@@ -461,13 +492,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "PATCH /api/v1/scanners/{id} body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "PATCH /api/v1/scanners/{id} body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_not_accepted\" added",
@@ -520,13 +550,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.checkIn.acceptedCodes: field added",
@@ -544,6 +573,62 @@
       "change": "200.settings.tags.level: field removed",
       "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
       "notice": "tags-level-retired"
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/enrollments 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcPassesByPassIdEnrollments",
+      "op": "POST /api/v1/nfc/passes/{passId}/enrollments",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs 201.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobs",
+      "op": "POST /api/v1/nfc/tag-jobs",
+      "change": "201.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs 201.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobs",
+      "op": "POST /api/v1/nfc/tag-jobs",
+      "change": "201.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/cancel 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/cancel",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/cancel 200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/cancel",
+      "change": "200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/take-over 200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/take-over",
+      "change": "200.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/take-over 200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "class": "notable",
+      "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/take-over",
+      "change": "200.lastItem.errorCode: enum value \"TAG_NOT_ACCEPTED\" added",
+      "note": "New error code when a door does not take the presented tag."
     },
     {
       "key": "POST /api/v1/scan-events 201.acceptedCodes: field added",
@@ -603,13 +688,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "POST /api/v1/scan-setups body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "POST /api/v1/scan-setups body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.postScanSetups",
       "op": "POST /api/v1/scan-setups",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"code_not_accepted\" added",
@@ -1283,13 +1367,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "POST /api/v1/scanners body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "POST /api/v1/scanners body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.postScanners",
       "op": "POST /api/v1/scanners",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "POST /api/v1/scanners/{id}/mode 200.settings.checkIn.acceptedCodes: field added",
@@ -1393,13 +1476,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "POST /api/v1/scanning-sessions body.settings.tags.level: input field removed",
-      "class": "breaking",
+      "key": "POST /api/v1/scanning-sessions body.settings.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
-      "change": "body.settings.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.settings.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.activity[].reason: enum value \"code_not_accepted\" added",
@@ -1647,13 +1729,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.tags.level: field removed",
-      "class": "breaking",
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.tags.min: field added",
+      "class": "additive",
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "200|1.sessions[].settings.tags.level: field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "200|1.sessions[].settings.tags.min: field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.checkIn.acceptedCodes: optional input field added",
@@ -1664,13 +1745,12 @@
       "note": "Check-in policies take `acceptedCodes`: the codes a pass or door accepts."
     },
     {
-      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.tags.level: input field removed",
-      "class": "breaking",
+      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.tags.min: optional input field added",
+      "class": "additive",
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "body.doors[].more.tags.level: input field removed",
-      "note": "Session `tags.level` is retired; tag kinds are in `checkIn.acceptedCodes`.",
-      "notice": "tags-level-retired"
+      "change": "body.doors[].more.tags.min: optional input field added",
+      "note": "Tag tiers are set in acceptedCodes; tags.min is refused on write."
     },
     {
       "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"code_not_accepted\" added",

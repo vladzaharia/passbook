@@ -59,6 +59,7 @@ export const TABLES: Record<string, string[]> = {
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
   app: ['PassBook', 'PassBook staging'],
+  practice: ['Test pass', 'Test API key', 'Test template'],
   design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
@@ -75,6 +76,7 @@ const words = (seg: string): string[] =>
 const KEYED: [RegExp, RegExp, string][] = [
   [/^operations$/, /^title$/, 'operation'],
   [/^operations$/, /^label$/, 'operationStep'],
+  [/^rehearsal$/, /^label$/, 'practice'],
   [/^status$/, /^title$/, 'incident'],
   [/^status$/, /^label$/, 'component'],
   [/^(scan|scans)$/, /^title$/, 'pass'],

@@ -1,5 +1,4 @@
-import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
-import type { ScreenTone } from '../../result/screen-look.ts';
+import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
 import { Glyph } from '../glyphs.tsx';
@@ -9,19 +8,6 @@ import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './desk.css';
 import type { PresetDef } from './types.ts';
 import { useClock } from './use-clock.ts';
-
-const BUDDY: Record<ScreenTone, CustomerBuddyStatus> = {
-  ready: 'ready',
-  checking: 'checking',
-  review: 'review',
-  accepted: 'accepted',
-  checkedOut: 'checkedOut',
-  rejected: 'needsStaff',
-  attention: 'needsStaff',
-  undone: 'undone',
-  failed: 'needsStaff',
-  offline: 'needsStaff',
-};
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -36,9 +22,9 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   const { words, greet, line } = slotWords(c);
   const hasRows = slot.kind === 'in' && c.rows && c.rows.length > 0;
   const buddy =
-    slot.kind === 'reading' ? null : (
+    slot.kind !== 'idle' ? null : (
       <div className="dk-buddy" aria-hidden="true">
-        <CustomerBuddy status={BUDDY[c.tone]} replay={c.replay} />
+        <CustomerBuddy status="ready" replay={c.replay} />
       </div>
     );
   const verdict = slot.glyph !== null;
