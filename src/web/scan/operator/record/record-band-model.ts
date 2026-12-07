@@ -41,7 +41,8 @@ export function bandOf(
   if (noExit) title = 'Check-out not allowed';
   else if (noReentry) title = 'No re-entry';
   else if (o.action?.id === 'undo') title = 'Undone';
-  else if (held) title = approvalTitle(o) ?? held.title;
+  else if (approvalTitle(o)) title = approvalTitle(o) as string;
+  else if (held) title = held.title;
   else if (ok)
     title =
       o.action?.kind === 'check_in'
