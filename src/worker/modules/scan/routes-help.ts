@@ -14,6 +14,10 @@ import {
   ScanHelpResolveSchema,
 } from '../../../shared/contracts/scan-help.ts';
 import {
+  ScanHelpNoteRequestSchema,
+  ScanHelpNoteSchema,
+} from '../../../shared/contracts/scan-help-notes.ts';
+import {
   KioskHelpRaiseSchema,
   KioskHelpViewSchema,
 } from '../../../shared/contracts/scan-kiosk-api.ts';
@@ -24,6 +28,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { isKioskDevice, kioskHelpView } from '../kiosk/help-view.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
 import { claimHelp, releaseHelp } from './help-claim.ts';
+import { addHelpNote } from './help-notes.ts';
 import { raiseHelp } from './help-raise.ts';
 import { getHelp, listHelpFor } from './help-read.ts';
 import { cancelHelp, resolveHelp } from './help-resolve.ts';
@@ -177,5 +182,27 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
       const cancelled = await cancelHelp(ctx, actor, c.req.valid('param').id);
       return c.json(isKioskDevice(actor) ? await kioskHelpView(ctx, actor, cancelled) : cancelled);
     },
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/help/{id}/notes',
+      summary: 'Add a note to your help request',
+      params: IdParam,
+      body: ScanHelpNoteRequestSchema,
+      response: ScanHelpNoteSchema,
+    },
+    async (c) =>
+      c.json(
+        await addHelpNote(
+          serviceContext(c),
+          scanActorOf(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+      ),
   );
 }

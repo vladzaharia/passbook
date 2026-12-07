@@ -7,6 +7,12 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  ringCancelledJobs,
+  TAG_JOB_TABLE,
+} from './device-job-cancel.ts';
 import { deviceLabel } from './dto-console.ts';
 import { adminActorOf, adminGrant, audited, PAIRING_TABLES } from './repo-admin-grant.ts';
 import { DEVICE_MAX_MS } from './repo-device.ts';
@@ -144,6 +150,7 @@ export async function pairHere(
     throw notPairable();
   const restored = restoring(scanner, restore);
   await assertRestorable(ctx, scanner, restored);
+  let cancelled: CancelledJob[] = [];
   return withCredential(ctx, 'device', deviceLabel(agent), async (c) => {
     const g = adminGrant(
       ctx,
@@ -157,7 +164,16 @@ export async function pairHere(
       ],
       PAIR_CODES,
       scanner.id,
-      PAIRING_TABLES,
+      [...PAIRING_TABLES, TAG_JOB_TABLE],
+    );
+    cancelled = await cancelJobsOnDeviceChange(
+      ctx,
+      g,
+      scanner.orgId,
+      authority.mode,
+      [scanner.id],
+      'DEVICE_REPAIRED',
+      'lineage',
     );
     addAdminCredential(g, scanner.id, scanner.kind, c);
     g.include(clearDeviceDayPart(scanner.id));
@@ -173,6 +189,7 @@ export async function pairHere(
     );
     if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
     await g.commit().catch(nameTaken);
+    await ringCancelledJobs(ctx, cancelled);
     return { token: c.token, csrfSecret: c.csrfSecret, expiresAt: c.expiresAt };
   });
 }

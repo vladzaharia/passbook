@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { sessionCsrfToken } from '../lib/api.ts';
 import { errorMessage } from '../lib/errors.ts';
@@ -18,6 +18,7 @@ import { dropPush } from './push/web-push.ts';
 import { menuAccess } from './ui/menu-access.ts';
 import { type CameraChoice, ScanMenu, type ScanMenuProps } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
+import { SoundSheet } from './ui/sound-sheet.tsx';
 
 const ScanHardware = lazy(() =>
   import('./hardware/hardware-control.tsx').then((m) => ({ default: m.ScanHardware })),
@@ -44,6 +45,8 @@ export function LoopMenu(p: {
   practice?: ScanMenuProps['practice'];
 }) {
   const { s, session, api, runtime, dispatch, refetch } = p;
+  const [soundOpen, setSoundOpen] = useState(false);
+  const setSound = (value: boolean) => dispatch({ type: 'prefs', prefs: { sound: value } });
   const setPref = (key: 'sunlight' | 'leftHand', value: boolean) => {
     saveDevicePref(key, value);
     dispatch({ type: 'prefs', prefs: { [key]: value } });
@@ -64,7 +67,8 @@ export function LoopMenu(p: {
   const menu = (
     <ScanMenu
       sound={s.prefs.sound}
-      onSound={(value) => dispatch({ type: 'prefs', prefs: { sound: value } })}
+      onSound={setSound}
+      onSoundSheet={() => setSoundOpen(true)}
       holdResults={s.prefs.holdResults}
       onHoldResults={(value) => dispatch({ type: 'prefs', prefs: { holdResults: value } })}
       handheld={{
@@ -130,6 +134,9 @@ export function LoopMenu(p: {
         />
       </Suspense>
       {menu}
+      {soundOpen ? (
+        <SoundSheet on={s.prefs.sound} onToggle={setSound} onClose={() => setSoundOpen(false)} />
+      ) : null}
     </>
   );
 }

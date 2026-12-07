@@ -1,7 +1,6 @@
 import type {
   CreatePlatformInvitation,
   PlatformInvitationCreated,
-  PlatformInvitationOrgInput,
 } from '../../../../shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
@@ -18,18 +17,24 @@ import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { recordAudit } from '../../audit/service.ts';
 import { createEmailBindingMailer } from '../../delivery/mailer.ts';
-import { idpReady } from '../../dev-access/availability.ts';
 import { userName } from '../../orgs/repo-members.ts';
 import { auditActorOf } from '../actor.ts';
-import { idpClient, idpConfigured } from '../client.ts';
 import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
 import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
 import {
+  assertLive,
+  checkOrgAt,
+  detailOf,
+  endRow,
+  type Issued,
+  orgsOfRow,
+} from './platform-rows.ts';
+import {
   assertSupportSignsIn,
-  checkProvisionOrg,
   checkProvisionRate,
+  isStaffOnly,
   type PreparedOrg,
   prepareProvisionOrg,
   undoProvisionOrg,
@@ -38,13 +43,11 @@ import {
   groupNames,
   insertPlatform,
   openPlatformFor,
-  type PlatformRow,
   platformById,
   revokePlatform,
   secondOpen,
 } from './repo-platform.ts';
-import { type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
-import { withdrawSetups } from './withdraw.ts';
+import type { MoreOrg, NewOrgSpec } from './repo-platform-row.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TTL = 7 * DAY;
@@ -53,63 +56,6 @@ const pending = () =>
     'This address already has a pending invitation. Revoke it to send a new one.',
     'PLATFORM_INVITE_PENDING',
   );
-
-/** Polaris ID changes are refused in dry run, and unless it is reachable, healthy and has the groups sign-in reads. */
-async function assertLive(
-  ctx: ServiceContext,
-  needs: { developer: boolean; org: boolean },
-): Promise<void> {
-  if (
-    await idpReady(ctx, [
-      ...(needs.developer ? ['developer' as const] : []),
-      ...(needs.org ? ['console' as const] : []),
-    ])
-  )
-    return;
-  const dry =
-    idpConfigured(ctx.env) &&
-    (await idpClient(ctx.env, ctx.log)
-      .health()
-      .then((h) => h.mode === 'dry_run')
-      .catch(() => false));
-  throw dry
-    ? new ConflictError('Polaris ID changes are in dry run.', 'IDP_DRY_RUN')
-    : new UnavailableError(
-        'Polaris ID is not reachable. Try again in a few minutes.',
-        'IDP_UNAVAILABLE',
-      );
-}
-
-interface Issued {
-  email: string;
-  name: string | null;
-  groups: readonly string[];
-  developer: boolean;
-  support: boolean;
-  personal: boolean;
-  platformAdmin: boolean;
-  org: PlatformInvitationOrgInput | undefined;
-  /** An existing org's name, from the checks. */
-  orgName: string | null;
-}
-
-/** The audit detail: what was granted, never the address. */
-function detailOf(op: string, input: Issued, prepared: PreparedOrg) {
-  return {
-    op,
-    groups: input.groups.length,
-    developer: input.developer,
-    ...(input.support && { support: true }),
-    ...(input.personal && { personal: true }),
-    ...(input.platformAdmin && { platformAdmin: true }),
-    ...(input.org && {
-      org: input.org.mode,
-      ...(input.org.mode === 'existing'
-        ? { orgId: input.org.orgId, roles: input.org.roles }
-        : { preset: prepared.newOrg?.preset }),
-    }),
-  };
-}
 
 /** Writes the rows and mails the link; a failed mail revokes both rows. The link comes back once. */
 async function issue(
@@ -122,15 +68,48 @@ async function issue(
   const now = ctx.clock.now();
   const secret = `${INVITE_PREFIX.platform}${ctx.ids.token(32)}`;
   const id = ctx.ids.id();
-  const orgId = input.org?.mode === 'existing' ? input.org.orgId : null;
-  const prepared = await prepareProvisionOrg(
-    ctx,
-    actor,
-    input.org,
-    input.email,
-    input.orgName,
-    now + TTL + DAY,
-  );
+  const prepared: PreparedOrg[] = [];
+  const undoAll = async () => {
+    for (const [i, o] of input.orgs.entries())
+      await undoProvisionOrg(
+        ctx,
+        actor,
+        o.mode === 'existing' ? o.orgId : null,
+        prepared[i]?.orgInvitationId ?? null,
+      );
+  };
+  try {
+    for (const [i, o] of input.orgs.entries())
+      prepared.push(
+        await prepareProvisionOrg(
+          ctx,
+          actor,
+          o,
+          input.email,
+          input.orgNames[i] ?? null,
+          now + TTL + DAY,
+        ),
+      );
+  } catch (error) {
+    await undoAll();
+    throw error;
+  }
+  // The row's own columns hold the first org that is not staff-only; the others go to `more_orgs`.
+  const headAt = input.orgs.findIndex((o) => !isStaffOnly(o));
+  const head = headAt >= 0 ? prepared[headAt] : undefined;
+  const rest = prepared.flatMap((p, i) => (i === headAt ? [] : [{ p, o: input.orgs[i] }]));
+  const more: MoreOrg[] = rest.map(({ p, o }): MoreOrg => {
+    if (o?.mode === 'existing')
+      return {
+        mode: 'existing',
+        invitationId: p.orgInvitationId,
+        orgId: o.orgId,
+        name: p.orgName ?? '',
+        roles: o.roles,
+        staff: o.staff,
+      };
+    return { mode: 'new', staff: o?.staff ?? false, ...(p.newOrg as NewOrgSpec) };
+  });
   try {
     await insertPlatform(
       ctx,
@@ -144,8 +123,10 @@ async function issue(
         platformAdmin: input.platformAdmin,
         name: input.name,
         support: input.support,
-        orgInvitationId: prepared.orgInvitationId,
-        newOrg: prepared.newOrg,
+        orgInvitationId: head?.orgInvitationId ?? null,
+        newOrg: head?.newOrg ?? null,
+        orgStaff: headAt >= 0 ? (input.orgs[headAt]?.staff ?? false) : false,
+        moreOrgs: more,
         createdByUser: actor.userId,
         createdByKey: actor.keyId,
         now,
@@ -161,9 +142,11 @@ async function issue(
       },
     );
   } catch (error) {
-    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    await undoAll();
     throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
   }
+  const shownAt = Math.max(headAt, 0);
+  const shown = prepared[shownAt] ? { p: prepared[shownAt], o: input.orgs[shownAt] } : null;
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
   try {
     await createEmailBindingMailer(ctx.env).send({
@@ -179,13 +162,14 @@ async function issue(
           personal: input.personal,
           platformAdmin: input.platformAdmin,
           groups: input.groups.length,
-          org: prepared.orgName
+          org: shown?.p.orgName
             ? {
-                mode: input.org?.mode ?? 'new',
-                name: prepared.orgName,
-                roles: input.org?.mode === 'existing' ? input.org.roles : [],
+                mode: shown.o?.mode ?? 'new',
+                name: shown.p.orgName,
+                roles: shown.o?.mode === 'existing' ? shown.o.roles : [],
               }
             : null,
+          moreOrgs: prepared.length > 0 ? prepared.length - 1 : 0,
         },
       }),
     });
@@ -193,7 +177,7 @@ async function issue(
     // Provider errors can contain message content, including the secret link, so none is logged.
     ctx.log.error('platform_invitation.send_failed', { code: 'PROVISION_SEND_FAILED' });
     await revokePlatform(db, id, ctx.clock.now());
-    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    await undoAll();
     throw new UnavailableError(PROVISION_COPY.sendFailed, 'PROVISION_SEND_FAILED');
   }
   const row = await platformById(db, id, ctx.clock.now());
@@ -230,12 +214,13 @@ export async function createPlatformInvitation(
   await assertMayInviteAdmin(ctx, actor, input.platformAdmin);
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
-  assertSupportSignsIn({ ...input, developer });
-  await assertLive(ctx, { developer, org: input.org !== undefined });
+  assertSupportSignsIn({ ...input, developer, org: input.orgs.find((o) => !isStaffOnly(o)) });
+  await assertLive(ctx, { developer, org: input.orgs.some((o) => !isStaffOnly(o)) });
   await assertGroupsKnown(ctx, input.groups);
-  const orgName = await checkProvisionOrg(ctx, actor, input.org);
+  const orgNames: (string | null)[] = [];
+  for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
-  await checkProvisionRate(ctx, actor, input.org?.mode === 'new');
+  await checkProvisionRate(ctx, actor, input.orgs.filter((o) => o.mode === 'new').length);
   return issue(ctx, actor, 'create', {
     email: input.email,
     name: input.name ?? null,
@@ -244,27 +229,9 @@ export async function createPlatformInvitation(
     support: input.support,
     personal: input.personal,
     platformAdmin: input.platformAdmin,
-    org: input.org,
-    orgName,
+    orgs: input.orgs,
+    orgNames,
   });
-}
-
-/** The org choice a stored row stands for, to check and write again. */
-function orgOfRow(row: PlatformRow): PlatformInvitationOrgInput | undefined {
-  const org = platformOrg(row);
-  if (!org) return undefined;
-  if (org.mode === 'existing' && org.id)
-    return { mode: 'existing', orgId: org.id, roles: org.roles };
-  const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
-  return { mode: 'new', name: spec.name, slug: spec.slug, preset: spec.preset as never };
-}
-
-/** Ends the row and its paired org invitation, and withdraws its setups. True when the row was open. */
-async function endRow(ctx: ServiceContext, actor: Actor, row: PlatformRow): Promise<boolean> {
-  if (!(await revokePlatform(ctx.env.DB, row.id, ctx.clock.now()))) return false;
-  await undoProvisionOrg(ctx, actor, row.org_invitation_org, row.org_invitation_id);
-  await withdrawSetups(ctx, 'platform', row.id);
-  return true;
 }
 
 /** A new secret on a new row; the old row is revoked (rows are immutable). Pending and expired invitations only. */
@@ -280,10 +247,14 @@ export async function resendPlatformInvitation(
   if (!invite || invite.state === 'accepted' || invite.state === 'revoked')
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   await assertMayInviteAdmin(ctx, actor, invite.platformAdmin);
-  const org = orgOfRow(old);
-  await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
+  const orgs = orgsOfRow(old);
+  await assertLive(ctx, {
+    developer: invite.developer,
+    org: orgs.some((o) => !isStaffOnly(o)),
+  });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
-  const orgName = await checkProvisionOrg(ctx, actor, org, id);
+  const orgNames: (string | null)[] = [];
+  for (const [i, o] of orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i, id));
   await checkProvisionRate(ctx, actor);
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
@@ -295,8 +266,8 @@ export async function resendPlatformInvitation(
     support: old.support === 1,
     personal: invite.personal,
     platformAdmin: invite.platformAdmin,
-    org,
-    orgName,
+    orgs,
+    orgNames,
   });
 }
 

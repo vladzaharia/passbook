@@ -20,7 +20,7 @@ import {
 import { readStoredBulk, writeBulkStatus } from './bulk-status.ts';
 import { printPageModel } from './page.ts';
 import { type ImageCache, loadImages } from './pdf-images.ts';
-import { specDesignOf } from './pdf-spec.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
 import { bulkPartKey, putPdf } from './pdf-store.ts';
 import { activePrintIds } from './repo.ts';
 

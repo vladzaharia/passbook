@@ -923,6 +923,30 @@
     "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
+  "IDENTIFY_DEVICE": {
+    "title": "Look up not available here",
+    "when": "The device is a kiosk, customer or monitor screen, and the setting turns Look up on.",
+    "fix": "Use a scanner or operator device, or set Look up to off.",
+    "retryable": false
+  },
+  "IDENTIFY_KEY_REUSED": {
+    "title": "Request key already used",
+    "when": "The idempotency key was already used for a different code, pass or start.",
+    "fix": "Send the read again with a new idempotency key.",
+    "retryable": false
+  },
+  "IDENTIFY_NOT_ALLOWED": {
+    "title": "Look up not allowed",
+    "when": "Neither this staff member nor this device may look people up.",
+    "fix": "Ask a manager to turn on Look up for the staff member or the device.",
+    "retryable": false
+  },
+  "IDENTIFY_ORIGIN": {
+    "title": "Look up expired",
+    "when": "The look up the check-in names is older than two minutes, already used, another device's, or not of this pass.",
+    "fix": "Look the person up again, then check them in.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
@@ -1767,6 +1791,12 @@
     "title": "Note not found",
     "when": "No note with this id exists on the pass.",
     "fix": "Check the note id.",
+    "retryable": false
+  },
+  "NOTE_DEVICE": {
+    "title": "Notes not available here",
+    "when": "A kiosk, customer screen, monitor or terminal tried to add notes.",
+    "fix": "Add the note from a Scanner or Operator device.",
     "retryable": false
   },
   "NOTE_ROLE": {
@@ -2985,6 +3015,12 @@
     "title": "Scan window invalid",
     "when": "The scan window ends before it starts, counting dates inherited from the template.",
     "fix": "Set an end after the start, or fix the template's dates.",
+    "retryable": false
+  },
+  "SCREEN_ACT_NOT_ALLOWED": {
+    "title": "Not allowed on this device",
+    "when": "The device is not a customer screen, or the action is not one a screen can take.",
+    "fix": "Use a customer screen device, or take the action on a scanner.",
     "retryable": false
   },
   "SCREEN_ONLY": {

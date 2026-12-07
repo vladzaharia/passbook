@@ -57,7 +57,9 @@ describe('Members page header', () => {
     expect(bodies).toEqual([
       expect.objectContaining({
         email: 'new@example.com',
-        org: { mode: 'existing', orgId: 'acme', roles: ['pass_operator'] },
+        orgs: [
+          expect.objectContaining({ mode: 'existing', orgId: 'acme', roles: ['pass_operator'] }),
+        ],
       }),
     ]);
   });

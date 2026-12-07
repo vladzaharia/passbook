@@ -20,12 +20,12 @@ enum Ev2ZeroKey {
         case unjudgeable
     }
 
-    /// True when `frame` is AuthenticateEV2First part two (90 AF 00 00 20, 32 bytes, optional Le) that is a first
+    /// True when `frame` is AuthenticateEV2First part two (exactly `90 AF 00 00 20`, 32 bytes, optional Le: 37 or 38 bytes) that is a first
     /// keying under the zero key, that follows a challenge this shell could not judge, or that has no challenge stored in this session.
     static func isZeroKeyReply(pending: Pending?, frame: [UInt8]) -> Bool {
         guard frame.count == 37 || frame.count == 38,
-              frame[0] == 0x90, frame[1] == 0xAF, frame[4] == 0x20 else { return false }
-        guard let pending else { return frame[2] == 0x00 && frame[3] == 0x00 }
+              frame[0] == 0x90, frame[1] == 0xAF, frame[2] == 0x00, frame[3] == 0x00, frame[4] == 0x20 else { return false }
+        guard let pending else { return true }
         switch pending {
         case .unjudgeable: return true
         case .challenge(let challenge): return matches(challenge: challenge, part2: Array(frame[5..<37]))

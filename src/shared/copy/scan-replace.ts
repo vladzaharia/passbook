@@ -2,6 +2,8 @@
 export const SCAN_REPLACE_COPY = {
   /** The menu item. */
   action: 'Replace device',
+  newDevice: 'New device',
+  replaceNamed: (name: string) => `Replace ${name}`,
   title: (name: string) => `Replace ${name}`,
   line: (name: string) => `${name} is removed when the new device pairs.`,
   confirm: 'Replace',

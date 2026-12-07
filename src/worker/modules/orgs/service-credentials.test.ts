@@ -107,9 +107,26 @@ describe('revoke what a suspended org gained since a time', () => {
     const fresh = await seed(org.id);
     const who = await admin();
     await suspend(org.id, who.headers);
+    await run(
+      h.env.DB,
+      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id, created_by_name,
+         creator_epoch, binding, lock, target_count, created_at)
+       SELECT 'tj-d15-org', org_id, mode, 'spares', 'pending', id, 'user', 'u', '', '{}', NULL, 'none', 1, 0
+       FROM scanners WHERE id = ?`,
+      [fresh.scanner],
+    );
 
     const res = await revoke(org.id, who.headers, since);
     expect(res.status).toBe(200);
+    expect(
+      await first(h.env.DB, `SELECT state, error_code FROM nfc_tag_jobs WHERE id = 'tj-d15-org'`),
+    ).toEqual({ state: 'cancelled', error_code: 'DEVICE_REVOKED' });
+    expect(
+      await count(
+        `SELECT count(*) n FROM audit_log WHERE action = 'tag.job.cancelled' AND target_id = ?`,
+        'tj-d15-org',
+      ),
+    ).toBe(1);
     expect(await res.json()).toMatchObject({
       keys: 1,
       scanners: 1,
