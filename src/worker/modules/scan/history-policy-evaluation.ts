@@ -15,6 +15,7 @@ import type { ScanRole, TemplateManifest } from '../../../passkit/types.ts';
 import { type ResolvedScanAction, scanOf } from '../../../shared/scan-defaults.ts';
 import { verifyEventActionLabelHash } from './event-safe-projection.ts';
 import { historyTitleVisible } from './history-policy-title.ts';
+import { shapeDropNote } from './projection-shape-log.ts';
 import { ROLE_RANK } from './rules.ts';
 import type { ScanEventReference } from './scan-event-proof.ts';
 
@@ -208,9 +209,10 @@ export async function evaluatedHistoryPolicy({
             visit(name, value, schemaOf(properties[name]));
         }
       const spellings = secretSpellings(denied);
+      const shapeNote = shapeDropNote(spellings, scan.orgId, 'history');
       const valueSafe = (value: unknown): boolean => {
         if (typeof value === 'string')
-          return !hasContactShape(value) && !leaksSecret(value, spellings);
+          return !hasContactShape(value) && !leaksSecret(value, spellings, shapeNote);
         if (typeof value === 'number') return !leaksSecret(value, spellings);
         if (Array.isArray(value)) return value.every(valueSafe);
         const record = object(value);
