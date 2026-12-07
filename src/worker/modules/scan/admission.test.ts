@@ -122,6 +122,7 @@ describe('configured admission rules', () => {
       kind: 'heads_up',
       reason: 'already_done',
       overridable: false,
+      refusalOverridable: false,
     });
     const exit = await kit.scanner({ templateIds: [template], settings: { direction: 'out' } });
     expect(await act(exit.headers, p)).toMatchObject({ kind: 'refused', reason: 'not_accepted' });

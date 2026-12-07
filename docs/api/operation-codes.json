@@ -8349,6 +8349,33 @@
     "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "platform access requests delete /access-requests/{id}": [
+    "ACCESS_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "platform access requests get /access-requests": [
+    "VALIDATION"
+  ],
+  "platform access requests get /access-requests/{id}": [
+    "ACCESS_REQUEST_NOT_FOUND"
+  ],
+  "platform access requests post /access-requests/{id}/decline": [
+    "ACCESS_REQUEST_NOT_FOUND",
+    "ACCESS_REQUEST_NOT_PENDING",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "platform access requests post /access-requests/{id}/reopen": [
+    "ACCESS_REQUEST_EXISTS",
+    "ACCESS_REQUEST_NOT_DECLINED",
+    "ACCESS_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
   "platform invitations delete /invitations/{id}": [
     "FORBIDDEN",
     "IDP_BUDGET",
@@ -8370,6 +8397,7 @@
     "UNAUTHENTICATED"
   ],
   "platform invitations post /invitations": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -8401,6 +8429,7 @@
     "VALIDATION"
   ],
   "platform invitations post /invitations/{id}/resend": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -10846,6 +10875,7 @@
     "KIOSK_APPROVAL_CAPPED",
     "KIOSK_NOT_ALLOWED",
     "KIOSK_ONLY",
+    "KIOSK_REFUSAL_NOT_OVERRIDABLE",
     "KIOSK_STAFF_SIGN_IN_OFF",
     "LINEAGE_CHANGED",
     "MODE_MISMATCH",
@@ -10897,6 +10927,7 @@
     "KIOSK_NOT_ALLOWED",
     "KIOSK_ONLY",
     "KIOSK_PIN_LOCKED",
+    "KIOSK_REFUSAL_NOT_OVERRIDABLE",
     "KIOSK_STAFF_SIGN_IN_OFF",
     "ORG_NOT_FOUND",
     "PIN_INVALID",
@@ -11139,6 +11170,7 @@
     "KIOSK_NOT_ALLOWED",
     "KIOSK_NO_REFUSAL",
     "KIOSK_ONLY",
+    "KIOSK_REFUSAL_NOT_OVERRIDABLE",
     "LINEAGE_CHANGED",
     "MODE_MISMATCH",
     "NEW_CODE_UNSUPPORTED",
@@ -14234,12 +14266,78 @@
   "status get /": [
     "IDENTITY_NOT_CONFIGURED"
   ],
-  "status get /incidents": [],
-  "status get /workflows": [],
-  "status post /alerts/test": [],
-  "status post /incidents": [],
-  "status post /incidents/{id}/resolve": [
+  "status get /incidents": [
+    "INVALID_CURSOR"
+  ],
+  "status get /incidents/{id}": [
     "INCIDENT_NOT_FOUND"
+  ],
+  "status get /workflows": [],
+  "status get /{id}/notices": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "status patch /incidents/{id}": [
+    "FORBIDDEN",
+    "INCIDENT_AUDIENCE_FIXED",
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_TARGETS_CHANGED",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "status patch /incidents/{id}/updates/{updateId}": [
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_UPDATE_NOT_FOUND"
+  ],
+  "status post /alerts/test": [],
+  "status post /incidents": [
+    "FORBIDDEN",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "status post /incidents/{id}/resolve": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/updates": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/withdraw": [
+    "INCIDENT_NOT_FOUND"
+  ],
+  "status put /{id}/notices/{noticeId}/dismissal": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOTICE_CHANGED",
+    "NOTICE_NOT_DISMISSABLE",
+    "NOTICE_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "templates delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",

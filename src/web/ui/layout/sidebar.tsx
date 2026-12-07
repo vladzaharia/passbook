@@ -13,6 +13,12 @@ const BrandCount = lazy(() =>
   import('../../admin/brand/sidebar-count.tsx').then((m) => ({ default: m.BrandCount })),
 );
 
+const AccessRequestCount = lazy(() =>
+  import('../../admin/access-requests/sidebar-count.tsx').then((m) => ({
+    default: m.AccessRequestCount,
+  })),
+);
+
 // The console tour's stops on the nav: the two groups, spotlit as one.
 const MAKE = new Set(['/passes', '/templates', '/blueprints', '/connections']);
 const REACH = new Set(['/messages', '/scanning', '/test-inbox']);
@@ -86,6 +92,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 {item.section === '/brand' && shown?.kind === 'org' ? (
                   <Suspense fallback={null}>
                     <BrandCount orgId={shown.orgId} />
+                  </Suspense>
+                ) : null}
+                {item.section === '/access-requests' && shown?.kind === 'platform' ? (
+                  <Suspense fallback={null}>
+                    <AccessRequestCount />
                   </Suspense>
                 ) : null}
               </Link>

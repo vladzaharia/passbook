@@ -19,6 +19,7 @@ import { buildDisplay } from './display.ts';
 import { policyActor } from './dto.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import type { Found, Stop } from './resolve.ts';
 import { activeFlags } from './resolve-active-flags.ts';
 import { overridePolicyKind, ROLE_RANK, scanPolicy } from './rules.ts';
@@ -66,6 +67,7 @@ export function blankOutcome(kind: ScanOutcomeKind, read: CountsRead): ScanOutco
     value: null,
     flags: [],
     overridable: false,
+    refusalOverridable: false,
     approvals: read.approvals,
     group: null,
     counts: read.counts,
@@ -255,6 +257,7 @@ export function stopOutcome(
       deviceOfferKind(stop.kind) &&
       details.action !== null &&
       canOverride(actor, stop.reason, options.action, read.approvals, stop.kind),
+    refusalOverridable: refusalOverridableOf(stop.source, stop.reason),
     display: showPass
       ? safeDisplay(ctx, actor, stop.pass, stop.kind, {
           found: stop.found ?? undefined,

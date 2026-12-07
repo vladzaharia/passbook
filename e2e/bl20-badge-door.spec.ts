@@ -45,8 +45,9 @@ test.beforeAll(async ({ browser }) => {
     templateId: template.id,
     release: template.release,
     holder: uid('BL20 Holder'),
+    input: { tier: 'Silver' },
   });
-  target = { id: pass.id, code: scanCodeOf(pass.id) };
+  target = { id: pass.id, code: await scanCodeOf(api, pass.id) };
   sessionId = (await makeSession(api, orgId, [template.id])).id;
   door = await makeStaffMember(api, orgId, 'door');
   badge = await onboardedBadge(api, browser, orgId, BADGE_PIN);
@@ -65,19 +66,22 @@ test.afterAll(async () => {
 test('a manager signs in on a handheld with the badge alone', async ({ browser }) => {
   const { context, page } = await pairedHandheld(api, browser, sessionId);
   contexts.push(context);
-  const signedIn = await deviceCall<{ staff?: { name: string; assurance?: { via: string } } }>(
+  const signedIn = await deviceCall<{ staff?: { name: string; assurance?: { via: unknown } } }>(
     page,
     'POST',
     '/staff/badge',
     read(badge.code),
   );
   expect(signedIn.status, JSON.stringify(signedIn.body)).toBe(200);
-  const session = await deviceCall<{ staff?: { assurance?: { via: string; level: string } } }>(
+  const session = await deviceCall<{ staff?: { assurance?: { via: unknown; level: string } } }>(
     page,
     'GET',
     '/session',
   );
-  expect(session.body.staff?.assurance).toMatchObject({ via: 'badge', level: 'low' });
+  expect(session.body.staff?.assurance).toMatchObject({
+    via: { factor: 'static', pin: null },
+    level: 'low',
+  });
 });
 
 test('a manager approves a door override with the badge and PIN, and the grant works once', async ({
@@ -93,8 +97,16 @@ test('a manager approves a door override with the badge and PIN, and the grant w
     actionId: 'tier',
     value: 'Gold',
   };
-  const refused = await deviceCall<{ code?: string }>(page, 'POST', '/actions', act);
-  expect(refused.status, JSON.stringify(refused.body)).toBeGreaterThanOrEqual(400);
+  const refused = await deviceCall<{ kind?: string; reason?: string }>(
+    page,
+    'POST',
+    '/actions',
+    act,
+  );
+  expect(refused.body, JSON.stringify(refused.body)).toMatchObject({
+    kind: 'heads_up',
+    reason: 'needs_approval',
+  });
 
   const opened = await deviceCall<{ challenge: string }>(page, 'POST', '/approvals/override', {
     kind: 'act',

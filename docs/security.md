@@ -110,7 +110,7 @@ Each shows on the admin status page.
 | KEK | Secrets cannot be read or written | `build`, probe errors |
 | Magic-link daily cap | Sends dropped, `auth.magic_daily_cap` (platform) or `auth.magic_org_cap` (one org) logged | `email` (degraded at 80 %, failing at cap) |
 
-The Request access form (`POST /access`) mails PassBook's own inbox (`ACCESS_REQUEST_EMAIL`). A missing `EMAIL` binding, an invalid recipient or a failed send answers 503 `ACCESS_MAIL_UNAVAILABLE` and logs `marketing.access_unconfigured` or `marketing.access_failed`; it never answers success without sending. The one exception is the honeypot field, which answers success and sends nothing (`marketing.access_trap`).
+The Request access form (`POST /access`) stores the request in `access_requests` first, then mails PassBook's own inbox (`ACCESS_REQUEST_EMAIL`) as a best-effort notice. A store failure answers 503 `ACCESS_STORE_UNAVAILABLE`; a missing `EMAIL` binding, an invalid recipient or a failed send is logged (`marketing.access_unconfigured`, `marketing.access_failed`) and the request still answers success, because the Console list holds it. The honeypot field answers success and stores and sends nothing (`marketing.access_trap`).
 
 Magic-link sends are also capped per address (5/h), per network (30/day) and, for verification mail, per signed-in user (10/day).
 

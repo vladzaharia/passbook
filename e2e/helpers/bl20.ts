@@ -5,7 +5,6 @@ import { linkBadge, myBadge, setPin, setupPath, typeCode } from './badge-setup.t
 import { signInHolder } from './holder.ts';
 import { cloneEdited } from './kiosk.ts';
 import { pairScanner } from './pair.ts';
-import { d1 } from './platform-root.ts';
 
 /** A scanning session accepting these templates, with staff sign-in on. */
 export async function makeSession(
@@ -58,6 +57,10 @@ export async function pairedHandheld(api: Api, browser: Browser, sessionId: stri
     Object.assign(window, { PassBookNative: { onmessage: null, postMessage() {} } });
   });
   await pairScanner(page, device.pairing.code);
+  // Join returns before the device cookie is set; a direct device call needs the session to answer.
+  await expect
+    .poll(() => page.evaluate(async () => (await fetch('/api/v1/scan/session')).status))
+    .toBe(200);
   return { context, page };
 }
 
@@ -130,7 +133,12 @@ export function doorTemplate(
   return cloneEdited(api, orgId, GENERIC_BLUEPRINT, uid('BL20 door'), (m) => {
     for (const b of m.bindings)
       if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{pass.scanCode}}';
-    m.inputs.properties.tier = { type: 'string', 'x-label': 'Tier', maxLength: 20 };
+    m.inputs.properties.tier = {
+      type: 'string',
+      'x-label': 'Tier',
+      maxLength: 20,
+      'x-scan': 'door',
+    };
     m.scan = {
       ...m.scan,
       actions:
@@ -142,12 +150,9 @@ export function doorTemplate(
   });
 }
 
-/** The scan code the pass carries. */
-export function scanCodeOf(passId: string): string {
-  const code = d1<{ scan_code: string }>(`SELECT scan_code FROM passes WHERE id = '${passId}'`)[0]
-    ?.scan_code;
-  if (!code) throw new Error(`pass ${passId} has no scan code`);
-  return code;
+/** The scan code the pass carries: its barcode message in the pass file (the column holds only a digest). Read before rolling is enabled. */
+export function scanCodeOf(api: Api, passId: string): Promise<string> {
+  return walletBarcode(api, passId);
 }
 
 /** A manager's badge, linked and onboarded: the holder signs in, enters the setup code and sets a PIN. */
@@ -165,7 +170,7 @@ export async function onboardedBadge(api: Api, browser: Browser, orgId: string, 
   } finally {
     await holder.close();
   }
-  return { ...badge, code: scanCodeOf(badge.passId) };
+  return { ...badge, code: await scanCodeOf(api, badge.passId) };
 }
 
 /** The barcode message of the pass a phone would add to Wallet now: the pass file from the holder's link. */

@@ -87,6 +87,13 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'POST', path: `${o}/wallet-accounts/google/managed`, body: { mode: 'live' } },
     { method: 'GET', path: `${o}/wallet-health` },
     { method: 'POST', path: `${o}/wallet-health/google/recheck` },
+    { method: 'GET', path: `${o}/notices` },
+    {
+      method: 'PUT',
+      path: `${o}/notices/${ID}/dismissal`,
+      body: { updateId: ID },
+      ownRowMissing: 'NOTICE_NOT_FOUND',
+    },
     // Last: closing the org makes every billing row after it answer ORG_NOT_FOUND.
     { method: 'POST', path: `${o}/billing/close` },
   ];

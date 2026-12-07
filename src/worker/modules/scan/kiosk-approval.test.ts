@@ -42,6 +42,7 @@ const refusalOf = (over: Partial<LastRefusal> = {}): LastRefusal => ({
   passId: 'pass-1',
   reason: 'capacity_full',
   at: f.kit.clock.now(),
+  overridable: true,
   ...over,
 });
 const resolved = async (read: unknown) => {

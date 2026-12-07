@@ -32,7 +32,7 @@ test('a holder LiveCode admits at the door and the static code of the same pass 
   try {
     await signInAs(page, door);
     const passId = pass.id as string;
-    const staticCode = scanCodeOf(passId);
+    const staticCode = await scanCodeOf(api, passId);
     const enabled = await api.send('POST', `/api/v1/passes/${passId}/rolling`, {});
     expect(enabled.ok).toBe(true);
 

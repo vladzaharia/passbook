@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { recentAdminApi, recentAdminState, uid } from './helpers/api.ts';
-import { entries, issue, memberTemplate, pairedKiosk } from './helpers/kiosk.ts';
-import { hardwareCode } from './helpers/scan-input.ts';
+import { action, entries, issue, memberTemplate, pairedKiosk } from './helpers/kiosk.ts';
+import { publishTemplateVersion } from './helpers/releases.ts';
 import { readSeed } from './helpers/seed.ts';
 
 // SK20_SHOTS=<dir> also writes the panel at three widths in both themes.
@@ -20,7 +20,12 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
   const orgId = readSeed().org.id;
   // A lesson runs in Test mode, so the Lobby it opens on is a Test Lobby.
   const asTest = { 'x-passbook-mode': 'test' };
-  const template = await memberTemplate(api, orgId, undefined, 'test');
+  // Accepted here resolves each template's active version, which only a live release sets; the Test release issues.
+  const live = await memberTemplate(api, orgId);
+  const template = {
+    id: live.id,
+    release: await publishTemplateVersion(api, orgId, live.id, live.release.version, 'test'),
+  };
   const session = await api.send(
     'POST',
     '/api/v1/scanning-sessions',
@@ -58,7 +63,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     asTest,
   );
   const lobby = { session, device, code: device.pairing.code as string };
-  const { context, page: lobbyPage } = await pairedKiosk(browser, lobby.code);
+  const { context, page: lobbyPage } = await pairedKiosk(browser, lobby.code, { camera: true });
   const admin = await browser.newContext({
     storageState: await recentAdminState(),
     reducedMotion: 'reduce',
@@ -123,9 +128,21 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     await expect(lobbyPage.getByTestId('kiosk-howto')).toBeVisible();
     await panel.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(step('How to scan')).toBeVisible();
-    const memberId = uid('MEM').toUpperCase();
-    await issue(api, orgId, template, { holder: 'Mira Okafor', memberId }, undefined, 'test');
-    await hardwareCode(lobbyPage, memberId);
+    // The screen reaches the server with the Lobby's 30 s heartbeat, but a check-in shows for 4 s. The
+    // Find me list stays up until the guest is idle, so a heartbeat reports it and the step ticks.
+    const email = `${uid('guest')}@example.test`;
+    await issue(
+      api,
+      orgId,
+      template,
+      { holder: 'Mira Okafor', memberId: uid('MEM'), email },
+      email,
+      'test',
+    );
+    await action(lobbyPage, 'findMe').click();
+    await lobbyPage.getByLabel('Email').fill(email);
+    await lobbyPage.getByTestId('kiosk-lookup-go').click();
+    await expect(lobbyPage.getByTestId('kiosk-chooser')).toBeVisible();
     await expect(panel.getByRole('heading', { name: 'Lesson done' })).toBeVisible({
       timeout: 60_000,
     });

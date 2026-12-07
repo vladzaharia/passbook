@@ -48,6 +48,7 @@ describe('amr literal patterns', () => {
     "WHERE s.amr <> 'oidc'",
     "WHERE s.amr != 'oidc'",
     "WHERE s.amr NOT IN ('oidc')",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the scanned text is a template literal's source
     'WHERE amr NOT IN ${list}',
     "if ('oidc' <> row.amr) {}",
     "if (a.amr !== 'magic_link') {}",
