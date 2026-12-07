@@ -20,6 +20,8 @@ import { createLessonStore, type LessonEngine } from './create-store.ts';
 import { setDock } from './dock-store.ts';
 import type { RouteRef } from './machine.ts';
 import { LessonPanel } from './panel.tsx';
+import { startInvites } from './entities/invite.ts';
+import { startImports } from './entities/pass-import.ts';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
 import { useSetLessonProgress } from './progress.ts';
 
@@ -206,6 +208,8 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
+      startImports(request.resume);
+      startInvites(request.resume);
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);
     })();

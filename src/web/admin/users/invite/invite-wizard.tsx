@@ -147,6 +147,7 @@ export function InviteWizard({
       ) : null}
       {w.id === 'access' ? access.node(w.errors) : null}
       {w.id === 'review' ? (
+        <div data-tour="mb-review">
         <WizardReview
           onEdit={w.go}
           sections={[
@@ -163,6 +164,7 @@ export function InviteWizard({
             { id: 'access', title: access.title, items: access.review },
           ]}
         />
+        </div>
       ) : null}
     </WizardDialog>
   );
