@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Nfc, ShieldX } from 'lucide-react';
 import { useState } from 'react';
 import type { MyTag } from '@/shared/contracts/me.ts';
+import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { reportTagLostConfirm } from '../lib/confirms.ts';
 import { formatShortDate } from '../lib/format.ts';
 import {
@@ -21,9 +22,11 @@ const nameOf = (tag: MyTag) => tag.label ?? 'Tag';
 const masked = (tag: MyTag) => `•• ${tag.hint}`;
 
 function metaOf(tag: MyTag): string {
-  if (tag.lostAt !== null) return `${masked(tag)} · Reported ${formatShortDate(tag.lostAt)}`;
+  const tier = TAG_COPY.tier[tag.tier];
+  if (tag.lostAt !== null)
+    return `${tier} · ${masked(tag)} · Reported ${formatShortDate(tag.lostAt)}`;
   const opens = tag.scope === 'user' ? 'All your passes' : 'This pass';
-  return `${opens} · ${masked(tag)} · Added ${formatShortDate(tag.boundAt)}`;
+  return `${tier} · ${opens} · ${masked(tag)} · Added ${formatShortDate(tag.boundAt)}`;
 }
 
 /** The tags that open this pass. A holder reports one lost; only the org restores it. */
