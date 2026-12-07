@@ -26,6 +26,7 @@ import './kiosk-screens.css';
 import './kiosk-home.css';
 import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
+import './kiosk-view-short.css';
 import './kiosk-idle.css';
 import './kiosk-controls.css';
 
