@@ -261,7 +261,7 @@ public final class WebSurface implements BridgeEmitter {
                 if (!mainFrame || !trusted(origin.toString())) return;
                 if (message.getType() != WebMessageCompat.TYPE_STRING) return;
                 String data = message.getData();
-                if (data == null || data.length() > 8192) return;
+                if (data == null || data.length() > 65536) return;
                 try {
                     JSONObject json = new JSONObject(data);
                     if (session.accept(json, proxy)) listener.command(json);

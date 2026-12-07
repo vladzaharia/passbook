@@ -295,9 +295,10 @@ final class CustomerDisplayBridge {
 
     /** One strict-JSON object and nothing after it, or null. org.json alone also takes single quotes, bare keys and comments. */
     private static JSONObject parseObject(String text) {
-        if (!StrictJson.isStrict(text) || !text.stripLeading().startsWith("{")) return null;
+        String strict = StrictJson.normalize(text);
+        if (strict == null || !strict.stripLeading().startsWith("{")) return null;
         try {
-            JSONTokener tokener = new JSONTokener(text);
+            JSONTokener tokener = new JSONTokener(strict);
             Object value = tokener.nextValue();
             return value instanceof JSONObject object ? object : null;
         } catch (JSONException e) {
