@@ -121,7 +121,7 @@ export async function syncBatch(
     .map((item, index) => ({ item, index }))
     .sort((a, b) => a.item.clientTs - b.item.clientTs || a.index - b.index);
   const results: Result[] = [];
-  const openSealed = sealOpener(ctx, actor);
+  const openSealed = sealOpener(ctx, actor, 'scan');
   const sessionId = scopeSessionId(actor);
   const changes = sessionId ? await sessionChanges(ctx.env.DB, sessionId) : [];
   // Both are kept by the server, none by the device: the last list it served, and the last contact (any

@@ -1,3 +1,4 @@
+import { clearModes } from '../machine/mode-store.ts';
 import { forgetShell } from '../offline/sw-shell.ts';
 import type { LocalStores } from '../offline/wipe.ts';
 
@@ -18,6 +19,7 @@ export async function wipeForType(
   storage: Storage | undefined = safeStorage(),
 ): Promise<void> {
   void forgetShell();
+  clearModes();
   await Promise.all([stores.unsure.clear(), stores.roster.clear(), stores.meta.clear()]);
   if (!storage) return;
   const doomed: string[] = [];
