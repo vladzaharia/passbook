@@ -51,6 +51,8 @@ final class DeviceModePolicy {
      * with an intent matches {@code op:intent}; a non-string intent is refused, so it cannot be used to slip past.
      */
     static boolean isOpAllowed(Profile profile, String op, Object intent) {
+        // The backlight is page-owned only on the locking types; staff types refuse it although they allow every other op.
+        if ("brightness".equals(op) && !profile.locks()) return false;
         if (!profile.locks()) return true;
         if (op == null || op.isEmpty()) return false;
         if (intent != null && !(intent instanceof String)) return false;

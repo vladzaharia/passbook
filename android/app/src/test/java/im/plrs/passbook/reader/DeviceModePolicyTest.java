@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -52,7 +53,33 @@ public class DeviceModePolicyTest {
             for (String op : List.of("signIn", "lockTask", "openSettings", "apdu", "anythingNew")) {
                 assertTrue(type + " " + op, profile.allows(op, null));
             }
-            assertTrue(profile.allows("tagSession", "program"));        }
+            assertTrue(profile.allows("tagSession", "program"));
+            assertFalse(type + " brightness", profile.allows("brightness", null));
+        }
+    }
+
+    @Test public void brightnessIsPageOwnedOnLockedTypesOnly() {
+        for (String type : List.of("scanner", "operator")) assertFalse(type, DeviceModePolicy.of(type).allows("brightness", null));
+        for (String type : List.of("customer", "monitor", "kiosk", "unknown-future-type")) {
+            assertTrue(type, DeviceModePolicy.of(type).allows("brightness", null));
+        }
+        // The profile an unmanaged device (no stored type) reads as is the scanner.
+        assertFalse(DeviceModePolicy.of(null).allows("brightness", null));
+    }
+
+    /** B0 only declares the op: advertising `brightness` while `restoreBrightness` does nothing would leave a page-set level behind. */
+    @Test public void noBrightnessFeatureWhileRestoreBrightnessIsANoOp() throws Exception {
+        Path dir = Path.of("src/main/java/im/plrs/passbook/reader");
+        boolean restores = false, advertises = false;
+        try (var files = Files.list(dir)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+                if (file.getFileName().toString().equals("DeviceModePolicy.java")) continue;
+                String source = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
+                if (source.contains("\"restoreBrightness\"") || source.contains("restoreBrightness(")) restores = true;
+                if (source.contains("\"brightness\"")) advertises = true;
+            }
+        }
+        assertTrue("brightness is advertised but restoreBrightness is a no-op", !advertises || restores);
     }
 
     @Test public void lockedTypesAllowOnlyTheListedOps() {
