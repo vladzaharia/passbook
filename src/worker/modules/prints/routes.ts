@@ -19,7 +19,7 @@ import { tenantPassForRead, tenantPassForWrite } from '../passes/pass-access.ts'
 import { openPublicAsset } from '../public/service.ts';
 import { printPageModel } from './page.ts';
 import { printPageScene } from './page-scene.ts';
-import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
+import { PDF_HEADERS } from './pdf-headers.ts';
 import { openPrintArt, PRINT_ART_HEADERS } from './print-art.ts';
 import { adminWriter } from './repo-write.ts';
 import { registerBulkPrintRoutes } from './routes-bulk.ts';
@@ -164,7 +164,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
       const { pass, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
       const writer = adminWriter(authority, actorFor(c));
       const { face, turn } = c.req.valid('query');
-      const pdf = await ticketPdf(ctx, pass, 'staff', writer, {
+      const pdf = await (await import('./pdf-service.ts')).ticketPdf(ctx, pass, 'staff', writer, {
         face,
         turn: turn === '180' ? 180 : 0,
       });
