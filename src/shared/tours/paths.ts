@@ -115,6 +115,7 @@ export const PATHS: readonly LessonPath[] = [
     entries: [
       lesson('open-a-door', 12),
       lesson('set-up-a-lobby', 13),
+      lesson('open-the-lobby', 6),
       lesson('write-a-waiver', 5, { more: true }),
     ],
   },

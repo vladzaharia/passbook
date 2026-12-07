@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
 import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
 import { kioskDevice, kioskSession, kioskStatus } from './test-fixtures.ts';
@@ -71,7 +72,10 @@ function setup(opts: Setup) {
   });
 }
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  resetModeForTests();
+});
 
 describe('kiosk page', () => {
   it('shows the chip, battery, counts and the mirror for an online kiosk', async () => {
@@ -152,6 +156,20 @@ describe('kiosk page', () => {
     fail = false;
     await act(() => vi.advanceTimersByTimeAsync(60_000));
     await waitFor(() => expect(screen.queryByText('Not updating')).toBeNull());
+  });
+});
+
+describe('kiosk page lesson button', () => {
+  it('offers Rehearse on a Test Lobby', async () => {
+    setMode('test');
+    setup({});
+    expect(await screen.findByRole('button', { name: 'Rehearse' })).toBeEnabled();
+  });
+
+  it('hides Rehearse on a live Lobby', async () => {
+    setup({});
+    await screen.findByRole('button', { name: 'Pause' });
+    expect(screen.queryByRole('button', { name: 'Rehearse' })).toBeNull();
   });
 });
 

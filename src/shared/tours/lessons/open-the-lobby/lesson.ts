@@ -24,7 +24,7 @@ export const lesson = defineLesson({
   area: 'Scanning',
   minutes: 6,
   scope: 'org',
-  paths: [],
+  paths: ['set-up-a-lobby'],
   routes: ['/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'],
   needs: { caps: ['scanning:manage'], features: ['scanning.selfCheckIn'] },
   chapters: [
