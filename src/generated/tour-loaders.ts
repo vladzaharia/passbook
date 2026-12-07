@@ -4,5 +4,6 @@ export const TOUR_LOADERS = {
 } as const;
 
 export const LESSON_LOADERS = {
+  "design-a-pass": () => import('../shared/tours/lessons/design-a-pass/lesson.ts'),
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
 } as const;

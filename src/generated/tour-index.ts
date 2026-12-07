@@ -8,6 +8,7 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"design-a-pass","kind":"lesson","version":1,"title":"Design a pass","area":"Templates","minutes":20,"scope":"org","paths":["design-a-pass"],"routes":["/admin/o/$orgId/templates/$templateId_/design"],"needs":{"caps":["templates:author"]},"chapters":[{"title":"Colors","minutes":4,"steps":5},{"title":"Inputs","minutes":5,"steps":5},{"title":"Fields","minutes":4,"steps":4},{"title":"Stamps","minutes":3,"steps":2},{"title":"Save","minutes":4,"steps":2}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
 ] as const satisfies readonly LessonMeta[];
 

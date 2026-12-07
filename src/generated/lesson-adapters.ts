@@ -4,4 +4,5 @@ export const ENTITY_ADAPTERS = {
   "api-key": () => import('../web/ui/lesson/entities/api-key.ts'),
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),
+  "template-version": () => import('../web/ui/lesson/entities/template-version.ts'),
 } as const;
