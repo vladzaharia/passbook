@@ -206,11 +206,22 @@ export async function makeHost(api: Api, orgId: string, displayName: string) {
 }
 
 /** A paired kiosk page on a tablet-size viewport. */
-export async function pairedKiosk(browser: Browser, code: string) {
+export async function pairedKiosk(browser: Browser, code: string, opts?: { camera?: boolean }) {
   const context = await browser.newContext({
     reducedMotion: 'reduce',
     viewport: { width: 1024, height: 768 },
   });
+  // Without a camera the Lobby has no way to read a wallet or print, so Accepted here and How to scan stay off.
+  if (opts?.camera)
+    await context.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        canvas.getContext('2d')?.fillRect(0, 0, 640, 480);
+        return canvas.captureStream(5);
+      };
+    });
   const page = await context.newPage();
   await pairScanner(page, code);
   await expect(page.getByTestId('kiosk-root')).toBeVisible();

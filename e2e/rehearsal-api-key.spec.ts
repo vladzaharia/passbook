@@ -1,7 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
-import { type Api, apiAs, uid } from './helpers/api.ts';
+import { type Api, apiAs, recentAdminState, uid } from './helpers/api.ts';
 
-test.use({ storageState: 'e2e/.auth/admin.json' });
 // A failure trace would keep the create response, which holds a Test secret.
 test.use({ trace: 'off' });
 test.setTimeout(240_000);
@@ -103,8 +102,11 @@ async function keys(api: Api, orgId: string, state: 'live' | 'revoked') {
 }
 
 test('create-an-api-key: the lesson ends on a revoked Test key, and Discard keeps it revoked', async ({
-  page,
+  browser,
 }) => {
+  // Minting a key needs a sign-in under ten minutes old; the shared admin session is as old as the run.
+  const context = await browser.newContext({ storageState: await recentAdminState() });
+  const page = await context.newPage();
   const { orgId, api } = await freshOrg(page);
   try {
     await makeTheKey(page, orgId);
@@ -123,5 +125,6 @@ test('create-an-api-key: the lesson ends on a revoked Test key, and Discard keep
       TEST,
     );
     await api.dispose();
+    await context.close();
   }
 });
