@@ -301,11 +301,7 @@ export function ScanVisualGallery() {
   if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;
   if (surface === 'offline')
-    return (
-      <OfflineVisual
-        scenario={OFFLINE_SCENARIOS.find((c) => c === params.get('case')) ?? 'queued'}
-      />
-    );
+    return <OfflineVisual scenario={pick(OFFLINE_SCENARIOS, params.get('case'), 'queued')} />;
   if (surface === 'tags')
     return (
       <TagVisual
