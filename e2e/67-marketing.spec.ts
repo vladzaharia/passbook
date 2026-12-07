@@ -20,11 +20,15 @@ const PAGES = [
 const newMail = (before: Set<string>) =>
   [...snapshotMail()].filter((f) => !before.has(f)).map((f) => readFileSync(f, 'utf8'));
 
+let sent = 0;
+
+/** Each submit uses its own address: a second request from one address is a repeat and keeps the first one's fields. */
 async function fill(page: Page, org: string) {
   await page.getByLabel('Name').fill('Alex Morgan');
-  await page.getByLabel('Work email').fill('alex@example.test');
+  await page.getByLabel('Work email').fill(`alex.${Date.now()}.${++sent}@example.test`);
   await page.getByLabel('Organization').fill(org);
   await page.getByLabel('What is the pass for?').selectOption('Memberships');
+  await page.getByLabel('Members or visitors a year').selectOption('Under 500');
   await page.getByLabel('Message').fill('We run a climbing gym.');
 }
 

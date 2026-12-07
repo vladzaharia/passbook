@@ -197,10 +197,11 @@ describe('org sign-on: the org checks', () => {
 
   it('answers the unit checks at each choke point', async () => {
     const ctx = createServiceContext(env, { clock });
-    const scoped = { ...ctx, scope: { orgId: orgA, check: { done: false } } };
+    const scope = { orgId: orgA, check: { done: false } };
+    const scoped = { ...ctx, orgScope: () => scope };
     expect(await getOrgAccess(scoped, userId, orgA)).not.toBeNull();
     expect(await getOrgAccess(scoped, userId, orgB)).toBeNull();
-    expect(scoped.scope.check.done).toBe(true);
+    expect(scope.check.done).toBe(true);
     await expect(requireOrgCapability(scoped, userId, orgB, 'org:read')).rejects.toMatchObject({
       status: 404,
     });

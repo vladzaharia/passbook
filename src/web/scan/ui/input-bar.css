@@ -52,3 +52,10 @@
 .scan-shell:has(.scan-sheet .scan-result[data-kind="refused"]) .scan-input-bar {
   background: var(--w-bad-sheet);
 }
+
+/* Keying: the bar holds its place, dimmed like a disabled control, and takes no input. */
+.scan-input-bar[data-inert] {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}

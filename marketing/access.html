@@ -52,12 +52,25 @@
     <div class="panel tone-raised notched acc-ticket" id="acc-ticket">
       <div class="acc-head"><span class="label">Request access</span><span class="acc-no" aria-hidden="true">PB</span></div>
       <form class="acc-form perf" id="acc-form" method="post" action="/access">
-        <div class="acc-f"><label for="a-name">Name</label><input id="a-name" name="name" type="text" maxlength="120" autocomplete="name" required><p class="acc-err" id="a-name-e" role="alert"></p></div>
+        <div class="acc-row">
+          <div class="acc-f"><label for="a-name">Name</label><input id="a-name" name="name" type="text" maxlength="120" autocomplete="name" required><p class="acc-err" id="a-name-e" role="alert"></p></div>
+          <div class="acc-f"><label for="a-role">Role <span class="acc-opt">Optional</span></label><input id="a-role" name="role" type="text" maxlength="120" autocomplete="organization-title"></div>
+        </div>
         <div class="acc-f"><label for="a-email">Work email</label><input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="acc-err" id="a-email-e" role="alert"></p></div>
-        <div class="acc-f"><label for="a-org">Organization</label><input id="a-org" name="org" type="text" maxlength="160" autocomplete="organization" required><p class="acc-err" id="a-org-e" role="alert"></p></div>
+        <div class="acc-row">
+          <div class="acc-f"><label for="a-org">Organization</label><input id="a-org" name="org" type="text" maxlength="160" autocomplete="organization" required><p class="acc-err" id="a-org-e" role="alert"></p></div>
+          <div class="acc-f"><label for="a-url">Website <span class="acc-opt">Optional</span></label><input id="a-url" name="orgUrl" type="text" inputmode="url" maxlength="300" autocomplete="url"></div>
+        </div>
         <div class="acc-f"><label for="a-for">What is the pass for?</label>
           <span class="acc-sel"><select id="a-for" name="purpose" required><option value="" selected disabled>Choose one</option><option>Memberships</option><option>Events and tickets</option><option>Loyalty and stamps</option><option>Visitors and staff</option><option>Something else</option></select></span><p class="acc-err" id="a-for-e" role="alert"></p></div>
+        <div class="acc-row acc-row-size">
+          <div class="acc-f"><label for="a-size">Members or visitors a year</label>
+            <span class="acc-sel"><select id="a-size" name="size" required><option value="" selected disabled>Choose one</option><option value="under-500">Under 500</option><option value="500-5000">500 to 5,000</option><option value="5000-50000">5,000 to 50,000</option><option value="over-50000">More than 50,000</option><option value="unsure">Not sure</option></select></span><p class="acc-err" id="a-size-e" role="alert"></p></div>
+          <div class="acc-f"><label for="a-plan">Plan <span class="acc-opt">Optional</span></label>
+            <span class="acc-sel"><select id="a-plan" name="plan"><option value="unsure" selected>Not sure</option></select></span></div>
+        </div>
         <div class="acc-f"><label for="a-msg">Message <span class="acc-opt">Optional</span></label><textarea id="a-msg" name="message" rows="3" maxlength="600" autocomplete="off"></textarea></div>
+        <input id="a-tz" name="timeZone" type="hidden" value="">
         <div class="acc-hp" aria-hidden="true"><label for="a-site">Website</label><input id="a-site" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <div id="acc-turnstile" class="acc-ts"></div>
         <button class="btn btn-primary acc-send" type="submit">Send request</button>

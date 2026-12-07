@@ -81,6 +81,7 @@
   .cover-art .wl-art {
     width: 100%;
     height: auto;
+    --art-h: 75cqw;
     aspect-ratio: 4 / 3;
   }
   .seat-line {
@@ -128,6 +129,7 @@
   .anatomy-art .wl-art {
     width: 100%;
     height: auto;
+    --art-h: 75cqw;
     aspect-ratio: 4 / 3;
   }
   .moods {

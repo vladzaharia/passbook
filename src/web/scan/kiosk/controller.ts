@@ -9,8 +9,9 @@ import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody } from './heartbeat.ts';
 import { heartbeatHalt } from './heartbeat-halt.ts';
+import { createBeatTrigger } from './heartbeat-trigger.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
-import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
+import { cleanupOf, heartbeatScreen, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
@@ -47,6 +48,12 @@ export function createKioskController(deps: KioskDeps) {
   let haltSeq = 0;
   let beatFails = 0;
   let pollFails = 0;
+  const beatTrigger = createBeatTrigger(
+    clock,
+    () => heartbeatScreen(state),
+    () => !stopped && beatFails === 0 && state.net.online,
+    () => void heartbeat(),
+  );
   const listeners = new Set<() => void>();
   const pending = new Map<string, number>();
 
@@ -116,6 +123,7 @@ export function createKioskController(deps: KioskDeps) {
     arm();
     if (changed) for (const l of listeners) l();
     for (const fx of step.effects) void runEffect(fx, env);
+    beatTrigger.check();
   }
 
   const setOnline = (online: boolean) => {
@@ -157,6 +165,8 @@ export function createKioskController(deps: KioskDeps) {
     !(error instanceof ScanApiError) || error.status === 0 || error.status >= 500;
 
   async function heartbeat() {
+    if (beat !== null) clock.clearTimeout(beat);
+    beatTrigger.begin(heartbeatScreen(state));
     try {
       const body = heartbeatBody(state, deps.camera?.() ?? 'unknown', await deps.battery?.());
       const seq = haltSeq;
@@ -175,11 +185,9 @@ export function createKioskController(deps: KioskDeps) {
       lapsed(error);
       if (unreachable(error)) setOnline(false);
     }
-    if (!stopped)
-      beat = clock.setTimeout(
-        () => void heartbeat(),
-        backoff(T.HEARTBEAT, beatFails, 4 * T.HEARTBEAT),
-      );
+    const wait = backoff(T.HEARTBEAT, beatFails, 4 * T.HEARTBEAT);
+    if (!stopped) beat = clock.setTimeout(() => void heartbeat(), wait);
+    beatTrigger.end();
   }
 
   async function pollOnce() {

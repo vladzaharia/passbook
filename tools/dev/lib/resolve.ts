@@ -131,6 +131,10 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
     return row?.id == null ? undefined : String(row.id);
   },
   userId: async (c) => id((await list(await c.platform(), '/api/v1/users?limit=1'))[0]),
+  incidentId: async (c) =>
+    id((await list(await c.platform(), '/api/v1/status/incidents?limit=1'))[0]),
+  accessRequestId: async (c) =>
+    id((await list(await c.platform(), '/api/v1/platform/access-requests?limit=1'))[0]),
   groupKey: async (c) => {
     const res = await (await c.platform()).get('/api/v1/platform/idp/groups');
     if (!res.ok()) return undefined;

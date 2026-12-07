@@ -34,7 +34,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/auth/repo-sessions.ts': {
     reason:
-      "sign-in creates the session (no principal exists yet); idle slide is on the allowlist; sign-out revokes the caller's own session; the Polaris ID sync ends sessions whose role the owner took away, and moves that person's access revision so the keys they made as an admin end (a system job, no principal); turning break-glass off or rotating its token ends the break-glass sessions (amr = 'breakglass' only, a system check with no principal); ending a person's sessions or rebinding a staff link ends the live tag job of the device it revokes (D15, pinned to the job id and state, no principal)",
+      "sign-in creates the session (no principal exists yet); idle slide is on the allowlist; sign-out revokes the caller's own session; the Polaris ID sync ends sessions whose role the owner took away, and moves that person's access revision so the keys they made as an admin end (a system job, no principal); turning break-glass off or rotating its token ends the break-glass sessions (amr = 'breakglass' only, a system check with no principal); ending a person's sessions or rebinding a staff link ends the live tag job of the device it revokes (D15, pinned to the job id and state, no principal); ending a person's org sign-on access after their membership in an org ended revokes that user's org_sso rows, staff-link scanners and their live tag jobs for that org (a system step, fenced to the user and org in SQL)",
   },
   'src/worker/modules/auth/repo.ts': {
     reason:
