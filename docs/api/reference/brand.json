@@ -1,10 +1,11 @@
 {
   "brand.getBrand": {
-    "description": "The organization's brand kit: accent color, mark level and web logo.",
+    "description": "The organization's brand kit: accent color, pass code digit color, mark level and web logo.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "name": "Northwind Kids",
       "accent": "#ffc400",
+      "passCodeDigitColor": "#112a4a",
       "webLogo": {
         "url": "/brand/0193a1b2-7c00-7000-8000-0000000000a1/9f2c4e1a7b3d.png",
         "w": 480,
@@ -19,9 +20,10 @@
     }
   },
   "brand.patchBrand": {
-    "description": "Sets the accent color and the mark level. Send only the fields to change.",
+    "description": "Sets the accent color, the pass code digit color and the mark level. Send only the fields to change.",
     "request": {
       "accent": "#ffc400",
+      "passCodeDigitColor": "#112a4a",
       "mark": "full",
       "configRevision": 3
     },
@@ -35,6 +37,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -82,6 +85,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -125,6 +129,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {

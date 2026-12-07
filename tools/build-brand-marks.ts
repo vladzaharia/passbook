@@ -78,6 +78,8 @@ export interface BrandMarks {
   tokens: Record<'light' | 'dark', string[]>;
   /** id -> [light, dark] foil entries for the css. */
   foils: Record<string, { light: Theme; dark: Theme; tagFace?: string; paint?: Source['paint'] }>;
+  /** The pass-code digit colour default per theme (brands.json quadcode `digitDefault`). */
+  digit: { light: string; dark: string };
 }
 
 /** An element that repeats `style` (invalid; browsers keep the first) gets one merged declaration list. */
@@ -193,7 +195,8 @@ export function composeBrandMarks(root: string): BrandMarks {
       tokens[t].push(`  ${name}: ${hex};`);
     }
   }
-  return { marks, modes, foils, tokens };
+  if (!digit) throw new Error('brands.json: quadcode has no code.digitDefault');
+  return { marks, modes, foils, tokens, digit };
 }
 
 /** Every value written into the css must be a plain hex colour. */
@@ -269,6 +272,14 @@ export const MODE: ModeMarkData = ${JSON.stringify(modes[id], null, 2)};
   return files;
 }
 
+/** The digit colour defaults as a module, so shared code (Console, SSR, scanner) never hard-codes them. */
+export function passCodeDigitTs({ digit }: BrandMarks): string {
+  return `${HEADER}
+
+export const DIGIT_DEFAULT = ${JSON.stringify(digit)} as const;
+`;
+}
+
 const vars = (id: string, t: Theme, tagFace?: string, paint?: PaintTheme): string[] => [
   ...(paint
     ? [
@@ -316,4 +327,5 @@ if (import.meta.main) {
   for (const [file, text] of Object.entries(brandMarksFiles(brands)))
     writeFileSync(resolve(out, file), text);
   writeFileSync(resolve(root, 'src/generated/brand-marks.css'), brandMarksCss(brands));
+  writeFileSync(resolve(root, 'src/generated/pass-code-digit.ts'), passCodeDigitTs(brands));
 }

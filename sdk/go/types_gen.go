@@ -1109,16 +1109,17 @@ type BrandPassImagesUploadParams struct {
 }
 
 type BrandRetrieveResponse struct {
-	OrgID          string         `json:"orgId"`
-	Name           string         `json:"name"`
-	Accent         *string        `json:"accent"`
-	WebLogo        map[string]any `json:"webLogo"`
-	SupportEmail   *string        `json:"supportEmail"`
-	SupportURL     *string        `json:"supportUrl"`
-	Mark           string         `json:"mark"`
-	MarkChosen     string         `json:"markChosen"`
-	MarkAllowed    []string       `json:"markAllowed"`
-	ConfigRevision int64          `json:"configRevision"`
+	OrgID              string         `json:"orgId"`
+	Name               string         `json:"name"`
+	Accent             *string        `json:"accent"`
+	PassCodeDigitColor *string        `json:"passCodeDigitColor"`
+	WebLogo            map[string]any `json:"webLogo"`
+	SupportEmail       *string        `json:"supportEmail"`
+	SupportURL         *string        `json:"supportUrl"`
+	Mark               string         `json:"mark"`
+	MarkChosen         string         `json:"markChosen"`
+	MarkAllowed        []string       `json:"markAllowed"`
+	ConfigRevision     int64          `json:"configRevision"`
 }
 
 type BrandRetrieveResult = BrandRetrieveResponse
@@ -1126,9 +1127,10 @@ type BrandRetrieveResult = BrandRetrieveResponse
 type BrandUpdateBody = BrandUpdateParams
 
 type BrandUpdateParams struct {
-	Accent         *string `json:"accent,omitempty"`
-	Mark           *string `json:"mark,omitempty"`
-	ConfigRevision *int64  `json:"configRevision,omitempty"`
+	Accent             *string `json:"accent,omitempty"`
+	PassCodeDigitColor *string `json:"passCodeDigitColor,omitempty"`
+	Mark               *string `json:"mark,omitempty"`
+	ConfigRevision     *int64  `json:"configRevision,omitempty"`
 }
 
 type BrandUpdateResult = Org
@@ -8323,15 +8325,16 @@ type Org struct {
 }
 
 type OrgBranding struct {
-	Accent       *string                `json:"accent,omitempty"`
-	SupportEmail *string                `json:"supportEmail,omitempty"`
-	SupportURL   *string                `json:"supportUrl,omitempty"`
-	PassColors   *OrgBrandingPassColors `json:"passColors,omitempty"`
-	Logo         *OrgBrandingLogo       `json:"logo,omitempty"`
-	Icon         *OrgBrandingIcon       `json:"icon,omitempty"`
-	Web          *OrgBrandingWeb        `json:"web,omitempty"`
-	Mark         *string                `json:"mark,omitempty"`
-	LogoHasName  *bool                  `json:"logoHasName,omitempty"`
+	Accent             *string                `json:"accent,omitempty"`
+	PassCodeDigitColor *string                `json:"passCodeDigitColor,omitempty"`
+	SupportEmail       *string                `json:"supportEmail,omitempty"`
+	SupportURL         *string                `json:"supportUrl,omitempty"`
+	PassColors         *OrgBrandingPassColors `json:"passColors,omitempty"`
+	Logo               *OrgBrandingLogo       `json:"logo,omitempty"`
+	Icon               *OrgBrandingIcon       `json:"icon,omitempty"`
+	Web                *OrgBrandingWeb        `json:"web,omitempty"`
+	Mark               *string                `json:"mark,omitempty"`
+	LogoHasName        *bool                  `json:"logoHasName,omitempty"`
 }
 
 type OrgBrandingIcon struct {
@@ -8568,17 +8571,18 @@ type OrgsUpdatePassSetupParams struct {
 }
 
 type OrgsUpdatePassSetupParamsBrand struct {
-	Name              *string                                `json:"name,omitempty"`
-	Logo              map[string]any                         `json:"logo,omitempty"`
-	Icon              map[string]any                         `json:"icon,omitempty"`
-	WebLogo           map[string]any                         `json:"webLogo,omitempty"`
-	WebLogoSameAsLogo *bool                                  `json:"webLogoSameAsLogo,omitempty"`
-	PassColors        map[string]any                         `json:"passColors,omitempty"`
-	LogoHasName       *bool                                  `json:"logoHasName,omitempty"`
-	Accent            *string                                `json:"accent,omitempty"`
-	Mark              *string                                `json:"mark,omitempty"`
-	Support           *OrgsUpdatePassSetupParamsBrandSupport `json:"support,omitempty"`
-	Email             *OrgsUpdatePassSetupParamsBrandEmail   `json:"email,omitempty"`
+	Name               *string                                `json:"name,omitempty"`
+	Logo               map[string]any                         `json:"logo,omitempty"`
+	Icon               map[string]any                         `json:"icon,omitempty"`
+	WebLogo            map[string]any                         `json:"webLogo,omitempty"`
+	WebLogoSameAsLogo  *bool                                  `json:"webLogoSameAsLogo,omitempty"`
+	PassColors         map[string]any                         `json:"passColors,omitempty"`
+	LogoHasName        *bool                                  `json:"logoHasName,omitempty"`
+	Accent             *string                                `json:"accent,omitempty"`
+	PassCodeDigitColor *string                                `json:"passCodeDigitColor,omitempty"`
+	Mark               *string                                `json:"mark,omitempty"`
+	Support            *OrgsUpdatePassSetupParamsBrandSupport `json:"support,omitempty"`
+	Email              *OrgsUpdatePassSetupParamsBrandEmail   `json:"email,omitempty"`
 }
 
 type OrgsUpdatePassSetupParamsBrandEmail struct {
@@ -10161,16 +10165,17 @@ type PassSetupApple struct {
 }
 
 type PassSetupBrand struct {
-	Name        PassSetupBrandName        `json:"name"`
-	Logo        PassSetupBrandLogo        `json:"logo"`
-	Icon        PassSetupBrandIcon        `json:"icon"`
-	WebLogo     PassSetupBrandWebLogo     `json:"webLogo"`
-	PassColors  PassSetupBrandPassColors  `json:"passColors"`
-	LogoHasName PassSetupBrandLogoHasName `json:"logoHasName"`
-	Accent      PassSetupBrandAccent      `json:"accent"`
-	Mark        PassSetupBrandMark        `json:"mark"`
-	Support     PassSetupBrandSupport     `json:"support"`
-	Email       PassSetupBrandEmail       `json:"email"`
+	Name               PassSetupBrandName               `json:"name"`
+	Logo               PassSetupBrandLogo               `json:"logo"`
+	Icon               PassSetupBrandIcon               `json:"icon"`
+	WebLogo            PassSetupBrandWebLogo            `json:"webLogo"`
+	PassColors         PassSetupBrandPassColors         `json:"passColors"`
+	LogoHasName        PassSetupBrandLogoHasName        `json:"logoHasName"`
+	Accent             PassSetupBrandAccent             `json:"accent"`
+	PassCodeDigitColor PassSetupBrandPassCodeDigitColor `json:"passCodeDigitColor"`
+	Mark               PassSetupBrandMark               `json:"mark"`
+	Support            PassSetupBrandSupport            `json:"support"`
+	Email              PassSetupBrandEmail              `json:"email"`
 }
 
 type PassSetupBrandAccent struct {
@@ -10212,6 +10217,11 @@ type PassSetupBrandMark struct {
 }
 
 type PassSetupBrandName struct {
+	Value  *string `json:"value"`
+	Source string  `json:"source"`
+}
+
+type PassSetupBrandPassCodeDigitColor struct {
 	Value  *string `json:"value"`
 	Source string  `json:"source"`
 }
