@@ -142,7 +142,8 @@ export function createApiClient(deps: ApiClientDeps) {
       }
       throw error;
     }
-    if (isWrite) writeObserver?.(res.headers);
+    // A microtask: an observer's fault is reported as its own error and cannot make a committed write look failed.
+    if (isWrite && writeObserver) queueMicrotask(() => writeObserver?.(res.headers));
     onHeaders?.(res.headers);
     return data;
   }

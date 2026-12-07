@@ -5,10 +5,16 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createApiClient, observeWrites } from './api.ts';
-import { noteWebBuild, resetWebBuild, showStaleOnNavigation, useStaleShown } from './web-build.ts';
+import {
+  noteWebBuild,
+  resetWebBuild,
+  showStaleOnNavigation,
+  useStaleShown,
+  watchStaleNavigation,
+} from './web-build.ts';
 
 const page = 'aaaaaaaaaaaa';
 const other = 'bbbbbbbbbbbb';
@@ -78,6 +84,20 @@ describe('which requests note it', () => {
   });
 });
 
+describe('offline', () => {
+  it('shows nothing while the browser is offline', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { result } = renderHook(useStaleShown);
+    noteWebBuild(withId(other), page);
+    act(showStaleOnNavigation);
+    expect(result.current).toBe(false);
+    online.mockReturnValue(true);
+    act(showStaleOnNavigation);
+    expect(result.current).toBe(true);
+    online.mockRestore();
+  });
+});
+
 describe('navigation', () => {
   it('a preload shows nothing; a navigation to another path does', async () => {
     const root = createRootRoute();
@@ -87,7 +107,7 @@ describe('navigation', () => {
       routeTree: root.addChildren([a, b]),
       history: createMemoryHistory({ initialEntries: ['/'] }),
     });
-    router.subscribe('onBeforeNavigate', (e) => e.pathChanged && showStaleOnNavigation());
+    watchStaleNavigation(router);
     await router.load();
     const { result } = renderHook(useStaleShown);
     noteWebBuild(withId(other), page);

@@ -5,7 +5,7 @@ import { trackCurrentPath } from './lib/current-path.ts';
 import { viewTransitionOption } from './lib/motion.ts';
 import { guardOfflineChunks } from './lib/offline-routes.ts';
 import { parseSearch, stringifySearch } from './lib/search-codec.ts';
-import { showStaleOnNavigation, useStaleShown } from './lib/web-build.ts';
+import { useStaleShown, watchStaleNavigation } from './lib/web-build.ts';
 import { routeTree } from './routeTree.gen.ts';
 import { NotFoundPage, RouteError, StaleApp } from './ui/layout/lazy-error-pages.tsx';
 import { SessionEnded } from './ui/session-ended.tsx';
@@ -36,7 +36,7 @@ export function createAppRouter(options: { queryClient: QueryClient; history?: R
     // Inside the router, so its Sign in can pass the unsaved-changes blocker.
     InnerWrap,
   });
-  router.subscribe('onBeforeNavigate', (e) => e.pathChanged && showStaleOnNavigation());
+  watchStaleNavigation(router);
   guardOfflineChunks(Object.values(router.routesById));
   trackCurrentPath(() => router.state.location.pathname);
   return router;

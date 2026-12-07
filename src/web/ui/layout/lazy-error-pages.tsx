@@ -38,7 +38,7 @@ export function StandaloneError(props: ErrorComponentProps) {
 export function StaleApp() {
   return (
     <ChunkBoundary>
-      <Pages.Stale />
+      <Pages.Stale page />
     </ChunkBoundary>
   );
 }

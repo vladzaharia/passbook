@@ -54,6 +54,15 @@ export interface ContextOptions {
 /** Share of successful requests that log `request.done`; every 4xx logs. */
 const SUCCESS_SAMPLE = 0.05;
 
+/** Keeps a background read alive past the response; without an execution context (unit tests) it simply runs. */
+function holdOpen(c: { executionCtx: ExecutionContext }, read: Promise<unknown>): void {
+  try {
+    c.executionCtx.waitUntil(read);
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('no ExecutionContext')) throw error;
+  }
+}
+
 /** Sets requestId, clock, ids, logger, nonce and auth stores on every request. */
 export function requestContext(options: ContextOptions) {
   return createMiddleware<AppBindings>(async (c, next) => {
@@ -83,8 +92,10 @@ export function requestContext(options: ContextOptions) {
       c.res = new Response(c.res.body, c.res);
       c.res.headers.set('x-passbook-build', build);
     }
-    if (carriesWebBuild(c.req.path, c.res)) {
-      const web = await webBuildId(c.env, new URL(c.req.url).origin, c.var.log);
+    if (carriesWebBuild(c.req.method, c.req.path, c.res)) {
+      const web = webBuildId(c.env, new URL(c.req.url).origin, c.var.log, (read) =>
+        holdOpen(c, read),
+      );
       if (web) {
         c.res = new Response(c.res.body, c.res);
         c.res.headers.set(WEB_BUILD_HEADER, web);
