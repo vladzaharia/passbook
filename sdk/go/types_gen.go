@@ -27750,6 +27750,107 @@ type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
 
+type ScanningSessionsScreenPresetsQuery struct {
+	Kind    string `json:"kind"`
+	Gallery string `json:"gallery"`
+}
+
+type ScanningSessionsScreenPresetsResponse struct {
+	Kind    string                                           `json:"kind"`
+	Gallery string                                           `json:"gallery"`
+	Items   []ScanningSessionsScreenPresetsResponseItemsItem `json:"items"`
+}
+
+type ScanningSessionsScreenPresetsResponseItemsItem struct {
+	ID        string   `json:"id"`
+	Kind      string   `json:"kind"`
+	Gallery   string   `json:"gallery"`
+	Replaces  []string `json:"replaces"`
+	Semantics string   `json:"semantics"`
+}
+
+type ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
+
+type ScanningSessionsScreenSettingsQuery struct {
+	Kind      string  `json:"kind"`
+	Level     string  `json:"level"`
+	SessionID *string `json:"sessionId,omitempty"`
+	DeviceID  *string `json:"deviceId,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponse struct {
+	Kind     string                                              `json:"kind"`
+	Level    string                                              `json:"level"`
+	Revision int64                                               `json:"revision"`
+	Presets  []ScanningSessionsScreenSettingsResponsePresetsItem `json:"presets"`
+	Groups   []ScanningSessionsScreenSettingsResponseGroupsItem  `json:"groups"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItem struct {
+	Key          string                                                          `json:"key"`
+	Source       string                                                          `json:"source"`
+	Value        any                                                             `json:"value"`
+	ParentValue  any                                                             `json:"parentValue"`
+	ParentSource string                                                          `json:"parentSource"`
+	Levels       []string                                                        `json:"levels"`
+	Gate         *ScanningSessionsScreenSettingsResponseGroupsItemGate           `json:"gate,omitempty"`
+	Hidden       *string                                                         `json:"hidden,omitempty"`
+	Effective    []ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem `json:"effective,omitempty"`
+	Warning      *ScanningSessionsScreenSettingsResponseGroupsItemWarning        `json:"warning,omitempty"`
+	Fields       []ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem    `json:"fields,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem struct {
+	Label   string   `json:"label"`
+	Value   string   `json:"value"`
+	Sources []string `json:"sources"`
+	Rule    string   `json:"rule"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem struct {
+	Key      string                                                              `json:"key"`
+	Source   string                                                              `json:"source"`
+	Value    any                                                                 `json:"value"`
+	Template *ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate `json:"template,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate struct {
+	Name string `json:"name"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemGate struct {
+	Key          string  `json:"key"`
+	Included     bool    `json:"included"`
+	IncludedFrom *string `json:"includedFrom"`
+	AddonID      *string `json:"addonId,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemWarning struct {
+	Code string `json:"code"`
+	From string `json:"from"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItem struct {
+	Gallery string                                                 `json:"gallery"`
+	ID      string                                                 `json:"id"`
+	Source  string                                                 `json:"source"`
+	Edited  bool                                                   `json:"edited"`
+	Auto    *ScanningSessionsScreenSettingsResponsePresetsItemAuto `json:"auto,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItemAuto struct {
+	Viewport    ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport `json:"viewport"`
+	Orientation string                                                        `json:"orientation"`
+	Resolved    string                                                        `json:"resolved"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport struct {
+	Width  int64 `json:"width"`
+	Height int64 `json:"height"`
+}
+
+type ScanningSessionsScreenSettingsResult = ScanningSessionsScreenSettingsResponse
+
 type ScanningSessionsSetupBody = ScanningSessionsSetupParams
 
 type ScanningSessionsSetupParams struct {
