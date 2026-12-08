@@ -3,6 +3,8 @@ import { type Api, apiAs, uid } from './helpers/api.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
 test.use({ trace: 'off' });
+// The issues list and the save bar float over the short default page and cover the lower controls.
+test.use({ viewport: { width: 1440, height: 1100 } });
 test.setTimeout(300_000);
 
 const TEST = { 'x-passbook-mode': 'test' };
@@ -11,7 +13,23 @@ const LOGO = 'public/rehearsal/corner-coffee-logo.png';
 
 /** Tour rows are per person and shared by every spec, so each test reads its own in-memory copy. */
 async function ownTours(page: Page) {
-  const rows = new Map<string, unknown>();
+  // The welcome is already answered: offered mid-lesson (after the redirect into the template) it
+  // opens a modal over the designer, and the lesson is resumed only when the welcome loses the race.
+  const rows = new Map<string, unknown>([
+    [
+      'console',
+      {
+        tourId: 'console',
+        kind: 'tour',
+        status: 'done',
+        step: 0,
+        chapter: 0,
+        context: null,
+        version: 1,
+        updatedAt: Date.now(),
+      },
+    ],
+  ]);
   await page.route('**/api/v1/me/tours**', async (route) => {
     const req = route.request();
     if (req.method() === 'PUT') {
@@ -40,8 +58,11 @@ async function freshOrg(page: Page): Promise<{ orgId: string; api: Api }> {
 
 const panel = (page: Page) => page.locator('[data-lesson-panel]');
 const tour = (page: Page, id: string) => page.locator(`[data-tour="${id}"]`).first();
+// The step's own heading: a chapter name in the panel's list would match the title a step early.
 const step = (page: Page, title: string) =>
-  expect(panel(page).getByText(title, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  expect(panel(page).getByRole('heading', { name: title, exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 
 async function design(page: Page, orgId: string) {
   await page.goto(`/admin/o/${orgId}/templates`);
@@ -86,7 +107,7 @@ async function design(page: Page, orgId: string) {
   await step(page, 'Label');
   await tour(page, 'dz-input-label').fill('Member tier');
   await step(page, 'Required');
-  await tour(page, 'dz-input-required').check();
+  await tour(page, 'dz-input-required').click();
   await step(page, 'Sample');
   await tour(page, 'dz-input-sample').fill('Gold');
 
@@ -97,7 +118,8 @@ async function design(page: Page, orgId: string) {
   await step(page, 'Label');
   await tour(page, 'dz-field-label').fill('Tier');
   await step(page, 'Bind it');
-  await tour(page, 'dz-field-source').selectOption({ label: 'Input: Member tier' });
+  await tour(page, 'dz-field-source').click();
+  await page.getByRole('option', { name: 'Input: Member tier' }).click();
 
   await step(page, 'Stamps');
   await tour(page, 'dz-section-stamps').click();
@@ -113,6 +135,7 @@ async function design(page: Page, orgId: string) {
   await tour(page, 'dz-section-barcode').click();
   await step(page, 'Alt text');
   await tour(page, 'dz-barcode-alt').click();
+  await page.keyboard.press('Escape');
   await step(page, 'Relevance');
   await tour(page, 'dz-section-relevance').click();
   await step(page, 'Expiry');
@@ -125,8 +148,7 @@ async function design(page: Page, orgId: string) {
   await tour(page, 'dz-save').click();
 }
 
-// Quarantined: the lesson ran past the 300 s timeout (sweep 107 run 47851070866, e2e (4), 2026-12-07), #1521.
-test.skip('design-a-pass: the lesson ends on a saved version, and Discard leaves no practice rows', async ({
+test('design-a-pass: the lesson ends on a saved version, and Discard leaves no practice rows', async ({
   page,
 }) => {
   const { orgId, api } = await freshOrg(page);

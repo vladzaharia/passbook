@@ -167,6 +167,12 @@
     "fix": "Send keysetId only for an nfc:program station key, and always for one.",
     "retryable": false
   },
+  "API_KEY_KEYSET_PAGE_KEYING": {
+    "title": "Keyset keys the page",
+    "when": "A station key was bound to a keyset that keys the tag page through a device.",
+    "fix": "Pick a keyset that is not page keying; the page relay keys that one.",
+    "retryable": false
+  },
   "API_KEY_SCAN_ORG_REQUIRED": {
     "title": "Scan key needs an organization",
     "when": "A platform key was created with scan scopes.",
@@ -3107,6 +3113,18 @@
     "fix": "Use a customer screen device, or take the action on a scanner.",
     "retryable": false
   },
+  "SCREEN_KIND_NOT_SERVED": {
+    "title": "Screen kind not available yet",
+    "when": "The screen kind is valid, but its settings cannot be read through this API yet.",
+    "fix": "Read that screen's settings from its own route, or try again after a later release.",
+    "retryable": false
+  },
+  "SCREEN_VIEW_INVALID": {
+    "title": "Settings could not be read",
+    "when": "The server built a screen settings sheet or gallery that failed its own checks.",
+    "fix": "Try again. If it keeps failing, contact support.",
+    "retryable": true
+  },
   "SCREEN_ONLY": {
     "title": "Device is a screen",
     "when": "A screen device tried to scan or act.",
@@ -3171,6 +3189,18 @@
     "title": "Name required",
     "when": "Sign-in with a PIN alone is not available now: it is off for the org, paused after too many wrong PINs, or the org has more than 100 active staff.",
     "fix": "Send staffId with the PIN.",
+    "retryable": false
+  },
+  "STAFF_PRACTICE_EXISTS": {
+    "title": "Practice staff member exists",
+    "when": "You already have a practice staff member.",
+    "fix": "Use the one you have.",
+    "retryable": false
+  },
+  "STAFF_PRACTICE_TEST_ONLY": {
+    "title": "Practice staff are Test only",
+    "when": "Practice staff work in Test only.",
+    "fix": "Switch to Test mode and retry.",
     "retryable": false
   },
   "STAFF_NAME_TAKEN": {
@@ -5883,6 +5913,12 @@
     "title": "Practice settings not mirrorable",
     "when": "The Live session's settings cannot be copied to a Test session.",
     "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_ADDRESS_ONLY": {
+    "title": "Practice address only",
+    "when": "An invitation was sent to another address while the invite lesson is running.",
+    "fix": "Invite colleague@example.com, or finish or leave the lesson first.",
     "retryable": false
   },
   "PRACTICE_TEST_MODE": {

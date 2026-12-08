@@ -12,7 +12,7 @@ export function MoreMenu({
 }: {
   children: ReactNode;
   iconOnly?: boolean;
-  /** The lesson target id (`data-tour`), on the trigger. */
+  /** A lesson anchor for the trigger. */
   'data-tour'?: string;
 }) {
   return (
@@ -20,13 +20,13 @@ export function MoreMenu({
       <DropdownMenuTrigger asChild>
         {iconOnly ? (
           <IconButton
+            data-tour={tour}
             variant="outline"
             label="More"
-            data-tour={tour}
             icon={<MoreHorizontal aria-hidden />}
           />
         ) : (
-          <Button variant="outline" data-tour={tour} iconStart={<MoreHorizontal aria-hidden />}>
+          <Button data-tour={tour} variant="outline" iconStart={<MoreHorizontal aria-hidden />}>
             <span>More</span>
           </Button>
         )}

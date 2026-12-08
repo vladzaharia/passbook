@@ -19,8 +19,12 @@ export const NOUN_PREFIXES: Readonly<Record<string, string>> = {
   kiosk:
     'kioskStatus and kioskPresets read the kiosk mirror and its starting points, as the paths say',
   identify: 'terminal.identify reads who a code or tag is for, read-only',
+  observed:
+    'rehearsal.getPracticeObserved reads the learner own Test actions so far, as the path says',
   lookup: 'terminal.lookup reads a code without acting on it',
   make: 'passes.makePrimary: the path says make-primary',
+  screen:
+    "screenSettings and screenPresets read one screen kind's sheet and galleries, as the paths say",
   setup: 'one-shot setup of a whole area (scanSetups.setup)',
   sign: 'auth.signIn and signOut, as the UI says',
   test: 'a probe of a configuration, not a verb on the record (connections.test)',

@@ -218,7 +218,8 @@ export function staffLinkBind(
     pinBinding(named, now);
     return false;
   }
-  if (inc.length > 0) throw override('A staff link increments no scanner column.');
+  if (inc.some((c) => c !== 'setup_revision'))
+    throw override('A staff link increments only the setup revision.');
   only(Object.keys(set), SCANNER_REBIND, 'scanners');
   if (set.staff_via !== undefined && set.staff_via !== 'link')
     throw override("A staff link joins with staff_via 'link'.");

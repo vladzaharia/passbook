@@ -20,6 +20,8 @@ import { availableLessons, blockedNow, nextInPath, type Where } from './catalog.
 import { createLessonStore, type LessonEngine } from './create-store.ts';
 import { setDock } from './dock-store.ts';
 import { setKeysSince } from './entities/api-key.ts';
+import { startInvites } from './entities/invite.ts';
+import { startImports } from './entities/pass-import.ts';
 import type { RouteRef } from './machine.ts';
 import { LessonPanel } from './panel.tsx';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
@@ -139,6 +141,10 @@ export function LessonRuntime({
         const miss = (def.chapters[chapter]?.needs ?? []).filter((k) => !(k in kit));
         if (!org || miss.length === 0) return;
         Object.assign(kit, await makeKit(org, def.id, miss));
+        // A list the person already has open was read before the kit existed.
+        for (const piece of miss)
+          for (const queryKey of adapters[piece.split(':')[0] ?? '']?.roots ?? [])
+            void qc.invalidateQueries({ queryKey });
       };
       try {
         await need(request.resume?.chapter ?? 0);
@@ -223,6 +229,8 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
+      startImports(Boolean(request.resume));
+      startInvites(Boolean(request.resume));
       setKeysSince(request.resume ? 0 : Date.now() - CLOCK_SKEW_MS);
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);

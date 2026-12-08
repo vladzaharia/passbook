@@ -34,6 +34,9 @@ export function createMarker(
   hooks: { retry(): void; emit(): void },
 ) {
   let marking = false;
+  /** The step the in-flight mark belongs to, and whether the learner has left it. */
+  let markingStep = '';
+  let abandoned = false;
   /** Bumped on every reset, so a mark that settles after the run ended changes nothing. */
   let run = 0;
   let refusal: Refusal | null = null;
@@ -73,6 +76,7 @@ export function createMarker(
     blocked,
     /** The lesson moved to another step: a refusal on the old one no longer applies. */
     leave(step: string, lessonId: string) {
+      if (marking && markingStep !== step) abandoned = true;
       if (!refusal || refusal.step === step || marking) return;
       refusal = null;
       clearTimer();
@@ -101,6 +105,8 @@ export function createMarker(
       if (next.added.length === 0) return true;
       const mine = run;
       marking = true;
+      markingStep = a.step;
+      abandoned = false;
       void Promise.allSettled(next.added.map((m) => deps.onMade?.(a.lessonId, m))).then((all) => {
         if (mine !== run) return;
         marking = false;
@@ -114,6 +120,8 @@ export function createMarker(
         // Rows the server kept stay made; only the refused ones are tried again.
         const saved = next.added.filter((_, i) => all[i]?.status === 'fulfilled');
         a.setMade(rememberMarks(before, saved, a.snap).made);
+        // The learner skipped on while this was in flight: nothing to show for the old step.
+        if (abandoned) return;
         refused(failed.reason, a.step, key);
         hooks.emit();
         deps.onMarkFailed?.(a.lessonId, failed.reason);

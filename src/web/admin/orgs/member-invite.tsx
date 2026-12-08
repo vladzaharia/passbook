@@ -65,14 +65,16 @@ export function MemberInviteWizard({
         ],
         node: (errors) => (
           <div className="flex flex-col gap-4">
-            <OrgRolePicker
-              orgId={orgId}
-              planHref={planHref}
-              roles={roles}
-              onChange={setRoles}
-              error={errors.access}
-              idPrefix="invite-role"
-            />
+            <div data-tour="mb-role">
+              <OrgRolePicker
+                orgId={orgId}
+                planHref={planHref}
+                roles={roles}
+                onChange={setRoles}
+                error={errors.access}
+                idPrefix="invite-role"
+              />
+            </div>
             {developers ? (
               <CheckboxField
                 label="Developer access"

@@ -43,6 +43,8 @@ export const APP_DENIED_ROUTES: readonly string[] = [
   'PUT /api/v1/scanning-sessions/:id/require-practice',
   // Staff kit PDFs are printed from the Console.
   'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide',
+  'GET /api/v1/scanning-sessions/:id/training-setup',
+  'PUT /api/v1/scanning-sessions/:id/training-setup',
   'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards',
   'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card',
   // Linking staff to a person decides who may sign in as them: Console only.
@@ -88,6 +90,8 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/scan-agreements',
   // Default deny, pending the native stream's class (kiosk, scan hosts, device credential and tag program routes).
   '/api/v1/kiosk-presets',
+  '/api/v1/screen-presets',
+  '/api/v1/screen-settings',
   '/api/v1/scan-hosts',
   '/api/v1/scan-practice',
   '/api/v1/scan',

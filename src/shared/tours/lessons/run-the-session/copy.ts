@@ -12,7 +12,7 @@ export const COPY = {
     devicesTitle: 'Devices',
     devicesBody: 'Click the Devices section: the scanners paired to this session.',
     activityTitle: 'Activity',
-    activityBody: 'Activity lists what happened here, newest first.',
+    activityBody: 'Click the Activity section: what happened here, newest first.',
     tonightTitle: 'Tonight',
     tonightBody: 'Click the Tonight card: the live count of people in.',
   },
@@ -35,6 +35,7 @@ export const COPY = {
     lookBody: 'No camera needed: type alex in Name, email or code.',
     checkTitle: 'Check Alex in',
     checkBody: 'Pick Alex Morgan and press Check in.',
-    checkHint: 'Use Scan as Admin on a Test session; a scan from a Live session does not count.',
+    checkHint:
+      'Use Scan as Admin on a Test session; a Live session or a paired device does not count.',
   },
 } as const;

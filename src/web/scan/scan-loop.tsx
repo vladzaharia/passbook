@@ -4,7 +4,6 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
-import { useTagUi } from './assign/use-tag-ui.tsx';
 import { CallManagerHost } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
@@ -31,6 +30,7 @@ import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
+import { useLoopTags } from './tag-job/use-loop-tags.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
 import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
@@ -121,7 +121,12 @@ export function ScanLoop({
   });
   const lk = useLookUi({ s, dispatch, runtime, api, session, result, search: () => open(true) });
   const thermal = useScanThermal(runtime, dispatch, open);
-  const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const { tags, keyJob, tagCard } = useLoopTags(
+    { runtime, session, api, state: s, result, open, dispatch },
+    hub,
+    l.s === 'checking' || l.s === 'applying',
+    result,
+  );
   const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
@@ -150,7 +155,7 @@ export function ScanLoop({
   const cardNode = loopCard({
     m: machine,
     ...{ session, api, runtime, result, handheld, desk, approvedBy, leave },
-    tagCard: tags.card,
+    tagCard,
     lookCard: lk.card,
     setPass,
   });
@@ -189,6 +194,7 @@ export function ScanLoop({
       capsule={capsuleOf({
         ...{ session, logoUrl, menu, s, auto },
         direction: handheld ? access.direction : null,
+        keying: keyJob.keying,
         chips: (
           <>
             {testChip}
@@ -224,7 +230,7 @@ export function ScanLoop({
       tintKey={result?.requestId}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
       thermal={thermal}
-      {...(tintDismisses(handheld, result, Boolean(s.overlay || tags.card))
+      {...(tintDismisses(handheld, result, Boolean(s.overlay || tagCard))
         ? { onRetract: () => dispatch({ type: 'dismiss' }) }
         : {})}
       buddy={<LoopBuddy view={view} asking={asking} tags={tags} />}
@@ -276,7 +282,7 @@ export function ScanLoop({
           modeLabel={modeLabel(session)}
           chips={chipsNode}
           testing={testChip}
-          scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
+          scanCard={result && s.card && !s.block && !tagCard ? null : cardNode}
           dock={tags.dock}
           videoRef={videoRef}
           onTitle={() => showPanel('shift')}

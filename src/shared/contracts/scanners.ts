@@ -13,9 +13,6 @@ import {
   ScannerSettingsSchema,
   ScannerSettingsWriteSchema,
   ScanReasonSchema,
-  ScanRecordKindSchema,
-  ScanRecordMethodSchema,
-  ScanRecordOutcomeSchema,
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
@@ -88,6 +85,11 @@ export const ScannerSchema = z.object({
   createdAt: TimestampSchema,
 });
 export type ScannerDto = z.infer<typeof ScannerSchema>;
+/** A revoke also says how many active tags the device keyed: they stay readable by whoever holds its keys. */
+const KeyedTagsSchema = z.number().int().nonnegative();
+export const RevokedScannerSchema = ScannerSchema.extend({
+  keyedTags: KeyedTagsSchema,
+});
 /** The mode comes from the console's current mode, never from the body. */
 export const CreateScannerSchema = z.object({
   orgId: IdSchema,
@@ -128,6 +130,7 @@ export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   expiresAt: TimestampSchema,
+  keyedTags: KeyedTagsSchema.optional().describe('Replacing code only: tags the old device keyed.'),
 });
 export const ScannerPairingStateSchema = z.object({
   state: z.enum(['waiting', 'paired', 'expired']),
@@ -207,7 +210,12 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   status: z.enum(['upcoming', 'live', 'ended', 'archived']).optional(),
   q: z.string().trim().max(80).optional(),
 });
-export { type ScanRecordDto, ScanRecordSchema } from './scanners-records.ts';
+export {
+  ScanFeedRowSchema,
+  ScanFeedSchema,
+  type ScanRecordDto,
+  ScanRecordSchema,
+} from './scanners-records.ts';
 export const ScanEventLiveSchema = z.object({
   arrived: z.number().int(),
   inside: z.number().int().nullable(),
@@ -307,24 +315,3 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
-/** For API keys with `scans:read`: no pass titles, no staff names. */
-export const ScanFeedRowSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  passId: IdSchema.nullable(),
-  externalId: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  eventId: IdSchema.nullable(),
-  actionId: z.string().nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  method: ScanRecordMethodSchema,
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  undoneAt: TimestampSchema.nullable(),
-});
-export const ScanFeedSchema = pageOf(ScanFeedRowSchema);

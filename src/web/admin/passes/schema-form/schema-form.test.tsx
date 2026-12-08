@@ -134,6 +134,29 @@ describe('validateValues', () => {
 });
 
 describe('SchemaForm', () => {
+  it('marks the holder, card number and stamps fields for the lessons', () => {
+    const { container } = render(
+      <TooltipProvider>
+        <SchemaForm
+          schema={{
+            type: 'object',
+            properties: {
+              holder: { type: 'string' },
+              cardNumber: { type: 'string' },
+              stamps: { type: 'integer' },
+              notes: { type: 'string' },
+            },
+          }}
+          value={{}}
+          onChange={() => {}}
+        />
+      </TooltipProvider>,
+    );
+    for (const id of ['np-holder', 'np-card', 'np-stamps'])
+      expect(container.querySelectorAll(`[data-tour="${id}"]`)).toHaveLength(1);
+    expect(container.querySelectorAll('[data-tour]')).toHaveLength(3);
+  });
+
   it('renders groups, help text and required marks', () => {
     render(<Harness />);
     expect(screen.getByRole('region', { name: 'Member' })).toBeInTheDocument();

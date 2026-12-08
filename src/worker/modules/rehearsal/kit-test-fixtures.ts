@@ -5,15 +5,16 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
-import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
+import { bakedEnv } from '../templates/blueprint-env-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
 import { makeKit } from './service.ts';
 
 /** Shared setup for the kit piece tests: a blueprint env, orgs, people, and a kit call. */
 export function kitHarness(lesson: string, full: string[]) {
-  let k: BlueprintKit;
+  let k: Awaited<ReturnType<typeof bakedEnv>>;
   beforeAll(async () => {
-    k = await blueprintKit();
+    k = await bakedEnv();
+    await k.sync();
   });
 
   /** A fresh pair of orgs per test: the kit env is built once. */

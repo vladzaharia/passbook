@@ -18,14 +18,16 @@ import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import type { TourDefinition } from '../../../shared/tours/types.ts';
 import { getMode, setMode } from '../../lib/mode.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
-import { personKey, setPerson } from '../../lib/person.ts';
+import { setPerson } from '../../lib/person.ts';
 import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
+import { useEndTestOnlyLesson } from '../lesson/end-test-only.ts';
 import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
 import { useLessonResume } from '../lesson/resume.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
 import { toast } from '../toaster.tsx';
+import { markPointerSeen, pointerSeen } from './pointer.ts';
 import {
   mayDismissWelcome,
   mayWriteProgress,
@@ -33,6 +35,7 @@ import {
   useSetTourProgress,
   useTourProgress,
 } from './progress.ts';
+import { useHeldOrg } from './use-held-org.ts';
 
 export interface TourRequest {
   tourId: string;
@@ -52,13 +55,11 @@ export interface ToursApi {
   /** The Tours popover: the top-bar button opens it, and the phone's account menu row. */
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
-  /** The person's lesson progress. */
   lessons: LessonProgressMap;
-  /** The lesson running now. */
   activeLesson: string | null;
-  /** Starts a lesson (Test mode, kit, panel). One guidance at a time: it ends a running tour. */
   /** Whether this person can run the lesson here (scope, capabilities, blocker). */
   canStartLesson: (lessonId: string) => boolean;
+  /** Starts a lesson (Test mode, kit, panel). One guidance at a time: it ends a running tour. */
   startLesson: (
     lessonId: string,
     opts?: { context?: LessonContext | null; resume?: boolean },
@@ -96,27 +97,12 @@ export class QuietBoundary extends Component<
   }
 }
 
+/** How long a lesson keeps its scope while a bare link redirects. */
+const SCOPE_GRACE_MS = 1500;
 const WELCOME_TOUR = 'console';
 /** The welcome waits for the page to paint and settle. */
 const WELCOME_DELAY_MS = 600;
-const pointerKey = () => personKey('wl-tours-pointer');
 const versionOf = (id: string) => TOUR_INDEX.find((t) => t.id === id)?.version ?? 1;
-
-function markPointerSeen() {
-  try {
-    localStorage.setItem(pointerKey(), '1');
-  } catch {
-    // Storage blocked: the pointer may show once more.
-  }
-}
-
-function pointerSeen(): boolean {
-  try {
-    return localStorage.getItem(pointerKey()) === '1';
-  } catch {
-    return true;
-  }
-}
 
 /**
  * The console's tours: progress, the welcome on a person's first console load, and the engine,
@@ -125,7 +111,18 @@ function pointerSeen(): boolean {
 export function TourHost({ children }: { children: ReactNode }) {
   const { authed } = useSession();
   setPerson(authed?.user.id);
-  const scope = useAdminScope();
+  const liveScope = useAdminScope();
+  // A bare link (/admin/passes/new) has no scope for a moment before it redirects; a running
+  // lesson must outlive that, but not a page that stays unscoped.
+  const lastScope = useRef(liveScope);
+  const [scopeLost, setScopeLost] = useState(false);
+  if (liveScope) lastScope.current = liveScope;
+  useEffect(() => {
+    if (liveScope) return setScopeLost(false);
+    const t = setTimeout(() => setScopeLost(true), SCOPE_GRACE_MS);
+    return () => clearTimeout(t);
+  }, [liveScope]);
+  const scope = liveScope ?? (scopeLost ? undefined : lastScope.current);
   const { membership } = useOrgScope();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { progress, settled } = useTourProgress(Boolean(authed));
@@ -144,6 +141,7 @@ export function TourHost({ children }: { children: ReactNode }) {
   const inOrg = scope?.kind === 'org' && Boolean(membership);
   const row = progress[WELCOME_TOUR];
   const orgId = scope?.kind === 'org' ? scope.orgId : null;
+  const lessonOrgId = useHeldOrg(orgId, Boolean(scope) || scopeLost, Boolean(lesson));
   const caps = membership?.capabilities;
   const where = useMemo(
     () => ({ kind: orgId ? ('org' as const) : ('platform' as const), caps: caps ?? [] }),
@@ -206,6 +204,7 @@ export function TourHost({ children }: { children: ReactNode }) {
 
   const idle = !!lessonsSettled && !!authed && !lesson && !request && !welcome;
   useLessonResume({ idle, orgId, onPlatform, where, lessons, startLesson });
+  useEndTestOnlyLesson(lesson?.lessonId ?? null, lessonsRef, () => setLesson(null));
 
   const raisePointer = useCallback(() => {
     if (pointerSeen()) return;
@@ -286,7 +285,7 @@ export function TourHost({ children }: { children: ReactNode }) {
           </Suspense>
         </QuietBoundary>
       ) : null}
-      {lesson && scope ? (
+      {lesson && (scope || lessonOrgId) ? (
         <QuietBoundary
           key={lesson.nonce}
           onError={() => setLesson((cur) => (cur?.nonce === lesson.nonce ? null : cur))}
@@ -294,8 +293,8 @@ export function TourHost({ children }: { children: ReactNode }) {
           <Suspense fallback={null}>
             <Lesson
               request={lesson}
-              orgId={orgId}
-              where={where}
+              orgId={lessonOrgId}
+              where={lessonOrgId === orgId ? where : { kind: 'org', caps: [] }}
               control={lessonControl}
               startLesson={startLesson}
               closeMenu={() => setMenuOpen(false)}

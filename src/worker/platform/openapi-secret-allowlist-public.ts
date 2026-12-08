@@ -100,6 +100,15 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once(
+    'setup',
+    [
+      'scanners.getScanningSessionsByIdTrainingSetup',
+      'scanners.putScanningSessionsByIdTrainingSetup',
+    ],
+    'saved staff kit setup (roles, modules, house rules); holds no secret',
+    { at: [''], types: ['object'] },
+  ),
+  once(
     'idempotencyKey',
     ['scan.postScanBatch', 'scan.postScanKioskBatch'],
     'echo of the client own batch item key',
@@ -161,6 +170,7 @@ export const PUBLIC: readonly Allowed[] = [
   ),
   once('key', CONFIG_KEY_OPS, 'group, zone or linkage key', { at: [''] }),
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
+  once('key', ['scanners.getScreenSettings'], 'settings group key', { at: ['groups'] }),
 
   // Harmless names, restricted to their place.
   meta('code', 'drop reason of a synced note, an error code', {

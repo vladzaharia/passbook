@@ -94,6 +94,33 @@ describe('run-the-session', () => {
     expect(at(row())).toBe(true);
   });
 
+  it('never ticks the check-in without a user id', () => {
+    const check = find('"entity":"scan-result"');
+    const entities = {
+      'scan-result': [
+        {
+          id: 'r1',
+          passId: 'p1',
+          kind: 'check_in',
+          outcome: 'ok',
+          undoneAt: null,
+          actorUserId: null,
+          at: 9000,
+        },
+      ],
+    };
+    const refs = { kit: { 'pass:alex': 'p1' }, context: {}, made: {} };
+    expect(evaluate(check, snap({ startedAt: 5000, entities: entities as never, refs })).ok).toBe(
+      false,
+    );
+    expect(
+      evaluate(
+        check,
+        snap({ startedAt: 5000, entities: entities as never, refs: { ...refs, me: {} } }),
+      ).ok,
+    ).toBe(false);
+  });
+
   it('assumes no camera: the lookup is a typed fallback', () => {
     expect(JSON.stringify(lesson)).toMatch(/No camera needed/);
   });

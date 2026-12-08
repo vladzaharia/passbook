@@ -23,6 +23,7 @@ import { DeviceTypeDialog } from './device-type-dialog.tsx';
 import { EndSessionDialog } from './end-session-dialog.tsx';
 import { HelpLog } from './help-log.tsx';
 import { PairSheet } from './pair-sheet.tsx';
+import { PrintKitWizard } from './print-kit-wizard.tsx';
 import { SessionActions } from './session-actions.tsx';
 import { SessionActivity } from './session-activity.tsx';
 import { SessionChecks } from './session-checks.tsx';
@@ -36,6 +37,7 @@ import { SessionSetup } from './session-setup.tsx';
 import { SessionStatePill } from './session-state.tsx';
 import { SessionSummary } from './session-summary.tsx';
 import { SessionTonight } from './session-tonight.tsx';
+import { requirePracticeOf, TrainingSection } from './training-section.tsx';
 
 export function SessionDetail({
   session: s,
@@ -55,7 +57,7 @@ export function SessionDetail({
   const update = useUpdateSession(s.id);
   const setupNote = useCreated<string>(`scan-setup:${s.id}`);
   const [dialog, setDialog] = useState<
-    'rules' | 'add' | 'pair' | 'end' | 'type' | HoursDialog | undefined
+    'rules' | 'add' | 'pair' | 'end' | 'type' | 'kit' | HoursDialog | undefined
   >(canManage && pair ? 'pair' : canManage && addDevice ? 'add' : undefined);
   useDropSearchFlags(addDevice, pair, dialog);
   const [selected, setSelected] = useState<string | undefined>(deviceId);
@@ -129,6 +131,12 @@ export function SessionDetail({
             {canManage ? <SessionTonight sessionId={s.id} /> : null}
             {onTop ? null : <SessionChecks live={live} fixes={fixes} canManage={canManage} />}
             <SessionSummary session={s} onEdit={canManage ? () => setDialog('rules') : undefined} />
+            <TrainingSection
+              sessionId={s.id}
+              requirePractice={requirePracticeOf(s)}
+              canManage={canManage}
+              onPrint={() => setDialog('kit')}
+            />
           </>
         }
       >
@@ -228,6 +236,14 @@ export function SessionDetail({
         <SessionActivity items={s.activity} timeZone={s.timeZone} />
         <HelpLog sessionId={s.id} timeZone={s.timeZone} />
       </TwoPane>
+      {dialog === 'kit' ? (
+        <PrintKitWizard
+          session={s}
+          readOnly={!canManage}
+          requirePractice={requirePracticeOf(s)}
+          onClose={() => setDialog(undefined)}
+        />
+      ) : null}
       {canManage && dialog === 'rules' ? (
         <SessionRulesDialog session={s} onClose={() => setDialog(undefined)} />
       ) : null}

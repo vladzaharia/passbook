@@ -1,5 +1,4 @@
 import type {
-  PracticeDiscard,
   PracticeItem,
   PracticeKept,
   PracticeKit,
@@ -12,7 +11,6 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { discardOne } from './discard-one.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,
@@ -26,6 +24,19 @@ import {
 } from './repo.ts';
 import { audit, gate, gateOrg, notFound, toItem } from './service-gate.ts';
 import type { PracticeScope } from './types.ts';
+
+/** Whether the piece's entity still exists for this person. */
+async function stillThere(scope: PracticeScope, registry: PracticeRegistry, row: PracticeRow) {
+  const kind = await kindOf(registry, row.entityKind);
+  if (!kind) return false;
+  return kind.verify(scope, row.entityId).then(
+    () => true,
+    (e) => {
+      if (e instanceof NotFoundError) return false;
+      throw e;
+    },
+  );
+}
 
 export async function listPractice(
   ctx: ServiceContext,
@@ -121,22 +132,6 @@ export async function makeKit(
   return { pieces: made };
 }
 
-async function stillThere(
-  scope: PracticeScope,
-  registry: PracticeRegistry,
-  row: PracticeRow,
-): Promise<boolean> {
-  const kind = await kindOf(registry, row.entityKind);
-  if (!kind) return false;
-  try {
-    await kind.verify(scope, row.entityId);
-    return true;
-  } catch (e) {
-    if (e instanceof NotFoundError) return false;
-    throw e;
-  }
-}
-
 /**
  * Marks something the person made during the lesson, so Discard can find it. Only entities made after the
  * lesson started count, so an earlier pass of theirs is never offered for deletion.
@@ -205,53 +200,4 @@ export async function keepPractice(
     detail: { count: kept },
   });
   return { kept };
-}
-
-/**
- * Discards my practice entities, newest first, through each owner's service. One that is already gone counts as
- * discarded; one that fails keeps its row and is reported, so a retry finishes it.
- */
-export async function discardPractice(
-  ctx: ServiceContext,
-  auth: SessionAuth,
-  orgId: string,
-  lessonId: string | undefined,
-  registry: PracticeRegistry = defaultRegistry,
-): Promise<PracticeDiscard> {
-  const scope = lessonId ? await gate(ctx, auth, orgId, lessonId) : await gateOrg(ctx, auth, orgId);
-  const rows = await practiceOf(ctx.env.DB, orgId, auth.userId, lessonId);
-  const failed: PracticeDiscard['failed'] = [];
-  let discarded = 0;
-  for (const row of rows) {
-    const code = await discardOne(scope, registry, row);
-    if (code === null) {
-      await deletePractice(ctx.env.DB, orgId, row.entityKind, row.entityId);
-      discarded += 1;
-    } else {
-      failed.push({ kind: row.entityKind, id: row.entityId, reason: code });
-    }
-  }
-  if (discarded > 0 || rows.length === 0) {
-    await recordAudit(ctx, {
-      orgId,
-      actorType: actorOf(auth).type,
-      actorId: auth.userId,
-      action: 'practice.discarded',
-      targetType: lessonId ? 'lesson' : 'org',
-      targetId: lessonId ?? orgId,
-      detail: { discarded, failed: failed.length },
-    });
-    writeEvent(
-      ctx.env,
-      {
-        event: 'lesson.discarded',
-        outcome: lessonId ?? 'all',
-        value: discarded,
-        mode: 'test',
-        orgId,
-      },
-      ctx.log,
-    );
-  }
-  return { discarded, failed };
 }

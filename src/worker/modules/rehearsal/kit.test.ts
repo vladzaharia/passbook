@@ -6,7 +6,8 @@ import { updateScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { kitHarness } from './kit-test-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
-import { discardPractice } from './service.ts';
+import { keepPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 
 // rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
 vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({
@@ -30,6 +31,75 @@ const h = kitHarness(LESSON, FULL);
 const { orgs, person, ctx, kit, count } = h;
 
 describe('practice kit pieces', () => {
+  it('two concurrent builds make one template and both return it', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const [a, b] = await Promise.all([
+      kit(auth, org.id, ['template']),
+      kit(auth, org.id, ['template']),
+    ]);
+    expect(a.pieces.template?.id).toBeTruthy();
+    expect(b.pieces).toEqual(a.pieces);
+    expect(await count('rehearsal_practice', org.id)).toBe(1);
+  });
+
+  it('gives two learners in one org their own template, and a repeat after Discard', async () => {
+    const { org } = await orgs();
+    const a = await person(org.id, 'org_admin');
+    const b = await person(org.id, 'org_admin');
+    const [first, second] = await Promise.all([
+      kit(a, org.id, ['template']),
+      kit(b, org.id, ['template']),
+    ]);
+    expect(first.pieces.template?.id).not.toBe(second.pieces.template?.id);
+    await discardPractice(ctx(), a, org.id, LESSON, defaultRegistry);
+    const again = await kit(a, org.id, ['template']);
+    expect(again.pieces.template?.id).toBeTruthy();
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    const names = await h.k.env.DB.prepare(
+      "SELECT name FROM templates WHERE org_id = ? AND name LIKE 'Corner Coffee card%'",
+    )
+      .bind(org.id)
+      .all();
+    expect(names.results).toEqual([]);
+  });
+
+  it('builds again after Keep leaves the kit active with no practice row', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const first = await kit(auth, org.id, ['template']);
+    await keepPractice(ctx(), auth, org.id, LESSON);
+    const again = await kit(auth, org.id, ['template']);
+    expect(again.pieces.template?.id).toBeTruthy();
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    expect(await count('rehearsal_practice', org.id)).toBe(1);
+  });
+
+  it('builds again after a failed build left an active template and no row', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const first = await kit(auth, org.id, ['template']);
+    await run(h.k.env.DB, 'DELETE FROM rehearsal_practice WHERE org_id = ?', [org.id]);
+    const again = await kit(auth, org.id, ['template']);
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    const status = await h.k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(first.pieces.template?.id)
+      .first<{ status: string }>();
+    expect(status?.status).toBe('active');
+  });
+
+  it('keeps building kits past six repeats', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const ids = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      const made = await kit(auth, org.id, ['template']);
+      ids.add(made.pieces.template?.id ?? '');
+      await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry);
+    }
+    expect(ids.size).toBe(8);
+  });
+
   it('builds a full kit, builds nothing twice, and discards it in reverse', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
