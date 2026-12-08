@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { useSession } from '@/web/lib/session.ts';
 import { Button, PageHeader, SkeletonDetail } from '@/web/ui/index.ts';
+import { useDockState } from '@/web/ui/lesson/dock-store.ts';
 import { useIdpConnected } from '../idp/status-queries.ts';
 import { NewUserWizard } from '../users/invite/new-user-wizard.tsx';
+import { PRACTICE_INVITE_LESSON } from '../users/invite/practice-invite.ts';
 import { MembersDevelopersSlot } from './members-developers-slot.tsx';
 import { MembersPanel } from './org-access.tsx';
 
@@ -16,7 +18,9 @@ export function MembersPage() {
   const { isAdmin } = useSession();
   const connected = useIdpConnected();
   const personal = membership?.personal === true;
-  const provision = isAdmin && connected && membership && !personal;
+  // The practice lesson teaches the plain invite, so it never opens the account wizard.
+  const practice = useDockState().active === PRACTICE_INVITE_LESSON;
+  const provision = isAdmin && connected && membership && !personal && !practice;
   return (
     <>
       <PageHeader

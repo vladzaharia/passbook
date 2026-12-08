@@ -22,7 +22,7 @@ test('invite-a-member: sends a practice invitation and Discard revokes it', asyn
     await step(page, 'Invite member');
     await page.getByRole('button', { name: 'Invite member' }).first().click();
     await step(page, 'Who');
-    await expect(wizard.getByText('colleague@example.com')).toBeVisible();
+    await expect(wizard.getByText('colleague@example.com', { exact: true })).toBeVisible();
     await wizard.getByRole('button', { name: 'Next' }).click();
     await step(page, 'Pick a role');
     await wizard.getByRole('checkbox', { name: /^Issuer/ }).click();
@@ -32,7 +32,7 @@ test('invite-a-member: sends a practice invitation and Discard revokes it', asyn
     await wizard.getByRole('button', { name: 'Next' }).click();
     await step(page, 'Review');
     await wizard.getByRole('button', { name: 'Send invitation' }).click();
-    await wizard.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 
     await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
     expect(await pending()).toBe(1);
