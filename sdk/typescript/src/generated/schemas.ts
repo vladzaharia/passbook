@@ -23995,10 +23995,10 @@ export type ScanningSessionsScreenSettingsResponse = {
       template?: {
         name: string;
       };
-      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "org.default" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest";
+      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest" | "approvals.managers" | "approvals.admins";
       heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
     }>;
-    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "org.default" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest";
+    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest" | "approvals.managers" | "approvals.admins";
     heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
   }>;
 };

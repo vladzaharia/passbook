@@ -152421,7 +152421,6 @@
                           "help.admins",
                           "session.recipe",
                           "template.codes",
-                          "org.default",
                           "admits.templates",
                           "admits.event",
                           "hours.always",
@@ -152431,7 +152430,9 @@
                           "areas.capacity",
                           "type.proposed_scanner",
                           "type.proposed_operator",
-                          "type.proposed_guest"
+                          "type.proposed_guest",
+                          "approvals.managers",
+                          "approvals.admins"
                         ]
                       },
                       "heldBy": {
@@ -152477,7 +152478,6 @@
                     "help.admins",
                     "session.recipe",
                     "template.codes",
-                    "org.default",
                     "admits.templates",
                     "admits.event",
                     "hours.always",
@@ -152487,7 +152487,9 @@
                     "areas.capacity",
                     "type.proposed_scanner",
                     "type.proposed_operator",
-                    "type.proposed_guest"
+                    "type.proposed_guest",
+                    "approvals.managers",
+                    "approvals.admins"
                   ]
                 },
                 "heldBy": {

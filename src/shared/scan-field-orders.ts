@@ -8,8 +8,15 @@
  * - exposure: the most specific level wins, within the plan and staff ceiling.
  * - security: the strictest value across all levels wins, by the field's order.
  *
- * Constraints (D5): `acceptedCodes` intersects instead of ordering, and a session override
- * replaces a whole group, never a single path of it.
+ * Constraints (D5): `acceptedCodes` and `tagTypes` intersect instead of ordering, and a session
+ * override replaces a whole group, never a single path of it.
+ *
+ * Derived against stored (`resolveStored`, `scan-derive.ts`): on a security field the derived value
+ * applies only when every level is unset; otherwise the strictest stored value wins. `loosenAt: 'org'`
+ * (D13): the derived value is a floor that any level may tighten, and only the org's own value may
+ * lower it. `doorOnly` (D6): admission is set at the org (default) or the door; the door's value wins,
+ * a device level is refused, and the value differs per door on purpose, so it is not strictest-wins.
+ * `scan.*` keys are org-level.
  */
 export const FIELD_CLASSES = ['capability', 'preference', 'exposure', 'security'] as const;
 export type FieldClass = (typeof FIELD_CLASSES)[number];
@@ -26,6 +33,12 @@ export interface FieldEntry {
   intersect?: true;
   /** Capability: the stored value that turns it off. */
   off?: Value;
+  /** Security: numbers merge by the smallest value (a shorter window is stricter). */
+  min?: true;
+  /** Security: the derived value is a floor; only this level may lower it (D13). */
+  loosenAt?: 'org';
+  /** Set at the door (or the org default) only; the most specific level wins (D6). */
+  doorOnly?: true;
   /** A session override replaces every path of the group, never a part of it. */
   replacesGroup: boolean;
 }
@@ -42,6 +55,7 @@ const capability = (stored: string | readonly string[], off?: Value) =>
   entry('capability', stored, off === undefined ? {} : { off });
 const preference = (stored: string | readonly string[]) => entry('preference', stored);
 const exposure = (stored: string | readonly string[]) => entry('exposure', stored);
+const doorOnly = (e: FieldEntry): FieldEntry => ({ ...e, doorOnly: true });
 const security = (stored: string | readonly string[], order: readonly Value[]) =>
   entry('security', stored, { order });
 
@@ -51,6 +65,10 @@ export const SCAN_FIELDS = {
   flow: preference('flow'),
   defaultAction: preference('defaultActionId'),
   reader: capability('reader', 'none'),
+  nfc: capability('nfc', 'off'),
+  typed: capability('typed', 'off'),
+  greenlight: capability('greenlight', false),
+  help: preference('help'),
   direction: preference('direction'),
   acceptAllTemplates: security('acceptAllTemplates', [true, false]),
   offline: security('offline', [true, false]),
@@ -63,22 +81,32 @@ export const SCAN_FIELDS = {
   camera: capability('camera', 'off'),
   photo: preference('showPhoto'),
   signInRole: security('roleWithoutSignIn', ['desk', 'door']),
-  staffSignIn: security('staffSignIn', [false, true]),
-  approvals: exposure('approvals'),
+  staffSignIn: { ...security('staffSignIn', [false, true]), loosenAt: 'org' },
+  approvals: security('approvals', ['desk', 'managers']),
   letInAgain: security('letInAgain', ['anyone', 'manager', 'never']),
-  tags: capability('tags'),
+  // On or off by plan and device only: nothing is stored. The tag policy below is security.
+  tags: capability([]),
+  tagAssign: security('tags.assign', ['desk', 'manager', 'never']),
+  tagAssignAll: security('tags.assignAll', ['desk', 'manager', 'never']),
+  tagTypes: entry('security', 'tags.types', { intersect: true }),
+  tagConfirmBasic: security('tags.confirmBasic', ['none', 'staff', 'manager']),
+  tagRecordAge: entry('security', 'tags.offlineRecordMaxAge', { min: true }),
+  tagChoose: preference('tags.chooseSeconds'),
+  badgeIn: security('scan.badges.enabled', [false, true]),
   // Staff kinds: timing and screen
-  admission: preference('checkIn.mode'),
-  validity: preference([
-    'checkIn.eventId',
-    'checkIn.validFrom',
-    'checkIn.validUntil',
-    'checkIn.durationMinutes',
-    'checkIn.durationFrom',
-    'checkIn.days',
-  ]),
+  admission: doorOnly(preference('checkIn.mode')),
+  validity: doorOnly(
+    preference([
+      'checkIn.eventId',
+      'checkIn.validFrom',
+      'checkIn.validUntil',
+      'checkIn.durationMinutes',
+      'checkIn.durationFrom',
+      'checkIn.days',
+    ]),
+  ),
   hardLimit: security('hardLimit', [false, true]),
-  dailyAmount: preference('dailyAmount'),
+  dailyAmount: doorOnly(preference('dailyAmount')),
   undoWindow: preference('scan.undoWindowMinutes'),
   sound: preference('sound'),
   buddy: preference('display.customer.buddy'),
@@ -120,8 +148,12 @@ const rankOf = (field: FieldEntry, value: unknown): number =>
  */
 export function strictestOf(key: FieldKey, values: readonly unknown[]): unknown {
   const field: FieldEntry = SCAN_FIELDS[key];
-  if (field.class !== 'security' || !field.order) throw new Error(`${key} has no order`);
   const set = values.filter((v) => v !== undefined);
+  if (field.class === 'security' && field.min) {
+    const nums = set.filter((v): v is number => typeof v === 'number');
+    return nums.length ? Math.min(...nums) : undefined;
+  }
+  if (field.class !== 'security' || !field.order) throw new Error(`${key} has no order`);
   let held: unknown;
   let heldRank = -2;
   for (const value of set) {

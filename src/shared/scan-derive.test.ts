@@ -6,6 +6,7 @@ import {
   deriveAll,
   deriveField,
   proposeType,
+  resolveStored,
   SCAN_DERIVE,
 } from './scan-derive.ts';
 import { FIELD_KEYS, fieldClass } from './scan-field-orders.ts';
@@ -22,7 +23,7 @@ const make = (over: {
   door: { ...BASELINE_INPUT.door, ...over.door },
   orgForcesSignIn: over.orgForcesSignIn ?? false,
 });
-const fullPlan = { desk: true, display: true, approvals: true, staff: true, nfcTags: true };
+const fullPlan = { desk: true, approvals: true, staff: true, nfcTags: true, greenlight: true };
 
 describe('derive table', () => {
   it('has a row for every registered field', () => {
@@ -115,29 +116,69 @@ describe('golden cases', () => {
     });
   });
 
-  it('no staff means no sign-in', () => {
+  it('a plan without staff means no sign-in', () => {
     expect(deriveField('staffSignIn', BASELINE_INPUT)).toMatchObject({
       value: false,
-      because: 'staff.none',
+      because: 'plan.missing',
     });
   });
 
   it('staff with PINs turn sign-in on; the org can force it', () => {
-    expect(deriveField('staffSignIn', make({ door: { staffWithPins: 2 } }))).toMatchObject({
-      value: true,
-      because: 'staff.pins',
-    });
+    expect(
+      deriveField('staffSignIn', make({ plan: fullPlan, door: { staffWithPins: 2 } })),
+    ).toMatchObject({ value: true, because: 'staff.pins' });
     expect(deriveField('staffSignIn', make({ orgForcesSignIn: true }))).toMatchObject({
       value: true,
       because: 'org.forced',
     });
   });
 
+  it('staff with PINs on a plan without staff stay off', () => {
+    expect(deriveField('staffSignIn', make({ door: { staffWithPins: 2 } }))).toMatchObject({
+      value: false,
+      because: 'plan.missing',
+    });
+  });
+
+  it('a forced sign-in holds on a bound-manager device', () => {
+    const d = make({ orgForcesSignIn: true, door: { boundManager: true } });
+    expect(deriveField('staffSignIn', d)).toMatchObject({ value: true, because: 'org.forced' });
+  });
+
   it('no managers: help falls back to admins', () => {
-    const none = deriveField('approvals', make({ plan: fullPlan }));
-    expect(none).toMatchObject({ value: 'managers', because: 'help.admins' });
-    const some = deriveField('approvals', make({ plan: fullPlan, door: { managers: 2 } }));
+    const none = deriveField('help', make({ plan: fullPlan }));
+    expect(none).toMatchObject({ value: true, because: 'help.admins' });
+    const some = deriveField('help', make({ plan: fullPlan, door: { managers: 2 } }));
     expect(some.because).toBe('help.managers');
+  });
+
+  it('approvals name who approves and agree with the code', () => {
+    const none = deriveField('approvals', make({ plan: fullPlan }));
+    expect(none).toMatchObject({ value: 'managers', because: 'approvals.admins' });
+    const some = deriveField('approvals', make({ plan: fullPlan, door: { managers: 2 } }));
+    expect(some).toMatchObject({ value: 'managers', because: 'approvals.managers' });
+  });
+
+  it('nfc follows the device, typed is on, greenlight follows the plan', () => {
+    expect(deriveField('nfc', make({ device: { nfc: true } }))).toMatchObject({
+      value: 'on',
+      available: true,
+    });
+    expect(deriveField('nfc', make({ device: { nfc: false } }))).toMatchObject({
+      value: 'off',
+      because: 'device.missing',
+      available: false,
+    });
+    expect(deriveField('nfc', BASELINE_INPUT)).toMatchObject({ because: 'device.unknown' });
+    expect(deriveField('typed', BASELINE_INPUT).value).toBe('on');
+    expect(deriveField('greenlight', make({ plan: fullPlan }))).toMatchObject({
+      value: true,
+      because: 'plan.included',
+    });
+    expect(deriveField('greenlight', BASELINE_INPUT)).toMatchObject({
+      value: false,
+      available: false,
+    });
   });
 
   it('a plan without approvals derives none', () => {
@@ -183,9 +224,79 @@ describe('turn off only', () => {
     expect(applyStored('reader', there, 'barcode')).toBe('nfc');
   });
 
+  it('keeps a stored reader the hardware has', () => {
+    const both = deriveField('reader', make({ device: { nfc: true, barcode: true } }));
+    expect(both.value).toBe('barcode');
+    expect(applyStored('reader', both, 'nfc')).toBe('nfc');
+  });
+
+  it('keeps a stored reader while the device has not reported', () => {
+    const unknown = deriveField('reader', BASELINE_INPUT);
+    expect(unknown).toMatchObject({ value: 'none', because: 'device.unknown', available: true });
+    expect(applyStored('reader', unknown, 'nfc')).toBe('nfc');
+  });
+
+  it('keeps a stored null', () => {
+    const d = deriveField('dailyAmount', BASELINE_INPUT);
+    expect(applyStored('dailyAmount', { ...d, value: 5 }, null)).toBeNull();
+  });
+
   it('leaves other classes to the resolver', () => {
     const d = deriveField('flow', BASELINE_INPUT);
     expect(applyStored('flow', d, 'choose')).toBe('choose');
     expect(applyStored('flow', d, undefined)).toBe('auto');
+  });
+});
+
+describe('derived against stored on security fields', () => {
+  const lv = (level: string, value: unknown) => ({ level, value });
+  const off = deriveField('offline', BASELINE_INPUT);
+
+  it('takes the derived value only when every level is unset', () => {
+    expect(resolveStored('offline', off, [lv('org', undefined)])).toBe(false);
+    expect(resolveStored('offline', off, [lv('org', true), lv('session', undefined)])).toBe(true);
+  });
+
+  it('takes the strictest stored value', () => {
+    expect(
+      resolveStored('letInAgain', deriveField('letInAgain', BASELINE_INPUT), [
+        lv('org', 'never'),
+        lv('session', 'anyone'),
+      ]),
+    ).toBe('never');
+  });
+
+  it('intersects lists', () => {
+    expect(
+      resolveStored('tagTypes', deriveField('tagTypes', BASELINE_INPUT), [
+        lv('org', ['a', 'b']),
+        lv('session', ['b', 'c']),
+      ]),
+    ).toEqual(['b']);
+  });
+
+  it('takes the shortest record age', () => {
+    expect(
+      resolveStored('tagRecordAge', deriveField('tagRecordAge', BASELINE_INPUT), [
+        lv('org', 120),
+        lv('session', 30),
+      ]),
+    ).toBe(30);
+  });
+
+  it('lets any level tighten sign-in and only the org loosen it', () => {
+    const pins = deriveField('staffSignIn', make({ plan: fullPlan, door: { staffWithPins: 2 } }));
+    const none = deriveField('staffSignIn', BASELINE_INPUT);
+    expect(resolveStored('staffSignIn', pins, [lv('session', false)])).toBe(true);
+    expect(resolveStored('staffSignIn', pins, [lv('device', false)])).toBe(true);
+    expect(resolveStored('staffSignIn', pins, [lv('org', false)])).toBe(false);
+    expect(resolveStored('staffSignIn', pins, [lv('org', false), lv('session', true)])).toBe(true);
+    expect(resolveStored('staffSignIn', none, [lv('session', true)])).toBe(true);
+  });
+
+  it('takes the most specific value on other classes', () => {
+    const d = deriveField('flow', BASELINE_INPUT);
+    expect(resolveStored('flow', d, [lv('org', 'choose'), lv('session', 'auto')])).toBe('auto');
+    expect(resolveStored('flow', d, [])).toBe('auto');
   });
 });

@@ -5,14 +5,14 @@ import type { ScanBecause } from './contracts/scan-settings-because.ts';
 export interface DerivePlan {
   /** `scanning.desk` */
   desk: boolean;
-  /** `scanning.display` */
-  display: boolean;
   /** `scanning.approvals` (Test mode waives it before it gets here) */
   approvals: boolean;
   /** `scanning.staff` above zero */
   staff: boolean;
   /** `nfc.tags` */
   nfcTags: boolean;
+  /** The plan includes Greenlight. */
+  greenlight: boolean;
 }
 
 /** What the device reported. `null` is "has not reported", never "has none". */
@@ -37,7 +37,7 @@ export interface DeriveDoor {
   event: boolean;
   /** The org has opening hours set. */
   orgHours: boolean;
-  /** Staff with a PIN at this door. */
+  /** Staff with a PIN at this door. Badge-only staff do not count: sign-in is by PIN. */
   staffWithPins: number;
   /** Managers on duty. */
   managers: number;
@@ -68,5 +68,7 @@ export interface Derived {
   value: unknown;
   because: ScanBecause;
   available: boolean;
+  /** Capabilities with a choice: the values the hardware has, any of which a stored value may keep. */
+  present?: readonly unknown[];
 }
 export type DeriveRow = (input: DeriveInput) => Derived;

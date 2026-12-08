@@ -1,7 +1,13 @@
-import type { ScannerSettings } from './contracts/scan.ts';
+import { type ScannerSettings, ScannerSettingsSchema } from './contracts/scan.ts';
 import type { ScanBecause } from './contracts/scan-settings-because.ts';
 import type { DeriveDevice, Derived, DeriveInput, DeriveRow } from './scan-derive-types.ts';
-import { FIELD_KEYS, type FieldKey, isFieldKey, SCAN_FIELDS } from './scan-field-orders.ts';
+import {
+  FIELD_KEYS,
+  type FieldKey,
+  isFieldKey,
+  SCAN_FIELDS,
+  strictestOf,
+} from './scan-field-orders.ts';
 import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 export type {
@@ -34,14 +40,46 @@ const fixed =
 const reported = (has: boolean | null): ScanBecause =>
   has === null ? 'device.unknown' : has ? 'device.reported' : 'device.missing';
 
+/** Whether the device has NFC, built in or external: `null` while it has not reported. */
+const hasNfc = ({ nfc, externalReader }: DeriveDevice): boolean | null =>
+  nfc || externalReader === 'nfc' ? true : nfc;
+
+/**
+ * The reader the hardware suggests. `present` lists every reader it has, so a stored choice among
+ * them stands. Unknown hardware reads as available, like the camera: a stored reader survives
+ * until the device reports.
+ */
 const readerRow: DeriveRow = ({ device }) => {
-  if (device.barcode) return got('barcode', 'device.reported');
-  if (device.externalReader === 'nfc') return got('nfc', 'device.reported');
-  if (device.externalReader === 'barcode') return got('barcode', 'device.reported');
-  if (device.nfc) return got('nfc', 'device.reported');
+  const present = [
+    ...(device.barcode || device.externalReader === 'barcode' ? ['barcode'] : []),
+    ...(hasNfc(device) ? ['nfc'] : []),
+  ];
+  const first = device.barcode
+    ? 'barcode'
+    : device.externalReader === 'nfc'
+      ? 'nfc'
+      : device.externalReader === 'barcode'
+        ? 'barcode'
+        : device.nfc
+          ? 'nfc'
+          : null;
+  if (first) return { ...got(first, 'device.reported'), present };
   const known = device.barcode === false && device.nfc === false;
-  return got('none', known ? 'device.missing' : 'device.unknown', false);
+  return got('none', known ? 'device.missing' : 'device.unknown', !known);
 };
+
+const nfcRow: DeriveRow = ({ device }) => {
+  const has = hasNfc(device);
+  return has === null
+    ? got(undefined, 'device.unknown')
+    : got(has ? 'on' : 'off', reported(has), has);
+};
+
+const greenlightRow: DeriveRow = ({ plan }) =>
+  got(plan.greenlight, plan.greenlight ? 'plan.included' : 'plan.missing', plan.greenlight);
+
+const helpRow: DeriveRow = ({ door }) =>
+  got(true, door.managers > 0 ? 'help.managers' : 'help.admins');
 
 const cameraRow: DeriveRow = ({ device }) =>
   device.camera === null
@@ -50,8 +88,8 @@ const cameraRow: DeriveRow = ({ device }) =>
 
 const tagsRow: DeriveRow = ({ plan, device }) => {
   if (!plan.nfcTags) return got(undefined, 'plan.missing', false);
-  const nfc = device.nfc || device.externalReader === 'nfc' ? true : device.nfc;
-  return got(undefined, reported(nfc ?? null), nfc !== false);
+  const nfc = hasNfc(device);
+  return got(undefined, reported(nfc), nfc !== false);
 };
 
 const photoRow: DeriveRow = ({ device }) => {
@@ -60,16 +98,17 @@ const photoRow: DeriveRow = ({ device }) => {
   return got(staff, staff ? 'type.staff' : 'type.guest');
 };
 
-const staffSignInRow: DeriveRow = ({ orgForcesSignIn, door }) => {
+const staffSignInRow: DeriveRow = ({ orgForcesSignIn, plan, door }) => {
   if (orgForcesSignIn) return got(true, 'org.forced');
   if (door.boundManager) return got(false, 'staff.bound_manager');
+  if (!plan.staff) return got(false, 'plan.missing', false);
   if (door.staffWithPins > 0) return got(true, 'staff.pins');
   return got(false, 'staff.none');
 };
 
 const approvalsRow: DeriveRow = ({ plan, door }) => {
   if (!plan.approvals) return got(undefined, 'plan.missing', false);
-  return got('managers', door.managers > 0 ? 'help.managers' : 'help.admins');
+  return got('managers', door.managers > 0 ? 'approvals.managers' : 'approvals.admins');
 };
 
 const admitsRow: DeriveRow = ({ door }) =>
@@ -89,6 +128,10 @@ export const SCAN_DERIVE: Readonly<Record<FieldKey, DeriveRow>> = {
   flow: ({ actor }) => got(actor === 'admin' ? 'choose' : 'auto', 'baseline'),
   defaultAction: fixed(null),
   reader: readerRow,
+  nfc: nfcRow,
+  typed: fixed('on'),
+  greenlight: greenlightRow,
+  help: helpRow,
   direction: unset,
   acceptAllTemplates: admitsRow,
   offline: fixed(false),
@@ -107,6 +150,13 @@ export const SCAN_DERIVE: Readonly<Record<FieldKey, DeriveRow>> = {
       ? got(door.recipeLetInAgain, 'session.recipe')
       : got('anyone', 'baseline'),
   tags: tagsRow,
+  tagAssign: unset,
+  tagAssignAll: unset,
+  tagTypes: unset,
+  tagConfirmBasic: unset,
+  tagRecordAge: unset,
+  tagChoose: unset,
+  badgeIn: unset,
   admission: unset,
   validity: hoursRow,
   hardLimit: hardLimitRow,
@@ -143,16 +193,58 @@ export const deriveAll = (input: DeriveInput): Record<FieldKey, Derived> =>
   >;
 
 /**
- * The stored value where it may apply. Turn off only: for a capability the hardware or plan lacks,
- * the derived (off) value stands; where it is there, a stored off wins and any other stored value
- * is the derived one. Other classes take a stored value as the resolver merges it.
+ * One stored value against a derived one. Turn off only for a capability: where the hardware or
+ * plan lacks it, the derived (off) value stands; a stored off wins; another stored value stands
+ * when the hardware has it (`present`) or has not reported yet, else the derived one applies. Other classes take the
+ * stored value as given; `undefined` is unset and a stored `null` is a value.
  */
 export function applyStored(key: FieldKey, derived: Derived, stored: unknown): unknown {
   const field = SCAN_FIELDS[key];
-  if (stored === undefined || field.class !== 'capability') return stored ?? derived.value;
+  if (stored === undefined) return derived.value;
+  if (field.class !== 'capability' || !('off' in field)) return stored;
   if (!derived.available) return derived.value;
-  if ('off' in field && stored === field.off) return stored;
-  return 'off' in field ? derived.value : stored;
+  if (stored === field.off || derived.because === 'device.unknown') return stored;
+  if (derived.present) return derived.present.includes(stored) ? stored : derived.value;
+  return derived.value === undefined ? stored : derived.value;
+}
+
+/** A value stored at one level (`org`, `session`, `device`, ...). */
+export interface StoredLevel {
+  level: string;
+  value: unknown;
+}
+
+const intersectAll = (lists: readonly unknown[][]): unknown[] =>
+  lists.reduce((acc, list) => acc.filter((v) => list.includes(v)));
+
+/**
+ * Derived against stored across levels, least specific first. A security field takes the strictest
+ * stored value (`strictestOf`, or the intersection for a list), and the derived value only when
+ * every level is unset. With `loosenAt: 'org'` (D13) the derived value is a floor: any level may
+ * tighten it, and only the org's own value replaces it. Other classes: the most specific value
+ * set, through `applyStored`.
+ */
+export function resolveStored(
+  key: FieldKey,
+  derived: Derived,
+  stored: readonly StoredLevel[],
+): unknown {
+  const field = SCAN_FIELDS[key];
+  const set = stored.filter((s) => s.value !== undefined);
+  if (field.class !== 'security') return applyStored(key, derived, set.at(-1)?.value);
+  if (set.length === 0) return derived.value;
+  if ('intersect' in field) {
+    return intersectAll(set.map((s) => s.value as unknown[]));
+  }
+  if ('loosenAt' in field) {
+    const org = set.find((s) => s.level === field.loosenAt);
+    const rest = set.filter((s) => s.level !== field.loosenAt).map((s) => s.value);
+    return strictestOf(key, [org ? org.value : derived.value, ...rest]);
+  }
+  return strictestOf(
+    key,
+    set.map((s) => s.value),
+  );
 }
 
 const NONE = {
@@ -168,7 +260,13 @@ const NONE = {
 /** Nothing known: a new scanner before it reports. Reads as `DEFAULT_SETTINGS`. */
 export const BASELINE_INPUT: DeriveInput = {
   actor: 'staff',
-  plan: { desk: false, display: false, approvals: false, staff: false, nfcTags: false },
+  plan: {
+    desk: false,
+    approvals: false,
+    staff: false,
+    nfcTags: false,
+    greenlight: false,
+  },
   device: NONE,
   door: {
     templates: 0,
@@ -196,7 +294,7 @@ export function derivedSettings(input: DeriveInput): ScannerSettings {
   for (const key of FIELD_KEYS) {
     const path = SCAN_FIELDS[key].stored[0];
     const value = deriveField(key, input).value;
-    if (path && !path.includes('.') && value !== undefined) out[path] = value;
+    if (path && path in ScannerSettingsSchema.shape && value !== undefined) out[path] = value;
   }
   return out as ScannerSettings;
 }

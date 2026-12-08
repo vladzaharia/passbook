@@ -20,8 +20,8 @@ describe('field classes', () => {
 
   it('gives each security field an order or an intersection', () => {
     for (const k of FIELD_KEYS.filter((k) => fieldClass(k) === 'security')) {
-      const f: { order?: readonly unknown[]; intersect?: true } = SCAN_FIELDS[k];
-      expect(f.order !== undefined || f.intersect === true, k).toBe(true);
+      const f: { order?: readonly unknown[]; intersect?: true; min?: true } = SCAN_FIELDS[k];
+      expect(f.order !== undefined || f.intersect === true || f.min === true, k).toBe(true);
     }
   });
 
@@ -47,8 +47,30 @@ describe('security order', () => {
     expect(atLeastAsStrict('letInAgain', 'never', 'never')).toBe(true);
   });
 
-  it('intersects accepted codes instead of ordering them', () => {
+  it('intersects accepted codes and tag types instead of ordering them', () => {
     expect(SCAN_FIELDS.acceptedCodes.intersect).toBe(true);
+    expect(SCAN_FIELDS.tagTypes.intersect).toBe(true);
+  });
+
+  it('orders approvals and the tag policy', () => {
+    expect(strictestOf('approvals', ['managers', 'desk'])).toBe('managers');
+    expect(strictestOf('tagAssign', ['desk', 'never', 'manager'])).toBe('never');
+    expect(strictestOf('tagAssignAll', ['manager', 'desk'])).toBe('manager');
+    expect(strictestOf('tagConfirmBasic', ['none', 'manager', 'staff'])).toBe('manager');
+    expect(strictestOf('tagRecordAge', [120, 30, undefined])).toBe(30);
+    expect(strictestOf('badgeIn', [false, true])).toBe(true);
+  });
+
+  it('splits the tag capability from its policy', () => {
+    expect(fieldClass('tags')).toBe('capability');
+    expect(SCAN_FIELDS.tags.stored).toEqual([]);
+    expect(fieldClass('tagAssign')).toBe('security');
+  });
+
+  it('marks re-entry and the window as door-only, and sign-in as org-loosened', () => {
+    const doorOnly = FIELD_KEYS.filter((k) => 'doorOnly' in SCAN_FIELDS[k]);
+    expect(doorOnly.sort()).toEqual(['admission', 'dailyAmount', 'validity']);
+    expect(SCAN_FIELDS.staffSignIn.loosenAt).toBe('org');
   });
 
   it('replaces a whole group on a session override', () => {

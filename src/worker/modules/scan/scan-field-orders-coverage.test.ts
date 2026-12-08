@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { ScannerTagsSettingsSchema } from '../../../shared/contracts/nfc-tags.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import { BadgePolicySchema } from '../../../shared/contracts/scan-badges.ts';
+import { ScanningSessionSettingsAutoWriteSchema } from '../../../shared/contracts/scanning-sessions-doors.ts';
+import { SCAN_DERIVE } from '../../../shared/scan-derive.ts';
 import { FIELD_KEYS, isFieldKey, SCAN_FIELDS } from '../../../shared/scan-field-orders.ts';
 import { SCAN_SETTINGS_GROUPS } from '../../../shared/scan-settings-groups.ts';
 import { CUSTOMER_GROUPS } from './customer-settings-groups.ts';
@@ -25,14 +29,59 @@ describe('field registry coverage', () => {
     expect(missing, `no registry entry owns: ${missing}`).toEqual([]);
   });
 
-  it('covers the checkIn and display sub-keys', () => {
-    for (const path of [
-      'checkIn.mode',
-      'checkIn.acceptedCodes',
-      'display.arrangement',
-      'display.customer',
-    ]) {
-      expect(covered(path), path).toBe(true);
+  it('claims every checkIn and display sub-key', () => {
+    const shapeOf = (key: 'checkIn' | 'display') => {
+      let t: unknown = (ScannerSettingsSchema.shape as Record<string, unknown>)[key];
+      while (t && typeof t === 'object' && 'unwrap' in t) t = (t as { unwrap(): unknown }).unwrap();
+      return (t as { shape: Record<string, unknown> }).shape;
+    };
+    const paths = [
+      ...Object.keys(shapeOf('checkIn')).map((k) => `checkIn.${k}`),
+      ...Object.keys(shapeOf('display')).map((k) => `display.${k}`),
+    ];
+    const missing = paths.filter((p) => !covered(p));
+    expect(missing, `no registry entry owns: ${missing}`).toEqual([]);
+  });
+
+  it('claims every tag policy key', () => {
+    const missing = Object.keys(ScannerTagsSettingsSchema.shape)
+      .map((k) => `tags.${k}`)
+      .filter((p) => !covered(p));
+    expect(missing, `no registry entry owns: ${missing}`).toEqual([]);
+  });
+
+  it('claims the BadgeIn org switch', () => {
+    expect(covered('scan.badges.enabled')).toBe(true);
+    expect(Object.keys(BadgePolicySchema.shape)).toContain('enabled');
+  });
+
+  it('has a derive row for every field a write accepts as auto', () => {
+    const autoKeys = Object.keys(ScanningSessionSettingsAutoWriteSchema.shape).filter((k) =>
+      [
+        'camera',
+        'reader',
+        'nfc',
+        'typed',
+        'lookup',
+        'showPhoto',
+        'staffSignIn',
+        'greenlight',
+        'help',
+      ].includes(k),
+    );
+    const owned = autoKeys.filter((k) => FIELD_KEYS.some((f) => SCAN_FIELDS[f].stored.includes(k)));
+    expect(owned).toEqual(autoKeys);
+    for (const f of FIELD_KEYS) expect(SCAN_DERIVE[f], f).toBeTypeOf('function');
+  });
+
+  it('holds door-only fields to the session level', () => {
+    const specs = Object.values(SCAN_SETTINGS_GROUPS).flat();
+    const doorOnly = FIELD_KEYS.filter((k) => 'doorOnly' in SCAN_FIELDS[k]);
+    expect(doorOnly.length).toBeGreaterThan(0);
+    for (const key of doorOnly) {
+      const found = specs.filter((g) => g.key === key);
+      expect(found.length, key).toBeGreaterThan(0);
+      for (const g of found) expect(g.levels, key).toEqual(['session']);
     }
   });
 });
