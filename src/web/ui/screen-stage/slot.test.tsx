@@ -21,7 +21,11 @@ function fakes(fail = false) {
   };
   const mountScreenStage = vi.fn(() => stage);
   const importers = {
-    stage: vi.fn(async () => ({ mountScreenStage, readCap: () => null })),
+    stage: vi.fn(async () => ({
+      mountScreenStage,
+      readCap: () => null,
+      stageGuardKey: (r: string | number) => `k:${r}`,
+    })),
     load: vi.fn(async () => ({
       loadSurface: vi.fn(async () => {
         if (fail) throw new Error('screen scene x did not register');
@@ -113,7 +117,39 @@ describe('ScreenStageSlot', () => {
     expect(f.calls).toEqual(['cue:rest']);
     const layer = container.querySelector('[data-screen-stage="lobby"]');
     expect(layer?.getAttribute('aria-hidden')).toBe('true');
-    expect(layer?.className).toContain('pointer-events-none');
+    expect(layer?.className).toBe('screen-stage-slot');
+  });
+
+  it('turns the frame guard on from a revision, and a new revision gives a new key', async () => {
+    const f = fakes();
+    const keyOf = () =>
+      (f.mountScreenStage.mock.calls.at(-1) as unknown as [unknown, { guard?: { key: string } }])[1]
+        .guard?.key;
+    const { rerender } = render(
+      <ScreenStageSlot {...base} cue="rest" revision={1} importers={f.importers} />,
+    );
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalledTimes(1));
+    expect(keyOf()).toBe('k:1');
+    rerender(<ScreenStageSlot {...base} cue="rest" revision={2} importers={f.importers} />);
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalledTimes(2));
+    expect(keyOf()).toBe('k:2');
+  });
+
+  it('an explicit guard wins over a revision, and neither leaves the guard off', async () => {
+    const f = fakes();
+    const opts = () =>
+      (
+        f.mountScreenStage.mock.calls.at(-1) as unknown as [unknown, { guard?: { key: string } }]
+      )[1];
+    const a = render(
+      <ScreenStageSlot {...base} cue="rest" guard="g" revision={1} importers={f.importers} />,
+    );
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalledTimes(1));
+    expect(opts().guard?.key).toBe('g');
+    a.unmount();
+    render(<ScreenStageSlot {...base} cue="rest" importers={f.importers} />);
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalledTimes(2));
+    expect(opts().guard).toBeUndefined();
   });
 
   it('holds the scene through the commit and cues it two frames later', async () => {

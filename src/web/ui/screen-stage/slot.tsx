@@ -3,6 +3,7 @@ import type { StageTheme } from '../scene-rig/types.ts';
 import type { ScreenSceneImporters } from './load.ts';
 import type { ScreenStage } from './stage-options.ts';
 import type * as T from './types.ts';
+import './slot.css';
 
 // The slot ships in the page chunk, so it imports nothing of the stage at load: these mirror
 // budget.ts (PRELOAD_IDLE_TIMEOUT_MS, PRELOAD_FALLBACK_MS, the thick-stroke rule); slot.test.tsx checks.
@@ -37,8 +38,10 @@ export interface ScreenStageSlotProps {
   keeps?: readonly T.ScreenKeep[];
   bare?: boolean;
   seed?: number;
-  /** `guardKey(build, revision)`; without one the frame guard is off. */
+  /** The frame guard's storage key; wins over `revision`. Without either the frame guard is off. */
   guard?: string;
+  /** A settings or content revision: the stage derives the key as `guardKey(build, revision)`, `build` being its own chunk. Ignored when `guard` is set. */
+  revision?: string | number;
   onReport?: (report: T.StageReport) => void;
   importers?: SlotImporters;
   /** The still layer, shown until a live scene mounts and whenever the stage falls back. */
@@ -146,7 +149,9 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
         const [mod, l] = await Promise.all([imp.stage(), imp.load()]);
         load = l;
         const store = localStore();
-        const cap = p.guard ? mod.readCap(store, p.guard) : null;
+        const key =
+          p.guard ?? (p.revision === undefined ? undefined : mod.stageGuardKey(p.revision));
+        const cap = key ? mod.readCap(store, key) : null;
         if (cancelled) return;
         if (cap === 'off') return report('still');
         const loaded = await load.loadSurface(p.surface, imp.scenes, quietWait);
@@ -162,7 +167,7 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
           seed: p.seed,
           bare: p.bare,
           keeps: now.keeps,
-          ...(p.guard ? { guard: { key: p.guard, storage: store } } : {}),
+          ...(key ? { guard: { key, storage: store } } : {}),
           onReport: report,
           stroke: () => slotStroke(el.getBoundingClientRect().height, window.devicePixelRatio),
         });
@@ -181,7 +186,7 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
       made?.destroy();
       if (stage.current === made) stage.current = null;
     };
-  }, [go, quiet, p.surface, p.theme, p.guard, p.bare, p.seed, p.importers]);
+  }, [go, quiet, p.surface, p.theme, p.guard, p.revision, p.bare, p.seed, p.importers]);
 
   // The words paint first: the scene holds still through the commit and takes the cue two frames on.
   // biome-ignore lint/correctness/useExhaustiveDependencies: cueKey stands for cue and cueOptions
@@ -211,12 +216,7 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
   }, [keepsKey]);
 
   return (
-    <div
-      ref={ref}
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-      data-screen-stage={p.surface}
-      aria-hidden="true"
-    >
+    <div ref={ref} className="screen-stage-slot" data-screen-stage={p.surface} aria-hidden="true">
       {p.children}
     </div>
   );
