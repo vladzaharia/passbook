@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { first, run } from '../src/worker/platform/db.ts';
 import { fixtures, makeEnv, makeOrg } from './helpers/index.ts';
 
-const MIGRATION = '0598_org_sso_config.sql';
+const MIGRATION = '0601_org_sso_config.sql';
 type Migration = { name: string; queries: string[] };
 const migration = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS.find((m) =>
   m.name.endsWith(MIGRATION),
