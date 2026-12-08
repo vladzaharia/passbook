@@ -3,10 +3,20 @@ import { SCREEN_SCENES_MAP, type SurfaceScenes, slugsFor } from './scene-map.ts'
 import type { RigScreenSceneApi, ScreenSurface } from './types.ts';
 
 /**
- * One literal import per slug, so each scene is its own chunk. SS2 adds entries such as
- * `'screen-mq-react': () => import('../../../../assets/screen-scenes/screen-mq-react.js')`.
+ * One literal import per slug, so each scene is its own chunk.
  */
-const IMPORTS: Record<string, () => Promise<unknown>> = {};
+const IMPORTS: Record<string, () => Promise<unknown>> = {
+  'screen-mq-usher': () => import('../../../../assets/screen-scenes/screen-mq-usher.js'),
+  'screen-mq-footlights': () => import('../../../../assets/screen-scenes/screen-mq-footlights.js'),
+  'screen-mq-curtain': () => import('../../../../assets/screen-scenes/screen-mq-curtain.js'),
+  'screen-mq-react': () => import('../../../../assets/screen-scenes/screen-mq-react.js'),
+  'screen-mq-staff': () => import('../../../../assets/screen-scenes/screen-mq-staff.js'),
+  'screen-lb-concierge': () => import('../../../../assets/screen-scenes/screen-lb-concierge.js'),
+  'screen-lb-cubbies': () => import('../../../../assets/screen-scenes/screen-lb-cubbies.js'),
+  'screen-lb-printer': () => import('../../../../assets/screen-scenes/screen-lb-printer.js'),
+  'screen-lb-react': () => import('../../../../assets/screen-scenes/screen-lb-react.js'),
+  'screen-lb-help': () => import('../../../../assets/screen-scenes/screen-lb-help.js'),
+};
 
 /** What loading needs from the bundler; tests pass fakes. */
 export interface ScreenSceneImporters {

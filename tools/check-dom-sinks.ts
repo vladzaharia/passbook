@@ -6,7 +6,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-export const ROOTS = ['src/web', 'src/shared', 'assets/error-scenes', 'assets/scene-rig', 'public'];
+export const ROOTS = [
+  'src/web',
+  'src/shared',
+  'assets/error-scenes',
+  'assets/scene-rig',
+  'assets/screen-scenes',
+  'public',
+];
 const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
 const SKIP = /\.test\.[jt]sx?$|\.d\.ts$/;
 
