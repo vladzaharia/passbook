@@ -207,7 +207,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"admits.event\" added",
-      "note": ""
+      "note": "A group can carry the reason admits.event (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"admits.templates\" added",
@@ -215,7 +215,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"admits.templates\" added",
-      "note": ""
+      "note": "A group can carry the reason admits.templates (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.admins\" added",
@@ -223,7 +223,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"approvals.admins\" added",
-      "note": ""
+      "note": "A group can carry the reason approvals.admins (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.managers\" added",
@@ -231,7 +231,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"approvals.managers\" added",
-      "note": ""
+      "note": "A group can carry the reason approvals.managers (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.capacity\" added",
@@ -239,7 +239,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"areas.capacity\" added",
-      "note": ""
+      "note": "A group can carry the reason areas.capacity (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.none\" added",
@@ -247,7 +247,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"areas.none\" added",
-      "note": ""
+      "note": "A group can carry the reason areas.none (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.always\" added",
@@ -255,7 +255,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"hours.always\" added",
-      "note": ""
+      "note": "A group can carry the reason hours.always (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.event\" added",
@@ -263,7 +263,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"hours.event\" added",
-      "note": ""
+      "note": "A group can carry the reason hours.event (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.org\" added",
@@ -271,7 +271,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"hours.org\" added",
-      "note": ""
+      "note": "A group can carry the reason hours.org (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_guest\" added",
@@ -279,7 +279,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"type.proposed_guest\" added",
-      "note": ""
+      "note": "A group can carry the reason type.proposed_guest (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_operator\" added",
@@ -287,7 +287,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"type.proposed_operator\" added",
-      "note": ""
+      "note": "A group can carry the reason type.proposed_operator (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_scanner\" added",
@@ -295,7 +295,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: enum value \"type.proposed_scanner\" added",
-      "note": ""
+      "note": "A group can carry the reason type.proposed_scanner (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.event\" added",
@@ -303,7 +303,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"admits.event\" added",
-      "note": ""
+      "note": "A field can carry the reason admits.event (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.templates\" added",
@@ -311,7 +311,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"admits.templates\" added",
-      "note": ""
+      "note": "A field can carry the reason admits.templates (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.admins\" added",
@@ -319,7 +319,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"approvals.admins\" added",
-      "note": ""
+      "note": "A field can carry the reason approvals.admins (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.managers\" added",
@@ -327,7 +327,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"approvals.managers\" added",
-      "note": ""
+      "note": "A field can carry the reason approvals.managers (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.capacity\" added",
@@ -335,7 +335,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"areas.capacity\" added",
-      "note": ""
+      "note": "A field can carry the reason areas.capacity (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.none\" added",
@@ -343,7 +343,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"areas.none\" added",
-      "note": ""
+      "note": "A field can carry the reason areas.none (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.always\" added",
@@ -351,7 +351,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"hours.always\" added",
-      "note": ""
+      "note": "A field can carry the reason hours.always (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.event\" added",
@@ -359,7 +359,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"hours.event\" added",
-      "note": ""
+      "note": "A field can carry the reason hours.event (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.org\" added",
@@ -367,7 +367,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"hours.org\" added",
-      "note": ""
+      "note": "A field can carry the reason hours.org (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
@@ -375,7 +375,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
-      "note": ""
+      "note": "A field can carry the reason type.proposed_guest (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
@@ -383,7 +383,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
-      "note": ""
+      "note": "A field can carry the reason type.proposed_operator (P1-b derive)."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
@@ -391,7 +391,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
-      "note": ""
+      "note": "A field can carry the reason type.proposed_scanner (P1-b derive)."
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} 200.settings.inputs: field added",
