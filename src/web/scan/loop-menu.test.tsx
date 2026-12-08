@@ -146,7 +146,7 @@ describe('Hardware in the handheld loop menu', () => {
   afterEach(() => resetReaderStore());
 
   it('is listed with no external reader and opens the hardware panel', async () => {
-    await open(manager());
+    await open(manager() as never);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Hardware' }));
     expect(await screen.findByRole('dialog', { name: 'Hardware' })).toBeInTheDocument();
   });
