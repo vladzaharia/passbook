@@ -22,7 +22,10 @@ export function firstPlan(
   for (const id of ENTITLEMENT_PRESETS) {
     if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     const value = def.presets[id];
-    const on = def.kind === 'list' ? !!value : entitledValue(key, value, want);
+    const on =
+      def.kind === 'list' || (def.kind === 'level' && want === undefined)
+        ? !!value
+        : entitledValue(key, value, want);
     if (on) return { id, name: PRESET_LABEL[id] };
   }
   return undefined;
