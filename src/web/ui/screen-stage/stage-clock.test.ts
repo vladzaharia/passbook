@@ -19,6 +19,41 @@ function frames() {
 }
 
 describe('createStageClock', () => {
+  it('dozes: no frames, due timers fire from one real timer, stage time runs in real time', () => {
+    let now = 0;
+    let wake: (() => void) | null = null;
+    const raf = vi.fn(() => 1);
+    const fn = vi.fn();
+    const clock = createStageClock(
+      {
+        now: () => now,
+        raf,
+        caf: () => {},
+        setTimer: (f, ms) => {
+          wake = f;
+          return ms;
+        },
+        clearTimer: () => {
+          wake = null;
+        },
+      },
+      () => false,
+      () => {},
+    );
+    clock.doze();
+    clock.after(500, fn);
+    expect(raf).not.toHaveBeenCalled();
+    now = 500;
+    expect(clock.time()).toBe(500);
+    (wake as (() => void) | null)?.();
+    expect(fn).toHaveBeenCalledOnce();
+    clock.after(1000, fn);
+    expect(wake).not.toBeNull();
+    expect(clock.run()).toBe(true);
+    expect(raf).toHaveBeenCalledOnce();
+    expect(wake).toBeNull();
+  });
+
   it('runs due timers on stage time, clamping a long gap to 100 ms', () => {
     const f = frames();
     const fn = vi.fn();

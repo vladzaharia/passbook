@@ -16,6 +16,7 @@ function fakes(fail = false) {
     pause: vi.fn(() => calls.push('pause')),
     resume: vi.fn(() => calls.push('resume')),
     setLevel: vi.fn(),
+    setKeeps: vi.fn(),
     destroy: vi.fn(),
   };
   const mountScreenStage = vi.fn(() => stage);
@@ -134,6 +135,49 @@ describe('ScreenStageSlot', () => {
     act(flushFrames);
     expect(f.calls).toEqual(['pause', 'cue:welcome', 'resume']);
     expect(f.stage.cue).toHaveBeenLastCalledWith('welcome', { tone: 'ok' });
+  });
+
+  it('plays an equal cue again when its id changes, and sends new keeps without a cue', async () => {
+    const f = fakes();
+    const keeps = [{ kind: 'words' as const, x: 0, y: 0, w: 10, h: 10 }];
+    const slot = (id: number, k = keeps) => (
+      <ScreenStageSlot
+        {...base}
+        cue="welcome"
+        cueOptions={{ id }}
+        keeps={k}
+        importers={f.importers}
+      />
+    );
+    const { rerender } = render(<ScreenStageSlot {...base} cue="rest" importers={f.importers} />);
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalled());
+    rerender(slot(1));
+    act(flushFrames);
+    act(flushFrames);
+    f.calls.length = 0;
+    rerender(slot(1));
+    act(flushFrames);
+    act(flushFrames);
+    expect(f.calls).toEqual([]);
+    rerender(slot(2));
+    act(flushFrames);
+    act(flushFrames);
+    expect(f.calls).toEqual(['pause', 'cue:welcome', 'resume']);
+    f.calls.length = 0;
+    const moved = [{ ...keeps[0], y: 40 }] as typeof keeps;
+    rerender(slot(2, moved));
+    expect(f.calls).toEqual([]);
+    expect(f.stage.setKeeps).toHaveBeenLastCalledWith(moved);
+  });
+
+  it('fetches no chunk while the screen is busy', async () => {
+    const f = fakes();
+    const { rerender } = render(<ScreenStageSlot {...base} cue="rest" importers={f.importers} />);
+    rerender(<ScreenStageSlot {...base} cue="busy" importers={f.importers} />);
+    await act(async () => {});
+    expect(f.importers.stage).not.toHaveBeenCalled();
+    rerender(<ScreenStageSlot {...base} cue="welcome" importers={f.importers} />);
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalled());
   });
 
   it('destroys the stage when the level goes off', async () => {

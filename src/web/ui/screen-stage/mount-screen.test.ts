@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LOOP_CAP_MS } from './budget.ts';
 import { mountScreenStage, type ScreenStageOptions } from './mount-screen.ts';
-import type { RigScreenMountOptions, RigScreenSceneApi } from './types.ts';
+import type { RigScreenMountOptions, RigScreenSceneApi, ScreenKeep } from './types.ts';
 
 interface Made {
   slug: string;
   opts: RigScreenMountOptions;
   paused: boolean | null;
   destroyed: boolean;
+  blink: boolean | null;
+  keeps: readonly ScreenKeep[] | null;
+  root: HTMLElement;
 }
 
 function rig(throwOn?: string) {
@@ -18,7 +22,15 @@ function rig(throwOn?: string) {
       const root = document.createElement('div');
       root.className = 'es';
       el.appendChild(root);
-      const m: Made = { slug, opts, paused: null, destroyed: false };
+      const m: Made = {
+        slug,
+        opts,
+        paused: null,
+        destroyed: false,
+        blink: null,
+        keeps: null,
+        root,
+      };
       made.push(m);
       return {
         destroy: () => {
@@ -30,6 +42,13 @@ function rig(throwOn?: string) {
         },
         calm: () => {},
         busy: () => false,
+        pose: () => ({ s: 1 }),
+        blink: (on) => {
+          m.blink = on;
+        },
+        setKeeps: (keeps) => {
+          m.keeps = keeps;
+        },
       };
     },
   });
@@ -40,7 +59,8 @@ function rig(throwOn?: string) {
 function setup(over: Partial<ScreenStageOptions> = {}, throwOn?: string) {
   let t = 0;
   let frames: ((now: number) => void)[] = [];
-  const timers: { at: number; fn: () => void }[] = [];
+  let ids = 0;
+  const timers: { id: number; at: number; fn: () => void }[] = [];
   const vis = Object.assign(new EventTarget(), { hidden: false });
   const r = rig(throwOn);
   const onReport = vi.fn();
@@ -60,8 +80,14 @@ function setup(over: Partial<ScreenStageOptions> = {}, throwOn?: string) {
     caf: () => {
       frames = [];
     },
-    setTimer: (fn, ms) => timers.push({ at: t + ms, fn }),
-    clearTimer: () => void timers.splice(0),
+    setTimer: (fn, ms) => {
+      timers.push({ id: ++ids, at: t + ms, fn });
+      return ids;
+    },
+    clearTimer: (id) => {
+      const i = timers.findIndex((q) => q.id === id);
+      if (i >= 0) timers.splice(i, 1);
+    },
     ...over,
   });
   const advance = (ms: number) => {
@@ -78,7 +104,7 @@ function setup(over: Partial<ScreenStageOptions> = {}, throwOn?: string) {
     vis.hidden = hidden;
     vis.dispatchEvent(new Event('visibilitychange'));
   };
-  return { stage, el, ...r, onReport, advance, setHidden };
+  return { stage, el, ...r, onReport, advance, setHidden, frames: () => frames.length };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -169,6 +195,44 @@ describe('mountScreenStage', () => {
     s.stage.setLevel('off');
     expect(s.last().destroyed).toBe(true);
     expect(s.el.querySelectorAll('.es')).toHaveLength(0);
-    expect(s.onReport).toHaveBeenLastCalledWith('still');
+    expect(s.onReport).toHaveBeenLastCalledWith('off');
+  });
+
+  it('holds sleep after the loop cap: blinks off, the breathing pose, and no frames', () => {
+    const s = setup({ surface: 'marquee' });
+    s.stage.cue('sleep');
+    s.advance(1000);
+    expect(s.frames()).toBe(1);
+    s.advance(LOOP_CAP_MS + 1000);
+    expect(s.last()).toMatchObject({ paused: true, blink: false });
+    expect(s.last().root.classList.contains('doze')).toBe(true);
+    expect(s.frames()).toBe(0);
+    s.advance(60_000);
+    expect(s.frames()).toBe(0);
+    expect(s.made).toHaveLength(1);
+  });
+
+  it('holds a reaction pose without frames, and wakes for the next cue', () => {
+    const s = setup();
+    s.stage.cue('welcome');
+    s.advance(1000);
+    s.stage.cue('goodbye');
+    s.advance(600);
+    expect(s.last().paused).toBe(true);
+    expect(s.frames()).toBe(0);
+    s.advance(4000);
+    s.stage.cue('welcome', { id: 2 });
+    expect(s.frames()).toBe(1);
+  });
+
+  it('passes new keeps to the scene, and the keeps of a cue to the next mount', () => {
+    const s = setup();
+    const keeps = [{ kind: 'words' as const, x: 0, y: 0, w: 5, h: 5 }];
+    s.stage.cue('welcome');
+    s.stage.setKeeps(keeps);
+    expect(s.last().keeps).toBe(keeps);
+    const moved = [{ ...keeps[0], y: 9 }] as ScreenKeep[];
+    s.stage.cue('goodbye', { keeps: moved });
+    expect(s.last().opts.keeps).toBe(moved);
   });
 });
