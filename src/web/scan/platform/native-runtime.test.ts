@@ -1,7 +1,10 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureInput } from '../machine/fixtures.test-support.ts';
 import { buzz } from './haptics.ts';
 import { createNativeRuntime } from './native-runtime.ts';
+import { resetPageShell } from './page-shell.ts';
+
+afterEach(resetPageShell);
 
 const posted: Record<string, unknown>[] = [];
 const bridge = {
@@ -67,8 +70,8 @@ describe('native runtime haptics', () => {
     ready(['scanAck', 'scanSettle']);
     const second = runtime();
     posted.length = 0;
-    expect(buzz('ok', bridge, undefined, false)).toBe(false);
-    ready(['scanAck', 'scanSettle']);
+    // The second runtime attaches without a hello and is handed the app's features at once.
+    expect(buzz('ok', bridge, undefined, false)).toBe(true);
     second.dispose();
     expect(buzz('ok', bridge, undefined, false)).toBe(false);
     first.dispose();

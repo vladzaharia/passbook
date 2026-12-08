@@ -5,11 +5,8 @@ type Source = {
   has(feature: NativeShellFeature): boolean;
   brightness(level: number | null, rampMs?: number): Promise<ShellResult>;
 };
-type Bridge = { onmessage: unknown };
 interface Entry {
   source: Source;
-  bridge: Bridge;
-  handler: unknown;
   teardown: () => void;
   /** Ops this entry's callers wait on. */
   waiting: Set<() => void>;
@@ -58,7 +55,7 @@ export const pageShell = {
   },
 };
 
-/** The old reader goes whole: its backlight level back, waiting ops settled, its own disconnect, then its handler. */
+/** The connection goes whole: its backlight level back, waiting ops settled, then its own disconnect. */
 function detach() {
   const old = current;
   current = null;
@@ -66,22 +63,15 @@ function detach() {
   if (old.held && old.source.has('brightness')) void old.source.brightness(null, 0);
   for (const settle of [...old.waiting]) settle();
   old.teardown();
-  // Only the old reader's own handler goes: a reader on the same bridge has set its own already.
-  if (old.bridge.onmessage === old.handler) old.bridge.onmessage = null;
 }
 
 /**
- * `connectNativeReader` registers the shell it made, once `handler` is on `bridge`. A second one
- * replaces the first: `teardown` is the old reader's full disconnect. Returns the unregister.
+ * The page bridge (`connectPageBridge`) registers its shell once per connection; `teardown` is its full
+ * disconnect. Only the bridge's own reconnect registers over a live one. Returns the unregister.
  */
-export function registerPageShell(
-  source: Source,
-  bridge: Bridge,
-  handler: unknown,
-  teardown: () => void,
-) {
+export function registerPageShell(source: Source, teardown: () => void) {
   detach();
-  const entry: Entry = { source, bridge, handler, teardown, waiting: new Set(), held: false };
+  const entry: Entry = { source, teardown, waiting: new Set(), held: false };
   current = entry;
   return () => {
     if (current === entry) detach();
@@ -89,7 +79,7 @@ export function registerPageShell(
 }
 
 /**
- * Hooks for the shell `connectNativeReader` creates: its own op id prefix, so a late reply to an older
+ * Hooks for the shell the page bridge creates: its own op id prefix, so a late reply to an older
  * connection's op never matches one of this connection's, and `featuresChanged` also reaches subscribers.
  */
 export function pageShellHooks(hooks: NativeShellHooks = {}): NativeShellHooks {

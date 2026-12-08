@@ -6,7 +6,7 @@ import { MarqueeScreen } from '../../scan/marquee/marquee-screen.tsx';
 
 const W = 1280;
 const H = 720;
-const frozen = { setTimeout: () => 0, clearTimeout: () => undefined };
+const frozen = { setTimeout: () => 0, clearTimeout: () => undefined, now: () => Date.now() };
 const ROWS = [
   { label: 'Pass', value: 'Gold member' },
   { label: 'Valid until', value: 'Dec 31' },

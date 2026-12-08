@@ -210,12 +210,15 @@ describe('barcode', () => {
     expect(normalize(posterGeneric, opts).layouts.legacy.barcode?.format).toBe('PKBarcodeFormatQR');
   });
 
-  it('carries altText and shape', () => {
-    expect(normalize(generic, opts).layout.barcode).toMatchObject({
-      bcid: 'qrcode',
-      square: true,
-      altText: 'MEMBER-0001',
-    });
+  it('carries shape, and alt text only when it is not the full key', () => {
+    const plain = normalize(generic, opts).layout.barcode;
+    expect(plain).toMatchObject({ bcid: 'qrcode', square: true });
+    expect(plain).not.toHaveProperty('altText');
+    const quad = {
+      ...generic,
+      barcodes: [{ ...generic.barcodes?.[0], altText: 'H6K3 4V5J' }],
+    } as PassJson;
+    expect(normalize(quad, opts).layout.barcode).toMatchObject({ altText: 'H6K3 4V5J' });
     expect(normalize(storeCard, opts).layout.barcode).toMatchObject({
       bcid: 'pdf417',
       square: false,
