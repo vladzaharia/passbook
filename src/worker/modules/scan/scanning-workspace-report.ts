@@ -128,7 +128,9 @@ export async function commitReportedDevice(
   for (let attempt = 0; ; attempt++) {
     delete actor.scanningSession;
     await bindScanningSession(ctx, actor);
-    const staff = actor.staff ? await getStaff(ctx.env.DB, actor.orgId, actor.staff.id) : null;
+    const staff = actor.staff
+      ? await getStaff(ctx.env.DB, actor.orgId, actor.staff.id, actor.mode)
+      : null;
     try {
       await captureScanEpochs(ctx.env.DB, actor, scannerEpochsOf(updated), staff?.pinHash);
       break;

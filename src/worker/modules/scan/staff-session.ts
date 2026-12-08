@@ -86,7 +86,9 @@ export async function staffSession(
     if (!safeEqualBytes(encoder.encode(proof), encoder.encode(actor.scannerCsrfProof)))
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     scanner.csrfSecret = null;
-    const staff = scanner.staffId ? await getStaff(ctx.env.DB, actor.orgId, scanner.staffId) : null;
+    const staff = scanner.staffId
+      ? await getStaff(ctx.env.DB, actor.orgId, scanner.staffId, actor.mode)
+      : null;
     // Same person, same verified PIN (not reset), same badge state, still active: only a role or name
     // moved since the bind, so bind again at the committed epoch under the fence a first sign-in meets.
     if (
@@ -148,7 +150,7 @@ export async function staffSession(
 /** The people this scanner's org lets sign in, matching a name. */
 export async function searchStaff(ctx: ServiceContext, actor: ScanActor, q: string) {
   requireSignIn(actor);
-  const rows = await staffSearchStmt(ctx.env.DB, actor.orgId, q).all<{
+  const rows = await staffSearchStmt(ctx.env.DB, actor.orgId, q, actor.mode).all<{
     id: string;
     name: string;
   }>();
@@ -191,14 +193,14 @@ export async function signInStaff(
     throw new BadRequestError('A kiosk signs in with a PIN only.');
   // With no name, the PIN picks the person among the org's active staff.
   const staff = staffId
-    ? await getStaff(ctx.env.DB, actor.orgId, staffId)
+    ? await getStaff(ctx.env.DB, actor.orgId, staffId, actor.mode)
     : await checkPinOnly(ctx, scanner, pin);
   if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
   // An unattended screen never shows the new PIN the server sets: that is fetched on a staff device.
   if (
     isKioskRole(scanner.deviceRole) &&
     staff &&
-    (await getStaff(ctx.env.DB, actor.orgId, staff.id))?.pinResetRequired
+    (await getStaff(ctx.env.DB, actor.orgId, staff.id, actor.mode))?.pinResetRequired
   )
     throw new AppError(
       'KIOSK_PIN_RESET',

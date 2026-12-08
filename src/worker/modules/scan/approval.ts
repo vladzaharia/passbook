@@ -63,7 +63,7 @@ export async function verifyApproval(
   // The PIN is tested against every manager: that count sets what an attempt costs.
   const testedManagers = staffId
     ? 1
-    : (await managerRosterStatement(db, orgId).all()).results.length;
+    : (await managerRosterStatement(db, orgId, actor.mode).all()).results.length;
   const reservation = preparePinReservation(
     ctx,
     {
@@ -83,7 +83,7 @@ export async function verifyApproval(
       ? [namedDayCountsStatement(db, staffId, scannerId, dayWindowOf(ctx.clock.now()), actor.mode)]
       : [];
     const all = await db.batch([
-      approverStatement(db, orgId, staffId),
+      approverStatement(db, orgId, staffId, actor.mode),
       ...reservation.stmts,
       ...day,
     ]);

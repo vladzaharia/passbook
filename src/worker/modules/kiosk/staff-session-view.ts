@@ -23,7 +23,7 @@ export async function kioskStaffSession(
   const bound = await boundStaff(
     ctx,
     row,
-    await getStaff(ctx.env.DB, row.orgId, row.staffId),
+    await getStaff(ctx.env.DB, row.orgId, row.staffId, row.mode),
     false,
   );
   if (!bound) return { staff: null, expiresAt: null };

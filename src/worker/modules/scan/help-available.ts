@@ -21,5 +21,5 @@ export async function helpAvailable(
 ): Promise<boolean> {
   if (!helpDeviceMayRaise(actor) || !(await helpOnFor(ctx, actor))) return false;
   if (responders !== undefined) return responders;
-  return respondersExist(ctx.env.DB, actor.orgId);
+  return respondersExist(ctx.env.DB, actor.orgId, actor.mode);
 }

@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { all, first } from '../../platform/db.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 /** Whether the badge's pass can send the Manager a receipt and take their "Not me": it needs an address and an owner. */
 export async function badgeReachable(db: D1Database, badgeId: string): Promise<boolean> {
@@ -144,7 +145,7 @@ export async function boundDeviceIds(
   const rows = await all<{ id: string }>(
     db,
     `SELECT d.id FROM scanners d JOIN scan_staff s ON s.id = d.staff_id AND s.org_id = d.org_id
-     WHERE d.org_id = ? AND d.mode = ? AND d.staff_id = ? AND d.id <> ? AND d.kind = 'device'
+     WHERE d.org_id = ? AND d.mode = ? AND d.staff_id = ? AND d.id <> ? AND d.kind = 'device' AND ${staffUsableSql(p.mode, 's')}
        AND d.revoked_at IS NULL AND ${live.sql}
      LIMIT 20`,
     [p.orgId, p.mode, p.staffId, p.exceptScannerId, ...live.params],

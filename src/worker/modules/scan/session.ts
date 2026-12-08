@@ -112,7 +112,7 @@ async function sessionFor(
     actor.principal === 'admin'
       ? userNameStmt(db, actor.actor.id)
       : listStaff
-        ? staffListStmt(db, actor.orgId)
+        ? staffListStmt(db, actor.orgId, actor.mode)
         : null;
   // Same batch, no added trip, so a failing notices query fails the session: the incident-notes migration test pins
   // the schema. Guest-facing devices (customer, kiosk, display) never get notices.
@@ -130,7 +130,9 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
+  const helpStmt = helpDeviceMayRaise(actor)
+    ? managersStmt(db, actor.orgId, actor.mode, true)
+    : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
   // One batch; each optional statement's result index is taken as it is added, never counted by hand.

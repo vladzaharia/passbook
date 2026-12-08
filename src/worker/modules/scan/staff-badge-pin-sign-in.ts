@@ -60,7 +60,7 @@ export async function signInWithBadgePin(
   });
   if (!taken) throw challengeInvalid();
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
-  const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId, actor.mode);
   const commit = await commitOfChallenge(ctx, actor, taken);
   if (!staff || !commit || commit.staffId !== row.staffId) throw notAccepted();
   await checkSignInFence(ctx, scanner, staff);
