@@ -15,22 +15,16 @@ export const COPY = {
     openBody: 'Press Import on Passes.',
     templateTitle: 'Pick a template',
     templateBody: `${C.template} sets what each row makes. Choose the one the lesson made.`,
-    sampleTitle: 'Get a file',
-    sampleBody: `${C.sample} gives a file that fits. The lesson's members.csv works too.`,
     sourceTitle: 'Add the file',
-    sourceBody: `${C.source.file}, ${C.fileTab}: add the file, then press ${C.start}.`,
+    sourceBody: `${C.sample} gives a file that fits. Or ${C.source.file}, ${C.fileTab}: add one, then press ${C.start}.`,
     sourceHint:
       'The import is Test only. Switch the Console to Test first. Use a file of up to 6 rows.',
   },
   check: {
     chapter: 'Match and check',
     result: 'Rows matched and checked.',
-    matchTitle: 'Match columns',
-    matchBody: 'Each column goes to a field. The match is automatic; fix any that is off.',
     rowsTitle: 'Check the rows',
-    rowsBody: `Press ${C.match.checkRows(3)}.`,
-    tilesTitle: 'Read the result',
-    tilesBody: 'It shows what is new, what updates and what is skipped, before anything is made.',
+    rowsBody: `Columns match automatically; fix any that is off. Press ${C.match.checkRows(3)}.`,
   },
   issue: {
     chapter: 'Issue the passes',
@@ -41,10 +35,8 @@ export const COPY = {
   undo: {
     chapter: 'Undo it',
     result: 'The import undone.',
-    seeTitle: 'Read the tally',
-    seeBody: `It says what was made. ${C.results.viewPasses} lists the passes.`,
     undoTitle: 'Undo the import',
-    undoBody: `Press ${C.undo.button}, then ${C.undo.confirm}. It stays possible for 24 hours.`,
+    undoBody: `The tally says what was made; ${C.results.viewPasses} lists it. Press ${C.undo.button}, then ${C.undo.confirm}. It stays possible for 24 hours.`,
     undoHint: 'Passes that were edited or scanned since stay.',
   },
 } as const;
