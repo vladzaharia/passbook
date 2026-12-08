@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SlotImporters } from '../ui/screen-stage/slot.tsx';
-import type { CueOptions, ScreenCue, ScreenKeep } from '../ui/screen-stage/types.ts';
+import type { CueOptions, ScreenCue, ScreenKeep } from './kiosk/stage-types.ts';
 import type { KioskState } from './kiosk/types.ts';
 
 /**
