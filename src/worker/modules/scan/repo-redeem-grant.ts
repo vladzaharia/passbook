@@ -44,7 +44,7 @@ export const redeemCheck = (
           ? adminStands(b, r.admin, r.needs)
           : `h.decided_by_user_id IS NULL AND EXISTS (SELECT 1 FROM scan_staff s
           WHERE s.id = h.decided_by_staff_id AND s.org_id = h.org_id
-          AND s.id = ${b.bind(approver.id)} AND s.disabled_at IS NULL AND ${staffUsableAs('h.mode', 's')}
+          AND s.id = ${b.bind(approver.id)} AND s.disabled_at IS NULL AND ${staffUsableAs('h.mode', 's', 'h.requester_scanner_id')}
           AND s.auth_epoch = h.decided_auth_epoch AND s.auth_epoch = ${b.bind(approver.authEpoch)}
           AND (s.role = 'manager' OR (h.needs = 'desk' AND s.role = 'desk')))`
       }
