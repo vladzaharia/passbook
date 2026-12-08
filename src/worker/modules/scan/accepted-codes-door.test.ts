@@ -229,8 +229,8 @@ describe('the pass side and the door side', () => {
     );
   });
 
-  it('takes the pass own set over its template', async () => {
-    const { tpl, headers } = await door(undefined, ['live']);
+  it('narrows its template with the pass own set', async () => {
+    const { tpl, headers } = await door(undefined, ['live', 'print']);
     const pass = await kit.scanPass(tpl);
     const code = await addPrint(pass);
     await run(
@@ -341,7 +341,7 @@ describe('the org default', () => {
   };
   afterEach(() => putOrg(null));
 
-  it('refuses a kind the org leaves out when neither side holds a set', async () => {
+  it('refuses a kind the org leaves out', async () => {
     await putOrg(['live']);
     const { tpl, headers } = await door();
     const pass = await kit.scanPass(tpl);
@@ -353,13 +353,23 @@ describe('the org default', () => {
     );
   });
 
-  it('is ignored once either side holds a set', async () => {
+  it('intersects with a door set: a kind the org leaves out stays refused', async () => {
     await putOrg(['live']);
     const { tpl, headers } = await door(['print']);
     const pass = await kit.scanPass(tpl);
     const code = await addPrint(pass);
-    expect((await out(await act(headers, { code, method: 'camera' }))).reason).not.toBe(
+    await expectBare(
+      await out(await act(headers, { code, method: 'camera' })),
+      pass,
       'code_not_accepted',
     );
+  });
+
+  it('takes a kind the org and the door both hold', async () => {
+    await putOrg(['live', 'print']);
+    const { tpl, headers } = await door(['print']);
+    const pass = await kit.scanPass(tpl);
+    const code = await addPrint(pass);
+    expect((await out(await act(headers, { code, method: 'camera' }))).kind).toBe('ok');
   });
 });

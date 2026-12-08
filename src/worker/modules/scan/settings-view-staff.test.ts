@@ -161,7 +161,12 @@ describe('scanner and operator settings view', () => {
     ]);
     const sess = await view(`kind=scanner&level=session&sessionId=${session.id}`);
     const line = group(sess, 'acceptedCodes').effective?.[0];
-    expect(line?.value).toBe(acceptedCodesFor({ scanner: ['print', 'live'] }).kinds.join(', '));
+    expect(line?.value).toBe(
+      acceptedCodesFor({
+        org: ['live', 'secure-nfc', 'typed'],
+        scanner: ['print', 'live'],
+      }).kinds.join(', '),
+    );
     expect(line?.sources).toEqual(['session']);
   });
 
@@ -372,7 +377,7 @@ describe('scanner and operator settings view', () => {
       acceptedCodesFor({
         ...(orgGroup.source === 'org' ? { org: orgGroup.value as never } : {}),
         scanner: ['print'],
-      }).kinds.join(', '),
+      }).kinds.join(', ') || 'None',
     );
   });
 

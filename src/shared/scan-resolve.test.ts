@@ -77,7 +77,7 @@ describe('resolve', () => {
     });
   });
 
-  it('intersects the org with the door (D5), unlike the live acceptedCodesFor until P1-e', () => {
+  it('intersects the org with the door (D5), as the live acceptedCodesFor does', () => {
     const org = ['live'] as const;
     const door = ['live', 'typed'] as const;
     const levels = resolve(
@@ -88,8 +88,7 @@ describe('resolve', () => {
       STORED_ONLY,
     );
     expect(levels.acceptedCodes).toMatchObject({ value: ['live'], heldBy: 'org' });
-    // Today's door rule: the org is only the default when no other layer is set.
-    expect(acceptedCodesFor({ org, scanner: door }).kinds).toEqual(['live', 'typed']);
+    expect(acceptedCodesFor({ org, scanner: door }).kinds).toEqual(['live']);
     expect(acceptedCodesFor({ org }).kinds).toEqual(['live']);
   });
 

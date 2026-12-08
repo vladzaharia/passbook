@@ -45,8 +45,8 @@ async function bound(template: string) {
 }
 
 describe('NFC kinds at the door (D4)', () => {
-  it('takes a Basic tag on the template set alone, whatever the org default says', async () => {
-    await putOrg(['live']);
+  it('takes a Basic tag the template and the org both hold', async () => {
+    await putOrg(['live', 'basic-nfc']);
     const t = await f.kit.scanTemplate('Basic only', {
       actions: [CHECK_IN],
       acceptedCodes: ['basic-nfc'],

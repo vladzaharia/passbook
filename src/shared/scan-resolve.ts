@@ -15,10 +15,8 @@ import {
  * The one resolver of effective scanner settings (DIRECTION §7): org default, then door (session),
  * then device, against the derive table. Server-only: the Console reads its results, never this.
  *
- * Accepted codes differ from the live door on purpose (D5, decided for P1-e): here the org, the
- * session, the device and the template intersect. Today's `acceptedCodesFor` (`accepted-codes.ts`)
- * takes the org only as the default when no other layer is set, and stays authoritative at the door
- * until P1-e switches the live path together with the derivations.
+ * Accepted codes (D5): the org, the session, the device and the template intersect, as `acceptedCodesFor`
+ * (`accepted-codes.ts`) does at the door.
  */
 
 /** A level's stored settings exactly as stored (parsed JSON, no schema defaults). */

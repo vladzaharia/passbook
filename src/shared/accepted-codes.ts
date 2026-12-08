@@ -20,7 +20,7 @@ export function layerOf(raw: unknown): readonly AcceptedCodeKind[] | null {
 }
 
 export interface AcceptedLayers {
-  /** The org default (`scan.acceptedCodes`); unset is all five. */
+  /** The org's set (`scan.acceptedCodes`); unset is all five. */
   org?: AcceptedLayer;
   /** The template manifest's `scan.acceptedCodes`. */
   template?: AcceptedLayer;
@@ -35,8 +35,8 @@ const inOrder = (keep: (k: AcceptedCodeKind) => boolean): AcceptedCodeKind[] =>
   ACCEPTED_CODE_KINDS.filter(keep);
 
 /**
- * The effective set (D4): each side takes its most specific value (pass, else template; scanner, else event),
- * then both sides intersect. One side set: that side. Neither: the org default. Kinds come in contract order.
+ * The effective set (D5): every layer that holds a set intersects (org, template, pass, event, scanner).
+ * A layer with no set inherits and adds nothing; none set is all five. Kinds come in contract order.
  * An empty result refuses every kind: `code_not_accepted`, or `tag_not_allowed` for a tag.
  */
 export function acceptedCodesFor(layers: AcceptedLayers): AcceptedResult {
@@ -44,18 +44,13 @@ export function acceptedCodesFor(layers: AcceptedLayers): AcceptedResult {
   const template = layerOf(layers.template);
   const scanner = layerOf(layers.scanner);
   const event = layerOf(layers.event);
-  const passSide = pass ?? template;
-  const doorSide = scanner ?? event;
+  const org = layerOf(layers.org);
+  const held = [org, template, pass, event, scanner].filter((l) => l !== null);
   const from: AcceptedResult['from'] = {
     pass: pass ? 'pass' : template ? 'template' : null,
     door: scanner ? 'scanner' : event ? 'event' : null,
   };
-  if (passSide && doorSide)
-    return { kinds: inOrder((k) => passSide.includes(k) && doorSide.includes(k)), from };
-  const side = passSide ?? doorSide;
-  if (side) return { kinds: inOrder((k) => side.includes(k)), from };
-  const org = layerOf(layers.org);
-  return { kinds: org ? inOrder((k) => org.includes(k)) : [...ACCEPTED_CODE_KINDS], from };
+  return { kinds: inOrder((k) => held.every((l) => l.includes(k))), from };
 }
 
 /** What a door read. `rolling` is a LiveCode the door verified as a credential; anything else rolling-shaped is `static`. */

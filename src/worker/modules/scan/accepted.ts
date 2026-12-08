@@ -35,7 +35,7 @@ const eventLayer = (actor: ScanActor) => {
   return parsed.success ? layerOf(parsed.data.acceptedCodes) : null;
 };
 
-/** The org default (`scan.acceptedCodes`): used only where neither side holds a set (D4, D5). */
+/** The org's set (`scan.acceptedCodes`): it intersects with every other layer (D5). */
 export async function orgCodesOf(ctx: ServiceContext, orgId: string) {
   return layerOf((await getOrgSettings(ctx, orgId))['scan.acceptedCodes']);
 }
@@ -43,8 +43,8 @@ export async function orgCodesOf(ctx: ServiceContext, orgId: string) {
 type OrgLayer = ReturnType<typeof layerOf>;
 
 /**
- * The one D4 merge, for every caller that holds layers but no Candidate (the roster, replay): each side takes its
- * most specific value, the sides intersect, the org default applies only where neither side holds a set.
+ * The one merge, for every caller that holds layers but no Candidate (the roster, replay): every layer that
+ * holds a set intersects (D5).
  * Pure: no reads. `gatherLayers` fills the layers for a candidate and every door check goes through here.
  */
 export const mergeAcceptedLayers = (layers: AcceptedLayers): AcceptedResult =>
@@ -87,7 +87,7 @@ export const doorCodesOf = (actor: ScanActor): AcceptedResult =>
     event: eventLayer(actor),
   });
 
-/** The pass's side: its own rules, else its template's, else the org's. Null when unreadable (fail closed). */
+/** The pass's side: its own rules, its template's and the org's. Null when unreadable (fail closed). */
 export function passCodesWith(c: Candidate, org: OrgLayer): AcceptedResult | null {
   const layers = gatherLayers(null, c, org);
   return layers && mergeAcceptedLayers(layers);

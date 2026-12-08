@@ -33,43 +33,42 @@ describe('acceptedCodesFor', () => {
     expect(acceptedCodesFor({ org: ['secure-nfc', 'live'] }).kinds).toEqual(['live', 'secure-nfc']);
   });
 
-  it('takes the most specific value per side', () => {
+  it('intersects every layer that holds a set (D5)', () => {
     expect(acceptedCodesFor({ template: ['print'], pass: ['live'] })).toEqual({
-      kinds: ['live'],
+      kinds: [],
       from: { pass: 'pass', door: null },
     });
-    expect(acceptedCodesFor({ event: ['live'], scanner: ['typed', 'print'] })).toEqual({
-      kinds: ['typed', 'print'],
+    expect(acceptedCodesFor({ event: ['live', 'print'], scanner: ['typed', 'print'] })).toEqual({
+      kinds: ['print'],
       from: { pass: null, door: 'scanner' },
     });
   });
 
-  it('does not fill a missing side from the org', () => {
-    expect(acceptedCodesFor({ org: ['live'], event: ['print'] }).kinds).toEqual(['print']);
+  it('holds the org default beside the door, not only where nothing else is set', () => {
+    expect(acceptedCodesFor({ org: ['live'], event: ['print'] }).kinds).toEqual([]);
+    expect(acceptedCodesFor({ org: ['live', 'typed'], scanner: ['live'] }).kinds).toEqual(['live']);
+    expect(acceptedCodesFor({ org: ['live'], scanner: ['live', 'typed'] }).kinds).toEqual(['live']);
   });
 
-  it('intersects the two sides, and a strict pass holds at a relaxed door', () => {
+  it('holds a strict pass at a relaxed door', () => {
     const r = acceptedCodesFor({
       template: ['live', 'secure-nfc', 'print'],
       scanner: [...ACCEPTED_CODE_KINDS],
       event: ['live'],
     });
-    expect(r).toEqual({
-      kinds: ['live', 'secure-nfc', 'print'],
-      from: { pass: 'template', door: 'scanner' },
-    });
+    expect(r).toEqual({ kinds: ['live'], from: { pass: 'template', door: 'scanner' } });
     expect(acceptedCodesFor({ pass: ['live'], scanner: [...ACCEPTED_CODE_KINDS] }).kinds).toEqual([
       'live',
     ]);
   });
 
-  it('returns an empty set when the sides share nothing', () => {
+  it('returns an empty set when the layers share nothing', () => {
     expect(acceptedCodesFor({ pass: ['secure-nfc'], scanner: ['print'] }).kinds).toEqual([]);
   });
 
   it('derives per template without a pass, as the customer screen does', () => {
     expect(
-      acceptedCodesFor({ org: ['live'], template: ['live', 'typed'], event: ['typed'] }),
+      acceptedCodesFor({ org: ['live', 'typed'], template: ['live', 'typed'], event: ['typed'] }),
     ).toEqual({
       kinds: ['typed'],
       from: { pass: 'template', door: 'event' },
