@@ -46,6 +46,13 @@ export const GUEST_CODE_KIND: SecretKind = {
 };
 export const GUEST_CODE_SENTINEL = GUEST_CODE_KIND.sentinel;
 
+/** The `pass.quadCode` binding's kind: the text is derived at emit from the pass's live row, so storage holds only this. */
+export const QUAD_CODE_KIND: SecretKind = {
+  sentinel: '[[pb-quad-code]]',
+  reserved: () => new ValidationError('That value is reserved.', [], 'SCAN_CODE_RESERVED'),
+};
+export const QUAD_CODE_SENTINEL = QUAD_CODE_KIND.sentinel;
+
 declare const storedBrand: unique symbol;
 declare const openedBrand: unique symbol;
 /** A pass JSON that may be written to the database: the secret is replaced by its sentinel. */
@@ -202,3 +209,52 @@ export function stripGuestJson<T extends PassJson>(stored: T): T {
 /** True when the JSON holds the guest sentinel. */
 export const hasGuestSentinel = (json: unknown): boolean =>
   JSON.stringify(json).includes(GUEST_CODE_SENTINEL);
+
+/** The keys of the fields a manifest binds to `{{pass.quadCode}}`, alone or inside a longer value. */
+export function quadFieldKeys(manifest: TemplateManifest): Set<string> {
+  const keys = new Set<string>();
+  for (const b of manifest.bindings ?? []) {
+    if (!('field' in b.to) || typeof b.value !== 'string' || !/pass\.quadCode\b/.test(b.value))
+      continue;
+    for (const k of [b.to.field].flat()) keys.add(k);
+  }
+  return keys;
+}
+
+/**
+ * The QuadCode text (`XXXX XXXX`, also unspaced) leaves the stored JSON, whichever way a template prints it.
+ * With a scope, neither half may survive in the fields bound to the code: a form the redaction missed fails
+ * closed instead of being stored.
+ */
+export function toStoredQuadJson<T extends PassJson>(
+  json: T,
+  text: string,
+  scope?: { keys: ReadonlySet<string> },
+): T {
+  const spaced = redactSecret(QUAD_CODE_KIND, json, text);
+  const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
+  const stored = mapStrings(spaced, (s) => s.replace(pattern, () => QUAD_CODE_KIND.sentinel)) as T;
+  if (scope) {
+    const left = text
+      .split(/\s+/)
+      .filter((h) => h.length > 0)
+      .map((h) => new RegExp(escapeRegExp(h), 'i'));
+    const checked = scopedStrings(stored, { keys: scope.keys, input: undefined });
+    if (checked.some((s) => left.some((re) => re.test(s)))) throw QUAD_CODE_KIND.reserved();
+  }
+  return stored;
+}
+
+/** The inverse of `toStoredQuadJson`: the text in place of the sentinel. */
+export function openQuadJson<T extends PassJson>(stored: T, text: string): T {
+  return openSecret(QUAD_CODE_KIND, stored, text) as unknown as T;
+}
+
+/** The QuadCode sentinel mapped to "": what a surface that never shows the code reads. */
+export function stripQuadJson<T extends PassJson>(stored: T): T {
+  return stripSecret(QUAD_CODE_KIND, stored) as unknown as T;
+}
+
+/** True when the JSON holds the QuadCode sentinel. */
+export const hasQuadSentinel = (json: unknown): boolean =>
+  JSON.stringify(json).includes(QUAD_CODE_SENTINEL);

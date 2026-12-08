@@ -41,6 +41,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Balance is not redeemable for cash."

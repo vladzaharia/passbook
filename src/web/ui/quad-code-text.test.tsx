@@ -11,7 +11,7 @@ describe('QuadCodeText', () => {
     // No element holds more than four characters of the code in its own text.
     for (const el of container.querySelectorAll('.wl-quad-group'))
       expect((el.textContent ?? '').length).toBeLessThanOrEqual(4);
-    expect(container.firstElementChild?.textContent).not.toContain(' ');
+    expect(container.querySelector('.wl-quad')?.textContent).not.toContain(' ');
     expect(container.querySelectorAll('.wl-quad-group')).toHaveLength(2);
   });
   it('marks digits and letters for the two-tone style', () => {
@@ -32,7 +32,7 @@ describe('QuadCodeText', () => {
   });
   it('stacks on request and accepts the folded form', () => {
     const { container } = render(<QuadCodeText code="h6k3-4v5j" layout="stack" />);
-    expect(container.firstElementChild?.getAttribute('data-layout')).toBe('stack');
+    expect(container.querySelector('.wl-quad')?.getAttribute('data-layout')).toBe('stack');
     expect(container.querySelectorAll('.wl-quad-group')).toHaveLength(2);
   });
 });

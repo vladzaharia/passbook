@@ -2,15 +2,19 @@ import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
+import { passQuadText } from '../quad-codes/pass-text.ts';
 import { readScanCodeSeal, readScanCodeSeals } from './repo-scan-code-seal.ts';
 import {
   atRest,
   hasGuestSentinel,
+  hasQuadSentinel,
   openGuestJson,
   openPassJson,
+  openQuadJson,
   SCAN_CODE_SENTINEL,
   type StoredPassJson,
   stripGuestJson,
+  stripQuadJson,
   stripScanCode,
 } from './scan-code-at-rest.ts';
 import { revealScanCode, sealMissing } from './scan-code-seal.ts';
@@ -73,10 +77,12 @@ export async function openStored(
   code?: string | null,
 ): Promise<PassJson> {
   const withGuest = await openGuest(ctx, pass, stored);
-  if (!atRest.redact) return withGuest;
-  const opened = code === undefined ? await scanCodeOf(ctx, pass) : code;
-  assertCodeForSentinel(withGuest, opened);
-  return opened === null ? withGuest : openPassJson(withGuest as StoredPassJson, opened);
+  const needsCode = atRest.redact || hasQuadSentinel(withGuest);
+  const opened = !needsCode ? null : code === undefined ? await scanCodeOf(ctx, pass) : code;
+  const withQuad = await openQuad(ctx, pass, withGuest, opened);
+  if (!atRest.redact) return withQuad;
+  assertCodeForSentinel(withQuad, opened);
+  return opened === null ? withQuad : openPassJson(withQuad as StoredPassJson, opened);
 }
 
 /** A stored JSON holding the guest sentinel with the pass's guest code derived in its place (emit). */
@@ -90,6 +96,18 @@ export async function openGuest<T extends PassJson>(
   return text === null ? stripGuestJson(json) : openGuestJson(json, text);
 }
 
+/** A stored JSON holding the QuadCode sentinel with the pass's text derived in its place (emit); emptied when the pass has none. */
+export async function openQuad<T extends PassJson>(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string },
+  json: T,
+  scanCode: string | null,
+): Promise<T> {
+  if (!hasQuadSentinel(json)) return json;
+  const text = scanCode === null ? null : await passQuadText(ctx, pass, scanCode);
+  return text === null ? stripQuadJson(json) : openQuadJson(json, text);
+}
+
 /** A pass's input with the guest sentinel replaced by its guest code, for a surface that renders from the input. */
 export async function guestInputOf(
   ctx: Pick<ServiceContext, 'env'>,
@@ -97,6 +115,15 @@ export async function guestInputOf(
 ): Promise<Personalization> {
   const input = pass.personalization as unknown as PassJson;
   return (await openGuest(ctx, pass, input)) as unknown as Personalization;
+}
+
+/** `guestInputOf`, except a test pass keeps its guest code out: the test inbox stores the result in plain text. */
+export async function subjectInputOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; mode: string; personalization: Personalization },
+): Promise<Personalization> {
+  if (pass.mode !== 'test') return guestInputOf(ctx, pass);
+  return stripGuestJson(pass.personalization as unknown as PassJson) as unknown as Personalization;
 }
 
 /** `openStored` for a raw stored string. */
@@ -110,7 +137,7 @@ export async function openStoredPassJson(
 
 /** The JSON with the code's place left empty while the stored JSON holds the placeholder; unchanged otherwise. */
 export function stripStored<T extends PassJson>(json: T): T {
-  const bare = stripGuestJson(json);
+  const bare = stripQuadJson(stripGuestJson(json));
   return atRest.redact ? (stripScanCode(bare) as T) : bare;
 }
 

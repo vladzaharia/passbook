@@ -41,6 +41,7 @@ import rest from '../../web/ui/art/scenes/rest.css?raw';
 import tear from '../../web/ui/art/scenes/tear.css?raw';
 import tuck from '../../web/ui/art/scenes/tuck.css?raw';
 import walletStates from '../../web/ui/art/wallet-states.css?raw';
+import quadCss from '../../web/ui/quad-code-text.css?raw';
 import stateViewCss from '../../web/ui/state-view.css?raw';
 import { renderErrorCardPage } from './error-card-page.tsx';
 import { documentStart, type PageTheme } from './head.ts';
@@ -59,7 +60,7 @@ import { THEME_CSS } from './theme.ts';
  * script, pressing the badge dips the card in CSS (the portal sets `dip`).
  */
 const ART = [artBase, artWallet, walletStates, rest, common, nudge, tear, tuck].join('\n');
-export const PAGE_CSS = `${THEME_CSS}${holderCss}${cardBase}\n${cardPoster}\n${cardText}\n${stageCss}\n${stageMotion}\n${stageSeg}\n${ART}\n${STATE_SCENE_CSS}\n${stateViewCss}\n${holderPassCss}\n${holderOthersCss}\n${savePhoneCss}\n${addCss}\n${RIBBON_CSS}
+export const PAGE_CSS = `${THEME_CSS}${holderCss}${cardBase}\n${cardPoster}\n${cardText}\n${stageCss}\n${stageMotion}\n${stageSeg}\n${ART}\n${STATE_SCENE_CSS}\n${stateViewCss}\n${holderPassCss}\n${holderOthersCss}\n${quadCss}\n${savePhoneCss}\n${addCss}\n${RIBBON_CSS}
 ${ORG_SHELL_CSS}
 body{padding:0}
 ${passPageCss}
@@ -99,6 +100,8 @@ export interface PassPageProps {
   publicUrl: string;
   /** A rolling pass: its code is live, so the page offers no save to this phone. */
   rolling?: boolean;
+  /** The typed QuadCode (`live` for a rolling pass); omitted when the pass has none. */
+  quadCode?: { code: string; live: boolean };
   /** The holder's page in the portal (sign-in first when needed): a row of the other ways, only
    * with a holder email (resend). */
   portalHref?: string;
@@ -177,6 +180,7 @@ function PassBody(props: PassPageProps) {
           printHref={props.printHref}
           publicUrl={props.publicUrl}
           {...(props.rolling ? { noSave: true } : {})}
+          quadCode={props.quadCode ?? null}
           support={props.support}
           {...(props.resend && props.portalHref
             ? { resend: props.resend, portalHref: props.portalHref }

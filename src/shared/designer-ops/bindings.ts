@@ -5,10 +5,12 @@ export type Source =
   | { kind: 'static' }
   | { kind: 'input'; name: string }
   | { kind: 'expr'; expr: string }
-  | { kind: 'scanCode' };
+  | { kind: 'scanCode' }
+  | { kind: 'quadCode' };
 
 const ONE_INPUT = /^\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}$/;
 export const SCAN_CODE = '{{pass.scanCode}}';
+export const QUAD_CODE = '{{pass.quadCode}}';
 
 export const bindingsOf = (manifest: Dict): Dict[] =>
   Array.isArray(manifest.bindings) ? manifest.bindings.filter(isRecord) : [];
@@ -17,7 +19,9 @@ export const toOf = (binding: Dict): Dict => (isRecord(binding.to) ? binding.to 
 
 export function sourceOfExpr(value: unknown): Source {
   if (typeof value !== 'string') return { kind: 'static' };
-  if (value.replace(/\s/g, '') === SCAN_CODE) return { kind: 'scanCode' };
+  const bare = value.replace(/\s/g, '');
+  if (bare === SCAN_CODE) return { kind: 'scanCode' };
+  if (bare === QUAD_CODE) return { kind: 'quadCode' };
   const one = ONE_INPUT.exec(value);
   return one?.[1] ? { kind: 'input', name: one[1] } : { kind: 'expr', expr: value };
 }
@@ -26,6 +30,7 @@ export function exprOf(source: Source): string | null {
   if (source.kind === 'input') return `{{${source.name}}}`;
   if (source.kind === 'expr') return source.expr;
   if (source.kind === 'scanCode') return SCAN_CODE;
+  if (source.kind === 'quadCode') return QUAD_CODE;
   return null;
 }
 

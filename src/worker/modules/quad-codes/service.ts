@@ -13,10 +13,10 @@ import {
   quadRefOf,
   quadRefsOf,
 } from './derive.ts';
+import { passQuadText } from './pass-text.ts';
 import {
   codePassIds,
   livePrintQuadRows,
-  liveQuadRow,
   type PassQuadPlan,
   type QuadPlan,
   staticQuadEligible,
@@ -164,10 +164,6 @@ export async function quadCodeOfPass(
   ctx: ServiceContext,
   pass: { id: string; orgId: string; mode: Mode; scanCodeDigest: string | null },
 ): Promise<string | null> {
-  const row = await liveQuadRow(ctx.env.DB, pass.orgId, pass.id, 'pass');
-  if (!row) return null;
-  // A rolling or guest pass has no static code.
-  if (!(await staticQuadEligible(ctx.env.DB, pass.orgId, pass.id))) return null;
   let fullKey: string | null;
   try {
     fullKey = await scanCodeOf(ctx, pass);
@@ -176,18 +172,8 @@ export async function quadCodeOfPass(
     ctx.log.error('quad.code_unavailable', { code: 'SCAN_CODE_SEAL_MISSING', orgId: pass.orgId });
     return null;
   }
-  if (fullKey === null) return null;
-  return quadText(
-    await quadOf(ctx.env, {
-      source: 'pass',
-      orgId: pass.orgId,
-      mode: pass.mode,
-      fullKey,
-      gen: row.gen,
-      salt: row.salt,
-      keyVersion: row.keyVersion,
-    }),
-  );
+  // One derivation: the same text the pass's QuadCode field opens to.
+  return fullKey === null ? null : passQuadText(ctx, pass, fullKey);
 }
 
 /** `XXXX XXXX` of each live print of a pass, by print id; a print with no row is left out. */

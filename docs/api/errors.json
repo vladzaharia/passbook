@@ -1967,7 +1967,8 @@
         404
       ],
       "modules": [
-        "channels"
+        "channels",
+        "passes"
       ]
     },
     {

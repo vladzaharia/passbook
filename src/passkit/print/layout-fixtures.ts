@@ -1,6 +1,7 @@
 /** Test inputs for the layout engine: the fixture designs and one design with every drawn slot. */
 
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import type { PaperSize } from '../template/paper-sizes.ts';
 import { C128_MODULES } from './check-types.ts';
 import alternate from './fixtures/designs/fixture-alternate/design.json' with { type: 'json' };
@@ -252,6 +253,7 @@ const withExtras = (): PrintDesign => {
 export const EXTRAS = withExtras();
 
 export const CODE = DEMO_PRINT_CODE;
+export const QUAD = DEMO_QUAD_CODE;
 export const LOOKUP = 'LK-77219';
 export const CAP_URL = 'https://passbook.mobile/p/abcdefgh12';
 export const SCAN = 'SCAN-9F3K2';
@@ -281,6 +283,7 @@ export function inputFor(
     images: { logo: 'logo', photo: 'photo', art: { 'print-front': 'art-front', hero: 'art-hero' } },
     code: {
       value: CODE,
+      quad: QUAD,
       draw: (sym) =>
         sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: C128_MODULES },
     },
