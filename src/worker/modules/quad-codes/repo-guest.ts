@@ -4,14 +4,7 @@ import { exists, notExists } from '../../platform/authority-cond.ts';
 import { gt, inList, lte, orNull } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
-import {
-  insertQuadRow,
-  type QuadPlan,
-  type QuadRow,
-  type QuadRowRaw,
-  retireQuadRows,
-  toRow,
-} from './repo.ts';
+import { insertQuadRow, type QuadPlan, type QuadRow, type QuadRowRaw, toRow } from './repo.ts';
 
 export interface GuestRow extends QuadRow {
   mode: Mode;
@@ -32,16 +25,25 @@ export async function liveGuestRow(
   return row ? { ...toRow(row), mode: row.mode } : null;
 }
 
-/** Retires the guest row `oldId` while it is live and inside its window (and, with `from`, while that window is still the one the caller read). */
-const retireOldGuest = (g: Grant, oldId: string, now: number, from?: number | null) =>
+/**
+ * A rotation of a guest code: the live row goes and the planned one takes its place, in the grant's one batch.
+ * With `oldId` the new row lands only while that row is retired and no other guest row of the pass is live, and the retire only while
+ * the row is still live and inside its window: a row revoked, expired or rotated meanwhile is never revived
+ * and the call changes nothing.
+ */
+export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now: number): void {
+  if (oldId)
+    g.update('pass_quad_codes', {
+      set: { retired_at: now },
+      where: { id: oldId, retired_at: null },
+      when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
+    });
+  // A guest pass has no static code: its live one goes with the guest row's arrival.
   g.update('pass_quad_codes', {
     set: { retired_at: now },
-    where: { id: oldId, retired_at: null, ...(from === undefined ? {} : { expires_at: from }) },
-    when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
+    where: { pass_id: plan.passId, source: 'pass', retired_at: null },
+    ...(oldId ? { when: [exists('pass_quad_codes', { id: oldId, retired_at: now })] } : {}),
   });
-
-/** Inserts the planned guest row; with `oldId` only once that row is retired and no other guest row of the pass is live. */
-const insertNewGuest = (g: Grant, oldId: string | null, plan: QuadPlan, now: number) =>
   insertQuadRow(
     g,
     plan,
@@ -54,24 +56,12 @@ const insertNewGuest = (g: Grant, oldId: string | null, plan: QuadPlan, now: num
         ]
       : [],
   );
-
-/**
- * A rotation of a guest code: the live row goes and the planned one takes its place, in the grant's one batch.
- * With `oldId` the new row lands only while that row is retired and no other guest row of the pass is live, and the retire only while
- * the row is still live and inside its window: a row revoked, expired or rotated meanwhile is never revived
- * and the call changes nothing.
- */
-export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now: number): void {
-  if (oldId) retireOldGuest(g, oldId, now);
-  // A guest pass has no static code: its live one goes with the guest row's arrival.
-  retireQuadRows(g, plan.passId, 'pass', now);
-  insertNewGuest(g, oldId, plan, now);
 }
 
 /**
  * The same swap for a bulk job, guarded by the row's id and its end of window as read (`from`) and not by the pass,
- * so a write to the pass meanwhile does not stop it; a stale static row of the pass is left as it is. The first
- * statement's change count says whether the row moved.
+ * so a write to the pass meanwhile does not stop it. A stale static row of the pass is left as it is. The first
+ * statement's change count says whether the row moved; the new row lands only after that retire did.
  */
 export function replaceGuestRow(
   g: Grant,
@@ -80,8 +70,15 @@ export function replaceGuestRow(
   now: number,
   from: number | null,
 ): void {
-  retireOldGuest(g, oldId, now, from);
-  insertNewGuest(g, oldId, plan, now);
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { id: oldId, retired_at: null, expires_at: from },
+    when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
+  });
+  insertQuadRow(g, plan, now, undefined, [
+    exists('pass_quad_codes', { id: oldId, retired_at: now }),
+    notExists('pass_quad_codes', { pass_id: plan.passId, source: 'guest', retired_at: null }),
+  ]);
 }
 
 /**

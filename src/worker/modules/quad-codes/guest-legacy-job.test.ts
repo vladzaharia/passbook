@@ -321,7 +321,7 @@ describe('convertGuestLegacy', () => {
 
   it('counts an unreadable pass once, finishes and reports the count', async () => {
     await resetFlag();
-    const { pass } = await legacyGuestPass();
+    const { pass, code } = await legacyGuestPass();
     await run(db(), "UPDATE pass_versions SET pass_json = 'not json' WHERE pass_id = ?", [pass.id]);
     logged.length = 0;
     const ctx = jobCtx();
@@ -330,12 +330,117 @@ describe('convertGuestLegacy', () => {
     const reports = logged.filter((l) => l.event === 'passes.guest_legacy_unreadable');
     expect(reports).toHaveLength(1);
     expect(reports[0]?.data?.count).toBeGreaterThanOrEqual(1);
-    expect(JSON.stringify(logged)).not.toContain(pass.id);
+    expect(JSON.stringify(reports)).not.toContain(pass.id);
+    const each = logged.filter((l) => l.event === 'passes.guest_legacy_unreadable_pass');
+    expect(each.map((l) => l.data?.passId)).toContain(pass.id);
+    expect(JSON.stringify(logged)).not.toContain(code);
     await run(
       db(),
       "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
       [pass.id],
     );
+  });
+
+  /** An env whose first read of `passId`'s version JSON throws `error`. */
+  function failingEnv(passId: string, error: Error) {
+    let thrown = false;
+    const env = {
+      ...kit.env,
+      DB: new Proxy(kit.env.DB, {
+        get(target, key) {
+          const value = Reflect.get(target, key, target);
+          if (key !== 'prepare') return typeof value === 'function' ? value.bind(target) : value;
+          return (sql: string) => {
+            const statement = target.prepare(sql);
+            if (!sql.includes('FROM pass_versions') || !sql.includes('pass_json')) return statement;
+            const bind = statement.bind.bind(statement);
+            statement.bind = (...args: unknown[]) => {
+              if (!thrown && args.includes(passId)) {
+                thrown = true;
+                throw error;
+              }
+              return bind(...args);
+            };
+            return statement;
+          };
+        },
+      }),
+    } as typeof kit.env;
+    return { env, thrown: () => thrown };
+  }
+  const unreadableIds = () =>
+    logged
+      .filter((l) => l.event === 'passes.guest_legacy_unreadable_pass')
+      .map((l) => l.data?.passId);
+
+  it('counts a not-found error as unreadable, reports its id and finishes', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    const failing = failingEnv(pass.id, Object.assign(new Error('gone'), { status: 404 }));
+    logged.length = 0;
+    await convertGuestLegacy(jobCtx(failing.env));
+    expect(failing.thrown()).toBe(true);
+    expect(unreadableIds()).toContain(pass.id);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('keeps the pass a candidate and the flag unset on a transient database error', async () => {
+    await resetFlag();
+    const { pass, code } = await legacyGuestPass();
+    const failing = failingEnv(pass.id, new Error('D1_ERROR: network connection lost'));
+    logged.length = 0;
+    await convertGuestLegacy(jobCtx(failing.env));
+    expect(failing.thrown()).toBe(true);
+    expect(await flag()).toBeNull();
+    expect(unreadableIds()).not.toContain(pass.id);
+    expect(logged.some((l) => l.event === 'passes.guest_legacy_failed')).toBe(true);
+    expect(JSON.stringify(logged)).not.toContain(code);
+    await convertGuestLegacy(jobCtx());
+    expect(await texts(pass.id)).not.toContain(code);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('leaves identifiers and the barcode alone, replaces the code only as a whole token', async () => {
+    await resetFlag();
+    const { pass, code } = await legacyGuestPass();
+    const json = JSON.stringify({
+      serialNumber: code,
+      authenticationToken: code,
+      webServiceURL: `https://example.test/${code}`,
+      barcodes: [{ message: code, format: 'PKBarcodeFormatQR' }],
+      note: `see ${code}`,
+      glued: `X${code}Y`,
+      other: `${code}9`,
+    });
+    await run(db(), 'UPDATE passes SET pending_pass_json = ? WHERE id = ?', [json, pass.id]);
+    await convertGuestLegacy(jobCtx());
+    const after = JSON.parse(
+      (
+        await first<{ p: string }>(db(), 'SELECT pending_pass_json AS p FROM passes WHERE id = ?', [
+          pass.id,
+        ])
+      )?.p as string,
+    );
+    expect(after.serialNumber).toBe(code);
+    expect(after.authenticationToken).toBe(code);
+    expect(after.webServiceURL).toBe(`https://example.test/${code}`);
+    expect(after.barcodes[0].message).toBe(code);
+    expect(after.note).not.toContain(code);
+    expect(after.glued).toBe(`X${code}Y`);
+    expect(after.other).toBe(`${code}9`);
+  });
+
+  it.each([
+    ['hyphen-field', 'member-no', 'HYPHEN12', true],
+    ['dot-field', 'member.no', 'DOTTED12', true],
+    ['slash-field', 'back\\no', 'SLASHED1', false],
+  ])('guest field named %s: scrubbed %s', async (version, field, value, scrubbed) => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await renamedTemplateVersion(version, field);
+    await oldVersion(pass.id, version, field, value);
+    await convertGuestLegacy(jobCtx());
+    expect((await texts(pass.id)).includes(value)).toBe(!scrubbed);
   });
 
   it('resumes from the saved position and keeps the count between runs', async () => {
@@ -346,13 +451,16 @@ describe('convertGuestLegacy', () => {
     await run(
       db(),
       "INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 1)",
-      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: low, unreadable: 3, retry: 0 })],
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: low, skipped: [], retry: 0 })],
     );
     await convertGuestLegacy(jobCtx());
     const converted = async (id: string) =>
       !(await texts(id)).includes(id === first.pass.id ? first.code : second.code);
     expect(await converted(high)).toBe(true);
     expect(await converted(low)).toBe(false);
+    expect(await flag()).toBeNull();
+    await convertGuestLegacy(jobCtx());
+    expect(await converted(low)).toBe(true);
     expect(await flag()).not.toBeNull();
   });
 });

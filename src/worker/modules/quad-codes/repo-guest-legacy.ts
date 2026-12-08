@@ -15,10 +15,10 @@ type Db = D1Database;
 export { commitConversions };
 
 const RAW_FIELD = (manifest: string) => `json_extract(${manifest}, '$.scan.roles.guestCode')`;
-/** A template version's guest field: NULL when it has none or a name that is not a plain identifier (it would break the JSON path). */
+/** A template version's guest field: NULL when it has none or a name with a quote or backslash (it would break the JSON path). */
 const FIELD_OF = (manifest: string) =>
-  `(CASE WHEN typeof(${RAW_FIELD(manifest)}) = 'text' AND ${RAW_FIELD(manifest)} GLOB '[A-Za-z0-9_]*'
-     AND ${RAW_FIELD(manifest)} NOT GLOB '*[^A-Za-z0-9_]*' THEN ${RAW_FIELD(manifest)} END)`;
+  `(CASE WHEN typeof(${RAW_FIELD(manifest)}) = 'text' AND ${RAW_FIELD(manifest)} <> ''
+     AND instr(${RAW_FIELD(manifest)}, '"') = 0 AND instr(${RAW_FIELD(manifest)}, char(92)) = 0 THEN ${RAW_FIELD(manifest)} END)`;
 /** The template versions a pass has used: its current one and those of its unpurged history. */
 const USED_VERSION = `(tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
     OR tv.version IN (SELECT pv2.template_version FROM pass_versions pv2 WHERE pv2.pass_id = q.id AND pv2.purged_at IS NULL))`;
@@ -193,21 +193,32 @@ export function prepareGuestConversion(
   return { grant: g, before };
 }
 
-const NONE_LEFT: Check = {
+const ID = /^[0-9A-Za-z-]+$/;
+
+/** No pass is left in DIRTY other than `skipped` (ids already reported as unreadable). */
+const noneLeft = (skipped: string[]): Check => ({
   reason: 'lineage',
-  ok: () => `NOT EXISTS (SELECT 1 FROM ${DIRTY})`,
-};
+  ok: () =>
+    `NOT EXISTS (SELECT 1 FROM ${DIRTY}${
+      skipped.length
+        ? ` AND q.id NOT IN (${skipped
+            .filter((i) => ID.test(i))
+            .map((i) => `'${i}'`)
+            .join(', ')})`
+        : ''
+    })`,
+});
 
 /**
- * Records the finish. Unless `leftover` (unreadable passes were counted and reported), only while no pass or
- * version holds text in a guest field. False when the check refuses.
+ * Records the finish, only while no pass or version holds text in a guest field, except the passes in
+ * `skipped` (reported as unreadable by id). False when the check refuses.
  */
 export async function markGuestLegacyDone(
   ctx: ServiceContext,
   doneKey: string,
-  leftover = false,
+  skipped: string[] = [],
 ): Promise<boolean> {
-  return writeSystem(ctx, doneKey, true, leftover ? [] : [NONE_LEFT]);
+  return writeSystem(ctx, doneKey, true, [noneLeft(skipped)]);
 }
 
 /** Saves where the job stopped (`after`) and what it has counted, so the next run resumes there. */
@@ -221,7 +232,8 @@ export async function saveGuestLegacyCursor(
 
 export interface GuestLegacyCursor {
   after: string;
-  unreadable: number;
+  /** Ids of passes that cannot be read (not found or not parseable), reported once and left as they are. */
+  skipped: string[];
   retry: number;
 }
 

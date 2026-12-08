@@ -50,11 +50,11 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
       continue;
     }
     if (role !== 'guestCode') continue;
-    // The name is read by SQL over every template version, so it keeps to a plain identifier.
-    if (!/^[A-Za-z0-9_]+$/.test(name))
+    // The name is read by SQL over every template version, so it keeps to the usual field-name characters.
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(name))
       error(
         'SCAN_ROLES',
-        'The guest code input name can only use letters, digits and underscores.',
+        'The guest code input name can only use letters, digits, underscores, dots and hyphens.',
         path,
       );
     if (Array.isArray(required) && required.includes(name))

@@ -1,8 +1,9 @@
 import type { Personalization } from '../../../passkit/types.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { resolveTemplate } from '../passes/template-resolve.ts';
+import { isNotFound, resolveTemplate } from '../passes/template-resolve.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import {
   commitConversions,
@@ -18,7 +19,7 @@ import {
   versionTexts,
 } from './repo-guest-legacy.ts';
 
-/** System setting: set once the job has swept every pass (unreadable ones counted and reported). */
+/** System setting: set once the job has swept every pass (unreadable ones reported by id). */
 export const GUEST_LEGACY_DONE = 'passes.guestQuadLegacyDone';
 /** System setting: where the sweep stopped and what it has counted, so a run resumes there. */
 export const GUEST_LEGACY_CURSOR = 'passes.guestQuadLegacyCursor';
@@ -28,15 +29,29 @@ const MAX_ROWS = 2000;
 const MAX_MS = 20_000;
 /** Blanking by value (removing it from other text) applies only to values with at least this many letters and digits. */
 const MIN_BY_VALUE = 6;
-const SAFE_FIELD = /^[A-Za-z0-9_]+$/;
-const START: GuestLegacyCursor = { after: '', unreadable: 0, retry: 0 };
+const SAFE_FIELD = /^[^"\\]+$/;
+/** Most unreadable passes the sweep remembers by id; more than this and it starts over rather than finish. */
+const MAX_SKIPPED = 200;
+/** Keys of the stored pass JSON that identify the pass or encode its scan code: never rewritten. */
+const STRUCTURAL = new Set([
+  'barcode',
+  'barcodes',
+  'serialNumber',
+  'authenticationToken',
+  'webServiceURL',
+  'passTypeIdentifier',
+  'teamIdentifier',
+]);
+const START: GuestLegacyCursor = { after: '', skipped: [], retry: 0 };
 
 const codeOf = (error: unknown) =>
   typeof error === 'string'
     ? error
     : error instanceof AppError
       ? error.code
-      : 'GUEST_LEGACY_FAILED';
+      : classifyD1Error(error)
+        ? `GUEST_LEGACY_D1_${classifyD1Error(error)?.kind.toUpperCase()}`
+        : 'GUEST_LEGACY_FAILED';
 
 function logFailed(ctx: ServiceContext, orgId: string | null, passId: string, error: unknown) {
   ctx.log.error('passes.guest_legacy_failed', { code: codeOf(error), orgId, passId });
@@ -49,19 +64,24 @@ function mapStrings(value: unknown, fn: (s: string) => string): unknown {
   if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
   if (value !== null && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, mapStrings(v, fn)]),
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [
+        k,
+        STRUCTURAL.has(k) ? v : mapStrings(v, fn),
+      ]),
     );
   return value;
 }
 
 /**
- * Matches a code however it was written: any case, with spaces, hyphens or nothing between its letters and
- * digits. Null when it has fewer than MIN_BY_VALUE of them (too short to tell apart from other text).
+ * Matches a code however it was written (any case, with spaces, hyphens or nothing between its letters and
+ * digits) as a whole token: not inside a longer run of letters or digits. Null when it has fewer than
+ * MIN_BY_VALUE of them (too short to tell apart from other text).
  */
 function patternOf(value: string): RegExp | null {
   const significant = [...value].filter((c) => /[\p{L}\p{N}]/u.test(c));
   if (significant.length < MIN_BY_VALUE) return null;
-  return new RegExp(significant.map(escaped).join('[\\s\\-\\u2010-\\u2015]*'), 'giu');
+  const body = significant.map(escaped).join('[\\s\\-\\u2010-\\u2015]*');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, 'giu');
 }
 
 /** A stored JSON with `value` replaced by `to` in its strings. */
@@ -150,7 +170,9 @@ async function planOf(
       pendingPassJson: row.pendingPassJson === null ? null : scrubText(row.pendingPassJson, found),
       versions,
     };
-  } catch {
+  } catch (error) {
+    // Only a missing template or text that does not parse can never be read; anything else retries.
+    if (!isNotFound(error) && !(error instanceof SyntaxError)) throw error;
     return null;
   }
 }
@@ -184,7 +206,7 @@ const cursorOf = (value: unknown): GuestLegacyCursor => {
   const c = (value ?? {}) as Partial<GuestLegacyCursor>;
   return {
     after: typeof c.after === 'string' ? c.after : '',
-    unreadable: Number(c.unreadable) || 0,
+    skipped: Array.isArray(c.skipped) ? c.skipped.filter((i) => typeof i === 'string') : [],
     retry: Number(c.retry) || 0,
   };
 };
@@ -201,7 +223,8 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
   if ((await readSystemValue(db, GUEST_LEGACY_DONE)) === true) return;
   const started = ctx.clock.now();
   const state = cursorOf(await readSystemValue(db, GUEST_LEGACY_CURSOR));
-  let { after, unreadable, retry } = state;
+  let { after, retry } = state;
+  const skipped = [...state.skipped];
   let seen = 0;
   let converted = 0;
   let exhausted = false;
@@ -218,7 +241,13 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
       try {
         const plan = await planOf(ctx, id);
         if (plan) plans.push(plan);
-        else if (plan === null) unreadable++;
+        else if (plan === null) {
+          ctx.log.warn('passes.guest_legacy_unreadable_pass', {
+            code: 'GUEST_LEGACY_UNREADABLE',
+            passId: id,
+          });
+          if (!skipped.includes(id)) skipped.push(id);
+        }
       } catch (error) {
         logFailed(ctx, null, id, error);
         retry++;
@@ -232,13 +261,15 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
     }
   }
   if (converted > 0) ctx.log.info('passes.guest_legacy', { converted, exhausted });
-  if (!exhausted)
-    return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, unreadable, retry });
-  if (unreadable > 0 && retry === 0)
+  if (!exhausted) return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, skipped, retry });
+  const finished =
+    retry === 0 &&
+    skipped.length <= MAX_SKIPPED &&
+    (await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, skipped));
+  if (finished && skipped.length > 0)
     ctx.log.warn('passes.guest_legacy_unreadable', {
       code: 'GUEST_LEGACY_UNREADABLE',
-      count: unreadable,
+      count: skipped.length,
     });
-  if (retry > 0 || !(await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, unreadable > 0)))
-    await saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, START);
+  if (!finished) await saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, START);
 }
