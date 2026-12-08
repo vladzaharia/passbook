@@ -9,7 +9,7 @@ const ROLES: TrainingRole[] = ['scanner', 'desk', 'kiosk', 'manager'];
 
 /** A training setup for tests: every role on, the gym preset, house rules at the load's size. */
 export function cardSetup(
-  load: 'typical' | 'max',
+  load: 'typical' | 'max' | 'all',
   replaced: TrainingSetup['replacedRows'] = {},
 ): TrainingSetup {
   const door = doorInput(load);
@@ -28,7 +28,7 @@ export function cardSetup(
 /** Pocket cards for tests: one piece per role. */
 export function cardsInput(
   stock: CardStock,
-  load: 'typical' | 'max' = 'typical',
+  load: 'typical' | 'max' | 'all' = 'typical',
   replaced: TrainingSetup['replacedRows'] = {},
 ): CardsInput {
   const door = doorInput(load);
@@ -43,7 +43,7 @@ export function cardsInput(
 
 /** The Lobby card for tests. */
 export function lobbyInput(
-  load: 'typical' | 'max' = 'typical',
+  load: 'typical' | 'max' | 'all' = 'typical',
   size: 'standard' | 'large' = 'standard',
 ): LobbyInput {
   const door = doorInput(load, size);

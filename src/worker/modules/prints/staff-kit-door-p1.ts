@@ -3,7 +3,13 @@ import { KIT_COPY, ROLE_NAME, RULE_READ_LINE } from '../../../shared/copy/scan-p
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { RULE } from '../../../shared/staff-training/rule.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
-import { type DoorRow, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import {
+  callManagerLine,
+  type DoorRow,
+  fill,
+  type GreenlightMode,
+  KIT_PRINT_COPY,
+} from './staff-kit-copy.ts';
 import { type WeAcceptInput, weAccept } from './staff-kit-door-accept.ts';
 import {
   contentBottom,
@@ -25,6 +31,8 @@ export interface DoorInput extends WeAcceptInput {
   /** What the door does with no connection, from the session's own settings. */
   offline: OfflineMode;
   setup: Pick<TrainingSetup, 'roles' | 'houseRules' | 'contacts'>;
+  /** How a Greenlight is given here; unset prints no Call manager line. */
+  greenlight?: readonly GreenlightMode[];
 }
 
 const semi = (st: TextStyle): TextStyle => ({ ...st, font: 'semibold' });
@@ -126,12 +134,16 @@ function ask(page: KitPage, g: Grid, d: DoorInput, y0: number, k: number, nameLi
   }
   y += pt(6);
   const bw = g.span(4);
+  const call = d.greenlight && d.greenlight.length > 0 ? callManagerLine() : null;
   // Names are printed when they are known; write-in lines only stand in for them when they are not.
   if (!d.approvers.some((a) => a.role === 'manager')) {
     blank(page, g.colX(0), y, KIT_COPY.managerTonight, bw, size);
     blank(page, g.colX(4), y, KIT_COPY.secondManager, bw, size);
     blank(page, g.colX(8), y, KIT_COPY.reachBy, bw, size);
+    if (call) y += page.pen.lineHeight(body) + pt(6);
   } else blank(page, g.colX(0), y, KIT_COPY.reachBy, bw, size);
+  // Beside "Reach by" when managers are named; on its own line under the write-in blanks.
+  if (call) page.text(call, g.colX(5), y, body, 'right', g.span(7));
   return y + page.pen.lineHeight(body) + pt(6);
 }
 

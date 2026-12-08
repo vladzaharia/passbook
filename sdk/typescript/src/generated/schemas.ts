@@ -21030,6 +21030,7 @@ export type ScanStaff = {
   overridesThisHour?: number;
   identify?: boolean;
   cameraDefault?: "on" | "off" | null;
+  practice?: boolean;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -21133,6 +21134,7 @@ export type ScanStaffCreateParams = {
   role: "door" | "desk" | "manager";
   identify?: boolean;
   cameraDefault?: "on" | "off" | null;
+  practice?: boolean;
 };
 
 export type ScanStaffCreateResponse = {
@@ -26121,6 +26123,115 @@ export type TerminalSignOutEverywhereResponse = {
   stayMs: number | null;
   stillInside: number;
   tag: "returned" | "not_returned" | "none";
+};
+
+export type TrainingSetupSave = {
+  setup: {
+    roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
+    preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    houseRules: Array<string>;
+    contacts: Array<string>;
+    replacedRows: {
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
+      desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
+      kiosk?: Array<"open" | "close" | "lost_tablet">;
+      manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
+    };
+    requirePractice: "off" | "offer" | "required";
+  };
+  controls: {
+    pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
+    stations: {
+      door?: number;
+      desk?: number;
+      kiosk?: number;
+    };
+    cards: {
+      scanner?: number;
+      desk?: number;
+      kiosk?: number;
+      manager?: number;
+    };
+    paper: "letter" | "legal" | "ledger" | "tabloid";
+    cardStock: "badge_insert" | "cr80";
+    cover: "panel" | "band" | "rule";
+    size: "standard" | "large";
+    motif: "template_art" | "none";
+  };
+  printed?: boolean;
+};
+
+export type TrainingSetupState = {
+  setup: {
+    roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
+    preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    houseRules: Array<string>;
+    contacts: Array<string>;
+    replacedRows: {
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
+      desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
+      kiosk?: Array<"open" | "close" | "lost_tablet">;
+      manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
+    };
+    requirePractice: "off" | "offer" | "required";
+    updatedAt: number;
+    updatedBy: string;
+    printedEdition: string | null;
+  } | null;
+  controls: {
+    pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
+    stations: {
+      door?: number;
+      desk?: number;
+      kiosk?: number;
+    };
+    cards: {
+      scanner?: number;
+      desk?: number;
+      kiosk?: number;
+      manager?: number;
+    };
+    paper: "letter" | "legal" | "ledger" | "tabloid";
+    cardStock: "badge_insert" | "cr80";
+    cover: "panel" | "band" | "rule";
+    size: "standard" | "large";
+    motif: "template_art" | "none";
+  } | null;
+  currentEdition: string | null;
+  modules: Array<{
+    id: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string;
+    on: boolean;
+    recommended: boolean;
+    reasons: Array<{
+      signal: "checkin_limited" | "tracks_in_out" | "event_pinned" | "hours_set" | "several_doors" | "bundle_template" | "show_photo" | "offline_decide_or_list" | "print_design_template" | "counted_place" | "hard_limit" | "produces_needs_approval" | "guest_template" | "tags_on" | "badge_signin" | "badge_template" | "stamp_store_coupon_template" | "pickup_template" | "livecode_in_use" | "marquee_paired" | "lobby_paired" | "operator_paired" | "managers_set" | "tags_linked" | "guest_codes" | "prints_issued" | string;
+      count?: number;
+    }>;
+    gate: {
+      kind: "plan" | "setup" | string;
+      key?: string;
+      plan?: string;
+    } | null;
+  }>;
+  roles: Array<{
+    id: "scanner" | "desk" | "kiosk" | "manager" | string;
+    on: boolean;
+    recommended: boolean;
+    gate: {
+      kind: "plan" | "setup" | string;
+      key?: string;
+      plan?: string;
+    } | null;
+  }>;
+  facts?: {
+    signals: Array<"checkin_limited" | "tracks_in_out" | "event_pinned" | "hours_set" | "several_doors" | "bundle_template" | "show_photo" | "offline_decide_or_list" | "print_design_template" | "counted_place" | "hard_limit" | "produces_needs_approval" | "guest_template" | "tags_on" | "badge_signin" | "badge_template" | "stamp_store_coupon_template" | "pickup_template" | "livecode_in_use" | "marquee_paired" | "lobby_paired" | "operator_paired" | "managers_set" | "tags_linked" | "guest_codes" | "prints_issued">;
+    lobby: boolean;
+    counts?: Record<string, number>;
+    phoneTap?: boolean;
+  };
 };
 
 export type UsageRetrieveDailyResponse = {

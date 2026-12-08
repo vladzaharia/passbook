@@ -32,14 +32,20 @@ export function SessionActions({
       <Button iconStart={<QrCode aria-hidden />} disabled={!active} onClick={onPair}>
         Pair devices
       </Button>
-      <Button variant="outline" iconStart={<ScanLine aria-hidden />} disabled={!active} asChild>
+      <Button
+        variant="outline"
+        iconStart={<ScanLine aria-hidden />}
+        disabled={!active}
+        data-tour="ss-scan-admin"
+        asChild
+      >
         <a
           href={`/scan?admin=1&orgId=${encodeURIComponent(s.orgId)}&sessionId=${encodeURIComponent(s.id)}`}
         >
           Scan as Admin
         </a>
       </Button>
-      <MoreMenu>
+      <MoreMenu data-tour="ss-more">
         {s.status !== 'ended' ? (
           <DropdownMenuItem onSelect={() => void change(active ? 'paused' : 'active')}>
             {active ? <Pause aria-hidden /> : <Play aria-hidden />}

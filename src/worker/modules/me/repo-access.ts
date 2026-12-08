@@ -1,5 +1,6 @@
 import { all } from '../../platform/db.ts';
 import { passVisibleSql } from '../scan/repo-pass-visible.ts';
+import { staffUsableSql } from '../scan/staff-usable.ts';
 
 export interface AccessOrgRow {
   org_id: string;
@@ -38,8 +39,8 @@ export const myAccessOrgs = (db: D1Database, userId: string) =>
       FROM orgs o LEFT JOIN org_entitlements e ON e.org_id = o.id
       WHERE o.status = 'active' AND (
         EXISTS (SELECT 1 FROM org_memberships m WHERE m.org_id = o.id AND m.user_id = ?1 AND m.revoked_at IS NULL)
-        OR EXISTS (SELECT 1 FROM scan_staff s WHERE s.org_id = o.id AND s.user_id = ?1 AND s.disabled_at IS NULL)
-        OR EXISTS (SELECT 1 FROM scan_staff s JOIN ${BADGE_ON_OWN_PASS} WHERE s.org_id = o.id AND s.disabled_at IS NULL))
+        OR EXISTS (SELECT 1 FROM scan_staff s WHERE s.org_id = o.id AND s.user_id = ?1 AND s.disabled_at IS NULL AND ${staffUsableSql('live', 's')})
+        OR EXISTS (SELECT 1 FROM scan_staff s JOIN ${BADGE_ON_OWN_PASS} WHERE s.org_id = o.id AND s.disabled_at IS NULL AND ${staffUsableSql('live', 's')}))
       ORDER BY at IS NULL, at, o.id`,
     [userId],
   );
@@ -50,12 +51,12 @@ export const myAccessStaff = (db: D1Database, userId: string) =>
     db,
     `SELECT s.org_id, s.role AS station, 'link' AS via, (o.kind = 'standard' AND o.personal_user_id IS NULL) AS standard
        FROM scan_staff s JOIN orgs o ON o.id = s.org_id AND o.status = 'active'
-      WHERE s.user_id = ?1 AND s.disabled_at IS NULL
+      WHERE s.user_id = ?1 AND s.disabled_at IS NULL AND ${staffUsableSql('live', 's')}
      UNION ALL
      SELECT s.org_id, s.role, 'badge', 0
        FROM scan_staff s JOIN orgs o ON o.id = s.org_id AND o.status = 'active'
        JOIN ${BADGE_ON_OWN_PASS}
-      WHERE s.disabled_at IS NULL`,
+      WHERE s.disabled_at IS NULL AND ${staffUsableSql('live', 's')}`,
     [userId],
   );
 

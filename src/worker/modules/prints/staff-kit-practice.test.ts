@@ -7,7 +7,8 @@ import { Pen, PT } from './pdf-kit.ts';
 import { pdfText } from './pdf-read.ts';
 import { layoutPracticePack, renderPracticePack } from './staff-kit-practice.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
-import { practiceInput } from './staff-kit-practice-fixtures.ts';
+import { practiceInput, practiceInputAll } from './staff-kit-practice-fixtures.ts';
+import { TEXT } from './staff-kit-practice-rounds.ts';
 import { KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
 const render = (load: 'min' | 'typical' | 'max', paper: 'letter' | 'tabloid' = 'letter') =>
@@ -34,6 +35,15 @@ describe('the Practice pack', () => {
 
   it('goes compact so a maximal pack stays short', async () => {
     expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(34);
+  });
+
+  it('rehearses the new module steps and the BadgeIn approval with every module on', async () => {
+    const bytes = await renderPracticePack(env.ASSETS, practiceInputAll(), { greyscale: false });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBeLessThanOrEqual(38);
+    const text = (await pdfText(bytes)).replace(/\s+/g, ' ');
+    for (const id of ['scanner.m_livecode', 'scanner.m_marquee', 'approval.badge'])
+      expect(text, id).toContain((TEXT[id]?.title ?? id).replace(/\s+/g, ' '));
+    expect(text).not.toMatch(/[{}]/);
   });
 
   it('prints the Test pass body whole, wrapped and never cut', async () => {

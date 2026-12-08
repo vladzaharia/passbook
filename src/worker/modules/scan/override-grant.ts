@@ -107,7 +107,7 @@ async function confirmRead(
     ctx.log.warn('scan.override', { orgId: actor.orgId, code: 'OVERRIDE_BADGE_UNREACHABLE' });
     throw overrideNotAccepted();
   }
-  const approver = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
+  const approver = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId, actor.mode);
   if (
     !approver ||
     approver.id === row.requesterStaffId ||

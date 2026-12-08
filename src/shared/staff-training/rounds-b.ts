@@ -110,7 +110,7 @@ export const APPROVAL_MODE_STEPS = {
     'guided',
     'id-card-lanyard',
     'approved',
-    ['p6', 'drew'],
+    ['p6'],
     verdict('needs_approval'),
     ['scan', 'ask_manager'],
   ),

@@ -24543,6 +24543,7 @@ type ScanStaff struct {
 	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 	Identify          *bool          `json:"identify,omitempty"`
 	CameraDefault     *string        `json:"cameraDefault,omitempty"`
+	Practice          *bool          `json:"practice,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -24672,6 +24673,7 @@ type ScanStaffCreateParams struct {
 	Role          string  `json:"role"`
 	Identify      *bool   `json:"identify,omitempty"`
 	CameraDefault *string `json:"cameraDefault,omitempty"`
+	Practice      *bool   `json:"practice,omitempty"`
 }
 
 type ScanStaffCreateResponse struct {
@@ -27810,6 +27812,12 @@ type ScanningSessionsDownloadPocketCardsParamsStations struct {
 	Kiosk *int64 `json:"kiosk,omitempty"`
 }
 
+type ScanningSessionsInspectTrainingSetupQuery struct {
+	Facts *string `json:"facts,omitempty"`
+}
+
+type ScanningSessionsInspectTrainingSetupResult = TrainingSetupState
+
 type ScanningSessionsKioskPresetsResponse struct {
 	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`
 }
@@ -27913,6 +27921,10 @@ type ScanningSessionsOverrideHoursResult = ScanningSessionDetail
 type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
+
+type ScanningSessionsSaveTrainingSetupBody = TrainingSetupSave
+
+type ScanningSessionsSaveTrainingSetupResult = TrainingSetupState
 
 type ScanningSessionsScreenPresetsQuery struct {
 	Kind    string `json:"kind"`
@@ -30705,6 +30717,90 @@ type TestEmailsRetrieveQuery struct {
 }
 
 type TestEmailsRetrieveResult = CapturedEmailDetail
+
+type TrainingSetupSave struct {
+	Setup    TrainingSetupSaveSetup    `json:"setup"`
+	Controls TrainingSetupSaveControls `json:"controls"`
+	Printed  *bool                     `json:"printed,omitempty"`
+}
+
+type TrainingSetupSaveControls struct {
+	Pieces    []string                          `json:"pieces"`
+	Stations  TrainingSetupSaveControlsStations `json:"stations"`
+	Cards     TrainingSetupSaveControlsCards    `json:"cards"`
+	Paper     string                            `json:"paper"`
+	CardStock string                            `json:"cardStock"`
+	Cover     string                            `json:"cover"`
+	Size      string                            `json:"size"`
+	Motif     string                            `json:"motif"`
+}
+
+type TrainingSetupSaveControlsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type TrainingSetupSaveControlsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type TrainingSetupSaveSetup struct {
+	Roles           []string                           `json:"roles"`
+	Preset          string                             `json:"preset"`
+	ModulesOn       []string                           `json:"modulesOn"`
+	ModulesOff      []string                           `json:"modulesOff"`
+	HouseRules      []string                           `json:"houseRules"`
+	Contacts        []string                           `json:"contacts"`
+	ReplacedRows    TrainingSetupSaveSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                             `json:"requirePractice"`
+}
+
+type TrainingSetupSaveSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type TrainingSetupState struct {
+	Setup          map[string]any                  `json:"setup"`
+	Controls       map[string]any                  `json:"controls"`
+	CurrentEdition *string                         `json:"currentEdition"`
+	Modules        []TrainingSetupStateModulesItem `json:"modules"`
+	Roles          []TrainingSetupStateRolesItem   `json:"roles"`
+	Facts          *TrainingSetupStateFacts        `json:"facts,omitempty"`
+}
+
+type TrainingSetupStateFacts struct {
+	Signals  []string         `json:"signals"`
+	Lobby    bool             `json:"lobby"`
+	Counts   map[string]int64 `json:"counts,omitempty"`
+	PhoneTap *bool            `json:"phoneTap,omitempty"`
+}
+
+type TrainingSetupStateModulesItem struct {
+	ID          string                                     `json:"id"`
+	On          bool                                       `json:"on"`
+	Recommended bool                                       `json:"recommended"`
+	Reasons     []TrainingSetupStateModulesItemReasonsItem `json:"reasons"`
+	Gate        map[string]any                             `json:"gate"`
+}
+
+type TrainingSetupStateModulesItemReasonsItem struct {
+	Signal string `json:"signal"`
+	Count  *int64 `json:"count,omitempty"`
+}
+
+type TrainingSetupStateRolesItem struct {
+	ID          string         `json:"id"`
+	On          bool           `json:"on"`
+	Recommended bool           `json:"recommended"`
+	Gate        map[string]any `json:"gate"`
+}
 
 type UsageRetrieveDailyQuery struct {
 	Meter  string  `json:"meter"`

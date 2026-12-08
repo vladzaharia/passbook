@@ -3950,6 +3950,24 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.inspectTrainingSetup", "GET", "/api/v1/scanning-sessions/id1/training-setup", false,
+		"", `{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off","updatedAt":0,"updatedBy":"x","printedEdition":"x"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"},"currentEdition":"x","modules":[{"id":"ins_outs","on":false,"recommended":false,"reasons":[{"signal":"checkin_limited"}],"gate":{"kind":"plan"}}],"roles":[{"id":"scanner","on":false,"recommended":false,"gate":{"kind":"plan"}}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.InspectTrainingSetup(ctx, "id1", nil)
+		},
+	},
+	{
+		"scanningSessions.saveTrainingSetup", "PUT", "/api/v1/scanning-sessions/id1/training-setup", false,
+		`{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"}}`, `{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off","updatedAt":0,"updatedBy":"x","printedEdition":"x"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"},"currentEdition":"x","modules":[{"id":"ins_outs","on":false,"recommended":false,"reasons":[{"signal":"checkin_limited"}],"gate":{"kind":"plan"}}],"roles":[{"id":"scanner","on":false,"recommended":false,"gate":{"kind":"plan"}}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsSaveTrainingSetupBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.SaveTrainingSetup(ctx, "id1", &b)
+		},
+	},
+	{
 		"scans.list", "GET", "/api/v1/scans", false,
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

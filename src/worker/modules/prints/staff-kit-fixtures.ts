@@ -1,4 +1,4 @@
-import { doorRows } from './staff-kit-copy.ts';
+import { doorRows, withGreenlight } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 
 const SETTINGS = {
@@ -10,19 +10,21 @@ const SETTINGS = {
   approvals: 'desk',
 } as const;
 
-/** A string of `n` characters built from real words, so it wraps like a name or a sentence would. */
-export const worst = (seed: string, n: number) =>
-  `${seed} ${'Westbrook Harbourside Community '.repeat(Math.ceil(n / 32))}`
-    .slice(0, n)
-    .trimEnd()
-    .padEnd(n, 'x');
+/** A string of at most `n` characters built from real words and ending on a whole word, so it wraps like a name or a sentence would. */
+export function worst(seed: string, n: number): string {
+  const full = `${seed} ${'Westbrook Harbourside Community '.repeat(Math.ceil(n / 32) + 1)}`;
+  const cut = full.slice(0, n);
+  return full[n] === ' ' ? cut : cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).trimEnd();
+}
 
 /** A Door guide input for tests: `load` 'max' fills every list to its cap with strings at each field's limit. */
 export function doorInput(
-  load: 'typical' | 'max' = 'typical',
+  load: 'typical' | 'max' | 'all' | 'all-typical' = 'typical',
   size: 'standard' | 'large' = 'standard',
 ): DoorInput {
-  const max = load === 'max';
+  /** 'all' is 'max' with every module and every code kind and Greenlight mode on; 'all-typical' is the same on typical text. */
+  const all = load === 'all' || load === 'all-typical';
+  const max = load === 'max' || load === 'all';
   return {
     meta: {
       orgName: max ? worst('Northwind', 44) : 'Northwind Fitness',
@@ -55,28 +57,38 @@ export function doorInput(
       .map((t, i) => (max ? { ...t, name: worst(`${t.name} ${i}`, 40) } : t)),
     anyPass: false,
     forms: ['wallet', 'page', 'card', 'paper'],
-    doorRows: doorRows(SETTINGS, 15),
+    doorRows: all
+      ? withGreenlight(doorRows(SETTINGS, 15), ['badge', 'remote', 'pin'])
+      : doorRows(SETTINGS, 15),
     offline: 'decide',
     approvers: Array.from({ length: max ? 6 : 2 }, (_, i) => ({
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
       role: i < 4 ? ('manager' as const) : ('desk' as const),
     })),
-    modules: max
-      ? [
-          'ins_outs',
-          'wrong_door',
-          'groups',
-          'photo_name',
-          'screenshots',
-          'offline',
-          'printed',
-          'capacity',
-          'approval',
-          'visitors',
-          'tags',
-          'badges',
-        ]
-      : [],
+    modules:
+      max || all
+        ? [
+            'ins_outs',
+            'wrong_door',
+            'groups',
+            'photo_name',
+            'screenshots',
+            'offline',
+            'printed',
+            'capacity',
+            'approval',
+            'visitors',
+            'tags',
+            'badges',
+            ...(all ? (['livecode', 'marquee', 'counter', 'pickup', 'house_rules'] as const) : []),
+          ]
+        : [],
+    ...(all
+      ? {
+          codes: ['live', 'secure-nfc', 'basic-nfc', 'typed', 'print'],
+          greenlight: ['badge', 'remote', 'pin'],
+        }
+      : {}),
     setup: {
       roles: ['scanner', 'desk', 'kiosk'],
       houseRules: max

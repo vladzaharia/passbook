@@ -9,6 +9,7 @@ import {
 import { all, batch, first, run } from '../../platform/db.ts';
 import type { PushKeys } from './push-webpush.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
+import { staffUsableAs } from './staff-usable.ts';
 
 const KIND = 'scan_push';
 
@@ -135,7 +136,7 @@ export const responderSubscriptions = (
       WHERE p.org_id = ? AND p.mode = ? AND d.session_id = ? AND p.scanner_id <> ?
         AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL AND s.staff_id = p.staff_id
         AND s.device_role = 'scan' AND (s.alerts IS NULL OR s.alerts <> 'off')
-        AND st.role IN ('desk', 'manager') AND ${live.sql}`,
+        AND st.role IN ('desk', 'manager') AND ${staffUsableAs('s.mode', 'st', 's.id')} AND ${live.sql}`,
     [at.orgId, at.mode, at.sessionId, at.excludeScannerId, ...live.params],
   );
 };

@@ -22435,6 +22435,204 @@
   }
  },
  {
+  "id": "scanners.getScanningSessionsByIdTrainingSetup",
+  "call": "scanning_sessions.inspect_training_setup",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scanning-sessions/{id}/training-setup",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "setup": {
+    "roles": [
+     "scanner"
+    ],
+    "preset": "gym",
+    "modulesOn": [
+     "ins_outs"
+    ],
+    "modulesOff": [
+     "ins_outs"
+    ],
+    "houseRules": [
+     "x"
+    ],
+    "contacts": [
+     "x"
+    ],
+    "replacedRows": {},
+    "requirePractice": "off",
+    "updatedAt": 0,
+    "updatedBy": "x",
+    "printedEdition": "x"
+   },
+   "controls": {
+    "pieces": [
+     "door_guide"
+    ],
+    "stations": {},
+    "cards": {},
+    "paper": "letter",
+    "cardStock": "badge_insert",
+    "cover": "panel",
+    "size": "standard",
+    "motif": "template_art"
+   },
+   "currentEdition": "x",
+   "modules": [
+    {
+     "id": "ins_outs",
+     "on": false,
+     "recommended": false,
+     "reasons": [
+      {
+       "signal": "checkin_limited"
+      }
+     ],
+     "gate": {
+      "kind": "plan"
+     }
+    }
+   ],
+   "roles": [
+    {
+     "id": "scanner",
+     "on": false,
+     "recommended": false,
+     "gate": {
+      "kind": "plan"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.putScanningSessionsByIdTrainingSetup",
+  "call": "scanning_sessions.save_training_setup",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/scanning-sessions/{id}/training-setup",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "setup": {
+    "roles": [
+     "scanner"
+    ],
+    "preset": "gym",
+    "modulesOn": [
+     "ins_outs"
+    ],
+    "modulesOff": [
+     "ins_outs"
+    ],
+    "houseRules": [
+     "x"
+    ],
+    "contacts": [
+     "x"
+    ],
+    "replacedRows": {},
+    "requirePractice": "off"
+   },
+   "controls": {
+    "pieces": [
+     "door_guide"
+    ],
+    "stations": {},
+    "cards": {},
+    "paper": "letter",
+    "cardStock": "badge_insert",
+    "cover": "panel",
+    "size": "standard",
+    "motif": "template_art"
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "setup": {
+    "roles": [
+     "scanner"
+    ],
+    "preset": "gym",
+    "modulesOn": [
+     "ins_outs"
+    ],
+    "modulesOff": [
+     "ins_outs"
+    ],
+    "houseRules": [
+     "x"
+    ],
+    "contacts": [
+     "x"
+    ],
+    "replacedRows": {},
+    "requirePractice": "off",
+    "updatedAt": 0,
+    "updatedBy": "x",
+    "printedEdition": "x"
+   },
+   "controls": {
+    "pieces": [
+     "door_guide"
+    ],
+    "stations": {},
+    "cards": {},
+    "paper": "letter",
+    "cardStock": "badge_insert",
+    "cover": "panel",
+    "size": "standard",
+    "motif": "template_art"
+   },
+   "currentEdition": "x",
+   "modules": [
+    {
+     "id": "ins_outs",
+     "on": false,
+     "recommended": false,
+     "reasons": [
+      {
+       "signal": "checkin_limited"
+      }
+     ],
+     "gate": {
+      "kind": "plan"
+     }
+    }
+   ],
+   "roles": [
+    {
+     "id": "scanner",
+     "on": false,
+     "recommended": false,
+     "gate": {
+      "kind": "plan"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "scans.getScans",
   "call": "scans.list",
   "published": true,

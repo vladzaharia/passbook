@@ -1,8 +1,17 @@
 import { env } from 'cloudflare:test';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
 import { GUIDE_SITUATION_COPY } from '../../../shared/copy/scan-practice.ts';
-import { GUIDE_SITUATION_IDS } from '../../../shared/staff-training/situations.ts';
+import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
+import { MODULE_GROUP, MODULES } from '../../../shared/staff-training/modules.ts';
+import {
+  ALL_TRAINING_ICONS,
+  GUIDE_SITUATION_ICONS,
+  GUIDE_SITUATION_IDS,
+  POCKET_ROWS,
+  ROLE_CARD_ROW_ICONS,
+} from '../../../shared/staff-training/situations.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { layoutDoorGuide } from './staff-kit-door.ts';
@@ -10,8 +19,9 @@ import { orgFit } from './staff-kit-door-accept.ts';
 import { pickSituations, situationRows } from './staff-kit-door-p2.ts';
 import { doorInput, worst } from './staff-kit-fixtures.ts';
 import { contentBottom, footer } from './staff-kit-furniture.ts';
+import { iconArt } from './staff-kit-icons.ts';
 import { type KitItem, KitPage } from './staff-kit-model.ts';
-import { gridOf, KIT_PAPER_MM, pt } from './staff-kit-tokens.ts';
+import { gridOf, KIT_PAPER_MM, pt, typeStyle } from './staff-kit-tokens.ts';
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
@@ -115,6 +125,76 @@ describe('door guide fit at the worst case', () => {
   });
 });
 
+describe('door guide with every module on', () => {
+  it.each(['standard', 'large'] as const)('%s size: fits both pages', async (size) => {
+    const pen = await penFor();
+    const g = gridOf('letter');
+    const { pages } = layoutDoorGuide(pen, 'letter', doorInput('all', size));
+    expect(pages).toHaveLength(2);
+    for (const p of pages)
+      for (const i of p.items) {
+        const b = extent(pen, i);
+        if (b && i.k !== 'rect') expect(b.y1).toBeLessThanOrEqual(g.y + g.h + 0.01);
+      }
+  });
+
+  const titleOf = (m: TrainingModuleId) => MODULE_COPY[m].guide?.title;
+
+  it('prints the code kinds, Greenlight modes, Call manager line and typed pass code', async () => {
+    const pen = await penFor();
+    const input = doorInput('all', 'standard');
+    expect(input.modules).toHaveLength(17);
+    const text = layoutDoorGuide(pen, 'letter', input)
+      .pages.flatMap((p) => p.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])))
+      .join(' ');
+    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag, pass code and PassPrint code.');
+    expect(text).toContain('BadgeIn, Remote or PIN');
+    expect(text).toContain('Stuck? Tap Call manager.');
+    expect(text).toContain('Then type the pass code');
+  });
+
+  it('ranks the core four, then the modules in module order, then the generic rows, then the Other group', () => {
+    const ids = ['marquee', 'house_rules', 'livecode', 'counter', 'tags', 'pickup'] as const;
+    const titles = situationRows([...ids]).map((r) => r.title);
+    const core = ['no_phone', 'wont_scan', 'email_no_code', 'voided'] as const;
+    const generic = GUIDE_SITUATION_IDS.filter(
+      (id) => !(core as readonly string[]).includes(id) && id !== 'lost_tag',
+    ).map((id) => GUIDE_SITUATION_COPY[id].title);
+    const inOrder = MODULES.map((m) => m.id).filter((id) => ids.includes(id as never));
+    const pick = (other: boolean) =>
+      inOrder
+        .filter((m) => (MODULE_GROUP[m] === 'other') === other)
+        .flatMap((m) => titleOf(m) ?? []);
+    const want = [
+      ...core.map((id) => GUIDE_SITUATION_COPY[id].title),
+      ...pick(false),
+      ...generic,
+      ...pick(true),
+    ];
+    expect(titles).toEqual([...new Set(want)]);
+    expect(titles).not.toContain(GUIDE_SITUATION_COPY.lost_tag.title);
+  });
+
+  it('prints every enabled module situation on page 2 at typical text lengths', async () => {
+    const pen = await penFor();
+    const input = doorInput('all-typical', 'standard');
+    const text = layoutDoorGuide(pen, 'letter', input)
+      .pages[1]?.items.flatMap((i) => (i.k === 'text' ? [i.text] : []))
+      .join(' ');
+    const printed = text?.split('more:')[0] ?? '';
+    // The Other group ranks last by design, so counter, pickup and house rules may be in "+n more".
+    for (const m of input.modules.filter((x) => MODULE_GROUP[x] !== 'other')) {
+      const t = titleOf(m);
+      if (t) expect(printed, `${m}: ${t}`).toContain(t);
+    }
+  });
+
+  it('keeps the typed variant off when the pass code is not accepted', () => {
+    const rows = situationRows([], ['live']);
+    expect(rows.map((r) => r.body).join(' ')).not.toContain('type the pass code');
+  });
+});
+
 describe('org name on the accepted-pass cards', () => {
   const w = 40.64 - 6;
 
@@ -142,21 +222,47 @@ describe('org name on the accepted-pass cards', () => {
   });
 });
 
+describe('worst-case text', () => {
+  it('ends on a whole word and wraps to a trailing ellipsis past two lines', async () => {
+    const text = worst('Northwind', 120);
+    expect(text).toMatch(/(Northwind|Westbrook|Harbourside|Community)$/);
+    const pen = await penFor();
+    const st = typeStyle('body');
+    const lines = pen.wrap(worst('Back at', 400), 60, st, 2);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatch(/…$/);
+  });
+});
+
+describe('training icons on the print', () => {
+  it('every icon name a guide or card draws has art of its own', () => {
+    const lost = iconArt('no-such-icon');
+    const names = new Set([
+      ...ALL_TRAINING_ICONS,
+      ...Object.values(POCKET_ROWS).map((r) => r.icon),
+      ...Object.values(ROLE_CARD_ROW_ICONS),
+      ...Object.values(GUIDE_SITUATION_ICONS),
+      ...MODULES.flatMap((m) => m.guideIcon ?? []),
+    ]);
+    for (const n of names) expect(iconArt(n), n).not.toEqual(lost);
+  });
+});
+
 describe('situation cut', () => {
-  it('drops module rows before core ones and names what it drops', () => {
+  it('drops from the end and names what it drops', () => {
     const all = situationRows(['ins_outs', 'wrong_door', 'groups', 'capacity']);
-    const { rows, dropped } = pickSituations(all, GUIDE_SITUATION_IDS.length);
-    const core = GUIDE_SITUATION_IDS.map((id) => GUIDE_SITUATION_COPY[id].title);
-    expect(rows.map((r) => r.title).sort()).toEqual([...new Set(core)].sort());
-    expect(dropped.length).toBe(all.length - rows.length);
+    const { rows, dropped } = pickSituations(all, 6);
+    expect(rows.map((r) => r.title)).toEqual(all.slice(0, 6).map((r) => r.title));
+    expect(dropped).toEqual(all.slice(6).map((r) => r.title));
     expect(dropped.length).toBeGreaterThan(0);
   });
 
-  it('prints module rows before core rows', () => {
+  it('keeps the core four ahead of every module row', () => {
     const all = situationRows(['ins_outs', 'capacity']);
-    const { rows } = pickSituations(all, all.length);
-    const firstCore = rows.findIndex((r) => r.core);
-    expect(rows.slice(firstCore).every((r) => r.core)).toBe(true);
-    expect(firstCore).toBeGreaterThan(0);
+    const { rows } = pickSituations(all, 4);
+    const core = (['no_phone', 'wont_scan', 'email_no_code', 'voided'] as const).map(
+      (id) => GUIDE_SITUATION_COPY[id].title,
+    );
+    expect(rows.map((r) => r.title)).toEqual(core);
   });
 });

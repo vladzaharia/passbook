@@ -29638,6 +29638,962 @@
           "pairing"
         ]
       },
+      "TrainingSetupState": {
+        "type": "object",
+        "properties": {
+          "setup": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "desk",
+                    "kiosk",
+                    "manager"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "gym",
+                  "events",
+                  "festivals",
+                  "clubs",
+                  "conferences",
+                  "attractions",
+                  "building",
+                  "campus",
+                  "coworking",
+                  "counter",
+                  "custom"
+                ]
+              },
+              "modulesOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules",
+                    "livecode",
+                    "marquee"
+                  ]
+                },
+                "maxItems": 17
+              },
+              "modulesOff": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules",
+                    "livecode",
+                    "marquee"
+                  ]
+                },
+                "maxItems": 17
+              },
+              "houseRules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "contacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "replacedRows": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "email_no_code",
+                        "wont_scan",
+                        "back_again",
+                        "too_early",
+                        "wrong_day",
+                        "group",
+                        "photo_not_them",
+                        "screenshot",
+                        "offline",
+                        "printed_ticket",
+                        "full",
+                        "needs_manager",
+                        "guest",
+                        "tag",
+                        "balance",
+                        "pickup",
+                        "id_first",
+                        "old_code"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "desk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "family",
+                        "wrong_person",
+                        "undo",
+                        "whos_in",
+                        "mark_out",
+                        "kiosk_sent",
+                        "needs_manager"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "kiosk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "close",
+                        "lost_tablet"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "manager": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "far_away",
+                        "asked_pin",
+                        "voided_paid",
+                        "full",
+                        "too_late",
+                        "before_doors"
+                      ]
+                    },
+                    "maxItems": 2
+                  }
+                }
+              },
+              "requirePractice": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "offer",
+                  "required"
+                ]
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "updatedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "printedEdition": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 32
+              }
+            },
+            "required": [
+              "roles",
+              "preset",
+              "modulesOn",
+              "modulesOff",
+              "houseRules",
+              "contacts",
+              "replacedRows",
+              "requirePractice",
+              "updatedAt",
+              "updatedBy",
+              "printedEdition"
+            ]
+          },
+          "controls": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "pieces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "door_guide",
+                    "practice_pack",
+                    "pocket_cards",
+                    "kiosk_card"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4
+              },
+              "stations": {
+                "type": "object",
+                "properties": {
+                  "door": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "desk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "kiosk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              },
+              "cards": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "desk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "kiosk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "manager": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              },
+              "paper": {
+                "type": "string",
+                "enum": [
+                  "letter",
+                  "legal",
+                  "ledger",
+                  "tabloid"
+                ]
+              },
+              "cardStock": {
+                "type": "string",
+                "enum": [
+                  "badge_insert",
+                  "cr80"
+                ]
+              },
+              "cover": {
+                "type": "string",
+                "enum": [
+                  "panel",
+                  "band",
+                  "rule"
+                ]
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "large"
+                ]
+              },
+              "motif": {
+                "type": "string",
+                "enum": [
+                  "template_art",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "pieces",
+              "stations",
+              "cards",
+              "paper",
+              "cardStock",
+              "cover",
+              "size",
+              "motif"
+            ]
+          },
+          "currentEdition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "ins_outs",
+                        "wrong_door",
+                        "groups",
+                        "photo_name",
+                        "screenshots",
+                        "offline",
+                        "printed",
+                        "capacity",
+                        "approval",
+                        "visitors",
+                        "tags",
+                        "badges",
+                        "counter",
+                        "pickup",
+                        "house_rules",
+                        "livecode",
+                        "marquee"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  ]
+                },
+                "on": {
+                  "type": "boolean"
+                },
+                "recommended": {
+                  "type": "boolean"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "signal": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "checkin_limited",
+                              "tracks_in_out",
+                              "event_pinned",
+                              "hours_set",
+                              "several_doors",
+                              "bundle_template",
+                              "show_photo",
+                              "offline_decide_or_list",
+                              "print_design_template",
+                              "counted_place",
+                              "hard_limit",
+                              "produces_needs_approval",
+                              "guest_template",
+                              "tags_on",
+                              "badge_signin",
+                              "badge_template",
+                              "stamp_store_coupon_template",
+                              "pickup_template",
+                              "livecode_in_use",
+                              "marquee_paired",
+                              "lobby_paired",
+                              "operator_paired",
+                              "managers_set",
+                              "tags_linked",
+                              "guest_codes",
+                              "prints_issued"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          }
+                        ]
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "signal"
+                    ]
+                  },
+                  "maxItems": 26
+                },
+                "gate": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "plan",
+                            "setup"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "plan": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "on",
+                "recommended",
+                "reasons",
+                "gate"
+              ]
+            },
+            "maxItems": 32
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "desk",
+                        "kiosk",
+                        "manager"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  ]
+                },
+                "on": {
+                  "type": "boolean"
+                },
+                "recommended": {
+                  "type": "boolean"
+                },
+                "gate": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "plan",
+                            "setup"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "plan": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "on",
+                "recommended",
+                "gate"
+              ]
+            },
+            "maxItems": 8
+          },
+          "facts": {
+            "type": "object",
+            "properties": {
+              "signals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "checkin_limited",
+                    "tracks_in_out",
+                    "event_pinned",
+                    "hours_set",
+                    "several_doors",
+                    "bundle_template",
+                    "show_photo",
+                    "offline_decide_or_list",
+                    "print_design_template",
+                    "counted_place",
+                    "hard_limit",
+                    "produces_needs_approval",
+                    "guest_template",
+                    "tags_on",
+                    "badge_signin",
+                    "badge_template",
+                    "stamp_store_coupon_template",
+                    "pickup_template",
+                    "livecode_in_use",
+                    "marquee_paired",
+                    "lobby_paired",
+                    "operator_paired",
+                    "managers_set",
+                    "tags_linked",
+                    "guest_codes",
+                    "prints_issued"
+                  ]
+                },
+                "maxItems": 26
+              },
+              "lobby": {
+                "type": "boolean"
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "phoneTap": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "signals",
+              "lobby"
+            ]
+          }
+        },
+        "required": [
+          "setup",
+          "controls",
+          "currentEdition",
+          "modules",
+          "roles"
+        ]
+      },
+      "TrainingSetupSave": {
+        "type": "object",
+        "properties": {
+          "setup": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "desk",
+                    "kiosk",
+                    "manager"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "gym",
+                  "events",
+                  "festivals",
+                  "clubs",
+                  "conferences",
+                  "attractions",
+                  "building",
+                  "campus",
+                  "coworking",
+                  "counter",
+                  "custom"
+                ]
+              },
+              "modulesOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules",
+                    "livecode",
+                    "marquee"
+                  ]
+                },
+                "maxItems": 17
+              },
+              "modulesOff": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules",
+                    "livecode",
+                    "marquee"
+                  ]
+                },
+                "maxItems": 17
+              },
+              "houseRules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "contacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "replacedRows": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "email_no_code",
+                        "wont_scan",
+                        "back_again",
+                        "too_early",
+                        "wrong_day",
+                        "group",
+                        "photo_not_them",
+                        "screenshot",
+                        "offline",
+                        "printed_ticket",
+                        "full",
+                        "needs_manager",
+                        "guest",
+                        "tag",
+                        "balance",
+                        "pickup",
+                        "id_first",
+                        "old_code"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "desk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "family",
+                        "wrong_person",
+                        "undo",
+                        "whos_in",
+                        "mark_out",
+                        "kiosk_sent",
+                        "needs_manager"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "kiosk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "close",
+                        "lost_tablet"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "manager": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "far_away",
+                        "asked_pin",
+                        "voided_paid",
+                        "full",
+                        "too_late",
+                        "before_doors"
+                      ]
+                    },
+                    "maxItems": 2
+                  }
+                }
+              },
+              "requirePractice": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "offer",
+                  "required"
+                ]
+              }
+            },
+            "required": [
+              "roles",
+              "preset",
+              "modulesOn",
+              "modulesOff",
+              "houseRules",
+              "contacts",
+              "replacedRows",
+              "requirePractice"
+            ]
+          },
+          "controls": {
+            "type": "object",
+            "properties": {
+              "pieces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "door_guide",
+                    "practice_pack",
+                    "pocket_cards",
+                    "kiosk_card"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4
+              },
+              "stations": {
+                "type": "object",
+                "properties": {
+                  "door": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "desk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "kiosk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              },
+              "cards": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "desk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "kiosk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "manager": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              },
+              "paper": {
+                "type": "string",
+                "enum": [
+                  "letter",
+                  "legal",
+                  "ledger",
+                  "tabloid"
+                ]
+              },
+              "cardStock": {
+                "type": "string",
+                "enum": [
+                  "badge_insert",
+                  "cr80"
+                ]
+              },
+              "cover": {
+                "type": "string",
+                "enum": [
+                  "panel",
+                  "band",
+                  "rule"
+                ]
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "large"
+                ]
+              },
+              "motif": {
+                "type": "string",
+                "enum": [
+                  "template_art",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "pieces",
+              "stations",
+              "cards",
+              "paper",
+              "cardStock",
+              "cover",
+              "size",
+              "motif"
+            ]
+          },
+          "printed": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "setup",
+          "controls"
+        ]
+      },
       "ScanEvent": {
         "type": "object",
         "properties": {
@@ -29907,6 +30863,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -145022,7 +145981,8 @@
                 "kiosk_card"
               ]
             },
-            "minItems": 1
+            "minItems": 1,
+            "maxItems": 4
           },
           "stations": {
             "type": "object",
@@ -145083,7 +146043,8 @@
                     "manager"
                   ]
                 },
-                "minItems": 1
+                "minItems": 1,
+                "maxItems": 4
               },
               "preset": {
                 "type": "string",
@@ -145124,7 +146085,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -145149,7 +146111,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -145332,7 +146295,8 @@
                 "kiosk_card"
               ]
             },
-            "minItems": 1
+            "minItems": 1,
+            "maxItems": 4
           },
           "stations": {
             "type": "object",
@@ -145393,7 +146357,8 @@
                     "manager"
                   ]
                 },
-                "minItems": 1
+                "minItems": 1,
+                "maxItems": 4
               },
               "preset": {
                 "type": "string",
@@ -145434,7 +146399,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -145459,7 +146425,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -145642,7 +146609,8 @@
                 "kiosk_card"
               ]
             },
-            "minItems": 1
+            "minItems": 1,
+            "maxItems": 4
           },
           "stations": {
             "type": "object",
@@ -145703,7 +146671,8 @@
                     "manager"
                   ]
                 },
-                "minItems": 1
+                "minItems": 1,
+                "maxItems": 4
               },
               "preset": {
                 "type": "string",
@@ -145744,7 +146713,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -145769,7 +146739,8 @@
                     "livecode",
                     "marquee"
                   ]
-                }
+                },
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -147112,6 +148083,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -169822,6 +170796,10 @@
                               "null"
                             ],
                             "properties": {
+                              "orgId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
                               "deviceId": {
                                 "type": "string",
                                 "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -169852,6 +170830,12 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "startedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -169885,6 +170869,7 @@
                       "kind": "tour",
                       "chapter": 20,
                       "context": {
+                        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                         "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                         "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                         "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -169892,7 +170877,8 @@
                         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                         "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                      }
+                      },
+                      "startedAt": 1794362400000
                     }
                   ]
                 }
@@ -169998,6 +170984,10 @@
                       "null"
                     ],
                     "properties": {
+                      "orgId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
                       "deviceId": {
                         "type": "string",
                         "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -170028,6 +171018,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -170043,9 +171036,10 @@
                 "version": 3,
                 "chapter": 20,
                 "context": {
-                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
-                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
-                }
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012"
+                },
+                "restart": false
               }
             }
           }
@@ -170102,6 +171096,10 @@
                         "null"
                       ],
                       "properties": {
+                        "orgId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
                         "deviceId": {
                           "type": "string",
                           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -170132,6 +171130,12 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -170155,6 +171159,7 @@
                   "kind": "tour",
                   "chapter": 20,
                   "context": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                     "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                     "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                     "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -170162,7 +171167,8 @@
                     "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                     "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                     "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                  }
+                  },
+                  "startedAt": 1794362400000
                 }
               }
             }
@@ -170193,6 +171199,7 @@
           "LESSON_CONTEXT_NOT_FOUND",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "TOUR_NOT_FOUND",
@@ -172298,6 +173305,151 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/observed": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "What I did in Test since a lesson started",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "required": true,
+            "name": "lessonId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pass-action",
+                "broadcast",
+                "message-rule"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "type": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 40
+                          },
+                          "at": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "state",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 200
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-1e991b640ade",
+                      "type": "generic",
+                      "state": "draft",
+                      "at": 1795570500000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.getPracticeObserved",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "observed",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_NOT_OBSERVED",
           "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -188785,6 +189937,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "PRACTICE_ADDRESS_ONLY",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
@@ -266774,6 +267927,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -267260,6 +268415,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -267667,6 +268824,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -268520,6 +269679,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -268934,6 +270095,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -286529,6 +287692,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -286895,6 +288060,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -299533,6 +300700,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -299881,6 +301050,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -300229,6 +301400,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -300498,6 +301671,421 @@
           "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/training-setup": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The saved staff kit setup for a session",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "facts",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSetupState"
+                },
+                "example": {
+                  "setup": {
+                    "roles": [
+                      "scanner",
+                      "desk"
+                    ],
+                    "preset": "gym",
+                    "modulesOn": [
+                      "ins_outs",
+                      "offline"
+                    ],
+                    "modulesOff": [
+                      "capacity"
+                    ],
+                    "houseRules": [
+                      "Wristbands on every guest",
+                      "Kids under 12 climb with an adult"
+                    ],
+                    "contacts": [
+                      "Front desk: ext 21",
+                      "Manager on duty: ext 40"
+                    ],
+                    "replacedRows": {
+                      "scanner": [
+                        "no_phone"
+                      ],
+                      "desk": [
+                        "no_phone"
+                      ]
+                    },
+                    "requirePractice": "offer",
+                    "updatedAt": 1795399200000,
+                    "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+                    "printedEdition": "k7q2m9x4"
+                  },
+                  "controls": {
+                    "pieces": [
+                      "door_guide",
+                      "pocket_cards"
+                    ],
+                    "stations": {
+                      "door": 2,
+                      "desk": 1
+                    },
+                    "cards": {
+                      "scanner": 5,
+                      "desk": 2
+                    },
+                    "paper": "letter",
+                    "cardStock": "badge_insert",
+                    "cover": "panel",
+                    "size": "standard",
+                    "motif": "template_art"
+                  },
+                  "currentEdition": "k7q2m9x4",
+                  "modules": [
+                    {
+                      "id": "ins_outs",
+                      "on": true,
+                      "recommended": true,
+                      "reasons": [
+                        {
+                          "signal": "several_doors"
+                        }
+                      ],
+                      "gate": null
+                    },
+                    {
+                      "id": "capacity",
+                      "on": false,
+                      "recommended": false,
+                      "reasons": [],
+                      "gate": {
+                        "kind": "plan",
+                        "key": "scanning.rules:capacity",
+                        "plan": "Backstage"
+                      }
+                    }
+                  ],
+                  "roles": [
+                    {
+                      "id": "scanner",
+                      "on": true,
+                      "recommended": true,
+                      "gate": null
+                    },
+                    {
+                      "id": "desk",
+                      "on": true,
+                      "recommended": false,
+                      "gate": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanningSessionsByIdTrainingSetup",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "inspectTrainingSetup"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Save the staff kit setup for a session",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSetupSave"
+              },
+              "example": {
+                "setup": {
+                  "roles": [
+                    "scanner",
+                    "desk"
+                  ],
+                  "preset": "gym",
+                  "modulesOn": [
+                    "ins_outs",
+                    "offline"
+                  ],
+                  "modulesOff": [
+                    "capacity"
+                  ],
+                  "houseRules": [
+                    "Wristbands on every guest",
+                    "Kids under 12 climb with an adult"
+                  ],
+                  "contacts": [
+                    "Front desk: ext 21",
+                    "Manager on duty: ext 40"
+                  ],
+                  "replacedRows": {
+                    "scanner": [
+                      "no_phone"
+                    ],
+                    "desk": [
+                      "no_phone"
+                    ]
+                  },
+                  "requirePractice": "offer"
+                },
+                "controls": {
+                  "pieces": [
+                    "door_guide",
+                    "pocket_cards"
+                  ],
+                  "stations": {
+                    "door": 2,
+                    "desk": 1
+                  },
+                  "cards": {
+                    "scanner": 5,
+                    "desk": 2
+                  },
+                  "paper": "letter",
+                  "cardStock": "badge_insert",
+                  "cover": "panel",
+                  "size": "standard",
+                  "motif": "template_art"
+                },
+                "printed": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSetupState"
+                },
+                "example": {
+                  "setup": {
+                    "roles": [
+                      "scanner",
+                      "desk"
+                    ],
+                    "preset": "gym",
+                    "modulesOn": [
+                      "ins_outs",
+                      "offline"
+                    ],
+                    "modulesOff": [
+                      "capacity"
+                    ],
+                    "houseRules": [
+                      "Wristbands on every guest",
+                      "Kids under 12 climb with an adult"
+                    ],
+                    "contacts": [
+                      "Front desk: ext 21",
+                      "Manager on duty: ext 40"
+                    ],
+                    "replacedRows": {
+                      "scanner": [
+                        "no_phone"
+                      ],
+                      "desk": [
+                        "no_phone"
+                      ]
+                    },
+                    "requirePractice": "offer",
+                    "updatedAt": 1795399200000,
+                    "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+                    "printedEdition": "k7q2m9x4"
+                  },
+                  "controls": {
+                    "pieces": [
+                      "door_guide",
+                      "pocket_cards"
+                    ],
+                    "stations": {
+                      "door": 2,
+                      "desk": 1
+                    },
+                    "cards": {
+                      "scanner": 5,
+                      "desk": 2
+                    },
+                    "paper": "letter",
+                    "cardStock": "badge_insert",
+                    "cover": "panel",
+                    "size": "standard",
+                    "motif": "template_art"
+                  },
+                  "currentEdition": "k7q2m9x4",
+                  "modules": [
+                    {
+                      "id": "ins_outs",
+                      "on": true,
+                      "recommended": true,
+                      "reasons": [
+                        {
+                          "signal": "several_doors"
+                        }
+                      ],
+                      "gate": null
+                    },
+                    {
+                      "id": "capacity",
+                      "on": false,
+                      "recommended": false,
+                      "reasons": [],
+                      "gate": {
+                        "kind": "plan",
+                        "key": "scanning.rules:capacity",
+                        "plan": "Backstage"
+                      }
+                    }
+                  ],
+                  "roles": [
+                    {
+                      "id": "scanner",
+                      "on": true,
+                      "recommended": true,
+                      "gate": null
+                    },
+                    {
+                      "id": "desk",
+                      "on": true,
+                      "recommended": false,
+                      "gate": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.putScanningSessionsByIdTrainingSetup",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "saveTrainingSetup"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -301186,6 +302774,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301565,6 +303155,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301944,6 +303536,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -307127,6 +308721,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -307456,6 +309052,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -307733,6 +309331,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -307861,6 +309461,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -308068,6 +309670,7 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -310566,6 +312169,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -310963,6 +312568,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -311360,6 +312967,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -312622,6 +314231,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -312951,6 +314562,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",

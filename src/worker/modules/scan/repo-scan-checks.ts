@@ -13,6 +13,7 @@ import {
   STAFF_IDLE_MS,
   STAFF_MAX_MS,
 } from './staff-limits.ts';
+import { staffUsableAs } from './staff-usable.ts';
 
 /** The SQL behind the scan grant checks (`authority-checks.ts`, `scan-pass-checks.ts`, `scan-write-grant.ts`). */
 
@@ -46,7 +47,7 @@ export const noStaffBindingCheck = (scannerId: string, now: number): Check =>
               AND COALESCE(s.staff_seen_at >= ? - CASE WHEN s.device_role = 'kiosk' THEN ? ELSE ? END, 0)
               AND COALESCE(s.staff_since >= ? - CASE WHEN s.device_role = 'kiosk' THEN ? ELSE ? END, 0)
               AND EXISTS (SELECT 1 FROM scan_staff st WHERE st.id = s.staff_id AND st.disabled_at IS NULL
-                AND st.auth_epoch = s.staff_auth_epoch))`,
+                AND ${staffUsableAs('a.mode', 'st')} AND st.auth_epoch = s.staff_auth_epoch))`,
     [scannerId, now, KIOSK_STAFF_IDLE_MS, STAFF_IDLE_MS, now, KIOSK_STAFF_MAX_MS, STAFF_MAX_MS],
   );
 

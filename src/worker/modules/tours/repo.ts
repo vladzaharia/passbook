@@ -10,6 +10,7 @@ interface TourRow {
   kind: 'tour' | 'lesson';
   chapter: number;
   context: string | null;
+  started_at: number | null;
 }
 
 const toProgress = (r: TourRow): LessonProgress => ({
@@ -21,12 +22,13 @@ const toProgress = (r: TourRow): LessonProgress => ({
   kind: r.kind,
   chapter: r.chapter,
   context: r.context ? (JSON.parse(r.context) as LessonProgress['context']) : null,
+  startedAt: r.status === 'started' ? r.started_at : null,
 });
 
 export async function toursOfUser(db: D1Database, userId: string): Promise<LessonProgress[]> {
   const rows = await all<TourRow>(
     db,
-    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context FROM user_tours WHERE user_id = ? ORDER BY tour_id',
+    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context, started_at FROM user_tours WHERE user_id = ? ORDER BY tour_id',
     [userId],
   );
   return rows.map(toProgress);
@@ -39,7 +41,7 @@ export async function tourOfUser(
 ): Promise<LessonProgress | null> {
   const rows = await all<TourRow>(
     db,
-    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context FROM user_tours WHERE user_id = ? AND tour_id = ?',
+    'SELECT tour_id, status, step, version, updated_at, kind, chapter, context, started_at FROM user_tours WHERE user_id = ? AND tour_id = ?',
     [userId, tourId],
   );
   return rows[0] ? toProgress(rows[0]) : null;
@@ -54,6 +56,7 @@ export async function upsertTour(
   db: D1Database,
   userId: string,
   progress: LessonProgress,
+  restarted = false,
 ): Promise<boolean> {
   const { tourId, status, step, version, updatedAt, kind, chapter, context } = progress;
   const ctx = context ? JSON.stringify(context) : null;
@@ -66,9 +69,13 @@ export async function upsertTour(
   );
   if (created.changes > 0) return true;
   if (status === 'offered') return false;
-  // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it.
+  // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it, an explicit
+  // restart resets it even over a running row. The stamp is per user (the row is), not per org.
   const restart = status === 'started';
-  const set = `SET ${restart ? "started_at = CASE WHEN status <> 'started' THEN ? ELSE started_at END," : ''}
+  const stamp = restarted
+    ? 'started_at = ?,'
+    : "started_at = CASE WHEN status <> 'started' THEN ? ELSE started_at END,";
+  const set = `SET ${restart ? stamp : ''}
     status = ?, step = ?, version = ?, updated_at = ?, chapter = ?, context = ?
     WHERE user_id = ? AND tour_id = ? AND version <= ?`;
   const args = [

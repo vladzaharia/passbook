@@ -3024,6 +3024,15 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
+// InspectTrainingSetup The saved staff kit setup for a session `GET /api/v1/scanning-sessions/{id}/training-setup`
+func (r *ScanningSessionsResource) InspectTrainingSetup(ctx context.Context, id string, query *ScanningSessionsInspectTrainingSetupQuery, opts ...RequestOption) (*ScanningSessionsInspectTrainingSetupResult, error) {
+	var out ScanningSessionsInspectTrainingSetupResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/training-setup", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -3060,6 +3069,15 @@ func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts 
 func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRetrieveResult, error) {
 	var out ScanningSessionsRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SaveTrainingSetup Save the staff kit setup for a session `PUT /api/v1/scanning-sessions/{id}/training-setup`
+func (r *ScanningSessionsResource) SaveTrainingSetup(ctx context.Context, id string, body *ScanningSessionsSaveTrainingSetupBody, opts ...RequestOption) (*ScanningSessionsSaveTrainingSetupResult, error) {
+	var out ScanningSessionsSaveTrainingSetupResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/training-setup", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

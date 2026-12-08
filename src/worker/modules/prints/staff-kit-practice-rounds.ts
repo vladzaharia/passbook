@@ -6,6 +6,7 @@ import { OTHER_STEP_COPY } from '../../../shared/copy/scan-practice-steps-b.ts';
 import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { PracticeStepDef } from '../../../shared/staff-training/round-types.ts';
 import { ROUNDS, scannerRoundSteps } from '../../../shared/staff-training/rounds.ts';
+import { type ApprovalMode, approvalRoundSteps } from '../../../shared/staff-training/rounds-b.ts';
 import type { VerdictRef } from '../../../shared/staff-training/rule.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import { PACK_COPY, type TagWords, verdictWords } from './staff-kit-practice-copy.ts';
@@ -49,8 +50,16 @@ export function personaCode(input: PracticeInput, id: PersonaId): RowCode | null
   return { drawing: unreadable(codeDrawing(text)), label: personaLabel(id), caption: text };
 }
 
-export const stepsOf = (id: RoundId, input: PracticeInput): readonly PracticeStepDef[] =>
-  id === 'scanner' ? scannerRoundSteps(input.door.modules) : ROUNDS[id];
+/** The mode the approval round rehearses: BadgeIn when the door has it, else PIN, else Remote. */
+export const approvalModeOf = (g: PracticeInput['door']['greenlight']): ApprovalMode =>
+  g?.includes('badge') ? 'badge' : g?.includes('pin') || !g?.length ? 'pin' : 'remote';
+
+export function stepsOf(id: RoundId, input: PracticeInput): readonly PracticeStepDef[] {
+  if (id === 'scanner') return scannerRoundSteps(input.door.modules);
+  if (id === 'approval')
+    return approvalRoundSteps(input.approvalMode ?? approvalModeOf(input.door.greenlight));
+  return ROUNDS[id];
+}
 
 /** The rounds whose role is on, in print order. */
 export const roundsOn = (input: PracticeInput): RoundId[] =>

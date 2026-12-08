@@ -3665,6 +3665,7 @@ __all__ = [
     "ScanningSessionsDownloadPocketCardsParamsSetup",
     "ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows",
     "ScanningSessionsDownloadPocketCardsParamsStations",
+    "ScanningSessionsInspectTrainingSetupResult",
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
@@ -3685,6 +3686,8 @@ __all__ = [
     "ScanningSessionsOverrideHoursResult",
     "ScanningSessionsRestoreResult",
     "ScanningSessionsRetrieveResult",
+    "ScanningSessionsSaveTrainingSetupBody",
+    "ScanningSessionsSaveTrainingSetupResult",
     "ScanningSessionsScreenPresetsResponse",
     "ScanningSessionsScreenPresetsResponseItemsItem",
     "ScanningSessionsScreenPresetsResult",
@@ -4049,6 +4052,17 @@ __all__ = [
     "TerminalSignOutEverywhereResult",
     "TestEmailsListResult",
     "TestEmailsRetrieveResult",
+    "TrainingSetupSave",
+    "TrainingSetupSaveControls",
+    "TrainingSetupSaveControlsCards",
+    "TrainingSetupSaveControlsStations",
+    "TrainingSetupSaveSetup",
+    "TrainingSetupSaveSetupReplacedRows",
+    "TrainingSetupState",
+    "TrainingSetupStateFacts",
+    "TrainingSetupStateModulesItem",
+    "TrainingSetupStateModulesItemReasonsItem",
+    "TrainingSetupStateRolesItem",
     "UnknownWebhookEvent",
     "UsageRetrieveDailyResponse",
     "UsageRetrieveDailyResponseDaysItem",
@@ -24458,6 +24472,7 @@ class ScanStaff(_Model):
     overridesThisHour: int | None = None
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -24567,6 +24582,7 @@ class ScanStaffCreateParams(_Model):
     role: _Literal["door", "desk", "manager"] | str
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
@@ -29554,6 +29570,79 @@ class TerminalSignOutEverywhereResponse(_Model):
     stillInside: int
     tag: _Literal["returned", "not_returned", "none"] | str
 
+class TrainingSetupSave(_Model):
+    setup: TrainingSetupSaveSetup
+    controls: TrainingSetupSaveControls
+    printed: bool | None = None
+
+class TrainingSetupSaveControls(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: TrainingSetupSaveControlsStations
+    cards: TrainingSetupSaveControlsCards
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+
+class TrainingSetupSaveControlsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class TrainingSetupSaveControlsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+
+class TrainingSetupSaveSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: TrainingSetupSaveSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class TrainingSetupSaveSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first", "old_code"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class TrainingSetupState(_Model):
+    setup: _Dict[str, _Any] | None
+    controls: _Dict[str, _Any] | None
+    currentEdition: str | None
+    modules: _List[TrainingSetupStateModulesItem]
+    roles: _List[TrainingSetupStateRolesItem]
+    facts: TrainingSetupStateFacts | None = None
+
+class TrainingSetupStateFacts(_Model):
+    signals: _List[_Literal["checkin_limited", "tracks_in_out", "event_pinned", "hours_set", "several_doors", "bundle_template", "show_photo", "offline_decide_or_list", "print_design_template", "counted_place", "hard_limit", "produces_needs_approval", "guest_template", "tags_on", "badge_signin", "badge_template", "stamp_store_coupon_template", "pickup_template", "livecode_in_use", "marquee_paired", "lobby_paired", "operator_paired", "managers_set", "tags_linked", "guest_codes", "prints_issued"] | str]
+    lobby: bool
+    counts: _Dict[str, int] | None = None
+    phoneTap: bool | None = None
+
+class TrainingSetupStateModulesItem(_Model):
+    id: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str
+    on: bool
+    recommended: bool
+    reasons: _List[TrainingSetupStateModulesItemReasonsItem]
+    gate: _Dict[str, _Any] | None
+
+class TrainingSetupStateModulesItemReasonsItem(_Model):
+    signal: _Literal["checkin_limited", "tracks_in_out", "event_pinned", "hours_set", "several_doors", "bundle_template", "show_photo", "offline_decide_or_list", "print_design_template", "counted_place", "hard_limit", "produces_needs_approval", "guest_template", "tags_on", "badge_signin", "badge_template", "stamp_store_coupon_template", "pickup_template", "livecode_in_use", "marquee_paired", "lobby_paired", "operator_paired", "managers_set", "tags_linked", "guest_codes", "prints_issued"] | str | str
+    count: int | None = None
+
+class TrainingSetupStateRolesItem(_Model):
+    id: _Literal["scanner", "desk", "kiosk", "manager"] | str | str
+    on: bool
+    recommended: bool
+    gate: _Dict[str, _Any] | None
+
 class UsageRetrieveDailyResponse(_Model):
     orgId: str
     meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
@@ -31656,6 +31745,8 @@ ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 
 ScanningSessionsDevicesUpdateResult = ScanningDevice
 
+ScanningSessionsInspectTrainingSetupResult = TrainingSetupState
+
 ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 ScanningSessionsListResult = ScanningSessionsListResponse
@@ -31669,6 +31760,10 @@ ScanningSessionsOverrideHoursResult = ScanningSessionDetail
 ScanningSessionsRestoreResult = ScanningSessionDetail
 
 ScanningSessionsRetrieveResult = ScanningSessionDetail
+
+ScanningSessionsSaveTrainingSetupBody = TrainingSetupSave
+
+ScanningSessionsSaveTrainingSetupResult = TrainingSetupState
 
 ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
 

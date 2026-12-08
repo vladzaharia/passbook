@@ -21,7 +21,7 @@ export async function oneActApprover(
 ): Promise<ScanActor | null> {
   const epochs = scanEpochsOf(actor);
   if (!actor.scanner || !epochs?.scanner || !row.staffId) throw challengeInvalid();
-  const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId, actor.mode);
   if (!staff || staff.disabledAt !== null) return null;
   const commit = await commitOfChallenge(ctx, actor, row);
   if (!commit || row.staffAuthEpoch !== staff.authEpoch) return null;

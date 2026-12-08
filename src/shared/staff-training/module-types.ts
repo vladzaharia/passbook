@@ -55,12 +55,15 @@ export const ROLE_SIGNALS = {
   manager: 'managers_set',
 } as const satisfies Partial<Record<TrainingRole, SetupSignal>>;
 
-/** Entitlement a module needs; off for the org means plan-gated. Tiered rules (`scanning.rules`) are the server's. */
+/** Entitlement a module needs; off for the org means plan-gated.  */
 export const MODULE_PLAN_KEY = {
   livecode: 'passes.rolling',
   marquee: 'scanning.display',
   approval: 'scanning.approvals',
   tags: 'nfc.tags',
+  // A tier of a level key: `key:tier`. The server reads it as "the plan includes `key` at `tier` or above".
+  ins_outs: 'scanning.rules:inout',
+  capacity: 'scanning.rules:capacity',
 } as const satisfies Partial<Record<TrainingModuleId, string>>;
 
 export interface AutoOn {

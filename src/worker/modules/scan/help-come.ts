@@ -31,7 +31,9 @@ export function shortName(name: string): string {
  */
 export async function answerStaff(ctx: ServiceContext, actor: ScanActor, who: Responder) {
   const captured = who.staffId ? scanEpochsOf(actor)?.staff : undefined;
-  const staff = who.staffId ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId) : null;
+  const staff = who.staffId
+    ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId, actor.mode)
+    : null;
   if (who.staffId && (!staff || captured?.id !== who.staffId || staff.auth_epoch !== captured.auth))
     throw helpError('HELP_ROLE', 'This person can no longer answer.');
   return { captured, staff };
