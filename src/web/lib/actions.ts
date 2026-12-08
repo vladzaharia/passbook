@@ -116,6 +116,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.access_visits_reset': a('Visits reset', I.restore, 'info'),
   'pass.asset.delete': a('Pass image removed', ImageMinus, 'neutral'),
   'pass.asset.put': a('Pass image added', ImagePlus, 'success'),
+  'pass.guest_code_retired': a('Guest code revoked', I.void, 'warning'),
   'pass.bulk_reissue': a('Passes reissued', I.updateDevices, 'info'),
   'wallet.google_key_rotation_requested': a('Google key rotation requested', I.rotate, 'info'),
   'wallet.reissue': a('Wallet passes reissued', I.updateDevices, 'info'),

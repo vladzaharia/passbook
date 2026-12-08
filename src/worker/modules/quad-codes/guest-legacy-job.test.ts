@@ -3,6 +3,7 @@ import { all, first, run } from '../../platform/db.ts';
 import type { Logger } from '../../platform/log.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { mintGuest } from '../kiosk/guest-test-fixtures.ts';
+import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
@@ -339,6 +340,65 @@ describe('convertGuestLegacy', () => {
       "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
       [pass.id],
     );
+  });
+
+  it('revokes the guest code of an unreadable pass at the kiosk and audits it without the code', async () => {
+    await resetFlag();
+    const { headers } = await pairKiosk(kit, tpl, {
+      entries: { pass: true, findMe: true, code: true, walkIn: false, leaving: true },
+    });
+    const { pass, code } = await legacyGuestPass();
+    const screenOf = async () =>
+      ((await (await kit.post(headers, '/kiosk/code', { code })).json()) as { screen: string })
+        .screen;
+    expect(await screenOf()).not.toBe('see_desk');
+    await run(db(), "UPDATE pass_versions SET pass_json = 'not json' WHERE pass_id = ?", [pass.id]);
+    logged.length = 0;
+    await convertGuestLegacy(jobCtx());
+    expect(await screenOf()).toBe('see_desk');
+    const rows = await all<{ detail: string; actor_type: string }>(
+      db(),
+      "SELECT detail, actor_type FROM audit_log WHERE action = 'pass.guest_code_retired' AND target_id = ?",
+      [pass.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.detail).toBe(JSON.stringify({ reason: 'unreadable' }));
+    expect(JSON.stringify(rows)).not.toContain(code);
+    expect(logged.find((l) => l.event === 'passes.guest_legacy_unreadable_pass')?.data?.orgId).toBe(
+      kit.org.id,
+    );
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
+      [pass.id],
+    );
+  });
+
+  it('finishes with more unreadable passes than the old cap of 200', async () => {
+    await resetFlag();
+    const ids = Array.from({ length: 250 }, (_, i) => `skipped-${i}`);
+    await run(
+      db(),
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 0)",
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: '', skipped: ids, retry: 0 })],
+    );
+    await convertGuestLegacy(jobCtx());
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('finishes with a recorded list of 2,600 ids, past the statement limits, and stores no list', async () => {
+    await resetFlag();
+    const ids = Array.from(
+      { length: 2600 },
+      (_, i) => `skipped-${String(i).padStart(4, '0')}-${'x'.repeat(30)}`,
+    );
+    await run(
+      db(),
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 0)",
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: '', skipped: ids, retry: 0 })],
+    );
+    await convertGuestLegacy(jobCtx());
+    expect(await flag()).not.toBeNull();
   });
 
   /** An env whose first read of `passId`'s version JSON throws `error`. */
