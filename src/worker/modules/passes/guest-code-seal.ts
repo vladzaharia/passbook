@@ -8,9 +8,8 @@ import {
   keyedDigest,
   loadKekRing,
 } from '../../platform/crypto.ts';
-import { ValidationError } from '../../platform/errors.ts';
+import { UnavailableError, ValidationError } from '../../platform/errors.ts';
 import { type SecretKind, stripSecret } from './scan-code-at-rest.ts';
-import { sealMissing } from './scan-code-seal.ts';
 
 /**
  * A kiosk guest code is stored as a digest row and a sealed copy. The pass's personalization and stored
@@ -33,6 +32,11 @@ export interface GuestCodeSeal {
   digest: string;
 }
 
+/** A seal as stored: the mode its digest is scoped to comes with it. */
+export interface StoredGuestCodeSeal extends GuestCodeSeal {
+  mode: Mode;
+}
+
 /** The digest a code is stored and looked up by: scoped to the org and mode, so no two orgs share a row. */
 export const guestCodeDigest = (env: object, orgId: string, mode: Mode, code: string) =>
   keyedDigest(env, 'guest-code.v1', `${orgId}\n${mode}\n${code}`);
@@ -53,22 +57,35 @@ export async function sealGuestCode(
   };
 }
 
-/** The guest code of a pass, opened from its seal. A missing or unreadable seal is `SCAN_CODE_SEAL_MISSING`. The only decrypt. */
+export const guestSealMissing = () =>
+  new UnavailableError(
+    'The guest code is not available. Try again later.',
+    'GUEST_CODE_SEAL_MISSING',
+  );
+
+/**
+ * The guest code of a pass, opened from its seal. A missing or unreadable seal, or an opened code whose
+ * digest is not the stored one, is `GUEST_CODE_SEAL_MISSING`. The only decrypt.
+ */
 export async function revealGuestCode(
   env: object,
   pass: { id: string; orgId: string },
-  seal: GuestCodeSeal | null,
+  seal: StoredGuestCodeSeal | null,
 ): Promise<string> {
-  if (!seal) throw sealMissing();
+  if (!seal) throw guestSealMissing();
+  let code: string;
   try {
-    return await decryptSecretText(
+    code = await decryptSecretText(
       await loadKekRing(env),
       seal.envelope,
       credentialAad(pass.id, pass.orgId, KIND),
     );
   } catch {
-    throw sealMissing();
+    throw guestSealMissing();
   }
+  if ((await guestCodeDigest(env, pass.orgId, seal.mode, code)) !== seal.digest)
+    throw guestSealMissing();
+  return code;
 }
 
 const hasPrefix = (value: unknown): boolean =>

@@ -46,7 +46,7 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
       pass.credentialGeneration,
     ],
   );
-  const guest = await sealGuestCode({ KEK_V1: kek1 }, 'ABCD-EFGH', {
+  const guest = await sealGuestCode({ KEK_V1: kek1 }, 'K7M2QX', {
     passId: pass.id,
     orgId: kit.org.id,
     digest: 'rotation-digest',

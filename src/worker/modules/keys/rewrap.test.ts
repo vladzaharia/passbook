@@ -21,7 +21,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { createLogger } from '../../platform/log.ts';
 import { extractMacRoot } from '../../platform/mac-roots.ts';
 import { createJobContext } from '../../platform/service-context.ts';
-import { revealGuestCode, sealGuestCode } from '../passes/guest-code-seal.ts';
+import { guestCodeDigest, revealGuestCode, sealGuestCode } from '../passes/guest-code-seal.ts';
 import { readGuestCodeSeal } from '../passes/repo-guest-code-seal.ts';
 import { openBody, sealBody } from '../sandbox/captured-body.ts';
 import { readSystemValue } from '../settings/repo.ts';
@@ -177,10 +177,11 @@ describe('keys.rewrap', () => {
   it('moves a pass guest-code seal to the new KEK and the code still opens', async () => {
     const kit = await setup();
     const db = kit.f.env.DB;
-    const sealed = await sealGuestCode(kit.base, 'ABCD-EFGH', {
+    const digest = await guestCodeDigest(kit.base, kit.org.id, 'live', 'K7M2QX');
+    const sealed = await sealGuestCode(kit.base, 'K7M2QX', {
       passId: kit.pass.id,
       orgId: kit.org.id,
-      digest: 'digest-1',
+      digest,
     });
     const e = sealed.envelope;
     await run(
@@ -191,10 +192,15 @@ describe('keys.rewrap', () => {
     );
     await untilDone(kit.v2, kit.f);
     expect((await versions(db, 'pass_guest_code_seals')).every((r) => r.v === 2)).toBe(true);
-    const only2 = { ...kit.base, KEK_V1: undefined, KEK_V2: kek(2) } as AppEnv;
+    const only2 = {
+      ...kit.base,
+      KEK_V1: undefined,
+      KEK_V2: kek(2),
+      MAC_ROOT_V1: await extractMacRoot(kek(1)),
+    } as AppEnv;
     const seal = await readGuestCodeSeal(db, kit.org.id, kit.pass.id);
     expect(await revealGuestCode(only2, { id: kit.pass.id, orgId: kit.org.id }, seal)).toBe(
-      'ABCD-EFGH',
+      'K7M2QX',
     );
   });
 

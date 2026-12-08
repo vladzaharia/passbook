@@ -1,10 +1,14 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { stripGuestJson } from './guest-code-seal.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
-import { assertCodeForSentinel, openStored, scanCodeOf } from './stored-pass-json.ts';
+import {
+  assertCodeForSentinel,
+  openGuestMark,
+  openStored,
+  scanCodeOf,
+} from './stored-pass-json.ts';
 
 type Db = D1Database;
 
@@ -84,7 +88,7 @@ export async function holderPassJson<T extends BarcodeJson>(
 
 /**
  * The pass.json a holder surface shows, from the stored form: a rolling pass's view never carries the
- * static code (`holderProjection`), any other carries the code opened from its seal. `code` is the
+ * static scan code (`holderProjection`), any other carries it opened from its seal; both show the guest code opened from its seal. `code` is the
  * pass's already revealed code (`undefined` to reveal it here), so a caller that needs it too reveals once.
  */
 export async function holderViewJson(
@@ -96,7 +100,9 @@ export async function holderViewJson(
 ): Promise<PassJson> {
   if (!rolling) return openStored(ctx, pass, stored, code);
   const revealed = code === undefined ? await scanCodeOf(ctx, pass) : code;
-  return stripGuestJson(
+  return openGuestMark(
+    ctx,
+    pass,
     holderProjection<PassJson>(stored, revealed, true, { log: ctx.log, orgId: pass.orgId }),
   );
 }

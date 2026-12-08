@@ -50,6 +50,15 @@ export async function openStored(
   const opened = code === undefined ? await scanCodeOf(ctx, pass) : code;
   assertCodeForSentinel(stored, opened);
   const json = opened === null ? stored : openPassJson(stored, opened);
+  return openGuestMark(ctx, pass, json);
+}
+
+/** A stored JSON with the guest code's mark replaced by the code opened from its seal; as it is when it holds no mark. */
+export async function openGuestMark(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: Pick<PassRef, 'id' | 'orgId'>,
+  json: PassJson,
+): Promise<PassJson> {
   if (!JSON.stringify(json).includes(GUEST_CODE_KIND.sentinel)) return json;
   const guest = await revealGuestCode(
     ctx.env,

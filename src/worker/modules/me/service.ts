@@ -114,7 +114,13 @@ async function toPass(
     stored,
     row.rolling === 1,
   ).catch((error: unknown) => {
-    if (!(error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING')) throw error;
+    if (
+      !(
+        error instanceof AppError &&
+        (error.code === 'SCAN_CODE_SEAL_MISSING' || error.code === 'GUEST_CODE_SEAL_MISSING')
+      )
+    )
+      throw error;
     // One pass without its sealed code lists without a barcode; the other passes still answer.
     logSealMissing(ctx, row);
     const { barcode: _one, barcodes: _many, ...rest } = stripStored(stored as PassJson);

@@ -3220,6 +3220,16 @@
         422
       ],
       "modules": [
+        "kiosk",
+        "passes"
+      ]
+    },
+    {
+      "code": "GUEST_CODE_SEAL_MISSING",
+      "statuses": [
+        503
+      ],
+      "modules": [
         "passes"
       ]
     },

@@ -288,11 +288,11 @@ export async function runGoogleWalletProviderOperation(
       return holdClaim();
     }
     if (!providerStarted) {
-      if (error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING') {
-        ctx.log.error('wallet.google_sync_seal_missing', {
-          code: 'SCAN_CODE_SEAL_MISSING',
-          orgId: op.orgId,
-        });
+      if (
+        error instanceof AppError &&
+        (error.code === 'SCAN_CODE_SEAL_MISSING' || error.code === 'GUEST_CODE_SEAL_MISSING')
+      ) {
+        ctx.log.error('wallet.google_sync_seal_missing', { code: error.code, orgId: op.orgId });
         return complete(ctx, claim, op, {
           kind: 'failure',
           reason: 'unavailable',

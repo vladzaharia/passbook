@@ -2,7 +2,7 @@ import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { first } from '../../platform/db.ts';
-import type { GuestCodeSeal } from './guest-code-seal.ts';
+import type { GuestCodeSeal, StoredGuestCodeSeal } from './guest-code-seal.ts';
 
 const bytes = (value: unknown): Uint8Array =>
   value instanceof Uint8Array
@@ -46,6 +46,7 @@ export function upsertGuestCodeSeal(
 }
 
 interface SealRowRaw {
+  mode: 'live' | 'test';
   code_digest: string;
   kek_version: number;
   iv: unknown;
@@ -57,10 +58,10 @@ export async function readGuestCodeSeal(
   db: D1Database,
   orgId: string,
   passId: string,
-): Promise<GuestCodeSeal | null> {
+): Promise<StoredGuestCodeSeal | null> {
   const r = await first<SealRowRaw>(
     db,
-    `SELECT code_digest, kek_version, iv, wrapped_dek, ciphertext FROM pass_guest_code_seals
+    `SELECT mode, code_digest, kek_version, iv, wrapped_dek, ciphertext FROM pass_guest_code_seals
      WHERE pass_id = ? AND org_id = ?`,
     [passId, orgId],
   );
@@ -71,5 +72,5 @@ export async function readGuestCodeSeal(
     wrappedDek: bytes(r.wrapped_dek),
     ciphertext: bytes(r.ciphertext),
   };
-  return { envelope, digest: r.code_digest };
+  return { envelope, digest: r.code_digest, mode: r.mode };
 }
