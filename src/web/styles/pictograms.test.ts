@@ -112,17 +112,22 @@ describe('pictogram set', () => {
     expect(PICTOGRAM_PRINT['verdict-no']).toBe('verdict-no');
   });
 
-  it('draws the phone on one master (20 x 40, radius 5.5, island and home bar)', () => {
-    for (const n of ['dead-phone', 'tilt', 'cracked-screen']) {
+  it('draws the phone on one master (24 x 38, radius 4, full-width bezel lines)', () => {
+    for (const n of ['dead-phone', 'hand-holding']) {
       expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toContain(
-        '<rect x="14" y="4" width="20" height="40" rx="5.5"/><path d="M21 9.5h6"/><path d="M21.5 38.5h5"/>',
+        '<rect x="12" y="5" width="24" height="38" rx="4"/><path d="M12 12h24M12 36h24"/>',
       );
     }
-    // Held or pocketed, the same slab: 20 wide, radius 5.5, never the old 14-wide bar.
-    for (const n of ['hold-up', 'form-wallet']) {
+    for (const n of ['hold-up', 'cracked-screen', 'tilt', 'scan-scene']) {
       const svg = PICTOGRAMS[n as keyof typeof PICTOGRAMS];
-      expect(svg, n).toMatch(/<rect x="14" y="\d+" width="20" height="\d+" rx="5\.5"\/>/);
-      expect(svg, n).not.toContain('width="14"');
+      expect(svg, n).toMatch(/<rect x="\d+" y="5" width="24" height="38" rx="4"\/>/);
+      expect(svg, n).not.toContain('rotate(');
+    }
+    // Pocketed or in an envelope scene the phone shrinks but keeps the ratio and bezels.
+    for (const n of ['open-pass', 'form-wallet']) {
+      expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toMatch(
+        /rx="3\.5"\/><path d="M\d+ \d+h1[78]M/,
+      );
     }
   });
 });
