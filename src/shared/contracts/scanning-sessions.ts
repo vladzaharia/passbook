@@ -28,6 +28,10 @@ import {
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
 import { RequirePracticeSchema } from './scan-practice.ts';
+import {
+  SessionDisplaySettingsReadSchema,
+  SessionDisplaySettingsSchema,
+} from './scan-settings-patch.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 import { DateKeySchema, orderedSpans } from './scanning-sessions-spans.ts';
@@ -58,6 +62,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   monitorAudience: true,
   appearance: true,
   display: true,
+  sound: true,
 })
   .extend({
     follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
@@ -71,8 +76,9 @@ export {
   type SessionCustomerSettings,
   SessionCustomerSettingsSchema,
 } from './scan-customer-display.ts';
-/** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
+/** A session's `display` holds the Screen group only (Buddy, scenes, brightness): never arrangement or routing. */
 export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
+  display: SessionDisplaySettingsSchema.optional(),
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
@@ -80,6 +86,7 @@ export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ displa
 /** What a stored row or a response reads: the write schema with the unlinted customer block. */
 export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
   customer: SessionCustomerSettingsReadSchema.optional(),
+  display: SessionDisplaySettingsReadSchema,
 });
 export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
   tags: SessionTagRulesWriteSchema.optional(),

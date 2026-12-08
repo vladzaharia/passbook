@@ -1,3 +1,4 @@
+import type { ScanBecause } from '../contracts/scan-settings-because.ts';
 import type { ScanSetupPreset } from '../contracts/scan-setup-intent.ts';
 
 /** The menu item and the step-up prompt for minting a pairing code. */
@@ -82,3 +83,26 @@ export const SCAN_MONITOR_STAFF_NOTE = 'Anyone who can see the screen sees names
 
 /** A Staff-audience monitor with no network lock. */
 export const SCAN_MONITOR_NO_LOCK_NOTE = 'Names show as initials until a network lock is set.';
+
+/** Why a setting reads Auto or is held, by `because` code: the settings view's readout. */
+export const SCAN_BECAUSE_COPY: Readonly<Record<ScanBecause, string>> = {
+  baseline: 'Default.',
+  'device.reported': 'This device has it.',
+  'device.missing': 'Not on this device.',
+  'device.unknown': "This device hasn't reported yet.",
+  'display.reported': 'Matches the screens this device reported.',
+  'plan.included': 'Included in your plan.',
+  'plan.missing': 'Not in your plan.',
+  'mode.test': 'On in Test mode.',
+  'type.staff': 'On for staff devices.',
+  'type.guest': 'Off on guest screens.',
+  'staff.pins': 'This door has staff with PINs.',
+  'staff.none': 'No staff have a PIN yet.',
+  'staff.bound_manager': 'This device belongs to a manager.',
+  'org.forced': 'Your org requires it.',
+  'level.stricter': 'A stricter setting holds it.',
+  'help.managers': 'Managers on duty respond.',
+  'help.admins': 'No managers, so admins respond.',
+  'session.recipe': "From the door's starting point.",
+  'template.codes': "Limited to the pass type's codes.",
+};

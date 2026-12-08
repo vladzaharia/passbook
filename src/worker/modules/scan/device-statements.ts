@@ -15,6 +15,7 @@ import {
   type ResolvedSessionScope,
   resolveSessionScope,
 } from './scanning-session-dto.ts';
+import { withOverrides } from './settings-patch.ts';
 import type { SetupCapture } from './setup-capture.ts';
 import { numberedName } from './setup-names.ts';
 import { planSetup, type SetupPlan, setupStatements } from './setup-statements.ts';
@@ -74,8 +75,7 @@ export async function planScanningDevice(
   const surface = storedSurfaceOf(role, input.surface);
   const overrides = resolveFollows(input.overrides, role, stored);
   const settings = ScannerSettingsSchema.parse({
-    ...parentSettings,
-    ...overrides,
+    ...withOverrides(parentSettings, overrides),
     ...(scope.restricted ? { acceptAllTemplates: false } : {}),
   });
   const name =

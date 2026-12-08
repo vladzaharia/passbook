@@ -17077,6 +17077,9 @@
                       }
                     }
                   },
+                  "sound": {
+                    "type": "boolean"
+                  },
                   "identify": {
                     "type": "string",
                     "enum": [
@@ -17933,6 +17936,10 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "display": {
+                "type": "object",
+                "description": "Same fields as the write body (`display.customer`). An unreadable field is absent."
               },
               "customer": {
                 "type": "object",
@@ -26666,6 +26673,96 @@
                             "null"
                           ]
                         },
+                        "display": {
+                          "type": "object",
+                          "properties": {
+                            "customer": {
+                              "type": "object",
+                              "properties": {
+                                "buddy": {
+                                  "type": "boolean"
+                                },
+                                "scenes": {
+                                  "type": "string",
+                                  "enum": [
+                                    "off",
+                                    "idle",
+                                    "lively"
+                                  ]
+                                },
+                                "brightness": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "auto",
+                                        "fixed",
+                                        "system"
+                                      ]
+                                    },
+                                    "ready": {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 100
+                                    },
+                                    "idle": {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 100
+                                    },
+                                    "fixed": {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 100
+                                    },
+                                    "idleAfterMin": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 120
+                                    },
+                                    "sleep": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "days": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 7
+                                            },
+                                            "minItems": 1,
+                                            "maxItems": 7
+                                          },
+                                          "from": {
+                                            "type": "string",
+                                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                          },
+                                          "to": {
+                                            "type": "string",
+                                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                          }
+                                        },
+                                        "required": [
+                                          "days",
+                                          "from",
+                                          "to"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "maxItems": 7
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -26812,6 +26909,9 @@
                                     "description": "Same fields as the write body (`CustomerDisplaySettings`). An unreadable field is absent."
                                   }
                                 }
+                              },
+                              "sound": {
+                                "type": "boolean"
                               },
                               "follows": {
                                 "type": "array",
@@ -27513,6 +27613,10 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "display": {
+                "type": "object",
+                "description": "Same fields as the write body (`display.customer`). An unreadable field is absent."
               },
               "customer": {
                 "type": "object",
@@ -28356,6 +28460,9 @@
                   }
                 }
               },
+              "sound": {
+                "type": "boolean"
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -29170,6 +29277,9 @@
                     "description": "Same fields as the write body (`CustomerDisplaySettings`). An unreadable field is absent."
                   }
                 }
+              },
+              "sound": {
+                "type": "boolean"
               },
               "follows": {
                 "type": "array",
@@ -129901,11 +130011,15 @@
                 }
               },
               "appearance": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "enum": [
                   "system",
                   "light",
-                  "dark"
+                  "dark",
+                  null
                 ]
               },
               "monitorAudience": {
@@ -129916,7 +130030,10 @@
                 ]
               },
               "sound": {
-                "type": "boolean"
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "display": {
                 "type": "object",
@@ -130804,7 +130921,10 @@
                         "additionalProperties": false
                       },
                       "brightness": {
-                        "type": "object",
+                        "type": [
+                          "object",
+                          "null"
+                        ],
                         "properties": {
                           "mode": {
                             "type": "string",
@@ -130871,14 +130991,21 @@
                         "additionalProperties": false
                       },
                       "buddy": {
-                        "type": "boolean"
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
                       },
                       "scenes": {
-                        "type": "string",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
                         "enum": [
                           "off",
                           "idle",
-                          "lively"
+                          "lively",
+                          null
                         ]
                       }
                     },
@@ -135394,11 +135521,15 @@
                 }
               },
               "appearance": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "enum": [
                   "system",
                   "light",
-                  "dark"
+                  "dark",
+                  null
                 ]
               },
               "monitorAudience": {
@@ -135409,7 +135540,10 @@
                 ]
               },
               "sound": {
-                "type": "boolean"
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "display": {
                 "type": "object",
@@ -136297,7 +136431,10 @@
                         "additionalProperties": false
                       },
                       "brightness": {
-                        "type": "object",
+                        "type": [
+                          "object",
+                          "null"
+                        ],
                         "properties": {
                           "mode": {
                             "type": "string",
@@ -136364,14 +136501,21 @@
                         "additionalProperties": false
                       },
                       "buddy": {
-                        "type": "boolean"
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
                       },
                       "scenes": {
-                        "type": "string",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
                         "enum": [
                           "off",
                           "idle",
-                          "lively"
+                          "lively",
+                          null
                         ]
                       }
                     },
@@ -137554,6 +137698,96 @@
                         "null"
                       ]
                     },
+                    "display": {
+                      "type": "object",
+                      "properties": {
+                        "customer": {
+                          "type": "object",
+                          "properties": {
+                            "buddy": {
+                              "type": "boolean"
+                            },
+                            "scenes": {
+                              "type": "string",
+                              "enum": [
+                                "off",
+                                "idle",
+                                "lively"
+                              ]
+                            },
+                            "brightness": {
+                              "type": "object",
+                              "properties": {
+                                "mode": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "fixed",
+                                    "system"
+                                  ]
+                                },
+                                "ready": {
+                                  "type": "integer",
+                                  "minimum": 5,
+                                  "maximum": 100
+                                },
+                                "idle": {
+                                  "type": "integer",
+                                  "minimum": 5,
+                                  "maximum": 100
+                                },
+                                "fixed": {
+                                  "type": "integer",
+                                  "minimum": 5,
+                                  "maximum": 100
+                                },
+                                "idleAfterMin": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 120
+                                },
+                                "sleep": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "days": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 7
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 7
+                                      },
+                                      "from": {
+                                        "type": "string",
+                                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                      },
+                                      "to": {
+                                        "type": "string",
+                                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                      }
+                                    },
+                                    "required": [
+                                      "days",
+                                      "from",
+                                      "to"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "maxItems": 7
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -138058,6 +138292,96 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
               },
               "customer": {
                 "type": "object",
@@ -138582,11 +138906,15 @@
                 }
               },
               "appearance": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "enum": [
                   "system",
                   "light",
-                  "dark"
+                  "dark",
+                  null
                 ]
               },
               "monitorAudience": {
@@ -138597,7 +138925,10 @@
                 ]
               },
               "sound": {
-                "type": "boolean"
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "identify": {
                 "type": "string",
@@ -138619,6 +138950,106 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "display": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "buddy": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "scenes": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively",
+                          null
+                        ]
+                      },
+                      "brightness": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
               },
               "customer": {
                 "type": "object",
@@ -139945,6 +140376,9 @@
                     "additionalProperties": false
                   }
                 }
+              },
+              "sound": {
+                "type": "boolean"
               },
               "follows": {
                 "type": "array",
@@ -141310,6 +141744,9 @@
                     "description": "Same fields as the write body (`CustomerDisplaySettings`). An unreadable field is absent."
                   }
                 }
+              },
+              "sound": {
+                "type": "boolean"
               },
               "follows": {
                 "type": "array",
@@ -142814,6 +143251,9 @@
                           "description": "Same fields as the write body (`CustomerDisplaySettings`). An unreadable field is absent."
                         }
                       }
+                    },
+                    "sound": {
+                      "type": "boolean"
                     },
                     "follows": {
                       "type": "array",
@@ -144482,6 +144922,9 @@
                     "additionalProperties": false
                   }
                 }
+              },
+              "sound": {
+                "type": "boolean"
               },
               "follows": {
                 "type": "array",
@@ -152653,6 +153096,41 @@
                           "name"
                         ],
                         "additionalProperties": false
+                      },
+                      "because": {
+                        "type": "string",
+                        "enum": [
+                          "baseline",
+                          "device.reported",
+                          "device.missing",
+                          "device.unknown",
+                          "display.reported",
+                          "plan.included",
+                          "plan.missing",
+                          "mode.test",
+                          "type.staff",
+                          "type.guest",
+                          "staff.pins",
+                          "staff.none",
+                          "staff.bound_manager",
+                          "org.forced",
+                          "level.stricter",
+                          "help.managers",
+                          "help.admins",
+                          "session.recipe",
+                          "template.codes"
+                        ]
+                      },
+                      "heldBy": {
+                        "type": "string",
+                        "enum": [
+                          "org",
+                          "session",
+                          "device",
+                          "template",
+                          "plan",
+                          "staff"
+                        ]
                       }
                     },
                     "required": [
@@ -152663,6 +153141,41 @@
                     "additionalProperties": false
                   },
                   "maxItems": 16
+                },
+                "because": {
+                  "type": "string",
+                  "enum": [
+                    "baseline",
+                    "device.reported",
+                    "device.missing",
+                    "device.unknown",
+                    "display.reported",
+                    "plan.included",
+                    "plan.missing",
+                    "mode.test",
+                    "type.staff",
+                    "type.guest",
+                    "staff.pins",
+                    "staff.none",
+                    "staff.bound_manager",
+                    "org.forced",
+                    "level.stricter",
+                    "help.managers",
+                    "help.admins",
+                    "session.recipe",
+                    "template.codes"
+                  ]
+                },
+                "heldBy": {
+                  "type": "string",
+                  "enum": [
+                    "org",
+                    "session",
+                    "device",
+                    "template",
+                    "plan",
+                    "staff"
+                  ]
                 }
               },
               "required": [
@@ -300572,6 +301085,7 @@
                       "arrangement": "operator-customer",
                       "customer": {}
                     },
+                    "sound": false,
                     "follows": [
                       "follow"
                     ],
@@ -317880,9 +318394,13 @@
                           "value": "standard",
                           "template": {
                             "name": "Day pass"
-                          }
+                          },
+                          "because": "baseline",
+                          "heldBy": "org"
                         }
-                      ]
+                      ],
+                      "because": "baseline",
+                      "heldBy": "org"
                     }
                   ]
                 }

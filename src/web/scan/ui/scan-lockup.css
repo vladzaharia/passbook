@@ -1,4 +1,4 @@
-/* The scanner's lockup: full-colour stack (mono and muted in the staff sheet head), sized from the kit's type scale. The gap keeps it off the card's top edge. */
+/* The scanner's lockup: full-colour (mono and muted in the staff sheet head), sized from the kit's type scale. The gap keeps it off the card's top edge. */
 .scan-lockup {
   display: inline-flex;
   min-inline-size: 0;
@@ -13,4 +13,25 @@
   align-self: auto;
   margin-block-end: 0;
   font-size: var(--pk-font-size-xs);
+}
+/* auto: the stage card is the container. Stacked under 21rem, where the row would not fit beside the buddy. */
+.scan-lockup[data-layout="auto"] [data-form="row"] {
+  display: none;
+}
+@container scan-stage (min-width: 21rem) {
+  .scan-lockup[data-layout="auto"] {
+    align-self: center;
+    margin-block-end: 0;
+  }
+  .scan-lockup[data-layout="auto"] [data-form="row"] {
+    display: inline-flex;
+  }
+  .scan-lockup[data-layout="auto"] [data-form="stack"] {
+    display: none;
+  }
+}
+@container scan-stage (min-width: 28rem) {
+  .scan-lockup[data-layout="auto"] {
+    font-size: var(--pk-font-size-base);
+  }
 }

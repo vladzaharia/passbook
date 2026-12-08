@@ -67,15 +67,15 @@ describe('session.help.available', () => {
     }
   });
 
-  it('is false when no Desk or Manager can answer, and the raise refuses', async () => {
+  it('stays true when no Desk or Manager can answer: the button shows and the raise goes through', async () => {
     const s = await makeHelpSession();
     await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = ? WHERE org_id = ?', [
       kit.clock.now(),
       kit.org.id,
     ]);
     const headers = (await s.device('scan')).headers;
-    expect(await availableOf(headers)).toEqual({ available: false });
-    expect(await code(await raise(headers))).toBe('HELP_FORBIDDEN');
+    expect(await availableOf(headers)).toEqual({ available: true });
+    expect((await raise(headers)).status).toBe(200);
   });
 
   it('lets a door-role requester raise when an enabled Desk answers', async () => {
