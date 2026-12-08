@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import { FakeScreenArtStore, fakeHooks, fakeImages, jpegLike, webp } from './test-fakes.ts';
 
@@ -6,12 +6,28 @@ const order: string[] = [];
 
 vi.mock('../../platform/auth.ts', async (original) => ({
   ...(await original<typeof import('../../platform/auth.ts')>()),
-  requireCaller: () => async (c: any, next: () => Promise<void>) => {
+  verifiedScopeOf: () => 'screen-art:write',
+  requireCaller: () => async (c: Context, next: () => Promise<void>) => {
     if (c.req.header('x-test-deny')) throw Object.assign(new Error('no'), { status: 401 });
     order.push('auth');
-    c.set('auth', { mode: c.req.header('x-test-mode') ?? 'live' });
+    const mode = c.req.header('x-test-mode') ?? 'live';
+    const who = c.req.header('x-test-who') ?? 'manager';
+    c.set(
+      'auth',
+      who === 'key'
+        ? { kind: 'api_key', orgId: 'org-1', scopes: ['screen-art:write'], mode }
+        : { kind: 'session', roles: [who], mode },
+    );
     await next();
   },
+}));
+const authority = vi.fn(async (_c: unknown, auth: { roles?: string[] }) => {
+  if (!auth.roles?.includes('manager'))
+    throw Object.assign(new Error('no'), { status: 403, code: 'FORBIDDEN' });
+});
+vi.mock('../passes/http.ts', async (original) => ({
+  ...(await original<typeof import('../passes/http.ts')>()),
+  tenantAuthorityOf: (...args: [unknown, { roles?: string[] }]) => authority(...args),
 }));
 vi.mock('../../platform/entitlements.ts', async (original) => ({
   ...(await original<typeof import('../../platform/entitlements.ts')>()),

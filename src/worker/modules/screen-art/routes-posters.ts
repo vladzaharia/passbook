@@ -4,7 +4,13 @@ import {
   ScreenArtPosterUploadQuerySchema,
   ScreenArtSchema,
 } from '../../../shared/contracts/screen-art.ts';
-import { modeOf, type RouteAuth } from '../../platform/auth.ts';
+import {
+  type AuthContext,
+  assertOrgAccess,
+  modeOf,
+  type RouteAuth,
+  verifiedScopeOf,
+} from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import {
@@ -16,7 +22,9 @@ import {
 import type { createRouter } from '../../platform/openapi.ts';
 import { register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { tenantAuthorityOf } from '../passes/http.ts';
 import { POSTER_MESSAGES } from './messages.ts';
 import type {
   ScreenArtActor,
@@ -60,6 +68,27 @@ const UPLOAD_CAP = SCREEN_ART_LIMITS.poster.maxUploadBytes;
 const POSTER_TYPES: readonly string[] = SCREEN_ART_LIMITS.poster.mimeTypes;
 const tooLarge = () => new PayloadTooLargeError(POSTER_MESSAGES.IMAGE_BYTES, 'IMAGE_BYTES');
 const badFormat = () => new ValidationError(POSTER_MESSAGES.IMAGE_FORMAT, [], 'IMAGE_FORMAT');
+
+/**
+ * The guard declares no capability (`screen-art:write` exercises none, so `register` refuses one), so the
+ * handler proves who may write: a key the guard verified for the scope, in its own org, or a session
+ * holding `scanning:manage` there. Anyone else is refused.
+ */
+async function proveWriter(
+  ctx: ServiceContext,
+  auth: AuthContext | undefined,
+  orgId: string,
+): Promise<void> {
+  if (auth?.kind === 'session') {
+    await tenantAuthorityOf(ctx, auth, orgId, 'scanning:manage');
+    return;
+  }
+  if (auth?.kind === 'api_key' && verifiedScopeOf(auth) === 'screen-art:write') {
+    assertOrgAccess(auth, orgId);
+    return;
+  }
+  throw new ForbiddenError();
+}
 
 /** The exact type, no parameters, one of the poster types. */
 function declaredType(c: Context<AppBindings>): string {
@@ -138,8 +167,10 @@ export function registerPosterUpload(
     async (c) => {
       const ctx = serviceContext(c);
       const { orgId, actor } = deps.principal(c);
-      if (modeOf(c.get('auth')) !== 'live')
+      const auth = c.get('auth');
+      if (modeOf(auth) !== 'live')
         throw new ForbiddenError(POSTER_MESSAGES.SCREEN_ART_LIVE_ONLY, 'SCREEN_ART_LIVE_ONLY');
+      await proveWriter(ctx, auth, orgId);
       await requireEntitled(ctx, orgId, 'scanning.display');
       await enforceRateLimit(c.env, 'RL_SCREEN_ART_UPLOAD', `screen-art:${orgId}`);
       const store = deps.store(c);
