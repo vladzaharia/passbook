@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg, makeScanner } from '../../../../test/helpers/index.ts';
 import { acceptedCodesFor } from '../../../shared/accepted-codes.ts';
 import {
+  galleryIds,
   type SettingsGroupView,
   type SettingsView,
   SettingsViewSchema,
@@ -9,9 +10,11 @@ import {
 import { ScanningSessionDetailSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { ARRANGEMENT_KEYS } from '../../../shared/scan-arrangements.ts';
 import { scanSettingsGroups } from '../../../shared/scan-settings-groups.ts';
+import { PRESET_SPECS, type PresetSpec } from '../../../shared/scan-setup-presets.ts';
 import { first, run } from '../../platform/db.ts';
+import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
-import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
+import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { effectiveSessionSettings } from './scanning-session-dto.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
@@ -112,19 +115,17 @@ describe('scanner and operator settings view', () => {
   it('defaults the photo to what the door applies', async () => {
     const { kit } = fixture;
     const { session } = await setup('Photo');
+    const { showPhoto: _omitted, ...withoutPhoto } = DEFAULT_SETTINGS;
     await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
-      '{}',
+      JSON.stringify(withoutPhoto),
       session.id,
     ]);
-    const row = await first<ScanningSessionRow>(
-      kit.env.DB,
-      'SELECT * FROM scanning_sessions WHERE id = ?',
-      [session.id],
-    );
+    const row = await scanningSessionRow(kit.env.DB, null, session.id);
     const door = row ? effectiveSessionSettings(row) : null;
     const photo = group(await view(`kind=scanner&level=session&sessionId=${session.id}`), 'photo');
-    expect(photo).toMatchObject({ source: 'default', value: door?.showPhoto !== false });
-    expect(photo.value).toBe(true);
+    expect(door).not.toBeNull();
+    expect(door?.showPhoto).not.toBe(false);
+    expect(photo).toMatchObject({ source: 'default', value: true });
   });
 
   it('shows the setup row as source setup and arrangement as the preset', async () => {
@@ -422,30 +423,45 @@ describe('scanner and operator settings view', () => {
     expect(res.status).toBe(404);
   });
 
-  it('infers a look preset only from an exact stored match, never from creation defaults', async () => {
+  it('infers a look preset only from values that differ from creation and match one preset', async () => {
     const { kit } = fixture;
     const { session } = await setup('Presets');
-    const at = () => view(`kind=scanner&level=session&sessionId=${session.id}`);
-    const store = (settings: unknown) =>
-      run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+    const look = async (settings: unknown) => {
+      await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
         JSON.stringify(settings),
         session.id,
       ]);
-    expect((await at()).presets.find((p) => p.gallery === 'look')).toBeUndefined();
-    await store({});
-    expect((await at()).presets).toEqual([]);
-    await store({ checkIn: { mode: 'single' }, lookup: true });
-    expect((await at()).presets).toEqual([
-      { gallery: 'look', id: 'pickup', source: 'session', edited: false },
-    ]);
-    await store({ checkIn: { mode: 'single' } });
-    expect((await at()).presets).toEqual([
-      { gallery: 'look', id: 'gates', source: 'session', edited: false },
-    ]);
-    await store({ checkIn: { mode: 'daily' }, lookup: true });
-    expect((await at()).presets).toEqual([]);
-    await store({ checkIn: { mode: 'unlimited' }, lookup: true });
-    expect((await at()).presets.find((p) => p.gallery === 'look')).toBeUndefined();
+      const v = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+      return v.presets.find((p) => p.gallery === 'look');
+    };
+    expect(await look({})).toBeUndefined();
+    expect(await look({ checkIn: { mode: 'in_out' }, hardLimit: true })).toEqual({
+      gallery: 'look',
+      id: 'capacity',
+      source: 'session',
+      edited: false,
+    });
+    expect(
+      await look({ checkIn: { mode: 'in_out' }, hardLimit: true, lookup: false }),
+    ).toBeUndefined();
+    expect(await look({ checkIn: { mode: 'single' } })).toBeUndefined();
+    expect(await look({ checkIn: { mode: 'unlimited' }, lookup: true })).toBeUndefined();
+  });
+
+  it('never reads a preset session as a different preset', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('PresetsAll');
+    for (const id of galleryIds('scanner', 'look') ?? []) {
+      const spec = (PRESET_SPECS as Readonly<Record<string, PresetSpec | undefined>>)[id];
+      if (!spec?.fills) continue;
+      await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+        JSON.stringify(spec.more),
+        session.id,
+      ]);
+      const v = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+      const found = v.presets.find((p) => p.gallery === 'look');
+      if (found) expect(found.id).toBe(id);
+    }
   });
 
   it('shows the operator the same groups under its own kind', async () => {

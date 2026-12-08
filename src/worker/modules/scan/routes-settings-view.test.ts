@@ -213,6 +213,27 @@ describe('GET /screen-settings and /screen-presets', () => {
       await expectProblem(await get(device(id), asMember), 404, 'SCANNING_DEVICE_NOT_FOUND');
   });
 
+  it('lets a handler decide which devices it serves, falling back to the role', async () => {
+    const { kit, fake } = fixture;
+    const screen = await makeScanner(kit.fx, { orgId: kit.org.id, deviceRole: 'customer' });
+    const asAdmin = fake.admin();
+    const at = (kind: string) => `/screen-settings?kind=${kind}&level=setup&deviceId=${screen.id}`;
+    const seen: string[] = [];
+    handlers.scanner = {
+      ...fakeHandler('scanner'),
+      serves: (device: { deviceRole: string }) => {
+        seen.push(device.deviceRole);
+        return true;
+      },
+    };
+    expect((await get(at('scanner'), asAdmin)).status).toBe(200);
+    expect(seen).toEqual(['customer']);
+    handlers.scanner = { ...fakeHandler('scanner'), serves: () => false };
+    await expectProblem(await get(at('scanner'), asAdmin), 404, 'SCANNER_NOT_FOUND');
+    handlers.scanner = fakeHandler('scanner');
+    await expectProblem(await get(at('scanner'), asAdmin), 404, 'SCANNER_NOT_FOUND');
+  });
+
   it('serves an org sign-on session in its own org only', async () => {
     const { kit, fake } = fixture;
     const user = await makeUser(kit.fx);
