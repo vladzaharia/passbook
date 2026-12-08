@@ -4,8 +4,8 @@ curl -X PUT "https://passbook.mobile/api/v1/orgs/0193a1b2-7c00-7000-8000-0000000
   -d '{
   "issuer": "https://id.example.com",
   "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
-  "clientSecret": "clientSecret",
+  "clientSecret": "idp-client-secret-value",
   "domains": [
-    "domain"
+    "example.com"
   ]
 }'

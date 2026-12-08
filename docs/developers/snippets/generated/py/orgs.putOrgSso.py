@@ -9,9 +9,9 @@ result = pb.orgs.sso.update(
     {
         "issuer": "https://id.example.com",
         "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
-        "clientSecret": "clientSecret",
+        "clientSecret": "idp-client-secret-value",
         "domains": [
-            "domain",
+            "example.com",
         ],
     },
 )
