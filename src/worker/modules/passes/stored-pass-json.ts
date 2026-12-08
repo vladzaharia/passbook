@@ -1,8 +1,9 @@
 import type { PassJson, Personalization } from '../../../passkit/types.ts';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { passQuadText } from '../quad-codes/pass-text.ts';
-import { readScanCodeSeal } from './repo-scan-code-seal.ts';
+import { readScanCodeSeal, readScanCodeSeals } from './repo-scan-code-seal.ts';
 import {
   atRest,
   hasGuestSentinel,
@@ -33,6 +34,30 @@ export async function scanCodeOf(
   pass: PassRef,
 ): Promise<string | null> {
   return revealScanCode(ctx.env, pass, await readScanCodeSeal(ctx.env.DB, pass.orgId, pass.id));
+}
+
+/**
+ * `scanCodeOf` for many passes of one org and mode: the seals come in chunked reads, each pass opens on its
+ * own. A pass whose code cannot be opened is `rejected` with the error `scanCodeOf` would throw; the rest
+ * are unaffected.
+ */
+export async function scanCodesOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  scope: { orgId: string; mode: Mode },
+  passes: readonly { id: string; scanCodeDigest: string | null }[],
+): Promise<Map<string, PromiseSettledResult<string | null>>> {
+  const seals = await readScanCodeSeals(
+    ctx.env.DB,
+    scope.orgId,
+    scope.mode,
+    passes.filter((p) => p.scanCodeDigest !== null).map((p) => p.id),
+  );
+  const settled = await Promise.allSettled(
+    passes.map((p) =>
+      revealScanCode(ctx.env, { ...p, orgId: scope.orgId }, seals.get(p.id) ?? null),
+    ),
+  );
+  return new Map(passes.map((p, i) => [p.id, settled[i] as PromiseSettledResult<string | null>]));
 }
 
 /** A stored JSON that holds the sentinel with no code to put in its place cannot be shown: `SCAN_CODE_SEAL_MISSING`. */

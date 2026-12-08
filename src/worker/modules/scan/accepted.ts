@@ -104,7 +104,7 @@ export async function candidateCodes(
 }
 
 /**
- * What the door read. A LiveCode-shaped read is `live`, a print match is `print` (`typed` by hand), a tag is
+ * What the door read. A LiveCode-shaped read is `live`, a print match is `print` (`typed` by hand), a QuadCode match is `typed`, a tag is
  * its assurance, everything else (a scan code, barcode, lookup, serial or picked pass) is `static`.
  */
 export function readKindOf(
@@ -118,6 +118,8 @@ export function readKindOf(
     // `method` is the client's word: print and typed are both static, never a security boundary (D2).
     if (classifyRollingRead(input.code).kind === 'rolling') read = { kind: 'rolling' };
     else if (matchedBy === 'print') read = { kind: 'print', method: input.method };
+    // A QuadCode is only ever typed by hand: it is held to the door's `typed` kind.
+    else if (matchedBy === 'quad') read = { kind: 'print', method: 'manual' };
   }
   return codeKindOf(read);
 }
@@ -139,7 +141,7 @@ export async function kindStop(
   const set = await candidateCodes(ctx, actor, c);
   if (set && codeAccepted(set.kinds, code)) return null;
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
-  return stop('refused', 'code_not_accepted');
+  return stop('gate', 'refused', 'code_not_accepted');
 }
 
 /** A LiveCode whose handle has a row but did not verify: expired where the door takes `live`, else not accepted. */
@@ -151,10 +153,10 @@ export async function staleStop(
   const set = await candidateCodes(ctx, actor, c);
   if (set?.kinds.includes('live')) {
     ctx.log.info('scan.live_code_stale', { orgId: actor.orgId, code: 'LIVE_CODE_STALE' });
-    return stop('refused', 'code_expired');
+    return stop('gate', 'refused', 'code_expired');
   }
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
-  return stop('refused', 'code_not_accepted');
+  return stop('gate', 'refused', 'code_not_accepted');
 }
 
 /**
@@ -238,6 +240,6 @@ export async function rollingStaticStop(
     code: 'ROLLING_STATIC_REFUSED',
   });
   return candidateWallet(one)
-    ? stop('refused', 'rolling_static', { ...candidateAudit(one), at: null })
-    : stop('refused', 'not_found', { stale: true });
+    ? stop('gate', 'refused', 'rolling_static', { ...candidateAudit(one), at: null })
+    : stop('gate', 'refused', 'not_found', { stale: true });
 }

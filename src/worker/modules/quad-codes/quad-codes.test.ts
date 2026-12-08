@@ -21,7 +21,7 @@ import {
 } from './service.ts';
 import { startQuadBackfill } from './start.ts';
 
-const MIGRATION_QUAD = '0592_quad_codes.sql';
+const MIGRATION_QUAD = '0598_quad_codes.sql';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 const json = { 'content-type': 'application/json' };
 

@@ -1,3 +1,4 @@
+import { dailyAccessRequests } from '../modules/access-requests/retention.ts';
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
@@ -190,6 +191,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'billing.inbound_retention', run: inboundRetention },
     { name: 'billing.money_retention', run: dailyMoneyRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
+    { name: 'access_requests.retention', run: dailyAccessRequests },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
     { name: 'authority.retired_ids', run: async (ctx) => void (await purgeRetiredIds(ctx)) },

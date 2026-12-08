@@ -1,5 +1,5 @@
 import type { LinkageSignal } from '../../../shared/contracts/billing-linkage.ts';
-import { isUnverifiedEmail } from '../../../shared/email.ts';
+import { usableDomain } from '../../../shared/freemail.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   dropStaleOpen,
@@ -10,29 +10,6 @@ import {
   SOURCES,
   upsertFindings,
 } from './repo-linkage.ts';
-
-/** A shared mailbox provider says nothing about one customer. */
-const FREEMAIL = new Set([
-  'gmail.com',
-  'googlemail.com',
-  'outlook.com',
-  'hotmail.com',
-  'live.com',
-  'msn.com',
-  'yahoo.com',
-  'icloud.com',
-  'me.com',
-  'aol.com',
-  'proton.me',
-  'protonmail.com',
-  'gmx.com',
-  'mail.com',
-  'fastmail.com',
-]);
-
-/** A domain worth comparing: not a shared mailbox provider and not the unverified placeholder. */
-const usableDomain = (domain: string): boolean =>
-  !FREEMAIL.has(domain) && !isUnverifiedEmail(`x@${domain}`);
 
 /** Keys that more than one org shares, with the orgs that share each. */
 export function sharedKeys(pairs: readonly Pair[]): Map<string, string[]> {

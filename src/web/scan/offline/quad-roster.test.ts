@@ -4,6 +4,7 @@ import { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
 import { DEMO_QUAD_CODE, normaliseQuadCode } from '../../../shared/quad-code.ts';
 import { createKioskOffline } from '../kiosk/offline.ts';
 import { createMemoryKioskStores } from '../kiosk/offline-store.ts';
+import type { OfflineLook } from '../machine/identify-state.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController } from './controller.ts';
@@ -198,10 +199,11 @@ describe('offline QuadCode tag width and shared tags', () => {
 });
 
 describe('offline typed QuadCode Let in', () => {
-  async function setup() {
+  async function setup(refuse?: unknown) {
     const s = stores();
     const h = await rosterHash('PHONECODE');
     const outcomes: ScanOutcome[] = [];
+    const looks: OfflineLook[] = [];
     const clock: ClockPort = {
       now: () => NOW,
       setTimeout: () => 0 as never,
@@ -209,11 +211,14 @@ describe('offline typed QuadCode Let in', () => {
     };
     const roster = createRosterStore(s.rows, s.meta, s.keys);
     const q = await tagFor(QUAD);
+    const entries = [
+      { h, status: 'active' as const, state: null, q, ...(refuse ? { refuse } : {}) },
+    ] as Entries;
     const c = createOfflineController({
       mode: 'list',
       scannerId: 's1',
       api: {
-        roster: async () => page([{ h, status: 'active', state: null, q }]),
+        roster: async () => page(entries),
         batch: async () => ({ items: [] }),
       } as never,
       queue: createMemoryQueueStore(),
@@ -228,17 +233,13 @@ describe('offline typed QuadCode Let in', () => {
         outcome: (_k, o) => outcomes.push(o),
         queue: () => undefined,
         status: () => undefined,
+        identify: (_k, l) => looks.push(l),
       },
     });
-    await roster.refresh(
-      { roster: async () => page([{ h, status: 'active', state: null, q }]) },
-      NOW,
-      'S:1',
-      DAY_OF,
-    );
+    await roster.refresh({ roster: async () => page(entries) }, NOW, 'S:1', DAY_OF);
     const typed = (code: string) =>
       ({ id: 'i', at: NOW, sig: `c:${code}`, method: 'manual', code }) as never;
-    return { c, outcomes, typed };
+    return { c, outcomes, looks, typed };
   }
 
   it('lists the pass, then a Let in marks it in so a repeat and a QR read say already in', async () => {
@@ -255,6 +256,28 @@ describe('offline typed QuadCode Let in', () => {
       false,
     );
     expect(outcomes.at(-1)).toMatchObject({ kind: 'heads_up', reason: 'already_done' });
+  });
+
+  it('a door that refuses typed codes refuses the QuadCode, not the pass by its own code', async () => {
+    const { c, outcomes, typed } = await setup(['typed']);
+    await c.decide('k1', typed(DEMO_QUAD_CODE), false);
+    expect(outcomes.at(-1)).toMatchObject({ kind: 'refused', reason: 'code_not_accepted' });
+    await c.decide('k2', typed(DEMO_QUAD_CODE), true);
+    expect(outcomes.at(-1)).toMatchObject({ kind: 'refused', reason: 'code_not_accepted' });
+    await c.decide(
+      'k3',
+      { id: 'i', at: NOW, sig: 'c:x', method: 'camera', code: 'PHONECODE' } as never,
+      false,
+    );
+    expect(outcomes.at(-1)).not.toMatchObject({ kind: 'refused' });
+  });
+
+  it('a Look up finds the pass by its typed QuadCode and not an unlisted one', async () => {
+    const { c, looks, typed } = await setup();
+    await c.identify('k1', typed(DEMO_QUAD_CODE));
+    expect(looks.at(-1)).toMatchObject({ listed: true, status: 'active' });
+    await c.identify('k2', typed(OTHER));
+    expect(looks.at(-1)).toMatchObject({ listed: false });
   });
 });
 

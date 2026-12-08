@@ -176,6 +176,8 @@ async function actOnce(
       () => ({ sql: '1', params: [] }),
       true,
     );
+    // The plan drops it once the org's typed quad cap is seen closed; the batch layout is fixed before that.
+    const quadPlanned = !!plan.rollingQuad;
     const claim = {
       ...claimBase,
       now: plan.now,
@@ -215,7 +217,7 @@ async function actOnce(
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
           ...(fast ? [settingsRead.stmt, entitlementRowsStmt(ctx.env.DB, actor.orgId)] : []),
           ...(spec?.stmts ?? []),
-          ...(plan.rollingQuad ? [missCounterRead(ctx.env.DB, actor, plan.now)] : []),
+          ...(quadPlanned ? [missCounterRead(ctx.env.DB, actor, plan.now)] : []),
         ]),
       );
     } catch (error) {
@@ -241,10 +243,10 @@ async function actOnce(
       | undefined;
     const found = plan.finish(results.slice(0, plan.stmts.length));
     // A typed QuadCode is read only below the actor's miss cap; its step is spent once the claim is held.
-    const capRow = plan.rollingQuad ? results[results.length - 1]?.results?.[0] : undefined;
-    const quadResults = plan.rollingQuad ? results.slice(0, -1) : results;
+    const capRow = quadPlanned ? results[results.length - 1]?.results?.[0] : undefined;
+    const quadResults = quadPlanned ? results.slice(0, -1) : results;
     let capped: AppError | null = null;
-    if (plan.rollingQuad) {
+    if (quadPlanned) {
       try {
         refuseOverCap(capRow, plan.now);
       } catch (error) {

@@ -7233,11 +7233,41 @@ export type OrgsEntitlementsRetrieveResponse = {
   preset: string | null;
   label: string | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     source: "preset" | "override";
   }>;
   usage: Record<string, number>;
+};
+
+export type OrgsNoticesCloseParams = {
+  updateId: string;
+};
+
+export type OrgsNoticesListResponse = {
+  items: Array<{
+    id: string;
+    title: string;
+    note: string;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+    impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    startedAt: number;
+    updatedAt: number;
+    resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+    }>;
+    audience: "platform" | "org";
+    dismissed: boolean;
+    dismissible: boolean;
+  }>;
 };
 
 export type OrgsPlanRetrieveResponse = {
@@ -7245,12 +7275,12 @@ export type OrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -7329,6 +7359,16 @@ export type OrgsRolesListResponse = {
       name: string;
     } | null;
   }>;
+};
+
+export type OrgsScimTokenCreateResponse = {
+  token: string;
+  baseUrl: string;
+  createdAt: number;
+};
+
+export type OrgsScimTokenRevokeResponse = {
+  revoked: boolean;
 };
 
 export type OrgsStageBrandAssetParams = {
@@ -7458,6 +7498,7 @@ export type PassDetail = {
     cap?: "org" | "recipient";
   };
   reissueRequired: boolean;
+  quadCode?: string | null;
   pushBudget?: {
     used: number;
     limit: number;
@@ -10115,6 +10156,7 @@ export type PassesPrintsCreateResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
   code: string;
 };
 
@@ -10131,6 +10173,7 @@ export type PassesPrintsListResponse = {
     voidCause: string | null;
     claimedAt: number | null;
     size?: string;
+    quadCode?: string | null;
   }>;
   size?: string;
 };
@@ -10147,6 +10190,7 @@ export type PassesPrintsMarkDrawnResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -10161,6 +10205,7 @@ export type PassesPrintsVoidResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesRefreshResponse = {
@@ -10289,6 +10334,132 @@ export type PassesVersionsDiffResponse = {
     from?: unknown;
     to?: unknown;
   }>;
+};
+
+export type PlatformAccessRequestsDeclineParams = {
+  email?: boolean;
+};
+
+export type PlatformAccessRequestsDeclineResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsListResponse = {
+  items: Array<{
+    id: string;
+    state: "pending" | "invited" | "done" | "declined";
+    name: string;
+    email: string;
+    orgName: string;
+    plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+    size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+    submitCount: number;
+    createdAt: number;
+    lastSubmittedAt: number;
+  }>;
+  nextCursor: string | null;
+  pending: number;
+};
+
+export type PlatformAccessRequestsReopenResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsRetrieveResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
 };
 
 export type PlatformAdminsListResponse = {
@@ -13998,6 +14169,7 @@ export type PlatformInvitationsCreateParams = {
     preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
     staff?: boolean;
   }>;
+  accessRequestId?: string;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -14759,7 +14931,7 @@ export type PlatformOrgsEntitlementsRetrieveResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14791,7 +14963,7 @@ export type PlatformOrgsEntitlementsUpdateResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14889,12 +15061,12 @@ export type PlatformOrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -15193,15 +15365,69 @@ export type PlatformSettingsUpdateResponse = {
   }>;
 };
 
+export type PlatformStatusAddIncidentUpdateParams = {
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  impact?: "notice" | "degraded" | "outage";
+  body: string;
+};
+
+export type PlatformStatusAddIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
 export type PlatformStatusListIncidentsResponse = {
   items: Array<{
     id: string;
     title: string;
     note: string;
-    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
     impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
     startedAt: number;
+    updatedAt: number;
     resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+      postedBy: string | null;
+      postedByLabel: string | null;
+    }>;
+    audience: "all" | "orgs";
+    orgs: Array<{
+      id: string;
+      name: string;
+    }>;
+    withdrawnAt: number | null;
   }>;
   nextCursor: string | null;
 };
@@ -15223,28 +15449,106 @@ export type PlatformStatusListWorkflowRunsResponse = {
 export type PlatformStatusOpenIncidentParams = {
   title: string;
   note: string;
-  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status?: "investigating" | "identified" | "monitoring";
+  audience?: {
+    kind: "all";
+  } | {
+    kind: "orgs";
+    orgIds: Array<string>;
+  };
 };
 
 export type PlatformStatusOpenIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusResolveIncidentParams = {
+  body?: string;
 };
 
 export type PlatformStatusResolveIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusRetrieveIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformStatusRetrieveResponse = {
@@ -15263,6 +15567,102 @@ export type PlatformStatusRetrieveResponse = {
     checkedAt: number;
     data?: Record<string, string | number | boolean | null>;
   }>;
+};
+
+export type PlatformStatusUpdateIncidentParams = {
+  title?: string;
+  orgIds?: Array<string>;
+};
+
+export type PlatformStatusUpdateIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusUpdateIncidentUpdateParams = {
+  body: string;
+};
+
+export type PlatformStatusUpdateIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusWithdrawIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformTemplatesAssignParams = {
@@ -15342,7 +15742,7 @@ export type PlatformUsersEmailsCreateResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15358,7 +15758,7 @@ export type PlatformUsersEmailsCreateResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15393,7 +15793,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15409,7 +15809,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15444,7 +15844,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15460,7 +15860,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15550,7 +15950,7 @@ export type PlatformUsersListResponse = {
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
-    signInMethods?: Array<"oidc" | "magic_link" | "breakglass">;
+    signInMethods?: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   }>;
   nextCursor: string | null;
 };
@@ -15674,7 +16074,7 @@ export type PlatformUsersRetrieveResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15690,7 +16090,7 @@ export type PlatformUsersRetrieveResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -19235,6 +19635,7 @@ export type ScanOutcome = {
   flags: Array<string>;
   channel?: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc" | null;
   overridable: boolean;
+  refusalOverridable?: boolean;
   exitAllowed?: boolean;
   approvals: boolean;
   requestHash?: string | null;
@@ -19574,11 +19975,13 @@ export type ScanRoster = {
     gone?: boolean;
     refuse?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     g?: string;
+    q?: string;
   }>;
   cursor: string | null;
   asOf: number;
   validUntil: number;
   sig?: string;
+  quadKey?: string;
   keys?: Array<{
     kid: number;
     use: "sign" | "seal";
@@ -19714,6 +20117,14 @@ export type ScanSession = {
   help?: {
     available: boolean;
   };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

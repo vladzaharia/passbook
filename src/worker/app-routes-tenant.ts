@@ -43,6 +43,7 @@ import { metricsPlatformRoutes } from './modules/metrics/routes-platform.ts';
 import { nfcRoutes } from './modules/nfc/routes.ts';
 import { operationsRoutes } from './modules/operations/routes.ts';
 import { orgExportDownloadRoutes, orgLifecycleRoutes } from './modules/org-lifecycle/routes.ts';
+import { orgScimTokenRoutes } from './modules/org-scim/routes-token.ts';
 import { brandRoutes } from './modules/orgs/brand-routes.ts';
 import { passSetupRoutes } from './modules/orgs/pass-setup-routes.ts';
 import { passSetupWriteRoutes } from './modules/orgs/pass-setup-write-routes.ts';
@@ -74,6 +75,7 @@ import { scanZonesRoutes } from './modules/scan/routes-zones.ts';
 import { scanAgreementsRoutes } from './modules/scan-agreements/routes.ts';
 import { settingsRoutes } from './modules/settings/routes.ts';
 import { statusRoutes } from './modules/status/routes.ts';
+import { orgNoticeRoutes } from './modules/status/routes-notices.ts';
 import { templatesRoutes } from './modules/templates/routes.ts';
 import { templateReviewsRoutes } from './modules/templates/routes-reviews.ts';
 import { usageRoutes } from './modules/usage/routes.ts';
@@ -125,6 +127,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', orgOverageRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
     ['/api/v1/orgs', usageRoutes],
+    ['/api/v1/orgs', orgNoticeRoutes],
     ['/api/v1/orgs', printDesignsRoutes],
     ['/api/v1/orgs', developerOrgRoutes],
     ['/api/v1/invitations', invitationRoutes],
@@ -132,6 +135,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', passSetupWriteRoutes],
     ['/api/v1/orgs', brandsRoutes],
     ['/api/v1/orgs', quadCodesRoutes],
+    ['/api/v1/orgs', orgScimTokenRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],

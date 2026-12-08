@@ -15,6 +15,7 @@ import type { Presented } from './ledger-presented.ts';
 import { type PreparedPhotoGrant, photoGrantUrl } from './member-photo.ts';
 import { grantMiss } from './misses.ts';
 import { stopOutcome } from './outcome.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import { candidateTemplateFenceStmt, templateFenceHolds } from './repo-resolve-outcome-current.ts';
 import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { Claim } from './repo-scans.ts';
@@ -114,6 +115,7 @@ export async function finishStop(
     claimAt: s.claimAt,
     outcome: stop.kind,
     reason: stop.reason,
+    refusalOverridable: refusalOverridableOf(stop.source, stop.reason),
     passId: pass?.id ?? null,
     templateId: pass?.templateId ?? null,
     actionId: s.action?.id ?? null,

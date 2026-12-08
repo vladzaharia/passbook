@@ -1,0 +1,18 @@
+.op-row-meta em[data-tone="look"] {
+  color: var(--lk-id);
+}
+.lk-tile {
+  border-color: var(--lk-id);
+  background: var(--lk-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lk-card {
+    animation: lk-in var(--pk-duration-moderate, 200ms) var(--pk-ease-enter, ease-out) backwards;
+  }
+  @keyframes lk-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}

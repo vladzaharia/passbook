@@ -19,7 +19,7 @@ import { isPlatformKeysOwn, platformKeyOf, signInLevelOf } from './sign-in-guard
 
 /** Open to anyone on purpose: a capability URL, a provider signature or a sign-in step is the route's own credential. */
 const PUBLIC = [
-  // The site's Request access form: same origin, honeypot and two rate limits; it only mails PassBook's inbox.
+  // The site's Request access form: same origin, honeypot and two rate limits; it stores the request and mails PassBook's inbox.
   'POST /access',
   // The site's pages and sitemap: static, public, no data.
   'GET /',
@@ -133,6 +133,19 @@ const PUBLIC = [
   'POST /scim/v2/Users',
   'PUT /scim/v2/Groups/:id',
   'PUT /scim/v2/Users/:id',
+  // An organization's directory push (modules/org-scim/auth.ts): its own bearer token, a hashed and sealed org_scim_tokens row, is the credential; Live mode and the members.sync entitlement are checked per call.
+  'DELETE /scim/orgs/:id/v2/Groups/:rid',
+  'DELETE /scim/orgs/:id/v2/Users/:rid',
+  'GET /scim/orgs/:id/v2/Groups',
+  'GET /scim/orgs/:id/v2/Groups/:rid',
+  'GET /scim/orgs/:id/v2/Users',
+  'GET /scim/orgs/:id/v2/Users/:rid',
+  'PATCH /scim/orgs/:id/v2/Groups/:rid',
+  'PATCH /scim/orgs/:id/v2/Users/:rid',
+  'POST /scim/orgs/:id/v2/Groups',
+  'POST /scim/orgs/:id/v2/Users',
+  'PUT /scim/orgs/:id/v2/Groups/:rid',
+  'PUT /scim/orgs/:id/v2/Users/:rid',
   'POST /j/:token',
   'POST /p/:token/print',
   'POST /p/:token/print/drawn',
@@ -491,6 +504,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/metrics/platform/overview',
   'GET /api/v1/orgs',
   'GET /api/v1/orgs/:id',
+  'GET /api/v1/platform/access-requests',
+  'GET /api/v1/platform/access-requests/:id',
   'GET /api/v1/platform/apple-calls',
   'GET /api/v1/platform/apple/identities',
   'GET /api/v1/platform/apple/identity-moves',
@@ -535,6 +550,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/wallet-release',
   'GET /api/v1/status',
   'GET /api/v1/status/incidents',
+  'GET /api/v1/status/incidents/:id',
   'GET /api/v1/status/workflows',
   'GET /api/v1/users',
   'GET /api/v1/users/:id',
@@ -545,6 +561,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'PATCH /api/v1/platform/catalog/versions/:id',
   'PATCH /api/v1/platform/idp/groups/:key',
   'PATCH /api/v1/platform/idp/groups/:key/claims',
+  'PATCH /api/v1/status/incidents/:id',
+  'PATCH /api/v1/status/incidents/:id/updates/:updateId',
   'PATCH /api/v1/users/:id',
   'PATCH /api/v1/users/:id/claims',
   'POST /api/v1/identities',
@@ -588,6 +606,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/migrate',
   'POST /api/v1/status/incidents',
   'POST /api/v1/status/incidents/:id/resolve',
+  'POST /api/v1/status/incidents/:id/updates',
+  'POST /api/v1/status/incidents/:id/withdraw',
   'POST /api/v1/users/:id/sessions/revoke',
   'PUT /api/v1/identities/:id/push-key',
   'PUT /api/v1/platform/orgs/:id/entitlements',
@@ -630,6 +650,10 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/users/:id/platform-admin',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',
+  // Deciding who may join PassBook: a person's call with a fresh sign-in.
+  'DELETE /api/v1/platform/access-requests/:id',
+  'POST /api/v1/platform/access-requests/:id/decline',
+  'POST /api/v1/platform/access-requests/:id/reopen',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
   // Sends a test alert out; needs a signed-in platform admin with step-up.

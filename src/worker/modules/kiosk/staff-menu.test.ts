@@ -46,8 +46,8 @@ describe('Admit anyway', () => {
     const { k } = await boundKiosk(m(), 'desk', {}, { checkIn: { mode: 'single' } });
     await giveRefusal(m(), k);
     const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
-    expect(KioskViewSchema.parse(await res.json())).toEqual({ screen: 'see_desk' });
-    expect(await admittedOf(m(), k.id)).toEqual([0]);
+    expect([res.status, await codeFrom(res)]).toEqual([409, 'KIOSK_REFUSAL_NOT_OVERRIDABLE']);
+    expect(await admittedOf(m(), k.id)).toEqual([]);
   });
 
   it('needs a last refusal', async () => {

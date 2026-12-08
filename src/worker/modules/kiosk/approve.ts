@@ -40,7 +40,7 @@ import { kioskSettingsOf } from './lookup-gate.ts';
 import { scanIdOfKey, writePinRehash } from './repo-approve.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 import { type LastRefusal, lastRefusalOf } from './repo-staff-menu.ts';
-import { SOFT_REASONS } from './staff-menu.ts';
+import { notOverridable } from './staff-menu.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 const SEE_DESK: View = { screen: 'see_desk' };
@@ -127,7 +127,7 @@ export async function issueApproval(
     logStale(ctx, actor);
     return note('not_accepted');
   }
-  if (!SOFT_REASONS.has(refusal.reason)) {
+  if (!refusal.overridable) {
     await auditApprovalRefused(ctx, actor, { code: 'BADGE_NOT_ACCEPTED', cause: 'hard_reason' });
     return note('not_accepted');
   }
@@ -207,7 +207,8 @@ async function pinStep(
   await limitBadgeReads(ctx, scanner.id);
   requireSignIn(actor);
   const refusal = await currentRefusal(ctx, actor, scanner.id);
-  if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
+  if (!refusal) throw stale(ctx, actor);
+  if (!refusal.overridable) throw notOverridable();
   await requireKioskStaffOn(ctx, scanner);
   const refund = await reserveKioskPinStepBudget(ctx, scanner);
   const { row, rehash } = await takeApprovalPin(ctx, actor, body.grant, refusal, body.pin);
@@ -247,7 +248,9 @@ async function redeemStep(
   if (actor.terminal) throw challengeInvalid();
   requireSignIn(actor);
   const refusal = await currentRefusal(ctx, actor, scanner.id);
-  if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
+  if (!refusal) throw stale(ctx, actor);
+  // Before any grant is peeked or spent: an entry-rule refusal is never let in, whoever approves.
+  if (!refusal.overridable) throw notOverridable();
   await requireKioskStaffOn(ctx, scanner);
   const row = await peekApprovalGrant(ctx, actor, body.grant, refusal);
   if (!row.staffId) throw challengeInvalid();

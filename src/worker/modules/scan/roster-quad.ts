@@ -1,7 +1,7 @@
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { toBase64Url, toHex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { quadOfPassRow } from '../quad-codes/pass-quad.ts';
+import { quadsOfPassRows } from '../quad-codes/pass-quad.ts';
 import type { ScanActor } from './actor.ts';
 import { liveRows } from './repo-roster-quad.ts';
 
@@ -51,16 +51,13 @@ export async function rosterQuads(
     actor.mode,
     passes.filter((p) => p.scan_code).map((p) => p.id),
   );
+  const quads = await quadsOfPassRows(
+    ctx,
+    { orgId: actor.orgId, mode: actor.mode },
+    passes.map((p) => ({ id: p.id, scanCodeDigest: p.scan_code })),
+    rows,
+  );
   const tags = new Map<string, string>();
-  for (const pass of passes) {
-    const row = rows.get(pass.id);
-    if (!row) continue;
-    const quad = await quadOfPassRow(
-      ctx,
-      { id: pass.id, orgId: actor.orgId, mode: actor.mode, scanCodeDigest: pass.scan_code },
-      row,
-    );
-    if (quad !== null) tags.set(pass.id, await tagOf(key, quad));
-  }
+  for (const [id, quad] of quads) if (quad !== null) tags.set(id, await tagOf(key, quad));
   return { key: toBase64Url(raw), tags };
 }
