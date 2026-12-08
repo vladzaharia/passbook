@@ -90,6 +90,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/kiosk-presets',
   '/api/v1/screen-presets',
   '/api/v1/screen-settings',
+  '/api/v1/screen-preview',
   '/api/v1/scan-hosts',
   '/api/v1/scan-practice',
   '/api/v1/scan',

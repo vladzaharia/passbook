@@ -156,7 +156,7 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
         // A key gives only roles within its scopes: those after identities:write cover the examples' roles.
         JSON.stringify(
           `scanning:admin nfc:keys members:read members:write identities:write
-           org:read connections:read templates:read passes:read passes:write messages:write scans:read
+           org:read org:sso connections:read templates:read passes:read passes:write messages:write scans:read
            audit:read logs:read billing:read`.split(/\s+/),
         ),
         owner.userId,
@@ -165,7 +165,7 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
       ],
     );
   const CREDENTIAL_PATH =
-    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|passes\/[^/]+\/agreements\/[^/]+\/signature|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
+    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|passes\/[^/]+\/agreements\/[^/]+\/signature|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:sso(?:\/check)?|developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
   const app = createApp({
     stores: {
       ...denyAllStores,

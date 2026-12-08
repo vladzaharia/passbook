@@ -6,7 +6,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { grantTransferFinish } from '../delivery/repo-issuance.ts';
+import type { GuestRotation } from '../quad-codes/guest-rotate.ts';
 import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { rotateGuestRow } from '../quad-codes/repo-guest.ts';
 import { CONFLICT_CODES, transferGrant } from './credential-transfer-grant.ts';
 import { transferAssetRetirement } from './repo-credential-transfer-assets.ts';
 import {
@@ -42,6 +44,7 @@ export interface FinishTransferInput {
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
   quad: PassQuadPlan;
+  guest: GuestRotation | null;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];
@@ -194,6 +197,8 @@ export async function finishTransferBatch(
   // After the pass update: the first statement's result decides whether the transfer wrote.
   upsertScanCodeSeal(g, p.id, i.scanCodeDigest, p.version + 1, i.scanCodeSeal);
   rotateQuadRow(g, i.quad, i.scanCodeDigest, p.version + 1, now);
+  if (i.guest)
+    rotateGuestRow(g, p.id, i.guest.plan, i.scanCodeDigest, p.version + 1, now, i.guest.from);
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

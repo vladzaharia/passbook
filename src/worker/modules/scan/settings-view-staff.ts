@@ -24,6 +24,7 @@ import {
   settingsRevision,
 } from '../settings/service.ts';
 import { mergeAcceptedLayers } from './accepted.ts';
+import { staffPreview } from './preview-scan.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { setupRevisionOf } from './repo-setups.ts';
 import { loadScanner } from './scanner-views.ts';
@@ -250,6 +251,13 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
       presets: presetsFor(kind, query.level, specs, groups),
       groups,
     };
+  },
+  preview: (request, view) => {
+    if (request.kind !== 'scanner' && request.kind !== 'operator')
+      throw new ValidationError('This preview is not for this screen.', [
+        { path: 'kind', message: 'This preview is not for this screen.' },
+      ]);
+    return staffPreview(request, view);
   },
   presets(gallery: ScreenGallery): ScreenPresetList {
     if (gallery !== 'look' && gallery !== 'arrangement')

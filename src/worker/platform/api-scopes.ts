@@ -38,6 +38,8 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'scans:read': 'scanning:read',
   'scans:write': 'passes:operate',
   'scanning:write': 'scanning:manage',
+  // Caps who may mint it; never evaluated as authority (`NOT_TENANT_AUTHORITY`).
+  'screen-art:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',
   'scan-setup:write': 'scanning:manage',
   // Credentials (PINs, pairing codes, tag keys): only an org admin names these on a key.
@@ -57,6 +59,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'api-keys:write': 'integrations:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
+  'org:sso': 'org:manage',
   'members:read': 'members:read',
   'members:write': 'members:manage',
   'audit:read': 'audit:read',
@@ -83,8 +86,14 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
  * `scans:write` is the terminal scope (its own guard); it stands for `passes:operate` only where a call site opts in (`tenantAuthorityOf`'s `tillKey`, roll call).
  * `assistant:run` is named on a key and never carried by a role; it exercises nothing a route checks, only the pass assistant's own run proof.
  * `zapier:hooks` is the Zapier connection's key (bound by `api_key_connections`): only `/api/v1/zapier` reads it, and it stands for no capability.
+ * `screen-art:write` is named on a key on purpose and exercises no capability; only the screen-art write routes accept it (`artKey`), and no role preset carries it.
  */
-const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run', 'zapier:hooks'];
+const NOT_TENANT_AUTHORITY: readonly ApiScope[] = [
+  'scans:write',
+  'assistant:run',
+  'zapier:hooks',
+  'screen-art:write',
+];
 
 /** Scopes that stand for one narrow area: they never prove the broader capability they are mapped to in a derived list. */
 export const NARROW_SCOPES: readonly ApiScope[] = [

@@ -53,7 +53,7 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
     eventIds: admits.eventIds,
     whenOffline: offlineModeOf(s.settings),
     flow: s.settings.flow,
-    reader: s.settings.reader === 'barcode' ? 'barcode' : 'none',
+    reader: s.settings.reader,
     lookup: s.settings.lookup,
     identify: s.settings.identify ?? 'off',
     staffSignIn: s.settings.staffSignIn,

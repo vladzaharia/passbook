@@ -38,7 +38,11 @@ describe('the mode toggle', () => {
   });
   it('lights Look up when it is on', () => {
     render(<ModeToggle mode="look-up" onMode={vi.fn()} canIdentify />);
-    expect(screen.getByLabelText('Mode').hasAttribute('data-look')).toBe(true);
-    expect(screen.getByLabelText('Look up').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Look up' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(
+      screen.getByRole('radiogroup', { name: 'Mode' }).parentElement?.hasAttribute('data-look'),
+    ).toBe(true);
   });
 });

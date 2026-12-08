@@ -94,8 +94,11 @@ function readField(field: FieldEntry, raw: RawSettings | undefined): unknown {
   return Object.keys(group).length ? group : undefined;
 }
 
-/** Where the org stores a field under another key than a door's. */
-const ORG_PATHS: Partial<Record<FieldKey, string>> = { acceptedCodes: 'scan.acceptedCodes' };
+/** Where the org stores a field under another key than a door's: a group's `pathsAt.org`. */
+export const ORG_PATHS: Partial<Record<FieldKey, string>> = {
+  acceptedCodes: 'scan.acceptedCodes',
+  resultFrame: 'scan.resultFrame',
+};
 
 type Level = 'org' | 'event' | 'session' | 'device' | 'template';
 const SOURCE: Record<Level, Source> = {

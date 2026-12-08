@@ -2,6 +2,8 @@ import type {
   ScreenGallery,
   ScreenKind,
   ScreenPresetList,
+  ScreenPreview,
+  ScreenPreviewRequest,
   ScreenSettingsQuery,
   SettingsView,
 } from '../../../shared/contracts/scan-settings-view.ts';
@@ -48,6 +50,11 @@ export interface ScreenSettingsHandler {
    * counts as `false` and is logged as `scan.settings_view_serves_failed`.
    */
   serves?(device: ScreenDevice): boolean;
+  /**
+   * The preview of the kind: pure, over the fixed `SCREEN_SAMPLE` and the sheet the dispatcher read at the
+   * request's level (`view`). It never reads a live template, holder or pass. Absent: not served (409).
+   */
+  preview?(request: ScreenPreviewRequest, view: SettingsView): ScreenPreview;
   /** One gallery of the kind, every id once (ids only; names come from copy). */
   presets(gallery: ScreenGallery): ScreenPresetList;
 }

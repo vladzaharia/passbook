@@ -18,10 +18,11 @@ import {
 } from '@/web/ui/index.ts';
 import { Breadcrumbs } from '@/web/ui/page-header.tsx';
 import { useOrgPlan } from '../../plan/queries.ts';
+import { useEntitlementsRead } from '../plan-gate.ts';
 import { scanningKeys } from '../queries.ts';
 import { applySetup } from './api.ts';
 import { DoorSummary } from './door-summary.tsx';
-import { type Draft, initialDraft, isPreset, type StepId } from './draft.ts';
+import { type Draft, initialDraft, isPreset, type Layout, type StepId } from './draft.ts';
 import { useSetupFacts } from './facts.ts';
 import { applyFix, promotable, toIntent } from './intent.ts';
 import { PresetTiles } from './preset-tiles.tsx';
@@ -46,17 +47,23 @@ function Body({
   preset,
   fromTemplate,
   facts,
+  layout,
 }: {
   orgId: string;
   preset: ScanSetupPreset;
   fromTemplate: string | undefined;
   facts: ReturnType<typeof useSetupFacts>;
+  layout: (layout: Layout) => boolean;
 }) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const { ctx } = facts;
   const [draft, setDraft] = useState<Draft>(() =>
-    initialDraft(preset, facts.timeZone, fromTemplate ?? null),
+    initialDraft(preset, facts.timeZone, fromTemplate ?? null, {
+      templates: ctx.templates.length,
+      activeStaff: ctx.staff.filter((m) => m.active).length,
+      layout,
+    }),
   );
   const first = useRef(JSON.stringify(draft));
   const [reviewing, setReviewing] = useState(false);
@@ -135,7 +142,13 @@ function Body({
       ? { person: promotable(draft)?.name ?? '' }
       : {}),
   });
-  const fix = (c: ScanSetupCheck) => c.fix && setDraft((d) => (c.fix ? applyFix(d, c.fix) : d));
+  const fix = (c: ScanSetupCheck) => {
+    if (!c.fix) return;
+    // A new Manager has no name yet: the person types it on Who scans.
+    const unnamed = c.fix.kind === 'add_staff' && !promotable(draft);
+    setDraft((d) => (c.fix ? applyFix(d, c.fix) : d));
+    if (unnamed) wizard.go('scanners');
+  };
 
   const zone = draft.timeZone;
   const result = apply.data
@@ -197,6 +210,7 @@ function Body({
             draft={draft}
             set={set}
             ctx={ctx}
+            layout={layout}
             directions={directions}
             orgId={orgId}
             meter={meter}
@@ -247,6 +261,7 @@ function Facts({
   fromTemplate: string | undefined;
 }) {
   const facts = useSetupFacts(orgId);
+  const own = useEntitlementsRead(orgId);
   if (!preset)
     return (
       <>
@@ -256,7 +271,7 @@ function Facts({
     );
   if (facts.error)
     return <ErrorState error={facts.error} subject="scanning" onRetry={facts.retry} />;
-  if (!facts.ready || !facts.zoneReady)
+  if (!facts.ready || !facts.zoneReady || !own.settled)
     return (
       <>
         <PageHeader title="Set up scanning" breadcrumbs={crumbs(orgId)} />
@@ -270,6 +285,13 @@ function Facts({
       preset={preset}
       fromTemplate={fromTemplate}
       facts={facts}
+      layout={(l) =>
+        l === 'operator'
+          ? own.has('scanning.desk')
+          : l === 'customer'
+            ? own.has('scanning.display')
+            : true
+      }
     />
   );
 }

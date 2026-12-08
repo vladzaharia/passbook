@@ -17,27 +17,26 @@
   box-shadow: inset 0 0.5px 0 var(--sd-line);
 }
 .scan-mode-toggle {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
+  flex: none;
 }
-.scan-mode-toggle button {
-  display: grid;
-  place-items: center;
-  width: 48px;
+/* With no extras the bar's right edge is still the mode control (and Call manager before it). */
+.scan-bar-extras:empty + .scan-mode-toggle,
+.scan-bar-extras:empty + .scan-cm-group {
+  margin-inline-start: auto;
+}
+.scan-mode-toggle .wl-seg {
   height: 48px;
-  border: 0;
   border-radius: 24px;
-  background: var(--scan-glass-solid);
-  color: var(--sd-strong);
+  overflow: hidden;
+}
+.scan-mode-toggle .wl-seg > [role="radio"] {
+  min-width: 56px;
+  min-height: 48px;
+  border-radius: 24px;
   cursor: pointer;
 }
-.scan-mode-toggle button[aria-pressed="true"] {
-  background: var(--sd-accent);
-  color: var(--scan-accent-on);
+.scan-mode-toggle .wl-indicator {
+  border-radius: 24px;
 }
 .scan-shell:has(.scan-sheet .scan-result) .scan-input-bar {
   background: var(--w-neu-sheet);

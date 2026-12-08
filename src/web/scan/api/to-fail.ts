@@ -17,6 +17,8 @@ export function toFail(error: unknown, principal: 'scanner' | 'admin' = 'scanner
     case 401:
       if (principal === 'admin' || error.code === 'SCANNER_UNAUTHENTICATED')
         return { error: 'signed_out' };
+      if (error.code === 'REACH_CONFIRM_REQUIRED' || error.code === 'APPROVAL_PIN_REQUIRED')
+        return { error: 'pin_required' };
       return { error: 'revoked' };
     case 403:
       if (error.code === 'ORG_INACTIVE' || error.code === 'ORG_SUSPENDED')

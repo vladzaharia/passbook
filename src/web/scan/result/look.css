@@ -158,18 +158,20 @@
   }
 }
 
-/* Look up's row: the primary takes the room, Done and Add note stay compact so "Check in now" fits at 360. */
+/* Look up's row: the primary and Done size to their words, Add note takes the rest. */
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-checkin"],
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-search"],
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-retry"] {
-  flex: 2 1 0;
+  flex: 0 0 auto;
+  padding-inline: 16px;
 }
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-done"][data-size="fixed"] {
   flex: 0 0 auto;
   width: auto;
-  padding-inline: 18px;
+  padding-inline: 16px;
 }
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
+  flex: 1 1 0;
   padding-inline: 10px;
 }
 
@@ -184,8 +186,8 @@
     height: 56px;
   }
 }
-/* Narrow: the primary has its own row, Add note and Done share the one below. */
-@media (max-width: 420px) {
+/* Under 375 px the three words no longer fit on one row: the primary has its own row, Add note and Done share the one below. */
+@media (max-width: 374px) {
   .scan-sheet-actions:has(
     [data-testid="scan-look-checkin"],
     [data-testid="scan-look-search"],

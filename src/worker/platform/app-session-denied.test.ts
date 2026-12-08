@@ -34,6 +34,7 @@ const DENIED_WRITES = (): [string, string, string][] => [
   ['holder unassign', 'POST', '/api/v1/holders/unassign'],
   ['holder clear-block', 'POST', '/api/v1/holders/clear-block'],
   ['pass restore', 'POST', `/api/v1/passes/${passId}/restore`],
+  ['screen preview', 'POST', '/api/v1/screen-preview'],
   ['agreement create', 'POST', '/api/v1/scan-agreements'],
   ['agreement edit', 'PATCH', '/api/v1/scan-agreements/a1'],
   ['agreement version create', 'POST', '/api/v1/scan-agreements/a1/versions'],

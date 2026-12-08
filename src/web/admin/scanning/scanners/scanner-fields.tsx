@@ -12,6 +12,7 @@ import {
 } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
 import { EligibleTemplatePicker } from '../eligible-template-picker.tsx';
+import { useNfcReaderOption } from '../reader-options.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import { IdentifyField } from './identify-field.tsx';
 import type { ScannerDraft } from './scanner-draft.ts';
@@ -50,6 +51,7 @@ const READER = [
 /** The legacy scanner settings form, shown on existing standalone scanner records. */
 export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsProps) {
   const currentMode = useMode();
+  const nfc = useNfcReaderOption(draft.orgId || undefined);
   const events = useScanEvents(
     draft.orgId || undefined,
     Boolean(draft.orgId) && draft.accepts === 'event' && currentMode === mode,
@@ -219,7 +221,7 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                     {...p}
                     value={draft.reader}
                     onValueChange={(v) => onChange({ reader: v as ScannerDraft['reader'] })}
-                    options={READER}
+                    options={[...READER, nfc]}
                   />
                 )}
               </FormField>
