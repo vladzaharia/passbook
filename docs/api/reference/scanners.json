@@ -4408,7 +4408,37 @@
         "size": "standard",
         "motif": "template_art"
       },
-      "currentEdition": "k7q2m9x4"
+      "currentEdition": "k7q2m9x4",
+      "modules": [
+        {
+          "id": "ins_outs",
+          "on": false,
+          "recommended": false,
+          "reasons": [
+            {
+              "signal": "checkin_limited",
+              "count": 12
+            }
+          ],
+          "gate": {
+            "kind": "plan",
+            "key": "tier",
+            "plan": "Day pass"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "scanner",
+          "on": false,
+          "recommended": false,
+          "gate": {
+            "kind": "plan",
+            "key": "tier",
+            "plan": "Day pass"
+          }
+        }
+      ]
     }
   },
   "scanners.putScanningSessionsByIdTrainingSetup": {
@@ -4477,7 +4507,37 @@
         "size": "standard",
         "motif": "template_art"
       },
-      "currentEdition": "k7q2m9x4"
+      "currentEdition": "k7q2m9x4",
+      "modules": [
+        {
+          "id": "ins_outs",
+          "on": false,
+          "recommended": false,
+          "reasons": [
+            {
+              "signal": "checkin_limited",
+              "count": 12
+            }
+          ],
+          "gate": {
+            "kind": "plan",
+            "key": "tier",
+            "plan": "Day pass"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "scanner",
+          "on": false,
+          "recommended": false,
+          "gate": {
+            "kind": "plan",
+            "key": "tier",
+            "plan": "Day pass"
+          }
+        }
+      ]
     }
   }
 }
