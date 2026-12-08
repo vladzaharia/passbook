@@ -1,5 +1,5 @@
-import type { ScanDisplay } from '../../../shared/contracts/scan-display.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import type { ScanDisplay } from '../../../shared/contracts/scan-display.ts';
 import type {
   ScreenPreview,
   ScreenPreviewRequest,
@@ -110,7 +110,6 @@ const VIEW_STATES: Partial<Record<StaffState, 'ok' | 'heads_up' | 'refused'>> = 
  * The scanner and operator preview: the fixed sample (`SCREEN_SAMPLE`) in the asked state, with
  * LiveCode verified when the draft over the level's resolved sheet accepts it. No holder, pass or
  * template is read. Ready and Look-up carry no outcome; the pane draws them from the settings.
- * `resolution` is null: the heartbeat's screen is a device report this handler does not read.
  */
 export function staffPreview(request: StaffRequest, view: SettingsView): ScreenPreview {
   const shown = VIEW_STATES[request.sample.state];
@@ -118,6 +117,7 @@ export function staffPreview(request: StaffRequest, view: SettingsView): ScreenP
     kind: request.kind,
     view: shown ? outcomeOf(shown, acceptsLiveCode(request, view)) : null,
     marks: [],
+    // The heartbeat does not carry a viewport yet (S3b adds it).
     resolution: null,
   };
 }

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   carriesUuid,
-  STAFF_PREVIEW_STATES,
   ScreenPreviewRequestSchema,
   ScreenPreviewSchema,
   type SettingsView,
+  STAFF_PREVIEW_STATES,
 } from '../../../shared/contracts/scan-settings-view.ts';
 import { staffPreview } from './preview-scan.ts';
 

@@ -4,6 +4,7 @@ import type { ScanBranding, ScanSession } from '../../shared/contracts/scan-sess
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { prefersReducedMotion } from '../lib/motion.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
+import type { PreviewStep } from '../ui/settings/types.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView, type ScanAppViewProps } from './app.tsx';
 import type { ShownDirection } from './machine/direction-view.ts';
@@ -17,7 +18,6 @@ import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
-import type { PreviewStep } from '../ui/settings/types.ts';
 import type { Tint } from './result/result-frame.tsx';
 import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';

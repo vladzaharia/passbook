@@ -1,8 +1,8 @@
 import type {
   ScreenGallery,
   ScreenKind,
-  ScreenPreview,
   ScreenPresetList,
+  ScreenPreview,
   ScreenPreviewRequest,
   ScreenSettingsQuery,
   SettingsView,
