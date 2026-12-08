@@ -27,6 +27,8 @@ const TAGS = new Set([
   'mask',
   'clipPath',
 ]);
+/** A url() that leaves the document: only `url(#id)` may appear, in a style or in any attribute. */
+const FOREIGN_URL = /url\((?!\s*['"]?#)/i;
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 const decode = (text: string) =>
   text.replace(/&(amp|lt|gt|quot|#39);/g, (whole, name: string) => ENTITIES[name] ?? whole);
@@ -38,8 +40,7 @@ export function applyStyle(el: ElementCSSInlineStyle, css: string): void {
     if (at < 0) continue;
     const raw = declaration.slice(at + 1).trim();
     const value = raw.replace(/\s*!important$/i, '');
-    if (/url\(\s*(?!['"]?#)/i.test(value))
-      throw new Error('scene style url() must point at a fragment');
+    if (FOREIGN_URL.test(value)) throw new Error('scene style url() must point at a fragment');
     el.style.setProperty(declaration.slice(0, at).trim(), value, value === raw ? '' : 'important');
   }
 }
@@ -68,7 +69,8 @@ export function appendSvg(parent: Element, markup: string): void {
       if (
         /^on/i.test(name) ||
         name.includes(':') ||
-        (/href$/i.test(name) && !value.startsWith('#'))
+        (/href$/i.test(name) && !value.startsWith('#')) ||
+        FOREIGN_URL.test(value)
       ) {
         throw new Error(`scene attribute ${name} is not allowed`);
       }

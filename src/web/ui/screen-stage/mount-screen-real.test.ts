@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import '../scene-rig/rig.ts';
 import '../scene-rig/screen-rig.ts';
-import { mountScreenStage } from './mount-screen.ts';
+import { mountScreenStage, stageGuardKey } from './mount-screen.ts';
 import type {
   RigScreenHandle,
   RigScreenMountOptions,
@@ -172,5 +172,14 @@ describe('mountScreenStage on the real rig', () => {
     expect(frames.size).toBe(0);
     stage.resume();
     expect(frames.size).toBeGreaterThan(0);
+  });
+});
+
+describe('stageGuardKey', () => {
+  it('keys this build of the stage and the revision, without a query', () => {
+    const one = stageGuardKey(1);
+    expect(one).toMatch(/^screen-stage:[^:?/]+:1$/);
+    expect(stageGuardKey(2)).not.toBe(one);
+    expect(stageGuardKey(1)).toBe(one);
   });
 });
