@@ -12,6 +12,7 @@ import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import { Badge, Button, CheckboxField, EmptyState, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { CreatedCallout, useCreated } from '../../../ui/created-callout.tsx';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { CustomerSheetButton } from '../customer/customer-sheet-button.tsx';
 import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
@@ -89,12 +90,22 @@ export function SessionDetail({
         meta={<SessionStatePill session={s} />}
         actions={
           canManage ? (
-            <SessionActions
-              session={s}
-              onPair={() => setDialog('pair')}
-              onDuplicate={() => onDuplicate(s)}
-              onEnd={() => setDialog('end')}
-            />
+            <>
+              {s.status !== 'ended' ? (
+                <CustomerSheetButton
+                  at={{ level: 'session', sessionId: s.id }}
+                  name={s.name}
+                  stored={s.settings.customer}
+                  revision={s.updatedAt}
+                />
+              ) : null}
+              <SessionActions
+                session={s}
+                onPair={() => setDialog('pair')}
+                onDuplicate={() => onDuplicate(s)}
+                onEnd={() => setDialog('end')}
+              />
+            </>
           ) : undefined
         }
       />

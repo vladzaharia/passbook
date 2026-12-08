@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { type VerdictWordSlot, verdictLineIssue, verdictWordIssue } from '../verdict-words.ts';
+import {
+  VERDICT_LINE_MAX_CHARS,
+  VERDICT_WORD_MAX_CHARS,
+  type VerdictWordSlot,
+  verdictLineIssue,
+  verdictWordIssue,
+} from '../verdict-words.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import {
   LaneSchema,
@@ -10,6 +16,7 @@ import {
 import { lintSubLines, lintVerdictWords } from './scan-customer-display-lint.ts';
 import { asRecord, isRetiredV4, migrateRetiredV4 } from './scan-customer-display-migrate.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
+import { ScreenScenesSchema } from './scan-settings-spec.ts';
 import { BrightnessSettingsReadSchema, BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
@@ -82,10 +89,10 @@ const dwellOf = (write: boolean) =>
 const DwellSchema = dwellOf(true);
 
 /** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
-const StoredWordSchema = PlainLineSchema(20);
+const StoredWordSchema = PlainLineSchema(VERDICT_WORD_MAX_CHARS);
 /** The legacy session `refusedLine`: linted as the desk word, on write. */
-export const DeskLineSchema = PlainLineSchema(40).refine(
-  (line) => verdictLineIssue(line, 'desk', 40) === null,
+export const DeskLineSchema = PlainLineSchema(VERDICT_LINE_MAX_CHARS).refine(
+  (line) => verdictLineIssue(line, 'desk', VERDICT_LINE_MAX_CHARS) === null,
   'Name no reason and no refusal.',
 );
 /** The verdict slots a customer sees, guarded by the word lint (`verdict-words.ts`). */
@@ -228,7 +235,7 @@ export const SessionVerdictReadSchema = z.object({
 
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
-  welcome: PlainLineSchema(40).optional(),
+  welcome: PlainLineSchema(VERDICT_LINE_MAX_CHARS).optional(),
   refusedLine: DeskLineSchema.optional(),
   verdict: SessionVerdictSchema.optional(),
   greet: z.boolean().optional(),
@@ -259,6 +266,10 @@ export const CustomerDisplaySettingsSchema = z
     verdict: VerdictSettingsSchema,
     /** Backlight levels and sleep hours (G15). Console only; the shell never reads it. */
     brightness: BrightnessSettingsSchema,
+    /** Buddy on the screen; absent follows the look (off on Queue and Compact). */
+    buddy: z.boolean(),
+    /** Buddy's opt-in scenes; `SCREEN_SCENES_ENABLED` = "0" turns them off for every screen. */
+    scenes: ScreenScenesSchema,
   })
   .partial();
 export type CustomerDisplaySettings = z.infer<typeof CustomerDisplaySettingsSchema>;
@@ -280,6 +291,8 @@ export const CustomerDisplaySettingsReadSchema = z
       .catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
     brightness: BrightnessSettingsReadSchema.optional().catch(undefined),
+    buddy: z.boolean().optional().catch(undefined),
+    scenes: ScreenScenesSchema.optional().catch(undefined),
   })
   .meta({
     // The OpenAPI generator cannot describe `.catch`; the write schema documents each field.

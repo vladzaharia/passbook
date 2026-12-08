@@ -60,6 +60,19 @@ describe('appendSvg', () => {
     expect(() => appendSvg(svgRoot(), '<foreignObject/>')).toThrow(/foreignObject/);
   });
 
+  it('lets an attribute url() point only at a fragment', () => {
+    const el = svgRoot();
+    appendSvg(el, '<rect fill="url(#g)" mask="url( \'#m\' )"/>');
+    expect(el.querySelector('rect')?.getAttribute('fill')).toBe('url(#g)');
+    expect(() => appendSvg(svgRoot(), '<rect fill="url( https://example.test/x)"/>')).toThrow(
+      /fill/,
+    );
+    for (const attr of ['fill', 'stroke', 'filter', 'mask', 'clip-path', 'marker-end'])
+      expect(() => appendSvg(svgRoot(), `<rect ${attr}="url(https://example.test/x)"/>`)).toThrow(
+        new RegExp(attr),
+      );
+  });
+
   it('refuses unbalanced markup', () => {
     expect(() => appendSvg(svgRoot(), '<g><rect/>')).toThrow(/unclosed/);
     expect(() => appendSvg(svgRoot(), '<g></rect>')).toThrow(/unbalanced/);

@@ -28,6 +28,17 @@ const isScreenSide = (f: string) =>
   f.includes('/assets/scene-rig/') ||
   f.includes('/assets/error-scenes/');
 
+/** Value imports and side-effect or re-export edges in slot.tsx source; only react and ./slot.css may be static. */
+function slotStaticEdges(code: string) {
+  const values = [...code.matchAll(/^import\s+(?!type\b)[^;]*?from\s*['"]([^'"]+)['"]/gm)].map(
+    (m) => m[1],
+  );
+  const bare = [...code.matchAll(/^\s*import\s*['"]([^'"]+)['"]|^\s*export\s[^;]*?\sfrom\s/gm)].map(
+    (m) => m[1] ?? 're-export',
+  );
+  return { values, bare };
+}
+
 /** The static closure of an entry. slot.tsx is the lazy boundary: its own imports are types and `import()`, so the walk stops there. */
 function staticClosure(entry: string): Set<string> {
   const seen = new Set<string>();
@@ -61,14 +72,22 @@ describe('screen stage bundle guard', () => {
       expect(statSync(join(web, p)).isFile()).toBe(true);
   });
 
-  it('slot.tsx has no value import beyond react', () => {
-    const code = readFileSync(slot, 'utf8');
-    const values = [...code.matchAll(/^import\s+(?!type\b)[^;]*?from\s*['"]([^'"]+)['"]/gm)].map(
-      (m) => m[1],
-    );
+  it('slot.tsx has no value import beyond react, and one side-effect import: ./slot.css', () => {
+    const { values, bare } = slotStaticEdges(readFileSync(slot, 'utf8'));
     expect(values).toEqual(['react']);
-    // Side-effect imports and re-exports are edges too.
-    expect(code.match(/^\s*import\s*['"]|^\s*export\s[^;]*?\sfrom\s/m)).toBeNull();
+    expect(bare).toEqual(['./slot.css']);
+  });
+
+  it('any other side-effect import or re-export in slot.tsx would fail the check', () => {
+    expect(slotStaticEdges("import './slot.css';\nimport './mount-screen.ts';").bare).toEqual([
+      './slot.css',
+      './mount-screen.ts',
+    ]);
+    expect(slotStaticEdges("import './slot.css';\nexport { a } from './load.ts';").bare).toEqual([
+      './slot.css',
+      're-export',
+    ]);
+    expect(slotStaticEdges("import { a } from './load.ts';").values).toEqual(['./load.ts']);
   });
 
   it('error pages reach no part of the screen stage, lazily or not', () => {

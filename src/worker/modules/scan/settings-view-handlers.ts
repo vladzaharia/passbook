@@ -1,4 +1,5 @@
 import type { ScreenKind } from '../../../shared/contracts/scan-settings-view.ts';
+import { customerSettingsHandler } from './customer-settings-view.ts';
 import type { ScreenSettingsHandler } from './settings-view-port.ts';
 import { operatorSettingsHandler, scannerSettingsHandler } from './settings-view-staff.ts';
 
@@ -12,4 +13,5 @@ export const SCREEN_SETTINGS_HANDLERS: Readonly<
 > = {
   scanner: scannerSettingsHandler,
   operator: operatorSettingsHandler,
+  customer: customerSettingsHandler,
 };
