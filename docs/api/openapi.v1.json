@@ -130490,6 +130490,230 @@
           }
         }
       },
+      "ScannersRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "device",
+              "terminal",
+              "display"
+            ]
+          },
+          "deviceRole": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "customer",
+              "monitor",
+              "kiosk"
+            ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string"
+          },
+          "accepts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "templateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 100
+                  },
+                  "eventIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 10
+                  }
+                },
+                "required": [
+                  "templateIds",
+                  "eventIds"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "eventId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "templateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "templateIds"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_paired",
+              "paired",
+              "revoked"
+            ]
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "pairedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "pairedLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastSeenAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "staff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "today": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keyedTags": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "mode",
+          "kind",
+          "deviceRole",
+          "name",
+          "accepts",
+          "settings",
+          "timeZone",
+          "status",
+          "online",
+          "pairedAt",
+          "pairedLabel",
+          "lastSeenAt",
+          "expiresAt",
+          "staff",
+          "today",
+          "createdAt",
+          "keyedTags"
+        ]
+      },
       "ScannersSetModeParams": {
         "type": "object",
         "properties": {
@@ -131918,6 +132142,11 @@
           "expiresAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "keyedTags": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Replacing code only: tags the old device keyed."
           }
         },
         "required": [
@@ -161205,6 +161434,60 @@
           "nextCursor"
         ]
       },
+      "NfcTagsRetireManyParams": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "keyedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "keyedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tagIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "minItems": 1,
+                "maxItems": 500
+              }
+            },
+            "required": [
+              "tagIds"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "NfcTagsRetireManyResponse": {
+        "type": "object",
+        "properties": {
+          "retired": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "retired",
+          "remaining"
+        ]
+      },
       "NfcTagTypesListResponse": {
         "type": "object",
         "properties": {
@@ -174187,6 +174470,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -177650,6 +177934,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -178450,6 +178735,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -251877,6 +252163,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_PARENT_RETIRING",
@@ -292172,7 +292459,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Scanner"
+                  "$ref": "#/components/schemas/ScannersRevokeResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000031",
@@ -292237,7 +292524,8 @@
                   "expiresAt": null,
                   "staff": null,
                   "today": 142,
-                  "createdAt": 1794362400000
+                  "createdAt": 1794362400000,
+                  "keyedTags": 27
                 }
               }
             }
@@ -292890,7 +293178,8 @@
                 "example": {
                   "code": "7K3M9QX2TA",
                   "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
-                  "expiresAt": 1795572600000
+                  "expiresAt": 1795572600000,
+                  "keyedTags": 27
                 }
               }
             }
@@ -320010,6 +320299,104 @@
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tags/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Retire tags in bulk",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NfcTagsRetireManyParams"
+              },
+              "example": {
+                "keyedBy": "0193a1b2-7c00-7000-8000-000000000031"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagsRetireManyResponse"
+                },
+                "example": {
+                  "retired": 31,
+                  "remaining": 17
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagsRetire",
+        "x-sdk": {
+          "resource": "nfc.tags",
+          "method": "retireMany"
+        },
+        "description": "Retires tags by keying device or by ids, up to 100 per call; repeat until remaining is 0. An id that is not a tag of this organization and mode refuses the whole request with 404 TAG_NOT_FOUND.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "ORG_REQUIRED",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_NOT_FOUND",
+          "TAG_TYPE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

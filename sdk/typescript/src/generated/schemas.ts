@@ -6758,6 +6758,17 @@ export type NfcTagsRestoreResponse = {
   } | null;
 };
 
+export type NfcTagsRetireManyParams = {
+  keyedBy: string;
+} | {
+  tagIds: Array<string>;
+};
+
+export type NfcTagsRetireManyResponse = {
+  retired: number;
+  remaining: number;
+};
+
 export type NfcTagsRetireResponse = {
   id: string;
   mode: "live" | "test";
@@ -22065,6 +22076,7 @@ export type ScannersPairingCreateResponse = {
   code: string | null;
   url: string | null;
   expiresAt: number;
+  keyedTags?: number;
 };
 
 export type ScannersPairingRetrieveResponse = {
@@ -22073,6 +22085,41 @@ export type ScannersPairingRetrieveResponse = {
     label: string;
     at: number;
   } | null;
+};
+
+export type ScannersRevokeResponse = {
+  id: string;
+  orgId: string;
+  mode: "live" | "test";
+  kind: "device" | "terminal" | "display";
+  deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
+  name: string;
+  accepts: {
+    templateIds: Array<string>;
+    eventIds: Array<string>;
+  } | {
+    eventId: string;
+  } | {
+    templateIds: Array<string>;
+  } | null;
+  settings: ScannerSettings;
+  settingsInvalid?: boolean;
+  timeZone: string;
+  status: "not_paired" | "paired" | "revoked";
+  online: boolean;
+  pairedAt: number | null;
+  pairedLabel: string | null;
+  lastSeenAt: number | null;
+  expiresAt: number | null;
+  staff: {
+    id: string;
+    name: string | null;
+  } | null;
+  today: number;
+  createdAt: number;
+  keyedTags: number;
 };
 
 export type ScannersRotateTokenResponse = {

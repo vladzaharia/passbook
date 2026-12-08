@@ -14,8 +14,9 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { clientRatePrefix, rateLimit } from '../../platform/rate-limit.ts';
 import { ownUse, wholeMountUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { completePairing, previewPairing, unpair } from './pairing.ts';
+import { completePairing, previewPairing } from './pairing.ts';
 import { pairedSession } from './pairing-session.ts';
+import { unpair } from './pairing-unpair.ts';
 
 /** 180 days, as the token's own expiry. */
 const COOKIE_MAX_AGE_S = 15_552_000;

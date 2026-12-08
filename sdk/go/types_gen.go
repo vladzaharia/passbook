@@ -8007,6 +8007,25 @@ type NfcTagsRestoreResponse struct {
 
 type NfcTagsRestoreResult = NfcTagsRestoreResponse
 
+type NfcTagsRetireManyBody = NfcTagsRetireManyParams
+
+type NfcTagsRetireManyParams = any
+
+type NfcTagsRetireManyParams1 struct {
+	KeyedBy string `json:"keyedBy"`
+}
+
+type NfcTagsRetireManyParams2 struct {
+	TagIds []string `json:"tagIds"`
+}
+
+type NfcTagsRetireManyResponse struct {
+	Retired   int64 `json:"retired"`
+	Remaining int64 `json:"remaining"`
+}
+
+type NfcTagsRetireManyResult = NfcTagsRetireManyResponse
+
 type NfcTagsRetireResponse struct {
 	ID         string         `json:"id"`
 	Mode       string         `json:"mode"`
@@ -25720,6 +25739,7 @@ type ScannersPairingCreateResponse struct {
 	Code      *string `json:"code"`
 	URL       *string `json:"url"`
 	ExpiresAt int64   `json:"expiresAt"`
+	KeyedTags *int64  `json:"keyedTags,omitempty"`
 }
 
 type ScannersPairingCreateResult = ScannersPairingCreateResponse
@@ -25731,7 +25751,45 @@ type ScannersPairingRetrieveResponse struct {
 
 type ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
-type ScannersRevokeResult = Scanner
+type ScannersRevokeResponse struct {
+	ID              string          `json:"id"`
+	OrgID           string          `json:"orgId"`
+	Mode            string          `json:"mode"`
+	Kind            string          `json:"kind"`
+	DeviceRole      string          `json:"deviceRole"`
+	Ownership       *string         `json:"ownership,omitempty"`
+	PersonalStaffID *string         `json:"personalStaffId,omitempty"`
+	Name            string          `json:"name"`
+	Accepts         any             `json:"accepts"`
+	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
+	TimeZone        string          `json:"timeZone"`
+	Status          string          `json:"status"`
+	Online          bool            `json:"online"`
+	PairedAt        *int64          `json:"pairedAt"`
+	PairedLabel     *string         `json:"pairedLabel"`
+	LastSeenAt      *int64          `json:"lastSeenAt"`
+	ExpiresAt       *int64          `json:"expiresAt"`
+	Staff           map[string]any  `json:"staff"`
+	Today           int64           `json:"today"`
+	CreatedAt       int64           `json:"createdAt"`
+	KeyedTags       int64           `json:"keyedTags"`
+}
+
+type ScannersRevokeResponseAccepts1 struct {
+	TemplateIds []string `json:"templateIds"`
+	EventIds    []string `json:"eventIds"`
+}
+
+type ScannersRevokeResponseAccepts2 struct {
+	EventID string `json:"eventId"`
+}
+
+type ScannersRevokeResponseAccepts3 struct {
+	TemplateIds []string `json:"templateIds"`
+}
+
+type ScannersRevokeResult = ScannersRevokeResponse
 
 type ScannersRotateTokenQuery struct {
 	Restore *string `json:"restore,omitempty"`
