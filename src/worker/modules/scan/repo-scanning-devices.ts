@@ -184,6 +184,7 @@ export const addLinkedDeviceRole = (
       kind: kind === 'display' && isStaffDeviceRole(role) ? 'device' : kind,
       updated_at: maxNow(now),
     },
+    inc: ['setup_revision'],
     where: { id: scannerId },
     require: 'one',
   });

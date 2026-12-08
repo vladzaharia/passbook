@@ -132520,6 +132520,10 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -132542,7 +132546,8 @@
                 "today",
                 "createdAt",
                 "adminUser",
-                "watch"
+                "watch",
+                "revision"
               ]
             }
           },
@@ -134243,6 +134248,10 @@
             },
             "additionalProperties": false
           },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
           "pairing": {
             "type": [
               "object",
@@ -134288,6 +134297,7 @@
           "createdAt",
           "adminUser",
           "watch",
+          "revision",
           "pairing"
         ]
       },
@@ -134565,6 +134575,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -134587,7 +134601,8 @@
           "today",
           "createdAt",
           "adminUser",
-          "watch"
+          "watch",
+          "revision"
         ]
       },
       "ScanSetupsUpdateParams": {
@@ -135967,6 +135982,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -136244,6 +136263,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -136266,7 +136289,8 @@
           "today",
           "createdAt",
           "adminUser",
-          "watch"
+          "watch",
+          "revision"
         ]
       },
       "ScanningSessionsSetupParams": {
@@ -293858,7 +293882,8 @@
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
                         ]
-                      }
+                      },
+                      "revision": 3
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -294039,6 +294064,7 @@
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
                   },
+                  "revision": 3,
                   "pairing": null
                 }
               }
@@ -294357,7 +294383,8 @@
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
-                  }
+                  },
+                  "revision": 3
                 }
               }
             }
@@ -294539,7 +294566,8 @@
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
-                  }
+                  },
+                  "revision": 3
                 }
               }
             }

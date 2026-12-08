@@ -12,6 +12,7 @@ export const scannerFixture = (over: Partial<ScannerSetup> = {}): ScannerSetup =
   adminSession: false,
   adminUser: null,
   watch: null,
+  revision: 0,
   name: 'Front door',
   accepts: { templateIds: ['t1'] },
   settings: {
