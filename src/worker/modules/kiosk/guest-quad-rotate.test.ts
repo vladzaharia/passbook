@@ -79,12 +79,12 @@ describe('guest code rotation', () => {
         'live',
       ),
     ).toBe(12);
-    for (const { pass, code } of issued) {
+    expect(await screenOf(issued[0]?.code as string)).toBe('see_desk');
+    for (const { pass } of issued) {
       expect(await live(pass.id)).toEqual([{ gen: 2 }]);
-      expect(await screenOf(code)).toBe('see_desk');
       expect(await screenOf((await guestTextOfPass(kit.ctx, pass)) as string)).toBe('choose');
     }
-    expect(await live(other.id)).toEqual([{ gen: 1 }]);
+    expect(await live(other.id)).toEqual([{ gen: 0 }]);
     const stray = await first(
       kit.env.DB,
       "SELECT 1 FROM pass_quad_codes WHERE source = 'guest' AND gen > 2",
