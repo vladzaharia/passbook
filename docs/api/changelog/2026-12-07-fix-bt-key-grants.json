@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/api-keys/{id} 200.grants: field added",
+      "class": "additive",
+      "operationId": "api-keys.deleteApiKeysById",
+      "op": "DELETE /api/v1/api-keys/{id}",
+      "change": "200.grants: field added",
+      "note": "Reports how many members and invitations were removed when the key was revoked with grants=revoke."
+    },
+    {
+      "key": "DELETE /api/v1/api-keys/{id} optional parameter query:grants added",
+      "class": "additive",
+      "operationId": "api-keys.deleteApiKeysById",
+      "op": "DELETE /api/v1/api-keys/{id}",
+      "change": "optional parameter query:grants added",
+      "note": "grants=revoke also removes the members and pending invitations the key added."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.grants: field added",
+      "class": "additive",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.grants: field added",
+      "note": "Counts the members and pending invitations the key added."
+    }
+  ]
+}

@@ -73,8 +73,8 @@
       "org_invitations:725d8fe24851@use",
       "org_invitations:b0412e5d7f2e",
       "org_invitations:b0412e5d7f2e@use",
-      "org_memberships:24e4f387f05b",
-      "org_memberships:24e4f387f05b@use",
+      "org_memberships:6fa66f0b369f",
+      "org_memberships:6fa66f0b369f@use",
       "orgs:a2406fa1c99f",
       "scan_staff:c33e46c45037"
     ],
@@ -88,8 +88,8 @@
       "developer_sponsors:153ba85a1e40",
       "org_invitations:c03bce0e29e0",
       "org_invitations:ed7bccf1b0a5",
-      "org_memberships:35bad208c71d",
-      "org_memberships:433f77c699a7"
+      "org_memberships:1dd6904d0fc1",
+      "org_memberships:a9a42116ccc1"
     ],
     "src/worker/modules/keys/repo-reseal.ts": [
       "connection_webhook_retention:9e64df609945",
@@ -296,7 +296,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "a182458321ad",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "559aa7815a4b",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "0561cbe21fff",
     "src/worker/modules/passes/repo-member-photo.ts": "49a479a63b4d",

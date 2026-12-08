@@ -172,7 +172,11 @@
     "id": "x",
     "name": "x"
    },
-   "childCount": 0
+   "childCount": 0,
+   "grants": {
+    "members": 0,
+    "invitations": 0
+   }
   }
  },
  {

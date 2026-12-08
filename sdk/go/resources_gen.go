@@ -101,9 +101,9 @@ func (r *ApiKeysResource) RetrieveCurrent(ctx context.Context, opts ...RequestOp
 }
 
 // Revoke Revoke a key for an authorized organization, or a platform-wide key with orgId=null `DELETE /api/v1/api-keys/{id}`
-func (r *ApiKeysResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*ApiKeysRevokeResult, error) {
+func (r *ApiKeysResource) Revoke(ctx context.Context, id string, query *ApiKeysRevokeQuery, opts ...RequestOption) (*ApiKeysRevokeResult, error) {
 	var out ApiKeysRevokeResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/api-keys/" + pathEscape(id)}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/api-keys/" + pathEscape(id), query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

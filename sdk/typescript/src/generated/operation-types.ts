@@ -30,6 +30,11 @@ export type ApiKeysRotateCurrentResult = ApiKeyRotation;
 /** Response of `apiKeys.retrieve`. */
 export type ApiKeysRetrieveResult = ApiKeyDetail;
 
+/** Query of `apiKeys.revoke`. */
+export type ApiKeysRevokeQuery = {
+  grants?: "revoke";
+};
+
 /** Response of `apiKeys.revoke`. */
 export type ApiKeysRevokeResult = ApiKeysRevokeResponse;
 

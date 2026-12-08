@@ -46,7 +46,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"apiKeys.retrieve", "GET", "/api/v1/api-keys/id1", false,
-		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0,"lastIpPrefix":"x","parent":{"id":"x","name":"x"},"replacedBy":{"id":"x","name":"x"},"childCount":0}`,
+		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0,"lastIpPrefix":"x","parent":{"id":"x","name":"x"},"replacedBy":{"id":"x","name":"x"},"childCount":0,"grants":{"members":0,"invitations":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.APIKeys.Retrieve(ctx, "id1")
 		},
@@ -55,7 +55,7 @@ var generatedOps = []opCase{
 		"apiKeys.revoke", "DELETE", "/api/v1/api-keys/id1", false,
 		"", `{"ok":true}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.APIKeys.Revoke(ctx, "id1")
+			return c.APIKeys.Revoke(ctx, "id1", nil)
 		},
 	},
 	{

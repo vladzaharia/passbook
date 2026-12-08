@@ -15734,6 +15734,25 @@
           "childCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "grants": {
+            "type": "object",
+            "properties": {
+              "members": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Active members this key added or whose roles it set."
+              },
+              "invitations": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pending invitations this key created."
+              }
+            },
+            "required": [
+              "members",
+              "invitations"
+            ]
           }
         },
         "required": [
@@ -15750,7 +15769,8 @@
           "lastIpPrefix",
           "parent",
           "replacedBy",
-          "childCount"
+          "childCount",
+          "grants"
         ]
       },
       "ApiKeyActivity": {
@@ -121372,6 +121392,28 @@
             "type": "boolean",
             "enum": [
               true
+            ]
+          },
+          "grants": {
+            "type": "object",
+            "properties": {
+              "revokedMembers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "revokedInvitations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "revokedMembers",
+              "revokedInvitations",
+              "skipped"
             ]
           }
         },
@@ -251521,7 +251563,11 @@
                   "lastIpPrefix": "203.0.113",
                   "parent": null,
                   "replacedBy": null,
-                  "childCount": 0
+                  "childCount": 0,
+                  "grants": {
+                    "members": 10,
+                    "invitations": 38
+                  }
                 }
               }
             }
@@ -251609,6 +251655,19 @@
             "name": "orgId",
             "in": "query",
             "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "revoke"
+              ],
+              "description": "Also remove the members and pending invitations this key added."
+            },
+            "required": false,
+            "description": "Also remove the members and pending invitations this key added.",
+            "name": "grants",
+            "in": "query"
           }
         ],
         "responses": {
@@ -251620,7 +251679,12 @@
                   "$ref": "#/components/schemas/ApiKeysRevokeResponse"
                 },
                 "example": {
-                  "ok": true
+                  "ok": true,
+                  "grants": {
+                    "revokedMembers": 23,
+                    "revokedInvitations": 39,
+                    "skipped": 7
+                  }
                 }
               }
             }

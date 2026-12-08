@@ -93,10 +93,12 @@ class ApiKeysResource:
     def revoke(
         self,
         id: str,
+        *,
+        grants: _Literal["revoke"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.ApiKeysRevokeResult:
         """Revoke a key for an authorized organization, or a platform-wide key with orgId=null `DELETE /api/v1/api-keys/{id}`"""
-        return self._core.request("DELETE", f"/api/v1/api-keys/{_p(id)}", result=m.ApiKeysRevokeResult, **opts)
+        return self._core.request("DELETE", f"/api/v1/api-keys/{_p(id)}", query={"grants": grants}, result=m.ApiKeysRevokeResult, **opts)
 
     def rotate(
         self,

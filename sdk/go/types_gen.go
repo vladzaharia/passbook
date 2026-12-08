@@ -49,33 +49,39 @@ type ApiKeyCurrent struct {
 }
 
 type ApiKeyDetail struct {
-	ID            string         `json:"id"`
-	OrgID         *string        `json:"orgId"`
-	Name          string         `json:"name"`
-	Prefix        string         `json:"prefix"`
-	SecretPrefix  *string        `json:"secretPrefix,omitempty"`
-	Scopes        []string       `json:"scopes"`
-	Mode          *string        `json:"mode,omitempty"`
-	CreatedBy     *string        `json:"createdBy"`
-	CreatedByName *string        `json:"createdByName,omitempty"`
-	CreatedAt     int64          `json:"createdAt"`
-	LastUsedAt    *int64         `json:"lastUsedAt"`
-	ExpiresAt     *int64         `json:"expiresAt"`
-	RevokedAt     *int64         `json:"revokedAt"`
-	Kind          *string        `json:"kind,omitempty"`
-	Roles         []string       `json:"roles,omitempty"`
-	RetireAt      *int64         `json:"retireAt,omitempty"`
-	IPAllow       []string       `json:"ipAllow,omitempty"`
-	TemplateIds   []string       `json:"templateIds,omitempty"`
-	PassStyles    []string       `json:"passStyles,omitempty"`
-	RateTier      *string        `json:"rateTier,omitempty"`
-	ParentKeyID   *string        `json:"parentKeyId,omitempty"`
-	RotatedFrom   *string        `json:"rotatedFrom,omitempty"`
-	Origin        *string        `json:"origin,omitempty"`
-	LastIPPrefix  *string        `json:"lastIpPrefix"`
-	Parent        map[string]any `json:"parent"`
-	ReplacedBy    map[string]any `json:"replacedBy"`
-	ChildCount    int64          `json:"childCount"`
+	ID            string             `json:"id"`
+	OrgID         *string            `json:"orgId"`
+	Name          string             `json:"name"`
+	Prefix        string             `json:"prefix"`
+	SecretPrefix  *string            `json:"secretPrefix,omitempty"`
+	Scopes        []string           `json:"scopes"`
+	Mode          *string            `json:"mode,omitempty"`
+	CreatedBy     *string            `json:"createdBy"`
+	CreatedByName *string            `json:"createdByName,omitempty"`
+	CreatedAt     int64              `json:"createdAt"`
+	LastUsedAt    *int64             `json:"lastUsedAt"`
+	ExpiresAt     *int64             `json:"expiresAt"`
+	RevokedAt     *int64             `json:"revokedAt"`
+	Kind          *string            `json:"kind,omitempty"`
+	Roles         []string           `json:"roles,omitempty"`
+	RetireAt      *int64             `json:"retireAt,omitempty"`
+	IPAllow       []string           `json:"ipAllow,omitempty"`
+	TemplateIds   []string           `json:"templateIds,omitempty"`
+	PassStyles    []string           `json:"passStyles,omitempty"`
+	RateTier      *string            `json:"rateTier,omitempty"`
+	ParentKeyID   *string            `json:"parentKeyId,omitempty"`
+	RotatedFrom   *string            `json:"rotatedFrom,omitempty"`
+	Origin        *string            `json:"origin,omitempty"`
+	LastIPPrefix  *string            `json:"lastIpPrefix"`
+	Parent        map[string]any     `json:"parent"`
+	ReplacedBy    map[string]any     `json:"replacedBy"`
+	ChildCount    int64              `json:"childCount"`
+	Grants        ApiKeyDetailGrants `json:"grants"`
+}
+
+type ApiKeyDetailGrants struct {
+	Members     int64 `json:"members"`
+	Invitations int64 `json:"invitations"`
 }
 
 type ApiKeyMinted struct {
@@ -299,8 +305,19 @@ type ApiKeysRetrieveCurrentResult = ApiKeyCurrent
 
 type ApiKeysRetrieveResult = ApiKeyDetail
 
+type ApiKeysRevokeQuery struct {
+	Grants *string `json:"grants,omitempty"`
+}
+
 type ApiKeysRevokeResponse struct {
-	Ok bool `json:"ok"`
+	Ok     bool                         `json:"ok"`
+	Grants *ApiKeysRevokeResponseGrants `json:"grants,omitempty"`
+}
+
+type ApiKeysRevokeResponseGrants struct {
+	RevokedMembers     int64 `json:"revokedMembers"`
+	RevokedInvitations int64 `json:"revokedInvitations"`
+	Skipped            int64 `json:"skipped"`
 }
 
 type ApiKeysRevokeResult = ApiKeysRevokeResponse

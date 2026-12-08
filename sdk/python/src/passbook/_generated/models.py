@@ -15,6 +15,7 @@ __all__ = [
     "ApiKeyActivitySummaryActionsItem",
     "ApiKeyCurrent",
     "ApiKeyDetail",
+    "ApiKeyDetailGrants",
     "ApiKeyMinted",
     "ApiKeyRetired",
     "ApiKeyRotation",
@@ -36,6 +37,7 @@ __all__ = [
     "ApiKeysRetrieveCurrentResult",
     "ApiKeysRetrieveResult",
     "ApiKeysRevokeResponse",
+    "ApiKeysRevokeResponseGrants",
     "ApiKeysRevokeResult",
     "ApiKeysRotateBody",
     "ApiKeysRotateCurrentBody",
@@ -4283,6 +4285,11 @@ class ApiKeyDetail(_Model):
     parent: _Dict[str, _Any] | None
     replacedBy: _Dict[str, _Any] | None
     childCount: int
+    grants: ApiKeyDetailGrants
+
+class ApiKeyDetailGrants(_Model):
+    members: int
+    invitations: int
 
 class ApiKeyMinted(_Model):
     id: str
@@ -4469,6 +4476,12 @@ class ApiKeysRetireParams(_Model):
 
 class ApiKeysRevokeResponse(_Model):
     ok: _Literal[True]
+    grants: ApiKeysRevokeResponseGrants | None = None
+
+class ApiKeysRevokeResponseGrants(_Model):
+    revokedMembers: int
+    revokedInvitations: int
+    skipped: int
 
 class ApiKeysRotateCurrentParams(_Model):
     overlapHours: int | None = None

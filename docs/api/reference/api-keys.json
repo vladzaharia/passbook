@@ -26,7 +26,11 @@
       "lastIpPrefix": "203.0.113",
       "parent": null,
       "replacedBy": null,
-      "childCount": 0
+      "childCount": 0,
+      "grants": {
+        "members": 10,
+        "invitations": 38
+      }
     }
   },
   "api-keys.getApiKeysByIdActivity": {
@@ -220,7 +224,12 @@
   "api-keys.deleteApiKeysById": {
     "description": "Revokes a key for an authorized organization, or a platform-wide key with `orgId=null`.",
     "response": {
-      "ok": true
+      "ok": true,
+      "grants": {
+        "revokedMembers": 23,
+        "revokedInvitations": 39,
+        "skipped": 7
+      }
     }
   },
   "api-keys.getApiKeys": {

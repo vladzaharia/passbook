@@ -74,6 +74,10 @@ export type ApiKeyDetail = {
     name: string;
   } | null;
   childCount: number;
+  grants: {
+    members: number;
+    invitations: number;
+  };
 };
 
 export type ApiKeyMinted = {
@@ -238,6 +242,11 @@ export type ApiKeysRetireParams = {
 
 export type ApiKeysRevokeResponse = {
   ok: true;
+  grants?: {
+    revokedMembers: number;
+    revokedInvitations: number;
+    skipped: number;
+  };
 };
 
 export type ApiKeysRotateCurrentParams = {
