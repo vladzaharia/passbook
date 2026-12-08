@@ -8768,6 +8768,7 @@ type PassDetail struct {
 	TimeZone         *string                          `json:"timeZone,omitempty"`
 	Email            *PassDetailEmail                 `json:"email,omitempty"`
 	ReissueRequired  bool                             `json:"reissueRequired"`
+	QuadCode         *string                          `json:"quadCode,omitempty"`
 	PushBudget       *PassDetailPushBudget            `json:"pushBudget,omitempty"`
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
@@ -11761,6 +11762,7 @@ type PassesPrintsCreateResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 	Code        string  `json:"code"`
 }
 
@@ -11788,6 +11790,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -11804,6 +11807,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -11820,6 +11824,7 @@ type PassesPrintsVoidResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
@@ -21976,6 +21981,25 @@ type PushFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type QuadCodesResetResponse struct {
+	ID         string `json:"id"`
+	Mode       string `json:"mode"`
+	Total      int64  `json:"total"`
+	Done       int64  `json:"done"`
+	Failed     int64  `json:"failed"`
+	StartedAt  int64  `json:"startedAt"`
+	FinishedAt *int64 `json:"finishedAt"`
+	State      string `json:"state"`
+}
+
+type QuadCodesResetResult = QuadCodesResetResponse
+
+type QuadCodesRetrieveResetResponse struct {
+	Reset map[string]any `json:"reset"`
+}
+
+type QuadCodesRetrieveResetResult = QuadCodesRetrieveResetResponse
+
 type ReleaseResponse = any
 
 type ReleaseResponse1 struct {
@@ -23285,6 +23309,7 @@ type ScanRoster struct {
 	AsOf          int64                    `json:"asOf"`
 	ValidUntil    int64                    `json:"validUntil"`
 	Sig           *string                  `json:"sig,omitempty"`
+	QuadKey       *string                  `json:"quadKey,omitempty"`
 	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
 	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
 	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
@@ -23298,6 +23323,7 @@ type ScanRosterEntriesItem struct {
 	Gone   *bool    `json:"gone,omitempty"`
 	Refuse []string `json:"refuse,omitempty"`
 	G      *string  `json:"g,omitempty"`
+	Q      *string  `json:"q,omitempty"`
 }
 
 type ScanRosterKeysItem struct {
@@ -23803,6 +23829,8 @@ type ScanSetupsCreateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                                 `json:"posters,omitempty"`
 	Verdict    *ScanSetupsCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanSetupsCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                    `json:"buddy,omitempty"`
+	Scenes     *string                                                  `json:"scenes,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerBrightness struct {
@@ -24262,6 +24290,8 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                                 `json:"posters,omitempty"`
 	Verdict    *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                    `json:"buddy,omitempty"`
+	Scenes     *string                                                  `json:"scenes,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness struct {
@@ -25517,6 +25547,8 @@ type ScannersCreateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                               `json:"posters,omitempty"`
 	Verdict    *ScannersCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScannersCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                `json:"scenes,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerBrightness struct {
@@ -25899,6 +25931,8 @@ type ScannersUpdateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                               `json:"posters,omitempty"`
 	Verdict    *ScannersUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScannersUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                `json:"scenes,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerBrightness struct {
@@ -26887,6 +26921,8 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer struct {
 	Posters    []string                                                               `json:"posters,omitempty"`
 	Verdict    *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                                `json:"scenes,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness struct {
@@ -27459,6 +27495,8 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer struct {
 	Posters    []string                                                               `json:"posters,omitempty"`
 	Verdict    *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                                `json:"scenes,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness struct {

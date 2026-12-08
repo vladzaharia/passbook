@@ -3908,6 +3908,27 @@ class PrintDesignsResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size, "faces": faces}, result=m.PrintDesignsRetrieveResult, **opts)
 
 
+class QuadCodesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def reset(
+        self,
+        org_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.QuadCodesResetResult:
+        """Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay `POST /api/v1/orgs/{orgId}/quad-codes/reset`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/quad-codes/reset", result=m.QuadCodesResetResult, **opts)
+
+    def retrieve_reset(
+        self,
+        org_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.QuadCodesRetrieveResetResult:
+        """The newest QuadCode reset of the mode, with its progress `GET /api/v1/orgs/{orgId}/quad-codes/reset`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/quad-codes/reset", result=m.QuadCodesRetrieveResetResult, **opts)
+
+
 class WalletAccountsGoogleManagedResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -6013,6 +6034,7 @@ class Resources:
         self.brands = BrandsResource(core)
         self.identity_runs = IdentityRunsResource(core)
         self.print_designs = PrintDesignsResource(core)
+        self.quad_codes = QuadCodesResource(core)
         self.wallet_accounts = WalletAccountsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)

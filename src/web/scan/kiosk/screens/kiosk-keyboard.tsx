@@ -2,12 +2,13 @@ import { Delete } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
+import { QUAD_ALPHABET } from '../../../../shared/quad-code.ts';
 import { Keypad } from '../../ui/keypad.tsx';
 import '../../staff-sheet/staff-sheet.css';
 import './kiosk-keys.css';
 
-/** The guest code alphabet: Crockford base32, no I, L, O or U. */
-export const CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.split('');
+/** The QuadCode alphabet: 8 digits and 12 letters, no look-alikes. */
+export const CODE_CHARS = [...QUAD_ALPHABET];
 
 export type KeyLayout = 'letters' | 'email' | 'alnum' | 'digits' | 'code';
 
@@ -75,7 +76,7 @@ function Key({
 }
 
 /**
- * One on-screen keyboard with three layouts: letters (and email), digits, and the 32-key code grid.
+ * One on-screen keyboard with three layouts: letters (and email), digits, and the 20-key code grid.
  * Mouse-down is cancelled on the tray so the input keeps focus; the keys are plain buttons.
  */
 export function KioskKeyboard({

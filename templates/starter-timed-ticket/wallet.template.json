@@ -262,6 +262,15 @@
         "pointer": "/expirationDate"
       },
       "value": "{{endsAt}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

@@ -50,6 +50,7 @@ export type Raw = PassDbRow &
     print_status?: string | null;
     print_voided_at?: number | null;
     print_void_cause?: string | null;
+    quad_retired?: number | null;
   } & PhotoProjection;
 
 const log = createLogger({ module: 'scan-lookup-candidate' });
@@ -126,6 +127,7 @@ export function toCandidate(r: Raw): Candidate | null {
     ...(r.in_bundle === undefined ? {} : { inBundle: r.in_bundle !== 0 }),
     ...(r.rolling_on === undefined ? {} : { rollingOn: r.rolling_on !== 0 }),
     ...(r.channel_rules === undefined ? {} : { channelRules: r.channel_rules !== 0 }),
+    ...(r.quad_retired ? { quadRetired: true } : {}),
     ...(r.print_status
       ? {
           print: {

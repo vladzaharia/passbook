@@ -73,6 +73,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "One reward per full card. No cash value."

@@ -2905,6 +2905,10 @@ __all__ = [
     "PushFailedEventData",
     "PushFailedEventHelpRequest",
     "PushFailedEventLinksItem",
+    "QuadCodesResetResponse",
+    "QuadCodesResetResult",
+    "QuadCodesRetrieveResetResponse",
+    "QuadCodesRetrieveResetResult",
     "ReleaseResponse",
     "ReleaseResponse1",
     "ReleaseResponse1Modes",
@@ -11336,6 +11340,7 @@ class PassDetail(_Model):
     timeZone: str | None = None
     email: PassDetailEmail | None = None
     reissueRequired: bool
+    quadCode: str | None = None
     pushBudget: PassDetailPushBudget | None = None
     ownerName: str | None
     ownerEmail: str | None
@@ -13829,6 +13834,7 @@ class PassesPrintsCreateResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
@@ -13847,6 +13853,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -13860,6 +13867,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -13873,6 +13881,7 @@ class PassesPrintsVoidResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]
@@ -22320,6 +22329,19 @@ class PushFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class QuadCodesResetResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    total: int
+    done: int
+    failed: int
+    startedAt: int
+    finishedAt: int | None
+    state: _Literal["running", "done", "finished_with_failures"] | str
+
+class QuadCodesRetrieveResetResponse(_Model):
+    reset: _Dict[str, _Any] | None
+
 class ReleaseResponse1(_Model):
     version: str
     modes: ReleaseResponse1Modes
@@ -23373,6 +23395,7 @@ class ScanRoster(_Model):
     asOf: int
     validUntil: int
     sig: str | None = None
+    quadKey: str | None = None
     keys: _List[ScanRosterKeysItem] | None = None
     subjects: _List[ScanRosterSubjectsItem] | None = None
     subjectsEnded: _List[str] | None = None
@@ -23385,6 +23408,7 @@ class ScanRosterEntriesItem(_Model):
     gone: bool | None = None
     refuse: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     g: str | None = None
+    q: str | None = None
 
 class ScanRosterKeysItem(_Model):
     kid: int
@@ -23823,6 +23847,8 @@ class ScanSetupsCreateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanSetupsCreateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScanSetupsCreateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -24214,6 +24240,8 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -25277,6 +25305,8 @@ class ScannersCreateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScannersCreateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScannersCreateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -25579,6 +25609,8 @@ class ScannersUpdateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScannersUpdateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScannersUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -26447,6 +26479,8 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict | None = None
     brightness: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -26927,6 +26961,8 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict | None = None
     brightness: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -31448,6 +31484,10 @@ PrintJobsCreateBody = PrintJobsCreateParams
 PrintJobsCreateResult = PrintJobsCreateResponse
 
 PrintJobsRetrieveResult = PrintJobsRetrieveResponse
+
+QuadCodesResetResult = QuadCodesResetResponse
+
+QuadCodesRetrieveResetResult = QuadCodesRetrieveResetResponse
 
 ReleaseResponse = ReleaseResponse1 | ReleaseResponse2
 

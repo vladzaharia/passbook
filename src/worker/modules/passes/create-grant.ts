@@ -187,4 +187,5 @@ const CREATE_TABLES = [
   'pass_token_seals',
   'pass_auth_seals',
   'pass_scan_code_seals',
+  'pass_quad_codes',
 ] as const;

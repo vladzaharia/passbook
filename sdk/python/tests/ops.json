@@ -9609,6 +9609,66 @@
   }
  },
  {
+  "id": "quad-codes.getQuadCodesReset",
+  "call": "quad_codes.retrieve_reset",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/quad-codes/reset",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "reset": {
+    "id": "x",
+    "mode": "live",
+    "total": 0,
+    "done": 0,
+    "failed": 0,
+    "startedAt": 0,
+    "finishedAt": 0,
+    "state": "running"
+   }
+  }
+ },
+ {
+  "id": "quad-codes.resetQuadCodes",
+  "call": "quad_codes.reset",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/quad-codes/reset",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "startedAt": 0,
+   "finishedAt": 0,
+   "state": "running"
+  }
+ },
+ {
   "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
   "call": "wallet_accounts.google_managed.create",
   "published": true,

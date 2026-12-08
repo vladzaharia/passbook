@@ -5,6 +5,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
+import { keepGuestContent } from '../kiosk/guest-code-keep.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import { objectFileOf } from './builder-finish.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
@@ -129,11 +130,12 @@ export async function startCredentialTransfer(
     transferId,
     source,
     release.version,
-    connectionContent ??
-      captureContent({
-        personalization: source.pass.personalization,
-        fieldSources: source.pass.fieldSources,
-      }),
+    connectionContent
+      ? await keepGuestContent(ctx, source.pass, connectionContent)
+      : captureContent({
+          personalization: source.pass.personalization,
+          fieldSources: source.pass.fieldSources,
+        }),
     target.ownerUserId,
   );
   const build = await buildTransfer(ctx, source, release, content);

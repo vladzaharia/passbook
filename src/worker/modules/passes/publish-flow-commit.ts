@@ -64,6 +64,7 @@ export async function commitPublishArtifact(
       lookupHash: artifact.lookupHash,
       scanCode: prepared.scanCodeDigest,
       scanCodeSeal: prepared.newScanCodeSeal,
+      quad: prepared.quad,
       rotation: prepared.rotation,
       expectedPass,
       publishedRemovalGeneration,

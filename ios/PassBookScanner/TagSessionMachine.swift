@@ -365,6 +365,7 @@ final class TagSessionMachine: TagSessionEvents {
             options.type4 = active.gate
             options.versionPending = active.versionPending
             active.versionPending = false
+            options.blankUnbound = active.intent == .program && active.verdict?.purpose == .blank && active.verdict?.bind == nil
             // `FF xx` frames are reader pseudo-APDUs: the list allows them, a card never gets them.
             guard ApduAllowList.isAllowed(apdu, intent: active.intent, options: options),
                   let bytes = ApduAllowList.bytes(apdu), bytes[0] != 0xFF, authFrameOk(active, apdu, bytes) else {

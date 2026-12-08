@@ -10,7 +10,8 @@ import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { RACE_DEVICE_CAPABILITIES, RACE_SESSION_ROW, RACE_STAFF_UNBIND } from './race-tags.ts';
-import { approveScanReleases, type ScanKit, setupScanKit } from './test-kit.ts';
+import { type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
 const changes = [

@@ -13,7 +13,6 @@ import { usedReleaseIdSql } from './repo-pass-release-sql.ts';
 import { walletIdentityColumn } from './repo-wallet-snapshot.ts';
 
 type Db = D1Database;
-
 /** A pass and its latest bounded Wallet version row, read in the same statement. */
 export interface Candidate extends CredentialTombstoneSnapshot {
   pass: Pass;
@@ -61,9 +60,10 @@ export interface Candidate extends CredentialTombstoneSnapshot {
   rollingOn?: boolean;
   /** Whether a pass override, a template policy or an org block can change the defaults; absent: unknown. */
   channelRules?: boolean;
-  /** The credential a code input matched on; absent for a pass id or a tag. */
-  matchedBy?: 'scan_code' | 'barcode' | 'lookup' | 'serial' | 'print';
-  /** Set when the candidate was found by a print code: that print's state. */
+  /** The credential a code input matched on (`quadRetired`: a retired QuadCode); absent for a pass id or a tag. */
+  matchedBy?: 'scan_code' | 'barcode' | 'lookup' | 'serial' | 'print' | 'quad';
+  quadRetired?: boolean;
+  /** Found by a print code (or a print's QuadCode): that print's state. */
   print?: { status: string; voidedAt: number | null; cause: string | null };
 }
 
@@ -129,7 +129,7 @@ export const channelEpochSql = (org: string, mode: string): string => `(
     WHERE tp.org_id=${org} AND tp.mode=${mode} AND tp.template_id=p.template_id), 0)
   || '/' || (SELECT COUNT(*) FROM pass_prints pp WHERE pp.pass_id=p.id))`;
 
-const PROJECTION = `${RACE_CANDIDATE_READ} SELECT p.*, snapshot.pass_json AS pass_json,
+export const PROJECTION = `${RACE_CANDIDATE_READ} SELECT p.*, snapshot.pass_json AS pass_json,
     snapshot.version AS wallet_version, snapshot.personalization AS version_personalization,
     snapshot.template_version AS wallet_template_version,
     ${walletIdentityColumn('pass_type_identifier')} AS identity_pass_type_identifier, ${walletIdentityColumn('team_identifier')} AS identity_team_identifier,
@@ -165,7 +165,7 @@ const PROJECTION = `${RACE_CANDIDATE_READ} SELECT p.*, snapshot.pass_json AS pas
       ) THEN ar.version END AS display_template_version,
     ${liveTemplateSnapshotColumnsSql()}`;
 
-const JOINS = `JOIN credential_ref_keyset credential_keyset ON credential_keyset.id=1
+export const JOINS = `JOIN credential_ref_keyset credential_keyset ON credential_keyset.id=1
   LEFT JOIN pass_versions snapshot ON snapshot.pass_id=p.id AND snapshot.version=(
     SELECT v.version FROM pass_versions v
     WHERE v.pass_id=p.id AND v.version<=p.version ORDER BY v.version DESC LIMIT 1
@@ -181,7 +181,7 @@ const JOINS = `JOIN credential_ref_keyset credential_keyset ON credential_keyset
   LEFT JOIN template_versions snapshot_active ON snapshot_active.template_id=p.template_id
     AND snapshot_active.version=COALESCE(ar.version,legacy.version)`;
 
-const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
+export const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
     AND (p.mode = 'live' OR NOT EXISTS(SELECT 1 FROM scan_practice_passes spp
       WHERE spp.pass_id = p.id AND spp.archived_at IS NOT NULL))
     AND EXISTS(SELECT 1 FROM templates ot WHERE ot.id=p.template_id

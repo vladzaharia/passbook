@@ -118,6 +118,7 @@ export async function buildBaked(slug: string, signing: SigningMaterial, input?:
       organizationName: template.manifest.org?.name ?? 'PassBook',
       identity: FIXTURE_IDENTITY,
       scanCode: 'SNAPSHOT-SCAN-CODE',
+      quadCode: 'SNAPSHOT-QUAD-CODE',
     },
     signing,
     behaviors: bakedBehaviors,

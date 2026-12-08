@@ -8,9 +8,9 @@ import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { PaperTicket } from '../../../web/paper/ticket.tsx';
 import { readPdf } from './pdf-read.ts';
 import { renderPdf } from './pdf-render.ts';
-import { SAMPLE_CODE, sheet } from './pdf-render-fixtures.ts';
+import { SAMPLE_CODE, SAMPLE_QUAD, sheet } from './pdf-render-fixtures.ts';
 
-const GROUPS = new Set(SAMPLE_CODE.match(/.{4}/g));
+const GROUPS = new Set(SAMPLE_QUAD.split(' '));
 
 /** Distinct rows of code groups in the PDF: the baselines of every group drawn. */
 async function pdfRows(kind: PaperKind, size: PaperSize): Promise<number> {
@@ -38,22 +38,26 @@ function webRows(kind: PaperKind, size: PaperSize): number {
       mark: 'full',
       content: sh.content,
       design,
-      code: SAMPLE_CODE,
+      quad: SAMPLE_QUAD,
       drawing: drawPaperCode(toSvg, design.barcode, SAMPLE_CODE),
     }),
   );
   return (out.match(/class="pp-row"/g) ?? []).length;
 }
 
-describe('the pass code has one arrangement on the PDF and the print page', () => {
+describe('the QuadCode has one arrangement on the PDF and the print page', () => {
   it.each([
     ['membership', 'cr80', 'card landscape'],
     ['membership', 'cr80p', 'card portrait'],
     ['admission', 'a4', 'full ticket'],
     ['admission', 'half', 'small ticket'],
     ['admission', 'stub', 'stub'],
-  ] as [PaperKind, PaperSize, string][])('%s on %s (%s): 4 x 2', async (kind, size) => {
-    expect(await pdfRows(kind, size)).toBe(2);
-    expect(webRows(kind, size)).toBe(2);
-  });
+  ] as [PaperKind, PaperSize, string][])(
+    '%s on %s (%s): two groups, one row or two',
+    async (kind, size) => {
+      const pdf = await pdfRows(kind, size);
+      expect([1, 2]).toContain(pdf);
+      expect(webRows(kind, size)).toBe(pdf);
+    },
+  );
 });
