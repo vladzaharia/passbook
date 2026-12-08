@@ -200,17 +200,29 @@ final class SignInInterceptTests: XCTestCase {
         XCTAssertEqual(web.clears, 1)
     }
 
-    func testTheExchangePageStartDoesNotClearTheCookie() async throws {
+    func testThePageStartAloneDoesNotClearTheExchangeCookie() async throws {
         let handler = await exchanging()
         handler.pageStarted()
         for _ in 0..<20 { await Task.yield() }
         XCTAssertEqual(web.clears, 0)
     }
 
+    func testAStalePageEndBeforeTheExchangeStartsDoesNotClearTheCookie() async throws {
+        let handler = await exchanging()
+        handler.pageLoaded()
+        handler.pageFailed(NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(web.clears, 0)
+        handler.pageStarted()
+        handler.pageLoaded()
+        await yieldUntil { web.clears > 0 }
+        XCTAssertEqual(web.clears, 1)
+    }
+
     func testDismissSheetEndsAPendingFlowAndClearsTheCookie() async throws {
         let handler = make()
         handler.handle(message(), reply: emitter)
-        await settle(handler)
+        await settle()
         handler.dismissSheet()
         await yieldUntil { web.clears > 0 }
         XCTAssertEqual(web.clears, 1)

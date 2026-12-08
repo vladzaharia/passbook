@@ -328,16 +328,16 @@ final class DeviceModeControllerTests: XCTestCase {
         signIn.attach(BridgeContext(emitter: RecordingEmitter()))
         handler.effects.teardown = { step in
             log.teardowns.append(step)
-            if step == .dismissAuthSheet { signIn.dismissSheet() }
+            signIn.applyTeardown(step)
         }
         auth.immediate = .callback(URL(string: "https://passbook.mobile/auth/native/return?code=\(String(repeating: "C", count: 43))&state=\(secrets.state)")!)
         signIn.handle(BridgeMessage(op: "signIn", version: 2, body: ["version": 2, "op": "signIn", "id": "s1", "next": "/scan"],
                                     ready: true, wireVersion: 2, inForeground: true), reply: RecordingEmitter())
         await signIn.running?.value
         XCTAssertEqual(web.loads.count, 1)
-        // The exchange navigation starts: the router resets the page.
-        handler.pageStarted()
+        // The exchange navigation starts; the router calls the handlers in registration order, sign-in first.
         signIn.pageStarted()
+        handler.pageStarted()
         for _ in 0..<20 { await Task.yield() }
         XCTAssertTrue(log.teardowns.contains(.dismissAuthSheet))
         XCTAssertEqual(web.clears, 0)

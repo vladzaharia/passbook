@@ -122,6 +122,11 @@ final class SignInHandler: BridgeHandler {
     /// exchange navigation's own start runs this reset, and its binding cookie must survive until it settles.
     func dismissSheet() { abandon() }
 
+    /// The one device-mode teardown step that concerns sign-in.
+    func applyTeardown(_ step: DeviceModeTeardownStep) {
+        if step == .dismissAuthSheet { dismissSheet() }
+    }
+
     /// The exchange load came back (any page, any status): the server clears the cookie only on some paths,
     /// so the app drops it too. Only the exchange navigation's own completion settles it, not a page start;
     /// `force` is for the page or the app going away.

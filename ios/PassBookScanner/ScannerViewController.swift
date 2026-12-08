@@ -182,7 +182,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             case .endNfcSession: kit.tagMachine.reset()
             case .stopReaders: break // SEAM: iOS has no external reader session yet (reader bridge is Android only).
             case .dismissHelpAlert: break // SEAM: the help alert is a web page element on iOS.
-            case .dismissAuthSheet: kit.signIn.dismissSheet()
+            case .dismissAuthSheet: kit.signIn.applyTeardown(step)
             case .closeSecondaryWebViews: customerDisplay.setStatus(.ready)
             case .dropKeepAwake: scan.keepsAwake = false
             case .restoreBrightness: kit.brightness.restore()
