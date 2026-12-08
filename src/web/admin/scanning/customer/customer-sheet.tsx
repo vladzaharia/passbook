@@ -59,6 +59,8 @@ const OUTCOMES = [
   { value: 'refused', label: CUSTOMER_OUTCOME_NAMES.refused },
 ];
 
+const specIndex = (key: string) => CUSTOMER_GROUP_SPECS.findIndex((s) => s.key === key);
+
 export interface CustomerSheetProps {
   at: CustomerAt;
   /** What is being set: the scanner, session or device name. */
@@ -90,12 +92,14 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
         ? withGroupSpecs(
             {
               ...read.data,
-              groups: knownGroups(read.data.groups, CUSTOMER_GROUP_SPECS).filter(
-                (g) =>
-                  at.level === 'setup' ||
-                  !SCREEN_KEYS.includes(g.key) ||
-                  (at.level === 'device' && g.key !== 'sound'),
-              ),
+              groups: knownGroups(read.data.groups, CUSTOMER_GROUP_SPECS)
+                .filter(
+                  (g) =>
+                    at.level === 'setup' ||
+                    !SCREEN_KEYS.includes(g.key) ||
+                    (at.level === 'device' && g.key !== 'sound'),
+                )
+                .sort((a, b) => specIndex(a.key) - specIndex(b.key)),
             },
             CUSTOMER_GROUP_SPECS,
             CUSTOMER_GROUP_TITLES,
