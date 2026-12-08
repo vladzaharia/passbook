@@ -386,6 +386,21 @@ describe('convertGuestLegacy', () => {
     expect(await flag()).not.toBeNull();
   });
 
+  it('finishes with a recorded list of 2,600 ids, past the statement limits, and stores no list', async () => {
+    await resetFlag();
+    const ids = Array.from(
+      { length: 2600 },
+      (_, i) => `skipped-${String(i).padStart(4, '0')}-${'x'.repeat(30)}`,
+    );
+    await run(
+      db(),
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 0)",
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: '', skipped: ids, retry: 0 })],
+    );
+    await convertGuestLegacy(jobCtx());
+    expect(await flag()).not.toBeNull();
+  });
+
   /** An env whose first read of `passId`'s version JSON throws `error`. */
   function failingEnv(passId: string, error: Error) {
     let thrown = false;

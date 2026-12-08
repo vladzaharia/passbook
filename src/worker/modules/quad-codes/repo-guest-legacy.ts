@@ -193,32 +193,36 @@ export function prepareGuestConversion(
   return { grant: g, before };
 }
 
-const ID = /^[0-9A-Za-z-]+$/;
-
-/** No pass is left in DIRTY other than `skipped` (ids already reported as unreadable). */
-const noneLeft = (skipped: string[]): Check => ({
+/** No pass is left in DIRTY beyond `known`, the number of already reported unreadable passes still in it. */
+const noneBeyond = (known: number): Check => ({
   reason: 'lineage',
-  ok: () =>
-    `NOT EXISTS (SELECT 1 FROM ${DIRTY}${
-      skipped.length
-        ? ` AND q.id NOT IN (${skipped
-            .filter((i) => ID.test(i))
-            .map((i) => `'${i}'`)
-            .join(', ')})`
-        : ''
-    })`,
+  ok: () => `(SELECT COUNT(*) FROM ${DIRTY}) <= ${Math.trunc(known)}`,
 });
 
+const PAGE = 500;
+
 /**
- * Records the finish, only while no pass or version holds text in a guest field, except the passes in
- * `skipped` (reported as unreadable by id). False when the check refuses.
+ * Records the finish, only while no pass or version holds text in a guest field, except the passes that
+ * `isKnown` accepts (unreadable ones). False when one is not accepted or a check refuses. The passes are
+ * read in pages and the write carries a count, so neither grows with their number.
  */
 export async function markGuestLegacyDone(
   ctx: ServiceContext,
   doneKey: string,
-  skipped: string[] = [],
+  isKnown: (id: string) => Promise<boolean>,
 ): Promise<boolean> {
-  return writeSystem(ctx, doneKey, true, [noneLeft(skipped)]);
+  let after = '';
+  let still = 0;
+  for (;;) {
+    const page = await dirtyGuestPage(ctx.env.DB, after, PAGE);
+    for (const id of page) {
+      if (!(await isKnown(id))) return false;
+      still += 1;
+    }
+    if (page.length < PAGE) break;
+    after = page[page.length - 1] as string;
+  }
+  return writeSystem(ctx, doneKey, true, [noneBeyond(still)]);
 }
 
 /** Saves where the job stopped (`after`) and what it has counted, so the next run resumes there. */
@@ -232,8 +236,6 @@ export async function saveGuestLegacyCursor(
 
 export interface GuestLegacyCursor {
   after: string;
-  /** Ids of passes that cannot be read (not found or not parseable), reported once and left as they are. */
-  skipped: string[];
   retry: number;
 }
 

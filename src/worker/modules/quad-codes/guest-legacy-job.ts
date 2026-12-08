@@ -42,7 +42,7 @@ const STRUCTURAL = new Set([
   'passTypeIdentifier',
   'teamIdentifier',
 ]);
-const START: GuestLegacyCursor = { after: '', skipped: [], retry: 0 };
+const START: GuestLegacyCursor = { after: '', retry: 0 };
 
 const codeOf = (error: unknown) =>
   typeof error === 'string'
@@ -217,7 +217,6 @@ const cursorOf = (value: unknown): GuestLegacyCursor => {
   const c = (value ?? {}) as Partial<GuestLegacyCursor>;
   return {
     after: typeof c.after === 'string' ? c.after : '',
-    skipped: Array.isArray(c.skipped) ? c.skipped.filter((i) => typeof i === 'string') : [],
     retry: Number(c.retry) || 0,
   };
 };
@@ -235,8 +234,8 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
   const started = ctx.clock.now();
   const state = cursorOf(await readSystemValue(db, GUEST_LEGACY_CURSOR));
   let { after, retry } = state;
-  const skipped = [...state.skipped];
   let seen = 0;
+  const bad = new Set<string>();
   let converted = 0;
   let exhausted = false;
   while (seen < MAX_ROWS && ctx.clock.now() - started < MAX_MS) {
@@ -253,12 +252,12 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
         const plan = await planOf(ctx, id);
         if (plan === 'retry') retry++;
         else if (plan && 'unreadable' in plan) {
+          bad.add(id);
           ctx.log.warn('passes.guest_legacy_unreadable_pass', {
             code: 'GUEST_LEGACY_UNREADABLE',
             orgId: plan.orgId,
             passId: id,
           });
-          if (!skipped.includes(id)) skipped.push(id);
           // Its code can no longer be scrubbed, so it stops working instead.
           try {
             await retireUnreadableGuest(ctx, plan);
@@ -280,12 +279,24 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
     }
   }
   if (converted > 0) ctx.log.info('passes.guest_legacy', { converted, exhausted });
-  if (!exhausted) return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, skipped, retry });
-  const finished = retry === 0 && (await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, skipped));
-  if (finished && skipped.length > 0)
+  if (!exhausted) return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, retry });
+  let unreadable = 0;
+  const isUnreadable = async (id: string) => {
+    try {
+      const plan = bad.has(id) ? null : await planOf(ctx, id);
+      if (!bad.has(id) && (!plan || plan === 'retry' || !('unreadable' in plan))) return false;
+      unreadable += 1;
+      return true;
+    } catch (error) {
+      logFailed(ctx, null, id, error);
+      return false;
+    }
+  };
+  const finished = retry === 0 && (await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, isUnreadable));
+  if (finished && unreadable > 0)
     ctx.log.warn('passes.guest_legacy_unreadable', {
       code: 'GUEST_LEGACY_UNREADABLE',
-      count: skipped.length,
+      count: unreadable,
     });
   if (!finished) await saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, START);
 }
