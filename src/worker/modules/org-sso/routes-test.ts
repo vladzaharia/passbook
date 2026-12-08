@@ -1,7 +1,7 @@
 import { IdParamSchema, OrgSsoTestSchema } from '../../../shared/contracts/index.ts';
+import { baseUrl } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
-import { baseUrl } from '../../platform/env.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';

@@ -2,15 +2,15 @@ import { ORG_SSO_DOMAIN_WINDOW_MS } from '../../../shared/contracts/org-sso.ts';
 import { normalizeEmail } from '../../../shared/email.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { createUser } from '../auth/account-claims.ts';
 import { findUserByEmail, getUser } from '../auth/repo.ts';
-import { recordAudit } from '../audit/service.ts';
 import { liveGrantOf } from '../idp/repo-role-grants.ts';
 import { mailOrgSsoLinked } from './notice-linked.ts';
 import { getConfig } from './repo.ts';
 import {
-  type FlowRow,
   domainCurrent,
+  type FlowRow,
   identityUser,
   linkIdentity,
   reachableBy,

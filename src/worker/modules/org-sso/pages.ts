@@ -8,8 +8,8 @@ import type { AppBindings } from '../../platform/context.ts';
 import { backToSignIn } from '../../ssr/error-page.tsx';
 import { requestTheme } from '../../ssr/head.ts';
 import type { HostedArt } from '../../ssr/hosted.ts';
-import { messagePage } from '../auth/pages.ts';
 import { loginPath } from '../auth/next.ts';
+import { messagePage } from '../auth/pages.ts';
 
 const ART: Record<OrgSsoRefusal, HostedArt> = {
   unavailable: 'no-access',

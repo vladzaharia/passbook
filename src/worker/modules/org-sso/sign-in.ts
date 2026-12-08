@@ -15,8 +15,8 @@ import {
   redeemAuthorizationCode,
 } from '../auth/oidc-client.ts';
 import { previewResponse } from '../auth/oidc-replay.ts';
-import { createOrgSsoSession } from '../auth/sessions-org-sso.ts';
 import { hashSessionCookie, revokeOne } from '../auth/sessions.ts';
+import { createOrgSsoSession } from '../auth/sessions-org-sso.ts';
 import { ORG_SSO_COOKIE, orgRelyingParty, orgSsoRedirectUri } from './flows.ts';
 import { linkPerson, verifyClaims } from './link.ts';
 import { orgSsoPage } from './pages.ts';

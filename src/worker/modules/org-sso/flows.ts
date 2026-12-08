@@ -1,10 +1,10 @@
 import type { Context } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
-import { sha256Hex } from '../../platform/ids.ts';
+import { baseUrl } from '../../platform/env.ts';
 import { UpstreamError } from '../../platform/errors.ts';
+import { sha256Base64Url, sha256Hex } from '../../platform/ids.ts';
 import { clientRatePrefix, enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { baseUrl } from '../../platform/env.ts';
 import { setBindingCookie } from '../auth/cookies.ts';
 import { safeNext } from '../auth/next.ts';
 import { OIDC_SCOPE } from '../auth/oidc-cimd.ts';
@@ -15,7 +15,6 @@ import {
   newFlowSecrets,
   type RelyingParty,
 } from '../auth/oidc-client.ts';
-import { sha256Base64Url } from '../../platform/ids.ts';
 import { orgSsoPage } from './pages.ts';
 import { getConfig } from './repo.ts';
 import { claimTestFlow, insertFlow, orgBySlug } from './repo-flows.ts';
