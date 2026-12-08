@@ -99,6 +99,27 @@ describe('uploadPoster', () => {
     });
   });
 
+  it('posters: a blocked input is refused under a different encoder output', async () => {
+    const store = new FakeScreenArtStore();
+    store.blocked.add(`${ORG}:${await sha256Hex(jpegLike())}`);
+    const { images } = fakeImages({ out: OUT });
+    expect(await error(uploadPoster(ctx, { store, images, hooks }, upload()))).toMatchObject({
+      code: 'SCREEN_ART_BLOCKED',
+      status: 409,
+    });
+    expect(store.objects.size).toBe(0);
+  });
+
+  it('posters: the same input under a different output returns the stored row', async () => {
+    const store = new FakeScreenArtStore();
+    store.seed(ORG, 'poster', 'f'.repeat(64));
+    store.rows[0]!.inputSha = await sha256Hex(jpegLike());
+    const { images } = fakeImages({ out: OUT });
+    const result = await uploadPoster(ctx, { store, images, hooks }, upload());
+    expect(result.created).toBe(false);
+    expect(store.rows).toHaveLength(1);
+  });
+
   it('does not carry a block from another org', async () => {
     const sha = await sha256Hex(OUT);
     const store = new FakeScreenArtStore();
@@ -183,6 +204,7 @@ describe('uploadPoster', () => {
           actor,
           kind: 'poster',
           sha: await sha256Hex(OUT),
+          inputSha: await sha256Hex(jpegLike()),
           width: 2560,
           height: 1440,
           bytes: OUT.length,

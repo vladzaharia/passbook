@@ -27,6 +27,8 @@ export interface NewScreenArtRow {
   id: string;
   orgId: string;
   sha: string;
+  /** Sha of the uploaded bytes (the stored `sha` is the encoded output's). */
+  inputSha: string;
   r2Key: string;
   kind: ScreenArtKind;
   contentType: 'image/png' | 'image/webp';
@@ -43,10 +45,10 @@ export interface NewScreenArtRow {
 export interface ScreenArtStore {
   /** Active rows of a kind (the count the quota pre-read uses). */
   countActive(orgId: string, kind: ScreenArtKind): Promise<number>;
-  /** The org's row with this sha and kind, whatever its status. */
-  findBySha(orgId: string, kind: ScreenArtKind, sha: string): Promise<ScreenArt | null>;
-  /** The sha is blocked in this org (exact bytes quarantined there); never across orgs. */
-  isBlocked(orgId: string, sha: string): Promise<boolean>;
+  /** The org's row whose output sha or input sha is any of `shas`, with this kind, whatever its status. */
+  findBySha(orgId: string, kind: ScreenArtKind, shas: readonly string[]): Promise<ScreenArt | null>;
+  /** Any of `shas` (output or input) is blocked in this org (exact bytes quarantined there); never across orgs. */
+  isBlocked(orgId: string, shas: readonly string[]): Promise<boolean>;
   /** The object key of a row; the one place the key shape lives. */
   artKey(orgId: string, id: string): string;
   /** Upserts the reconcile marker; always before an R2 put. */
@@ -79,6 +81,7 @@ export interface ScreenArtUploadRecord {
   actor: ScreenArtActor;
   kind: 'poster';
   sha: string;
+  inputSha: string;
   width: number;
   height: number;
   bytes: number;

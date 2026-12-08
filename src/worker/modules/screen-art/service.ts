@@ -66,12 +66,14 @@ export async function uploadPoster(
 
   const processed = await processPoster(upload.bytes, images, ctx.log);
   const sha = await sha256Hex(processed.bytes);
-  const existing = await store.findBySha(orgId, 'poster', sha);
+  const inputSha = await sha256Hex(upload.bytes);
+  const shas = [sha, inputSha];
+  const existing = await store.findBySha(orgId, 'poster', shas);
   if (existing) {
     if (existing.status !== 'active') throw blocked();
     return { art: existing, created: false };
   }
-  if (await store.isBlocked(orgId, sha)) throw blocked();
+  if (await store.isBlocked(orgId, shas)) throw blocked();
 
   const id = ctx.ids.id();
   const r2Key = store.artKey(orgId, id);
@@ -82,6 +84,7 @@ export async function uploadPoster(
     actor: upload.actor,
     kind: 'poster',
     sha,
+    inputSha,
     width: processed.width,
     height: processed.height,
     bytes: processed.bytes.length,
@@ -93,6 +96,7 @@ export async function uploadPoster(
         id,
         orgId,
         sha,
+        inputSha,
         r2Key,
         kind: 'poster',
         contentType: 'image/webp',
@@ -113,7 +117,7 @@ export async function uploadPoster(
   }
   if (result.status === 'exists') {
     await removeObject(store, ctx, r2Key);
-    const stored = await store.findBySha(orgId, 'poster', sha);
+    const stored = await store.findBySha(orgId, 'poster', shas);
     if (stored?.status !== 'active') throw blocked();
     return { art: stored, created: false };
   }

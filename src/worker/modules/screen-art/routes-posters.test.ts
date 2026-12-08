@@ -6,8 +6,10 @@ const order: string[] = [];
 
 vi.mock('../../platform/auth.ts', async (original) => ({
   ...(await original<typeof import('../../platform/auth.ts')>()),
-  requireCaller: () => async (_c: unknown, next: () => Promise<void>) => {
+  requireCaller: () => async (c: any, next: () => Promise<void>) => {
+    if (c.req.header('x-test-deny')) throw Object.assign(new Error('no'), { status: 401 });
     order.push('auth');
+    c.set('auth', { mode: c.req.header('x-test-mode') ?? 'live' });
     await next();
   },
 }));
@@ -34,10 +36,8 @@ vi.mock('../../platform/service-context.ts', async (original) => ({
 
 const OUT = webp({ width: 2560, height: 1440 });
 
-// SA1 declares the key scope `screen-art:write` with its opt-in; any scope that exercises the capability registers here.
 const guard = {
-  scope: 'scanning:write',
-  capability: 'scanning:manage',
+  scope: 'screen-art:write',
   feature: { key: 'scanning.display', testWaived: true },
 } as never;
 
@@ -66,9 +66,20 @@ async function harness(
     return c.json({ code }, status as never);
   });
   app.route('/', router);
-  const post = (body: BodyInit) =>
-    app.request('/posters?name=Lobby&fx=50&fy=50', { method: 'POST', body });
-  return { post, store, calls, mail };
+  const post = (body: Uint8Array, headers: Record<string, string> = {}) =>
+    app.request('/posters?name=Lobby&fx=50&fy=50', {
+      method: 'POST',
+      body,
+      headers: { 'content-type': 'image/jpeg', 'content-length': String(body.length), ...headers },
+    });
+  const postStream = (body: ReadableStream<Uint8Array>, headers: Record<string, string> = {}) =>
+    app.request('/posters?name=Lobby&fx=50&fy=50', {
+      method: 'POST',
+      body,
+      headers: { 'content-type': 'image/jpeg', ...headers },
+      duplex: 'half',
+    } as RequestInit);
+  return { post, postStream, store, calls, mail };
 }
 
 describe('POST /posters', () => {
@@ -112,14 +123,85 @@ describe('POST /posters', () => {
   it('refuses to register a weaker guard', async () => {
     for (const auth of [
       { human: true },
-      { scope: 'scanning:write', capability: 'scanning:manage' },
-      { scope: 'scanning:write', feature: { key: 'scanning.display', testWaived: true } },
-      {
-        scope: 'scanning:write',
-        capability: 'scanning:manage',
-        feature: { key: 'scanning.display' },
-      },
+      { scope: 'screen-art:write' },
+      { scope: 'screen-art:write', feature: { key: 'scanning.display' } },
     ])
-      await expect(harness({ auth: auth as never })).rejects.toThrow('scanning:manage');
+      await expect(harness({ auth: auth as never })).rejects.toThrow('screen-art:write');
+  });
+
+  it('posters: write needs the screen-art:write scope', async () => {
+    await expect(
+      harness({ auth: { ...(guard as object), scope: 'scanning:write' } as never }),
+    ).rejects.toThrow('screen-art:write');
+  });
+
+  it('posters: Live mode only, for a session and for a key', async () => {
+    order.length = 0;
+    const { post, calls } = await harness();
+    const refused = await post(jpegLike(), { 'x-test-mode': 'test' });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ code: 'SCREEN_ART_LIVE_ONLY' });
+    expect(order).toEqual(['auth']);
+    expect(calls.info).toBe(0);
+  });
+
+  it('posters: body read after the checks, length required', async () => {
+    const reads = vi.fn();
+    // highWaterMark 0: the runtime pulls only when a reader asks.
+    const stream = () =>
+      new ReadableStream<Uint8Array>(
+        {
+          pull() {
+            reads();
+          },
+        },
+        { highWaterMark: 0 },
+      );
+    const { postStream } = await harness();
+    const denied = await postStream(stream(), { 'x-test-deny': '1' });
+    expect(denied.status).toBe(401);
+    const noLength = await postStream(stream());
+    expect(noLength.status).toBe(411);
+    expect(reads).not.toHaveBeenCalled();
+  });
+
+  it('posters: a missing or oversize Content-Length is refused', async () => {
+    const { post } = await harness();
+    expect((await post(jpegLike(), { 'content-length': '' })).status).toBe(411);
+    expect((await post(jpegLike(), { 'content-length': String(9 * 1024 * 1024) })).status).toBe(
+      413,
+    );
+  });
+
+  it('posters: a body longer than its declared length is cut off at the cap', async () => {
+    let pulls = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls++;
+        controller.enqueue(new Uint8Array(1024 * 1024));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { postStream } = await harness();
+    const response = await postStream(stream, { 'content-length': '100' });
+    expect(response.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(pulls).toBeLessThan(12);
+  });
+
+  it('posters: declared type must match', async () => {
+    const { post } = await harness();
+    for (const headers of [
+      { 'content-type': 'image/png' },
+      { 'content-type': 'image/jpeg; charset=binary' },
+      { 'content-type': '' },
+    ]) {
+      const response = await post(jpegLike(), headers);
+      expect(response.status).toBe(422);
+      expect(await response.json()).toEqual({ code: 'IMAGE_FORMAT' });
+    }
   });
 });

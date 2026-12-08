@@ -30,12 +30,15 @@ export class FakeScreenArtStore implements ScreenArtStore {
     return this.rows.filter((r) => r.orgId === orgId && r.kind === kind && r.status === 'active')
       .length;
   }
-  async findBySha(orgId: string, kind: ScreenArtKind, sha: string) {
-    const row = this.rows.find((r) => r.orgId === orgId && r.kind === kind && r.sha === sha);
+  async findBySha(orgId: string, kind: ScreenArtKind, shas: readonly string[]) {
+    const row = this.rows.find(
+      (r) =>
+        r.orgId === orgId && r.kind === kind && (shas.includes(r.sha) || shas.includes(r.inputSha)),
+    );
     return row ? artOf(row) : null;
   }
-  async isBlocked(orgId: string, sha: string) {
-    return this.blocked.has(`${orgId}:${sha}`);
+  async isBlocked(orgId: string, shas: readonly string[]) {
+    return shas.some((sha) => this.blocked.has(`${orgId}:${sha}`));
   }
   async markReconcile(orgId: string) {
     this.marked.push(orgId);
@@ -74,6 +77,7 @@ export class FakeScreenArtStore implements ScreenArtStore {
       id: `seed-${this.rows.length}`,
       orgId,
       sha,
+      inputSha: `in-${sha}`,
       r2Key: `orgs/${orgId}/screen-art/seed.webp`,
       kind,
       contentType: 'image/webp',
