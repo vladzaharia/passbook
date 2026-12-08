@@ -17,7 +17,11 @@ export interface GuardCacheEntry {
   reads: GuardReads;
   /** Hard expiry, from the injected clock. */
   expiresAt: number;
-  /** The device's effective `staffSignIn` when the actor was built; unknown until then. */
+  /**
+   * The device's effective `staffSignIn` when the actor was built; unknown until then. Only a hint for
+   * whether a hit reads the staff row: the actor's own value is derived live on every request, so a staff
+   * change shows at once (`staff-sign-in-follows-staff.test.ts`).
+   */
   staffSignIn?: boolean;
 }
 

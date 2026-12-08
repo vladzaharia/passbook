@@ -70,10 +70,16 @@ interface Fixture {
 async function fixture(withStaff: boolean): Promise<Fixture> {
   const staff = withStaff ? await kit.staff('door') : null;
   const replacement = await kit.staff('manager');
+  // Sign-in derives on while the door has active non-practice staff (D13); with none it derives off,
+  // which is the posture where a bound person is unbound. Both people are disabled, so it reads off.
+  await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = ? WHERE id IN (?, ?)', [
+    kit.clock.now(),
+    staff?.id ?? '',
+    replacement.id,
+  ]);
   const event = await kit.event({ templateIds: [templateId] });
   const scanner = await kit.scanner({
     ...(staff ? { staffId: staff.id } : {}),
-    settings: { staffSignIn: false },
   });
   const csrf = scanner.headers['x-csrf-token'];
   if (!csrf) throw new Error('Missing scanner CSRF secret.');
@@ -230,6 +236,8 @@ async function changeAtBoundary(db: D1Database, f: Fixture, change: Change) {
         id,
       ]);
     case 'staff rebind':
+      // A person signs in, so they are active again; the door then has staff.
+      await mutate('UPDATE scan_staff SET disabled_at = NULL WHERE id = ?', [f.replacement.id]);
       return mutate(
         `UPDATE scanners SET staff_id=?,staff_since=?,staff_auth_epoch=(SELECT auth_epoch FROM scan_staff WHERE id=?),staff_seen_at=?,updated_at=updated_at+1 WHERE id=?`,
         [f.replacement.id, kit.clock.now(), f.replacement.id, kit.clock.now(), id],

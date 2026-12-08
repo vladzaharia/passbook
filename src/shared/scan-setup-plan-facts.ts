@@ -5,7 +5,7 @@ import type {
   SetupLink,
 } from './contracts/scan-setup-intent.ts';
 import { settingsOfflineVerdict } from './scan-offline.ts';
-import type { DoorFacts, SetupCheckFacts } from './scan-setup-checks.ts';
+import { acceptedCodesEmpty, type DoorFacts, type SetupCheckFacts } from './scan-setup-checks.ts';
 import type { SetupPlanContext } from './scan-setup-plan-types.ts';
 
 const linkId = (l: SetupLink) => ('ref' in l ? l.ref : l.id);
@@ -93,6 +93,7 @@ export function planCheckFacts(
     tracks: s.settings.checkIn?.mode === 'in_out',
     staffSignIn: s.settings.staffSignIn === true,
     offlineBlocked: offlineBlocked(s),
+    acceptedNone: acceptedCodesEmpty(s.settings),
     devices: s.devices.map((d) => ({
       ref: d.ref,
       name: d.name,

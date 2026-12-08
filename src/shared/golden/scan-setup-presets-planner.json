@@ -2226,7 +2226,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -2344,7 +2343,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -2474,7 +2472,6 @@
               "sun": ["10:00-12:00"]
             },
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -2594,7 +2591,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "desk",
               "offline": true,
               "whenOffline": "list"
@@ -2970,7 +2966,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -3115,7 +3110,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -3249,7 +3243,6 @@
             "hours": null,
             "settings": {
               "lookup": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -3377,7 +3370,6 @@
               "checkIn": {
                 "mode": "single"
               },
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -3499,7 +3491,6 @@
             "hours": null,
             "settings": {
               "offline": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -3620,7 +3611,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -3744,7 +3734,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -3869,7 +3858,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "offline": true,
               "whenOffline": "list"
@@ -4008,7 +3996,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -4133,7 +4120,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -4244,7 +4230,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -4367,7 +4352,6 @@
               "sun": ["10:00-12:00"]
             },
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -4484,7 +4468,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "desk"
             },
             "devices": [
@@ -4717,7 +4700,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -4844,7 +4826,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -4982,7 +4963,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -5112,7 +5092,6 @@
             "hours": null,
             "settings": {
               "lookup": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -5234,7 +5213,6 @@
               "checkIn": {
                 "mode": "single"
               },
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -5350,7 +5328,6 @@
             "hours": null,
             "settings": {
               "offline": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -5466,7 +5443,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -5585,7 +5561,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -5705,7 +5680,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -5837,7 +5811,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -5960,7 +5933,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -6069,7 +6041,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -6190,7 +6161,6 @@
               "sun": ["10:00-12:00"]
             },
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -6305,7 +6275,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "desk"
             },
             "devices": [
@@ -6534,7 +6503,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -6659,7 +6627,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -6795,7 +6762,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -6923,7 +6889,6 @@
             "hours": null,
             "settings": {
               "lookup": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -7043,7 +7008,6 @@
               "checkIn": {
                 "mode": "single"
               },
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -7157,7 +7121,6 @@
             "hours": null,
             "settings": {
               "offline": false,
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -7271,7 +7234,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -7388,7 +7350,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"
@@ -7506,7 +7467,6 @@
             "zones": [],
             "hours": null,
             "settings": {
-              "staffSignIn": false,
               "roleWithoutSignIn": "door"
             },
             "devices": [
@@ -7636,7 +7596,6 @@
             "hours": null,
             "settings": {
               "direction": "both",
-              "staffSignIn": false,
               "roleWithoutSignIn": "door",
               "checkIn": {
                 "mode": "in_out"

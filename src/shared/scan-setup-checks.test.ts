@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SCAN_SETUP_COPY } from './copy/scan-setup.ts';
 import {
+  acceptedCodesEmpty,
   type DoorFacts,
   hasErrors,
   type SetupCheckFacts,
@@ -213,5 +214,25 @@ describe('setupChecks', () => {
       ),
     );
     for (const c of all) expect(keys).toContain(c.message);
+  });
+
+  it('ACCEPTED_CODES_EMPTY: no code every level allows is an error with its copy', () => {
+    const f = facts([door({ acceptedNone: true })]);
+    const [check] = setupChecks(f);
+    expect(check).toMatchObject({
+      code: 'ACCEPTED_CODES_EMPTY',
+      level: 'error',
+      door: 'session_1',
+    });
+    expect(hasErrors(setupChecks(f))).toBe(true);
+    expect(SCAN_SETUP_COPY.checks[check?.message as keyof typeof SCAN_SETUP_COPY.checks]).toContain(
+      '{door}',
+    );
+  });
+
+  it('acceptedCodesEmpty: an empty list is empty, a stored list is not', () => {
+    expect(acceptedCodesEmpty({ checkIn: { acceptedCodes: [] } })).toBe(true);
+    expect(acceptedCodesEmpty({ checkIn: { acceptedCodes: ['qr'] } })).toBe(false);
+    expect(acceptedCodesEmpty({})).toBe(false);
   });
 });

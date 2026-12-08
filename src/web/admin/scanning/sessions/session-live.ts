@@ -6,7 +6,7 @@ import type { ScanSetupCheck } from '@/shared/contracts/scan-setup-intent.ts';
 import { admitsOf, type ScanEventDto, ScanStaffSchema } from '@/shared/contracts/scanners.ts';
 import type { ScanningSessionDetailSchema } from '@/shared/contracts/scanning-sessions.ts';
 import { settingsOfflineVerdict } from '@/shared/scan-offline.ts';
-import { type DoorFacts, setupChecks } from '@/shared/scan-setup-checks.ts';
+import { acceptedCodesEmpty, type DoorFacts, setupChecks } from '@/shared/scan-setup-checks.ts';
 import { api } from '@/web/lib/api.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useEligibleTemplates, useScanEvents } from '../scanner-api.ts';
@@ -76,6 +76,7 @@ export function liveDoorFacts(
     tracks: settings.checkIn?.mode === 'in_out',
     staffSignIn: settings.staffSignIn === true,
     offlineBlocked: verdict && !verdict.ok ? verdict.message : null,
+    acceptedNone: acceptedCodesEmpty(settings),
     devices: s.devices.map((d) => ({
       ref: d.id,
       name: d.name,

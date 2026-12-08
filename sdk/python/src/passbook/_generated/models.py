@@ -23617,7 +23617,7 @@ class ScanSetupAnswer1(_Model):
     checks: _List[ScanSetupAnswer1ChecksItem]
 
 class ScanSetupAnswer1ChecksItem(_Model):
-    code: _Literal["NO_EXIT", "NO_MANAGER", "NO_STAFF", "PLAN_MISSES_PLACE", "HOURS_DIFFER", "EVENT_NO_PASSES", "READER_BOTH", "PLACE_ON_EVENT", "TEST_ONLY", "DIRECTION_NEEDS_TRACKING", "OFFLINE_LIST_BLOCKED"] | str
+    code: _Literal["NO_EXIT", "NO_MANAGER", "NO_STAFF", "PLAN_MISSES_PLACE", "HOURS_DIFFER", "EVENT_NO_PASSES", "READER_BOTH", "PLACE_ON_EVENT", "TEST_ONLY", "DIRECTION_NEEDS_TRACKING", "OFFLINE_LIST_BLOCKED", "ACCEPTED_CODES_EMPTY"] | str
     level: _Literal["error", "warn", "info"] | str
     message: str
     params: _Dict[str, str] | None = None
@@ -23695,7 +23695,7 @@ class ScanSetupAnswer2(_Model):
     checks: _List[ScanSetupAnswer2ChecksItem]
 
 class ScanSetupAnswer2ChecksItem(_Model):
-    code: _Literal["NO_EXIT", "NO_MANAGER", "NO_STAFF", "PLAN_MISSES_PLACE", "HOURS_DIFFER", "EVENT_NO_PASSES", "READER_BOTH", "PLACE_ON_EVENT", "TEST_ONLY", "DIRECTION_NEEDS_TRACKING", "OFFLINE_LIST_BLOCKED"] | str
+    code: _Literal["NO_EXIT", "NO_MANAGER", "NO_STAFF", "PLAN_MISSES_PLACE", "HOURS_DIFFER", "EVENT_NO_PASSES", "READER_BOTH", "PLACE_ON_EVENT", "TEST_ONLY", "DIRECTION_NEEDS_TRACKING", "OFFLINE_LIST_BLOCKED", "ACCEPTED_CODES_EMPTY"] | str
     level: _Literal["error", "warn", "info"] | str
     message: str
     params: _Dict[str, str] | None = None

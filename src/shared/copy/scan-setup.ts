@@ -35,6 +35,7 @@ export const SCAN_SETUP_COPY = {
     directionNeedsTracking:
       "{door} has a direction, but its check-in type doesn't track in and out. Set it to Track in / out.",
     offlineListBlocked: "{door} can't use the offline list. {reason}",
+    acceptedCodesEmpty: '{door} accepts no code that every level allows. Widen one.',
     testOnly:
       'Test mode: these doors admit test passes only. Places and staff are shared with live.',
   },

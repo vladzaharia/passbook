@@ -207,6 +207,7 @@ export const ScanSetupCheckCodeSchema = z.enum([
   'TEST_ONLY',
   'DIRECTION_NEEDS_TRACKING',
   'OFFLINE_LIST_BLOCKED',
+  'ACCEPTED_CODES_EMPTY',
 ]);
 export type ScanSetupCheckCode = z.infer<typeof ScanSetupCheckCodeSchema>;
 

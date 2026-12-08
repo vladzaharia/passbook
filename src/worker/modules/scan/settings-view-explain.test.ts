@@ -6,6 +6,7 @@ import {
 } from '../../../shared/contracts/scan-settings-view.ts';
 import { run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
+import { explainGroups } from './settings-view-explain.ts';
 
 const fixture = scanningSessionsFixture();
 
@@ -121,5 +122,18 @@ describe('settings view because and heldBy', () => {
     for (const g of dev.groups) expect(['plan', 'staff']).not.toContain(g.heldBy);
     const org = await view(`kind=scanner&level=org&orgId=${kit.org.id}`);
     for (const g of org.groups) expect(['plan', 'staff']).not.toContain(g.heldBy);
+  });
+
+  it('keeps a checkIn key from setup beside a different one from the session', () => {
+    const groups = [{ key: 'admission' }, { key: 'acceptedCodes' }] as SettingsGroupView[];
+    explainGroups(groups, 'session', {
+      org: {},
+      setup: { checkIn: { mode: 'ticket' } },
+      session: { checkIn: { acceptedCodes: ['live'] } },
+    });
+    for (const g of groups) expect(g.because, g.key).not.toBe('baseline');
+    const alone = [{ key: 'admission' }, { key: 'acceptedCodes' }] as SettingsGroupView[];
+    explainGroups(alone, 'session', { org: {}, session: { checkIn: { acceptedCodes: ['live'] } } });
+    expect(alone[0]?.because).toBe('baseline');
   });
 });

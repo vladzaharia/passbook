@@ -20234,7 +20234,7 @@ export type ScanSetupAnswer = {
     pin: string | null;
   }>;
   checks: Array<{
-    code: "NO_EXIT" | "NO_MANAGER" | "NO_STAFF" | "PLAN_MISSES_PLACE" | "HOURS_DIFFER" | "EVENT_NO_PASSES" | "READER_BOTH" | "PLACE_ON_EVENT" | "TEST_ONLY" | "DIRECTION_NEEDS_TRACKING" | "OFFLINE_LIST_BLOCKED";
+    code: "NO_EXIT" | "NO_MANAGER" | "NO_STAFF" | "PLAN_MISSES_PLACE" | "HOURS_DIFFER" | "EVENT_NO_PASSES" | "READER_BOTH" | "PLACE_ON_EVENT" | "TEST_ONLY" | "DIRECTION_NEEDS_TRACKING" | "OFFLINE_LIST_BLOCKED" | "ACCEPTED_CODES_EMPTY";
     level: "error" | "warn" | "info";
     message: string;
     params?: Record<string, string>;
@@ -20433,7 +20433,7 @@ export type ScanSetupAnswer = {
     }>;
   }>;
   checks: Array<{
-    code: "NO_EXIT" | "NO_MANAGER" | "NO_STAFF" | "PLAN_MISSES_PLACE" | "HOURS_DIFFER" | "EVENT_NO_PASSES" | "READER_BOTH" | "PLACE_ON_EVENT" | "TEST_ONLY" | "DIRECTION_NEEDS_TRACKING" | "OFFLINE_LIST_BLOCKED";
+    code: "NO_EXIT" | "NO_MANAGER" | "NO_STAFF" | "PLAN_MISSES_PLACE" | "HOURS_DIFFER" | "EVENT_NO_PASSES" | "READER_BOTH" | "PLACE_ON_EVENT" | "TEST_ONLY" | "DIRECTION_NEEDS_TRACKING" | "OFFLINE_LIST_BLOCKED" | "ACCEPTED_CODES_EMPTY";
     level: "error" | "warn" | "info";
     message: string;
     params?: Record<string, string>;

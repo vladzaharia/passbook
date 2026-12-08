@@ -25696,7 +25696,8 @@
                         "PLACE_ON_EVENT",
                         "TEST_ONLY",
                         "DIRECTION_NEEDS_TRACKING",
-                        "OFFLINE_LIST_BLOCKED"
+                        "OFFLINE_LIST_BLOCKED",
+                        "ACCEPTED_CODES_EMPTY"
                       ]
                     },
                     "level": {
@@ -27001,7 +27002,8 @@
                         "PLACE_ON_EVENT",
                         "TEST_ONLY",
                         "DIRECTION_NEEDS_TRACKING",
-                        "OFFLINE_LIST_BLOCKED"
+                        "OFFLINE_LIST_BLOCKED",
+                        "ACCEPTED_CODES_EMPTY"
                       ]
                     },
                     "level": {

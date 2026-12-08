@@ -39,6 +39,8 @@ export interface DoorFacts {
   staffSignIn: boolean;
   /** The offline list is chosen but the settings or zone rule it out: `settingsOfflineVerdict`'s message. */
   offlineBlocked?: string | null;
+  /** The accepted codes share nothing across the levels (D5): `acceptedCodesEmpty`. */
+  acceptedNone?: boolean;
   devices: {
     ref: string;
     name: string;
@@ -75,6 +77,17 @@ function overlaps(a: readonly string[], b: readonly string[]): boolean {
   return a.flatMap(ranges).some(([s, e]) => rb.some(([s2, e2]) => s < e2 && s2 < e));
 }
 
+/**
+ * True when the door's own stored list admits no code, or cannot be read (the resolver's
+ * `accepted.none` at this level; the resolver itself stays on the server).
+ */
+export const acceptedCodesEmpty = (settings: Record<string, unknown>): boolean => {
+  const checkIn = settings.checkIn;
+  if (checkIn === null || typeof checkIn !== 'object') return false;
+  const codes = (checkIn as Record<string, unknown>).acceptedCodes;
+  return codes !== undefined && (!Array.isArray(codes) || codes.length === 0);
+};
+
 function doorChecks(door: DoorFacts, staff: SetupCheckFacts['staff']): ScanSetupCheck[] {
   const out: ScanSetupCheck[] = [];
   const at = { door: door.ref };
@@ -110,6 +123,14 @@ function doorChecks(door: DoorFacts, staff: SetupCheckFacts['staff']): ScanSetup
       level: 'error',
       message: 'offlineListBlocked',
       params: { door: door.name, reason: door.offlineBlocked },
+      ...at,
+    });
+  if (door.acceptedNone)
+    out.push({
+      code: 'ACCEPTED_CODES_EMPTY',
+      level: 'error',
+      message: 'acceptedCodesEmpty',
+      params: { door: door.name },
       ...at,
     });
   const active = staff.filter((s) => s.active);
