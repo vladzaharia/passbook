@@ -4,6 +4,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { type StaffAuthority, staffTarget } from './staff-admin.ts';
 
@@ -13,7 +14,7 @@ type StaffCapability = 'scanning:read' | 'scanning:manage';
 
 export async function membershipFor(ctx: ServiceContext, auth: AuthContext, orgId: string) {
   if (auth.kind !== 'session') throw new UnauthenticatedError();
-  return getOrgAccess(ctx, auth.userId, orgId);
+  return getOrgAccess(ctx, orgActorOf(auth), orgId);
 }
 
 export async function staffAuthority(

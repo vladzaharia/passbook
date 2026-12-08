@@ -14,6 +14,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { bindingTarget, passFacts } from './repo-tag-bindings.ts';
 import {
   orgNameOf,
@@ -179,7 +180,7 @@ export function registerTagMoreRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void
         // An org the caller cannot read passes in is not listed, and a named one is a 404.
         if (!orgId) {
           const access =
-            auth?.kind === 'session' ? await getOrgAccess(ctx, auth.userId, org.orgId) : null;
+            auth?.kind === 'session' ? await getOrgAccess(ctx, orgActorOf(auth), org.orgId) : null;
           if (!access?.capabilities.includes('passes:read')) continue;
         }
         const acting = await actingIn(c, org.orgId, 'passes:read', orgNotFound);

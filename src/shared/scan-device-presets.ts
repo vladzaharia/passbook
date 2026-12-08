@@ -7,8 +7,8 @@ import { PRESET_SPECS, type PresetSpec } from './scan-setup-presets.ts';
 
 const GROUPS = scanSettingsGroups('scanner');
 
-/** Session settings owned by another kind's screen (the guest block is the Marquee's), so no staff group. */
-const OTHER_KIND = new Set(['customer']);
+/** Session settings owned by another kind's screen (the guest block and the session's `display.customer` are the Marquee's), so no staff group. */
+export const OTHER_KIND: ReadonlySet<string> = new Set(['customer', 'display']);
 
 /** The group that owns a stored setting path (`checkIn.validFrom`, `lookup`). Throws on a path no group owns. */
 export const groupOfSetting = (path: string): string => {

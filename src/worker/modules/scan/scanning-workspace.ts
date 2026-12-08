@@ -12,6 +12,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { listMyOrgMemberships } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
@@ -76,7 +77,7 @@ export async function readableScanningPage<
     const authority = await tenantAuthorityOf(ctx, session, selection.orgId, 'scanning:read');
     return list(selection, authority);
   }
-  const memberships = await listMyOrgMemberships(ctx, session.userId);
+  const memberships = await listMyOrgMemberships(ctx, orgActorOf(session));
   const orgs = memberships.filter((membership) =>
     membership.capabilities.includes('scanning:read'),
   );

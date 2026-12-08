@@ -82,6 +82,13 @@ export async function rotateApiKey(
       .filter((r) => r.kind === 'pass_style')
       .map((r) => r.value) as Resources['passStyles'],
   };
+  // The successor keeps `org:sso`: an org sign-on session may not make it, as it may not mint one.
+  if (
+    authority.kind === 'session' &&
+    authority.amr === 'org_sso' &&
+    parseScopes(old.scopes).includes('org:sso')
+  )
+    throw new ForbiddenError('Sign in with Polaris ID to make this key.', 'ORG_SSO_SCOPE');
   // A key made before the ceiling held keeps no successor: make a new one.
   await assertSandboxCeiling(ctx.env.DB, old.org_id, parseScopes(old.scopes));
   // The successor keeps the old expiry: a credential key with none, or with more than 90 days left, is replaced, not rotated.

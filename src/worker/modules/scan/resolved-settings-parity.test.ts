@@ -16,23 +16,23 @@ import {
   type ResolvedSessionScope,
 } from './scanning-session-dto.ts';
 import { CREATION_SETTINGS } from './scanning-session-insert.ts';
+import { withOverrides } from './settings-patch.ts';
 
 const BASELINE_DERIVE: DeriveContext = {
   derived: deriveAll(BASELINE_INPUT),
   facts: { boundManager: false },
 };
 
-// The effective and projected settings as they read before the resolver (d28213a9f1), kept verbatim.
+// The effective and projected settings as they read before the resolver (C2's 9d398d7c71), kept verbatim.
 function legacyEffective(session: ScanningSessionRow, device?: ScanningDeviceRow | null) {
   try {
     const overrides = ScanDeviceOverridesSchema.safeParse(
       device ? JSON.parse(device.overrides) : {},
     );
     if (!overrides.success) return null;
-    const settings = ScannerSettingsSchema.safeParse({
-      ...JSON.parse(session.settings),
-      ...overrides.data,
-    });
+    const settings = ScannerSettingsSchema.safeParse(
+      withOverrides(JSON.parse(session.settings), overrides.data),
+    );
     return settings.success ? settings.data : null;
   } catch {
     return null;
@@ -108,6 +108,12 @@ const variants: Blob[] = [
   { tags: { assign: 'never', assignAll: 'never', chooseSeconds: 0 } },
   { customer: { greet: true, showReady: true, welcome: 'Hi' } },
   { display: { arrangement: ARRANGEMENT_KEYS[0], customer: { buddy: true } } },
+  // C2: a session's Screen group sits under a device's display, key by key.
+  {
+    display: { customer: { buddy: false, scenes: 'lively', brightness: { ready: 80, idle: 20 } } },
+  },
+  { display: { arrangement: ARRANGEMENT_KEYS[1], customer: { buddy: true, preset: 'auto' } } },
+  { display: { customer: 'nope' } },
   { future: 1, checkIn: { mode: 'unlimited' } },
   { identify: 'default', camera: 'off', appearance: 'dark', monitorAudience: 'staff' },
   { sound: true, resultFrame: null, dailyAmount: 5, direction: 'both' },
@@ -161,6 +167,9 @@ const overrideCases: (Blob | string)[] = [
   ...ARRANGEMENT_KEYS.map((arrangement) => ({ display: { arrangement } })),
   { display: { customer: { preset: 'zzz', buddy: false, scenes: 'nope' } } },
   { display: {} },
+  { display: { customer: { buddy: true } } },
+  { display: { arrangement: ARRANGEMENT_KEYS[0], customer: { scenes: 'off' } } },
+  { display: { customer: {} } },
   { follows: [STAFF_ID] },
   { identify: 'allowed', camera: 'off' },
   { reader: 'auto' },

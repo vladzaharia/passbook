@@ -2,8 +2,8 @@ import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/con
 import { AUTO } from '../../../shared/contracts/scanning-sessions-doors.ts';
 import { FIELD_KEYS, SCAN_FIELDS } from '../../../shared/scan-field-orders.ts';
 import { type RawSettings, resolve, withoutAuto } from '../../../shared/scan-resolve.ts';
-
 import type { DeriveContext } from './derive-input.ts';
+import { screenUnder, withOverrides } from './settings-patch.ts';
 
 const SETTINGS_KEYS = new Set(Object.keys(ScannerSettingsSchema.shape));
 
@@ -42,7 +42,8 @@ export function resolveScannerSettings(
 ): ScannerSettings | null {
   // A stored `auto` reads as unset (derive here), so it neither locks the read nor reaches the parse.
   const sessionRaw: RawSettings = isRecord(session) ? withoutAuto(session) : {};
-  const merged: Record<string, unknown> = { ...sessionRaw, ...device?.parsed };
+  // The device over the session, as every write of a device's settings merges them (C2).
+  const merged = device ? withOverrides(sessionRaw, device.parsed) : { ...sessionRaw };
   // A required field the session stored as `auto` takes its derived value, so it neither locks the read nor fails the parse. A field never stored still locks.
   for (const key of FIELD_KEYS) {
     const { stored, replacesGroup } = SCAN_FIELDS[key];
@@ -60,9 +61,13 @@ export function resolveScannerSettings(
   }
   // A level this build cannot read is locked as a whole, never resolved around.
   if (!ScannerSettingsSchema.safeParse(merged).success) return null;
-  // A device's `display` replaces the session's whole object, as before the resolver.
+  // A device's `display` replaces the session's, except the session's Screen group under it.
   const { display: _replaced, ...withoutDisplay } = sessionRaw;
-  const sessionLayer = device && 'display' in device.raw ? withoutDisplay : sessionRaw;
+  const under = device ? screenUnder(sessionRaw, device.raw) : undefined;
+  const sessionLayer =
+    device && 'display' in device.raw
+      ? { ...withoutDisplay, ...(under ? { display: { customer: under } } : {}) }
+      : sessionRaw;
   const resolved = resolve(
     { session: sessionLayer, device: device?.raw, facts: derive.facts },
     derive.derived,

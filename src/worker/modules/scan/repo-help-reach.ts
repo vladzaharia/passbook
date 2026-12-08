@@ -1,7 +1,6 @@
 import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all } from '../../platform/db.ts';
-import { managersStmt } from './repo-counts.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
 
 interface ReachRow {
@@ -45,9 +44,4 @@ export function reachRows(
       ...live.params,
     ],
   );
-}
-
-/** Someone who can answer a help request: a manager or desk, else an org admin (D8). */
-export async function respondersExist(db: D1Database, orgId: string): Promise<boolean> {
-  return (await managersStmt(db, orgId, true, true).first<{ has: number }>())?.has === 1;
 }

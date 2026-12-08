@@ -1603,6 +1603,18 @@
     "resource": "orgs.scimToken",
     "method": "create"
   },
+  "orgs.getOrgSso": {
+    "resource": "orgs.sso",
+    "method": "retrieve"
+  },
+  "orgs.putOrgSso": {
+    "resource": "orgs.sso",
+    "method": "update"
+  },
+  "orgs.checkOrgSso": {
+    "resource": "orgs.sso",
+    "method": "check"
+  },
   "orgs.postOrgs": {
     "resource": "platform.orgs",
     "method": "create"
@@ -4078,6 +4090,10 @@
   "scanners.getScreenPresets": {
     "resource": "scanningSessions",
     "method": "screenPresets"
+  },
+  "scanners.postScreenPreview": {
+    "resource": "scanningSessions",
+    "method": "screenPreview"
   },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",

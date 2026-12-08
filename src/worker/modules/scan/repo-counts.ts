@@ -41,19 +41,12 @@ export const identifiedTodayStmt = (db: Db, orgId: string, mode: Mode, since: nu
     [orgId, mode, since],
   );
 
-/** `adminsOk`: an org admin answers when no staff can (help only; D8). */
-export const managersStmt = (db: Db, orgId: string, deskOk = false, adminsOk = false) =>
+export const managersStmt = (db: Db, orgId: string, deskOk = false) =>
   stmt(
     db,
-    `SELECT (EXISTS (SELECT 1 FROM scan_staff
-       WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL AND practice = 0)${
-         adminsOk
-           ? ` OR EXISTS (SELECT 1 FROM org_memberships m
-       WHERE m.org_id = ? AND m.revoked_at IS NULL
-         AND EXISTS (SELECT 1 FROM json_each(m.roles) r WHERE r.value = 'org_admin'))`
-           : ''
-       }) AS has`,
-    adminsOk ? [orgId, orgId] : [orgId],
+    `SELECT EXISTS (SELECT 1 FROM scan_staff
+       WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL AND practice = 0) AS has`,
+    [orgId],
   );
 
 /** A cached count younger than this is not rewritten; every read still counts live. */

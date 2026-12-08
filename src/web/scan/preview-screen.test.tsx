@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import '../lib/test-utils.tsx';
 import { fixtureOutcome } from './machine/fixtures.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
@@ -29,5 +29,40 @@ describe('the Console shows each verdict action once', () => {
     render(<ScanPreviewScreen outcome={null} checking surface="operator" />);
     expect(screen.getByTestId('scan-checking')).toBeInTheDocument();
     expect(screen.queryByTestId('scan-verdict')).toBeNull();
+  });
+});
+
+describe('the preview pane steps', () => {
+  const verified = fixtureOutcome('ok', null, { liveCode: 'verified' });
+
+  it('idle shows neither the verdict nor Checking', () => {
+    render(<ScanPreviewScreen outcome={verified} step="idle" />);
+    expect(screen.queryByTestId('scan-verdict')).toBeNull();
+    expect(screen.queryByTestId('scan-checking')).toBeNull();
+  });
+  it('scan shows Checking, not the verdict', () => {
+    render(<ScanPreviewScreen outcome={verified} step="scan" />);
+    expect(screen.getByTestId('scan-checking')).toBeInTheDocument();
+    expect(screen.queryByTestId('scan-verdict')).toBeNull();
+  });
+  it('verdict shows the card with LiveCode, open and still under reduced motion', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: query.includes('prefers-reduced-motion: reduce'),
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          onchange: null,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+    render(<ScanPreviewScreen outcome={verified} step="verdict" />);
+    vi.unstubAllGlobals();
+    expect(screen.getByTestId('scan-verdict')).toBeInTheDocument();
+    expect(screen.getByTestId('scan-livecode-cue')).toHaveAttribute('data-expanded', 'true');
   });
 });

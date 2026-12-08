@@ -29,6 +29,7 @@ export type PlaceTable =
   | 'join_link_seals'
   | 'webhook_endpoint_secrets'
   | 'org_scim_tokens'
+  | 'org_sso_configs'
   | 'scan_push_subscriptions'
   | 'wallet_credential_versions'
   | 'wallet_provider_accounts'
@@ -148,6 +149,7 @@ export const PLACES: readonly Place[] = [
     table: 'webhook_endpoint_secrets',
     aad: (r) => credentialAad(r.pk, text(r.x1), `webhook_endpoint:${r.x2}:${r.x3}`),
   },
+  { table: 'org_sso_configs', aad: (r) => credentialAad(r.pk, text(r.x1), 'org_sso_client') },
   { table: 'org_scim_tokens', aad: (r) => credentialAad(r.pk, text(r.x1), 'org-scim-token') },
   { table: 'scan_push_subscriptions', aad: (r) => credentialAad(r.pk, text(r.x1), 'scan_push') },
   {

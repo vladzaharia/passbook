@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { acceptedCodesFor } from './accepted-codes.ts';
 import type { Derived } from './scan-derive-types.ts';
-import { emptyIntersections, readPath, resolve, STORED_ONLY, withoutAuto } from './scan-resolve.ts';
+import { type FieldKey, SCAN_FIELDS } from './scan-field-orders.ts';
+import {
+  emptyIntersections,
+  ORG_PATHS,
+  readPath,
+  resolve,
+  STORED_ONLY,
+  withoutAuto,
+} from './scan-resolve.ts';
+import { SCAN_SETTINGS_GROUPS } from './scan-settings-groups.ts';
 
 const derived = (over: Partial<Record<string, Derived>>) => ({ ...STORED_ONLY, ...over });
 
@@ -108,6 +117,26 @@ describe('resolve', () => {
     expect(r.undoWindow.value).toBe(5);
     expect(r.acceptedCodes).toEqual({ value: ['live', 'print'], source: 'org' });
     expect(readPath({ scan: { badges: { enabled: true } } }, 'scan.badges.enabled')).toBe(true);
+  });
+
+  it("reads the org's scan.resultFrame as the resultFrame field", () => {
+    const r = resolve({ org: { 'scan.resultFrame': false } }, STORED_ONLY);
+    expect(r.resultFrame).toEqual({ value: false, source: 'org' });
+    const door = resolve(
+      { org: { 'scan.resultFrame': false }, session: { resultFrame: true } },
+      STORED_ONLY,
+    );
+    expect(door.resultFrame).toEqual({ value: true, source: 'session' });
+  });
+
+  it("maps every group's org key the settings view reads", () => {
+    const groups = Object.values(SCAN_SETTINGS_GROUPS).flat();
+    for (const g of groups) {
+      const org = g.pathsAt?.org;
+      if (!org || !(g.key in SCAN_FIELDS)) continue;
+      const key = g.key as FieldKey;
+      expect(ORG_PATHS[key] ?? SCAN_FIELDS[key].stored[0], key).toBe(org[0]);
+    }
   });
 
   it('surfaces an empty intersection as a readiness code, never as an open door', () => {

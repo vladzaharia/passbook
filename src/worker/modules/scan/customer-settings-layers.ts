@@ -101,7 +101,7 @@ function screenFields(ctx: ServiceContext, orgId: string, level: string, raw: st
   return layer;
 }
 
-/** The session's own `display.customer` Buddy and scenes: the one place the wire carries them. */
+/** The session's own `display.customer` Buddy, scenes and brightness: the one place the wire carries them. */
 function sessionLook(doc: unknown): Layer {
   const layer: Layer = {};
   const customer = (doc as { display?: { customer?: unknown } }).display?.customer;
@@ -109,6 +109,7 @@ function sessionLook(doc: unknown): Layer {
   if (!parsed.success) return layer;
   if (parsed.data.buddy !== undefined) layer.buddy = parsed.data.buddy;
   if (parsed.data.scenes !== undefined) layer.scenes = parsed.data.scenes;
+  if (parsed.data.brightness !== undefined) layer.brightness = parsed.data.brightness;
   return layer;
 }
 

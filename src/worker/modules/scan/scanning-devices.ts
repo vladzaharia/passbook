@@ -49,6 +49,7 @@ import {
   resolveSessionScope,
 } from './scanning-session-dto.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
+import { withOverrides } from './settings-patch.ts';
 
 export { revokeScanner } from './scanning-device-revocation.ts';
 export { createScanningDevice };
@@ -140,8 +141,7 @@ export async function updateScanningDevice(
     );
   const settings = parentSettings
     ? ScannerSettingsSchema.parse({
-        ...parentSettings,
-        ...overrides,
+        ...withOverrides(parentSettings, overrides),
         ...(scope.restricted ? { acceptAllTemplates: false } : {}),
       })
     : null;

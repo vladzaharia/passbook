@@ -6,6 +6,9 @@
 
 /* At phone width the QR fills the sheet; the typed code and its actions sit below it. */
 @media (max-width: 639px) {
+  .wl-pair-sheet .wl-add-scan {
+    gap: 1rem;
+  }
   .wl-pair-sheet .wl-sign {
     width: 100%;
   }
