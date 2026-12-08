@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SCREEN_ART_LIMITS,
   ScreenArtEvidenceDeleteParamsSchema,
+  ScreenArtIdParamsSchema,
   ScreenArtListReadSchema,
   ScreenArtListSchema,
   ScreenArtMarkUploadFactsSchema,
@@ -86,8 +87,16 @@ describe('art DTOs', () => {
   });
   it('accepts a key name up to 120 and reads an odd createdBy as absent', () => {
     const keyName = 'k'.repeat(120);
-    expect(ScreenArtSchema.safeParse({ ...art, createdBy: { type: 'api_key', id: 'k1', keyName } }).success).toBe(true);
-    expect(ScreenArtSchema.safeParse({ ...art, createdBy: { type: 'api_key', id: 'k1', keyName: `${keyName}k` } }).success).toBe(false);
+    expect(
+      ScreenArtSchema.safeParse({ ...art, createdBy: { type: 'api_key', id: 'k1', keyName } })
+        .success,
+    ).toBe(true);
+    expect(
+      ScreenArtSchema.safeParse({
+        ...art,
+        createdBy: { type: 'api_key', id: 'k1', keyName: `${keyName}k` },
+      }).success,
+    ).toBe(false);
     expect(ScreenArtReadSchema.parse({ ...art, createdBy: 'who' }).createdBy).toBeUndefined();
   });
   it('a list read skips an unreadable item', () => {
@@ -101,12 +110,43 @@ describe('art DTOs', () => {
     expect([query.fx, query.fy]).toEqual([50, 50]);
   });
   it('reports upload refusals as image codes', () => {
-    const result = ScreenArtMarkUploadFactsSchema.safeParse({ contentType: 'image/gif', bytes: 10, width: 200, height: 200 });
+    const result = ScreenArtMarkUploadFactsSchema.safeParse({
+      contentType: 'image/gif',
+      bytes: 10,
+      width: 200,
+      height: 200,
+    });
     expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => issue.message)).toContain('IMAGE_FORMAT');
   });
   it('takes the evidence ids as params', () => {
-    expect(ScreenArtEvidenceDeleteParamsSchema.safeParse({ id: 'a', evidenceId: 'b' }).success).toBe(true);
+    expect(
+      ScreenArtEvidenceDeleteParamsSchema.safeParse({ id: 'a', evidenceId: 'b' }).success,
+    ).toBe(true);
     expect(ScreenArtEvidenceDeleteParamsSchema.safeParse({ id: 'a' }).success).toBe(false);
+  });
+  it('takes one id for quarantine and release, refusing a malformed one', () => {
+    expect(ScreenArtIdParamsSchema.safeParse({ id: art.id }).success).toBe(true);
+    expect(ScreenArtIdParamsSchema.safeParse({ id: '' }).success).toBe(false);
+    expect(ScreenArtIdParamsSchema.safeParse({ id: 'x'.repeat(65) }).success).toBe(false);
+    expect(ScreenArtIdParamsSchema.safeParse({}).success).toBe(false);
+  });
+  it('bounds a stored mark by the mark limits', () => {
+    const mark = {
+      ...art,
+      kind: 'mark',
+      contentType: 'image/png',
+      width: 512,
+      height: 512,
+      bytes: 64 * 1024,
+    };
+    expect(ScreenArtSchema.safeParse(mark).success).toBe(true);
+    const wide = ScreenArtSchema.safeParse({ ...mark, width: 513 });
+    expect(wide.error?.issues.map((issue) => issue.message)).toContain('IMAGE_SIZE');
+    const heavy = ScreenArtSchema.safeParse({ ...mark, bytes: 64 * 1024 + 1 });
+    expect(heavy.error?.issues.map((issue) => issue.message)).toContain('IMAGE_BYTES');
+    expect(
+      ScreenArtSchema.safeParse({ ...art, bytes: SCREEN_ART_LIMITS.poster.storedMaxBytes }).success,
+    ).toBe(true);
   });
 });

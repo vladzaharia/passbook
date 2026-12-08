@@ -159,7 +159,17 @@ const screenArtShape = {
   createdBy: ScreenArtCreatedBySchema,
   createdAt: z.number().int().min(0),
 };
-export const ScreenArtSchema = z.strictObject(screenArtShape);
+/** A mark stays inside the mark's stored bounds, a poster inside the poster's. */
+const withinStoredBounds = (
+  art: { kind: ScreenArtKind; width: number; height: number; bytes: number },
+  ctx: z.RefinementCtx,
+) => {
+  const limits = SCREEN_ART_LIMITS[art.kind];
+  if (art.width > limits.storedMaxSide || art.height > limits.storedMaxSide)
+    ctx.addIssue({ code: 'custom', message: 'IMAGE_SIZE' });
+  if (art.bytes > limits.storedMaxBytes) ctx.addIssue({ code: 'custom', message: 'IMAGE_BYTES' });
+};
+export const ScreenArtSchema = z.strictObject(screenArtShape).superRefine(withinStoredBounds);
 export type ScreenArt = z.infer<typeof ScreenArtSchema>;
 
 /** The list row: the same fields. */
@@ -195,7 +205,9 @@ export const ScreenArtReadSchema = z.object({
 });
 /** A list read: one unreadable item is skipped, not the whole list. */
 export const ScreenArtListReadSchema = z.object({
-  items: z.array(ScreenArtReadSchema.nullable().catch(null)).transform((items) => items.filter((item) => item !== null)),
+  items: z
+    .array(ScreenArtReadSchema.nullable().catch(null))
+    .transform((items) => items.filter((item) => item !== null)),
   nextCursor: z.string().nullable().catch(null),
 });
 
@@ -205,6 +217,8 @@ export const ScreenArtListReadSchema = z.object({
  * calling paired device only. They share no parameters.
  */
 export const ScreenArtTenantImageParamsSchema = z.strictObject({ id: IdSchema });
+/** Params of the quarantine and release routes. */
+export const ScreenArtIdParamsSchema = z.strictObject({ id: IdSchema });
 export const ScreenArtDeviceImageParamsSchema = z.strictObject({ sha: ScreenShaSchema });
 
 /** Platform takedown (`platform:orgs` with step-up). */
@@ -223,4 +237,7 @@ export const ScreenArtQuarantineSchema = z.strictObject({
 /** Release takes no body. */
 export const ScreenArtReleaseSchema = z.strictObject({});
 /** Deleting the kept evidence for a quarantined item, by a platform admin: route params, no body. */
-export const ScreenArtEvidenceDeleteParamsSchema = z.strictObject({ id: IdSchema, evidenceId: IdSchema });
+export const ScreenArtEvidenceDeleteParamsSchema = z.strictObject({
+  id: IdSchema,
+  evidenceId: IdSchema,
+});
