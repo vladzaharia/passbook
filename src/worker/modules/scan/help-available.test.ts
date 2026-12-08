@@ -67,13 +67,20 @@ describe('session.help.available', () => {
     }
   });
 
-  it('is false when no Desk or Manager can answer, and the raise refuses', async () => {
+  it('falls back to an org admin when no Desk or Manager can answer, and is false with none', async () => {
     const s = await makeHelpSession();
     await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = ? WHERE org_id = ?', [
       kit.clock.now(),
       kit.org.id,
     ]);
     const headers = (await s.device('scan')).headers;
+    expect(await availableOf(headers)).toEqual({ available: true });
+    expect((await raise(headers)).status).toBe(200);
+    await run(
+      kit.env.DB,
+      'UPDATE org_memberships SET revoked_at = ? WHERE org_id = ? AND revoked_at IS NULL',
+      [kit.clock.now(), kit.org.id],
+    );
     expect(await availableOf(headers)).toEqual({ available: false });
     expect(await code(await raise(headers))).toBe('HELP_FORBIDDEN');
   });

@@ -47,7 +47,7 @@ export function reachRows(
   );
 }
 
-/** Someone with a role that can answer a help request. */
+/** Someone who can answer a help request: a manager or desk, else an org admin (D8). */
 export async function respondersExist(db: D1Database, orgId: string): Promise<boolean> {
-  return (await managersStmt(db, orgId, true).first<{ has: number }>())?.has === 1;
+  return (await managersStmt(db, orgId, true, true).first<{ has: number }>())?.has === 1;
 }
