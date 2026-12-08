@@ -74,6 +74,15 @@ export async function getOrgScopeRows(ctx: ServiceContext, orgId: string): Promi
   return (await readScopeEntry(ctx, `org:${orgId}`)).rows;
 }
 
+/** The org's stored rows read from D1 now, and cached: for a reader that cannot trust another isolate's write has cleared its entry. */
+export async function getOrgScopeRowsFresh(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<SettingRow[]> {
+  cache.get(ctx.env.DB)?.delete(`org:${orgId}`);
+  return getOrgScopeRows(ctx, orgId);
+}
+
 /**
  * The org's settings read as a batch statement, or null while a fresh cached value exists. `always`
  * skips the cache check: another isolate's write is not seen here until the entry expires.
