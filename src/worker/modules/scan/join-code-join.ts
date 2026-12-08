@@ -88,7 +88,14 @@ export async function joinWithCode(
   });
   try {
     // A door's unpaired Scanner row is paired before any new one is made, so a full plan still joins.
-    for (const spare of await spareScanners(db, session.org_id, session.mode, session.id, 3)) {
+    for (const spare of await spareScanners(
+      db,
+      session.org_id,
+      session.mode,
+      session.id,
+      ctx.clock.now(),
+      3,
+    )) {
       const claimed = await claimSpare(ctx, door, spare);
       if (claimed) return result(spare, claimed);
     }

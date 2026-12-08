@@ -4,6 +4,7 @@ import { maxNow } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { RACE_PAIR_CREDENTIAL } from './race-tags.ts';
 import type { Credential } from './repo-scanners-pair.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 export interface JoinCodeRow {
   id: string;
@@ -67,6 +68,22 @@ export const liveJoinCodes = (db: D1Database, orgId: string, sessionId: string, 
     [orgId, sessionId, now],
   );
 
+/** How many live codes a door holds: the cap on minting counts these. */
+export const liveJoinCodeCount = async (
+  db: D1Database,
+  orgId: string,
+  sessionId: string,
+  now: number,
+): Promise<number> =>
+  (
+    await first<{ n: number }>(
+      db,
+      `SELECT COUNT(*) AS n FROM scan_join_codes
+       WHERE org_id = ? AND session_id = ? AND revoked_at IS NULL AND expires_at > ?`,
+      [orgId, sessionId, now],
+    )
+  )?.n ?? 0;
+
 export const joinCodeRow = (db: D1Database, orgId: string, sessionId: string, id: string) =>
   first<JoinCodeRow>(
     db,
@@ -84,6 +101,7 @@ export const spareScanners = async (
   orgId: string,
   mode: Mode,
   sessionId: string,
+  now: number,
   limit: number,
 ): Promise<string[]> =>
   (
@@ -94,9 +112,10 @@ export const spareScanners = async (
        WHERE s.org_id = ? AND s.mode = ? AND d.session_id = ? AND s.kind = 'device'
          AND s.device_role = 'scan' AND s.token_hash IS NULL AND s.paired_at IS NULL
          AND s.revoked_at IS NULL AND s.replaces_id IS NULL AND d.surface <> 'operator'
+         AND (s.pair_code_hash IS NULL OR s.pair_expires_at IS NULL OR s.pair_expires_at <= ?)
          AND NOT EXISTS (SELECT 1 FROM scanner_setups m WHERE m.scanner_id = s.id AND m.admin_session = 1)
        ORDER BY s.created_at, s.id LIMIT ?`,
-      [orgId, mode, sessionId, limit],
+      [orgId, mode, sessionId, now, limit],
     )
   ).map((r) => r.id);
 
@@ -121,6 +140,9 @@ export const addSpareClaim = (g: Grant, id: string, c: Credential): GrantedState
       pair_code_hash: null,
       pair_expires_at: null,
       pair_created_by: null,
+      contact_prev_at: null,
+      online_since: null,
+      ...CLEAR_STAFF_BINDING,
     },
     where: {
       id,

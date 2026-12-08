@@ -20,13 +20,19 @@ const minted = async (k: StaffLinkKit) => {
 };
 const join = async (k: StaffLinkKit, code?: string) =>
   k.call('POST', '/scan/pair', device(), { joinCode: code ?? (await minted(k)) });
-/** The Console pair sheet's own call: one unpaired Scanner row at the door. */
-const spareRow = async (k: StaffLinkKit) => {
+/** The Console pair sheet's own call: one unpaired Scanner row at the door, its pairing code left to expire. */
+const spareRow = async (k: StaffLinkKit, expired = true) => {
   const res = await k.call('POST', `/scanning-sessions/${k.sessionId}/devices`, k.admin, {
     name: 'Spare',
   });
   expect(res.status).toBe(201);
-  return ((await res.json()) as { id: string }).id;
+  const id = ((await res.json()) as { id: string }).id;
+  if (expired)
+    await run(k.kit.env.DB, 'UPDATE scanners SET pair_expires_at = ? WHERE id = ?', [
+      k.kit.clock.now() - 1,
+      id,
+    ]);
+  return id;
 };
 const limit = (k: StaffLinkKit, value: number) =>
   run(
@@ -76,7 +82,7 @@ describe('joining onto an unpaired row', () => {
     await spareRow(k);
     await limit(k, (await live(k)) ?? 0);
     expect((await join(k)).status).toBe(200);
-    expect((await join(k)).status).toBeGreaterThanOrEqual(400);
+    expect((await join(k)).status).toBe(403);
     expect(await live(k)).toBe(2);
   });
 
@@ -89,7 +95,7 @@ describe('joining onto an unpaired row', () => {
       [operator],
     );
     await limit(k, (await live(k)) ?? 0);
-    expect((await join(k)).status).toBeGreaterThanOrEqual(400);
+    expect((await join(k)).status).toBe(403);
     const row = await first<{ token_hash: string | null }>(
       k.kit.env.DB,
       'SELECT token_hash FROM scanners WHERE id = ?',
@@ -115,7 +121,7 @@ describe('joining onto an unpaired row', () => {
     await limit(k, (await live(k)) ?? 0);
     const [a, b] = [await minted(k), await minted(k)];
     const results = await Promise.all([join(k, a), join(k, b)]);
-    expect(results.filter((r) => r.status >= 400)).toHaveLength(1);
+    expect(results.filter((r) => r.status === 403)).toHaveLength(1);
     const won = results.filter((r) => r.status === 200);
     expect(won).toHaveLength(1);
     expect(await idOf(won[0] as Response)).toBe(spare);

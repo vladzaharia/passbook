@@ -4464,6 +4464,7 @@
     }
   },
   "scanners.postScanningSessionsByIdJoinCodes": {
+    "description": "Mints a join code for a scanning session. Needs the scanning:admin scope. The code and url are returned once; an Idempotency-Key replay returns them as null. At most 20 live codes per session.",
     "request": {
       "family": "staff"
     },
@@ -4475,6 +4476,7 @@
     }
   },
   "scanners.getScanningSessionsByIdJoinCodes": {
+    "description": "Lists the live join codes of a scanning session. Never returns the codes themselves. Needs the scan-setup:read scope.",
     "response": {
       "items": [
         {
@@ -4485,5 +4487,8 @@
         }
       ]
     }
+  },
+  "scanners.deleteScanningSessionsByIdJoinCodesByCodeId": {
+    "description": "Revokes a join code. Needs the scanning:write or scanning:admin scope. Stops new joins; devices that already joined keep working until removed."
   }
 }

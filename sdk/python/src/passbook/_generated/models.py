@@ -3054,6 +3054,10 @@ __all__ = [
     "ScanHostsUpdateParams",
     "ScanHostsUpdateResponse",
     "ScanHostsUpdateResult",
+    "ScanJoinCode",
+    "ScanJoinCodeCreate",
+    "ScanJoinCodeList",
+    "ScanJoinCodeListItemsItem",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
@@ -3496,6 +3500,8 @@ __all__ = [
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
     "ScanningSessionsArchiveResult",
+    "ScanningSessionsCreateJoinCodeBody",
+    "ScanningSessionsCreateJoinCodeResult",
     "ScanningSessionsCreateParams",
     "ScanningSessionsCreateParamsAccepts1",
     "ScanningSessionsCreateParamsAccepts2",
@@ -3683,6 +3689,7 @@ __all__ = [
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork",
     "ScanningSessionsKioskPresetsResult",
+    "ScanningSessionsListJoinCodesResult",
     "ScanningSessionsListResponse",
     "ScanningSessionsListResult",
     "ScanningSessionsOverrideHoursBody",
@@ -23249,6 +23256,25 @@ class ScanHostsUpdateResponse(_Model):
     active: bool
     createdAt: int
 
+class ScanJoinCode(_Model):
+    id: str
+    code: str | None
+    url: str | None
+    expiresAt: int
+
+class ScanJoinCodeCreate(_Model):
+    family: _Literal["staff", "guest"] | str
+    type: _Literal["customer", "kiosk"] | str | None = None
+
+class ScanJoinCodeList(_Model):
+    items: _List[ScanJoinCodeListItemsItem]
+
+class ScanJoinCodeListItemsItem(_Model):
+    id: str
+    family: _Literal["staff", "guest"] | str
+    expiresAt: int
+    createdAt: int
+
 class ScanLookupRow(_Model):
     passId: str
     title: str
@@ -31702,6 +31728,10 @@ ScannersUpdateResult = Scanner
 
 ScanningSessionsArchiveResult = ScanningSessionDetail
 
+ScanningSessionsCreateJoinCodeBody = ScanJoinCodeCreate
+
+ScanningSessionsCreateJoinCodeResult = ScanJoinCode
+
 ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
 
 ScanningSessionsDevicesBulkSetTypeResult = ScanningSessionsDevicesBulkSetTypeResponse
@@ -31733,6 +31763,8 @@ ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 ScanningSessionsDevicesUpdateResult = ScanningDevice
 
 ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
+
+ScanningSessionsListJoinCodesResult = ScanJoinCodeList
 
 ScanningSessionsListResult = ScanningSessionsListResponse
 

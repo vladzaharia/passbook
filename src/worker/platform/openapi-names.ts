@@ -85,6 +85,11 @@ import {
   SessionActivitySchema,
 } from '../../shared/contracts/scanning-sessions.ts';
 import {
+  ScanJoinCodeCreateSchema,
+  ScanJoinCodeListSchema,
+  ScanJoinCodeSchema,
+} from '../../shared/contracts/scanning-sessions-doors.ts';
+import {
   ReleaseResponseSchema,
   ReleaseTemplateSchema,
   ReviewResultSchema,
@@ -158,6 +163,9 @@ const names = {
   ScanFeedRow: ScanFeedRowSchema,
   ScanEventLive: ScanEventLiveSchema,
   CreatedScanner: CreatedScannerSchema,
+  ScanJoinCode: ScanJoinCodeSchema,
+  ScanJoinCodeCreate: ScanJoinCodeCreateSchema,
+  ScanJoinCodeList: ScanJoinCodeListSchema,
   Org: OrgSchema,
   OrgSummary: OrgSummarySchema,
   OrgBranding: OrgBrandingSchema,

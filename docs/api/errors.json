@@ -8541,6 +8541,15 @@
       ]
     },
     {
+      "code": "SCAN_JOIN_CODE_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_JOIN_CODE_NOT_FOUND",
       "statuses": [
         404

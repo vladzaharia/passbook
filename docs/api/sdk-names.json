@@ -4367,21 +4367,15 @@
   },
   "scanners.postScanningSessionsByIdJoinCodes": {
     "resource": "scanningSessions",
-    "method": "createJoinCode",
-    "sdk": false,
-    "reason": "Console sessions only: mints a code a device joins a door with."
+    "method": "createJoinCode"
   },
   "scanners.getScanningSessionsByIdJoinCodes": {
     "resource": "scanningSessions",
-    "method": "listJoinCodes",
-    "sdk": false,
-    "reason": "Console sessions only: lists a door's live join codes."
+    "method": "listJoinCodes"
   },
   "scanners.deleteScanningSessionsByIdJoinCodesByCodeId": {
     "resource": "scanningSessions",
-    "method": "revokeJoinCode",
-    "sdk": false,
-    "reason": "Console sessions only: revokes a door join code."
+    "method": "revokeJoinCode"
   },
   "nfc-tags.getNfcTagDevices": {
     "resource": "nfc.tagDevices",

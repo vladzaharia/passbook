@@ -38,6 +38,11 @@ export function narrowBind(
         'NOT EXISTS (SELECT 1 FROM scanner_setups m WHERE m.scanner_id = ? AND m.admin_session = 1)',
         [input.target ?? ''],
       ),
+      // A row an admin is pairing right now (a live pair code) is not spare: its code must still work.
+      tenantSql(
+        'NOT EXISTS (SELECT 1 FROM scanners x WHERE x.id = ? AND x.pair_code_hash IS NOT NULL AND (x.pair_expires_at IS NULL OR x.pair_expires_at > ?))',
+        [input.target ?? '', now],
+      ),
     ]);
   // A rebind reaches only a live device this person joined in this scanning session.
   if (staffLinkBind(input, table, named, extra, now) && input.principal.kind === 'staff_link')

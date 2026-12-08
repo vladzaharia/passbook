@@ -94,7 +94,11 @@ const CLAIM_SET = [
   'pair_code_hash',
   'pair_expires_at',
   'pair_created_by',
+  'contact_prev_at',
+  'online_since',
 ];
+/** The staff binding a claim clears (`CLEAR_STAFF_BINDING`): any `staff_*` column, to null (the epoch to 0). */
+const isStaffBinding = (c: string) => c.startsWith('staff_');
 const CLAIM_WHERE = [
   'id',
   'kind',
@@ -118,7 +122,17 @@ function claimBind(
   now: number,
 ): void {
   only(Object.keys(named), CLAIM_WHERE, 'scanners');
-  only(Object.keys(set), CLAIM_SET, 'scanners');
+  only(
+    Object.keys(set).filter((c) => !isStaffBinding(c)),
+    CLAIM_SET,
+    'scanners',
+  );
+  for (const [c, v] of Object.entries(set))
+    if (isStaffBinding(c) && v !== (c === 'staff_auth_epoch' ? 0 : null))
+      throw override(`A join code clears ${c} when it claims a row.`);
+  for (const c of ['contact_prev_at', 'online_since'])
+    if (c in set && set[c] !== null)
+      throw override(`A join code clears ${c} when it claims a row.`);
   if (named.id !== target) throw override('A join code claims its own scanner: id is the target.');
   if (named.device_role !== 'scan' || named.kind !== 'device')
     throw override('A join code claims a scan device only.');

@@ -4,10 +4,11 @@ import type {
   ScanJoinCodeListItem,
 } from '../../../shared/contracts/scanning-sessions-doors.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { hashJoinCode, JOIN_CODE_TTL_MS, newJoinCode } from './join-code.ts';
+import { hashJoinCode, JOIN_CODE_TTL_MS, JOIN_CODES_PER_DOOR, newJoinCode } from './join-code.ts';
 import {
   adminActorOf,
   adminGrant,
@@ -19,6 +20,7 @@ import {
   addJoinCodeInsert,
   type JoinCodeRow,
   joinCodeRow,
+  liveJoinCodeCount,
   liveJoinCodes,
   revokeJoinCodeUpdate,
 } from './repo-join-codes.ts';
@@ -43,6 +45,8 @@ export async function mintJoinCode(
   origin: string,
   authority: TenantPassWrite,
   ip: string | null,
+  settle?: Settle<ScanJoinCode>,
+  committed?: () => void,
 ): Promise<ScanJoinCode> {
   // A guest code needs its own screen and setup rows, which a staff door join does not create.
   if (input.family !== 'staff')
@@ -52,6 +56,11 @@ export async function mintJoinCode(
       'SCAN_JOIN_FAMILY_UNSUPPORTED',
     );
   const now = ctx.clock.now();
+  if ((await liveJoinCodeCount(ctx.env.DB, session.org_id, session.id, now)) >= JOIN_CODES_PER_DOOR)
+    throw new ConflictError(
+      'This door has 20 live join codes. Revoke one or wait for it to expire.',
+      'SCAN_JOIN_CODE_LIMIT',
+    );
   const id = ctx.ids.id();
   const code = newJoinCode();
   const expiresAt = now + JOIN_CODE_TTL_MS;
@@ -85,8 +94,10 @@ export async function mintJoinCode(
       detail: { codeId: id, family: input.family, expiresAt },
     }),
   );
-  await grantedBatchWith(ctx.env.DB, [g], []);
-  return { id, code, url: `${origin}/scan#join=${code}`, expiresAt };
+  const made = { id, code, url: `${origin}/scan#join=${code}`, expiresAt };
+  await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []);
+  committed?.();
+  return made;
 }
 
 export async function listJoinCodes(

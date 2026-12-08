@@ -30425,6 +30425,106 @@
           "pairing"
         ]
       },
+      "ScanJoinCode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 8,
+            "maxLength": 32
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "url",
+          "expiresAt"
+        ]
+      },
+      "ScanJoinCodeCreate": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "guest"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "kiosk"
+            ]
+          }
+        },
+        "required": [
+          "family"
+        ],
+        "additionalProperties": false
+      },
+      "ScanJoinCodeList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "family": {
+                  "type": "string",
+                  "enum": [
+                    "staff",
+                    "guest"
+                  ]
+                },
+                "expiresAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "family",
+                "expiresAt",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "ScanEvent": {
         "type": "object",
         "properties": {
@@ -267254,6 +267354,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -267742,6 +267843,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -268151,6 +268253,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -269006,6 +269109,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -269422,6 +269526,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -287015,6 +287120,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -287383,6 +287489,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -300024,6 +300131,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -300374,6 +300482,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -300724,6 +300833,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -301063,6 +301173,17 @@
     },
     "/api/v1/scanning-sessions/{id}/join-codes": {
       "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
         "summary": "Mint a join code for a door",
         "tags": [
           "scanners"
@@ -301084,27 +301205,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "family": {
-                    "type": "string",
-                    "enum": [
-                      "staff",
-                      "guest"
-                    ]
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "customer",
-                      "kiosk"
-                    ]
-                  }
-                },
-                "required": [
-                  "family"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ScanJoinCodeCreate"
               },
               "example": {
                 "family": "staff"
@@ -301118,33 +301219,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "code": {
-                      "type": "string",
-                      "minLength": 8,
-                      "maxLength": 32
-                    },
-                    "url": {
-                      "type": "string",
-                      "format": "uri"
-                    },
-                    "expiresAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "code",
-                    "url",
-                    "expiresAt"
-                  ]
+                  "$ref": "#/components/schemas/ScanJoinCode"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000031",
@@ -301169,20 +301244,20 @@
         "operationId": "scanners.postScanningSessionsByIdJoinCodes",
         "x-sdk": {
           "resource": "scanningSessions",
-          "method": "createJoinCode",
-          "sdk": false,
-          "reason": "Console sessions only: mints a code a device joins a door with."
+          "method": "createJoinCode"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
+        "description": "Mints a join code for a scanning session. Needs the scanning:admin scope. The code and url are returned once; an Idempotency-Key replay returns them as null. At most 20 live codes per session.",
         "x-sign-in": "idp",
         "x-codes": [
+          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
@@ -301190,6 +301265,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_MODE_LIVE_ONLY",
           "UNAUTHENTICATED",
@@ -301198,6 +301274,17 @@
         ]
       },
       "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
         "summary": "Live join codes of a door (never the codes)",
         "tags": [
           "scanners"
@@ -301220,46 +301307,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "family": {
-                            "type": "string",
-                            "enum": [
-                              "staff",
-                              "guest"
-                            ]
-                          },
-                          "expiresAt": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "createdAt": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "family",
-                          "expiresAt",
-                          "createdAt"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "items"
-                  ]
+                  "$ref": "#/components/schemas/ScanJoinCodeList"
                 },
                 "example": {
                   "items": [
@@ -301288,20 +301336,17 @@
         "operationId": "scanners.getScanningSessionsByIdJoinCodes",
         "x-sdk": {
           "resource": "scanningSessions",
-          "method": "listJoinCodes",
-          "sdk": false,
-          "reason": "Console sessions only: lists a door's live join codes."
+          "method": "listJoinCodes"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
+        "description": "Lists the live join codes of a scanning session. Never returns the codes themselves. Needs the scan-setup:read scope.",
         "x-sign-in": "idp",
         "x-codes": [
+          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
@@ -301316,7 +301361,23 @@
     },
     "/api/v1/scanning-sessions/{id}/join-codes/{codeId}": {
       "delete": {
-        "summary": "Revoke a join code",
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
+        "summary": "Revoke a join code: stops new joins, devices already joined stay until removed",
         "tags": [
           "scanners"
         ],
@@ -301360,26 +301421,22 @@
         "operationId": "scanners.deleteScanningSessionsByIdJoinCodesByCodeId",
         "x-sdk": {
           "resource": "scanningSessions",
-          "method": "revokeJoinCode",
-          "sdk": false,
-          "reason": "Console sessions only: revokes a door join code."
+          "method": "revokeJoinCode"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
+        "description": "Revokes a join code. Needs the scanning:write or scanning:admin scope. Stops new joins; devices that already joined keep working until removed.",
         "x-sign-in": "idp",
         "x-codes": [
+          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
-          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
@@ -302011,6 +302068,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -302392,6 +302450,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -302773,6 +302832,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -307960,6 +308020,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -308291,6 +308352,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -311403,6 +311465,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -311802,6 +311865,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -312201,6 +312265,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -313465,6 +313530,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
@@ -313796,6 +313862,7 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_LIMIT",
           "SCAN_JOIN_CODE_NOT_FOUND",
           "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",

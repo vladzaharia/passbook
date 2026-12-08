@@ -19555,6 +19555,27 @@ export type ScanHostsUpdateResponse = {
   createdAt: number;
 };
 
+export type ScanJoinCode = {
+  id: string;
+  code: string | null;
+  url: string | null;
+  expiresAt: number;
+};
+
+export type ScanJoinCodeCreate = {
+  family: "staff" | "guest";
+  type?: "customer" | "kiosk";
+};
+
+export type ScanJoinCodeList = {
+  items: Array<{
+    id: string;
+    family: "staff" | "guest";
+    expiresAt: number;
+    createdAt: number;
+  }>;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;

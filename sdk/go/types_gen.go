@@ -23136,6 +23136,29 @@ type ScanHostsUpdateResponse struct {
 
 type ScanHostsUpdateResult = ScanHostsUpdateResponse
 
+type ScanJoinCode struct {
+	ID        string  `json:"id"`
+	Code      *string `json:"code"`
+	URL       *string `json:"url"`
+	ExpiresAt int64   `json:"expiresAt"`
+}
+
+type ScanJoinCodeCreate struct {
+	Family string  `json:"family"`
+	Type   *string `json:"type,omitempty"`
+}
+
+type ScanJoinCodeList struct {
+	Items []ScanJoinCodeListItemsItem `json:"items"`
+}
+
+type ScanJoinCodeListItemsItem struct {
+	ID        string `json:"id"`
+	Family    string `json:"family"`
+	ExpiresAt int64  `json:"expiresAt"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
 type ScanLookupRow struct {
 	PassID       string  `json:"passId"`
 	Title        string  `json:"title"`
@@ -26570,6 +26593,10 @@ type ScanningSessionWindow struct {
 
 type ScanningSessionsArchiveResult = ScanningSessionDetail
 
+type ScanningSessionsCreateJoinCodeBody = ScanJoinCodeCreate
+
+type ScanningSessionsCreateJoinCodeResult = ScanJoinCode
+
 type ScanningSessionsCreateParams struct {
 	OrgID    string                                `json:"orgId"`
 	Name     string                                `json:"name"`
@@ -27949,6 +27976,8 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
 }
 
 type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
+
+type ScanningSessionsListJoinCodesResult = ScanJoinCodeList
 
 type ScanningSessionsListQuery struct {
 	Cursor        *string `json:"cursor,omitempty"`

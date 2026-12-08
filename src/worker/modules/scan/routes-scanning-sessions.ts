@@ -40,8 +40,8 @@ registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
-guard(scanningSessionsRoutes, requireTenantSession);
 registerJoinCodes(scanningSessionsRoutes);
+guard(scanningSessionsRoutes, requireTenantSession);
 register(
   scanningSessionsRoutes,
   'scanners',

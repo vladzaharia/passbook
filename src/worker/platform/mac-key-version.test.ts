@@ -40,6 +40,7 @@ describe('MAC root version', () => {
       'join-link-token.v1',
       'scan-pin',
       'scan-pair-code.v1',
+      'scan-join-code.v1',
       'scan-asset-grant-v2',
     ])
       expect(await mac(await derivedHmacKey(pinned, label))).not.toBe(

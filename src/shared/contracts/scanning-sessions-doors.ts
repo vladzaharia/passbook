@@ -68,11 +68,11 @@ export const ScanJoinCodeCreateSchema = z
   });
 export type ScanJoinCodeCreate = z.infer<typeof ScanJoinCodeCreateSchema>;
 
-/** Shown once; the server keeps only its hash. */
+/** Shown once; the server keeps only its hash. Both are null when an `Idempotency-Key` replays the mint. */
 export const ScanJoinCodeSchema = z.object({
   id: IdSchema,
-  code: ScanJoinCodeValueSchema,
-  url: z.url(),
+  code: ScanJoinCodeValueSchema.nullable(),
+  url: z.url().nullable(),
   expiresAt: TimestampSchema,
 });
 export type ScanJoinCode = z.infer<typeof ScanJoinCodeSchema>;
