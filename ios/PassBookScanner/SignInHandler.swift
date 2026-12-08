@@ -49,6 +49,8 @@ final class SignInHandler: BridgeHandler {
     private var context: BridgeContext?
     /// The exchange request was loaded and its page has not settled yet.
     private var exchangeLoading = false
+    /// The exchange navigation itself has started; only then can its completion settle it.
+    private var exchangeStarted = false
 
     private final class Flow {
         let request: SignInRequest
@@ -107,17 +109,26 @@ final class SignInHandler: BridgeHandler {
         return .cancel
     }
 
-    func pageStarted() { abandon() }
-    func webContentTerminated() { abandon(); settleExchange() }
-    func teardown() { abandon(); settleExchange() }
+    func pageStarted() {
+        abandon()
+        if exchangeLoading { exchangeStarted = true }
+    }
+    func webContentTerminated() { abandon(); settleExchange(force: true) }
+    func teardown() { abandon(); settleExchange(force: true) }
     func pageLoaded() { settleExchange() }
     func pageFailed(_ error: Error) { settleExchange() }
 
+    /// Device-mode page reset: ends a pending flow and its sheet, never an exchange that is loading. The
+    /// exchange navigation's own start runs this reset, and its binding cookie must survive until it settles.
+    func dismissSheet() { abandon() }
+
     /// The exchange load came back (any page, any status): the server clears the cookie only on some paths,
-    /// so the app drops it too.
-    private func settleExchange() {
-        guard exchangeLoading else { return }
+    /// so the app drops it too. Only the exchange navigation's own completion settles it, not a page start;
+    /// `force` is for the page or the app going away.
+    private func settleExchange(force: Bool = false) {
+        guard exchangeLoading, exchangeStarted || force else { return }
         exchangeLoading = false
+        exchangeStarted = false
         let port = port
         Task { @MainActor in await port?.clearBindingCookie() }
     }

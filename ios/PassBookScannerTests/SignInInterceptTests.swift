@@ -143,6 +143,7 @@ final class SignInInterceptTests: XCTestCase {
         await handler.running?.value
         XCTAssertEqual(web.loads.count, 1)
         XCTAssertEqual(web.clears, 0, "the exchange request still needs it")
+        handler.pageStarted()
         handler.pageLoaded()
         await yieldUntil { web.clears > 0 }
         XCTAssertEqual(web.clears, 1)
@@ -157,6 +158,7 @@ final class SignInInterceptTests: XCTestCase {
         let handler = make()
         handler.handle(message(), reply: emitter)
         await handler.running?.value
+        handler.pageStarted()
         handler.pageFailed(NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet))
         await yieldUntil { web.clears > 0 }
         XCTAssertEqual(web.clears, 1)
@@ -173,6 +175,54 @@ final class SignInInterceptTests: XCTestCase {
             await yieldUntil { web.clears > 0 }
             XCTAssertEqual(web.clears, 1)
         }
+    }
+
+    private func exchanging() async -> SignInHandler {
+        auth.immediate = .callback(returnLink())
+        let handler = make()
+        handler.handle(message(), reply: emitter)
+        await handler.running?.value
+        XCTAssertEqual(web.loads.count, 1)
+        return handler
+    }
+
+    func testTheDeviceModeSheetDismissLeavesALoadingExchangeAlone() async throws {
+        let handler = await exchanging()
+        handler.dismissSheet()
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(web.clears, 0)
+        handler.pageStarted()
+        handler.dismissSheet()
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(web.clears, 0)
+        handler.pageLoaded()
+        await yieldUntil { web.clears > 0 }
+        XCTAssertEqual(web.clears, 1)
+    }
+
+    func testTheExchangePageStartDoesNotClearTheCookie() async throws {
+        let handler = await exchanging()
+        handler.pageStarted()
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(web.clears, 0)
+    }
+
+    func testDismissSheetEndsAPendingFlowAndClearsTheCookie() async throws {
+        let handler = make()
+        handler.handle(message(), reply: emitter)
+        await settle(handler)
+        handler.dismissSheet()
+        await yieldUntil { web.clears > 0 }
+        XCTAssertEqual(web.clears, 1)
+        XCTAssertEqual(auth.cancels, 1)
+        XCTAssertFalse(handler.inFlight)
+    }
+
+    func testRealTeardownDuringTheExchangeStillClearsTheCookie() async throws {
+        let handler = await exchanging()
+        handler.teardown()
+        await yieldUntil { web.clears > 0 }
+        XCTAssertEqual(web.clears, 1)
     }
 
     func testAPageLoadWithNoExchangeClearsNothing() async throws {
