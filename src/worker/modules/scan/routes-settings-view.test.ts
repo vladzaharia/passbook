@@ -234,6 +234,43 @@ describe('GET /screen-settings and /screen-presets', () => {
     await expectProblem(await get(at('scanner'), asAdmin), 404, 'SCANNER_NOT_FOUND');
   });
 
+  it('never lets a serve-everything handler reach a revoked, foreign or other-mode device', async () => {
+    const { kit, fake } = fixture;
+    const session = await fixture.parent('ServesAll');
+    const own = await makeScanner(kit.fx, { orgId: kit.org.id });
+    const foreign = await makeScanner(kit.fx, { orgId: (await makeOrg(kit.fx)).id });
+    const testMode = await makeScanner(kit.fx, { orgId: kit.org.id, mode: 'test' });
+    handlers.scanner = { ...fakeHandler('scanner'), serves: () => true };
+    const asAdmin = fake.admin();
+    const at = (id: string) => `/screen-settings?kind=scanner&level=setup&deviceId=${id}`;
+    const inSession = (id: string) =>
+      `/screen-settings?kind=scanner&level=device&sessionId=${session.id}&deviceId=${id}`;
+    await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      own.id,
+    ]);
+    for (const id of [own.id, foreign.id, testMode.id]) {
+      await expectProblem(await get(at(id), asAdmin), 404, 'SCANNER_NOT_FOUND');
+      await expectProblem(await get(inSession(id), asAdmin), 404, 'SCANNING_DEVICE_NOT_FOUND');
+    }
+  });
+
+  it('answers 404 when a handler serves check throws', async () => {
+    const { kit, fake } = fixture;
+    const screen = await makeScanner(kit.fx, { orgId: kit.org.id });
+    handlers.scanner = {
+      ...fakeHandler('scanner'),
+      serves: () => {
+        throw new Error('bad settings json');
+      },
+    };
+    await expectProblem(
+      await get(`/screen-settings?kind=scanner&level=setup&deviceId=${screen.id}`, fake.admin()),
+      404,
+      'SCANNER_NOT_FOUND',
+    );
+  });
+
   it('serves an org sign-on session in its own org only', async () => {
     const { kit, fake } = fixture;
     const user = await makeUser(kit.fx);

@@ -17,6 +17,7 @@ import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { effectiveSessionSettings } from './scanning-session-dto.ts';
+import { CREATION_SETTINGS } from './scanning-session-insert.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { operatorSettingsHandler, scannerSettingsHandler } from './settings-view-staff.ts';
 
@@ -448,20 +449,31 @@ describe('scanner and operator settings view', () => {
     expect(await look({ checkIn: { mode: 'unlimited' }, lookup: true })).toBeUndefined();
   });
 
-  it('never reads a preset session as a different preset', async () => {
+  it('reads a created session as no preset, and each preset session as itself or null', async () => {
     const { kit } = fixture;
     const { session } = await setup('PresetsAll');
+    const created = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect(created.presets.find((p) => p.gallery === 'look')).toBeUndefined();
+    const resolved: Record<string, string | null> = {};
     for (const id of galleryIds('scanner', 'look') ?? []) {
       const spec = (PRESET_SPECS as Readonly<Record<string, PresetSpec | undefined>>)[id];
       if (!spec?.fills) continue;
       await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
-        JSON.stringify(spec.more),
+        JSON.stringify({ ...CREATION_SETTINGS, ...spec.more }),
         session.id,
       ]);
       const v = await view(`kind=scanner&level=session&sessionId=${session.id}`);
-      const found = v.presets.find((p) => p.gallery === 'look');
-      if (found) expect(found.id).toBe(id);
+      resolved[id] = v.presets.find((p) => p.gallery === 'look')?.id ?? null;
     }
+    expect(resolved).toEqual({
+      club: 'club',
+      capacity: 'capacity',
+      conference: 'conference',
+      counter: 'counter',
+      gates: null,
+      pickup: null,
+      front_desk: null,
+    });
   });
 
   it('shows the operator the same groups under its own kind', async () => {
