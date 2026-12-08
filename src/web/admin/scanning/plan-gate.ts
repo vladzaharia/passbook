@@ -8,10 +8,14 @@ import { useMode } from '@/web/lib/mode.ts';
 export const APPROVALS_KEY: EntitlementKey = 'scanning.approvals';
 
 /**
- * Whether the org holds `key` now. True while unread or when the read fails (the server still
+ * Whether the org holds `key` now (a level key: at least `want`). True while unread or when the read fails (the server still
  * refuses), and always in Test, where the plan check is waived.
  */
-export function useEntitled(orgId: string | undefined, key: EntitlementKey): boolean {
+export function useEntitled(
+  orgId: string | undefined,
+  key: EntitlementKey,
+  want?: string,
+): boolean {
   const mode = useMode();
   const own = useQuery({
     queryKey: ['orgs', 'entitlements', orgId ?? null, mode],
@@ -26,5 +30,5 @@ export function useEntitled(orgId: string | undefined, key: EntitlementKey): boo
   });
   if (mode !== 'live' || !own.data) return true;
   const item = own.data.items.find((i) => i.key === key);
-  return entitledValue(key, item?.value);
+  return entitledValue(key, item?.value, want);
 }

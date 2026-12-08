@@ -14,6 +14,7 @@ import {
 import { CheckInFields } from '../check-in-fields.tsx';
 import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
+import { useNfcReaderOption } from '../reader-options.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
 import { AdmitsRules } from './admits-rules.tsx';
 import type { SessionDraft as ScannerDraft } from './draft.ts';
@@ -82,6 +83,7 @@ function SessionDefaults({
   draft: ScannerDraft;
   set: (patch: Partial<ScannerDraft>) => void;
 }) {
+  const nfc = useNfcReaderOption(draft.orgId);
   return (
     <SectionHead icon={Monitor} title="Device defaults" id="session-defaults">
       <SegmentedControl
@@ -102,6 +104,7 @@ function SessionDefaults({
             options={[
               { value: 'none', label: 'Camera' },
               { value: 'barcode', label: 'Hardware / keyboard scanner' },
+              nfc,
             ]}
           />
         )}

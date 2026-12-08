@@ -175,6 +175,35 @@ describe('the input bar controls show only when they work', () => {
     expect(nfcEnabled(sessionOf({ reader: 'camera' }))).toBe(false);
   });
 
+  describe('a device that reads NFC itself', () => {
+    const withInputs = (settings: object, inputs?: object) =>
+      ({ scanner: { settings }, inputs }) as never;
+    const controls = (settings: object, nfc: Device['nfc'], inputs?: object) =>
+      barControlsOf(barFactsOf(withInputs(settings, inputs), { ...live, nfc }));
+
+    it('shows the control when the reader is none', () => {
+      expect(controls({ reader: 'none' }, 'sheet').nfc).toBe('read');
+      expect(controls({ reader: 'none' }, 'continuous').nfc).toBe('toggle');
+      expect(nfcEnabled(withInputs({ reader: 'none' }), 'sheet')).toBe(true);
+    });
+
+    it('leaves a barcode reader as it was', () => {
+      expect(controls({ reader: 'barcode' }, 'sheet').nfc).toBeNull();
+      expect(nfcEnabled(withInputs({ reader: 'barcode' }), 'sheet')).toBe(false);
+    });
+
+    it('is off when the plan turns NFC off', () => {
+      expect(controls({ reader: 'none' }, 'sheet', { nfc: false }).nfc).toBeNull();
+      expect(controls({ reader: 'nfc' }, 'sheet', { nfc: false }).nfc).toBeNull();
+    });
+
+    it('shows with reader nfc as before, and not without device NFC', () => {
+      expect(controls({ reader: 'nfc' }, 'sheet').nfc).toBe('read');
+      expect(controls({ reader: 'none' }, null).nfc).toBeNull();
+      expect(nfcEnabled(withInputs({ reader: 'none' }))).toBe(false);
+    });
+  });
+
   it('an iPhone opens its sheet for a staff badge read whatever the event NFC setting says', () => {
     const off = factsOf({ reader: 'barcode' }, { nfc: 'sheet' });
     expect(off.nfc.enabled).toBe(false);

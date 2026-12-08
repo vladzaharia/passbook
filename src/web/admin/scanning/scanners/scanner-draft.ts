@@ -45,7 +45,7 @@ export interface ScannerDraft {
   approvals: 'managers' | 'desk';
   /** Full is final at this door, for every role. */
   hardLimit: boolean;
-  reader: 'none' | 'barcode';
+  reader: 'none' | 'barcode' | 'nfc';
   lookup: boolean;
   dailyAmount: number | null;
   checkIn: CheckInPolicy;
@@ -103,8 +103,7 @@ export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
     letInAgain: s.settings.letInAgain,
     approvals: s.settings.approvals ?? 'managers',
     hardLimit: s.settings.hardLimit ?? false,
-    // NFC stays off this wave; a scanner already set to it shows as no reader until it is changed.
-    reader: s.settings.reader === 'barcode' ? 'barcode' : 'none',
+    reader: s.settings.reader,
     lookup: s.settings.lookup,
     dailyAmount: s.settings.dailyAmount,
     checkIn: s.settings.checkIn ?? {},
