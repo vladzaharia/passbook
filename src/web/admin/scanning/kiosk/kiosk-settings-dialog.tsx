@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { BRIGHTNESS_COPY } from '@/shared/copy/screen-brightness.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import {
   Callout,
@@ -13,6 +14,7 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { BrightnessEditor } from '@/web/ui/settings/brightness-editor.tsx';
 import { WeekGrid } from '@/web/ui/week-grid/week-grid.tsx';
 import { DEFAULT_HOURS } from '../sessions/session-hours.ts';
 import { useUpdateKiosk } from './kiosk-api.ts';
@@ -30,12 +32,14 @@ export function KioskSettingsDialog({
   sessionId,
   device,
   settings,
+  timeZone,
   open,
   onOpenChange,
 }: {
   sessionId: string;
   device: ScanningDevice;
   settings: KioskDeviceSettings;
+  timeZone: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -195,6 +199,15 @@ export function KioskSettingsDialog({
             label="Sound"
             checked={draft.sound}
             onCheckedChange={(sound) => set({ sound })}
+          />
+        </FieldGroup>
+        <FieldGroup title={BRIGHTNESS_COPY.section}>
+          <BrightnessEditor
+            value={draft.brightness}
+            error={check.errors.brightness}
+            source={settings.brightness ? 'device' : 'default'}
+            timeZone={timeZone}
+            onChange={(brightness) => set({ brightness })}
           />
         </FieldGroup>
       </div>

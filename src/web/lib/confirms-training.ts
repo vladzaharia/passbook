@@ -19,3 +19,13 @@ export function resetPracticeConfirm(name: string): ConfirmCopy {
     typed: false,
   };
 }
+
+/** Leaving the Print staff kit for the session page drops the unsaved choices. */
+export function leaveKitConfirm(): ConfirmCopy {
+  return {
+    title: 'Leave Print staff kit?',
+    confirmLabel: 'Leave',
+    description: 'Your unsaved choices are lost.',
+    typed: false,
+  };
+}

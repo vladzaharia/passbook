@@ -100,6 +100,15 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once(
+    'setup',
+    [
+      'scanners.getScanningSessionsByIdTrainingSetup',
+      'scanners.putScanningSessionsByIdTrainingSetup',
+    ],
+    'saved staff kit setup (roles, modules, house rules); holds no secret',
+    { at: [''], types: ['object'] },
+  ),
+  once(
     'idempotencyKey',
     ['scan.postScanBatch', 'scan.postScanKioskBatch'],
     'echo of the client own batch item key',

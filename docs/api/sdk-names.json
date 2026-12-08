@@ -4281,6 +4281,18 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "scanners.getScanningSessionsByIdTrainingSetup": {
+    "resource": "scanningSessions",
+    "method": "inspectTrainingSetup",
+    "sdk": false,
+    "reason": "Console only; an API key cannot call it."
+  },
+  "scanners.putScanningSessionsByIdTrainingSetup": {
+    "resource": "scanningSessions",
+    "method": "saveTrainingSetup",
+    "sdk": false,
+    "reason": "Console only; an API key cannot call it."
+  },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
     "resource": "scanningSessions",
     "method": "downloadDoorGuide"
