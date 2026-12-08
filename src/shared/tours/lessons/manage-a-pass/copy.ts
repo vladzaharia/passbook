@@ -38,6 +38,6 @@ export const COPY = {
     unvoidBody: 'Press Unvoid.',
     strongTitle: 'Stronger tools',
     strongBody:
-      'Remove from Wallet, New code and Delete are in More. Each reaches the phone or every scanner at once.',
+      'Open More. Remove from Wallet, New code and Delete are there. Each reaches the phone or every scanner at once.',
   },
 } as const;

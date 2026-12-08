@@ -137,13 +137,8 @@ describe('anchors are rendered', () => {
   };
   const rendered = (id: string) => {
     if (src.includes(`data-tour="${id}"`) || src.includes(`data-tour={kit ? '${id}'`)) return true;
-    if (id.startsWith('pass-tab-'))
-      return (
-        src.includes(['data-tour={`pass-tab-$', '{value}`}'].join('')) &&
-        src.includes(`['${id.slice(9)}',`)
-      );
-    if (id.startsWith('pass-act-'))
-      return src.includes(['data-tour={`pass-act-$', '{d.id}`}'].join(''));
+    // Dynamic anchors spell their ids as quoted literals in the braces so tools/check-tours.ts sees them.
+    if (new RegExp(`data-tour=\\{[^}]*'${id}'`).test(src)) return true;
     return false;
   };
 
