@@ -20605,6 +20605,7 @@ export type ScanSetupsCreateResponse = {
     eventId?: string;
     zoneIds?: Array<string>;
   } | null;
+  revision: number;
   pairing: {
     code: string;
     url: string;
@@ -20658,6 +20659,7 @@ export type ScanSetupsListResponse = {
       eventId?: string;
       zoneIds?: Array<string>;
     } | null;
+    revision: number;
   }>;
   nextCursor: string | null;
 };
@@ -20707,6 +20709,7 @@ export type ScanSetupsRetrieveResponse = {
     eventId?: string;
     zoneIds?: Array<string>;
   } | null;
+  revision: number;
 };
 
 export type ScanSetupsUpdateParams = {
@@ -20909,6 +20912,7 @@ export type ScanSetupsUpdateParams = {
     eventId?: string;
     zoneIds?: Array<string>;
   } | null;
+  revision?: number;
 };
 
 export type ScanSetupsUpdateResponse = {
@@ -20956,6 +20960,7 @@ export type ScanSetupsUpdateResponse = {
     eventId?: string;
     zoneIds?: Array<string>;
   } | null;
+  revision: number;
 };
 
 export type ScanStaff = {
