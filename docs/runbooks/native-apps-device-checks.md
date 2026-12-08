@@ -67,7 +67,7 @@ adb logcat -c && adb logcat -s PassBook:V
 | Read-back on Android built-in | Record: does it need a lift and re-tap (yes or no)? Decides follow-up 1b |
 | Read-back on USB ACR1252U and ACR1552U | Record: does it need a lift and re-tap (yes or no)? Decides follow-up 1b |
 | Abort before the tap | The sheet or overlay closes and the job shows aborted |
-| Refused on BLE (ACR1555U or any Bluetooth reader) | The job refuses with the transport message and sends no frame |
+| Refused on BLE (ACR1555U or any Bluetooth reader) | The Console does not offer that device for Key tags |
 
 ## 3. Screen brightness (G15)
 
@@ -85,7 +85,7 @@ Expected per device type: Customer screen, Monitor and Kiosk ramp. Scanner and S
 | Lock and unlock | Original brightness restored on unlock |
 | App switch and back inside 300 ms | Original brightness restored, no flash |
 | Quit mid-ramp, relaunch | Original brightness restored at launch |
-| Stage Manager with an external display | The page gets `UNSUPPORTED`; the external screen is untouched |
+| Stage Manager with the app on an external display | The iPad's own brightness does not change; the Customer screen dims with its overlay instead |
 | Kiosk changed to Scanner mid-ramp | Original brightness restored at once |
 
 ### Android
