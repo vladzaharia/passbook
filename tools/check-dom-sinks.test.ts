@@ -72,8 +72,8 @@ describe('check-dom-sinks', () => {
   });
 
   it('reports file and line', () => {
-    expect(findSinks('assets/error-scenes/buddy-rig.js', 'a;\nsvg.innerHTML = m;')[0]).toMatch(
-      /^assets\/error-scenes\/buddy-rig\.js:2: html: /,
+    expect(findSinks('assets/scene-rig/buddy-rig.js', 'a;\nsvg.innerHTML = m;')[0]).toMatch(
+      /^assets\/scene-rig\/buddy-rig\.js:2: html: /,
     );
   });
 

@@ -1,12 +1,12 @@
 // Shipped web code runs under `style-src 'self'` and Trusted Types (public/_headers, platform/security-headers.ts):
 // an HTML string sink throws and an injected <style> or style attribute is refused. jsdom enforces neither, so
 // this reads the source. Run in `npm run check:rules`. CSSOM writes (`el.style.x = …`, `setProperty`) and classes
-// are fine; svg goes through ui/svg-markup.tsx or createElementNS (ui/error-stage/host.ts for the error scenes).
+// are fine; svg goes through ui/svg-markup.tsx or createElementNS (ui/scene-rig/host.ts for the rig's scenes).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-export const ROOTS = ['src/web', 'src/shared', 'assets/error-scenes', 'public'];
+export const ROOTS = ['src/web', 'src/shared', 'assets/error-scenes', 'assets/scene-rig', 'public'];
 const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
 const SKIP = /\.test\.[jt]sx?$|\.d\.ts$/;
 
