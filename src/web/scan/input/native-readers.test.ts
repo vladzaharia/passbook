@@ -371,6 +371,15 @@ describe('native readers', () => {
       s.ev({ event: 'readerError', reader: 'r-0123abcd', code: 'APDU_REFUSED' });
       expect(s.r.armed()).toBeNull();
       expect(s.errors).toHaveLength(1);
+      expect(s.sent.at(-1)).toEqual({ op: 'readerArm', reader: 'r-0123abcd', intent: 'read' });
+    });
+    it('a reader that drops from the list while armed sends the disarm too', () => {
+      const s = setup();
+      ready(s);
+      s.r.armWrite('r-0123abcd', 'h', s.state.now + 5000);
+      s.ev({ event: 'readers', readers: [] });
+      expect(s.r.armed()).toBeNull();
+      expect(s.sent.at(-1)).toEqual({ op: 'readerArm', reader: 'r-0123abcd', intent: 'read' });
     });
   });
 

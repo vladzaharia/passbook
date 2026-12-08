@@ -153,7 +153,8 @@ export function createNativeReaders(deps: NativeReadersDeps) {
   };
   const dropReader = (id: string) => {
     dropSessions(id);
-    if (armed?.reader === id) disarm(false);
+    // The app keeps the arm open for minutes, which holds Android's built-in NFC off.
+    if (armed?.reader === id) disarm();
   };
 
   const arm = (
@@ -294,7 +295,7 @@ export function createNativeReaders(deps: NativeReadersDeps) {
           break;
         }
         case 'readerError':
-          if (e.reader && armed?.reader === e.reader) disarm(false);
+          if (e.reader && armed?.reader === e.reader) disarm();
           deps.onError?.({ id: e.id, reader: e.reader, code: e.code });
           break;
         case 'readerFound':
