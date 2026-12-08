@@ -10,7 +10,6 @@ import { StepUpGate } from '../ui/step-up-gate.tsx';
 import '../styles/app.css';
 import { platformSessionQuery } from './boot/use-platform-session.ts';
 import { applyAppearance, bootAppearance, followAppearance } from './platform/appearance.ts';
-import { connectPageBridge } from './platform/page-bridge.ts';
 import { ScanApp } from './scan-app.tsx';
 import { prefetchScanErrorCard } from './ui/scan-error-card.tsx';
 
@@ -24,7 +23,10 @@ z.config({ jitless: true });
 installInputModality();
 installChunkReload();
 // One native connection for the page's life (scanner, customer screen, kiosk); null on the web.
-connectPageBridge();
+// Loaded after the first paint so its schemas stay out of the first load; the app only speaks after `hello`.
+if ((globalThis as { PassBookNative?: unknown }).PassBookNative) {
+  setTimeout(() => void import('./platform/page-bridge.ts').then((m) => m.connectPageBridge()), 0);
+}
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
