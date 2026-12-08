@@ -2,8 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
+import { KEY_UI_COPY as KEY } from '@/shared/copy/tag-keying-ui.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { json } from '@/web/lib/test-utils.tsx';
+import { json, membershipFixture } from '@/web/lib/test-utils.tsx';
 import {
   AXE_MATRIX,
   axeAt,
@@ -37,6 +38,51 @@ const base = (items: unknown[] = [tagFixture(), personTag()]) => ({
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('Tags card, Key and link', () => {
+  const keyHandlers = (manage: boolean) => ({
+    ...base(),
+    '/api/v1/orgs/memberships/me': () =>
+      json({
+        items: [
+          membershipFixture('o1', {
+            capabilities: manage ? ['scanning:manage', 'passes:operate'] : ['passes:operate'],
+          }),
+        ],
+        nextCursor: null,
+      }),
+    '/api/v1/nfc/keysets': () =>
+      page([
+        {
+          id: 'k2',
+          name: 'Blank keying',
+          slug: 'abcd1234',
+          diversify: false,
+          perTag: true,
+          pageKeying: true,
+          createdAt: 1,
+          disabledAt: null,
+          versions: [],
+        },
+      ]),
+    '/api/v1/nfc/tag-devices': () => page([]),
+  });
+
+  it('opens the dialog with the pass prefilled', async () => {
+    const user = userEvent.setup();
+    renderTags(<TagsCard pass={pass()} readOnly={false} />, keyHandlers(true));
+    await user.click(await screen.findByRole('button', { name: KEY.entryForPass }));
+    expect(await screen.findByRole('dialog', { name: KEY.titleForPass })).toBeInTheDocument();
+    expect(screen.getByText('Maya Okafor')).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+  });
+
+  it('is absent without the right to manage scanning', async () => {
+    renderTags(<TagsCard pass={pass()} readOnly={false} />, keyHandlers(false));
+    await screen.findByRole('list', { name: TAG_COPY.card });
+    expect(screen.queryByRole('button', { name: KEY.entryForPass })).toBeNull();
+  });
+});
 
 describe('Tags card', () => {
   it('lists pass and person-wide tags in the shared words', async () => {
