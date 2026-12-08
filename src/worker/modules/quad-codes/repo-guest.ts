@@ -4,14 +4,7 @@ import { exists, notExists } from '../../platform/authority-cond.ts';
 import { gt, inList, lte, orNull } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
-import {
-  insertQuadRow,
-  type QuadPlan,
-  type QuadRow,
-  type QuadRowRaw,
-  retireQuadRows,
-  toRow,
-} from './repo.ts';
+import { insertQuadRow, type QuadPlan, type QuadRow, type QuadRowRaw, toRow } from './repo.ts';
 
 export interface GuestRow extends QuadRow {
   mode: Mode;
@@ -46,7 +39,11 @@ export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now
       when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
     });
   // A guest pass has no static code: its live one goes with the guest row's arrival.
-  retireQuadRows(g, plan.passId, 'pass', now);
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { pass_id: plan.passId, source: 'pass', retired_at: null },
+    ...(oldId ? { when: [exists('pass_quad_codes', { id: oldId, retired_at: now })] } : {}),
+  });
   insertQuadRow(
     g,
     plan,

@@ -131,6 +131,26 @@ describe('swapping a guest row', () => {
     expect(await live(pass.id)).toEqual(before);
   });
 
+  it('leaves the static code alone when the swap is refused', async () => {
+    const { pass } = await issue();
+    const id = await rowId(pass.id);
+    await run(kit.env.DB, 'UPDATE pass_quad_codes SET retired_at = 1 WHERE id = ?', [id]);
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, gen, salt, key_version, created_at)
+       SELECT 'static-' || id, org_id, mode, 'pass', pass_id, 'STATIC' || quad_ref, 0, 0, key_version, created_at
+       FROM pass_quad_codes WHERE id = ?`,
+      [id],
+    );
+    await swap(pass, id);
+    const [row] = await all<{ n: number }>(
+      kit.env.DB,
+      "SELECT COUNT(*) AS n FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [pass.id],
+    );
+    expect(row?.n).toBe(1);
+  });
+
   it('does not add a second live row when another rotation won', async () => {
     const { pass } = await issue();
     const id = await rowId(pass.id);
