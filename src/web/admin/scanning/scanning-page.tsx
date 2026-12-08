@@ -200,7 +200,7 @@ function ScopedScanningPage({
         {bare ? null : (
           <TabsList aria-label="Scanning">
             {SCANNING_TABS.map((t) => (
-              <TabsTrigger key={t} value={t}>
+              <TabsTrigger key={t} value={t} data-tour={t === 'staff' ? 'st-tab' : undefined}>
                 {LABEL[t]}
               </TabsTrigger>
             ))}

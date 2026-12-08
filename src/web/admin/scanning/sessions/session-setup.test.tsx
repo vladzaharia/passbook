@@ -223,6 +223,38 @@ describe('session page header', () => {
   });
 });
 
+describe('lesson anchors', () => {
+  const tour = (id: string) => document.querySelector(`[data-tour="${id}"]`);
+
+  it('carries the run-the-session targets on an active session', async () => {
+    await open(setup());
+    await screen.findByRole('button', { name: 'Pair devices' });
+    for (const id of [
+      'ss-setup',
+      'ss-devices',
+      'ss-activity',
+      'ss-tonight',
+      'ss-more',
+      'ss-scan-admin',
+    ]) {
+      expect(tour(id), id).not.toBeNull();
+    }
+    expect(tour('ss-resume')).toBeNull();
+  });
+
+  it('puts ss-resume on a paused session only, not an ended one', async () => {
+    await open(setup(make({ status: 'paused' })));
+    await screen.findByText('Check-ins are paused on every device.');
+    expect(tour('ss-resume')).not.toBeNull();
+  });
+
+  it('leaves ss-resume off an ended session', async () => {
+    await open(setup(make({ status: 'ended' })));
+    await screen.findByText('This session has ended.');
+    expect(tour('ss-resume')).toBeNull();
+  });
+});
+
 describe('session page checks', () => {
   it('brings NO_EXIT back when the exit device is revoked', async () => {
     const s = setup();

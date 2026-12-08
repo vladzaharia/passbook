@@ -14,11 +14,14 @@ import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { pageStaffBadgeStates, staffBadgeStates } from './badge-onboarding.ts';
 import { HOUR_MS } from './override-caps.ts';
+import { practiceGate, practiceTestOnly } from './practice-staff.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { approverGrantCountsSince } from './repo-override.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { isPracticeStaff } from './repo-practice-sam.ts';
-import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
+import { ownPracticeStaffId, practiceOwnerOf } from './repo-practice-staff.ts';
+import { getStaffAdmin, type ScanStaffRow, staffSlot } from './repo-staff.ts';
+import { getStaffBase } from './repo-staff-base.ts';
 import { staffLinkOf, staffLinks } from './repo-staff-link.ts';
 import {
   decodeStaffCursor,
@@ -48,10 +51,19 @@ export async function staffRateLimit(ctx: ServiceContext, userId: string, write:
 }
 
 /** The staff row in the named organization, before any tenant authority exists for it. */
-export async function staffTarget(ctx: ServiceContext, orgId: string, id: string) {
-  const staff = await getStaff(ctx.env.DB, orgId, id);
-  // Sam Practice is not a Console account: no PIN reset, role edit or badge/account link reaches it.
-  if (staff && (await isPracticeStaff(ctx.env.DB, orgId, id))) return null;
+export async function staffTarget(
+  ctx: ServiceContext,
+  orgId: string,
+  id: string,
+  practiceOwner?: string,
+) {
+  const staff = await getStaffAdmin(ctx.env.DB, orgId, id);
+  // Practice rows are not Console accounts: no PIN reset, role edit or badge/account link reaches them,
+  // except the learner's own through the practice routes.
+  if (staff && (await isPracticeStaff(ctx.env.DB, orgId, id))) {
+    const owner = practiceOwner ? await practiceOwnerOf(ctx.env.DB, orgId, id) : null;
+    return owner && owner.created_by === practiceOwner ? staff : null;
+  }
   return staff;
 }
 
@@ -115,7 +127,12 @@ async function committedAccount(
       overridesThisHour(ctx, authority.orgId),
     );
     const [staff] = result.items;
-    if (staff) return { ...staff, overridesThisHour: result.beside?.get(id) ?? 0 };
+    if (staff)
+      return {
+        ...staff,
+        ...(await practiceFlag(ctx, authority, id)),
+        overridesThisHour: result.beside?.get(id) ?? 0,
+      };
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.warn('scan.staff_activity_unavailable', { orgId: authority.orgId, code: error.code });
@@ -123,6 +140,20 @@ async function committedAccount(
   const base = await getStaffBase(ctx.env.DB, authority.orgId, id);
   if (!base) throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   return { ...base, pinLockedToday: false, locked: false, today: 0, lastScan: null };
+}
+
+/** The marks of the learner's own practice row: the flag, when it was made and by whom. */
+const practiceFields = (own: { created_at: number; created_by: string }) => ({
+  practice: true as const,
+  createdAt: own.created_at,
+  createdBy: own.created_by,
+});
+
+/** `practice: true` on the learner's own practice row, read only for the caller's own account. */
+async function practiceFlag(ctx: ServiceContext, authority: StaffAuthority, id: string) {
+  if (authority.mode !== 'test') return {};
+  const own = await ownPracticeStaffId(ctx.env.DB, authority.orgId, authority.userId);
+  return own?.id === id ? practiceFields(own) : {};
 }
 
 /** Overrides each manager granted in the last hour, the window the hourly budget counts. */
@@ -168,12 +199,15 @@ export async function listStaff(
     return { states, overrides, links };
   });
   // `hasMore` and `nextCursor` are present only when there is more.
+  const own =
+    mode === 'test' ? await ownPracticeStaffId(ctx.env.DB, orgId, authority.userId) : null;
   const last = result.items.at(-1);
   const { states, overrides, links } = result.beside ?? {};
   return result.authorized
     ? {
         items: result.items.map((i) => ({
           ...i,
+          ...(own?.id === i.id ? practiceFields(own) : {}),
           badgeState: states?.get(i.id) ?? 'none',
           link: links?.get(i.id) ?? null,
           overridesThisHour: overrides?.get(i.id) ?? 0,
@@ -208,6 +242,7 @@ export async function getStaffMember(
   const { states, overrides, link } = result.beside;
   return {
     ...staff,
+    ...(await practiceFlag(ctx, authority, id)),
     badgeState: states.get(id) ?? 'none',
     link,
     overridesThisHour: overrides.get(id) ?? 0,
@@ -222,6 +257,7 @@ export async function createStaff(
   input: CreateStaff,
 ) {
   assertAuthority(authority, session, input.orgId, mode, 'scanning:manage');
+  if (input.practice && mode !== 'test') throw practiceTestOnly();
   const capture = newCapture({ userId: authority.userId, authority, orgId: input.orgId, mode });
   const plan = await planStaff(ctx, input);
   const g = adminGrant(
@@ -230,7 +266,7 @@ export async function createStaff(
     authority.userId,
     authority,
     input.orgId,
-    [staffSlot()],
+    input.practice ? [] : [staffSlot()],
     STAFF_CODES,
     plan.id,
   );
@@ -252,7 +288,8 @@ export async function updateStaff(
   input: UpdateStaff,
 ) {
   assertAuthority(authority, session, observed.orgId, mode, 'scanning:manage');
-  await commitStaffUpdate(ctx, authority.userId, authority, observed, input);
+  const practice = await practiceGate(ctx, authority, observed.orgId, observed.id);
+  await commitStaffUpdate(ctx, authority.userId, authority, observed, input, null, practice);
   return committedStaff(ctx, session, authority, observed.id);
 }
 
@@ -265,5 +302,17 @@ export async function resetStaffPin(
   holdsOrgManage = false,
 ) {
   assertAuthority(authority, session, staff.orgId, authority.mode, 'scanning:manage');
-  return { pin: await commitPinReset(ctx, authority.userId, authority, staff, holdsOrgManage) };
+  const practice = await practiceGate(ctx, authority, staff.orgId, staff.id);
+  return {
+    pin: await commitPinReset(
+      ctx,
+      authority.userId,
+      authority,
+      staff,
+      holdsOrgManage,
+      null,
+      undefined,
+      practice,
+    ),
+  };
 }

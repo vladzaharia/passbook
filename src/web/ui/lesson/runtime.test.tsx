@@ -19,8 +19,9 @@ const h = vi.hoisted(() => ({
     keepMade: vi.fn(),
     discardMade: vi.fn(),
   },
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
   save: vi.fn(),
+  templateRoots: [['admin', 'templates']] as const,
 }));
 
 const DEF = {
@@ -43,9 +44,12 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../../../generated/tour-loaders.ts', () => ({
   LESSON_LOADERS: { 'rehearsal-sample': async () => ({ lesson: DEF }) },
 }));
-vi.mock('../../../generated/lesson-adapters.ts', () => ({ ENTITY_ADAPTERS: {} }));
+vi.mock('../../../generated/lesson-adapters.ts', () => ({
+  ENTITY_ADAPTERS: { template: async () => ({ adapter: { roots: h.templateRoots } }) },
+}));
 vi.mock('./practice-api.ts', () => h.api);
 vi.mock('../toaster.tsx', () => ({ toast: h.toast }));
+vi.mock('../../lib/session.ts', () => ({ useSession: () => ({ authed: { user: { id: 'u1' } } }) }));
 vi.mock('./progress.ts', () => ({ useSetLessonProgress: () => h.save }));
 vi.mock('./panel.tsx', () => ({ LessonPanel: () => <div>panel</div> }));
 vi.mock('../tour/engine/spotlight.tsx', () => ({ Spotlight: () => null }));
@@ -101,7 +105,7 @@ function mount(over: Partial<LessonRuntimeProps> = {}) {
   const wrap = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
-  return { props, ...render(<LessonRuntime {...props} />, { wrapper: wrap }) };
+  return { props, qc, ...render(<LessonRuntime {...props} />, { wrapper: wrap }) };
 }
 
 beforeEach(() => {
@@ -124,6 +128,13 @@ describe('LessonRuntime', () => {
     expect(h.api.makeKit).toHaveBeenCalledWith('o1', 'rehearsal-sample', ['template']);
     expect(h.engine?.start).toHaveBeenCalledOnce();
     expect(h.engine?.start.mock.calls[0]?.[1]).toEqual({ context: null, resume: undefined });
+  });
+
+  it('refetches the lists of a kind once its kit piece is made', async () => {
+    const { qc } = mount();
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    await flush();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'templates'] });
   });
 
   it('makes the next chapter pieces when a chapter is saved', async () => {
@@ -215,6 +226,37 @@ describe('LessonRuntime', () => {
     await flush();
     expect(h.toast.success).toHaveBeenCalledWith('Kept 2 items');
     expect(h.toast.success).toHaveBeenCalledWith('Discarded 1 item');
+  });
+
+  it('hands the mark promise to the store, and toasts when the server refuses', async () => {
+    h.api.markMade.mockRejectedValue(new Error('no'));
+    mount();
+    await flush();
+    const mark = { name: 'x', kind: 'pass', id: 'p1' };
+    await expect(dep('onMade')('rehearsal-sample', mark)).rejects.toThrow('no');
+    dep('onMarkFailed')('rehearsal-sample', new Error('no'));
+    expect(h.toast.error).toHaveBeenCalledWith(
+      expect.any(Error),
+      'Could not save that step. Try again',
+      undefined,
+      'lesson-mark-failed',
+    );
+  });
+
+  it('takes the error toast down when a mark saves', async () => {
+    mount();
+    await flush();
+    dep('onMarkSaved')('rehearsal-sample');
+    expect(h.toast.dismiss).toHaveBeenCalledWith('lesson-mark-failed');
+  });
+
+  it('shows one toast for a failing step: every failure replaces the same id', async () => {
+    mount();
+    await flush();
+    dep('onMarkFailed')('rehearsal-sample', new Error('a'));
+    dep('onMarkFailed')('rehearsal-sample', new Error('b'));
+    const ids = h.toast.error.mock.calls.map((c: unknown[]) => c[3]);
+    expect(ids).toEqual(['lesson-mark-failed', 'lesson-mark-failed']);
   });
 
   it('says so when a discard leaves items behind', async () => {

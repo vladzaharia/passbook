@@ -14,7 +14,10 @@ export function StaffBanner({
   onCreate: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-border bg-surface-raised p-4">
+    <div
+      data-tour="st-banner"
+      className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-border bg-surface-raised p-4"
+    >
       <p className="text-sm text-fg-muted">
         Shared by Live and Test. Counts show {mode === 'test' ? 'Test' : 'Live'} scans today, not
         undone.
@@ -24,7 +27,7 @@ export function StaffBanner({
           <Button variant="outline" onClick={onUntagged}>
             Reset untagged PINs
           </Button>
-          <Button iconStart={<Plus aria-hidden />} onClick={onCreate}>
+          <Button data-tour="st-add" iconStart={<Plus aria-hidden />} onClick={onCreate}>
             Add staff
           </Button>
         </div>

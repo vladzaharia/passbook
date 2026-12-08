@@ -131,4 +131,37 @@ export const consoleRows: readonly FenceRow[] = [
     body: {},
     watch: ['scanning_sessions', 'session'],
   },
+  {
+    method: 'GET',
+    path: '/scanning-sessions/{session}/training-setup',
+    watch: ['scanning_sessions', 'session'],
+  },
+  {
+    method: 'PUT',
+    path: '/scanning-sessions/{session}/training-setup',
+    body: {
+      setup: {
+        roles: ['scanner'],
+        preset: 'gym',
+        modulesOn: [],
+        modulesOff: [],
+        houseRules: [],
+        contacts: [],
+        replacedRows: {},
+        requirePractice: 'offer',
+      },
+      controls: {
+        pieces: ['door_guide'],
+        stations: { door: 2 },
+        cards: {},
+        paper: 'letter',
+        cardStock: 'badge_insert',
+        cover: 'panel',
+        size: 'standard',
+        motif: 'none',
+      },
+      printed: false,
+    },
+    watch: ['scanning_sessions', 'session'],
+  },
 ];

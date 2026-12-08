@@ -66,6 +66,7 @@ export async function undo(
     actor.actorKey,
     req.idempotencyKey,
     scanId,
+    actor.mode,
     req.approval?.staffId,
   );
   if (read.existing) return replayUndo(ctx, actor, scanId, read.existing);

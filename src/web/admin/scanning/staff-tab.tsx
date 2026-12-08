@@ -12,6 +12,7 @@ import { useNow } from '../../ui/rel-time.tsx';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
 import { useBadgePolicy } from './badges/badge-policy.ts';
 import { StaffListSchema } from './badges/use-badge-person.ts';
+import { PrintKitEntry } from './sessions/print-kit-entry.tsx';
 import { StaffBanner } from './staff-banner.tsx';
 import {
   type ScanStaff,
@@ -127,6 +128,11 @@ function OrganizationStaff({
   const bare = !staff.isPending && !staff.isError && all.length === 0 && !q;
   return (
     <div className="grid gap-4">
+      {canManage ? (
+        <div className="flex justify-end">
+          <PrintKitEntry orgId={orgId} />
+        </div>
+      ) : null}
       {staff.data?.pages[0]?.pinOnlyOff ? (
         <StaffPinOnlyNotice orgId={orgId} canTurnOn={canTurnOnPinOnly} onTurnedOn={refresh} />
       ) : null}
@@ -175,22 +181,24 @@ function OrganizationStaff({
               }}
             />
           )}
-          <StaffRoster
-            rows={rows}
-            now={now}
-            zone={zone}
-            policy={policy}
-            canManage={canManage}
-            loading={staff.isPending || settling}
-            fetching={staff.isFetching && !staff.isPending}
-            hasMore={narrowed ? false : staff.hasNextPage}
-            loadingMore={staff.isFetchingNextPage}
-            onLoadMore={() => void staff.fetchNextPage()}
-            searching={Boolean(q) || trained !== 'any'}
-            training={training.byId}
-            setDialog={setDialog}
-            onBadge={canRead ? openBadge : undefined}
-          />
+          <div data-tour="st-list">
+            <StaffRoster
+              rows={rows}
+              now={now}
+              zone={zone}
+              policy={policy}
+              canManage={canManage}
+              loading={staff.isPending || settling}
+              fetching={staff.isFetching && !staff.isPending}
+              hasMore={narrowed ? false : staff.hasNextPage}
+              loadingMore={staff.isFetchingNextPage}
+              onLoadMore={() => void staff.fetchNextPage()}
+              searching={Boolean(q) || trained !== 'any'}
+              training={training.byId}
+              setDialog={setDialog}
+              onBadge={canRead ? openBadge : undefined}
+            />
+          </div>
         </>
       )}
       {canManage && (dialog?.type === 'create' || dialog?.type === 'edit') ? (

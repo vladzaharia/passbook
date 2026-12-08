@@ -6,6 +6,7 @@ import {
   type OrgRole,
 } from '../../../shared/contracts/org-membership.ts';
 import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
+import { isExampleAddress } from '../../../shared/email.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { Actor } from '../../platform/actor.ts';
 import type { AuthContext } from '../../platform/auth.ts';
@@ -33,6 +34,7 @@ import { memberDto, parseRoles } from './access.ts';
 import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
 import { invitationEmail } from './invitation-email.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
+import { assertPracticeAddress } from './practice-guard.ts';
 import {
   insertInvitation,
   membersLimit,
@@ -201,6 +203,7 @@ export async function inviteOrgMember(
   if (!parsed.success) throw new ValidationError();
   keyGrantGuard(actor, parsed.data.roles);
   await assertRolesEntitled(ctx, orgId, parsed.data.roles);
+  await assertPracticeAddress(ctx, auth, orgId, parsed.data.email);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();
   const token = `${INVITE_PREFIX.member}${ctx.ids.token(32)}`;
@@ -220,7 +223,9 @@ export async function inviteOrgMember(
     row,
     auditOf(actor, orgId, 'org_invitation.create', 'org_invitation', row.id),
   );
-  await deliverInvitation(ctx, actor, orgId, row.id, row.email, parsed.data.roles, token);
+  // A practice invitation (Test mode, example.com) is stored and never mailed.
+  if (!(auth.mode === 'test' && isExampleAddress(row.email)))
+    await deliverInvitation(ctx, actor, orgId, row.id, row.email, parsed.data.roles, token);
   return {
     id: row.id,
     orgId,
