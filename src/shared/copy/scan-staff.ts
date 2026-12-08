@@ -5,6 +5,7 @@ export const SCAN_STAFF_COPY = {
   checking: 'Checking',
   notYou: 'Not you? Pick your name',
   usePin: 'Use PIN only',
+  byName: 'Sign in by name',
   count: '{n} of {len} digits.',
   resetTitle: 'New PIN',
   resetFirst: 'Your PIN is shared. Get a new one.',

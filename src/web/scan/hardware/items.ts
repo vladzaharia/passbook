@@ -99,7 +99,7 @@ export function wedgeItem(live: LiveHardware): HardwareItem {
   if (seen && live.now - seen < WEDGE_ACTIVE_MS)
     return item('wedge', 'active', { ...(read ? { detail: read } : {}), ...test });
   const attached =
-    live.native?.externalReader.connected ||
+    live.native?.externalReader?.connected ||
     nativeEntries(live.native, 'keyboard').some((e) => !e.builtIn && e.connected);
   if (seen || attached) return item('wedge', 'ready', { detail: read ?? C.connected, ...test });
   return item('wedge', 'missing', test);

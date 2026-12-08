@@ -159,7 +159,8 @@ export interface ScanState {
   queue: { pending: number; oldestAt: number | null; conflicts: number };
   offline: { mode: OfflineMode; listAt: number | null; syncing: boolean };
   reader: { kind: 'none' | 'barcode' | 'nfc'; lastAt: number | null; badLayout: number };
-  undo: { scanId: string; key: string; since: number } | null;
+  /** `pin`: the server asked for the signed-in person's PIN; the sheet shows until it is sent or cancelled. */
+  undo: { scanId: string; key: string; since: number; pin?: { note?: PinNote } } | null;
   /** At most 20, pruned on every event. */
   ignore: Ignore[];
   /** At most 20, newest first. */
@@ -203,6 +204,7 @@ export type ScanEvent =
   | { type: 'disarm' }
   /** `approval` is a Manager's PIN when the undo policy requires one. */
   | { type: 'undo'; scanId: string; approval?: Approval }
+  | { type: 'undo.cancel' }
   | { type: 'undone'; key: string; outcome: ScanOutcome }
   | { type: 'dismiss' }
   | { type: 'tick' } // a deadline from `nextDeadline()` passed

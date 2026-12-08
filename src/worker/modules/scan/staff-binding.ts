@@ -7,6 +7,7 @@ import {
 } from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
+import { SHARED_REACH_CONFIRM_MS } from '../../../shared/contracts/scan-help-events.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -192,6 +193,12 @@ function endReason(
   return false;
 }
 
+/** A Manager who signed in by PIN alone acts as door staff until their PIN was confirmed in the last 2 minutes. */
+const doorCapped = (scanner: ScannerRow, staff: ScanStaffRow, now: number): boolean =>
+  scanner.staffPinKind === 'door' &&
+  staff.role === 'manager' &&
+  (scanner.staffConfirmedAt === null || now - scanner.staffConfirmedAt > SHARED_REACH_CONFIRM_MS);
+
 /**
  * The staff member signed in on a scanner, or null. `staff` is the row read for `scanner.staffId`
  * (null when none was read because the binding expired). Ends the binding when it expired or the
@@ -229,7 +236,7 @@ export async function boundStaff(
   return {
     id: staff.id,
     name: staff.name,
-    role: staff.role,
+    role: doorCapped(scanner, staff, now) ? 'door' : staff.role,
     updatedAt: staff.updatedAt,
     pinResetRequired: staff.pinResetRequired,
     identify: staff.identify,

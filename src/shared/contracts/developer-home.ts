@@ -15,6 +15,7 @@ export const SANDBOX_KEY_SCOPES = MINTABLE_SCOPES.filter(
     s !== 'api-keys:write' &&
     s !== 'scans:write' &&
     s !== 'billing:write' &&
+    s !== 'screen-art:write' &&
     s !== 'assistant:run' &&
     s !== 'zapier:hooks' &&
     !(CREDENTIAL_SCOPES as readonly string[]).includes(s) &&
