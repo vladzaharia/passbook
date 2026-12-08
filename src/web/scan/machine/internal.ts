@@ -55,7 +55,7 @@ export interface MachineState extends ScanState {
   /** Which signatures resolved to which pass, and when each pass was last read (INPUTS 3.2). */
   ident?: PassIdent;
   /** The verdict a read cut in; a same-pass answer for that read puts it back untouched (INPUTS 3.3). */
-  verdictHold?: { inputId: string; loop: Loop; ignore: Ignore[] };
+  verdictHold?: { inputId: string; loop: Loop; ignore: Ignore[]; overlay: ScanState['overlay'] };
 }
 
 export interface Out {

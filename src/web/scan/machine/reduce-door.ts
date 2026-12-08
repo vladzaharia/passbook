@@ -22,6 +22,7 @@ export function toReady(s: MachineState, env: Env): Out {
         ? { s: 'paused', reason: s.pausedReason }
         : { s: 'ready', since: env.now, hint: 0 },
       ignore: settleShown(s.ignore, env.now),
+      verdictHold: undefined,
       pausedReason: undefined,
       pausedAt: s.pausedReason ? env.now : undefined,
       lastActivity: env.now,

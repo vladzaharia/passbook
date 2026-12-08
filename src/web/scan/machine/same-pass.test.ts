@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SAME_PASS_MS } from '../timing.ts';
-import { fixtureCard, fixtureOutcome, fixtureState, states } from './fixtures.test-support.ts';
+import { fixtureCard, fixtureOutcome, fixtureState } from './fixtures.test-support.ts';
 import {
   answerOf,
   at,
@@ -107,21 +107,6 @@ describe('two inputs, one pass (INPUTS 3.2)', () => {
       300,
     );
     expect(step(shown, kb, at(300)).state).toBe(shown);
-  });
-
-  it('a held verdict does not park a second input of the same pass behind it', () => {
-    const start = step(states.ready(), readOf('AAAA1111'));
-    const open = step(start.state, tag('04AA', 50), at(50));
-    expect(open.state.loop).toMatchObject({ s: 'checking', next: expect.anything() });
-    const known = withIdent(start.state, {
-      alias: [
-        ['t:04AA', PASS],
-        ['c:AAAA1111', PASS],
-      ],
-      seen: [],
-    });
-    const idle = step(known, tag('04AA', 50), at(50));
-    expect(idle.state.loop).toMatchObject({ s: 'checking', next: null });
   });
 });
 

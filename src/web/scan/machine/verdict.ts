@@ -5,7 +5,7 @@ import { acceptedIgnore, addIgnore, refusedIgnore, settleShown, shownIgnore } fr
 import type { Env, MachineState, Out } from './internal.ts';
 import { headlineOf } from './outcome.ts';
 import { presentOutcome } from './present.ts';
-import { learnPass } from './same-pass.ts';
+import { notePass, unlessRepeat } from './same-pass.ts';
 import type { Card, CardLayer, Cmd, Draft, PinNote, Recent, ScanOutcome } from './types.ts';
 
 /** Raises a card, or swaps it in over the one that is up. */
@@ -136,10 +136,12 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
   else if (o.approved && outcome.kind === 'ok') cmds.push({ c: 'focus', target: 'card-heading' });
   if (outcome.milestone) cmds.push({ c: 'celebrate' });
 
+  const taught = notePass(s, input, outcome, card?.passId);
   const state: MachineState = {
     ...s,
     ...layer,
     overlay: null,
+    verdictHold: undefined,
     loop: {
       s: 'verdict',
       input,
@@ -153,13 +155,13 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
         outcome.kind === 'refused' || outcome.kind === 'heads_up'
           ? (closeAt ?? now + SCAN_TIMING.NEXT_SCAN_AFTER_RED)
           : now + SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT,
-      next: o.next ?? null,
+      next: unlessRepeat(taught, o.next),
       ...(o.key !== undefined ? { key: o.key } : {}),
       ...(o.draft ? { draft: o.draft } : {}),
       ...(o.pin ? { pin: o.pin } : {}),
     },
     ignore,
-    ...(card && !outcome.local ? { ident: learnPass(s, input, card.passId).ident } : {}),
+    ...(taught.ident ? { ident: taught.ident } : {}),
     recent: withRow(s.recent, row, o.replaceRecentAt),
     counts:
       !outcome.local && outcome.counts.asOf >= (s.counts?.asOf ?? 0) ? outcome.counts : s.counts,

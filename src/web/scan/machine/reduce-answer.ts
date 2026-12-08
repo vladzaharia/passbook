@@ -1,15 +1,16 @@
 /** Answers, failures, late answers and unsure expiry (AC 3.4). */
-import { CODE128_SINGLE_READ } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { bundleCmd, wantsPeek } from './bundle-peek.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
 import { announcementFor } from './present.ts';
+import { enterMember, holdsUnknown, leadOf } from './reduce-member.ts';
 import { begin, doorDraft } from './reduce-read.ts';
+import { unlessRepeat } from './same-pass.ts';
 import { dropRepeat } from './same-pass-drop.ts';
 import type { Cmd, Draft, FailCode, ScanEvent, ScanOutcome, Unsure } from './types.ts';
-import { enterVerdict, raiseCard, recentRow, tuckCard, withRow } from './verdict.ts';
+import { enterVerdict, recentRow, tuckCard, withRow } from './verdict.ts';
 
 type Answer = Extract<ScanEvent, { type: 'answer' }>;
 type Fail = Extract<ScanEvent, { type: 'fail' }>;
@@ -19,67 +20,12 @@ const without = (s: MachineState, key: string): MachineState => ({
   unsure: s.unsure.filter((u) => u.key !== key),
 });
 
-/** The desk's member card opened. */
-function enterMember(s: MachineState, ev: Answer, env: Env): Out {
-  const { now } = env;
-  const l = s.loop;
-  if (l.s !== 'checking' || !ev.outcome.card) return fail(s, failOf(ev.key, 'server'), env);
-  const card = ev.outcome.card;
-  const raised = raiseCard(s, 'panel', l.input.id, now);
-  const cmds: Cmd[] = [];
-  if (s.camera === 'live' && !s.pausedReason) cmds.push({ c: 'camera', op: 'resume' });
-  cmds.push(...raised.cmds, { c: 'beat', beat: 'look' });
-  cmds.push({ c: 'announce', text: card.title, polite: true });
-  const opened: MachineState = {
-    ...s,
-    ...raised.patch,
-    loop: {
-      s: 'member',
-      input: l.input,
-      card,
-      since: now,
-      band: null,
-      picker: null,
-      held: s.pipe ? l.next : null,
-      locked: false,
-      key: l.key,
-    },
-    counts: ev.outcome.counts.asOf >= (s.counts?.asOf ?? 0) ? ev.outcome.counts : s.counts,
-    lastActivity: now,
-  };
-  // A pipelined request is behind this card: the parked read waits for it too.
-  if (s.pipe || !l.next) return out(opened, cmds);
-  const next = begin(opened, l.next, env);
-  return out(next.state, [...cmds, ...next.cmds]);
-}
-
-/**
- * Check in more answers as the first pass it made. The card should still be about the person scanned:
- * their display and card come from the verdict the group was started from, the newest scan.
- */
-function leadOf(s: MachineState, o: ScanOutcome): ScanOutcome {
-  const lead = s.recent[0]?.outcome;
-  if (!o.group || !lead?.bundle || !lead.display) return o;
-  return { ...o, display: lead.display, template: lead.template ?? o.template, card: lead.card };
-}
-
 const withoutApproval = ({ approval: _pin, ...draft }: Draft): Draft => draft;
 
 const asDraft = (d: Draft | 'auto'): Draft =>
   d === 'auto' ? { actionId: 'auto', amount: null } : d;
 
 const failOf = (key: string, error: FailCode): Fail => ({ type: 'fail', key, error });
-
-/** A single-read Code 128 the server does not know waits for a confirming read before red. */
-const holdsUnknown = (s: MachineState, l: MachineState['loop'], o: ScanOutcome): boolean =>
-  CODE128_SINGLE_READ &&
-  l.s === 'checking' &&
-  !l.next &&
-  !s.pipe &&
-  l.input.method === 'camera' &&
-  l.input.format === 'code128' &&
-  o.kind === 'refused' &&
-  o.reason === 'not_found';
 
 /** `sent` is the draft a pipelined request went out with; a plain answer reads the live one. */
 export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'auto'): Out {
@@ -88,14 +34,24 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
   const dropped = s.unsure.some((u) => u.key === ev.key);
   const base = dropped ? without(s, ev.key) : s;
   const drop: Cmd[] = dropped ? [{ c: 'unsure.drop', key: ev.key }] : [];
+  // Another input read this pass first: the card on screen stays (INPUTS 3.2).
+  const repeat = l.s === 'checking' ? dropRepeat(base, l.input, ev.outcome, env) : null;
+  if (repeat) {
+    const next = unlessRepeat(repeat.state, l.next);
+    const b = next ? begin(repeat.state, next, env) : null;
+    return out(b?.state ?? repeat.state, [...drop, ...repeat.cmds, ...(b?.cmds ?? [])]);
+  }
   if (ev.outcome.kind === 'ready' && l.s === 'checking') {
-    const m = enterMember(base, ev, env);
+    const card = ev.outcome.card;
+    if (!card) return fail(s, failOf(ev.key, 'server'), env);
+    const m = enterMember(base, l, ev.outcome, card, env);
     return out(m.state, [...drop, ...m.cmds]);
   }
   if (holdsUnknown(s, l, ev.outcome))
     return out(
       {
         ...base,
+        verdictHold: undefined,
         loop: { s: 'ready', since: env.now, hint: 0 },
         unknownWait: { input: l.input, outcome: ev.outcome, key: ev.key, at: env.now },
       },
@@ -104,11 +60,6 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
         ...(s.camera === 'live' && !s.pausedReason ? [{ c: 'camera', op: 'resume' } as Cmd] : []),
       ],
     );
-  const repeat = l.s === 'checking' ? dropRepeat(base, l.input, ev.outcome, env) : null;
-  if (repeat) {
-    const next = l.next ? begin(repeat.state, l.next, env) : null;
-    return out(next?.state ?? repeat.state, [...drop, ...repeat.cmds, ...(next?.cmds ?? [])]);
-  }
   const v = enterVerdict(
     base,
     {

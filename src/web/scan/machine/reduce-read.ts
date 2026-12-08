@@ -8,7 +8,7 @@ import { findIgnore, settleShown } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { same } from './internal.ts';
 import { headlineOf, localOutcome } from './outcome.ts';
-import { noteBegin, samePassRepeat } from './same-pass.ts';
+import { samePassRepeat } from './same-pass.ts';
 import type { Cmd, Draft, Ignore, Loop } from './types.ts';
 import { cardBehind, enterVerdict } from './verdict.ts';
 import { verdictLine } from './verdict-lines.ts';
@@ -36,7 +36,8 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
   const { now } = env;
   const from = s.loop;
   const base: MachineState = {
-    ...noteBegin(s, input),
+    ...s,
+    verdictHold: undefined,
     overlay: s.overlay === 'lookup' || s.overlay === 'camera' ? null : s.overlay,
     reader:
       input.method === 'wedge' || input.method === 'nfc' ? { ...s.reader, lastAt: now } : s.reader,
@@ -87,14 +88,24 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
   if (live) cmds.push({ c: 'camera', op: 'pause' });
   cmds.push({ c: 'beat', beat: input.method === 'camera' ? 'lock' : 'look' });
   const act = s.posture === 'door' || s.armed !== null;
+  // The card on screen comes back as it was when this read turns out to be the same pass (INPUTS 3.2).
+  const held: Pick<MachineState, 'verdictHold'> =
+    from.s === 'verdict' || from.s === 'member'
+      ? {
+          verdictHold: {
+            inputId: input.id,
+            loop: from.s === 'verdict' ? { ...from, next: null } : { ...from, held: null },
+            ignore: s.ignore,
+            overlay: s.overlay,
+          },
+        }
+      : {};
   cmds.push(act ? { c: 'act', key, input, draft: doorDraft(s) } : { c: 'resolve', key, input });
   return {
     state: {
       ...base,
       loop: { s: 'checking', input, key, since: now, slow: false, next: null },
-      ...(from.s === 'verdict'
-        ? { verdictHold: { inputId: input.id, loop: from, ignore: s.ignore } }
-        : {}),
+      ...held,
     },
     cmds,
   };
