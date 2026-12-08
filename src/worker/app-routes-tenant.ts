@@ -45,6 +45,8 @@ import { operationsRoutes } from './modules/operations/routes.ts';
 import { orgExportDownloadRoutes, orgLifecycleRoutes } from './modules/org-lifecycle/routes.ts';
 import { orgScimTokenRoutes } from './modules/org-scim/routes-token.ts';
 import { orgSsoRoutes } from './modules/org-sso/routes.ts';
+import { orgSsoAuthRoutes } from './modules/org-sso/routes-sign-in.ts';
+import { orgSsoTestRoutes } from './modules/org-sso/routes-test.ts';
 import { brandRoutes } from './modules/orgs/brand-routes.ts';
 import { passSetupRoutes } from './modules/orgs/pass-setup-routes.ts';
 import { passSetupWriteRoutes } from './modules/orgs/pass-setup-write-routes.ts';
@@ -111,6 +113,7 @@ type Mount = readonly [path: string, routes: Hono<AppBindings>];
 export const tenantMounts: readonly (readonly Mount[])[] = [
   [
     ['/auth', authRoutes],
+    ['/auth', orgSsoAuthRoutes],
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
     ['/api/v1/me', meRoutes],
@@ -143,6 +146,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', quadCodesRoutes],
     ['/api/v1/orgs', orgScimTokenRoutes],
     ['/api/v1/orgs', orgSsoRoutes],
+    ['/api/v1/orgs', orgSsoTestRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],

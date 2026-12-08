@@ -60,3 +60,5 @@ export const OrgSsoConfigSchema = z.object({
 });
 
 export const OrgSsoCheckSchema = z.object({ checked: z.number().int(), current: z.number().int() });
+
+export const OrgSsoTestSchema = z.object({ url: z.string().url() });

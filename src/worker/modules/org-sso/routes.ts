@@ -20,7 +20,7 @@ export const orgSsoRoutes = createRouter();
 const READ = { scope: 'org:sso', capability: 'org:manage', orgSso: 'scoped' } as const;
 const WRITE = { ...READ, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 
-async function ssoAdmin(c: Parameters<typeof authOf>[0], orgId: string, write: boolean) {
+export async function ssoAdmin(c: Parameters<typeof authOf>[0], orgId: string, write: boolean) {
   const auth = authOf(c);
   if (auth.kind === 'session' && auth.scopeOrg) throw orgSsoScope();
   const ctx = serviceContext(c);

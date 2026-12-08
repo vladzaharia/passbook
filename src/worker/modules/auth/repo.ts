@@ -295,6 +295,7 @@ export async function purgeExpired(db: Db, now: number): Promise<Record<string, 
   return {
     magicLinks: await del('magic_links', 'expires_at < ?', now - DAY),
     oidcFlows: await del('oidc_flows', 'expires_at < ?', now),
+    orgSsoFlows: await del('org_sso_flows', 'expires_at < ?', now),
     nativeFlows: await del('auth_native_flows', 'expires_at < ? OR code_expires_at < ?', now, now),
     sessions: await del(
       'sessions',
