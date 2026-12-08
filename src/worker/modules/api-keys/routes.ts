@@ -1,11 +1,9 @@
 import {
   ApiKeyListQuerySchema,
   ApiKeyListSchema,
-  ApiKeyScopeQuerySchema,
   CreateApiKeySchema,
   IdParamSchema,
   MintedApiKeySchema,
-  OkSchema,
   RetireApiKeySchema,
   RetiredApiKeySchema,
   RevokeApiKeyQuerySchema,
