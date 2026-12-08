@@ -19,6 +19,7 @@ import { signInOidc } from '../auth/oidc-sign-in.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { grantPlatformAdmin } from '../auth/test-support.ts';
 import { listMyOrgMemberships, membershipDto } from './access.ts';
+import { OrgActor } from './org-actor.ts';
 import { ensurePersonalOrg } from './personal.ts';
 import { type MembershipRow, myMemberships } from './repo-members.ts';
 
@@ -273,7 +274,7 @@ describe('membership list', () => {
   it('labels the owner their own org "Personal" and shows anyone else the stored name', async () => {
     const owner = await adminUser('Maya Chen');
     await ensurePersonalOrg(ctx(), owner);
-    const own = await listMyOrgMemberships(ctx(), owner.userId);
+    const own = await listMyOrgMemberships(ctx(), OrgActor.unscoped(owner.userId));
     expect(own).toHaveLength(1);
     expect(own[0]).toMatchObject({
       orgName: 'Personal',

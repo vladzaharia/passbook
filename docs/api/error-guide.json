@@ -2057,6 +2057,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SSO_SCOPE": {
+    "title": "Sign-in not allowed here",
+    "when": "This organization sign-in cannot call this operation or another organization.",
+    "fix": "Use your own account sign-in for this operation.",
+    "retryable": false
+  },
   "ORG_SUSPENDED": {
     "title": "Organization suspended",
     "when": "The organization was suspended while the operation ran, so it stopped.",

@@ -6,6 +6,7 @@ import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
 import { rowById } from '../operations/repo.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { OrgActor } from '../orgs/org-actor.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { reissueStarterStill } from '../wallet-providers/wallet-reissue-starter.ts';
@@ -41,7 +42,9 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   if (job.operationId) {
     const row = await rowById(ctx.env.DB, job.operationId);
     const starter = row ? toDto(row).startedBy : { type: 'user' as const, id: null };
-    if (!(await reissueStarterStill(ctx, starter, job.orgId))) {
+    const starterActor =
+      starter.type === 'user' && starter.id ? OrgActor.unscoped(starter.id) : null;
+    if (!(await reissueStarterStill(ctx, starter, job.orgId, starterActor))) {
       ctx.log.warn('prints.bulk_starter_revoked', {
         orgId: job.orgId,
         operationId: job.operationId,

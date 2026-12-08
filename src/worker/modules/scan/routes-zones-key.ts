@@ -13,6 +13,7 @@ import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { assertSharedWrite } from '../orgs/shared-write.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { resetVisits } from './access-visits.ts';
@@ -53,7 +54,7 @@ async function caller(
     };
   }
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw missing();
+  if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw missing();
   return {
     ctx,
     auth,
