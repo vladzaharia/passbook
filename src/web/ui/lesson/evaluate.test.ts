@@ -59,6 +59,18 @@ describe('clicked, next', () => {
   });
 });
 
+describe('field picks', () => {
+  const radios = (raw: string) =>
+    snap({ fields: { tile: { value: 'Corner Coffee kit abc123', checked: true, raw } } });
+  it('ticks only the tile whose id is the learner kit, not a colleague tile of the same name', () => {
+    const check: Check = { field: 'tile', picks: { kit: 'template' } };
+    expect(ok(check, radios('tk'))).toBe(true);
+    expect(ok(check, radios('colleague'))).toBe(false);
+    expect(ok(check, radios(''))).toBe(false);
+    expect(ok({ field: 'tile', picks: { kit: 'nothing' } }, radios('tk'))).toBe(false);
+  });
+});
+
 describe('field', () => {
   it.each([
     [{ field: 'missing' }, false],

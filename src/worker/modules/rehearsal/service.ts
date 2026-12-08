@@ -27,6 +27,19 @@ import {
 import { audit, gate, gateOrg, notFound, toItem } from './service-gate.ts';
 import type { PracticeScope } from './types.ts';
 
+/** Whether the piece's entity still exists for this person. */
+async function stillThere(scope: PracticeScope, registry: PracticeRegistry, row: PracticeRow) {
+  const kind = await kindOf(registry, row.entityKind);
+  if (!kind) return false;
+  return kind.verify(scope, row.entityId).then(
+    () => true,
+    (e) => {
+      if (e instanceof NotFoundError) return false;
+      throw e;
+    },
+  );
+}
+
 export async function listPractice(
   ctx: ServiceContext,
   auth: SessionAuth,
@@ -119,22 +132,6 @@ export async function makeKit(
     ctx.log,
   );
   return { pieces: made };
-}
-
-async function stillThere(
-  scope: PracticeScope,
-  registry: PracticeRegistry,
-  row: PracticeRow,
-): Promise<boolean> {
-  const kind = await kindOf(registry, row.entityKind);
-  if (!kind) return false;
-  try {
-    await kind.verify(scope, row.entityId);
-    return true;
-  } catch (e) {
-    if (e instanceof NotFoundError) return false;
-    throw e;
-  }
 }
 
 /**
