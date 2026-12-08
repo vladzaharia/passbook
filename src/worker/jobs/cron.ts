@@ -50,6 +50,7 @@ import { expireEntitlementOverrides } from '../modules/orgs/entitlement-expiry.t
 import { sweepBulkRuns } from '../modules/passes/bulk-run.ts';
 import { resumePendingCredentialTransfers } from '../modules/passes/credential-transfer-resume.ts';
 import { claimBoundaries } from '../modules/passes/event-boundaries.ts';
+import { convertGuestCodesAtRest } from '../modules/passes/guest-code-at-rest-job.ts';
 import { sweepIdentityMoves } from '../modules/passes/identity-move-sweep.ts';
 import { dailyImports } from '../modules/passes/import-retention.ts';
 import { sweepStuckImports } from '../modules/passes/import-sweep.ts';
@@ -136,6 +137,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'passes.scan_code_at_rest', run: convertScanCodesAtRest },
+    { name: 'passes.guest_code_at_rest', run: convertGuestCodesAtRest },
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },

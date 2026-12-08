@@ -101,6 +101,51 @@ export async function unpurgedVersions(
   return rows.map((r) => ({ version: r.version, json: r.pass_json }));
 }
 
+/** The pass's pending pass JSON, null when it has none. */
+export async function readPendingJson(db: Db, passId: string): Promise<string | null> {
+  const r = await first<{ pending_pass_json: string | null }>(
+    db,
+    'SELECT pending_pass_json FROM passes WHERE id = ?',
+    [passId],
+  );
+  return r?.pending_pass_json ?? null;
+}
+
+/** The column set that writes a pending pass JSON; empty when there is none to write. */
+export const pendingJsonSet = (json: string | null): { pending_pass_json?: string } =>
+  json === null ? {} : { pending_pass_json: json };
+
+export interface VersionTexts {
+  version: number;
+  personalization: string;
+  json: string | null;
+}
+
+/** Every unpurged version's input and JSON. */
+export async function versionTexts(db: Db, passId: string): Promise<VersionTexts[]> {
+  const rows = await all<{ version: number; personalization: string; pass_json: string | null }>(
+    db,
+    `SELECT version, personalization, pass_json FROM pass_versions
+     WHERE pass_id = ? AND purged_at IS NULL ORDER BY version`,
+    [passId],
+  );
+  return rows.map((r) => ({
+    version: r.version,
+    personalization: r.personalization,
+    json: r.pass_json,
+  }));
+}
+
+/** A version's input and JSON rewritten, landing only while the pass is still at `rowVersion`. */
+export const rewriteVersionTexts = (db: Db, passId: string, rowVersion: number, v: VersionTexts) =>
+  stmt(
+    db,
+    `UPDATE pass_versions SET personalization = ?, pass_json = ?
+     WHERE pass_id = ? AND version = ? AND purged_at IS NULL
+       AND EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.row_version = ?)`,
+    [v.personalization, v.json, passId, v.version, passId, rowVersion],
+  );
+
 /** Captured mail of the pass whose body carries the code, in any letter case (`lowerCode` is lower case). */
 export async function mailCarrying(db: Db, passId: string, lowerCode: string): Promise<string[]> {
   const rows = await all<{ id: string }>(
