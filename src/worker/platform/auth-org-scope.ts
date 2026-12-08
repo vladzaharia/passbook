@@ -86,7 +86,9 @@ export function fenceOrgSessions(c: Context<AppBindings>, stores: AuthStores): A
         if (!session?.scopeOrg) return session;
         if (!(c.var.orgSso || unfenced.has(c))) throw orgSsoScope();
         if (session.roles.length !== 1 || session.roles[0] !== 'user') throw orgSsoScope();
-        const scope = { orgId: session.scopeOrg, check: { done: false } };
+        const held = c.var.orgScope;
+        if (held && held.orgId !== session.scopeOrg) throw orgSsoScope();
+        const scope = held ?? { orgId: session.scopeOrg, check: { done: false } };
         c.set('orgScope', scope);
         return { ...session, orgCheck: scope.check };
       },

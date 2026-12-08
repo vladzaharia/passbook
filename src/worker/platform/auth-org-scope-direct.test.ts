@@ -49,6 +49,27 @@ describe('org sign-on: direct session resolvers', () => {
     expect(await res.text()).toBe('refused');
   });
 
+  it('a second resolve in another org throws and the first scope holds', async () => {
+    const app = new Hono<AppBindings>();
+    app.get('/x', async (c) => {
+      c.set('orgSso', 'scoped');
+      let next = 'org-a';
+      const stores = {
+        sessions: { resolve: async () => ({ ...scoped, scopeOrg: next }) },
+      } as unknown as AuthStores;
+      const fenced = fenceOrgSessions(c, stores);
+      await fenced.sessions.resolve('abc');
+      next = 'org-b';
+      const status = await fenced.sessions.resolve('abc').then(
+        () => 200,
+        () => 403,
+      );
+      return c.text(`${status} ${c.var.orgScope?.orgId}`);
+    });
+    const res = await app.request('/x');
+    expect(await res.text()).toBe('403 org-a');
+  });
+
   it('a job-time caller refuses a scoped session row', async () => {
     const { operationRunners } = await import('../modules/developer/operations.ts');
     const env = await makeEnv();
@@ -63,7 +84,7 @@ describe('getOrgAccess under an org sign-on scope', () => {
   it('marks the check done only when the org matches', async () => {
     const env = await makeEnv();
     const scope = { orgId: 'org-a', check: { done: false } };
-    const ctx = { ...createServiceContext(env), scope };
+    const ctx = { ...createServiceContext(env), orgScope: () => scope };
     expect(await getOrgAccess(ctx, 'u1', 'org-b')).toBeNull();
     expect(scope.check.done).toBe(false);
     await getOrgAccess(ctx, 'u1', 'org-a');

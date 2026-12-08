@@ -1,14 +1,23 @@
 /**
  * Sign-in strength. A session is strong when it came through Polaris ID (`oidc`) or break-glass.
- * An email-link (`magic_link`) session is for holder features only. The worker and the SPA share
- * this one definition.
+ * An email-link (`magic_link`) session is for holder features only. An org sign-on session (`org_sso`)
+ * is never strong on its own: it is strong in the one org it is scoped to (`strongInOrg`). The worker
+ * and the SPA share this one definition.
  */
-export type SignInAmr = 'oidc' | 'magic_link' | 'breakglass';
+export type SignInAmr = 'oidc' | 'magic_link' | 'breakglass' | 'org_sso';
 
 export const STRONG_AMR = ['oidc', 'breakglass'] as const;
 
 export const isStrongAmr = (amr: string): boolean =>
   (STRONG_AMR as readonly string[]).includes(amr);
+
+/** Whether the session is strong for actions in `orgId`: strong anywhere, or an org sign-on scoped to that org. */
+export const strongInOrg = (
+  session: { amr: string; scopeOrg?: string | null },
+  orgId: string,
+): boolean =>
+  isStrongAmr(session.amr) ||
+  (session.amr === 'org_sso' && session.scopeOrg != null && session.scopeOrg === orgId);
 
 /**
  * What a route needs: a strong session or an email one in its grace window (`idp`), any signed-in

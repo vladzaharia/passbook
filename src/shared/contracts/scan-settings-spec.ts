@@ -94,11 +94,12 @@ export interface PresetReplaces {
 
 /**
  * Why a preset cannot fill its `replaces`: an unknown group, a security group or a group that is
- * not presetable. Empty means it may. Servers check every gallery entry with it in tests.
+ * not presetable, or, given the `level` the preset applies at, a group not stored there. Empty means it may. Servers check every gallery entry with it in tests.
  */
 export const checkPresetReplaces = (
   specs: readonly GroupSpec[],
   preset: PresetReplaces,
+  level?: Level,
 ): string[] => {
   const byKey = new Map(specs.map((spec) => [spec.key, spec]));
   const problems: string[] = [];
@@ -107,6 +108,8 @@ export const checkPresetReplaces = (
     if (!spec) problems.push(`${preset.id}: no group ${key}`);
     else if (spec.security) problems.push(`${preset.id}: ${key} is a security group`);
     else if (!spec.presetable) problems.push(`${preset.id}: ${key} is not presetable`);
+    else if (level && !(spec.levels as readonly Level[]).includes(level))
+      problems.push(`${preset.id}: ${key} is not stored at ${level}`);
   }
   return problems;
 };

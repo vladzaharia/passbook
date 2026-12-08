@@ -5,6 +5,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { parseRoles } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { ringCancelledJobs } from '../scan/device-job-cancel.ts';
+import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import { breakglassSessionLive } from './breakglass-live.ts';
 import * as repo from './repo-sessions.ts';
 import { auditSessionRefusal } from './session-refusal.ts';
@@ -26,6 +27,8 @@ const APP_IDLE_MS = 30 * MINUTE;
 const APP_ABSOLUTE_MS = 12 * HOUR;
 
 function roleLifetime(roles: readonly Role[], amr?: Amr): SessionLifetime {
+  // An org sign-on session carries only `user`: its short life is set by the amr, not by a role.
+  if (amr === 'org_sso') return { idleMs: HOUR, absoluteMs: 12 * HOUR, touchEveryMs: MINUTE };
   if (amr === 'breakglass')
     return { idleMs: 30 * MINUTE, absoluteMs: 4 * HOUR, touchEveryMs: MINUTE };
   if (roles.includes('admin')) return { idleMs: HOUR, absoluteMs: 12 * HOUR, touchEveryMs: MINUTE };
@@ -59,7 +62,7 @@ const AUTH_TIME_WARN_MS = MINUTE;
  */
 function authTimeFor(amr: Amr, claimed: number | undefined, now: number): number | null {
   if (amr === 'breakglass') return now;
-  if (amr !== 'oidc' || claimed === undefined) return null;
+  if ((amr !== 'oidc' && amr !== 'org_sso') || claimed === undefined) return null;
   if (!Number.isFinite(claimed) || claimed <= 0 || claimed > now + AUTH_TIME_SKEW_MS) return null;
   return Math.min(claimed, now);
 }
@@ -79,7 +82,8 @@ export async function createSession(
   input: {
     userId: string;
     roles: Role[];
-    amr: Amr;
+    /** Never `org_sso`: only the org sign-on callback makes that row. */
+    amr: Exclude<Amr, 'org_sso'>;
     ipPrefix: string | null;
     userAgent: string | null;
     client?: SessionClient;
@@ -150,7 +154,7 @@ export async function resolveSessionByHash(
   const life = lifetimeFor(roles, row.amr, row.client);
   // Rows made before the Polaris ID lifetimes shortened still carry the old stored expiries.
   if (
-    row.amr === 'oidc' &&
+    (row.amr === 'oidc' || row.amr === 'org_sso') &&
     (now >= row.created_at + life.absoluteMs || now >= row.last_seen_at + life.idleMs)
   )
     return null;
@@ -167,6 +171,7 @@ export async function resolveSessionByHash(
     client: row.client,
     consoleUntil: row.console_until,
     authTime: row.auth_time,
+    scopeOrg: row.scope_org_id,
     mode: 'live',
     expiresAt: Math.min(row.expires_at, row.idle_expires_at),
   };
@@ -185,6 +190,25 @@ export async function revokeAllForUser(
   exceptIdHash?: string,
 ): Promise<number> {
   const { count, jobs } = await repo.revokeUserSessions(ctx, userId, ctx.clock.now(), exceptIdHash);
+  await ringCancelledJobs(
+    ctx,
+    jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
+  );
+  return count;
+}
+
+/**
+ * A person's access through one org ended (removed as a member, sponsor or developer, or signed out of it): their
+ * org sign-on sessions for that org, CLI tokens there, staff sign-in and staff-link scanners there. Never their
+ * Polaris ID sessions or another org's tokens. Returns the org sign-on sessions ended.
+ */
+export async function revokeOrgSsoSessions(
+  ctx: ServiceContext,
+  userId: string,
+  orgId: string,
+): Promise<number> {
+  const { count, jobs } = await repo.revokeOrgSsoSessionRows(ctx, userId, orgId, ctx.clock.now());
+  await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
   await ringCancelledJobs(
     ctx,
     jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
