@@ -1,3 +1,4 @@
+import { acceptedCodesFor } from '../../../shared/accepted-codes.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
@@ -9,13 +10,15 @@ import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { orgCodesOf } from '../scan/accepted.ts';
 import { storedAdmits } from '../scan/admits.ts';
+import { approvalPinMode } from '../scan/approval-pin.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readValidEventScopes } from '../scan/repo-scope-events.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
 import { dataSignals } from './repo-staff-kit-signals.ts';
-import { doorRows } from './staff-kit-copy.ts';
+import { doorRows, type GreenlightMode, withGreenlight } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { doorEdition } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
@@ -95,16 +98,33 @@ export async function loadDoorInput(
   const zone = row.time_zone;
   const now = ctx.clock.now();
   const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
-  const [brand, undo, tpl, events, approvers, fromData, forms, logo] = await Promise.all([
-    orgBrandOf(ctx, row.org_id),
-    undoWindowMinutes(ctx),
-    templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
-    eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
-    approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
-    dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
-    acceptedForms(ctx, row.org_id, row.mode, accepted),
-    kitLogoOf(ctx, row.org_id),
-  ]);
+  const [brand, undo, tpl, events, approvers, fromData, forms, logo, orgCodes, pinMode] =
+    await Promise.all([
+      orgBrandOf(ctx, row.org_id),
+      undoWindowMinutes(ctx),
+      templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
+      eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
+      approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
+      dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
+      acceptedForms(ctx, row.org_id, row.mode, accepted),
+      kitLogoOf(ctx, row.org_id),
+      orgCodesOf(ctx, row.org_id),
+      approvalPinMode(ctx.env.DB, row.org_id),
+    ]);
+  const modules = effectiveModules(
+    req.setup,
+    new Set([
+      ...setupSignals({
+        settings: settings.data,
+        hours: row.hours,
+        eventIds: admits?.eventIds ?? [],
+      }),
+      ...fromData,
+      ...(forms.printDesign ? (['print_design_template'] as const) : []),
+      ...(forms.pickup ? (['pickup_template'] as const) : []),
+    ]),
+  );
+  const greenlight = modules.includes('approval') ? greenlightModes(fromData, pinMode) : [];
   const body = {
     templates: [
       ...tpl.map((t) => ({ name: t.name, ...passColors(t.bg, t.fg) })),
@@ -112,22 +132,12 @@ export async function loadDoorInput(
     ],
     anyPass: admits === null && settings.data.acceptAllTemplates === true,
     forms: forms.forms,
-    doorRows: doorRows(settings.data, undo),
+    codes: acceptedCodesFor({ org: orgCodes, scanner: settings.data.checkIn?.acceptedCodes }).kinds,
+    doorRows: withGreenlight(doorRows(settings.data, undo), greenlight),
+    greenlight,
     approvers,
     offline: offlineModeOf(settings.data),
-    modules: effectiveModules(
-      req.setup,
-      new Set([
-        ...setupSignals({
-          settings: settings.data,
-          hours: row.hours,
-          eventIds: admits?.eventIds ?? [],
-        }),
-        ...fromData,
-        ...(forms.printDesign ? (['print_design_template'] as const) : []),
-        ...(forms.pickup ? (['pickup_template'] as const) : []),
-      ]),
-    ),
+    modules,
     setup: {
       roles: req.setup.roles,
       houseRules: req.setup.houseRules,
@@ -176,4 +186,17 @@ export async function loadDoorInput(
 
 function motifColors(templates: readonly { name: string; bg?: string }[]): string[] {
   return [...new Set(templates.flatMap((t) => (t.bg ? [t.bg] : [])))];
+}
+
+/** Badge sign-in when the org has staff badges, Remote always, PIN unless the org turned PINs off. */
+function greenlightModes(
+  signals: Iterable<string>,
+  pin: Awaited<ReturnType<typeof approvalPinMode>>,
+): GreenlightMode[] {
+  const have = new Set(signals);
+  return [
+    ...(have.has('badge_signin') ? (['badge'] as const) : []),
+    'remote' as const,
+    ...(pin === 'never' ? [] : (['pin'] as const)),
+  ];
 }

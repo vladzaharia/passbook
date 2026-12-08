@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:test';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
 import { GUIDE_SITUATION_COPY } from '../../../shared/copy/scan-practice.ts';
+import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
 import { GUIDE_SITUATION_IDS } from '../../../shared/staff-training/situations.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
@@ -112,6 +114,37 @@ describe('door guide fit at the worst case', () => {
     if (named < input.approvers.length)
       expect(all).toContain(`+${input.approvers.length - named} more`);
     for (const r of situationRows(input.modules)) expect(all).toContain(r.title);
+  });
+});
+
+describe('door guide with every module on', () => {
+  const titleOf = (m: TrainingModuleId) => MODULE_COPY[m].guide?.title;
+
+  it('prints the code kinds, Greenlight modes, Call manager line and typed pass code', async () => {
+    const pen = await penFor();
+    const input = doorInput('max', 'standard');
+    expect(input.modules).toHaveLength(17);
+    const text = layoutDoorGuide(pen, 'letter', input)
+      .pages.flatMap((p) => p.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])))
+      .join(' ');
+    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag and QuadCode');
+    expect(text).toContain('BadgeIn, Remote or PIN');
+    expect(text).toContain('Stuck? Tap Call manager.');
+    expect(text).toContain('Then type the pass code');
+  });
+
+  it('ranks the Other group below every other module row', () => {
+    const all = situationRows(['house_rules', 'pickup', 'counter', 'livecode', 'marquee']);
+    const mods = all.filter((r) => !r.core).map((r) => r.title);
+    const other = (['counter', 'pickup', 'house_rules'] as const).map(titleOf);
+    const last = mods.slice(-other.filter(Boolean).length);
+    for (const t of other) if (t) expect(last).toContain(t);
+    expect(mods.slice(0, 2)).toEqual([titleOf('livecode'), titleOf('marquee')]);
+  });
+
+  it('keeps the typed variant off when QuadCode is not accepted', () => {
+    const rows = situationRows([], ['live']);
+    expect(rows.map((r) => r.body).join(' ')).not.toContain('type the pass code');
   });
 });
 

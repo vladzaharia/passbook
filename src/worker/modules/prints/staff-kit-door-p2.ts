@@ -6,7 +6,7 @@ import {
   KIT_COPY,
 } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
-import { MODULE_BY_ID } from '../../../shared/staff-training/modules.ts';
+import { MODULE_BY_ID, MODULE_GROUP } from '../../../shared/staff-training/modules.ts';
 import {
   type ReasonKey,
   RULE,
@@ -41,11 +41,21 @@ interface Ranked extends Situation {
 }
 
 /** Every situation once by title: the core rows, then the modules'. Printed modules first; a cut drops module rows before core ones. */
-export function situationRows(modules: readonly TrainingModuleId[]): Ranked[] {
+export function situationRows(
+  modules: readonly TrainingModuleId[],
+  codes?: DoorInput['codes'],
+): Ranked[] {
   const rows: Ranked[] = [];
-  for (const id of GUIDE_SITUATION_IDS)
-    rows.push({ ...GUIDE_SITUATION_COPY[id], icon: GUIDE_SITUATION_ICONS[id], core: true });
-  for (const m of modules) {
+  for (const id of GUIDE_SITUATION_IDS) {
+    const typed = id === 'wont_scan' && codes?.includes('typed');
+    const body = typed ? KIT_PRINT_COPY.wontScanTyped : GUIDE_SITUATION_COPY[id].body;
+    rows.push({ ...GUIDE_SITUATION_COPY[id], body, icon: GUIDE_SITUATION_ICONS[id], core: true });
+  }
+  // The Other group ranks last, so a cut drops counter, pickup and house rules first.
+  const ranked = [...modules].sort(
+    (a, b) => Number(MODULE_GROUP[a] === 'other') - Number(MODULE_GROUP[b] === 'other'),
+  );
+  for (const m of ranked) {
     const guide = MODULE_COPY[m].guide;
     const icon = MODULE_BY_ID[m].guideIcon;
     if (guide && icon) rows.push({ ...guide, icon, core: false });
@@ -195,7 +205,7 @@ export function doorPage2(
 
   const sectionH = page.pen.lineHeight(typeStyle('eyebrow', size)) + pt(9);
   const cap = typeStyle('caption', size);
-  const all = situationRows(d.modules);
+  const all = situationRows(d.modules, d.codes);
   const capN = Math.min(all.length, size === 'large' ? 10 : 12);
   const minRow = page.pen.lineHeight(body) * 3 + pt(4);
   const maxRow = Math.max(pt(34), minRow);

@@ -75,8 +75,15 @@ export function doorInput(
           'visitors',
           'tags',
           'badges',
+          'livecode',
+          'marquee',
+          'counter',
+          'pickup',
+          'house_rules',
         ]
       : [],
+    codes: ['live', 'secure-nfc', 'basic-nfc', 'typed', 'print'],
+    greenlight: max ? ['badge', 'remote', 'pin'] : [],
     setup: {
       roles: ['scanner', 'desk', 'kiosk'],
       houseRules: max

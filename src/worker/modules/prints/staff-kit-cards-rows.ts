@@ -4,6 +4,7 @@ import type {
   TrainingRole,
   TrainingSetup,
 } from '../../../shared/contracts/scan-practice.ts';
+import { ACCEPTED_CODE_LABEL } from '../../../shared/copy/accepted-codes.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { KIT_COPY, RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import {
@@ -23,7 +24,8 @@ import {
   type RoleCardRowId,
 } from '../../../shared/staff-training/situations.ts';
 import { CARD_COPY } from './staff-kit-cards-copy.ts';
-import { type DoorRow, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { type DoorRow, fill, greenlightWords, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import type { DoorInput } from './staff-kit-door-p1.ts';
 
 export interface CardRow {
   /** The situation id the shared lists use; House rules replace rows by it. */
@@ -43,6 +45,9 @@ export interface CardRowInput {
   houseRules: readonly string[];
   replaced: TrainingSetup['replacedRows'];
   roles: readonly TrainingRole[];
+  /** The door's accepted code kinds and Greenlight modes; the pocket rows use their plain words when unset. */
+  codes?: DoorInput['codes'];
+  greenlight?: DoorInput['greenlight'];
 }
 
 const BLANK = '________';
@@ -73,6 +78,25 @@ function resolve(body: string, inp: CardRowInput): string | null {
     .trim();
 }
 
+/** The row's body in the door's own words: the typed pass code, the tag tier, the Greenlight modes. */
+function variant(id: PocketRowId, body: string, inp: CardRowInput): string {
+  const codes = inp.codes ?? [];
+  if (id === 'wont_scan' && codes.includes('typed')) return KIT_PRINT_COPY.wontScanTyped;
+  if (id === 'tag' && codes.length > 0) {
+    const secure = codes.includes('secure-nfc');
+    const basic = codes.includes('basic-nfc');
+    if (secure !== basic)
+      return fill(
+        KIT_PRINT_COPY.tagBody,
+        ACCEPTED_CODE_LABEL[secure ? 'secure-nfc' : 'basic-nfc'],
+        'tier',
+      );
+  }
+  if (id === 'needs_manager' && inp.greenlight?.length)
+    return fill(KIT_PRINT_COPY.greenlightBody, greenlightWords(inp.greenlight), 'modes');
+  return body;
+}
+
 function scannerRows(inp: CardRowInput): CardRow[] {
   const on = new Set<string>(inp.modules);
   const core = [...CORE_POCKET_ROWS];
@@ -86,7 +110,7 @@ function scannerRows(inp: CardRowInput): CardRow[] {
       id,
       icon: printIcon(POCKET_ROWS[id].icon),
       title: POCKET_ROW_COPY[id].title,
-      body,
+      body: variant(id, body, inp),
     });
     return true;
   };
@@ -97,6 +121,12 @@ function scannerRows(inp: CardRowInput): CardRow[] {
       const next = core.find((c) => !seen.has(c));
       if (next) take(next);
     }
+  }
+  // LiveCode on and no row for it: it takes the last row that is not a core one when the card is full.
+  if (on.has('livecode') && !seen.has('old_code')) {
+    const at = rows.findLastIndex((r) => !(CORE_POCKET_ROWS as readonly string[]).includes(r.id));
+    if (rows.length >= MAX_BACK_ROWS && at >= 0) rows.splice(at, 1);
+    if (rows.length < MAX_BACK_ROWS) take('old_code');
   }
   return rows.slice(0, MAX_BACK_ROWS);
 }

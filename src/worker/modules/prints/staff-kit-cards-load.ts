@@ -48,6 +48,8 @@ export function cardContent(
     houseRules: setup.houseRules,
     replaced: setup.replacedRows,
     roles: setup.roles,
+    codes: door.codes,
+    greenlight: door.greenlight,
   });
   return {
     role,

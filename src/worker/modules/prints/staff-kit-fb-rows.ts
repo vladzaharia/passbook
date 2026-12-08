@@ -21,6 +21,7 @@ import { fillExample, PACK_COPY, SOUND } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import {
+  approvalModeOf,
   happenedOf,
   personaCode,
   personaKey,
@@ -199,7 +200,7 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
   let rows = roundRows(input, id);
   const [first] = rows;
   if (id === 'approval' && first) {
-    pinBox(f);
+    if (approvalModeOf(input.door.greenlight) === 'pin') pinBox(f);
     approvalStep(f, first);
     rows = rows.slice(1);
   }
