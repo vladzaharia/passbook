@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { stripComments } from './authority-scope-statements.ts';
+import { guestCodeViolations } from './check-scan-code-guest.ts';
 import { PASS_JSON_READERS } from './check-scan-code-pass-json.ts';
 import {
   unreviewedScanCodeItem,
@@ -296,6 +297,7 @@ if (import.meta.main) {
       const text = readFileSync(file, 'utf8');
       problems.push(
         ...scanCodeViolations(rel, text),
+        ...guestCodeViolations(rel, text),
         ...unclassifiedPassJson(rel, text),
         ...unreviewedScanCodeCompare(rel, text),
         ...unreviewedScanCodeRead(rel, text),
