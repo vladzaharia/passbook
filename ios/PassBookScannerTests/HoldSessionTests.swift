@@ -336,6 +336,51 @@ final class HoldSessionTests: XCTestCase {
         XCTAssertNil(answer["refused"])
     }
 
+    func testBlankHoldWithoutABindRefusesWritesAndKeyChanges() async {
+        for frame in ["908D0000010000", "905F0000010000", "90C40000010000"] {
+            holds.intent = .program
+            holds.purpose = .blank
+            holds.bind = nil
+            machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port }, newSessionId: { "S1" }, holds: holds)
+            let tag = FakeTag()
+            await open(tag, .program)
+            let answer = await relay([frame])
+            XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", frame)
+            XCTAssertEqual(tag.sent, [])
+        }
+    }
+
+    func testBlankHoldWithoutABindAllowsPartOneAndTheKeylessReads() async {
+        holds.intent = .program
+        holds.purpose = .blank
+        let tag = FakeTag()
+        await open(tag, .program)
+        let answer = await relay(["9060000000", "903C0000010000", "9071000002000000"])
+        XCTAssertNil(answer["refused"])
+        XCTAssertEqual(tag.sent, ["9060000000", "903C0000010000", "9071000002000000"])
+    }
+
+    func testBlankHoldWithABindAllowsWritesAsBefore() async {
+        holds.intent = .program
+        holds.purpose = .blank
+        holds.bind = HoldBind(challenge: String(repeating: "ab", count: 16), part2Sha256: String(repeating: "cd", count: 32))
+        let tag = FakeTag()
+        await open(tag, .program)
+        let answer = await relay(["908D0000010000", "905F0000010000", "90C40000010000"])
+        XCTAssertNil(answer["refused"])
+        XCTAssertEqual(tag.sent.count, 3)
+    }
+
+    func testRekeyHoldWithoutABindStillAllowsWrites() async {
+        holds.intent = .program
+        holds.purpose = .rekey
+        let answer = await {
+            await open(FakeTag(), .program)
+            return await relay(["908D0000010000"])
+        }()
+        XCTAssertNil(answer["refused"])
+    }
+
     // MARK: vector presence
 
     /// The zero-key lift vectors belong to I9b: the file may exist and breaks nothing here.

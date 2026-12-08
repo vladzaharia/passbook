@@ -222,7 +222,7 @@ function safeJson(raw: string): unknown {
 export async function liveRecipient(
   ctx: ServiceContext,
   a: LiveAttachment,
-  readOrg: OrgLayerReader = (orgId) => orgLayer(ctx, orgId),
+  readOrg: OrgLayerReader = (orgId) => orgLayer(ctx, orgId, true),
 ): Promise<LiveRecipient | null> {
   if (
     !validLiveAttachment(a) ||

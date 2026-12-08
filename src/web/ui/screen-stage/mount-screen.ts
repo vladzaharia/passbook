@@ -11,7 +11,7 @@ import {
   REST_PLAY_MS,
   REST_STILL_MS,
 } from './budget.ts';
-import { createFrameGuard } from './frame-guard.ts';
+import { createFrameGuard, guardKey } from './frame-guard.ts';
 import { cutsBack, helpGrowAt, helpStageFor } from './help-stage.ts';
 import { createStageClock, timerDeps, watchVisibility } from './stage-clock.ts';
 import * as K from './stage-kit.ts';
@@ -19,6 +19,12 @@ import type { Mounted, ScreenStage, ScreenStageOptions } from './stage-options.t
 import type * as T from './types.ts';
 
 export { guardKey, readCap } from './frame-guard.ts';
+
+/** This chunk's own file name: content-hashed in a build, stable in dev and tests. */
+const BUILD = new URL(import.meta.url).pathname.split('/').pop() ?? '';
+
+/** The frame guard's key for `revision` on this build of the stage. */
+export const stageGuardKey = (revision: string | number): string => guardKey(BUILD, revision);
 export type { ScreenStage, ScreenStageOptions } from './stage-options.ts';
 
 /**
