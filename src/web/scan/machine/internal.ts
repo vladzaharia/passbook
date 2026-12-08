@@ -3,7 +3,16 @@ import type { ScanInput } from '../input/types.ts';
 import type { AssignState, AssignStrip, PendingRequest } from './assign-state.ts';
 import type { IdentifyState } from './identify-state.ts';
 import type { PassIdent } from './same-pass.ts';
-import type { Cmd, Draft, ScanEvent, ScanMachineDeps, ScanOutcome, ScanState } from './types.ts';
+import type {
+  Cmd,
+  Draft,
+  Ignore,
+  Loop,
+  ScanEvent,
+  ScanMachineDeps,
+  ScanOutcome,
+  ScanState,
+} from './types.ts';
 
 /** A pipelined request (speed C2): in flight beside the loop's own, answered or failed out of order. */
 export interface Pipe {
@@ -45,6 +54,8 @@ export interface MachineState extends ScanState {
   unknownWait?: { input: ScanInput; outcome: ScanOutcome; key: string; at: number } | null;
   /** Which signatures resolved to which pass, and when each pass was last read (INPUTS 3.2). */
   ident?: PassIdent;
+  /** The verdict a read cut in; a same-pass answer for that read puts it back untouched (INPUTS 3.3). */
+  verdictHold?: { inputId: string; loop: Loop; ignore: Ignore[] };
 }
 
 export interface Out {

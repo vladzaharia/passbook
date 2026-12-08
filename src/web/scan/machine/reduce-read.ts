@@ -92,6 +92,9 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
     state: {
       ...base,
       loop: { s: 'checking', input, key, since: now, slow: false, next: null },
+      ...(from.s === 'verdict'
+        ? { verdictHold: { inputId: input.id, loop: from, ignore: s.ignore } }
+        : {}),
     },
     cmds,
   };

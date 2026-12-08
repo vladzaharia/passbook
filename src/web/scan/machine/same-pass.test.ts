@@ -50,7 +50,7 @@ describe('two inputs, one pass (INPUTS 3.2)', () => {
     expect(r.cmds).toEqual([]);
   });
 
-  it('an unknown tag is checked, and its answer for the same pass ends with no verdict and no second tone', () => {
+  it('an unknown tag is checked, and its answer for the same pass leaves the verdict exactly as it was', () => {
     const shown = firstRead();
     const started = step(shown, tag('04BB', 300), at(300));
     expect(hasCmd(started.cmds, 'act')).toBe(true);
@@ -59,11 +59,27 @@ describe('two inputs, one pass (INPUTS 3.2)', () => {
       answerOf(requestKey(started.cmds), 'ok', null, withCard()),
       at(400),
     );
-    expect(r.state.loop.s).toBe('ready');
-    expect(hasCmd(r.cmds, 'sound')).toBe(false);
-    expect(hasCmd(r.cmds, 'announce')).toBe(false);
-    expect(r.state.recent).toHaveLength(1);
+    expect(r.state.loop).toEqual(shown.loop);
+    expect(r.state.card).toEqual(shown.card);
+    expect(r.state.ignore).toEqual(shown.ignore);
+    expect(r.state.recent).toEqual(shown.recent);
+    for (const c of ['sound', 'announce', 'card.tuck', 'card.rise'] as const)
+      expect(hasCmd(r.cmds, c)).toBe(false);
     expect(identOf(r.state)?.alias).toContainEqual(['t:04BB', PASS]);
+  });
+
+  it('an unknown tag of another pass swaps the card as before', () => {
+    const shown = firstRead();
+    const started = step(shown, tag('04EE', 300), at(300));
+    const other = fixtureCard({ passId: 'other-pass' });
+    const r = step(
+      started.state,
+      answerOf(requestKey(started.cmds), 'ok', null, { card: other }),
+      at(400),
+    );
+    expect(r.state.loop.s).toBe('verdict');
+    expect(hasCmd(r.cmds, 'sound')).toBe(true);
+    expect(r.state.recent).toHaveLength(2);
   });
 
   it('after the window the same pass is a new scan', () => {

@@ -16,17 +16,20 @@ export function dropRepeat(
   const passId = outcome.card?.passId;
   if (passId === undefined || outcome.kind === 'ready' || outcome.local) return null;
   if (!samePassRepeat(s, input, passId)) return null;
-  const tuck = tuckCard(s, env.now);
-  const cmds: Cmd[] = [...tuck.cmds];
+  const { verdictHold: hold, ...rest } = learnPass(s, input, passId);
+  const cmds: Cmd[] = [];
   if (s.camera === 'live' && !s.pausedReason) cmds.push({ c: 'camera', op: 'resume' });
-  const learned = learnPass(s, input, passId);
+  // The first read's verdict was up when this read began: it comes back exactly as it was, card untouched.
+  if (hold?.inputId === input.id)
+    return out({ ...rest, loop: hold.loop, ignore: hold.ignore, lastActivity: env.now }, cmds);
+  const tuck = tuckCard(s, env.now);
   return out(
     {
-      ...learned,
+      ...rest,
       ...tuck.patch,
       loop: { s: 'ready', since: env.now, hint: 0 },
       lastActivity: env.now,
     },
-    cmds,
+    [...tuck.cmds, ...cmds],
   );
 }
