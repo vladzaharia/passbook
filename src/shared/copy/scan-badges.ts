@@ -3,7 +3,7 @@ import { LIVE_CODE_COPY } from './live-code.ts';
 /** Scanner, admin and portal words for badge sign-in, overrides and levels. */
 export const SCAN_BADGE_COPY = {
   useBadge: 'BadgeIn',
-  namePin: 'Name and PIN',
+  namePin: 'Use PIN',
   askManager: 'Ask remotely',
   enterPin: 'Enter your PIN',
   /** One message for not linked, not found, inactive and below level. */

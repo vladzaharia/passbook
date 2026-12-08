@@ -2775,6 +2775,15 @@ class ScanningSessionsResource:
         """Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/archive", result=m.ScanningSessionsArchiveResult, **opts)
 
+    def create_join_code(
+        self,
+        id: str,
+        body: m.ScanningSessionsCreateJoinCodeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsCreateJoinCodeResult:
+        """Mint a join code for a door `POST /api/v1/scanning-sessions/{id}/join-codes`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/join-codes", body=body, result=m.ScanningSessionsCreateJoinCodeResult, **opts)
+
     def kiosk_presets(
         self,
         **opts: _Unpack[RequestOptions],
@@ -2793,6 +2802,14 @@ class ScanningSessionsResource:
     ) -> Page[m.ScanningSession]:
         """Scanning sessions `GET /api/v1/scanning-sessions`"""
         return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit, "archived": archived, "inactiveSince": inactive_since}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+
+    def list_join_codes(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsListJoinCodesResult:
+        """Live join codes of a door (never the codes) `GET /api/v1/scanning-sessions/{id}/join-codes`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/join-codes", result=m.ScanningSessionsListJoinCodesResult, **opts)
 
     def override_hours(
         self,
@@ -2818,6 +2835,15 @@ class ScanningSessionsResource:
     ) -> m.ScanningSessionsRetrieveResult:
         """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
         return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
+
+    def revoke_join_code(
+        self,
+        id: str,
+        code_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Revoke a join code: stops new joins, devices already joined stay until removed `DELETE /api/v1/scanning-sessions/{id}/join-codes/{codeId}`"""
+        return self._core.request("DELETE", f"/api/v1/scanning-sessions/{_p(id)}/join-codes/{_p(code_id)}", **opts)
 
     def screen_presets(
         self,

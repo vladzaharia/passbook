@@ -114,15 +114,25 @@ export const newEvent = (): EventDraft => ({
 
 const span = /^(\d\d:\d\d)-(\d\d:\d\d)$/;
 
+/** What the org already has, so a first draft starts on answers that can be given. */
+export interface DraftFacts {
+  templates: number;
+  activeStaff: number;
+  /** Device layouts the plan includes; others start as a phone. */
+  layout: (layout: Layout) => boolean;
+}
+
 /** What each preset answers up front, read from its spec; the admin edits from there. */
 export function initialDraft(
   preset: ScanSetupPreset,
   timeZone: string,
   fromTemplate: string | null = null,
+  facts?: DraftFacts,
 ): Draft {
   const spec = PRESET_SPECS[preset];
   const every = spec.hours && typeof spec.hours === 'object' ? spec.hours.every?.[0] : undefined;
   const [, from = '', to = ''] = (every ? span.exec(every) : null) ?? [];
+  const allowed = (l: Layout): Layout => (facts && !facts.layout(l) ? 'phone' : l);
   const base: Draft = {
     preset,
     name: spec.names[0],
@@ -131,19 +141,20 @@ export function initialDraft(
     max: '',
     areas: [],
     doorArea: null,
-    any: false,
+    any: !fromTemplate && facts?.templates === 0,
     templateIds: fromTemplate ? [fromTemplate] : [],
     eventIds: [],
     events: [],
     fromTemplate,
     fromIssued: fromTemplate !== null,
     hours: { mode: every ? 'set' : 'always', from, to, split: false, week: undefined, closed: [] },
-    scanners: spec.scanners.by,
+    // Staff sign-in needs a person to sign in: with none, the door starts open to the device.
+    scanners: facts?.activeStaff === 0 ? 'anyone' : spec.scanners.by,
     as: spec.scanners.by === 'anyone' ? spec.scanners.as : 'door',
     staff: [],
     devices: spec.devices.map((v) => ({
       id: uid('d'),
-      layout: v.reader === 'barcode' ? 'barcode' : (v.layout ?? 'phone'),
+      layout: allowed(v.reader === 'barcode' ? 'barcode' : (v.layout ?? 'phone')),
       ...(v.direction ? { direction: v.direction } : {}),
     })),
     timeZone,

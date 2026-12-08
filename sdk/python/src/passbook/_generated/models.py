@@ -3068,9 +3068,25 @@ __all__ = [
     "ScanHostsUpdateParams",
     "ScanHostsUpdateResponse",
     "ScanHostsUpdateResult",
+    "ScanJoinCode",
+    "ScanJoinCodeCreate",
+    "ScanJoinCodeList",
+    "ScanJoinCodeListItemsItem",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
+    "ScanPairResponse",
+    "ScanPairResponseHelp",
+    "ScanPairResponseIdentify",
+    "ScanPairResponseInputs",
+    "ScanPairResponseLevels",
+    "ScanPairResponseLinkedItem",
+    "ScanPairResponseLinkedItemLastScan",
+    "ScanPairResponseNoticesItem",
+    "ScanPairResponseOfflineSeal",
+    "ScanPairResponseStaffListItem",
+    "ScanPairResponseTemplatesItem",
+    "ScanPairResponseTemplatesItemActionsItem",
     "ScanPrevious",
     "ScanRecent",
     "ScanRecentItemsItem",
@@ -3498,6 +3514,8 @@ __all__ = [
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
     "ScanningSessionsArchiveResult",
+    "ScanningSessionsCreateJoinCodeBody",
+    "ScanningSessionsCreateJoinCodeResult",
     "ScanningSessionsCreateParams",
     "ScanningSessionsCreateParamsAccepts1",
     "ScanningSessionsCreateParamsAccepts2",
@@ -3689,6 +3707,7 @@ __all__ = [
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork",
     "ScanningSessionsKioskPresetsResult",
+    "ScanningSessionsListJoinCodesResult",
     "ScanningSessionsListResponse",
     "ScanningSessionsListResult",
     "ScanningSessionsOverrideHoursBody",
@@ -4303,7 +4322,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -4318,7 +4337,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4347,7 +4366,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4380,7 +4399,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4406,7 +4425,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4431,7 +4450,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4454,7 +4473,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "zapier:hooks", "connections:credentials", "webhooks:read", "brand:manage", "identities:write", "org:read", "org:write", "org:sso", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "zapier:hooks", "connections:credentials", "webhooks:read", "brand:manage", "identities:write", "org:read", "org:write", "org:sso", "wallet:write", "scanning:write", "screen-art:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
     roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -4471,7 +4490,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -4501,7 +4520,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "screen-art:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:program", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "org:sso", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -23361,6 +23380,25 @@ class ScanHostsUpdateResponse(_Model):
     active: bool
     createdAt: int
 
+class ScanJoinCode(_Model):
+    id: str
+    code: str | None
+    url: str | None
+    expiresAt: int
+
+class ScanJoinCodeCreate(_Model):
+    family: _Literal["staff", "guest"] | str
+    type: _Literal["customer", "kiosk"] | str | None = None
+
+class ScanJoinCodeList(_Model):
+    items: _List[ScanJoinCodeListItemsItem]
+
+class ScanJoinCodeListItemsItem(_Model):
+    id: str
+    family: _Literal["staff", "guest"] | str
+    expiresAt: int
+    createdAt: int
+
 class ScanLookupRow(_Model):
     passId: str
     title: str
@@ -23419,6 +23457,94 @@ class ScanOutcomeCheckIn(_Model):
     firstAt: int | None
     validFrom: int | None
     validUntil: int | None
+
+class ScanPairResponse(_Model):
+    workspace: ScanWorkspace | None = None
+    offlineSeal: ScanPairResponseOfflineSeal | None = None
+    principal: _Literal["scanner", "admin"] | str
+    state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
+    branding: ScanBranding | None = None
+    pausedBy: _Literal["door", "desk", "manager", "admin", None] | str = None
+    scanner: _Dict[str, _Any] | None
+    admin: _Dict[str, _Any] | None
+    event: _Dict[str, _Any] | None
+    templates: _List[ScanPairResponseTemplatesItem]
+    formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
+    staff: _Dict[str, _Any] | None
+    levels: ScanPairResponseLevels | None = None
+    badges: bool | None = None
+    staffEnded: _Dict[str, _Any] | None = None
+    staffList: _List[ScanPairResponseStaffListItem] | None
+    staffTruncated: bool | None = None
+    approvals: bool
+    csrfToken: str | None
+    undoWindowMinutes: int
+    counts: ScanCounts
+    identify: ScanPairResponseIdentify | None = None
+    noteSuggestions: _List[str] | None = None
+    resultFrame: bool | None = None
+    inputs: ScanPairResponseInputs | None = None
+    screenInfo: _Dict[str, _Any] | None = None
+    linked: _List[ScanPairResponseLinkedItem] | None = None
+    help: ScanPairResponseHelp | None = None
+    notices: _List[ScanPairResponseNoticesItem] | None = None
+    proposedType: _Literal["scanner", "operator", "customer", "kiosk"] | str | None = None
+
+class ScanPairResponseHelp(_Model):
+    available: bool
+
+class ScanPairResponseIdentify(_Model):
+    allowed: bool
+    start: _Literal["check_in", "identify"] | str
+
+class ScanPairResponseInputs(_Model):
+    nfc: bool | None = None
+    externalReaders: bool | None = None
+
+class ScanPairResponseLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+
+class ScanPairResponseLinkedItem(_Model):
+    id: str
+    name: str
+    role: _Literal["scanner"] | str
+    online: bool
+    lastScan: ScanPairResponseLinkedItemLastScan | None = None
+
+class ScanPairResponseLinkedItemLastScan(_Model):
+    verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    at: int
+
+class ScanPairResponseNoticesItem(_Model):
+    id: str
+    title: str
+    body: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    updatedAt: int
+
+class ScanPairResponseOfflineSeal(_Model):
+    kid: str
+    spki: str
+
+class ScanPairResponseStaffListItem(_Model):
+    id: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str | None = None
+
+class ScanPairResponseTemplatesItem(_Model):
+    id: str
+    name: str
+    style: str
+    formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
+    actions: _List[ScanPairResponseTemplatesItemActionsItem]
+
+class ScanPairResponseTemplatesItemActionsItem(_Model):
+    id: str
+    label: str
+    kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
 
 class ScanRecent(_Model):
     items: _List[ScanRecentItemsItem]
@@ -27629,7 +27755,7 @@ class ScanningSessionsScreenSettingsResponseGroupsItem(_Model):
     effective: _List[ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem] | None = None
     warning: ScanningSessionsScreenSettingsResponseGroupsItemWarning | None = None
     fields: _List[ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem] | None = None
-    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes"] | str | None = None
+    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins"] | str | None = None
     heldBy: _Literal["org", "session", "device", "template", "plan", "staff"] | str | None = None
 
 class ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem(_Model):
@@ -27643,7 +27769,7 @@ class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem(_Model):
     source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
     value: _Any
     template: ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate | None = None
-    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes"] | str | None = None
+    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins"] | str | None = None
     heldBy: _Literal["org", "session", "device", "template", "plan", "staff"] | str | None = None
 
 class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate(_Model):
@@ -31966,6 +32092,10 @@ ScannersUpdateResult = Scanner
 
 ScanningSessionsArchiveResult = ScanningSessionDetail
 
+ScanningSessionsCreateJoinCodeBody = ScanJoinCodeCreate
+
+ScanningSessionsCreateJoinCodeResult = ScanJoinCode
+
 ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
 
 ScanningSessionsDevicesBulkSetTypeResult = ScanningSessionsDevicesBulkSetTypeResponse
@@ -31997,6 +32127,8 @@ ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 ScanningSessionsDevicesUpdateResult = ScanningDevice
 
 ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
+
+ScanningSessionsListJoinCodesResult = ScanJoinCodeList
 
 ScanningSessionsListResult = ScanningSessionsListResponse
 

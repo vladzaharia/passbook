@@ -60,8 +60,8 @@ describe('Set up scanning', () => {
     await user.type(screen.getByLabelText('Every day from'), '06:00');
     await user.type(screen.getByLabelText('To'), '22:00');
     await next(user);
-    // Who scans: staff by PIN came with the preset.
-    expect(await screen.findByRole('radio', { name: 'Staff sign in with a PIN' })).toBeChecked();
+    // Who scans: with no staff yet, the device signs in; nobody is invented.
+    expect(await screen.findByRole('radio', { name: 'Anyone with the device' })).toBeChecked();
     await next(user);
     // Devices: a tablet and a phone, named like the server will name them.
     expect(await screen.findByText('Front desk 1')).toBeInTheDocument();
@@ -112,6 +112,7 @@ describe('Set up scanning', () => {
     await user.click(await screen.findByRole('checkbox', { name: 'Monthly' }));
     await next(user);
     await next(user);
+    await user.click(await screen.findByRole('radio', { name: 'Staff sign in with a PIN' }));
     await user.click(await screen.findByRole('button', { name: 'Add person' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Sam Ortiz');
     await next(user);

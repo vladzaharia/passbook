@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "connections:credentials" | "webhooks:read" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "org:sso" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "connections:credentials" | "webhooks:read" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "org:sso" | "wallet:write" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -208,7 +208,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "screen-art:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "org:sso" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -19635,6 +19635,27 @@ export type ScanHostsUpdateResponse = {
   createdAt: number;
 };
 
+export type ScanJoinCode = {
+  id: string;
+  code: string | null;
+  url: string | null;
+  expiresAt: number;
+};
+
+export type ScanJoinCodeCreate = {
+  family: "staff" | "guest";
+  type?: "customer" | "kiosk";
+};
+
+export type ScanJoinCodeList = {
+  items: Array<{
+    id: string;
+    family: "staff" | "guest";
+    expiresAt: number;
+    createdAt: number;
+  }>;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -19949,6 +19970,134 @@ export type ScanOutcome = {
     };
   } | null;
   customer?: Record<string, unknown>;
+};
+
+export type ScanPairResponse = {
+  workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
+  principal: "scanner" | "admin";
+  state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
+  branding?: ScanBranding;
+  pausedBy?: "door" | "desk" | "manager" | "admin" | null;
+  scanner: {
+    id: string;
+    name: string;
+    kind: "device" | "terminal" | "display";
+    deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    mode: "live" | "test";
+    orgId: string;
+    orgName: string;
+    timeZone: string;
+    settings: ScannerSettings;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      };
+    };
+  } | null;
+  admin: {
+    name: string;
+    orgs: Array<{
+      id: string;
+      name: string;
+    }>;
+  } | null;
+  event: {
+    id: string;
+    name: string;
+    opensAt: number;
+    closesAt: number;
+    timeZone: string;
+    reentry: boolean;
+    note: string | null;
+  } | null;
+  templates: Array<{
+    id: string;
+    name: string;
+    style: string;
+    formats: Array<"qr" | "pdf417" | "aztec" | "code128" | "code39" | "codabar" | "ean13" | "itf">;
+    actions: Array<{
+      id: string;
+      label: string;
+      kind: "check_in" | "add" | "take" | "set" | "use_up";
+    }>;
+  }>;
+  formats: Array<"qr" | "pdf417" | "aztec" | "code128" | "code39" | "codabar" | "ean13" | "itf">;
+  staff: {
+    id: string;
+    name: string;
+    role: "door" | "desk" | "manager";
+    pinResetRequired?: true;
+    assurance?: {
+      level: "low" | "medium" | "high" | "top";
+      via: {
+        factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+        pin: "personal" | "staff" | null;
+      };
+      stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
+    };
+    cameraDefault?: "on" | "off" | null;
+  } | null;
+  levels?: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+  };
+  badges?: boolean;
+  staffEnded?: {
+    by: string;
+    at: number;
+  } | null;
+  staffList: Array<{
+    id: string;
+    name: string;
+    role?: "door" | "desk" | "manager";
+  }> | null;
+  staffTruncated?: boolean;
+  approvals: boolean;
+  csrfToken: string | null;
+  undoWindowMinutes: number;
+  counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
+  inputs?: {
+    nfc?: boolean;
+    externalReaders?: boolean;
+  };
+  screenInfo?: Record<string, unknown>;
+  linked?: Array<{
+    id: string;
+    name: string;
+    role: "scanner";
+    online: boolean;
+    lastScan?: {
+      verdict: "ok" | "out" | "heads_up" | "refused" | "undone";
+      reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+      at: number;
+    };
+  }>;
+  help?: {
+    available: boolean;
+  };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
+  proposedType?: "scanner" | "operator" | "customer" | "kiosk";
 };
 
 export type ScanPrevious = {
@@ -24404,10 +24553,10 @@ export type ScanningSessionsScreenSettingsResponse = {
       template?: {
         name: string;
       };
-      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes";
+      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest" | "approvals.managers" | "approvals.admins";
       heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
     }>;
-    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes";
+    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes" | "admits.templates" | "admits.event" | "hours.always" | "hours.org" | "hours.event" | "areas.none" | "areas.capacity" | "type.proposed_scanner" | "type.proposed_operator" | "type.proposed_guest" | "approvals.managers" | "approvals.admins";
     heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
   }>;
 };

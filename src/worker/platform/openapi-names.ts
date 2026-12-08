@@ -58,6 +58,7 @@ import {
   ScanBatchResultSchema,
   ScanBrandingSchema,
   ScanLookupRowSchema,
+  ScanPairResponseSchema,
   ScanRecentSchema,
   ScanRosterSchema,
   ScanSessionSchema,
@@ -83,6 +84,11 @@ import {
   ScanWorkspaceSchema,
   SessionActivitySchema,
 } from '../../shared/contracts/scanning-sessions.ts';
+import {
+  ScanJoinCodeCreateSchema,
+  ScanJoinCodeListSchema,
+  ScanJoinCodeSchema,
+} from '../../shared/contracts/scanning-sessions-doors.ts';
 import {
   ReleaseResponseSchema,
   ReleaseTemplateSchema,
@@ -131,6 +137,7 @@ const names = {
   ScanPrevious: ScanPreviousSchema,
   ScanTemplateRef: ScanTemplateRefSchema,
   ScanSession: ScanSessionSchema,
+  ScanPairResponse: ScanPairResponseSchema,
   ScanSessionOrKiosk: ScanSessionOrKioskSchema,
   ScanWorkspaceOrKiosk: ScanWorkspaceOrKioskSchema,
   ScanBranding: ScanBrandingSchema,
@@ -156,6 +163,9 @@ const names = {
   ScanFeedRow: ScanFeedRowSchema,
   ScanEventLive: ScanEventLiveSchema,
   CreatedScanner: CreatedScannerSchema,
+  ScanJoinCode: ScanJoinCodeSchema,
+  ScanJoinCodeCreate: ScanJoinCodeCreateSchema,
+  ScanJoinCodeList: ScanJoinCodeListSchema,
   Org: OrgSchema,
   OrgSummary: OrgSummarySchema,
   OrgBranding: OrgBrandingSchema,

@@ -4389,6 +4389,18 @@
     "sdk": false,
     "reason": "Binds the signed-in staff person as a scanner device."
   },
+  "scanners.postScanningSessionsByIdJoinCodes": {
+    "resource": "scanningSessions",
+    "method": "createJoinCode"
+  },
+  "scanners.getScanningSessionsByIdJoinCodes": {
+    "resource": "scanningSessions",
+    "method": "listJoinCodes"
+  },
+  "scanners.deleteScanningSessionsByIdJoinCodesByCodeId": {
+    "resource": "scanningSessions",
+    "method": "revokeJoinCode"
+  },
   "nfc-tags.getNfcTagDevices": {
     "resource": "nfc.tagDevices",
     "method": "list",

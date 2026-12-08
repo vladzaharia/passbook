@@ -145,6 +145,8 @@ export async function limitHitOf(
   now: number,
   checks: readonly Check[],
 ): Promise<LimitHit | null> {
+  // A join code has no actor row to read: its refusal keeps the code it was given and tells nothing of the plan.
+  if (principal.kind === 'join_code') return null;
   for (const check of checks) {
     if (!check.limit) continue;
     assertNoInactiveOk(principal);

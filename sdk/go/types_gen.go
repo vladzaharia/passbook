@@ -23223,6 +23223,29 @@ type ScanHostsUpdateResponse struct {
 
 type ScanHostsUpdateResult = ScanHostsUpdateResponse
 
+type ScanJoinCode struct {
+	ID        string  `json:"id"`
+	Code      *string `json:"code"`
+	URL       *string `json:"url"`
+	ExpiresAt int64   `json:"expiresAt"`
+}
+
+type ScanJoinCodeCreate struct {
+	Family string  `json:"family"`
+	Type   *string `json:"type,omitempty"`
+}
+
+type ScanJoinCodeList struct {
+	Items []ScanJoinCodeListItemsItem `json:"items"`
+}
+
+type ScanJoinCodeListItemsItem struct {
+	ID        string `json:"id"`
+	Family    string `json:"family"`
+	ExpiresAt int64  `json:"expiresAt"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
 type ScanLookupRow struct {
 	PassID       string  `json:"passId"`
 	Title        string  `json:"title"`
@@ -23283,6 +23306,106 @@ type ScanOutcomeCheckIn struct {
 	FirstAt    *int64 `json:"firstAt"`
 	ValidFrom  *int64 `json:"validFrom"`
 	ValidUntil *int64 `json:"validUntil"`
+}
+
+type ScanPairResponse struct {
+	Workspace         ScanWorkspace                   `json:"workspace,omitempty"`
+	OfflineSeal       *ScanPairResponseOfflineSeal    `json:"offlineSeal,omitempty"`
+	Principal         string                          `json:"principal"`
+	State             string                          `json:"state"`
+	Branding          *ScanBranding                   `json:"branding,omitempty"`
+	PausedBy          *string                         `json:"pausedBy,omitempty"`
+	Scanner           map[string]any                  `json:"scanner"`
+	Admin             map[string]any                  `json:"admin"`
+	Event             map[string]any                  `json:"event"`
+	Templates         []ScanPairResponseTemplatesItem `json:"templates"`
+	Formats           []string                        `json:"formats"`
+	Staff             map[string]any                  `json:"staff"`
+	Levels            *ScanPairResponseLevels         `json:"levels,omitempty"`
+	Badges            *bool                           `json:"badges,omitempty"`
+	StaffEnded        map[string]any                  `json:"staffEnded,omitempty"`
+	StaffList         []ScanPairResponseStaffListItem `json:"staffList"`
+	StaffTruncated    *bool                           `json:"staffTruncated,omitempty"`
+	Approvals         bool                            `json:"approvals"`
+	CsrfToken         *string                         `json:"csrfToken"`
+	UndoWindowMinutes int64                           `json:"undoWindowMinutes"`
+	Counts            ScanCounts                      `json:"counts"`
+	Identify          *ScanPairResponseIdentify       `json:"identify,omitempty"`
+	NoteSuggestions   []string                        `json:"noteSuggestions,omitempty"`
+	ResultFrame       *bool                           `json:"resultFrame,omitempty"`
+	Inputs            *ScanPairResponseInputs         `json:"inputs,omitempty"`
+	ScreenInfo        map[string]any                  `json:"screenInfo,omitempty"`
+	Linked            []ScanPairResponseLinkedItem    `json:"linked,omitempty"`
+	Help              *ScanPairResponseHelp           `json:"help,omitempty"`
+	Notices           []ScanPairResponseNoticesItem   `json:"notices,omitempty"`
+	ProposedType      *string                         `json:"proposedType,omitempty"`
+}
+
+type ScanPairResponseHelp struct {
+	Available bool `json:"available"`
+}
+
+type ScanPairResponseIdentify struct {
+	Allowed bool   `json:"allowed"`
+	Start   string `json:"start"`
+}
+
+type ScanPairResponseInputs struct {
+	NFC             *bool `json:"nfc,omitempty"`
+	ExternalReaders *bool `json:"externalReaders,omitempty"`
+}
+
+type ScanPairResponseLevels struct {
+	SignIn  string `json:"signIn"`
+	Approve string `json:"approve"`
+}
+
+type ScanPairResponseLinkedItem struct {
+	ID       string                              `json:"id"`
+	Name     string                              `json:"name"`
+	Role     string                              `json:"role"`
+	Online   bool                                `json:"online"`
+	LastScan *ScanPairResponseLinkedItemLastScan `json:"lastScan,omitempty"`
+}
+
+type ScanPairResponseLinkedItemLastScan struct {
+	Verdict string  `json:"verdict"`
+	Reason  *string `json:"reason"`
+	At      int64   `json:"at"`
+}
+
+type ScanPairResponseNoticesItem struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Body      string `json:"body"`
+	Status    string `json:"status"`
+	Impact    string `json:"impact"`
+	UpdatedAt int64  `json:"updatedAt"`
+}
+
+type ScanPairResponseOfflineSeal struct {
+	Kid  string `json:"kid"`
+	Spki string `json:"spki"`
+}
+
+type ScanPairResponseStaffListItem struct {
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Role *string `json:"role,omitempty"`
+}
+
+type ScanPairResponseTemplatesItem struct {
+	ID      string                                     `json:"id"`
+	Name    string                                     `json:"name"`
+	Style   string                                     `json:"style"`
+	Formats []string                                   `json:"formats"`
+	Actions []ScanPairResponseTemplatesItemActionsItem `json:"actions"`
+}
+
+type ScanPairResponseTemplatesItemActionsItem struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Kind  string `json:"kind"`
 }
 
 type ScanPrevious = map[string]any
@@ -26559,6 +26682,10 @@ type ScanningSessionWindow struct {
 
 type ScanningSessionsArchiveResult = ScanningSessionDetail
 
+type ScanningSessionsCreateJoinCodeBody = ScanJoinCodeCreate
+
+type ScanningSessionsCreateJoinCodeResult = ScanJoinCode
+
 type ScanningSessionsCreateParams struct {
 	OrgID    string                                `json:"orgId"`
 	Name     string                                `json:"name"`
@@ -27968,6 +28095,8 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
 }
 
 type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
+
+type ScanningSessionsListJoinCodesResult = ScanJoinCodeList
 
 type ScanningSessionsListQuery struct {
 	Cursor        *string `json:"cursor,omitempty"`

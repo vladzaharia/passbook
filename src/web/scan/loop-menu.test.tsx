@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionFixture } from './boot/session.test-support.ts';
+import { resetReaderStore } from './hardware/reader-store.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { initialState } from './machine/initial-state.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
@@ -138,5 +139,15 @@ describe('Add scanner in the loop menu', () => {
     platform.grant = true;
     await open(withWorkspace({ ...manager(), staff: { role: 'door' } }));
     expect(screen.queryByText('Add scanner')).toBeNull();
+  });
+});
+
+describe('Hardware in the handheld loop menu', () => {
+  afterEach(() => resetReaderStore());
+
+  it('is listed with no external reader and opens the hardware panel', async () => {
+    await open(manager() as never);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Hardware' }));
+    expect(await screen.findByRole('dialog', { name: 'Hardware' })).toBeInTheDocument();
   });
 });

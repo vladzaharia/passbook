@@ -208,7 +208,7 @@ export function ScanMenu(p: ScanMenuProps) {
         {p.onReader ? (
           <DropdownMenuItem onSelect={p.onReader} data-testid="scan-menu-reader">
             <ScanBarcode aria-hidden />
-            Reader
+            Hardware
           </DropdownMenuItem>
         ) : null}
         {p.hasReader && p.cameraAvailable !== false ? (

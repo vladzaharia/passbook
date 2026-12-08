@@ -4389,10 +4389,25 @@
     {
       "code": "IMAGE_BYTES",
       "statuses": [
+        413,
+        422
+      ],
+      "primary": [
+        413,
         422
       ],
       "modules": [
-        "orgs"
+        "orgs",
+        "screen-art"
+      ]
+    },
+    {
+      "code": "IMAGE_FORMAT",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "screen-art"
       ]
     },
     {
@@ -5299,6 +5314,15 @@
         "dev-access",
         "idp",
         "orgs"
+      ]
+    },
+    {
+      "code": "LENGTH_REQUIRED",
+      "statuses": [
+        411
+      ],
+      "modules": [
+        "screen-art"
       ]
     },
     {
@@ -8616,6 +8640,33 @@
       ]
     },
     {
+      "code": "SCAN_JOIN_CODE_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_JOIN_CODE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_JOIN_FAMILY_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_KEY_REUSED",
       "statuses": [
         409
@@ -9102,6 +9153,51 @@
       ]
     },
     {
+      "code": "SCREEN_ART_BLOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_LIVE_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_QUOTA",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
       "code": "SCREEN_KIND_NOT_SERVED",
       "statuses": [
         409
@@ -9410,6 +9506,15 @@
       "code": "STAFF_PIN_ADMIN_RESET",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_PIN_REQUIRED",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
