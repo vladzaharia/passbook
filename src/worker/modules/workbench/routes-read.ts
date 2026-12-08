@@ -5,7 +5,6 @@ import {
   WorkbenchSummaryQuerySchema,
   WorkbenchSummarySchema,
 } from '../../../shared/contracts/workbench-read.ts';
-import { requireSession } from '../../platform/auth.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -42,7 +41,6 @@ register(
 
 export const workbenchReadRoutes = createRouter();
 workbenchReadRoutes.use('/summary', logCaller);
-workbenchReadRoutes.use('/contexts', requireSession);
 
 register(
   workbenchReadRoutes,
@@ -67,6 +65,7 @@ register(
   {
     method: 'get',
     path: '/contexts',
+    auth: { human: true },
     summary: 'Your sandbox and the organizations where you may use Test, with the tools each shows',
     operationId: 'workbench.getContexts',
     response: WorkbenchContextsSchema,

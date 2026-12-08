@@ -1,8 +1,10 @@
 import { Ellipsis } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
+import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
+import { KEY_DEVICE_STATE } from '../../../shared/copy/tag-job-errors.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
 
-export type CapsuleState = 'scanning' | 'checking' | 'offline' | 'paused' | 'ready';
+export type CapsuleState = 'scanning' | 'checking' | 'offline' | 'paused' | 'ready' | 'keying';
 
 const STATE_TEXT: Record<CapsuleState, string> = {
   scanning: 'Scanning',
@@ -10,6 +12,7 @@ const STATE_TEXT: Record<CapsuleState, string> = {
   offline: 'Offline',
   paused: 'Paused',
   ready: 'Ready',
+  keying: KEY_DEVICE_STATE,
 };
 
 /**
@@ -27,7 +30,10 @@ export function Capsule({
   orgName = '',
   mode,
   direction,
+  look = false,
 }: {
+  /** Look up is on: the status reads "◆ Look up" in place of Scanning (offline still shows). */
+  look?: boolean;
   /** The device's mode, shown beside the state. */
   mode?: string;
   /** The way it reads, after the state: Scanning · Out. A handheld's word; the chip does it elsewhere. */
@@ -49,10 +55,16 @@ export function Capsule({
           {name}
           {staff ? <span> · {staff}</span> : null}
         </span>
-        <span className="scan-capsule-state" data-state={state}>
+        <span
+          className="scan-capsule-state"
+          data-state={state}
+          data-look={look && state !== 'offline' && state !== 'keying' ? '' : undefined}
+        >
           <span className="scan-dot" />
           {mode ? `${mode} · ` : ''}
-          {STATE_TEXT[state]}
+          {look && state !== 'offline' && state !== 'keying'
+            ? SCAN_IDENTIFY_COPY.status
+            : STATE_TEXT[state]}
           {direction ? ` · ${direction}` : ''}
         </span>
       </button>

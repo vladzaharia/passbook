@@ -21,6 +21,11 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 export const DEVELOPER_ACTIONS = {
   'alerts.test': a('Test alert sent', Bell, 'neutral'),
   'status.incident.open': a('Incident note opened', Pause, 'warning'),
+  'status.incident.update': a('Incident note updated', Pause, 'warning'),
+  'status.incident.update.edit': a('Incident update edited', Pause, 'neutral'),
+  'status.incident.edit': a('Incident note edited', Pause, 'neutral'),
+  'status.incident.targets': a('Incident note orgs changed', Pause, 'neutral'),
+  'status.incident.withdraw': a('Incident note withdrawn', Trash2, 'danger'),
   'status.incident.resolve': a('Incident note resolved', CircleCheck, 'success'),
   'developer_sandbox.close': a('Developer sandbox closed', Pause, 'warning'),
   'developer_sandbox.delete': a('Developer sandbox deleted', Trash2, 'danger'),

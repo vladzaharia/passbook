@@ -30,12 +30,18 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   via?: ScanVia | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  /** Server-side only: read conditions the gate write also waits for (a grant a rival can spend first). */
+  gateConds?: GrantCond[] | undefined;
+  /** Server-side only: unguarded tables `onWin` writes through grant parts. */
+  onWinTables?: readonly string[] | undefined;
   /** Server-side only: the identify this act is bound to, once checked (`boundOrigin`). */
   identified?: IdentifyOrigin | null | undefined;
   /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
   hostId?: string | undefined;
   /** Set by the offline batch only: nothing could check the read when it was made. Not part of the request hash. */
   unverified?: boolean | undefined;
+  /** Server-side only: the code as read when a practice print alias swapped it, so a retry hashes the same and replays. */
+  hashCode?: string | undefined;
   /** Set by the override path only: a personal PIN was used. */
   pinKind?: 'staff' | 'personal' | undefined;
 };
@@ -55,7 +61,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       ? `tag:${tagRef ?? ''}`
       : 'passId' in input
         ? input.passId
-        : await barcodeHashOfCode(cleanCode(input.code));
+        : await barcodeHashOfCode(cleanCode(req.hashCode ?? input.code));
   if ('tag' in input && !tagRef) throw new Error('A tag read hashes by its keyed ref.');
   return sha256Hex(
     JSON.stringify([

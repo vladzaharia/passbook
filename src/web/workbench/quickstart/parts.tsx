@@ -42,7 +42,7 @@ export function Step({
 /** The foil bar and "3 of 5 · 1 min 12 s". Width is CSS on `data-done`: the page's CSP allows no inline style. */
 export function Progress({ done, elapsed }: { done: number; elapsed: string }) {
   return (
-    <div className="qs-progress">
+    <div className="qs-progress" data-tour="qs-progress">
       <div
         className="qs-bar"
         role="progressbar"
@@ -82,7 +82,13 @@ export function Layout({
     <div className={wide ? 'qs qs-wide' : 'qs'}>
       <div className="qs-main">
         {progress}
-        {wide ? steps : <ol className="qs-steps">{steps}</ol>}
+        {wide ? (
+          steps
+        ) : (
+          <ol className="qs-steps" data-tour="qs-steps">
+            {steps}
+          </ol>
+        )}
       </div>
       {wide ? null : (
         <aside className="qs-stage" aria-label={QS_COPY.stage.title}>

@@ -12,6 +12,7 @@ import {
   SwitchRow,
 } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
+import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
 import { AdmitsRules } from './admits-rules.tsx';
@@ -106,10 +107,21 @@ function SessionDefaults({
         )}
       </FormField>
       <SwitchRow
-        label="Look up people"
+        label="Name search"
         checked={draft.lookup}
         onCheckedChange={(lookup) => set({ lookup })}
       />
+      <FormField label={IDENTIFY_LABEL}>
+        {() => (
+          <SegmentedControl
+            label={IDENTIFY_LABEL}
+            value={draft.identify}
+            onValueChange={(identify) => set({ identify })}
+            options={IDENTIFY_OPTIONS}
+            block
+          />
+        )}
+      </FormField>
     </SectionHead>
   );
 }

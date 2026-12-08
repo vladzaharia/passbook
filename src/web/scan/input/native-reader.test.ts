@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { connectNativeReader } from './native-reader.ts';
+import { CustomerBrandingOp } from './native-reader-schemas.ts';
 import type { ReadResult } from './native-settle.ts';
 
 function setup() {
@@ -179,6 +180,52 @@ describe('native scanner adapter', () => {
     expect(s.client?.customerBranding(branding, false)).toBe(true);
     expect(s.sent.at(-1)).toMatchObject({ op: 'customerBranding', sound: false });
   });
+  it('sends the org zone at the top level of the op, and a change resends', () => {
+    const s = setup();
+    const branding = { name: 'Northwind', accent: null, logoSha: null };
+    s.event({
+      event: 'ready',
+      capabilities: { customerDisplay: { supported: true, available: true, active: true } },
+    });
+    expect(s.client?.customerBranding(branding, false, 'Asia/Tokyo')).toBe(true);
+    const op = s.sent.at(-1) as Record<string, unknown>;
+    expect(op).toMatchObject({ op: 'customerBranding', timeZone: 'Asia/Tokyo' });
+    expect(CustomerBrandingOp.safeParse(op).success).toBe(true);
+    expect(Object.keys(op.branding as object).sort()).toEqual(['accent', 'logoSha', 'name']);
+    expect(s.client?.customerBranding(branding, false, 'Asia/Tokyo')).toBe(false);
+    expect(s.client?.customerBranding(branding, false, 'America/Chicago')).toBe(true);
+    expect(s.sent.at(-1)).toMatchObject({ timeZone: 'America/Chicago' });
+  });
+  it('omits the zone when none is given or it is not a short string', () => {
+    const s = setup();
+    const branding = { name: 'Northwind', accent: null, logoSha: null };
+    s.event({
+      event: 'ready',
+      capabilities: { customerDisplay: { supported: true, available: true, active: true } },
+    });
+    expect(s.client?.customerBranding(branding)).toBe(true);
+    expect('timeZone' in (s.sent.at(-1) as object)).toBe(false);
+    expect(s.client?.customerBranding(branding, false, 'x'.repeat(65))).toBe(false);
+    expect('timeZone' in (s.sent.at(-1) as object)).toBe(false);
+  });
+  it('reads an op with and without the zone, and one with extra top-level keys', () => {
+    const branding = { name: 'N', accent: null, logoSha: null };
+    expect(CustomerBrandingOp.safeParse({ op: 'customerBranding', branding }).success).toBe(true);
+    expect(
+      CustomerBrandingOp.safeParse({
+        op: 'customerBranding',
+        branding,
+        timeZone: 'Asia/Tokyo',
+        later: 1,
+      }).success,
+    ).toBe(true);
+    expect(
+      CustomerBrandingOp.safeParse({
+        op: 'customerBranding',
+        branding: { ...branding, timeZone: 'Asia/Tokyo' },
+      }).success,
+    ).toBe(false);
+  });
   it('reports capabilities and preserves NFC as a distinct scan method', () => {
     const s = setup();
     const capabilities = { nfc: { ndefAvailable: true }, vas: { available: false } };
@@ -208,6 +255,9 @@ describe('native scanner adapter', () => {
     s.event({ version: 2, event: 'scan', id: 'native-3', source: 'barcode', value: 'value' });
     expect(s.read).not.toHaveBeenCalled();
     s.client?.dispose();
-    expect(s.bridge.onmessage).toBeNull();
+    // Detached: the page bridge keeps its handler, and a scan reaches no reader.
+    expect(s.bridge.onmessage).not.toBeNull();
+    s.event({ event: 'scan', id: 'native-4', source: 'barcode', value: 'value' });
+    expect(s.read).not.toHaveBeenCalled();
   });
 });

@@ -294,7 +294,7 @@ final class DisplayArrangementTests: XCTestCase {
         send("displayPost", ["region": "main", "message": ["a": 1]])
         send("displayPost", ["region": "external"])
         send("displayPost", ["region": "external", "message": NSNull()])
-        send("displayPost", ["region": "external", "message": String(repeating: "x", count: 9000)])
+        send("displayPost", ["region": "external", "message": String(repeating: "x", count: 17000)])
         XCTAssertTrue(surface.posts.isEmpty)
         send("displayPost", ["region": "external", "message": String(repeating: "x", count: 8000)])
         XCTAssertEqual(surface.posts.count, 1)
@@ -305,18 +305,18 @@ final class DisplayArrangementTests: XCTestCase {
         let surface = FakeSurface(CGSize(width: 800, height: 600))
         source.connect(.external, surface)
         send("assignDisplays", ["id": "k", "assign": ["external": "customer"]])
-        // A JSON string of n characters is n + 2 bytes. 8190 slashes fit exactly; `\/` escaping would double them.
-        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 8190)])
+        // A JSON string of n characters is n + 2 bytes. 16382 slashes fit exactly; `\/` escaping would double them.
+        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 16382)])
         XCTAssertEqual(surface.posts.count, 1)
-        XCTAssertEqual(surface.posts[0].utf8.count, 8192)
+        XCTAssertEqual(surface.posts[0].utf8.count, 16384)
         XCTAssertFalse(surface.posts[0].contains("\\"))
-        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 8191)])
-        XCTAssertEqual(surface.posts.count, 1, "8193 bytes is over")
+        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 16383)])
+        XCTAssertEqual(surface.posts.count, 1, "16385 bytes is over")
         // Multibyte: each é is two bytes.
-        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 4095)])
+        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 8191)])
         XCTAssertEqual(surface.posts.count, 2)
-        XCTAssertEqual(surface.posts[1].utf8.count, 8192)
-        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 4096)])
+        XCTAssertEqual(surface.posts[1].utf8.count, 16384)
+        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 8192)])
         XCTAssertEqual(surface.posts.count, 2)
     }
 
@@ -420,6 +420,19 @@ final class DisplayArrangementTests: XCTestCase {
         legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
         XCTAssertEqual(surface.relays.last?.property, "branding")
         XCTAssertTrue(surface.relays.last?.message.contains("\"sound\":true") == true)
+    }
+
+    func testRelayedBrandingCarriesTimeZoneAtTheTopLevelAndBrandingKeepsThreeKeys() throws {
+        let surface = openExternal()
+        legacy.timeZone = "Europe/Paris"
+        legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
+        let message = try XCTUnwrap(surface.relays.last?.message)
+        let op = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(message.utf8)) as? [String: Any])
+        XCTAssertEqual(op["timeZone"] as? String, "Europe/Paris")
+        XCTAssertEqual(Set(try XCTUnwrap(op["branding"] as? [String: Any]).keys), ["name", "accent", "logoSha"])
+        legacy.timeZone = nil
+        legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
+        XCTAssertFalse(surface.relays.last?.message.contains("timeZone") == true)
     }
 
     func testLegacyChangesAreNotSentToAClosedRegion() {

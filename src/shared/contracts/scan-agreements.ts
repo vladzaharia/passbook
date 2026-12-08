@@ -52,6 +52,12 @@ export const AgreementVersionCreateSchema = z.strictObject({
   body: BodySchema,
   requiresReaccept: z.boolean().default(false),
 });
+/** An edit keeps what it leaves out, `requiresReaccept` included. */
+export const AgreementVersionPatchSchema = z.strictObject({
+  title: PlainLineSchema(80).optional(),
+  body: BodySchema.optional(),
+  requiresReaccept: z.boolean().optional(),
+});
 export const AgreementListQuerySchema = PageQuerySchema.extend({
   kind: AgreementKindSchema.optional(),
 });
@@ -103,7 +109,7 @@ export const AgreementAcceptanceSchema = z.strictObject({
   typedName: PlainLineSchema(80),
   minorName: PlainLineSchema(80).nullable(),
   hasSignature: z.boolean(),
-  /** The version is still the current one. */
+  /** No later published version requires accepting again. */
   current: z.boolean(),
 });
 export type AgreementAcceptance = z.infer<typeof AgreementAcceptanceSchema>;

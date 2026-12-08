@@ -117,6 +117,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   pass_rolling: `UPDATE pass_rolling SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
+  pass_scan_code_seals: `UPDATE pass_scan_code_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   pass_auth_seals: `UPDATE pass_auth_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   bundle_token_seals: `UPDATE bundle_token_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
@@ -124,6 +126,8 @@ const CAS: Record<PlaceTable, string> = {
   join_link_seals: `UPDATE join_link_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE link_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING link_id AS pk`,
   webhook_endpoint_secrets: `UPDATE webhook_endpoint_secrets SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
+  org_scim_tokens: `UPDATE org_scim_tokens SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   scan_push_subscriptions: `UPDATE scan_push_subscriptions SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,

@@ -244,6 +244,24 @@ public final class DisplayModelTest {
         assertFalse(nulls.has("sound"));
     }
 
+    @Test public void timeZoneIsRelayedAtTheTopLevelAndBrandingStaysThreeKeys() throws Exception {
+        String b = "{\"name\":\"A\",\"accent\":null,\"logoSha\":null}";
+        JSONObject relay = DisplayModel.branding(brandingOp(b, ",\"timeZone\":\"America/Los_Angeles\""));
+        assertEquals("America/Los_Angeles", relay.getString("timeZone"));
+        assertEquals(3, relay.getJSONObject("branding").length());
+        assertFalse(DisplayModel.branding(brandingOp(b, "")).has("timeZone"));
+    }
+
+    @Test public void anInvalidTimeZoneDropsOnlyTheField() throws Exception {
+        String b = "{\"name\":\"A\",\"accent\":null,\"logoSha\":null}";
+        for (String bad : new String[] {"\"" + "a".repeat(65) + "\"", "\"../x\"", "5", "null", "\"\"", "\"UTC/\""}) {
+            JSONObject relay = DisplayModel.branding(brandingOp(b, ",\"timeZone\":" + bad));
+            assertEquals("A", relay.getJSONObject("branding").getString("name"));
+            assertFalse(bad, relay.has("timeZone"));
+        }
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":null,\"timeZone\":\"UTC\"}", ",\"timeZone\":\"UTC\"")));
+    }
+
     @Test public void brandingDropsAnythingOffTheContract() throws Exception {
         assertNull(DisplayModel.branding(json("{\"op\":\"customerBranding\"}")));
         assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null}", "")));
@@ -303,7 +321,8 @@ public final class DisplayModelTest {
         model.assign(json("{\"external\":\"customer\"}"));
         model.reconcile();
         model.loaded("external", true);
-        // 8192 bytes serialized: two quotes plus 8190 slashes, which org.json would count as 16380.
+        assertEquals("DISPLAY_MESSAGE_MAX_BYTES", 16384, DisplayModel.POST_MAX_BYTES);
+        // 16384 bytes serialized: two quotes plus slashes, which org.json would count double.
         String atLimit = "/".repeat(DisplayModel.POST_MAX_BYTES - 2);
         assertNotNull(model.route("external", atLimit));
         assertNull(model.route("external", atLimit + "/"));

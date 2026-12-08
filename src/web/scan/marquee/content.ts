@@ -13,7 +13,7 @@ export type PresetId =
   | 'desk'
   | 'receipt'
   | 'frame';
-export type VStyle = 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9';
+export type VStyle = 'v1' | 'v2' | 'v3' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9';
 export type Route = 'l' | 'r' | 'a';
 
 /** What a preset and a verdict style add to a layer. Until the contract lands a fixture or `?preset=` picks them. */
@@ -30,14 +30,26 @@ export interface MarqueeExtras {
   receipt?: { label: string; value: string; note?: string | undefined } | undefined;
   /** An accepted entry that is only partly paid: amber with a dot. */
   partial?: boolean | undefined;
-  /** Which way the lane runs, V3 and V4. */
+  /** Words the org or the session set per slot; an absent slot keeps the style's own copy. */
+  words?: Partial<Record<'in' | 'out' | 'hold' | 'desk', string>> | undefined;
+  /** Which way the lane runs, V3. */
   route?: Route | undefined;
   /** Which side the desk is on, V3. */
   deskRoute?: 'l' | 'r' | undefined;
+  /** How V3 shows a route: one arrow in the glyph seat (default) or a lit rail on the route's edge. */
+  routeStyle?: 'arrow' | 'rail' | undefined;
   /** The lane name, shown as a sub on V3 and V6; linted by the C1a verdict-words (PR #1312) at wiring. */
   lane?: string | undefined;
   /** False outside staffed hours: no desk route, and the desk says "One moment please". Default true. */
   staffed?: boolean | undefined;
+  /** Validity as plain text ("Good until 1:07 PM"), on an accepted entry; already in the org zone. */
+  until?: string | undefined;
+  /** Stamps toward a reward, on an accepted entry. */
+  progress?: { n: number; goal: number } | undefined;
+  /** The entry was verified by LiveCode and the screen shows the mark: the seal on an accepted verdict. */
+  seal?: boolean | undefined;
+  /** The how-to list is on screen, so the reader cue keeps only its arrow. */
+  howto?: boolean | undefined;
 }
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */
@@ -56,6 +68,8 @@ export interface LayerContent extends MarqueeExtras {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** The idle screen settled to attract (no scan for the dwell): the Buddy sleeps. Idle only. */
+  asleep?: boolean | undefined;
   /** Staff paused the screen: "Back soon", no data, no cue. */
   paused?: boolean | undefined;
   /** The edge that faces the reader. Top until the contract carries it. */

@@ -1,3 +1,4 @@
+import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { claimOffline, OFFLINE_BATCH } from './repo-status-feed.ts';
 
@@ -11,7 +12,10 @@ export async function sweepKioskOffline(ctx: ServiceContext): Promise<void> {
     const now = ctx.clock.now();
     for (let i = 0; i < MAX_BATCHES; i++)
       if ((await claimOffline(ctx.env.DB, now, now - OFFLINE_AFTER_MS)) < OFFLINE_BATCH) return;
-  } catch {
-    ctx.log.error('kiosk.offline_sweep.failed', { code: 'KIOSK_OFFLINE_SWEEP_FAILED' });
+  } catch (error) {
+    ctx.log.error('kiosk.offline_sweep.failed', {
+      code: 'KIOSK_OFFLINE_SWEEP_FAILED',
+      kind: classifyD1Error(error)?.kind ?? 'unclassified',
+    });
   }
 }

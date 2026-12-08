@@ -109,9 +109,9 @@ function audienceOf(pathname: string): ErrorAudience {
 /**
  * The error card with this app's actions wired: search opens the palette, switching accounts signs
  * out, Polaris ID or the holder sign-in opens from here. In the console the card sits in the page;
- * elsewhere it is the page, with the stage mount behind it.
+ * elsewhere it is the page, with the stage mount behind it. `page` makes it the whole page (stage, main landmark) in the console too, where the shell is gone.
  */
-function AppErrorCard(props: ErrorCardProps) {
+function AppErrorCard({ page, ...props }: ErrorCardProps & { page?: boolean | undefined }) {
   const { pathname, href } = useRouterState({
     select: (s) => ({ pathname: s.location.pathname, href: s.location.href }),
   });
@@ -136,9 +136,9 @@ function AppErrorCard(props: ErrorCardProps) {
   return (
     <ErrorCard
       audience={audience}
-      size={inConsole ? 'embedded' : 'auto'}
-      stage={!inConsole}
-      landmark={false}
+      size={inConsole && !page ? 'embedded' : 'auto'}
+      stage={!inConsole || page === true}
+      landmark={page === true}
       path={pathname}
       {...(scope?.kind === 'org' ? { timeZone: orgZone } : {})}
       {...props}
@@ -154,8 +154,8 @@ export function NotFoundPage() {
 }
 
 /** A lazy chunk still fails after the one reload: a deploy replaced the build this page runs. One action, reload. */
-export function StaleAppPage() {
-  return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
+export function StaleAppPage({ page }: { page?: boolean | undefined }) {
+  return <AppErrorCard slug="stale-app" page={page} onRetry={() => window.location.reload()} />;
 }
 
 /**

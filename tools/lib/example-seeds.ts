@@ -30,6 +30,7 @@ import {
   WEBHOOK_SECRET,
   ZONE,
 } from './example-canon.ts';
+import { ACCESS_REQUEST_SEEDS } from './example-seeds-access-requests.ts';
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { COLLECT_SEEDS } from './example-seeds-collect.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
@@ -197,6 +198,7 @@ const READY = {
 export const SEEDS: Record<string, unknown> = {
   ...IDP_SEEDS,
   ...DEV_ACCESS_SEEDS,
+  ...ACCESS_REQUEST_SEEDS,
   ...CATALOG_SEEDS,
   ...SETUP_SEEDS,
   ...USAGE_SEEDS,
@@ -1233,6 +1235,21 @@ export const SEEDS: Record<string, unknown> = {
   'pass-setup.patchOrgsByOrgIdPassSetup request': {
     expectedRevision: '4',
     brand: { accent: '#ffc400', mark: 'full' },
+  },
+  'brand.patchBrand request': {
+    accent: '#ffc400',
+    passCodeDigitColor: '#112a4a',
+    mark: 'full',
+    configRevision: 3,
+  },
+  'orgs.postOrgs request': {
+    slug: 'northwind-climbing',
+    name: 'Northwind Climbing',
+    branding: {
+      accent: '#ffc400',
+      passCodeDigitColor: '#112a4a',
+      supportEmail: 'help@example.com',
+    },
   },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
   'scan.postScanKioskWalkIn request': {

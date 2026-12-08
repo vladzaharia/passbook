@@ -19,7 +19,7 @@ function setup(extra: Record<string, (b: unknown) => unknown> = {}) {
       validUntil: T0 + 3_600_000,
       sig: 's',
     }),
-    'POST /scan': () => ({ screen: 'see_desk' }),
+    'POST /scan': () => ({ screen: 'see_desk', overridable: true }),
     'POST /scan/kiosk/staff/admit': () => ({ screen: 'welcome', greet: 'Maya' }),
     'POST /scan/kiosk/staff/pause': () => ({ paused: true }),
     'POST /scan/kiosk/staff/resume': () => ({ paused: false }),

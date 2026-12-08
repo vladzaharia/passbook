@@ -16,6 +16,8 @@ export interface NewProgram {
   idem: string;
   /** The tag job this program belongs to. */
   jobId?: string | null;
+  /** The relay's transport, for a key job's program. */
+  transport?: 'builtin' | 'usb' | 'bluetooth' | null;
   session: Envelope;
   now: number;
   expiresAt: number;
@@ -51,6 +53,7 @@ export function insertProgram(g: Grant, p: NewProgram): GrantedStatement {
     ...sessionColumns(p.session),
     idem_key: p.idem,
     job_id: p.jobId ?? null,
+    transport: p.transport ?? null,
     created_at: p.now,
     updated_at: p.now,
     expires_at: p.expiresAt,

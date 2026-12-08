@@ -1,4 +1,4 @@
-/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+/* Idle: the reader cue and the pixel shift. Transform and opacity only. */
 .cstage.mq .cue {
   position: absolute;
   z-index: 3;
@@ -114,19 +114,13 @@
 .cstage.mq[data-resting] .cue {
   transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
 }
-/* Attract: after a long wait the idle layer settles by opacity. Not on the paused screen. */
-.cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-  opacity: 0.6;
-}
+/* Attract is dimmed by brightness (G15), never by the page's own opacity. */
 
 @media (prefers-reduced-motion: no-preference) {
   .cstage.mq[data-resting] .cstage-brand,
   .cstage.mq[data-resting] .cstage-copy,
   .cstage.mq[data-resting] .cue {
     transition: transform 2s var(--e-in, ease);
-  }
-  .cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-    transition: opacity 1.2s var(--e-in, ease);
   }
   .cue-ar svg {
     animation: mq-cue-bob 1.6s var(--e-in, ease-in-out) infinite;
@@ -202,6 +196,22 @@
   flex-direction: row;
 }
 .cstage.mq .layer[data-preset="strip"] .cue-ways {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}
+/* Strip portrait: the stacked cue lines up with the headline instead of centring. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage.mq .layer[data-preset="strip"] .mq-slot-cue:not([data-empty]) {
+    align-self: flex-start;
+  }
+}
+/* Strip: the ways are smaller than the headline so the row keeps two lines for it. */
+.cstage.mq .layer[data-preset="strip"] .cue-way {
+  font-size: calc(var(--mq-line) * 0.7);
+}
+/* Split and Desk: the cue sits beside the Buddy in a narrow column, so its ways stack. */
+.cstage.mq .layer:is([data-preset="split"], [data-preset="desk"]) .cue-ways {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s1);

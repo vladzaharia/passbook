@@ -23,6 +23,7 @@ import {
   assertAuditScope,
   assertLiveOnlyScopes,
   assertNoConnectionScope,
+  assertNoPersonalMoneyScopes,
   assertTestOnlyScopes,
   invalid,
 } from './scope-modes.ts';
@@ -222,7 +223,7 @@ export async function createApiKey(
   const templateIds = [...new Set(input.templateIds ?? [])];
   const passStyles = [...new Set(input.passStyles ?? [])];
   const restricted = templateIds.length + passStyles.length > 0;
-  const keysetId = await assertStationKeyset(ctx, authority, input, mode);
+  const keysetId = await assertStationKeyset(ctx, authority, input, mode, orgId);
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
@@ -259,6 +260,7 @@ export async function createApiKey(
   assertTestOnlyScopes(input.scopes, mode);
   assertNoConnectionScope(held);
   assertLiveOnlyScopes(held, mode);
+  assertNoPersonalMoneyScopes(held, kind);
   await assertAuditScope(ctx.env.DB, orgId, held, mode);
   assertCredentialKey(held, kind, mode, input.expiresAt, now);
   assertOrgBoundScopes(held, kind);

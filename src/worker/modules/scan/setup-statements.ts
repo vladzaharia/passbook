@@ -35,7 +35,11 @@ import { addEnrollment, type DeviceEnrollment } from './scanning-enrollment.ts';
 import type { SetupCapture } from './setup-capture.ts';
 import { checkWatch } from './setup-watch.ts';
 
-export const SETUP_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
+export const SETUP_CODES = {
+  config: 'SCANNER_CHANGED',
+  lineage: 'SCANNER_CHANGED',
+  stale: 'SCANNER_CHANGED',
+} as const;
 
 /** A session's device setup takes the session's admits, which may mix events and templates. */
 export type CreateSetup = Omit<z.infer<typeof CreateScannerSetupSchema>, 'accepts'> & {
@@ -50,7 +54,11 @@ export function roleAllowed(kind: CreateSetup['kind'], role: CreateSetup['device
     throw new ValidationError('Choose a role this device supports.', [], 'SCANNER_ROLE_INVALID');
 }
 
+export const STALE_MESSAGE = 'This scanner changed. Reload its settings and try again.';
+
 export function setupConflict(error: unknown): never {
+  if (error instanceof ConflictError && error.code === 'SCANNER_CHANGED')
+    throw new ConflictError(STALE_MESSAGE, 'SCANNER_CHANGED');
   const info = classifyD1Error(error);
   if (info?.kind === 'unique' && /scanners\.name|scanners_org_name/.test(info.detail))
     throw new ConflictError('Another scanner already has that name.', 'SCANNER_NAME_TAKEN');

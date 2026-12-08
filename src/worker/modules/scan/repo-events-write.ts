@@ -4,6 +4,7 @@ import type { Check } from '../../platform/authority-checks.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { inList, maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { all, stmt } from '../../platform/db.ts';
+import { acceptedCodesColumn } from './accepted-codes-json.ts';
 import { admitsJson, storedAdmits } from './admits.ts';
 import { RACE_EVENT_ASSIGN, RACE_EVENT_PATCH } from './race-tags.ts';
 import { eventScannersAre, eventSessionsAre } from './repo-admin-grant.ts';
@@ -24,6 +25,7 @@ export interface EventValues {
   capacity: number | null;
   reentry: boolean;
   hardLimit: boolean;
+  acceptedCodes?: readonly string[] | null;
   note: string | null;
   /** Set by Scan passes: one live event per template, start and name. */
   setupKey?: string | null;
@@ -49,6 +51,7 @@ export const addEventInsert = (
       'capacity',
       'reentry',
       'hard_limit',
+      'accepted_codes',
       'note',
       'created_by',
       'created_at',
@@ -66,6 +69,7 @@ export const addEventInsert = (
       e.capacity,
       e.reentry ? 1 : 0,
       e.hardLimit ? 1 : 0,
+      acceptedCodesColumn(e.acceptedCodes),
       e.note,
       createdBy,
       now,
@@ -84,6 +88,7 @@ interface EventPatch {
   capacity?: number | null;
   reentry?: boolean;
   hardLimit?: boolean;
+  acceptedCodes?: readonly string[] | null;
   note?: string | null;
 }
 
@@ -105,6 +110,7 @@ export function addEventUpdate(g: Grant, id: string, p: EventPatch, now: number)
   if (p.capacity !== undefined) set.capacity = p.capacity;
   if (p.reentry !== undefined) set.reentry = p.reentry ? 1 : 0;
   if (p.hardLimit !== undefined) set.hard_limit = p.hardLimit ? 1 : 0;
+  if (p.acceptedCodes !== undefined) set.accepted_codes = acceptedCodesColumn(p.acceptedCodes);
   if (p.note !== undefined) set.note = p.note;
   return g.update('scan_events', { tag: RACE_EVENT_PATCH, set, where: { id }, require: 'one' });
 }
@@ -183,6 +189,7 @@ export function addEventArchive(
     out.push(
       g.update('scanners', {
         set: { event_id: null, settings: closedOpen(scanner.settings), updated_at: maxNow(now) },
+        inc: ['setup_revision'],
         where: { id: scanner.id },
       }),
     );
@@ -252,6 +259,7 @@ export function addEventAssign(
       g.update('scanners', {
         tag: RACE_EVENT_ASSIGN,
         set: { event_id: eventId, updated_at: maxNow(now) },
+        inc: ['setup_revision'],
         where: { id: inList(ids.slice(at, at + 20)) },
         returning: ['id'],
       }),

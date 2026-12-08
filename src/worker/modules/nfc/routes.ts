@@ -7,6 +7,7 @@ import {
   UpdateTagSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
 import { limitBody } from '../../platform/body-limit.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, orgIdOf } from '../passes/http.ts';
@@ -18,6 +19,7 @@ import {
   CONSOLE,
   keyReachesPass,
   limitedKeyRefusal,
+  mayReadKeying,
   orgNotFound,
   passNotFound,
   tagNotFound,
@@ -28,6 +30,7 @@ import { registerKeysetRoutes } from './routes-keysets.ts';
 import { registerTagMoreRoutes } from './routes-more.ts';
 import { registerKeyProgramRoutes } from './routes-programs.ts';
 import { registerTagJobRoutes } from './routes-tag-jobs.ts';
+import { registerTagRetireRoutes } from './routes-tags-retire.ts';
 import { registerTagTypeRoutes } from './routes-types.ts';
 import {
   reportTagLost,
@@ -45,7 +48,12 @@ import { listSparesFor } from './tags-spare.ts';
  * `nfc:keys` key) and the tag routes that take `nfc:read` or `nfc:write`, which say so in their own `auth`.
  */
 export const nfcRoutes = createRouter();
-nfcRoutes.use('*', limitBody(8 * 1024));
+const small = limitBody(8 * 1024);
+const retireBody = limitBody(40 * 1024);
+// Bulk retire takes up to 500 ids: its own cap; every other route keeps 8 KB.
+nfcRoutes.use('*', (c, next) =>
+  new URL(c.req.url).pathname.endsWith('/tags/retire') ? retireBody(c, next) : small(c, next),
+);
 
 const TAG = 'nfc-tags';
 const IdParam = z.object({ id: IdSchema });
@@ -127,6 +135,9 @@ register(
       orgNotFound,
     );
     if (limited && q.status !== 'spare') throw limitedKeyRefusal();
+    // Who keyed a tag is a keying fact: the filter and the `keyedBy` field need `scanning:manage` or `nfc:keys`.
+    const withKeying = await mayReadKeying(c, authority, orgId);
+    if (q.keyedBy && !withKeying) throw new ForbiddenError();
     // Spares fitted to a pass tell what its policy takes: only a pass inside the limit.
     if (limited && q.passId && !(await keyReachesPass(c, authority, q.passId)))
       throw passNotFound();
@@ -135,6 +146,8 @@ register(
       mode: authority.mode,
       status: q.status,
       q: q.q,
+      keyedBy: q.keyedBy,
+      withKeying,
       cursor: q.cursor,
       limit: q.limit ?? 50,
     };
@@ -165,7 +178,13 @@ register(
       'passes:read',
       tagNotFound,
     );
-    const tag = await tagView(ctx.env.DB, authority.orgId, authority.mode, id);
+    const tag = await tagView(
+      ctx.env.DB,
+      authority.orgId,
+      authority.mode,
+      id,
+      await mayReadKeying(c, authority, authority.orgId),
+    );
     if (!tag) throw tagNotFound();
     return c.json(tag);
   },
@@ -248,6 +267,7 @@ for (const [action, summary, act] of [
 registerEnrollmentRoutes(nfcRoutes);
 registerTagJobRoutes(nfcRoutes);
 registerTagMoreRoutes(nfcRoutes);
+registerTagRetireRoutes(nfcRoutes);
 registerTagTypeRoutes(nfcRoutes);
 registerKeysetRoutes(nfcRoutes);
 registerKeyProgramRoutes(nfcRoutes);

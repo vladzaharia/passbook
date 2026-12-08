@@ -117,6 +117,8 @@ const TENANT_KEY_ALLOWLIST: Record<string, string> = {
     'a platform admin places a legal hold on an org: the platform grant names it; the org grant branch names none',
   'src/worker/modules/orgs/repo-entitlements.ts':
     "a platform admin sets one org's preset and overrides: the platform grant names the org it writes; no org grant reaches these tables",
+  'src/worker/modules/status/repo-targets.ts':
+    'a platform admin or platform:status key names the orgs a status note reaches: a platform grant pins no tenant, so the org ids are the ones the service checked exist (existingOrgIds); only the two platform.status purposes may write this table, and no org grant reaches it',
   'src/worker/modules/scan/repo-scanner-state.ts':
     'the scanner mode move is the one org-scope write that names its destination mode; the source mode is checked with exactlyOne in the same grant',
   'src/worker/modules/developer/repo-grants.ts':
@@ -527,6 +529,7 @@ export const JOB_FACTORY_IMPORTERS: Record<string, string | string[]> = {
   ],
   'personal-org': 'src/worker/modules/orgs/repo-personal-lapse.ts',
   'wallet-first-tap': 'src/worker/modules/wallet-providers/offers-google.ts',
+  'scim-ingress': 'src/worker/modules/org-scim/repo-grants.ts',
   'webhook-ingress': [
     'src/worker/modules/connections/repo-grants.ts',
     'src/worker/modules/connections/webhooks.ts',

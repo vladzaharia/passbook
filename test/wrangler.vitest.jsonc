@@ -26,6 +26,7 @@
     "SCAN_ENABLED": "1",
     "DEVICE_PASS_ENABLED": "0",
     "DEVICE_PROGRAM_RELAY_ENABLED": "1",
+    "DEVICE_BLANK_KEYING_ENABLED": "1",
     "REHEARSAL_ENABLED": "1"
   },
   "assets": {

@@ -10,7 +10,13 @@ import {
 } from '../../shared/developers-keys.ts';
 import { CHILD_NEVER, delegableScopes } from '../modules/api-keys/access.ts';
 import { assertLiveOnlyScopes } from '../modules/api-keys/scope-modes.ts';
-import { isPlatformScope, ROLE_PRESETS, scopeCapability, scopeExercises, type TenantScope } from './api-scopes.ts';
+import {
+  isPlatformScope,
+  ROLE_PRESETS,
+  scopeCapability,
+  scopeExercises,
+  type TenantScope,
+} from './api-scopes.ts';
 import { ROLE_GRANTS } from './org-role-grants.ts';
 
 describe('the admin key presets', () => {
@@ -58,7 +64,8 @@ describe('the screen art write scope', () => {
     expect(fullAccess('live').scopes).not.toContain(scope);
     expect(fullAccess('test').scopes).not.toContain(scope);
     expect(SANDBOX_KEY_SCOPES).not.toContain(scope);
-    for (const preset of KEY_PRESETS) expect(preset.scopes as readonly string[]).not.toContain(scope);
+    for (const preset of KEY_PRESETS)
+      expect(preset.scopes as readonly string[]).not.toContain(scope);
     for (const scopes of Object.values(ROLE_PRESETS)) expect(scopes).not.toContain(scope);
   });
 

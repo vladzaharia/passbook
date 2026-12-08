@@ -4,10 +4,11 @@ import {
 } from '../../../shared/contracts/scan-practice-kit.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { batch } from '../../platform/db.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { storedAdmits } from './admits.ts';
 import { ensurePracticeManagerRow } from './practice-manager-make.ts';
@@ -19,11 +20,13 @@ import {
   formsPasses,
   kitRow,
   type PracticeKitRow,
+  type PracticePassRow,
   practiceScans,
   resetCount,
   staffExists,
   updateKit,
 } from './repo-practice.ts';
+import { printPasses } from './repo-practice-print.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 
 export interface PracticeActor {
@@ -50,6 +53,34 @@ export interface KitExtras {
   held?: boolean;
 }
 
+/**
+ * A practice pass row's plain scan code, opened through the seal; null (logged) when the seal is gone.
+ * Any new importer must join SEAM_CALLERS in tools/check-scan-code.ts.
+ */
+export async function practiceCodeOf(ctx: ServiceContext, orgId: string, r: PracticePassRow) {
+  return scanCodeOf(ctx, {
+    id: r.pass_id,
+    orgId,
+    scanCodeDigest: r.scan_code,
+  }).catch((error: unknown) => {
+    if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+    ctx.log.error('scan.practice_code_unreadable', {
+      orgId,
+      passId: r.pass_id,
+      code: error.code,
+    });
+    return null;
+  });
+}
+
+/**
+ * The rows with each pass's real scan code. A pass whose sealed code cannot be read has no code, like a
+ * pass without one: it is logged and the rest of the kit still shows.
+ */
+async function withCodes(ctx: ServiceContext, orgId: string, rows: PracticePassRow[]) {
+  return Promise.all(rows.map(async (r) => ({ ...r, code: await practiceCodeOf(ctx, orgId, r) })));
+}
+
 /** What a kit shows: its template's shared passes, and the person's own when a staff id is given. */
 export async function kitView(
   ctx: ServiceContext,
@@ -63,6 +94,8 @@ export async function kitView(
           await currentPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id, staffId)
         ).filter((r) => r.persona_id !== 'forms'),
         ...(await formsPasses(ctx.env.DB, kit.org_id, kit.live_session_id)),
+        // The paper's codes: a read of one is in the kit (the server maps it to the person's own pass).
+        ...(await printPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id)),
       ]
     : [];
   const own = new Set(rows.filter((r) => r.staff_id !== null).map((r) => r.persona_id));
@@ -72,14 +105,13 @@ export async function kitView(
     edition: kit.edition,
     syncedAt: kit.synced_at,
     passes: await Promise.all(
-      rows.map(async (r) => ({
+      (await withCodes(ctx, kit.org_id, rows)).map(async (r) => ({
         passId: r.pass_id,
         personaId: r.persona_id,
         templateId: r.template_id,
         staffId: r.staff_id,
         generation: r.generation,
-        codeDigest:
-          r.scan_code === null ? null : await practiceCodeDigest(kit.code_salt, r.scan_code),
+        codeDigest: r.code === null ? null : await practiceCodeDigest(kit.code_salt, r.code),
         mark: 'Practice' as const,
       })),
     ),
@@ -195,7 +227,8 @@ export async function getPracticeKit(
 
 /**
  * Server-only: the scan code of each current kit pass, for the printed practice pack (prints module).
- * Codes never leave through the API; the kit view carries salted digests instead.
+ * Codes never leave through the API; the kit view carries salted digests instead. With no person the
+ * per-person personas come from their print passes, which no claim or reset ever touches.
  */
 export async function practicePrintCodes(
   ctx: ServiceContext,
@@ -206,16 +239,21 @@ export async function practicePrintCodes(
   const kit = await kitRow(ctx.env.DB, orgId, liveSessionId);
   if (!kit) throw noKit();
   if (!kit.template_id) return [];
-  const rows = await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId);
-  return rows.flatMap((r) =>
-    r.scan_code === null
+  const rows = [
+    ...(await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId)),
+    ...(staffId === null
+      ? await printPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id)
+      : []),
+  ];
+  return (await withCodes(ctx, orgId, rows)).flatMap((r) =>
+    r.code === null
       ? []
       : [
           {
             passId: r.pass_id,
             personaId: r.persona_id,
             staffId: r.staff_id,
-            scanCode: r.scan_code,
+            scanCode: r.code,
           },
         ],
   );

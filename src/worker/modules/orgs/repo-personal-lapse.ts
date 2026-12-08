@@ -1,4 +1,5 @@
 import { personalOrgGrant } from '../../jobs/personal-org.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -45,6 +46,11 @@ export async function suspendLapsed(
     set: { status: 'suspended', updated_at: maxNow(ctx.clock.now()) },
     where: { id: orgId, personal_user_id: userId, status: 'active' },
     returning: ['id'],
+  });
+  g.update('sessions', {
+    set: { revoked_at: ctx.clock.now() },
+    where: { scope_org_id: orgId, revoked_at: null },
+    when: [exists('orgs', { id: orgId, status: 'suspended' })],
   });
   grantedAudit(g, ctx, {
     actorType: 'system',

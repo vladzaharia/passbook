@@ -66,6 +66,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/kiosk/hosts',
   // The kiosk wizard's nine fixed starting points.
   '/api/v1/kiosk-presets',
+  // One gallery of a screen kind: its fixed preset ids, at most twelve.
+  '/api/v1/screen-presets',
   // The objects one connector type can sync: a fixed catalog of the type, not a page.
   '/api/v1/connectors/{type}/objects',
   // A pass's agreement acceptances: the newest 100, bounded by the frozen contract.
@@ -85,6 +87,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/nfc/tag-devices',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
+  // The platform notices an org sees: open and recent incidents aimed at it, the newest 20, not a page.
+  '/api/v1/orgs/{id}/notices',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

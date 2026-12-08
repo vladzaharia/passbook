@@ -16,6 +16,33 @@ const SVG_TAGS = new Set([
 
 const parsed = new Map<string, ReactElement>();
 
+/** A tag (attributes in order; a bare attribute has no value) or the text between two tags. */
+export type SvgToken =
+  | { close: boolean; tag: string; attrs: [string, string | undefined][]; self: boolean }
+  | { text: string };
+
+/**
+ * The one svg markup tokenizer: double-quoted attributes, no comments or CDATA. React icons
+ * (`useSvg`) and the error scenes' DOM builder (`ui/scene-rig/host.ts`) both read through it.
+ */
+export function* svgTokens(markup: string): Generator<SvgToken> {
+  let at = 0;
+  for (const m of markup.matchAll(/<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g)) {
+    if (m.index > at) yield { text: markup.slice(at, m.index) };
+    at = m.index + m[0].length;
+    const [, close, tag = '', attrs = '', self] = m;
+    yield {
+      close: !!close,
+      tag,
+      attrs: [...attrs.matchAll(/([a-zA-Z][a-zA-Z0-9:-]*)(?:="([^"]*)")?/g)].map(
+        ([, name = '', value]): [string, string | undefined] => [name, value],
+      ),
+      self: !!self,
+    };
+  }
+  if (at < markup.length) yield { text: markup.slice(at) };
+}
+
 /**
  * A generated svg (plan, row, role and brand icons, pictograms: the tags in SVG_TAGS, double-quoted
  * attributes, no text) as React elements. The page enforces Trusted Types, so it is never set as innerHTML.
@@ -27,9 +54,9 @@ function svgElement(markup: string, instance?: string): ReactElement {
   if (own) markup = withUniqueIds(markup, instance);
   const stack: { tag: string; props: Record<string, unknown>; kids: ReactNode[] }[] = [];
   let root: ReactElement | undefined;
-  for (const [, close, tag = '', attrs = '', self] of markup.matchAll(
-    /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g,
-  )) {
+  for (const token of svgTokens(markup)) {
+    if ('text' in token) continue;
+    const { close, tag, attrs, self } = token;
     if (close) {
       const done = stack.pop();
       if (!done) throw new Error('unbalanced svg');
@@ -41,7 +68,8 @@ function svgElement(markup: string, instance?: string): ReactElement {
     }
     const props: Record<string, unknown> = {};
     if (!SVG_TAGS.has(tag)) throw new Error(`svg tag <${tag}> is not allowed`);
-    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z][a-zA-Z0-9:-]*)="([^"]*)"/g)) {
+    for (const [name, value] of attrs) {
+      if (value === undefined) continue;
       if (name === 'style') props.style = styleObject(value);
       else if (name === 'class') props.className = value;
       else if (/^(data|aria)-/.test(name)) props[name] = value;

@@ -1,6 +1,5 @@
-import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type {
@@ -13,6 +12,7 @@ import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import { Badge, Button, CheckboxField, EmptyState, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { CreatedCallout, useCreated } from '../../../ui/created-callout.tsx';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { CustomerSheetButton } from '../customer/customer-sheet-button.tsx';
 import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
@@ -22,6 +22,7 @@ import { SelectableDevice, SelectionBar, useDeviceSelection } from './device-sel
 import { DeviceSheet } from './device-sheet.tsx';
 import { DeviceTypeDialog } from './device-type-dialog.tsx';
 import { EndSessionDialog } from './end-session-dialog.tsx';
+import { HelpLog } from './help-log.tsx';
 import { PairSheet } from './pair-sheet.tsx';
 import { SessionActions } from './session-actions.tsx';
 import { SessionActivity } from './session-activity.tsx';
@@ -31,6 +32,7 @@ import { SessionRulesDialog } from './session-dialog.tsx';
 import { useSessionFixes } from './session-fixes.ts';
 import { HoursBanner, type HoursDialog, HoursDialogs } from './session-hours-actions.tsx';
 import { useSessionLive } from './session-live.ts';
+import { useDropSearchFlags } from './session-search-flags.ts';
 import { SessionSetup } from './session-setup.tsx';
 import { SessionStatePill } from './session-state.tsx';
 import { SessionSummary } from './session-summary.tsx';
@@ -56,21 +58,7 @@ export function SessionDetail({
   const [dialog, setDialog] = useState<
     'rules' | 'add' | 'pair' | 'end' | 'type' | HoursDialog | undefined
   >(canManage && pair ? 'pair' : canManage && addDevice ? 'add' : undefined);
-  const navigate = useNavigate();
-  useEffect(() => {
-    // ?pair stays while the sheet is open, so a step-up redirect returns to it.
-    const dropPair = pair && dialog !== 'pair';
-    if (addDevice || dropPair)
-      void navigate({
-        to: '.',
-        search: (prev) => ({
-          ...prev,
-          addDevice: undefined,
-          ...(dropPair ? { pair: undefined } : {}),
-        }),
-        replace: true,
-      });
-  }, [addDevice, pair, dialog, navigate]);
+  useDropSearchFlags(addDevice, pair, dialog);
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();
@@ -102,12 +90,22 @@ export function SessionDetail({
         meta={<SessionStatePill session={s} />}
         actions={
           canManage ? (
-            <SessionActions
-              session={s}
-              onPair={() => setDialog('pair')}
-              onDuplicate={() => onDuplicate(s)}
-              onEnd={() => setDialog('end')}
-            />
+            <>
+              {s.status !== 'ended' ? (
+                <CustomerSheetButton
+                  at={{ level: 'session', sessionId: s.id }}
+                  name={s.name}
+                  stored={s.settings.customer}
+                  revision={s.updatedAt}
+                />
+              ) : null}
+              <SessionActions
+                session={s}
+                onPair={() => setDialog('pair')}
+                onDuplicate={() => onDuplicate(s)}
+                onEnd={() => setDialog('end')}
+              />
+            </>
           ) : undefined
         }
       />
@@ -234,6 +232,7 @@ export function SessionDetail({
           )}
         </section>
         <SessionActivity items={s.activity} timeZone={s.timeZone} />
+        <HelpLog sessionId={s.id} timeZone={s.timeZone} />
       </TwoPane>
       {canManage && dialog === 'rules' ? (
         <SessionRulesDialog session={s} onClose={() => setDialog(undefined)} />

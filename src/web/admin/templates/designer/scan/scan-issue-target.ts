@@ -25,5 +25,6 @@ export function scanIssueTarget(display: ScanDisplayDoc, path: string | undefine
   if (parts[0] === 'header' && parts[1] === 'chips')
     return display.header.chips?.[Number(parts[2])]?.id ?? 'header';
   if (parts[0] === 'notes') return 'notes';
+  if (parts[0] === 'customer' && parts[1] === 'verdict') return 'verdict';
   return 'header';
 }

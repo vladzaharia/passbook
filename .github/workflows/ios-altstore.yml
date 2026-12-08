@@ -76,7 +76,7 @@ jobs:
           printf '{\n  "version": "%s",\n  "build": "%s",\n  "bundleId": "mobile.passbook.scanner",\n  "ipa": "%s",\n  "sha256": "%s",\n  "minimumIos": "17.0",\n  "signed": false\n}\n' \
             "$VERSION" "$BUILD" "$ipa" "$sha" > "$out/release.json"
           {
-            echo "PassBook Scanner $VERSION ($BUILD). Unsigned IPA for AltStore and SideStore; they sign it with your Apple ID on install."
+            echo "PassBook $VERSION ($BUILD). Unsigned IPA for AltStore and SideStore; they sign it with your Apple ID on install."
             echo
             echo "SHA-256: \`$sha\`"
           } > "$out/notes.md"
@@ -99,8 +99,8 @@ jobs:
             gh release upload "$tag" "${files[@]}"
           else
             gh release create "$tag" --draft --target "$GITHUB_SHA" --prerelease \
-              --title "PassBook Scanner iOS $VERSION" --notes-file ios/dist/notes.md
+              --title "PassBook iOS $VERSION" --notes-file ios/dist/notes.md
             gh release upload "$tag" "${files[@]}"
             gh release edit "$tag" --draft=false
           fi
-          echo "PassBook Scanner $VERSION ($BUILD) is on the $tag release." >> "$GITHUB_STEP_SUMMARY"
+          echo "PassBook $VERSION ($BUILD) is on the $tag release." >> "$GITHUB_STEP_SUMMARY"

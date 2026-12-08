@@ -68,6 +68,7 @@ import { approvedReleaseFence } from './repo-release.ts';
 import { makeTenantTestApiKey } from './repo-tenant-test-fixtures.ts';
 import { insertPass } from './repo-write.ts';
 import type { NewPassRow } from './repo-write-types.ts';
+import { sealScanCode } from './scan-code-seal.ts';
 
 // Org-owned signing identities need a real certificate; this stands one in for the platform
 // identity under another id, in every resolver the env is copied into.
@@ -700,7 +701,7 @@ describe('approved issuance over tenant HTTP', () => {
       downloadToken: initial.downloadToken,
       serial: initial.serial,
       authToken: initial.authToken,
-      scanCode: initial.scanCode,
+      scanCodeDigest: initial.scanCodeDigest,
       objectKey: initial.objectKey,
     });
     expect(
@@ -1273,7 +1274,7 @@ describe('approved issuance over tenant HTTP', () => {
     });
     expect(completed.serial).not.toBe(initial.serial);
     expect(completed.authToken).not.toBe(initial.authToken);
-    expect(completed.scanCode).not.toBe(initial.scanCode);
+    expect(completed.scanCodeDigest).not.toBe(initial.scanCodeDigest);
     expect(completed.downloadToken).not.toBe(initial.downloadToken);
     expect(completed.objectKey).not.toBe(initial.objectKey);
     const artifact = await kit.env.BUCKET.get(completed.objectKey);
@@ -2101,6 +2102,7 @@ describe('issuance commit fences', () => {
         credentialRefs: [],
         mode: 'live',
         scanCode: unique(),
+        scanCodeSeal: await sealScanCode(kit.env, 'refused-row', id, own.orgId),
         barcodeHash: null,
         lookupHash: null,
         execution: { kind: 'tenant', authority },
@@ -2238,6 +2240,7 @@ describe('issuance commit fences', () => {
         credentialRefs: [],
         mode: 'live',
         scanCode: unique(),
+        scanCodeSeal: await sealScanCode(kit.env, 'refused-row', id, own.orgId),
         barcodeHash: null,
         lookupHash: null,
         execution: { kind: 'tenant', authority },

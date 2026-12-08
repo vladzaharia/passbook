@@ -25,6 +25,9 @@ export interface BridgeView {
   subscribe(onChange: () => void): () => void;
 }
 
+/** The shell lifts the zero-key refusal for one server-named frame; only then may this device key (`blank-keying.md` §5). */
+export const TAG_BLANK_LIFT_FEATURE = 'tagBlankLift';
+
 /** How often the device reports again, whatever changed (design §2.2). */
 export const CAPS_INTERVAL_MS = 5 * 60_000;
 const MAX_SOURCES = 8;
@@ -47,6 +50,7 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
       lockable: verified,
       program,
       holdVerified: verified,
+      ...(program && has(TAG_BLANK_LIFT_FEATURE) ? { keying: true } : {}),
     });
   } else if (!native && view.webNfc()) {
     sources.push({
@@ -76,6 +80,9 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
       lockable: verified && r.passThrough,
       program,
       holdVerified: verified,
+      ...(program && has(TAG_BLANK_LIFT_FEATURE) && transportAllows('key', transport)
+        ? { keying: true }
+        : {}),
     });
   }
   return { tagWrite: { sources: sources.slice(0, MAX_SOURCES) } };

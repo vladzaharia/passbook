@@ -3,6 +3,7 @@ import {
   DISPLAY_MESSAGE_MAX_BYTES,
   DisplayMessageSchema,
   DisplayPageHelloSchema,
+  downgradeDisplayMessage,
   parseDisplayMessage,
 } from './customer-display-bridge.ts';
 
@@ -74,6 +75,24 @@ describe('DisplayMessageSchema', () => {
   });
 });
 
+describe('DisplayMessageSchema timeZone', () => {
+  it('reads an old message without one, a new message with one, and an invalid zone as absent', () => {
+    expect(DisplayMessageSchema.parse(old).timeZone).toBeUndefined();
+    expect(DisplayMessageSchema.parse({ ...old, timeZone: 'Asia/Tokyo' }).timeZone).toBe(
+      'Asia/Tokyo',
+    );
+    const bad = DisplayMessageSchema.safeParse({ ...old, timeZone: 'Mars/Base' });
+    expect(bad.success && bad.data.timeZone).toBeUndefined();
+    const num = DisplayMessageSchema.safeParse({ ...old, timeZone: 5 });
+    expect(num.success && num.data.timeZone).toBeUndefined();
+  });
+  it('is left in by the downgrade at every level', () => {
+    const raw = JSON.stringify({ ...old, timeZone: 'Asia/Tokyo' });
+    expect(downgradeDisplayMessage(raw, 1)).toMatchObject({ timeZone: 'Asia/Tokyo' });
+    expect(downgradeDisplayMessage(raw, 2)).toMatchObject({ timeZone: 'Asia/Tokyo' });
+  });
+});
+
 describe('parseDisplayMessage', () => {
   it('parses a message under 16 KB', () => {
     expect(parseDisplayMessage(JSON.stringify(old)).success).toBe(true);
@@ -112,5 +131,28 @@ describe('DisplayPageHelloSchema', () => {
     const parsed = DisplayPageHelloSchema.parse({ level: 'two', future: true });
     expect(parsed.level).toBeUndefined();
     expect(parsed).not.toHaveProperty('future');
+  });
+});
+
+describe('downgradeDisplayMessage', () => {
+  const full = JSON.stringify({
+    ...old,
+    level: 2,
+    future: 1,
+    view: { ...view, screen: 'hold', glyph: 'hand-raised', route: 'back' },
+  });
+  it('is unchanged from level 2', () => {
+    expect(downgradeDisplayMessage(full, 2)).toEqual(JSON.parse(full));
+  });
+  it('downgrades the view and drops level below 2', () => {
+    const out = downgradeDisplayMessage(full) as Record<string, unknown>;
+    expect(out.level).toBeUndefined();
+    expect(out.future).toBe(1);
+    expect(out.view).toEqual({ ...view, screen: 'see_desk' });
+  });
+  it('removes a view that fails the strict schema, and drops a bad message', () => {
+    const bad = JSON.stringify({ ...old, view: { ...view, extra: 1 } });
+    expect(downgradeDisplayMessage(bad, 1)).toEqual(old);
+    expect(downgradeDisplayMessage(JSON.stringify({ ...old, sound: 'x' }), 1)).toBeNull();
   });
 });

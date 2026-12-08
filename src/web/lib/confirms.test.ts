@@ -3,7 +3,9 @@ import {
   archiveConfirm,
   cancelBroadcastConfirm,
   clearHolderConfirm,
+  declineRequestConfirm,
   deleteConfirm,
+  deleteRequestConfirm,
   goLiveConfirm,
   pairAgainConfirm,
   removeEmailConfirm,
@@ -133,6 +135,19 @@ describe('signOutDeviceConfirm', () => {
       title: 'Sign out Front desk?',
       confirmLabel: 'Sign out',
       description: 'Requests it claimed reopen for other staff.',
+      typed: false,
+    });
+  });
+
+  it('words declining and deleting an access request', () => {
+    expect(declineRequestConfirm('Maya')).toMatchObject({
+      title: 'Decline Maya?',
+      confirmLabel: 'Decline',
+      typed: false,
+    });
+    expect(deleteRequestConfirm('Maya')).toMatchObject({
+      title: 'Delete the request from Maya?',
+      confirmLabel: 'Delete',
       typed: false,
     });
   });

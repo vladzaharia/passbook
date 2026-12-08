@@ -1,7 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import type { Mode } from '@/shared/contracts/common.ts';
-import { type ScanRecordDto, ScanRecordListSchema } from '@/shared/contracts/scanners.ts';
+import {
+  ScanActivityListSchema,
+  ScanIdentifyListSchema,
+} from '@/shared/contracts/scan-identify.ts';
+import { ScanRecordListSchema } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { useMode } from '@/web/lib/mode.ts';
@@ -17,7 +21,18 @@ import {
   StatusPill,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { ACTIVITY_WORDS } from './identify-copy.ts';
 import { ScanFilters } from './scans/filters.tsx';
+import {
+  type ActivityRow,
+  IdentifyDetail,
+  identifyReason,
+  identifyStatusKey,
+  identifyWhere,
+  identifyWho,
+  isIdentify,
+  KindMark,
+} from './scans/identify-rows.tsx';
 import {
   actionText,
   methodLabel,
@@ -40,10 +55,10 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
     !isLoading && !isError && orgId && membership?.capabilities.includes('scanning:read'),
   );
   const canOperate = Boolean(allowed && membership?.capabilities.includes('passes:operate'));
-  const [selected, setSelected] = useState<ScanRecordDto | null>(null);
+  const [selected, setSelected] = useState<ActivityRow | null>(null);
 
   const range = search.range ?? 'today';
-  const { q, scannerId, eventId, templateId, staffId, outcome, reason } = search;
+  const { q, scannerId, eventId, templateId, staffId, outcome, reason, kind } = search;
   const [day, setDay] = useState(() => Date.now());
   useEffect(() => {
     const midnight = new Date(day);
@@ -59,33 +74,43 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
     const start = new Date(range === 'today' ? day : Date.now());
     if (range === 'today') start.setHours(0, 0, 0, 0);
     else start.setDate(start.getDate() - (range === '7d' ? 7 : 30));
-    return { q, from: start.getTime(), scannerId, eventId, templateId, staffId, outcome, reason };
-  }, [range, day, q, scannerId, eventId, templateId, staffId, outcome, reason]);
+    return {
+      q,
+      from: start.getTime(),
+      scannerId,
+      eventId,
+      templateId,
+      staffId,
+      outcome,
+      reason,
+      kind,
+    };
+  }, [range, day, q, scannerId, eventId, templateId, staffId, outcome, reason, kind]);
   const query = useInfiniteQuery({
     queryKey: ['admin', 'scanning', 'scans', allowed ? orgId : null, mode, filters, allowed],
     enabled: allowed,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (!allowed || !orgId) throw new Error('Choose an authorized organization.');
-      return api.get('/api/v1/scans', ScanRecordListSchema, {
-        query: {
-          orgId,
-          ...filters,
-          cursor: pageParam,
-          limit: 50,
-        },
-        signal,
-      });
+      const params = { query: { orgId, ...filters, cursor: pageParam, limit: 50 }, signal };
+      const page: { items: ActivityRow[]; nextCursor: string | null } =
+        kind === 'identify'
+          ? await api.get('/api/v1/scans', ScanIdentifyListSchema, params)
+          : kind === 'all'
+            ? await api.get('/api/v1/scans', ScanActivityListSchema, params)
+            : await api.get('/api/v1/scans', ScanRecordListSchema, params);
+      return page;
     },
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     refetchInterval: 30_000,
   });
-  const columns: DataColumnDef<ScanRecordDto>[] = [
+  const columns: DataColumnDef<ActivityRow>[] = [
     {
       accessorKey: 'at',
       header: 'When',
       cell: ({ row }) => (
         <Button variant="link" onClick={() => setSelected(row.original)}>
+          <KindMark identify={isIdentify(row.original)} />
           {formatDateTime(row.original.at)}
         </Button>
       ),
@@ -96,34 +121,45 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
       cell: ({ row }) => (
         <span className="block whitespace-normal break-words">
           {row.original.passTitle ??
-            (row.original.reason === 'not_found' ? 'No pass matched' : 'Pass details unavailable')}
+            (row.original.reason === 'not_found' || isIdentify(row.original)
+              ? 'No pass matched'
+              : 'Pass details unavailable')}
         </span>
       ),
     },
     {
       accessorKey: 'outcome',
       header: 'Result',
-      cell: ({ row }) => (
-        <span className="inline-flex flex-wrap items-center gap-1">
-          <StatusPill status={scanStatusKey(row.original.outcome, row.original.undoneAt)} />
-          {row.original.late ? <Badge>Late</Badge> : null}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const r = row.original;
+        if (isIdentify(r)) return <StatusPill status={identifyStatusKey(r.outcome)} />;
+        return (
+          <span className="inline-flex flex-wrap items-center gap-1">
+            <StatusPill status={scanStatusKey(r.outcome, r.undoneAt)} />
+            {r.late ? <Badge>Late</Badge> : null}
+          </span>
+        );
+      },
     },
     {
       accessorKey: 'actionLabel',
       header: 'Action',
-      cell: ({ row }) => actionText(row.original),
+      cell: ({ row }) => {
+        const r = row.original;
+        if (isIdentify(r)) return r.outcome === 'identified' ? 'Look up' : identifyReason(r);
+        return r.identifyId ? 'Checked in · from Look up' : actionText(r);
+      },
     },
     {
       accessorKey: 'scannerName',
       header: 'Where',
       cell: ({ row }) => {
         // On a phone the Who line is folded in here, so a scan nobody staffed has no empty line.
-        const who = whoText(row.original);
+        const r = row.original;
+        const who = isIdentify(r) ? identifyWho(r) : whoText(r);
         return (
           <>
-            {whereText(row.original)}
+            {isIdentify(r) ? identifyWhere(r) : whereText(r)}
             {who === '—' ? null : <span className="md:hidden">{` · ${who}`}</span>}
           </>
         );
@@ -133,13 +169,14 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
       accessorKey: 'staffName',
       header: 'Who',
       meta: { stackHidden: true },
-      cell: ({ row }) => whoText(row.original),
+      cell: ({ row }) =>
+        isIdentify(row.original) ? identifyWho(row.original) : whoText(row.original),
     },
     {
       accessorKey: 'method',
       header: 'Method',
       meta: { hideBelow: 'xl', stackHidden: true },
-      cell: ({ row }) => methodLabel(row.original.method),
+      cell: ({ row }) => (row.original.method ? methodLabel(row.original.method) : '—'),
     },
   ];
   if (!allowed || !orgId) {
@@ -149,11 +186,12 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
     return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const words = ACTIVITY_WORDS[kind ?? 'scan'];
   return (
     <>
       <ScanFilters search={search} orgId={orgId} from={filters.from} />
       <DataTable
-        caption="Scans"
+        caption={words.caption}
         data={rows}
         columns={columns}
         loading={query.isPending}
@@ -162,13 +200,16 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
         empty={
           <EmptyState
             art="activity"
-            title={query.hasNextPage ? 'No visible scans yet' : 'No scans yet'}
+            title={query.hasNextPage ? 'No visible scans yet' : words.empty}
             description={query.hasNextPage ? 'More results may be available.' : undefined}
           />
         }
       />
-      <LoadMore query={query} shown={rows.length || undefined} noun={['scan', 'scans']} scoped />
-      {selected ? (
+      <LoadMore query={query} shown={rows.length || undefined} noun={words.noun} scoped />
+      {selected && isIdentify(selected) ? (
+        <IdentifyDetail row={selected} onClose={() => setSelected(null)} />
+      ) : null}
+      {selected && !isIdentify(selected) ? (
         <ScanDetail
           row={selected}
           orgId={orgId}

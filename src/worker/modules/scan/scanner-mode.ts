@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { type ScannerModeSchema, ScannerSettingsSchema } from '../../../shared/contracts/index.ts';
 import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_GO_LIVE_CUSTOM_SCREEN } from '../../../shared/copy/scan-setup.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { ConflictError, FeatureNotIncludedError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -34,6 +34,30 @@ import {
 import { nameTaken } from './scanner-name.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { SCANNER_CODES } from './scanners.ts';
+
+/** A kiosk keeps its walk-in and direction under `kiosk`, as `switchNeeds` reads them. */
+function liveSettingsOf(row: { deviceRole: string; settings: string }): unknown {
+  const settings: unknown = JSON.parse(row.settings);
+  const kiosk =
+    settings && typeof settings === 'object' && 'kiosk' in settings ? settings.kiosk : null;
+  return isKioskRole(row.deviceRole) &&
+    settings &&
+    typeof settings === 'object' &&
+    kiosk &&
+    typeof kiosk === 'object'
+    ? { ...settings, ...kiosk }
+    : settings;
+}
+
+const tracksInOut = (raw: string | null | undefined): boolean => {
+  try {
+    const v: unknown = JSON.parse(raw ?? 'null');
+    const c = v && typeof v === 'object' && 'checkIn' in v ? v.checkIn : null;
+    return !!c && typeof c === 'object' && 'mode' in c && c.mode === 'in_out';
+  } catch {
+    return false;
+  }
+};
 
 /** Go live / Move to Test mode. The token stays; the credential epoch moves with the mode. */
 export async function changeMode(
@@ -99,7 +123,7 @@ export async function changeMode(
   const liveChecks =
     input.mode === 'live'
       ? await assertLiveFeatures(ctx, row.orgId, [
-          ...liveNeeds(row.deviceRole, JSON.parse(row.settings), device?.surface),
+          ...liveNeeds(row.deviceRole, liveSettingsOf(row), device?.surface),
           ...(customScreen !== null ? [{ key: 'scanning.displayCustom' }] : []),
         ]).catch((error: unknown) => {
           if (
@@ -114,6 +138,20 @@ export async function changeMode(
           throw error;
         })
       : [];
+  // A leaving kiosk records its exits only where the door tracks in/out.
+  if (input.mode === 'live' && isKioskRole(row.deviceRole)) {
+    const dir = (liveSettingsOf(row) as { direction?: unknown } | null)?.direction;
+    if (
+      (dir === 'out' || dir === 'both') &&
+      !tracksInOut(row.settings) &&
+      !tracksInOut(parent?.settings)
+    )
+      throw new ValidationError(
+        'Turn on Track in / out for this Lobby before it goes live.',
+        [],
+        'KIOSK_DIRECTION_NEEDS_TRACKING',
+      );
+  }
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,

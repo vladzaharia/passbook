@@ -114,7 +114,7 @@ describe('Template channels', () => {
       handlers(0),
     );
     await screen.findByRole('radiogroup', { name: 'Apple Wallet' });
-    expect(group('Card')).toBeInTheDocument();
+    expect(group('PassPrint · Card')).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'PassPrint' })).toBeNull();
   });
 
@@ -284,7 +284,7 @@ describe('Template channels', () => {
         'Turns off Apple Wallet for 410 passes and issues new codes.',
       ),
     );
-    expect(dialog).toHaveTextContent('Holders get a new code. Printed tickets keep working.');
+    expect(dialog).toHaveTextContent('Holders get a new code. PassPrint keeps working.');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(bodies(fetchMock)).toHaveLength(3));
     expect(bodies(fetchMock)[1]).toMatchObject({ dryRun: true, replaceCodes: true });

@@ -8,6 +8,11 @@ import {
 import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
+import {
+  canonicalScanCode,
+  scanCodeDigest,
+} from '../../src/worker/modules/passes/scan-code-at-rest.ts';
+import { sealScanCode } from '../../src/worker/modules/passes/scan-code-seal.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
 import { putVersionAsset } from '../../src/worker/modules/templates/asset-storage.ts';
 import { canonicalJson, crc32, sha1Hex } from '../../src/worker/modules/templates/package/hash.ts';
@@ -19,6 +24,7 @@ import { ConflictError } from '../../src/worker/platform/errors.ts';
 import { createIds, type Ids, sha256Hex } from '../../src/worker/platform/ids.ts';
 import { nullLogger } from '../../src/worker/platform/log.ts';
 import { createServiceContext } from '../../src/worker/platform/service-context.ts';
+import { stageLegacyScanCode } from './legacy-scan-code.ts';
 import { fixtureToken } from './tokens.ts';
 import { withoutTrigger } from './triggers.ts';
 
@@ -333,6 +339,16 @@ export interface PassRow {
   objectKey: string;
 }
 
+const canonicalOf = async (code: string) => {
+  try {
+    await scanCodeDigest(code);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const columnOf = async (code: string) => ((await canonicalOf(code)) ? scanCodeDigest(code) : null);
+
 /** Inserts a pass through SQL (the passes repo replaces this once it exists). */
 export async function makePass(
   f: Fixtures,
@@ -345,6 +361,10 @@ export async function makePass(
     identityId?: string;
     serial?: string;
     authToken?: string;
+    /**
+     * A canonical scan code: the row stores its column value and a sealed copy is written beside it. Any
+     * other string is stored as given with no seal, the shape of a row from before codes were sealed.
+     */
     scanCode?: string | null;
     holderEmail?: string | null;
     personalization?: object;
@@ -393,7 +413,7 @@ export async function makePass(
       options.holderEmail ?? null,
       options.ownerUserId ?? null,
       options.mode ?? 'live',
-      options.scanCode ?? null,
+      options.scanCode ? await columnOf(options.scanCode) : null,
       row.objectKey,
       now,
       now,
@@ -402,6 +422,34 @@ export async function makePass(
   );
   await link.seal();
   await auth.seal();
+  if (options.scanCode && !(await canonicalOf(options.scanCode))) {
+    await stageLegacyScanCode(f.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      options.scanCode,
+      id,
+    ]);
+  }
+  if (options.scanCode && (await canonicalOf(options.scanCode))) {
+    const { envelope } = await sealScanCode(
+      f.env,
+      canonicalScanCode(options.scanCode),
+      id,
+      options.orgId,
+    );
+    await run(
+      f.env.DB,
+      `INSERT INTO pass_scan_code_seals (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        options.orgId,
+        options.mode ?? 'live',
+        envelope.kekVersion,
+        envelope.iv,
+        envelope.wrappedDek,
+        envelope.ciphertext,
+      ],
+    );
+  }
   return row;
 }
 
@@ -418,7 +466,9 @@ export async function makeSession(
   options: {
     userId: string;
     roles?: ('admin' | 'user' | 'developer' | 'console' | 'personal')[];
-    amr?: 'oidc' | 'magic_link' | 'breakglass';
+    amr?: 'oidc' | 'magic_link' | 'breakglass' | 'org_sso';
+    /** The org an `org_sso` session is scoped to; required with it, refused without. */
+    scopeOrg?: string;
     /** Idle and absolute lifetime, for suites that advance their clock past the defaults. */
     lifetimeMs?: number;
     /** When the sign-in was proven (ms). Default: now for Polaris ID and break-glass; an email link has none. */
@@ -444,8 +494,8 @@ export async function makeSession(
   const seenAt = now + Math.max(0, (span ?? 0) - life.idleMs);
   await run(
     f.env.DB,
-    `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at, scope_org_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       await sha256Hex(cookieValue),
       options.userId,
@@ -457,6 +507,7 @@ export async function makeSession(
       seenAt,
       now + (options.lifetimeMs ?? 3600_000),
       now + (options.lifetimeMs ?? 12 * 3600_000),
+      options.scopeOrg ?? null,
     ],
   );
   // A Polaris ID session implies a linked identity, which a personal key needs to resolve (KEY_OWNER_NEEDS_IDP).

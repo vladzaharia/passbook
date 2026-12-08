@@ -19,6 +19,43 @@
 .wl-lk-name {
   margin-left: 0.5em;
 }
+/* Compact: the name "PassBook" drops when the lockup has under 12rem (192 px) to itself; the full lockup measures 182.7 px at 16 px. A parent
+   with a width of its own (the sidebar row) is a container (.wl-lk-box) and decides by that width.
+   The phone bar and the Developers header wrap theirs in a box too. Only the sign-in header has none: a lockup marked .wl-lk-tight falls
+   back to the viewport, under 26rem. The mark, bar and surface word stay. */
+.wl-lk-box {
+  container: wl-lk / inline-size;
+}
+@container wl-lk (max-width: 12rem) {
+  .wl-lk-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Bare: the lockup without its name measures 98 px at 16 px (mark, bar, surface word). A box narrower
+   than that (the phone bar beside the Live/Test switch at 320 px) shows the mark alone, so the word never
+   runs past its box into the search button. */
+@container wl-lk (max-width: 6.2rem) {
+  .wl-lk:not([data-stack]) :is(.wl-lk-bar, .wl-lk-word) {
+    display: none;
+  }
+}
+@media (width < 26rem) {
+  .wl-lk-name.wl-lk-tight {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .wl-lk-bar {
   flex: none;
   width: max(2px, 0.125em);
@@ -52,7 +89,11 @@
 .wl-lk[data-mono] .wl-lk-word {
   color: currentColor;
 }
-/* Stack: the mark at 2S above "PassBook", the bar and word on a third line (splash, store, print). */
+.wl-lk[data-mono] .wl-mark [data-p] {
+  fill: currentColor; /* the mark's cards go one colour too */
+}
+/* Stack: the mark at 2S above "PassBook", then a flat 2S foil bar and the word (splash, store, print).
+   data-stack="start" is the header form: the mark left of both lines, the bar under the name's left edge. */
 .wl-lk[data-stack] {
   flex-direction: column;
   align-items: center;
@@ -65,13 +106,43 @@
 .wl-lk[data-stack] > .wl-lk-name {
   margin: 0.5em 0 0;
 }
-.wl-lk-tag {
-  display: inline-flex;
-  align-items: baseline;
-  margin-top: 0.5em;
+.wl-lk[data-stack] .wl-lk-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.2175em; /* the name's descent space (0.1575em) + this = 0.375S of ink */
 }
 .wl-lk[data-stack] .wl-lk-bar {
+  width: 2em;
+  height: max(2px, 0.125em);
   margin-left: 0;
+  top: 0;
+  background: linear-gradient(90deg, var(--wl-foil-1), var(--wl-foil-2) 55%, var(--wl-foil-3));
+}
+.wl-lk[data-stack][data-mono] .wl-lk-bar {
+  background: currentColor;
+}
+.wl-lk[data-stack] .wl-lk-word {
+  padding: 0.40295em 0 0; /* 0.277S + the 0.098S cap offset = 0.375S from the bar to the cap top */
+  top: 0;
+  clip-path: inset(
+    0 -1em -50% -1em
+  ); /* clips at the bar's bottom edge: the word comes out from under it */
+}
+.wl-lk[data-stack="start"] {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+.wl-lk[data-stack="start"] > .wl-mark {
+  grid-row: 1 / 3;
+  margin: 0 0.5em 0 0;
+}
+.wl-lk[data-stack="start"] > .wl-lk-name {
+  margin: 0;
+}
+.wl-lk[data-stack="start"] .wl-lk-tag {
+  align-items: flex-start;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -112,6 +183,35 @@
   .wl-lk[data-motion="frombare"] .wl-lk-word > span {
     animation: wl-lk-flow 462ms var(--wl-lk-emph) 129ms backwards;
   }
+
+  /* Stack: the bar grows sideways (from its centre; from the left in the header form) and the word comes down from under it. */
+  .wl-lk[data-stack] .wl-lk-word > span {
+    --wl-lk-drop: calc(-100% - 0.40295em);
+  }
+  .wl-lk[data-stack][data-motion="hello"] .wl-lk-bar,
+  .wl-lk[data-stack][data-motion="frombare"] .wl-lk-bar {
+    animation-name: wl-lk-grow-x;
+  }
+  .wl-lk[data-stack][data-motion="tobare"] .wl-lk-bar {
+    animation-name: wl-lk-grow-x;
+  }
+  .wl-lk[data-stack][data-motion="out"] .wl-lk-bar,
+  .wl-lk[data-stack][data-motion="in"] .wl-lk-bar {
+    animation-name: wl-lk-dip-x;
+  }
+  .wl-lk[data-stack="start"] .wl-lk-bar {
+    transform-origin: left center;
+  }
+  .wl-lk[data-stack][data-motion="hello"] .wl-lk-word > span,
+  .wl-lk[data-stack][data-motion="arrive"] .wl-lk-word > span,
+  .wl-lk[data-stack][data-motion="in"] .wl-lk-word > span,
+  .wl-lk[data-stack][data-motion="frombare"] .wl-lk-word > span {
+    animation-name: wl-lk-flow-y;
+  }
+  .wl-lk[data-stack][data-motion="out"] .wl-lk-word > span,
+  .wl-lk[data-stack][data-motion="tobare"] .wl-lk-word > span {
+    animation-name: wl-lk-back-y;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .wl-lk[data-motion="hello"] :is(.wl-lk-bar, .wl-lk-word) {
@@ -136,6 +236,26 @@
 @keyframes wl-lk-grow {
   from {
     scale: 1 0;
+  }
+}
+@keyframes wl-lk-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes wl-lk-dip-x {
+  50% {
+    scale: 0.62 1;
+  }
+}
+@keyframes wl-lk-flow-y {
+  from {
+    translate: 0 var(--wl-lk-drop);
+  }
+}
+@keyframes wl-lk-back-y {
+  to {
+    translate: 0 var(--wl-lk-drop);
   }
 }
 @keyframes wl-lk-flow {

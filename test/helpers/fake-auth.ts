@@ -41,7 +41,11 @@ export interface FakeAuth {
     consoleUntil?: number | null;
     /** When the sign-in was proven (ms). Default: now, so a step-up route passes; null is a session with none. */
     authTime?: number | null;
+    /** An org sign-on session: it acts in this org alone (`auth-org-scope.ts`). */
+    scopeOrg?: string;
   }): Record<string, string>;
+  /** An org sign-on session for `scopeOrg`: roles `["user"]`, fenced to that org. */
+  orgSso(options: { scopeOrg: string; userId?: string; mode?: Mode }): Record<string, string>;
   /** `mode: 'test'` sends x-passbook-mode: test, as the admin UI does. */
   admin(options?: { mode?: Mode }): Record<string, string>;
   user(userId?: string): Record<string, string>;
@@ -261,6 +265,7 @@ export function fakeAuth(origin = 'https://wallet.test'): FakeAuth {
       amr = 'oidc' as Amr,
       consoleUntil = null as number | null,
       authTime = Date.now() as number | null,
+      scopeOrg,
     } = {}) {
       const id = crypto.randomUUID();
       const csrfSecret = `fake-csrf-${++n}`;
@@ -275,6 +280,7 @@ export function fakeAuth(origin = 'https://wallet.test'): FakeAuth {
           consoleUntil,
           authTime,
           mode: 'live',
+          ...(scopeOrg ? { scopeOrg } : {}),
         },
         seeded: new WeakMap(),
       });
@@ -295,6 +301,9 @@ export function fakeAuth(origin = 'https://wallet.test'): FakeAuth {
     },
     user(userId = 'user-1') {
       return this.session({ userId, roles: ['user'] });
+    },
+    orgSso({ scopeOrg, userId = 'sso-user-1', mode }) {
+      return this.session({ userId, roles: ['user'], scopeOrg, ...(mode ? { mode } : {}) });
     },
     scanner({
       scannerId = 'scanner-1',

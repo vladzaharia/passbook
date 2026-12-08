@@ -23,5 +23,7 @@ it('says so when nothing changes', () => {
 });
 
 it('names the paper channel by the size', () => {
-  expect(impactLines([i('paper', 1)], false, 'cr80')[0]).toBe('Turns off Card for 1 pass.');
+  expect(impactLines([i('paper', 1)], false, 'cr80')[0]).toBe(
+    'Turns off PassPrint · Card for 1 pass.',
+  );
 });

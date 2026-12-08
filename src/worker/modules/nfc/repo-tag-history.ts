@@ -90,12 +90,16 @@ export async function tagEvents(db: Db, orgId: string, tagId: string): Promise<T
     `SELECT a.at, a.action, (SELECT u.name FROM users u WHERE u.id = a.actor_id AND a.actor_type = 'user') AS actor
      FROM audit_log a WHERE a.target_type = 'tag' AND a.target_id = ? AND a.org_id = ?
        AND a.action IN ('tag.lost', 'tag.retire', 'tag.restore', 'tag.update')
-     ORDER BY a.id DESC LIMIT 50`,
-    [tagId, orgId],
+     UNION ALL
+     SELECT a.at, a.action, (SELECT u.name FROM users u WHERE u.id = a.actor_id AND a.actor_type = 'user') AS actor
+     FROM audit_log a WHERE a.target_type = 'org' AND a.org_id = ? AND a.action = 'tag.bulk_retired'
+       AND EXISTS (SELECT 1 FROM json_each(a.detail, '$.tagIds') j WHERE j.value = ?)
+     ORDER BY at DESC LIMIT 50`,
+    [tagId, orgId, orgId, tagId],
   );
   return rows.map((r) => ({
     at: r.at,
-    action: r.action.slice(4) as TagEvent['action'],
+    action: (r.action === 'tag.bulk_retired' ? 'retire' : r.action.slice(4)) as TagEvent['action'],
     actorName: r.actor,
   }));
 }

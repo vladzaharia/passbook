@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { type VerdictWordSlot, verdictLineIssue, verdictWordIssue } from '../verdict-words.ts';
+import {
+  VERDICT_LINE_MAX_CHARS,
+  VERDICT_WORD_MAX_CHARS,
+  type VerdictWordSlot,
+  verdictLineIssue,
+  verdictWordIssue,
+} from '../verdict-words.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import {
   LaneSchema,
@@ -8,7 +14,10 @@ import {
   VerdictGlyphGoSchema,
 } from './scan-customer.ts';
 import { lintSubLines, lintVerdictWords } from './scan-customer-display-lint.ts';
+import { asRecord, isRetiredV4, migrateRetiredV4 } from './scan-customer-display-migrate.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
+import { ScreenScenesSchema } from './scan-settings-spec.ts';
+import { BrightnessSettingsReadSchema, BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
  * What a customer or monitor screen is set up to show (Marquee G7, G8, G14; verdict styles 05 §5).
@@ -80,10 +89,10 @@ const dwellOf = (write: boolean) =>
 const DwellSchema = dwellOf(true);
 
 /** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
-const StoredWordSchema = PlainLineSchema(20);
+const StoredWordSchema = PlainLineSchema(VERDICT_WORD_MAX_CHARS);
 /** The legacy session `refusedLine`: linted as the desk word, on write. */
-export const DeskLineSchema = PlainLineSchema(40).refine(
-  (line) => verdictLineIssue(line, 'desk', 40) === null,
+export const DeskLineSchema = PlainLineSchema(VERDICT_LINE_MAX_CHARS).refine(
+  (line) => verdictLineIssue(line, 'desk', VERDICT_LINE_MAX_CHARS) === null,
   'Name no reason and no refusal.',
 );
 /** The verdict slots a customer sees, guarded by the word lint (`verdict-words.ts`). */
@@ -91,15 +100,10 @@ export const VerdictWordSchema = StoredWordSchema.superRefine((word, ctx) => {
   const issue = verdictWordIssue(word);
   if (issue) ctx.addIssue({ code: 'custom', message: issue });
 });
-export const VERDICT_STYLES = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9'] as const;
-export const VERDICT_LAYOUTS = [
-  'stack',
-  'arrow-hero',
-  'arrow-edge',
-  'inline',
-  'split',
-  'text',
-] as const;
+export const ROUTE_STYLES = ['arrow', 'rail'] as const;
+/** V4 Split lanes is retired: a write refuses it and a read turns it into V3 with its route. */
+export const VERDICT_STYLES = ['v1', 'v2', 'v3', 'v5', 'v6', 'v7', 'v8', 'v9'] as const;
+export const VERDICT_LAYOUTS = ['stack', 'arrow-hero', 'arrow-edge', 'inline', 'text'] as const;
 export const VERDICT_ARROWS = [
   'shaft',
   'chevron',
@@ -109,7 +113,6 @@ export const VERDICT_ARROWS = [
   'block',
   'none',
 ] as const;
-const SideSchema = z.enum(['left', 'right', 'top', 'bottom']);
 /** An org mask, by sha; served by the screen art route. */
 const maskOf = (write: boolean) => object(write, { mark: ScreenShaSchema });
 /** What sits under the word. `text` is the org's own line, linted per slot. */
@@ -158,12 +161,10 @@ function verdictSettings(write: boolean) {
     fill: z.enum(['wash', 'sheet']),
     glyphSize: z.enum(['normal', 'hero']),
     caps: z.boolean(),
-    /** Split lanes (V4): which side is Go and which is the desk, and the idle lane words (at most 12). */
-    split: object(write, {
-      go: SideSchema,
-      desk: SideSchema,
-      words: z.tuple([PlainLineSchema(12), PlainLineSchema(12)]),
-    }),
+    /** This screen's lane, in the guest's frame: the arrow V3 shows on a go and the lane name under it. */
+    route: object(write, { arrow: RouteSchema, lane: LaneSchema.optional() }),
+    /** How a route shows: `arrow` is one arrow in the glyph seat; `rail` lights the route's edge and keeps one message. Absent means the arrow; it stays absent so a partial write keeps a stored rail. `route` and `routeStyle` apply to the whole screen, ahead of the per-page `routes` rules. */
+    routeStyle: z.enum(ROUTE_STYLES),
     slots: slotsOf(write, word),
     /** First match wins, at most 8. Resolved server-side; the screen gets only `route` and `lane`. */
     routes: z.array(routeRuleOf(write)).max(8),
@@ -179,27 +180,29 @@ function verdictSettings(write: boolean) {
     }
     lintVerdictWords(words, ctx, ['slots']);
     lintSubLines(verdict.slots, ctx, ['slots']);
-    const { split } = verdict;
-    if (split?.go && split.go === split.desk) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['split'],
-        message: 'Go and desk need different sides.',
-      });
-    }
-    for (const [index, lane] of (split?.words ?? []).entries()) {
-      const issue = verdictWordIssue(lane);
-      if (issue) ctx.addIssue({ code: 'custom', path: ['split', 'words', index], message: issue });
-    }
+    const screenLane = verdict.route?.lane;
+    const laneIssue = screenLane === undefined ? null : verdictWordIssue(screenLane);
+    if (laneIssue) ctx.addIssue({ code: 'custom', path: ['route', 'lane'], message: laneIssue });
     for (const [index, rule] of (verdict.routes ?? []).entries()) {
       const issue = rule.lane === undefined ? null : verdictWordIssue(rule.lane);
       if (issue) ctx.addIssue({ code: 'custom', path: ['routes', index, 'lane'], message: issue });
     }
   });
 }
-export const VerdictSettingsSchema = verdictSettings(true);
+export const RETIRED_V4_MESSAGE = "Verdict style v4 is retired; use v3 with routeStyle 'rail'.";
+/** A write names V4 in its style, layout or split key: one fixed issue, not an enum miss. */
+export const VerdictSettingsSchema = z.preprocess((value, ctx) => {
+  const stored = asRecord(value);
+  if (stored && (isRetiredV4(stored) || 'split' in stored)) {
+    const key = stored.style === 'v4' ? 'style' : stored.layout === 'split' ? 'layout' : 'split';
+    ctx.issues.push({ code: 'custom', input: value, path: [key], message: RETIRED_V4_MESSAGE });
+    return z.NEVER;
+  }
+  return value;
+}, verdictSettings(true));
+
 /** What a stored row or a client reads: the same fields, unlinted, so a later-banned word is kept. */
-export const VerdictSettingsReadSchema = verdictSettings(false);
+export const VerdictSettingsReadSchema = z.preprocess(migrateRetiredV4, verdictSettings(false));
 export type VerdictSettings = z.infer<typeof VerdictSettingsSchema>;
 
 /** The template doc's own words: in, out and value only, never desk or hold (`scan-display/schema.ts`). */
@@ -232,7 +235,7 @@ export const SessionVerdictReadSchema = z.object({
 
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
-  welcome: PlainLineSchema(40).optional(),
+  welcome: PlainLineSchema(VERDICT_LINE_MAX_CHARS).optional(),
   refusedLine: DeskLineSchema.optional(),
   verdict: SessionVerdictSchema.optional(),
   greet: z.boolean().optional(),
@@ -259,8 +262,17 @@ export const CustomerDisplaySettingsSchema = z
       .array(ScreenModuleSchema)
       .max(MAX_SCREEN_MODULES)
       .refine(uniqueKinds, 'Use each module once.'),
-    posters: PostersSchema.refine((value) => value === undefined, 'Posters are not available yet.'),
+    posters: PostersSchema.refine(
+      (value): boolean => value === undefined,
+      'Posters are not available yet.',
+    ),
     verdict: VerdictSettingsSchema,
+    /** Backlight levels and sleep hours (G15). Console only; the shell never reads it. */
+    brightness: BrightnessSettingsSchema,
+    /** Buddy on the screen; absent follows the look (off on Queue and Compact). */
+    buddy: z.boolean(),
+    /** Buddy's opt-in scenes; `SCREEN_SCENES_ENABLED` = "0" turns them off for every screen. */
+    scenes: ScreenScenesSchema,
   })
   .partial();
 export type CustomerDisplaySettings = z.infer<typeof CustomerDisplaySettingsSchema>;
@@ -282,6 +294,9 @@ export const CustomerDisplaySettingsReadSchema = z
       .catch(undefined),
     posters: PostersSchema.optional().catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
+    brightness: BrightnessSettingsReadSchema.optional().catch(undefined),
+    buddy: z.boolean().optional().catch(undefined),
+    scenes: ScreenScenesSchema.optional().catch(undefined),
   })
   .meta({
     // The OpenAPI generator cannot describe `.catch`; the write schema documents each field.

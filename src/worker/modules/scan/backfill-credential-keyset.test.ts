@@ -64,7 +64,7 @@ it('fails closed on a mismatched credential keyset without marking backfill comp
     'SELECT scan_code FROM passes WHERE id=?',
     [pass.id],
   );
-  expect(row?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+  expect(row?.scan_code).toMatch(/^[0-9a-f]{64}$/);
 });
 
 it('refuses a missing keyset when retained credential references already exist', async () => {

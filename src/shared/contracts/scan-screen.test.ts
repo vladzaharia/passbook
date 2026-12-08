@@ -4,10 +4,10 @@ import {
   ACCEPTED_PASS_CAP,
   canonicalScreenInfo,
   KioskScreenReadSchema,
+  SCREEN_POSTER_CAP,
   ScreenAcceptedPassSchema,
   ScreenInfoReadObjectSchema,
   ScreenInfoReadSchema,
-  SCREEN_POSTER_CAP,
   ScreenInfoSchema,
 } from './scan-screen.ts';
 

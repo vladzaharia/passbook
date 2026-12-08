@@ -5,6 +5,7 @@ import type { EventRow } from '../events/repo.ts';
 import type { Finalizer } from './act-check-in-finalize.ts';
 import { addOccupancy, type OccupancyCommit } from './act-check-in-occupancy.ts';
 import type { AdmissionPlan } from './admission-types.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import { type AccessGateWrite, startedVisit, writeAccessGate } from './repo-access.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart, presenceHolderPart } from './repo-scan-checks.ts';
@@ -29,6 +30,7 @@ interface CheckInVariant {
 /** A heads-up the scan closes with when its condition holds (the first that applies wins). */
 export interface HeldVariant {
   reason: ScanReason;
+  source: 'gate' | 'entry';
   /** A used-up guest is red wherever it is answered (AX); every other hold is a heads-up. */
   outcome?: 'heads_up' | 'refused';
   when: GrantCond[];
@@ -54,6 +56,8 @@ interface CheckInStatementsInput {
   access: Omit<AccessGateWrite, 'passId' | 'scanId' | 'at'> | null;
   /** A check-in at a tracked zone: the in/out row decides, and the gate follows it. */
   occupancy: OccupancyCommit | null;
+  /** Conditions the gate write waits for besides the admission (`ActRequest.gateConds`). */
+  gateConds?: GrantCond[] | undefined;
   /** Extra rows that commit only if this scan won (an override's audit). */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   variants: { ok: CheckInVariant; held: HeldVariant[]; lost: CheckInVariant };
@@ -73,7 +77,10 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   // At a tracked zone the in/out row decides first; the gate follows only if it moved. An exit
   // takes the action's own gate, never the visit gate: no visit, no wait (OC4).
   const moved = occ ? addOccupancy(g, occ) : null;
-  const guards = moved ? [moved.won] : [...(capacity ? [capacity] : []), ...admitted.conds];
+  const guards = [
+    ...(moved ? [moved.won] : [...(capacity ? [capacity] : []), ...admitted.conds]),
+    ...(i.gateConds ?? []),
+  ];
   if (i.access) writeAccessGate(g, { ...i.access, passId: gate.passId, scanId, at: i.at }, guards);
   else
     writeGate(
@@ -111,9 +118,19 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   const finalOk = finalizeScan(g, finalized('ok', null, false), won);
   const held = i.variants.held.map((h) => ({
     ...h,
-    statement: finalizeScan(g, finalized(h.outcome ?? 'heads_up', h.reason), h.when),
+    statement: finalizeScan(
+      g,
+      {
+        ...finalized(h.outcome ?? 'heads_up', h.reason),
+        refusalOverridable: refusalOverridableOf(h.source, h.reason),
+      },
+      h.when,
+    ),
   }));
-  finalizeScan(g, finalized('heads_up', lost));
+  finalizeScan(g, {
+    ...finalized('heads_up', lost),
+    refusalOverridable: refusalOverridableOf('gate', lost),
+  });
   for (const [v, outcome, reason] of [
     [i.variants.ok, 'ok', null],
     ...held.map((h) => [h.variant, h.outcome ?? 'heads_up', h.reason] as const),
