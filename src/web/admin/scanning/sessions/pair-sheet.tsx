@@ -29,7 +29,10 @@ interface Row {
 /** The unpaired row on screen, and the device it replaces. */
 interface Live extends Row {
   old?: ScanningDevice;
+  /** A row the session already had: closing the sheet leaves it, only its code goes. */
+  spare?: boolean;
 }
+const isSpare = (d: ScanningDevice) => !d.paired && !d.revoked && d.signIn === 'paired';
 const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'inherit', label: 'Session default' },
   { value: 'in', label: 'Entry only' },
@@ -103,6 +106,8 @@ export function PairSheet({
   const closed = useRef(false);
   const live = useRef<string | null>(null);
   const row = useRef<Live | null>(null);
+  // Unpaired rows of the session already shown or paired here: each takes one code at a time.
+  const taken = useRef(new Set<string>());
   const [restore, setRestore] = useState<ScanningDevice>();
 
   // Mints and revokes run one at a time, so a copy's name is free before the next copy is made.
@@ -122,16 +127,30 @@ export function PairSheet({
       if (closed.current || no !== pickNo.current) return;
       try {
         const old = targetRef.current;
-        const made =
-          old && session
-            ? await replacement(session, old)
-            : await add.mutateAsync({ surface: 'phone' });
+        // An unpaired row the session already has is paired as it is; a new one only when none is left.
+        const spare = old
+          ? undefined
+          : session?.devices.find((d) => isSpare(d) && !taken.current.has(d.id));
+        if (spare) taken.current.add(spare.id);
+        let made: { id: string; name: string; pairing: Pairing | null };
+        try {
+          made =
+            old && session
+              ? await replacement(session, old)
+              : spare
+                ? { id: spare.id, name: spare.name, pairing: await mintPairing(spare.id) }
+                : await add.mutateAsync({ surface: 'phone' });
+        } catch (cause) {
+          if (spare) taken.current.delete(spare.id);
+          throw cause;
+        }
         if (closed.current || no !== pickNo.current) {
-          await revoke.mutateAsync(made.id).catch(() => undefined);
+          if (spare) taken.current.delete(spare.id);
+          else await revoke.mutateAsync(made.id).catch(() => undefined);
           return;
         }
         live.current = made.id;
-        row.current = { id: made.id, name: made.name, old };
+        row.current = { id: made.id, name: made.name, old, ...(spare ? { spare: true } : {}) };
         setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
       } catch (cause) {
         const old = targetRef.current;
@@ -214,6 +233,10 @@ export function PairSheet({
       );
       if (redeemed) {
         settle(id, done, again);
+        return;
+      }
+      if (done?.spare) {
+        taken.current.delete(id);
         return;
       }
       await revoke
