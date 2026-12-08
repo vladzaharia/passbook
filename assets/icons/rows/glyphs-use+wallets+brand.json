@@ -21,7 +21,7 @@
   "nfc-tags-cards-fobs-stickers-wristbands": "<path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M9 24a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0ZM12.299999999999999 24a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0Z\"/><path d=\"M20.8 20.4A7 7 0 0 1 20.8 27.6M24.8 17.6A11 11 0 0 1 24.8 30.4\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "lent-tags-with-a-return-time": "<path d=\"M19 18.4A7 7 0 1 1 19 32.4A7 7 0 1 1 19 18.4Z\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19 21.8V25.4L21.8 27\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M17.5 15.5H20.500000000000004A1.2 1.2 0 0 1 21.700000000000003 16.7V16.7A1.2 1.2 0 0 1 20.500000000000004 17.9H17.5A1.2 1.2 0 0 1 16.3 16.7V16.7A1.2 1.2 0 0 1 17.5 15.5Z\"/>",
   "copy-proof-nfc-tags": "<path d=\"M15.4 22.5V20.4A3.6 3.6 0 0 1 22.6 20.4V22.5\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M13.1 22H24.9A2.6 2.6 0 0 1 27.5 24.6V29.9A2.6 2.6 0 0 1 24.9 32.5H13.1A2.6 2.6 0 0 1 10.5 29.9V24.6A2.6 2.6 0 0 1 13.1 22ZM17.2 26.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM18.8 26.6H19.2A0.8 0.8 0 0 1 20 27.400000000000002V29A0.8 0.8 0 0 1 19.2 29.8H18.8A0.8 0.8 0 0 1 18 29V27.400000000000002A0.8 0.8 0 0 1 18.8 26.6Z\"/>",
-  "tap-with-the-phone-s-wallet": "<rect x=\"9.4\" y=\"15.5\" width=\"10.6\" height=\"17\" rx=\"2.4\" fill=\"#16132B\"/><rect x=\"13.2\" y=\"17.4\" width=\"3\" height=\"1.3\" rx=\"0.6\" fill=\"BG\"/><path d=\"M23.2 20.2A5.4 5.4 0 0 1 23.2 27.8M26.6 17.2A9.6 9.6 0 0 1 26.6 30.8\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+  "tap-with-the-phone-s-wallet": "<rect x=\"9\" y=\"10\" width=\"13\" height=\"24\" rx=\"3.4\" fill=\"#16132B\"/><rect x=\"10.8\" y=\"12.8\" width=\"9.4\" height=\"16.6\" rx=\"1.6\" fill=\"BG\"/><rect x=\"13.4\" y=\"11.2\" width=\"4.2\" height=\"1.2\" rx=\"0.6\" fill=\"BG\"/><path d=\"M25.2 18.4a4.6 4.6 0 0 1 0 7.2M29 15.4a9 9 0 0 1 0 13.2\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "area-brand": "<path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M19.00 15.30L21.59 21.04L27.84 21.73L23.18 25.96L24.47 32.12L19.00 29.00L13.53 32.12L14.82 25.96L10.16 21.73L16.41 21.04Z\"/>",
   "your-logo-colours-and-support-details": "<path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M9.8 24a9.2 9.2 0 1 0 18.4 0a9.2 9.2 0 1 0 -18.4 0ZM12.2 21.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM17.2 18.9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM22.2 21.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM20.7 28.4a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z\"/>",
   "shared-passbook-pass-type-id": "<rect x=\"13.6\" y=\"14.4\" width=\"16\" height=\"12\" rx=\"2\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.2\"/><rect x=\"8.3\" y=\"18.3\" width=\"17.9\" height=\"14.4\" rx=\"2.6\" fill=\"BG\"/><rect x=\"9.5\" y=\"19.5\" width=\"15.5\" height=\"12\" rx=\"2\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\"/><path d=\"M13.1 23.9H20.4M13.1 27.7H17\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
@@ -144,9 +144,9 @@
       "ty": -18.78
     },
     "tap-with-the-phone-s-wallet": {
-      "s": 1.392,
-      "tx": -3.87,
-      "ty": -10.41
+      "s": 1.05,
+      "tx": 4.42,
+      "ty": -0.1
     },
     "area-brand": {
       "s": 1.672,
