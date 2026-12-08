@@ -1389,13 +1389,25 @@
     {
       "name": "unreadable timeZone reads as absent, the message passes",
       "level": 2,
-      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"Mars/Base\"}",
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"../x\"}",
       "expected": {
         "status": "accepted",
         "revision": 4,
         "branding": null,
         "sound": true,
-        "timeZone": "Mars/Base"
+        "timeZone": "../x"
+      }
+    },
+    {
+      "name": "overlong timeZone reads as absent, the message passes",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "timeZone": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     {

@@ -58,7 +58,7 @@ export const DisplayMessageSchema = z.object({
    * the shell fills it with the org zone, else `DEFAULT_TIME_ZONE`, never UTC. An unreadable zone reads as
    * absent, and the page falls back to `DEFAULT_TIME_ZONE`. `downgradeDisplayMessage` leaves it in at every level.
    */
-  timeZone: z.string().refine(isZone).optional().catch(undefined),
+  timeZone: z.string().max(64).refine(isZone).optional().catch(undefined),
   /** The body to draw; `null` is idle. Read tolerantly: a newer server's keys are dropped, not refused. */
   view: ScanCustomerViewReadSchema.nullable().optional().catch(undefined),
   screenInfo: ScreenInfoReadSchema,

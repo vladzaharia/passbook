@@ -85,9 +85,14 @@ add('unknown view fields stay at level 2', 2, {
 });
 add('timeZone passes through at level 2', 2, { ...status, timeZone: 'Asia/Tokyo' });
 add('timeZone stays at level 1', 1, { ...status, timeZone: 'Asia/Tokyo', view: views.ok });
+// Only values the native regex and our Intl check agree on: "../x" and 65 characters are both invalid.
 add('unreadable timeZone reads as absent, the message passes', 2, {
   ...status,
-  timeZone: 'Mars/Base',
+  timeZone: '../x',
+});
+add('overlong timeZone reads as absent, the message passes', 2, {
+  ...status,
+  timeZone: 'A'.repeat(65),
 });
 add('bad status fails the message', 2, { ...status, status: 'nope' });
 add('negative revision fails the message', 2, { ...status, revision: -1 });
