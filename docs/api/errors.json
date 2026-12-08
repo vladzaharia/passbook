@@ -3242,15 +3242,6 @@
       ]
     },
     {
-      "code": "GUEST_CODE_EXHAUSTED",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "kiosk"
-      ]
-    },
-    {
       "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409
@@ -7332,6 +7323,15 @@
       ]
     },
     {
+      "code": "QUAD_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
       "code": "QUOTE_BELOW_FLOOR",
       "statuses": [
         422
@@ -8876,6 +8876,7 @@
         429
       ],
       "modules": [
+        "quad-codes",
         "scan"
       ]
     },

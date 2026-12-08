@@ -19,10 +19,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
-import {
-  approveAppleRelease,
-  prepareAppleReleaseVersion,
-} from '../passes/apple-release-test-fixtures.ts';
+import { prepareAppleReleaseVersion } from '../passes/apple-release-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
 import {
   captureCredentialKeyEnv,
@@ -41,6 +38,7 @@ import { createScannerStore } from './auth-store.ts';
 import { revealedCode } from './scan-code-test-fixtures.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { captureTestEpochs, pinOrgClock } from './test-kit-epochs.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 export const ORIGIN = 'https://wallet.test';
 type Hdrs = Record<string, string>;
@@ -58,6 +56,9 @@ export interface ScanKit extends Kit {
       releaseModes?: readonly ('live' | 'test')[];
       barcode?: string;
       paper?: Record<string, unknown>;
+      /** Extra bindings after the base ones. */
+      bindings?: TemplateManifest['bindings'];
+      display?: TemplateManifest['display'];
     },
   ): Promise<string>;
   /** A real pass through the service (scan code, barcode hash and pass.json all written). */
@@ -188,29 +189,6 @@ export async function makeLegacyScanPass(
   return pass;
 }
 
-/** Publish scoped Apple heads, including a new generation when a head already exists. */
-export async function approveScanReleases(
-  kit: Kit,
-  templateId: string,
-  options: {
-    orgId?: string;
-    version?: string;
-    modes?: readonly ('live' | 'test')[];
-    db?: D1Database;
-  } = {},
-) {
-  const version = options.version ?? (await kit.registry.resolve(templateId)).version;
-  for (const mode of options.modes ?? ['live', 'test']) {
-    await approveAppleRelease(kit, {
-      templateId,
-      orgId: options.orgId ?? kit.org.id,
-      mode,
-      version,
-      db: options.db,
-    });
-  }
-}
-
 /** The passes kit plus a scan template factory, a real app with the scanner store, and fixtures. */
 export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {}): Promise<ScanKit> {
   const kit = await setupKit({ ...options, clockStart: options.clockStart ?? TEST_NOW });
@@ -258,8 +236,10 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
         bindings: [
           ...kit.template.manifest.bindings,
           { to: { barcode: 0, prop: 'message' }, value: options.barcode ?? '{{pass.scanCode}}' },
+          ...(options.bindings ?? []),
         ],
         scan,
+        ...(options.display ? { display: options.display } : {}),
         ...(options.paper ? { paper: options.paper } : {}),
       } as TemplateManifest;
       const resolved = kit.registry.add({

@@ -124,9 +124,9 @@ describe('the code panel', () => {
     mount();
     open('code');
     const input = document.querySelector('#kiosk-code-input') as HTMLInputElement;
-    fireEvent.change(input, { target: { value: 'K7Q4XR' } });
+    fireEvent.change(input, { target: { value: 'K7H4XR2C' } });
     fireEvent.click(screen.getByTestId('kiosk-code-go'));
-    expect(effects).toContainEqual(expect.objectContaining({ t: 'code', code: 'K7Q4XR' }));
+    expect(effects).toContainEqual(expect.objectContaining({ t: 'code', code: 'K7H4XR2C' }));
     expect(input.value).toBe('');
     expect(document.querySelector('.kcode')?.textContent).toBe('');
     answer('code');

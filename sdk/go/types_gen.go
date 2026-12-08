@@ -8751,6 +8751,7 @@ type PassDetail struct {
 	TimeZone         *string                          `json:"timeZone,omitempty"`
 	Email            *PassDetailEmail                 `json:"email,omitempty"`
 	ReissueRequired  bool                             `json:"reissueRequired"`
+	QuadCode         *string                          `json:"quadCode,omitempty"`
 	PushBudget       *PassDetailPushBudget            `json:"pushBudget,omitempty"`
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
@@ -11744,6 +11745,7 @@ type PassesPrintsCreateResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 	Code        string  `json:"code"`
 }
 
@@ -11771,6 +11773,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -11787,6 +11790,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -11803,6 +11807,7 @@ type PassesPrintsVoidResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
@@ -23268,6 +23273,7 @@ type ScanRoster struct {
 	AsOf          int64                    `json:"asOf"`
 	ValidUntil    int64                    `json:"validUntil"`
 	Sig           *string                  `json:"sig,omitempty"`
+	QuadKey       *string                  `json:"quadKey,omitempty"`
 	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
 	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
 	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
@@ -23281,6 +23287,7 @@ type ScanRosterEntriesItem struct {
 	Gone   *bool    `json:"gone,omitempty"`
 	Refuse []string `json:"refuse,omitempty"`
 	G      *string  `json:"g,omitempty"`
+	Q      *string  `json:"q,omitempty"`
 }
 
 type ScanRosterKeysItem struct {

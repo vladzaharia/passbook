@@ -126,7 +126,13 @@ export function readForAct(
     const policy = await policyOf(ctx, actor);
     const resolved = await resolveBadgeRead(
       ctx,
-      { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
+      {
+        orgId: actor.orgId,
+        mode: actor.mode,
+        actorKey: `scanner:${scanner.id}`,
+        burnAs: actor,
+        deviceRole: scanner.deviceRole,
+      },
       body.read,
       policy,
     );

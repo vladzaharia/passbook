@@ -122,6 +122,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   device_pass_devices: 'phone push tokens of a device pass',
   device_pass_blocks: 'a platform control on a developer, not org content',
   pass_simulated_devices: 'Test devices made by Simulate: no real device, no org content',
+  pass_quad_codes: 'hashed references of short codes; each is derived from its pass and rebuilt',
+  pass_rolling_quad_marks: BOOKKEEPING,
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,

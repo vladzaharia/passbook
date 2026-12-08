@@ -11288,6 +11288,13 @@
           "reissueRequired": {
             "type": "boolean"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "pushBudget": {
             "type": "object",
             "properties": {
@@ -24072,6 +24079,10 @@
                 "g": {
                   "type": "string",
                   "pattern": "^[0-9]{1,6}$"
+                },
+                "q": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{6}$"
                 }
               },
               "required": [
@@ -24096,6 +24107,10 @@
             "minimum": 0
           },
           "sig": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "quadKey": {
             "type": "string",
             "maxLength": 64
           },
@@ -87442,7 +87457,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "pattern": "^[0-9A-HJKMNP-TV-Z]{6}$"
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -89905,6 +89920,13 @@
           "size": {
             "type": "string"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "code": {
             "type": "string"
           }
@@ -89989,6 +90011,13 @@
                 },
                 "size": {
                   "type": "string"
+                },
+                "quadCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
                 }
               },
               "required": [
@@ -90074,6 +90103,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -90150,6 +90186,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -218752,7 +218795,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_RESERVED",
@@ -222671,7 +222713,7 @@
                   "$ref": "#/components/schemas/PassesRotateGuestCodeResponse"
                 },
                 "example": {
-                  "code": "NW7K2Q",
+                  "code": "K7M2 R9WX",
                   "expiresAt": 1798790399999
                 }
               }
@@ -222709,7 +222751,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "GUEST_CODE_NOT_ENABLED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -225000,7 +225041,8 @@
                       "voidedAt": null,
                       "voidCause": "refund",
                       "claimedAt": 1795570500000,
-                      "size": "letter"
+                      "size": "letter",
+                      "quadCode": "K7M2 R9WX"
                     }
                   ],
                   "size": "letter"
@@ -258133,6 +258175,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -259363,6 +259406,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -265519,6 +265563,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "STALE",
           "TAGS_OFF",
           "TAG_APPROVAL_REQUIRED",
@@ -271434,13 +271479,15 @@
                       "refuse": [
                         "live"
                       ],
-                      "g": "1"
+                      "g": "1",
+                      "q": "a1b2c3"
                     }
                   ],
                   "cursor": "c1.4812",
                   "asOf": 1795570500000,
                   "validUntil": 1798790399999,
                   "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
+                  "quadKey": "demoQuadKeydemoQuadKeydemoQuadKeydemoQuadKe",
                   "keys": [
                     {
                       "kid": 33,
@@ -277318,6 +277365,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -278208,6 +278256,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ACT_NOT_ALLOWED",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
@@ -279275,6 +279324,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TAG_UID_RANDOM",
@@ -284807,7 +284857,6 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
-          "GUEST_CODE_EXHAUSTED",
           "HOST_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_REUSED",
@@ -293582,7 +293631,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -302557,7 +302605,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -303094,7 +303141,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -324734,7 +324780,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

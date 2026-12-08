@@ -11,6 +11,7 @@ import { handleConnectionWebhook, handlePassRefresh } from '../modules/connectio
 import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
+import { handleGuestWindow } from '../modules/kiosk/guest-code-jobs.ts';
 import { handleKioskHostNotice } from '../modules/kiosk/host-notice.ts';
 import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
@@ -21,6 +22,7 @@ import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
+import { handleQuadBackfill } from '../modules/quad-codes/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
 import { handleScanRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
@@ -56,10 +58,12 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
+  'kiosk.guest_window': handleGuestWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
   'scan.retention_audit': handleScanRetentionAudit,
   'kiosk.host_notice': handleKioskHostNotice,
   'passes.rolling_reseed': handleRollingReseed,
+  'quad.backfill': handleQuadBackfill,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'badge.notice_test': handleBadgeNoticeTest,
@@ -104,7 +108,11 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.guest_window':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'passes.rolling_reseed':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'quad.backfill':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
       return JOB_HANDLERS[job.kind](job, ctx);

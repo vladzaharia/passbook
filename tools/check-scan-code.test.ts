@@ -22,8 +22,25 @@ describe('check-scan-code', () => {
   });
 
   it('refuses every seam function outside the reviewed callers', () => {
-    for (const name of ['freshScanCode', 'newScanCode', 'sealScanCode', 'readScanCodeSeal'])
+    for (const name of [
+      'freshScanCode',
+      'newScanCode',
+      'sealScanCode',
+      'readScanCodeSeal',
+      'readScanCodeSeals',
+    ])
       expect(scanCodeViolations(OUTSIDE, `${name}(ctx);`), name).toHaveLength(1);
+  });
+
+  it('refuses a scanner file that opens a code through the QuadCode readers, but not the roster', () => {
+    for (const name of ['quadOfPassRow', 'quadsOfPassRows', 'scanCodesOf', 'scanCodeOf'])
+      expect(
+        scanCodeViolations('src/worker/modules/scan/other.ts', `await ${name}(ctx);`),
+        name,
+      ).toHaveLength(1);
+    expect(
+      scanCodeViolations('src/worker/modules/scan/roster-quad.ts', 'await quadsOfPassRows(ctx);'),
+    ).toEqual([]);
   });
 
   it('refuses the at-rest test switch in any non-test file, even a reviewed caller', () => {

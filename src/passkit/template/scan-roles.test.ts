@@ -56,7 +56,7 @@ describe('scan.roles', () => {
     ).toEqual(['SCAN_ROLES']);
   });
 
-  it('keeps the guest code out of the barcode and the visible fields', () => {
+  it('keeps the guest code out of the barcode and the heading', () => {
     const base = manifest({ access: ACCESS, roles: { guestCode: 'code' } });
     const issues = (m: TemplateManifest) =>
       scanIssues(m)
@@ -66,21 +66,26 @@ describe('scan.roles', () => {
       issues({ ...base, bindings: [{ to: { barcode: 0, prop: 'message' }, value: '{{code}}' }] }),
     ).toEqual(['SCAN_ROLES']);
     expect(issues({ ...base, display: { title: '{{name}} {{code}}' } })).toEqual(['SCAN_ROLES']);
+    expect(issues({ ...base, display: { title: '{{name}}', subtitle: '{{code}}' } })).toEqual([
+      'SCAN_ROLES',
+    ]);
     expect(issues(base)).toEqual([]);
   });
 
-  it('allows the guest code in a binding that is not shown, and reads only the bare input', () => {
+  it('allows the guest code in a field binding, and reads only the bare input', () => {
     const base = manifest({ access: ACCESS, roles: { guestCode: 'code' } });
     const issues = (m: TemplateManifest) =>
       scanIssues(m)
         .filter((i) => i.severity === 'error')
         .map((i) => i.code);
     const hidden = { to: { pointer: '/internal' }, value: '{{code}}' };
-    expect(issues({ ...base, bindings: [...base.bindings, hidden] })).toEqual([]);
+    expect(issues({ ...base, bindings: [...base.bindings, hidden] })).toEqual(['SCAN_ROLES']);
     const other = { to: { field: 'note' }, value: '{{pass.code}}' };
     expect(issues({ ...base, bindings: [...base.bindings, other] })).toEqual([]);
+    const mixed = { to: { field: 'note' }, value: 'Code {{code}}' };
+    expect(issues({ ...base, bindings: [...base.bindings, mixed] })).toEqual(['SCAN_ROLES']);
     const field = { to: { field: 'note' }, value: '{{code}}' };
-    expect(issues({ ...base, bindings: [...base.bindings, field] })).toEqual(['SCAN_ROLES']);
+    expect(issues({ ...base, bindings: [...base.bindings, field] })).toEqual([]);
   });
 
   it('needs an access plan of kind guest for a guest code', () => {

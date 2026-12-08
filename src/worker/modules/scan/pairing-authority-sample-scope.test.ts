@@ -13,7 +13,7 @@ import {
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
-import { approveScanReleases } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 setupPairingAuthorityFixture();
 

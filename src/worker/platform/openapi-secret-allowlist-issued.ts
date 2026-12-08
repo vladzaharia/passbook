@@ -116,6 +116,12 @@ export const ISSUED: readonly Allowed[] = [
       at: ['bundle'],
     },
   ),
+  once(
+    'quadKey',
+    ['scan.getScanRoster'],
+    'the per-device key that matches typed QuadCodes offline; derived per roster epoch, held non-extractable, never a pass code',
+    { at: [''] },
+  ),
   once('deviceCode', ['cli.postSessions'], `CLI sign-in poll secret, ${SHOWN_ONCE}`),
   once(
     'password',
@@ -194,6 +200,24 @@ export const ISSUED: readonly Allowed[] = [
     {
       types: ['object'],
     },
+  ),
+  once(
+    'quadCode',
+    [
+      'passes.getPassesById',
+      'passes.getPassesByIdVersionsByVersion',
+      'passes.patchPassesById',
+      'passes.postPasses',
+      'passes.postPassesByIdPrintDrawn',
+      'passes.postPassesByIdPrints',
+      'passes.postPassesByIdPrintsByPrintIdVoid',
+      'passes.postPassesByIdRenew',
+      'passes.postPassesByIdStamps',
+      'passes.putPassesByIdConnection',
+      'passes.getPassesByIdPrints',
+    ],
+    'short typed code for staff, derived on read from the stored key and never stored itself; it is the wallet pass code, not a login secret',
+    { at: ['', 'prints'] },
   ),
   once('notFoundCode', PRACTICE_KIT_OPS, 'a practice scan code no pass holds', { at: [''] }),
   // Not secrets: a scan code never leaves; the scanner hashes what it reads and compares.
