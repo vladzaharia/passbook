@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
+import { LINK_BINDING_MAX_MS } from './repo-device-staff-link.ts';
 import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
 import { setupStaffLinkKit } from './staff-link-test-fixtures.ts';
 
@@ -24,6 +25,27 @@ describe('a staff-link binding stands until the link or the device ends', () => 
       const res = await k.call('GET', '/scan/session', { cookie });
       expect(res.status).toBe(200);
       expect(((await res.json()) as Session).staff?.name).toBe(k.staff.name);
+    }
+  });
+
+  it('ends 30 days after the join and stays ended', async () => {
+    const { k, cookie } = await joined();
+    k.kit.clock.set(k.kit.clock.now() + LINK_BINDING_MAX_MS + 60_000);
+    for (let i = 0; i < 2; i++) {
+      const res = await k.call('GET', '/scan/session', { cookie });
+      expect(((await res.json()) as Session).staff).toBeNull();
+    }
+  });
+
+  it('does not renew a binding that is not on a scan device', async () => {
+    const { k, cookie } = await joined();
+    await run(k.kit.env.DB, "UPDATE scanners SET device_role = 'monitor' WHERE org_id = ?", [
+      k.kit.org.id,
+    ]);
+    k.kit.clock.set(k.kit.clock.now() + STAFF_IDLE_MS + 60_000);
+    for (let i = 0; i < 2; i++) {
+      const res = await k.call('GET', '/scan/session', { cookie });
+      expect(((await res.json()) as Session).staff).toBeNull();
     }
   });
 

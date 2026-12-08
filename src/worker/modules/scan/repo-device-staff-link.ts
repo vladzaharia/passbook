@@ -1,9 +1,13 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
-import { isNotNull, lte } from '../../platform/authority-expr.ts';
+import { gt, isNotNull, lte } from '../../platform/authority-expr.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
+
+/** A link binding lasts this long after the join (or the last PIN confirmation); then the device asks for the PIN once. */
+export const LINK_BINDING_MAX_MS = 30 * 24 * 3_600_000;
 
 /**
  * Restart the clocks of a staff-link binding that is otherwise intact: the person is still linked,
@@ -13,14 +17,25 @@ import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
  * a step-up still needs its own gesture.
  */
 export async function renewLinkBinding(ctx: ServiceContext, scanner: ScannerRow): Promise<boolean> {
-  if (scanner.staffVia !== 'link' || scanner.staffId === null || scanner.staffSince === null)
+  if (
+    scanner.staffVia !== 'link' ||
+    !isStaffDeviceRole(scanner.deviceRole) ||
+    scanner.staffId === null ||
+    scanner.staffSince === null
+  )
     return false;
   const now = ctx.clock.now();
+  // Past the cap, or not seen within it: the binding is over and stays over.
+  const floor = now - LINK_BINDING_MAX_MS - 1;
+  if ((scanner.staffConfirmedAt ?? 0) <= floor || (scanner.staffSeenAt ?? 0) <= floor) return false;
   const binding = {
     id: scanner.id,
     staff_id: scanner.staffId,
     staff_via: 'link',
     staff_since: scanner.staffSince,
+    device_role: 'scan',
+    staff_confirmed_at: gt(floor),
+    staff_seen_at: gt(floor),
     staff_auth_epoch: scanner.staffAuthEpoch,
     revoked_at: null,
   };

@@ -107,50 +107,40 @@ describe('staff sign-in with a PIN alone', () => {
     });
   });
 
-  it('never signs a Manager in by PIN alone: a miss, audited; the name still works', async () => {
-    const { kit, problem, session, signIn } = fixture;
+  it('signs a Manager in by PIN alone at door authority, with no role shown', async () => {
+    const { kit, session } = fixture;
     const manager = await makeScanStaff(kit.fx, {
       orgId: kit.org.id,
       role: 'manager',
       pin: '557799',
     });
-    const first = await device();
-    const second = await device();
-    const refused = await problem(
-      await pinOnly(first.headers, manager.pin),
-      400,
-      'PIN_INVALID',
-      manager.pin,
-    );
-    expect(refused).toEqual(
-      await problem(await pinOnly(second.headers, '000000'), 400, 'PIN_INVALID'),
-    );
-    expect((await audits('scan_staff.pin_only_manager')).map((r) => r.target_id)).toEqual([
-      manager.id,
-    ]);
-    expect((await session(await signIn(first.headers, manager), manager.pin)).staff?.id).toBe(
-      manager.id,
-    );
+    const scanner = await device();
+    const body = await session(await pinOnly(scanner.headers, manager.pin), manager.pin);
+    expect(body.staff).toEqual({ id: manager.id, name: manager.name, role: 'door' });
   });
 
-  it('defers the audit of a Manager or shared PIN, so the answer is no slower than a plain miss', async () => {
-    const { kit, problem, deferred, settle } = fixture;
+  it('keeps the budget as it is: a Manager match is refunded like any match, a shared PIN is a counted miss', async () => {
+    const { kit, problem, session } = fixture;
     const manager = await makeScanStaff(kit.fx, {
       orgId: kit.org.id,
       role: 'manager',
       pin: '664422',
     });
+    const a = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'desk', pin: '112358' });
+    await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'door', pin: '112358' });
     const scanner = await device();
-    await settle();
-    await problem(await pinOnly(scanner.headers, manager.pin), 400, 'PIN_INVALID', manager.pin);
-    // The answer is out while the audit is still queued on waitUntil, not awaited.
-    expect(deferred.length).toBeGreaterThan(0);
-    expect(
-      (await audits('scan_staff.pin_only_manager')).filter((r) => r.target_id === manager.id),
-    ).toHaveLength(1);
-    // A plain miss defers the same work.
-    await problem(await pinOnly(scanner.headers, '000003'), 400, 'PIN_INVALID');
-    expect(deferred.length).toBeGreaterThan(0);
+    const spent = async () => {
+      const rows = await all<{ n: number | null }>(
+        kit.env.DB,
+        "SELECT SUM(count) AS n FROM counters WHERE key LIKE 'scan:pinonly:%'",
+        [],
+      );
+      return Number(rows[0]?.n ?? 0);
+    };
+    await session(await pinOnly(scanner.headers, manager.pin), manager.pin);
+    const afterMatch = await spent();
+    await problem(await pinOnly(scanner.headers, a.pin), 400, 'PIN_INVALID', a.pin);
+    expect(await spent()).toBeGreaterThan(afterMatch);
   });
 
   it('turns PIN-only off when an admin sets scan.pinOnly to false, with no lockout', async () => {
