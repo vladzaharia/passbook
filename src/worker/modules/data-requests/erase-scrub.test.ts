@@ -73,6 +73,12 @@ describe('scrub phase', () => {
           'INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, ?, ?, 9, 1)',
           [org(), 'live', `d-${p}`, p],
         );
+        await run(
+          db(),
+          `INSERT INTO pass_guest_code_seals (pass_id, org_id, mode, code_digest, kek_version, iv, wrapped_dek, ciphertext)
+           VALUES (?, ?, 'live', ?, 1, x'00', x'00', x'00')`,
+          [p, org(), `d-${p}`],
+        );
         await run(db(), 'INSERT INTO revisions (pass_id, at) VALUES (?, 1)', [p]);
         await run(
           db(),
@@ -89,6 +95,10 @@ describe('scrub phase', () => {
     const mine = (t: string, col = 'pass_id') =>
       count(`SELECT count(*) AS n FROM ${t} WHERE ${col} = ?`, pass.id);
     expect(await mine('pass_guest_codes')).toBe(0);
+    expect(await mine('pass_guest_code_seals')).toBe(0);
+    expect(
+      await count('SELECT count(*) AS n FROM pass_guest_code_seals WHERE pass_id = ?', survivor.id),
+    ).toBe(1);
     expect(await mine('revisions')).toBe(0);
     expect(await mine('pass_event_pass')).toBe(0);
     expect(await mine('pass_transfer_asset_recoveries')).toBe(0);
