@@ -17,6 +17,7 @@ export const KEY_UI_COPY = {
   deviceStale: 'Update the app',
   deviceOff: 'Console requests off',
   link: 'Link to',
+  linkThisPass: 'this pass',
   spares: 'Keep as spares',
   sent: 'Sent to {name}',
   keyedOn: 'Keyed on',

@@ -131,6 +131,17 @@ describe('open', () => {
   });
 });
 
+describe('open ended by reset', () => {
+  it('is aborted, not timeout, and ends the waiting sheet', async () => {
+    const r = rig();
+    const p = r.keys.bridge('builtin')?.open({ signal: new AbortController().signal });
+    const id = r.last().id;
+    r.keys.reset();
+    expect(await p).toEqual({ type: 'aborted' });
+    expect(r.last()).toEqual({ op: 'tagSessionEnd', session: id });
+  });
+});
+
 describe('hold', () => {
   it('sends the claim only: no bind, challenge or part 2 hash', async () => {
     const r = rig();
