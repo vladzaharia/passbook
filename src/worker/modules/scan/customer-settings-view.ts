@@ -14,7 +14,6 @@ import {
   type SheetLevel,
   VERDICT_STYLE_GALLERY,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { isKioskRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { effectiveScenes } from '../../../shared/screen-scenes.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -137,12 +136,9 @@ async function view(
   const needsDevice = query.level === 'setup' || query.level === 'device';
   const scanner =
     needsDevice && query.deviceId ? await customerScreenRow(db, orgId, query.deviceId) : null;
-  // A screen is a customer screen by role or arrangement; any other non-scanner device a session lists (monitor, kiosk) is served at device level because the Console sheet opens it.
-  const device = scanner ? await scanningDeviceRow(db, orgId, scanner.id) : null;
-  const served =
-    scanner &&
-    (isCustomerScreen(scanner.device_role, parseSettings(scanner.settings)) ||
-      (device !== null && !isStaffDeviceRole(scanner.device_role)));
+  // Only a customer screen, by role or arrangement; monitor and kiosk have their own settings.
+  const served = scanner && isCustomerScreen(scanner.device_role, parseSettings(scanner.settings));
+  const device = served ? await scanningDeviceRow(db, orgId, scanner.id) : null;
   if (needsDevice && !served)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   // A standalone screen has no session device row; it reads its own scanner row as the setup.
@@ -205,13 +201,9 @@ function presets(gallery: ScreenGallery): ScreenPresetList {
   };
 }
 
-/** A customer screen by role or arrangement, or a monitor or kiosk a session lists (the Console sheet opens those). Pure: a throw is a 500. */
+/** A customer screen by role or arrangement. Pure: a throw is a 500. */
 function serves(device: ScreenDevice): boolean {
-  return (
-    isCustomerScreen(device.deviceRole, parseSettings(device.settings)) ||
-    isMonitorRole(device.deviceRole) ||
-    isKioskRole(device.deviceRole)
-  );
+  return isCustomerScreen(device.deviceRole, parseSettings(device.settings));
 }
 
 export const customerSettingsHandler = {

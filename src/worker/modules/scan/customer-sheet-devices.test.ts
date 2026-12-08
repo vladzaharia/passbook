@@ -39,7 +39,7 @@ async function opened(role: string, settings?: Record<string, unknown>) {
   return { view, row };
 }
 
-describe('the device level for every device the session sheet opens', () => {
+describe('the device level for every device the session sheet opens as a customer screen', () => {
   it.each([
     ['a session customer screen', 'customer', undefined],
     [
@@ -47,8 +47,6 @@ describe('the device level for every device the session sheet opens', () => {
       'customer',
       { display: { arrangement: 'operator-customer' } },
     ],
-    ['a monitor', 'monitor', undefined],
-    ['a kiosk', 'kiosk', undefined],
   ] as const)('%s answers with the device config revision', async (_name, role, settings) => {
     const { view, row } = await opened(role, settings);
     expect(view.kind).toBe('customer');
@@ -76,4 +74,13 @@ describe('the device level for every device the session sheet opens', () => {
     );
     expect(setup.level).toBe('setup');
   });
+});
+
+describe('the device level refuses what is not a customer screen', () => {
+  it.each(['monitor', 'kiosk', 'scan'] as const)(
+    '%s is not found for the customer kind',
+    async (role) => {
+      await expect(opened(role)).rejects.toMatchObject({ code: 'SCANNING_DEVICE_NOT_FOUND' });
+    },
+  );
 });

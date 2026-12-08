@@ -32,7 +32,7 @@ describe('GET /screen-settings and /screen-presets for the customer kind', () =>
     expect(SettingsViewSchema.parse(await byDevice.json()).level).toBe('device');
   });
 
-  it('serves the device sheet of a monitor and a kiosk in a session', async () => {
+  it('refuses the device sheet of a monitor and a kiosk in a session', async () => {
     const session = await fixture.parent('Screens roles');
     for (const role of ['monitor', 'kiosk']) {
       const screen = await fixture.device(session.id, `Role ${role}`, 'customer');
@@ -43,7 +43,7 @@ describe('GET /screen-settings and /screen-presets for the customer kind', () =>
       const res = await get(
         `/screen-settings?kind=customer&level=device&sessionId=${session.id}&deviceId=${screen.id}`,
       );
-      expect(res.status, role).toBe(200);
+      expect(res.status, role).toBe(404);
     }
   });
 
