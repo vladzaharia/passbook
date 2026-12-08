@@ -123,13 +123,15 @@ describe('oidc callback replay', () => {
   it("sends another person's code and state with a victim's session to the landing, minting nothing", async () => {
     const victimJar: Jar = new Map();
     const victim = person();
-    await oidcSignIn(h, victimJar, victim);
+    const signedIn = await oidcSignIn(h, victimJar, victim);
+    const landing = signedIn.res.headers.get('location');
     const victimSessions = await sessionIds(victim.email);
     const attacker = person();
     const path = await reachCallback(new Map(), attacker);
     const total = await sessionTotal();
     const res = await h.call(path, { cookies: new Map([[SID, victimJar.get(SID) ?? '']]) });
     expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe(landing);
     expect(res.headers.getSetCookie().some((l) => l.startsWith(`${SID}=`))).toBe(false);
     expect(await sessionTotal()).toBe(total);
     expect(await sessionIds(victim.email)).toEqual(victimSessions);
