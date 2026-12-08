@@ -54,6 +54,11 @@ export const ALLOW: { path: string; ids: string[]; why: string }[] = [
     why: 'the public site has its own CSP and policy, through marketing/trusted-html.ts',
   })),
   { path: 'src/web/marketing/trusted-html.ts', ids: ['policy'], why: 'passbook-marketing' },
+  {
+    path: 'src/shared/contracts/',
+    ids: ['style-string'],
+    why: 'contracts run in the Worker too and never touch the DOM: `.style =` there is a data field',
+  },
   { path: 'src/web/lib/turnstile-script.ts', ids: ['policy'], why: 'passbook-turnstile' },
   {
     path: 'src/shared/pass-offline.ts',

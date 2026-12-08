@@ -32,7 +32,7 @@ export const isRetiredV4 = (value: unknown): boolean => {
 export function migrateRetiredV4(value: unknown): unknown {
   if (!isRetiredV4(value)) return value;
   const { split, ...rest } = value as Record<string, unknown>;
-  if (rest.style === 'v4') Object.assign(rest, { style: 'v3' });
+  if (rest.style === 'v4') rest.style = 'v3';
   if (rest.layout === 'split') rest.layout = 'arrow-hero';
   if (rest.routeStyle === undefined) rest.routeStyle = 'rail';
   const sides = asRecord(split);
