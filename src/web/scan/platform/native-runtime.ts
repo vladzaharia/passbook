@@ -12,14 +12,13 @@ import {
 import type { RawRead, ScanInput } from '../input/types.ts';
 import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
-import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
+import { customerBrandingOf, customerSoundOf, customerZoneOf } from './customer-branding.ts';
 import { bindDeviceModeHint } from './device-mode-hint.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { builtinKeyReady, usbKeyReader } from './key-runtime.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
 import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
-import { setThermalState } from './thermal-state.ts';
 
 interface Deps {
   session: () => ScanSession;
@@ -114,9 +113,6 @@ export function createNativeRuntime(d: Deps) {
     advertiseReaders: d.readers?.advertise,
     shell: {
       crashReports: (reports) => void forward(reports),
-      deviceMode(event) {
-        if (event.event === 'power') setThermalState(event.thermalState);
-      },
     },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
@@ -147,7 +143,11 @@ export function createNativeRuntime(d: Deps) {
   const unbindHint = native
     ? bindDeviceModeHint(() => native?.shell.deviceModeHint() ?? false)
     : null;
-  native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
+  native?.customerBranding(
+    customerBrandingOf(d.session()),
+    customerSoundOf(d.session()),
+    customerZoneOf(d.session()),
+  );
   return {
     native,
     /** Reflect the machine on the app: customer display status, the verdict, stop on block. */
