@@ -119,6 +119,26 @@ describe('createWedgeSource', () => {
     expect(env.humans).toEqual([]);
   });
 
+  it('typing, a scan burst and more typing share one registered field: the typed text survives the burst', () => {
+    env = setup();
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.focus();
+    const setValue = vi.fn((v: string) => {
+      input.value = v;
+    });
+    env.fields.register(input, setValue);
+    env.burst(input, 'ann', 120, null);
+    env.clock.advance(1000);
+    env.burst(input, CODE, 8);
+    expect(input.value).toBe('ann');
+    expect(env.emitted).toEqual([{ method: 'wedge', code: CODE }]);
+    env.clock.advance(1000);
+    env.burst(input, 'a', 120, null);
+    expect(input.value).toBe('anna');
+    expect(env.emitted).toHaveLength(1);
+  });
+
   it('a burst into an unregistered text field (a PIN field) is a scan, and the field is put back', () => {
     env = setup();
     const input = document.createElement('input');
