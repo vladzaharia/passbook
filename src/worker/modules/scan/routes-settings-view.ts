@@ -55,6 +55,8 @@ register(
     method: 'post',
     path: '/',
     summary: 'Screen preview',
+    description:
+      "Previews a screen kind's settings draft over a fixed sample scan. Carries no holder or pass data.",
     auth: { scope: 'scan-setup:read', capability: 'scanning:read' },
     body: ScreenPreviewRequestSchema,
     response: ScreenPreviewSchema,

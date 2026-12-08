@@ -317398,6 +317398,7 @@
           "resource": "scanningSessions",
           "method": "screenPreview"
         },
+        "description": "Previews a screen kind's settings draft over a fixed sample scan. The answer carries no holder or pass data. Staff screens (scanner, operator) return the outcome for the chosen state, or null for ready and lookup.",
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",

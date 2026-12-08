@@ -4460,6 +4460,7 @@
     }
   },
   "scanners.postScreenPreview": {
+    "description": "Previews a screen kind's settings draft over a fixed sample scan. The answer carries no holder or pass data. Staff screens (scanner, operator) return the outcome for the chosen state, or null for ready and lookup.",
     "request": {
       "scope": {
         "setupId": "0193a1b2-7c00-7000-8000-3c4caefc22cb",
