@@ -13,7 +13,7 @@ import { scanEpochsOf } from './scan-epochs.ts';
 export async function captureTestEpochs(ctx: ServiceContext, actor: ScanActor): Promise<void> {
   if (scanEpochsOf(actor)) return;
   const db = ctx.env.DB;
-  const staff = actor.staff ? await getStaff(db, actor.orgId, actor.staff.id) : null;
+  const staff = actor.staff ? await getStaff(db, actor.orgId, actor.staff.id, actor.mode) : null;
   // Some actor builders read the scanner without its epochs; the row has them.
   const row = actor.scanner ? await getScanner(db, actor.scanner.id) : null;
   await captureScanEpochs(db, actor, row ? scannerEpochsOf(row) : undefined, staff?.pinHash);

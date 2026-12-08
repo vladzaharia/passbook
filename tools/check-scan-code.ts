@@ -39,6 +39,8 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/stored-pass-json.ts',
   // Reveals the code the rolling mint hands to the Apple package splice.
   'src/worker/modules/passes/rolling-emit.ts',
+  // Swaps a printed practice code for the reader's own practice pass code, opened through practice-kit's practiceCodeOf; test mode only.
+  'src/worker/modules/scan/practice-print-alias.ts',
   // Test fixtures that read a kit pass's code back through `revealedCode`.
   'src/worker/modules/passes/pass-test-fixtures.ts',
   'src/worker/modules/passes/scan-code-test-fixtures.ts',
@@ -54,6 +56,8 @@ type Wrappers = Readonly<Record<string, readonly string[]>>;
 const WRAPPERS: Wrappers = {
   // Resolves a kit pass's code for a test.
   'src/worker/modules/scan/scan-code-test-fixtures.ts': ['revealedCode'],
+  // Reveals a practice pass's code for the print alias and the kit's print sheet.
+  'src/worker/modules/scan/practice-kit.ts': ['practiceCodeOf'],
 };
 /** Exports of reviewed callers that call an opener but do not hand back a bare code: each builds or mints a result that carries it to its one stated use. */
 const REVIEWED_EXPORTS: Wrappers = {
@@ -70,6 +74,8 @@ const REVIEWED_EXPORTS: Wrappers = {
   'src/worker/modules/scan/jobs.ts': ['backfillScanLookups'],
   // The sheet carries each practice code to the signed-in practice device (routes-practice-device.ts, its one importer); a new importer needs review.
   'src/worker/modules/scan/practice-codes.ts': ['practiceCodes'],
+  // Returns the reader's own practice pass code for a printed practice code; test mode, own kit only; the caller forwards it into the scan path, never logs or returns it to the client. Its callers: scan/routes.ts (resolve, act) and scan/batch.ts; a new caller needs review.
+  'src/worker/modules/scan/practice-print-alias.ts': ['practicePrintAliasOf'],
 };
 const NEVER = /(?!)/;
 const wrapperCall = (w: Wrappers): RegExp => {
@@ -104,6 +110,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/practice-kit.ts',
   // Reveals each practice pass's code through the seam for the "No printout" sheet; a pass with no readable seal is left out.
   'src/worker/modules/scan/practice-codes.ts',
+  // Practice print alias runs inside the scan resolve/act/batch path and swaps the code in memory before the lookup; the revealed code never leaves the server.
+  'src/worker/modules/scan/practice-print-alias.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
@@ -128,6 +136,8 @@ const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/scan/repo-lookup-code.ts',
   // Matches the stored digest of a code key, computed by the service.
   'src/worker/modules/scan/repo-practice-livecode.ts',
+  // Matches the stored digest of a printed code key, computed by the alias.
+  'src/worker/modules/scan/repo-practice-print.ts',
   // These match or set the column through a builder object, each with the stored spelling.
   'src/worker/modules/passes/repo-scan-code-seal.ts',
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',
@@ -157,6 +167,8 @@ const SCAN_CODE_READERS = new Set([
   'src/worker/modules/scan/repo-roster.ts',
   // A kit row's digest: salted for the kit, or revealed through the seam by `practice-codes.ts` and `practice-kit.ts`.
   'src/worker/modules/scan/repo-practice.ts',
+  // The print passes' digests: salted for the kit by `practice-kit.ts`, which opens them through the seal.
+  'src/worker/modules/scan/repo-practice-print.ts',
   'src/worker/modules/scan/repo-practice-codes.ts',
   // The history's private-values list scrubs the digest from what a history shows.
   'src/worker/modules/scan/repo-pending-display-history.ts',

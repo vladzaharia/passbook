@@ -71,7 +71,7 @@ export async function requireDecisionPin(
     return { pinMode, pinEntered: false };
   }
   if (!device || !actor.staff) throw helpError('STAFF_NOT_BOUND', 'Sign in first.');
-  const staff = await getStaff(ctx.env.DB, actor.orgId, actor.staff.id);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, actor.staff.id, actor.mode);
   if (!staff || staff.disabledAt !== null) throw helpError('STAFF_NOT_BOUND', 'Sign in first.');
   await verifyNamedPin(ctx, device, staff, staff.id, pin);
   return { pinMode, pinEntered: true };

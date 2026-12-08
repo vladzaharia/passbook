@@ -40,6 +40,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   hostId?: string | undefined;
   /** Set by the offline batch only: nothing could check the read when it was made. Not part of the request hash. */
   unverified?: boolean | undefined;
+  /** Server-side only: the code as read when a practice print alias swapped it, so a retry hashes the same and replays. */
+  hashCode?: string | undefined;
   /** Set by the override path only: a personal PIN was used. */
   pinKind?: 'staff' | 'personal' | undefined;
 };
@@ -59,7 +61,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       ? `tag:${tagRef ?? ''}`
       : 'passId' in input
         ? input.passId
-        : await barcodeHashOfCode(cleanCode(input.code));
+        : await barcodeHashOfCode(cleanCode(req.hashCode ?? input.code));
   if ('tag' in input && !tagRef) throw new Error('A tag read hashes by its keyed ref.');
   return sha256Hex(
     JSON.stringify([

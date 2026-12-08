@@ -49,7 +49,7 @@ export async function kioskStatus(ctx: ServiceContext, session: ScanningSessionR
     kioskPathCounts(db, orgId, mode, id, since),
     kioskHelpRows(db, orgId, mode, id, since),
     kioskMissWindows(db, orgId, mode, id, since),
-    kioskPinLock(ctx, orgId, id),
+    kioskPinLock(ctx, orgId, id, mode),
   ]);
   const today = { pass: 0, findMe: 0, code: 0, walkIn: 0, group: 0, leaving: 0 };
   for (const { via, n } of paths) {
