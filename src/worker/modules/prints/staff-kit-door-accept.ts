@@ -1,7 +1,8 @@
+import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import { GUIDE_SITUATION_COPY, KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
 import { CODE_BOX_MM, codeBox } from './staff-kit-code.ts';
-import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { codeWords, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { type KitMeta, section } from './staff-kit-furniture.ts';
 import type { KitForm, KitPage } from './staff-kit-model.ts';
 import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
@@ -13,6 +14,8 @@ export interface WeAcceptInput {
   anyPass: boolean;
   /** The forms the accepted templates come in under the channel policy; empty when the door accepts none. */
   forms: readonly KitForm[];
+  /** The code kinds the door accepts; the line is left out when unset. */
+  codes?: readonly AcceptedCodeKind[];
 }
 
 /** A template the door accepts, with the pass's own colours when it sets them. */
@@ -159,6 +162,8 @@ export function weAccept(page: KitPage, g: Grid, d: WeAcceptInput, y0: number): 
   }
   pill(page, x, y, KIT_PRINT_COPY.emailForm.label, KIT_PRINT_COPY.emailForm.icon, true, size);
   y += ph + pt(6);
+  if (d.codes && d.codes.length > 0)
+    y += page.para(fill(KIT_PRINT_COPY.codes, codeWords(d.codes), 'kinds'), g.x, y, g.w, body, 2);
   const e = GUIDE_SITUATION_COPY.email_no_code;
   y += page.para(`${e.title}. ${e.body}`, g.x, y, g.w, body, 2);
   return y + pt(12);
