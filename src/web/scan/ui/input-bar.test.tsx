@@ -195,6 +195,10 @@ describe('the input bar controls show only when they work', () => {
     it('is off when the plan turns NFC off', () => {
       expect(controls({ reader: 'none' }, 'sheet', { nfc: false }).nfc).toBeNull();
       expect(controls({ reader: 'nfc' }, 'sheet', { nfc: false }).nfc).toBeNull();
+      expect(nfcEnabled(withInputs({ reader: 'nfc' }, { nfc: false }), 'sheet')).toBe(false);
+      expect(nfcEnabled(withInputs({ reader: 'none', tags: {} }, { nfc: false }), 'sheet')).toBe(
+        false,
+      );
     });
 
     it('shows with reader nfc as before, and not without device NFC', () => {

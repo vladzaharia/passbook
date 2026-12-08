@@ -110,7 +110,8 @@ export function nfcEnabled(
   session: Pick<ScanSession, 'scanner' | 'inputs'>,
   deviceNfc: BarFacts['nfc']['device'] = null,
 ): boolean {
+  if (session.inputs?.nfc === false) return false;
   const settings = session.scanner?.settings;
   if (settings?.reader === 'nfc' || settings?.tags !== undefined) return true;
-  return deviceNfc !== null && settings?.reader !== 'barcode' && session.inputs?.nfc !== false;
+  return deviceNfc !== null && settings?.reader !== 'barcode';
 }
