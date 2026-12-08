@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { BrightnessEditor } from './brightness-editor.tsx';
 import { noop, renderSheet } from './kit-test-utils.tsx';
 import { CUSTOMER_VIEW } from './samples.ts';
 import { SCANNER_VIEW } from './samples-scan.ts';
@@ -172,5 +173,74 @@ describe('SettingsSheet Reset all and security groups', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Discard' }));
     expect(onSave).toHaveBeenCalledOnce();
     expect(onDiscard).toHaveBeenCalledOnce();
+  });
+});
+
+describe('BrightnessEditor', () => {
+  const value = {
+    mode: 'auto' as const,
+    ready: 80,
+    idle: 35,
+    fixed: 70,
+    idleAfterMin: 10,
+    sleep: [],
+  };
+
+  it('shows the values and source, and edits one key at a time', async () => {
+    const onChange = vi.fn();
+    render(<BrightnessEditor value={value} error={undefined} source="org" onChange={onChange} />);
+    expect(screen.getByText('Org')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ready')).toHaveValue(80);
+    await userEvent.click(screen.getByRole('button', { name: 'Add hours' }));
+    expect(onChange).toHaveBeenCalledWith({
+      ...value,
+      sleep: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' }],
+    });
+  });
+
+  it('Fixed still shows Idle after and Sleep hours; Device setting hides both', () => {
+    const { rerender } = render(
+      <BrightnessEditor value={{ ...value, mode: 'fixed' }} error={undefined} onChange={vi.fn()} />,
+    );
+    expect(screen.getByLabelText('Idle after')).toBeInTheDocument();
+    expect(screen.getByText('Sleep hours')).toBeInTheDocument();
+    rerender(
+      <BrightnessEditor
+        value={{ ...value, mode: 'system' }}
+        error={undefined}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByLabelText('Idle after')).toBeNull();
+    expect(screen.queryByText('Sleep hours')).toBeNull();
+  });
+
+  it('puts days in numeric order and names the zone on the Sleep hours label', async () => {
+    const onChange = vi.fn();
+    const sleep = [{ days: [2, 7], from: '22:00', to: '06:00' }];
+    render(
+      <BrightnessEditor
+        value={{ ...value, sleep }}
+        error={undefined}
+        timeZone="America/Los_Angeles"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText('Sleep hours · America/Los_Angeles')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Mon' }));
+    expect(onChange.mock.calls[0]?.[0].sleep[0].days).toEqual([1, 2, 7]);
+  });
+
+  it('shows only the level in Fixed and nothing but the mode in Device setting', () => {
+    const { rerender } = render(
+      <BrightnessEditor value={{ ...value, mode: 'fixed' }} error={undefined} onChange={vi.fn()} />,
+    );
+    expect(screen.getByLabelText('Level')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Ready')).toBeNull();
+    rerender(
+      <BrightnessEditor value={{ ...value, mode: 'system' }} error="Nope." onChange={vi.fn()} />,
+    );
+    expect(screen.queryByLabelText('Level')).toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('Nope.');
   });
 });

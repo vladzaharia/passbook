@@ -15,6 +15,7 @@ export function InputBar({
   mode = 'check-in',
   onMode,
   canIdentify = false,
+  inert = false,
 }: {
   controls?: ReactNode;
   extras?: ReactNode;
@@ -23,9 +24,15 @@ export function InputBar({
   mode?: ScanMode;
   onMode?: (mode: ScanMode) => void;
   canIdentify?: boolean;
+  /** Keying: the bar stays in place but nothing in it can be focused or tapped. */
+  inert?: boolean;
 }) {
   return (
-    <div className="scan-input-bar" data-testid="scan-input-bar">
+    <div
+      className="scan-input-bar"
+      data-testid="scan-input-bar"
+      {...(inert ? { inert: true, 'data-inert': '' } : {})}
+    >
       {controls}
       <div className="scan-bar-extras">{extras}</div>
       {callManager}

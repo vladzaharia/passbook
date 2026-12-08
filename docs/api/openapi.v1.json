@@ -139710,6 +139710,73 @@
                   null
                 ]
               },
+              "brightness": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "fixed",
+                      "system"
+                    ]
+                  },
+                  "ready": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idle": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "fixed": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idleAfterMin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "sleep": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7
+                          },
+                          "minItems": 1,
+                          "maxItems": 7
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "days",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 7
+                  }
+                },
+                "additionalProperties": false
+              },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
               },
@@ -140128,6 +140195,73 @@
               "sound": {
                 "type": "boolean",
                 "default": false
+              },
+              "brightness": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "fixed",
+                      "system"
+                    ]
+                  },
+                  "ready": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idle": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "fixed": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idleAfterMin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "sleep": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7
+                          },
+                          "minItems": 1,
+                          "maxItems": 7
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "days",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 7
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -141561,6 +141695,73 @@
               "sound": {
                 "type": "boolean",
                 "default": false
+              },
+              "brightness": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "fixed",
+                      "system"
+                    ]
+                  },
+                  "ready": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idle": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "fixed": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idleAfterMin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "sleep": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7
+                          },
+                          "minItems": 1,
+                          "maxItems": 7
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "days",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 7
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -144049,6 +144250,73 @@
               "sound": {
                 "type": "boolean",
                 "default": false
+              },
+              "brightness": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "fixed",
+                      "system"
+                    ]
+                  },
+                  "ready": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idle": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "fixed": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 100
+                  },
+                  "idleAfterMin": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "sleep": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7
+                          },
+                          "minItems": 1,
+                          "maxItems": 7
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                        }
+                      },
+                      "required": [
+                        "days",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 7
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -151136,6 +151404,73 @@
                     "sound": {
                       "type": "boolean",
                       "default": false
+                    },
+                    "brightness": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "fixed",
+                            "system"
+                          ]
+                        },
+                        "ready": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "idle": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "fixed": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "idleAfterMin": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 120
+                        },
+                        "sleep": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 7
+                                },
+                                "minItems": 1,
+                                "maxItems": 7
+                              },
+                              "from": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              },
+                              "to": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "required": [
+                              "days",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 7
+                        }
+                      },
+                      "additionalProperties": false
                     },
                     "walkIn": {
                       "type": [
@@ -279406,6 +279741,73 @@
                     },
                     "sound": {
                       "type": "boolean"
+                    },
+                    "brightness": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "fixed",
+                            "system"
+                          ]
+                        },
+                        "ready": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "idle": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "fixed": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 100
+                        },
+                        "idleAfterMin": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 120
+                        },
+                        "sleep": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "days": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 7
+                                },
+                                "minItems": 1,
+                                "maxItems": 7
+                              },
+                              "from": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              },
+                              "to": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "required": [
+                              "days",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 7
+                        }
+                      },
+                      "additionalProperties": false
                     },
                     "readerEpoch": {
                       "type": "integer",

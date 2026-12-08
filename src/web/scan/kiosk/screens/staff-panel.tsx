@@ -1,7 +1,9 @@
 import { LogOut, RotateCw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { useState } from 'react';
 import { parseNativeUserAgent } from '../../../../shared/contracts/native-shell.ts';
+import { BRIGHTNESS_DEFAULTS } from '../../../../shared/contracts/screen-brightness.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { BRIGHTNESS_COPY } from '../../../../shared/copy/screen-brightness.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { sound } from '../../sound/player.ts';
@@ -111,10 +113,17 @@ function Menu({
       />
     );
   const native = parseNativeUserAgent(navigator.userAgent);
+  const dimming = state.config?.brightness;
+  const mode = dimming?.mode ?? BRIGHTNESS_DEFAULTS.mode;
   const device = [
     state.config?.name,
     state.net.online ? S.online : S.offline,
     native ? native.version : S.web,
+    `${BRIGHTNESS_COPY.section} ${
+      mode === 'fixed'
+        ? `${dimming?.fixed ?? BRIGHTNESS_DEFAULTS.fixed}%`
+        : BRIGHTNESS_COPY.modes[mode]
+    }`,
   ]
     .filter(Boolean)
     .join(' · ');
