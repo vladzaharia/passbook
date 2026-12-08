@@ -9,7 +9,7 @@ import {
   passActionsSince,
   rulesSince,
 } from './repo-observed.ts';
-import { gate } from './service.ts';
+import { gate } from './service-gate.ts';
 
 type Reader = (
   db: D1Database,
