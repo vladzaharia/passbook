@@ -5,6 +5,7 @@ import {
   galleryIds,
   type ScreenGallery,
   type ScreenKind,
+  ScreenPreviewSchema,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
 import { run } from '../../platform/db.ts';
@@ -115,6 +116,38 @@ describe('GET /screen-settings and /screen-presets', () => {
     };
     await expectProblem(
       await get(`/screen-settings?kind=scanner&level=org&orgId=${kit.org.id}`),
+      500,
+      'SCREEN_VIEW_INVALID',
+    );
+  });
+
+  it('POST /screen-preview dispatches to the handler preview, 409 when it has none', async () => {
+    const { kit } = fixture;
+    const body = {
+      scope: { orgId: kit.org.id, timeZone: 'America/Los_Angeles' },
+      kind: 'scanner',
+      at: { level: 'org' },
+      draft: { groups: {} },
+      sample: { state: 'ok' },
+    };
+    await expectProblem(
+      await fixture.call('POST', '/screen-preview', body),
+      409,
+      'SCREEN_KIND_NOT_SERVED',
+    );
+    handlers.scanner = {
+      ...fakeHandler('scanner'),
+      preview: () => ({ kind: 'scanner', view: null, marks: [], resolution: null }),
+    };
+    const res = await fixture.call('POST', '/screen-preview', body);
+    expect(res.status).toBe(200);
+    expect(ScreenPreviewSchema.parse(await res.json()).kind).toBe('scanner');
+    handlers.scanner = {
+      ...fakeHandler('scanner'),
+      preview: () => ({ kind: 'operator', view: null, marks: [], resolution: null }),
+    };
+    await expectProblem(
+      await fixture.call('POST', '/screen-preview', body),
       500,
       'SCREEN_VIEW_INVALID',
     );
