@@ -79,24 +79,24 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
   'modules/scan/repo-approvals.ts::approvalsOfOwner': 'an owner own approvals list, display',
   'modules/scan/repo-scan-checks.ts::holderPart': 'staff name join for display',
   'modules/scan/repo-scan-checks.ts::presenceHolderPart': 'staff name join for display',
-  'modules/apple/repo-takeover.ts::badgeStaffOf': 'a practice row never has a badge (0577 trigger)',
+  'modules/apple/repo-takeover.ts::badgeStaffOf': 'a practice row never has a badge (0599 trigger)',
   'modules/billing/repo-plan-change.ts::OBJECTS': 'a count or seat figure: grants no authority',
   'modules/idp/invitations/repo-provision-accept.ts::staffLink':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/idp/invitations/repo-provision-staff.ts::LIVE_LINK':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/idp/invitations/repo-provision-staff.ts::STAFF_SLOT':
     'a count or seat figure: grants no authority',
   'modules/idp/invitations/repo-provision-staff.ts::liveStaffCount':
     'a count or seat figure: grants no authority',
   'modules/idp/repo-sources.ts::staffLinkOrgs':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/kiosk/repo-help-route.ts::answererSignedIn':
     'reads the staff row of an already guarded binding or badge',
-  'modules/me/repo-badge-pin.ts::ownedBadge': 'a practice row never has a badge (0577 trigger)',
-  'modules/me/repo-badge-pin.ts::badgePinWrite': 'a practice row never has a badge (0577 trigger)',
-  'modules/me/repo-badge-pin.ts::setupCodeHolds': 'a practice row never has a badge (0577 trigger)',
-  'modules/me/repo-badges.ts::myBadgeRows': 'a practice row never has a badge (0577 trigger)',
+  'modules/me/repo-badge-pin.ts::ownedBadge': 'a practice row never has a badge (0599 trigger)',
+  'modules/me/repo-badge-pin.ts::badgePinWrite': 'a practice row never has a badge (0599 trigger)',
+  'modules/me/repo-badge-pin.ts::setupCodeHolds': 'a practice row never has a badge (0599 trigger)',
+  'modules/me/repo-badges.ts::myBadgeRows': 'a practice row never has a badge (0599 trigger)',
   'modules/nfc/repo-enrollments.ts::enrollScanners': 'display or Console read: grants no authority',
   'modules/nfc/repo-tag-devices.ts::jobDevices': 'display or Console read: grants no authority',
   'modules/nfc/repo-tag-history.ts::SELECT': 'display or Console read: grants no authority',
@@ -110,16 +110,16 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
   'modules/scan/repo-authority-capture.ts::staffEpochStmt':
     'reads the staff row of an already guarded binding or badge',
   'modules/scan/repo-badge-challenges.ts::badgeChallengeStmt':
-    'a practice row never has a badge (0577 trigger)',
+    'a practice row never has a badge (0599 trigger)',
   'modules/scan/repo-badge-challenges.ts::consumeBadgeChallenge':
-    'a practice row never has a badge (0577 trigger)',
+    'a practice row never has a badge (0599 trigger)',
   'modules/scan/repo-badge-onboarding.ts::pageStaff':
-    'a practice row never has a badge (0577 trigger)',
+    'a practice row never has a badge (0599 trigger)',
   'modules/scan/repo-badge-onboarding.ts::FACTS_SQL':
-    'a practice row never has a badge (0577 trigger)',
-  'modules/scan/repo-badge-pin.ts::getBadgePin': 'a practice row never has a badge (0577 trigger)',
+    'a practice row never has a badge (0599 trigger)',
+  'modules/scan/repo-badge-pin.ts::getBadgePin': 'a practice row never has a badge (0599 trigger)',
   'modules/scan/repo-badge-setup.ts::getBadgePinChangedAt':
-    'a practice row never has a badge (0577 trigger)',
+    'a practice row never has a badge (0599 trigger)',
   'modules/scan/repo-card-history.ts::CARD_HISTORY_SQL':
     'display or Console read: grants no authority',
   'modules/scan/repo-feed-scope.ts::availableReferences':
@@ -160,15 +160,15 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
   'modules/scan/repo-staff-activity.ts::readStaffActivity':
     'display or Console read: grants no authority',
   'modules/scan/repo-staff-link.ts::liveLinkOf':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/scan/repo-staff-link.ts::staffLinkOf':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/scan/repo-staff-link.ts::staffLinks':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/scan/repo-staff-link.ts::linksOfUser':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/scan/repo-staff-link.ts::keptLinkOrgs':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
   'modules/scan/repo-summary-extras.ts::readSummaryExtras':
     'display or Console read: grants no authority',
   'modules/scan/repo-training.ts::IN_ORG': 'display or Console read: grants no authority',
@@ -180,7 +180,7 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
     'display or Console read: grants no authority',
   'modules/status/repo.ts::staffPinsOnRoot': 'a count or seat figure: grants no authority',
   'modules/scan/repo-staff-join.ts::linkedSessionRows':
-    'user_id is never set on a practice row (0577 trigger)',
+    'user_id is never set on a practice row (0599 trigger)',
 };
 
 const allowed = (table: Record<string, string>, rel: string, name: string) =>

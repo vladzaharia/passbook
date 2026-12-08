@@ -23,7 +23,7 @@ import { staffUsableAs, staffUsableIn, staffUsableSql } from './staff-usable.ts'
 
 setupPairingAuthorityFixture();
 
-const MIGRATION = '0577_scan_practice_staff';
+const MIGRATION = '0599_scan_practice_staff';
 const NOW = 1_700_000_000_000;
 const NAME = 'Practice Pat';
 let id = '';

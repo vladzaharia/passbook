@@ -6,10 +6,11 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { discardOne } from './discard-one.ts';
 import { KIT_TEMPLATE_PIECE } from './kit-support.ts';
-import { defaultRegistry, type PracticeRegistry } from './registry.ts';
+import { defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import { deletePractice, type PracticeRow, practiceOf } from './repo.ts';
 import { kitMessagesOf } from './repo-observed.ts';
 import { gate, gateOrg } from './service-gate.ts';
+import type { PracticeScope } from './types.ts';
 
 /**
  * Discards my practice entities, newest first, through each owner's service. One that is already gone counts as
@@ -55,6 +56,13 @@ export async function discardPractice(
       failed.push({ kind: row.entityKind, id: row.entityId, reason: code });
     }
   }
+  // A mark that failed leaves an unmarked invitation: sweep what the invite lesson made since it started.
+  if (lessonId === undefined || lessonId === INVITE_LESSON) {
+    const swept = await sweepOf(scope, registry);
+    discarded += swept.discarded;
+    for (let i = 0; i < swept.failed; i += 1)
+      failed.push({ kind: 'invite', id: lessonId ?? orgId, reason: 'FAILED' });
+  }
   if (discarded > 0 || rows.length === 0) {
     await recordAudit(ctx, {
       orgId,
@@ -78,4 +86,11 @@ export async function discardPractice(
     );
   }
   return { discarded, failed };
+}
+
+const INVITE_LESSON = 'invite-a-member';
+
+async function sweepOf(scope: PracticeScope, registry: PracticeRegistry) {
+  const kind = await kindOf(registry, 'invite');
+  return (await kind?.sweep?.(scope)) ?? { discarded: 0, failed: 0 };
 }
