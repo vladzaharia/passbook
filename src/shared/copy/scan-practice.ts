@@ -137,7 +137,6 @@ export const PERSONA_COPY: Record<PersonaId, string> = {
   drew: 'Drew Practice',
   morgan: 'Morgan Practice',
   sam: 'Sam Practice',
-  mgr_badge: 'Manager badge',
 };
 
 /** The briefing script: the trainer reads these in order (spec §4.4). */
