@@ -8,6 +8,8 @@ import {
   OkSchema,
   RetireApiKeySchema,
   RetiredApiKeySchema,
+  RevokeApiKeyQuerySchema,
+  RevokeApiKeyResultSchema,
 } from '../../../shared/contracts/index.ts';
 import { requireCaller } from '../../platform/auth.ts';
 import { admitTokenSession } from '../../platform/auth-workbench.ts';
@@ -28,6 +30,7 @@ import { type ApiKeyAuthority, authorizeApiKeys } from './access.ts';
 import { idempotentSecret } from './idempotent-secret.ts';
 import { authorizeKey, registerKeyFamilyRoutes } from './routes-family.ts';
 import { createApiKey, listApiKeys, retireApiKey, revokeApiKey } from './service.ts';
+import { revokeKeyGrants } from './service-grants.ts';
 import { keyUnderToken } from './workbench-cap.ts';
 
 export const apiKeysRoutes = createRouter();
@@ -168,17 +171,19 @@ register(
     path: '/{id}',
     summary: 'Revoke a key for an authorized organization, or a platform-wide key with orgId=null',
     params: IdParamSchema,
-    query: ApiKeyScopeQuerySchema,
-    response: OkSchema,
+    query: RevokeApiKeyQuerySchema,
+    response: RevokeApiKeyResultSchema,
   },
   async (c) => {
     const ctx = serviceContext(c);
-    const orgId = orgIdOf(authOf(c), c.req.valid('query').orgId);
+    const query = c.req.valid('query');
+    const orgId = orgIdOf(authOf(c), query.orgId);
     const { id } = c.req.valid('param');
     // A member may end their own personal key; anything else needs `integrations:manage`; a key, its children.
     const authority = await authorizeKey(ctx, c.var.auth, orgId, id, 'integrations:manage');
     await revokeApiKey(ctx, authority, id);
-    return c.json({ ok: true as const });
+    if (query.grants !== 'revoke') return c.json({ ok: true as const });
+    return c.json({ ok: true as const, grants: await revokeKeyGrants(ctx, authOf(c), orgId, id) });
   },
 );
 register(

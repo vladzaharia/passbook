@@ -40,8 +40,8 @@ export async function replaceInvitation(
   });
   g.insertSelect(
     'org_invitations',
-    ['id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at'],
-    [row.id, row.email, row.roles, row.hash, row.now, row.expires],
+    ['id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'created_by_key'],
+    [row.id, row.email, row.roles, row.hash, row.now, row.expires, row.createdByKey],
   );
   await g.commit();
 }
@@ -57,6 +57,8 @@ export interface RoleChange {
   now: number;
   /** When the person joined, kept across the change: a scheduled broadcast needs a creator who joined before it. */
   joinedAt: number;
+  /** The key that made the change; null when a person did. */
+  grantedByKey: string | null;
 }
 
 /**
@@ -108,7 +110,7 @@ export async function replaceMembership(
   );
   g.insertSelect(
     'org_memberships',
-    ['id', 'user_id', 'invitation_id', 'roles', 'created_at', 'joined_at'],
+    ['id', 'user_id', 'invitation_id', 'roles', 'created_at', 'joined_at', 'granted_by_key'],
     [
       change.membershipId,
       change.userId,
@@ -116,6 +118,7 @@ export async function replaceMembership(
       change.roles,
       change.now,
       change.joinedAt,
+      change.grantedByKey,
     ],
   );
   await g.commit();

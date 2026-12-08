@@ -176,6 +176,31 @@ export const ApiKeySchema = z.object({
 export const ApiKeyScopeQuerySchema = z.object({
   orgId: z.union([z.literal('null').transform(() => null), IdSchema]).optional(),
 });
+/** `grants=revoke` also removes the members and pending invitations the key added. */
+export const RevokeApiKeyQuerySchema = ApiKeyScopeQuerySchema.extend({
+  grants: z
+    .enum(['revoke'])
+    .optional()
+    .describe('Also remove the members and pending invitations this key added.'),
+});
+export const ApiKeyGrantsSchema = z.object({
+  members: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe('Active members this key added or whose roles it set.'),
+  invitations: z.number().int().nonnegative().describe('Pending invitations this key created.'),
+});
+/** What a revoke did with the key's grants; present only with `grants=revoke`. */
+export const RevokedApiKeyGrantsSchema = z.object({
+  revokedMembers: z.number().int().nonnegative(),
+  revokedInvitations: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+});
+export const RevokeApiKeyResultSchema = z.object({
+  ok: z.literal(true),
+  grants: RevokedApiKeyGrantsSchema.optional(),
+});
 export const ApiKeyListQuerySchema = PageQuerySchema.extend({
   /** An exact organization ID, or `null` for platform-wide keys. */
   orgId: ApiKeyScopeQuerySchema.shape.orgId,
@@ -251,6 +276,8 @@ export const ApiKeyDetailSchema = ApiKeySchema.extend({
   /** The key that replaced this one, once rotated. */
   replacedBy: z.object({ id: IdSchema, name: z.string() }).nullable(),
   childCount: z.number().int().nonnegative(),
+  /** Members and invitations recorded against this key; zero for a key of no org. */
+  grants: ApiKeyGrantsSchema,
 });
 /** Replace a key: the new secret works at once; the old key stops after the overlap. */
 export const RotateApiKeySchema = z.object({

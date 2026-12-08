@@ -247,8 +247,8 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         : [
             stmt(
               db,
-              `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
-             SELECT ?, i.org_id, ?, i.id, i.roles, ?, ? FROM org_invitations i
+              `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at, granted_by_key)
+             SELECT ?, i.org_id, ?, i.id, i.roles, ?, ?, i.created_by_key FROM org_invitations i
              WHERE i.id = ? AND i.accepted_at = ? AND ${gate}`,
               [o.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
             ),

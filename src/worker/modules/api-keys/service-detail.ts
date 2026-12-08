@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, authorityOrgId } from './access.ts';
 import { keyResources } from './repo.ts';
 import { callSummary, getKeyDetail, recentCalls } from './repo-family.ts';
+import { grantCounts } from './repo-grants.ts';
 import { reachable } from './service.ts';
 import { type Resources, toDto } from './service-dto.ts';
 
@@ -40,6 +41,7 @@ export async function getApiKey(
     parent: named(row.parent),
     replacedBy: named(row.replaced_by),
     childCount: row.child_count,
+    grants: await grantCounts(ctx.env.DB, id, row.org_id, ctx.clock.now()),
   };
 }
 

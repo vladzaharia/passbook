@@ -54,6 +54,7 @@ export async function resendOrgInvitation(
     hash: await sha256Hex(token),
     now,
     expires: now + INVITATION_TTL,
+    createdByKey: actor.keyId,
   };
   // An expired invitation was not counted against the members limit; its successor is.
   const checks = old.expires_at <= now ? [...actor.checks, membersLimit(now)] : actor.checks;
@@ -116,6 +117,7 @@ export async function changeOrgMemberRoles(
     hash: await sha256Hex(ctx.ids.token(32)),
     now,
     joinedAt: current.joined_at,
+    grantedByKey: actor.keyId,
   };
   if (!before.includes('org_admin') && roles.includes('org_admin'))
     await guardMembershipGrant(ctx, orgId, current.user_id, roles);

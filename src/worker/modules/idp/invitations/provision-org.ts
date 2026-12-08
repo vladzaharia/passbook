@@ -151,6 +151,7 @@ export async function prepareProvisionOrg(
       hash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
       now,
       expires,
+      createdByKey: null,
     },
     {
       orgId: org.orgId,

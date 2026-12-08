@@ -187,8 +187,8 @@ function developerStatements(ctx: ServiceContext, a: DeveloperAccept): D1Prepare
           ),
           stmt(
             db,
-            `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
-             SELECT ?, i.org_id, ?, i.id, i.roles, ?, ? FROM org_invitations i
+            `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at, granted_by_key)
+             SELECT ?, i.org_id, ?, i.id, i.roles, ?, ?, i.created_by_key FROM org_invitations i
              WHERE i.id = ? AND i.accepted_at = ? AND EXISTS (SELECT 1 FROM developer_invitations g WHERE g.id = ? AND g.accepted_at = ? AND g.accepted_user_id = ?)`,
             [a.membershipId, a.userId, a.now, a.now, a.memberInvitationId, a.now, ...mark],
           ),
@@ -279,8 +279,8 @@ function memberStatements(ctx: ServiceContext, a: MemberAccept): D1PreparedState
     ),
     stmt(
       db,
-      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
-       SELECT ?, i.org_id, ?, i.id, i.roles, ?, ? FROM org_invitations i
+      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at, granted_by_key)
+       SELECT ?, i.org_id, ?, i.id, i.roles, ?, ?, i.created_by_key FROM org_invitations i
        WHERE i.id = ? AND i.accepted_at = ?`,
       [a.membershipId, a.userId, a.now, a.now, a.invitationId, a.now],
     ),

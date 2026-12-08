@@ -212,6 +212,7 @@ export async function inviteOrgMember(
     hash: await sha256Hex(token),
     now,
     expires: now + INVITATION_TTL,
+    createdByKey: actor.keyId,
   };
   await insertInvitation(
     ctx,

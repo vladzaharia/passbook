@@ -45,6 +45,8 @@ export interface NewInvitation {
   hash: string;
   now: number;
   expires: number;
+  /** The key that wrote it; null when a person did. */
+  createdByKey: string | null;
 }
 
 /** `org.member.invite`: the manager's live session (or a platform admin's, or a Live key's) and an active org. */
@@ -64,8 +66,8 @@ export async function insertInvitation(
   });
   g.insertSelect(
     'org_invitations',
-    ['id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at'],
-    [row.id, row.email, row.roles, row.hash, row.now, row.expires],
+    ['id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'created_by_key'],
+    [row.id, row.email, row.roles, row.hash, row.now, row.expires, row.createdByKey],
   );
   g.add(grantedAudit(g, ctx, audit));
   await g.commit();
