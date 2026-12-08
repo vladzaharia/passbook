@@ -82,12 +82,16 @@ export async function rotateOrgGuestRows(
   orgId: string,
   mode: Mode,
 ): Promise<number> {
-  let after = '';
-  let changed = 0;
+  // Every row is read before any is swapped: the new rows sort after the old ones and are not met again.
+  const all: Awaited<ReturnType<typeof liveGuestRows>> = [];
   for (;;) {
-    const rows = await liveGuestRows(ctx.env.DB, orgId, mode, BATCH, after);
-    if (rows.length === 0) return changed;
-    after = rows[rows.length - 1]?.id ?? after;
+    const page = await liveGuestRows(ctx.env.DB, orgId, mode, 500, all[all.length - 1]?.id ?? '');
+    all.push(...page);
+    if (page.length < 500) break;
+  }
+  let changed = 0;
+  for (let at = 0; at < all.length; at += BATCH) {
+    const rows = all.slice(at, at + BATCH);
     const commit = async (part: typeof rows) => {
       const plans = await Promise.all(
         part.map((r) => planNext(ctx, { id: r.passId, orgId, mode }, r)),
@@ -116,4 +120,5 @@ export async function rotateOrgGuestRows(
     }
     changed += rows.length;
   }
+  return changed;
 }

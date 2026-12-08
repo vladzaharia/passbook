@@ -5,6 +5,7 @@ import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
 import { createPassRow } from '../passes/create.ts';
@@ -17,6 +18,7 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { GUEST_CODE_SENTINEL, toStoredGuestJson } from '../passes/scan-code-at-rest.ts';
 import { readTimedSource } from '../passes/timed-source.ts';
 import { pageModel } from '../public/service.ts';
+import { convertGuestLegacy } from '../quad-codes/guest-legacy-job.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
@@ -210,7 +212,7 @@ describe('guest code at emit: display and input', () => {
   it('refuses the guest sentinel in any supplied input', async () => {
     await expect(
       kit.scanPass(tpl, { plan: 'guest', memberName: `x ${GUEST_CODE_SENTINEL}` }),
-    ).rejects.toMatchObject({ code: 'SCAN_CODE_RESERVED' });
+    ).rejects.toMatchObject({ code: 'GUEST_CODE_RESERVED' });
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const patch = (input: Record<string, unknown>) =>
       Promise.resolve(
@@ -308,8 +310,11 @@ describe('guest code at emit: other paths', () => {
       );
     await expect(
       transfer({ memberName: `x ${GUEST_CODE_SENTINEL}`, memberNo: 'FEED' }),
-    ).rejects.toMatchObject({ code: 'SCAN_CODE_RESERVED' });
-    await transfer({ memberName: 'Fed Name', memberNo: 'FEEDCODE' });
+    ).rejects.toMatchObject({ code: 'GUEST_CODE_RESERVED' });
+    await expect(transfer({ memberName: 'Fed Name', memberNo: 'FEEDCODE' })).rejects.toMatchObject({
+      code: 'GUEST_CODE_RESERVED',
+    });
+    await transfer({ memberName: 'Fed Name', memberNo: '' });
     const after = await getPass(kit.env.DB, pass.id);
     expect(after?.personalization.memberName).toBe('Fed Name');
     expect(after?.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
@@ -332,7 +337,7 @@ describe('guest code at emit: other paths', () => {
       execution: { kind: 'system' as const },
     };
     await expect(createPassRow(jobCtxOf(kit), base)).rejects.toMatchObject({
-      code: 'SCAN_CODE_RESERVED',
+      code: 'GUEST_CODE_RESERVED',
     });
     const next = await createPassRow(jobCtxOf(kit), { ...base, replacement: true });
     expect(next.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
@@ -391,5 +396,47 @@ describe('guest code rotate', () => {
     } finally {
       await run(kit.env.DB, 'DROP TRIGGER fail_publish');
     }
+  });
+});
+
+describe('guest code canary: transfer and conversion', () => {
+  it('stores the previous guest code nowhere after a transfer', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const old = (await guestTextOfPass(kit.ctx, pass)) as string;
+    const expected = await getHolderPass(kit.env.DB, pass.id, null);
+    if (!expected) throw new Error('Missing holder source');
+    const result = await startCredentialTransfer(
+      jobCtxOf(kit),
+      { type: 'system', id: null },
+      pass.id,
+      { holderEmail: 'canary@example.test', ownerUserId: null },
+      null,
+      { kind: 'tenant-holder', expected },
+    );
+    expect(result.state).toBe('completed');
+    expect(await guestTextOfPass(kit.ctx, pass)).not.toBe(old);
+    await expectNotStored([old]);
+  });
+
+  it('stores the guest code nowhere after the conversion of a legacy copy', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const code = (await guestTextOfPass(kit.ctx, pass)) as string;
+    await run(
+      kit.env.DB,
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', ?) WHERE id = ?",
+      [code, pass.id],
+    );
+    await run(
+      kit.env.DB,
+      `UPDATE pass_versions SET personalization = json_set(personalization, '$.memberNo', ?),
+         pass_json = replace(pass_json, ?, ?) WHERE pass_id = ?`,
+      [code, GUEST_CODE_SENTINEL, code, pass.id],
+    );
+    await run(
+      kit.env.DB,
+      "DELETE FROM settings WHERE scope = 'system' AND key = 'passes.guestQuadLegacyDone'",
+    );
+    await convertGuestLegacy(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    await expectNotStored([code]);
   });
 });
