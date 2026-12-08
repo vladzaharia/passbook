@@ -92,7 +92,15 @@ export async function captureScanEpochs(
   }>('staff');
   if (staff && scanner) {
     if (staffPinHash === undefined) throw epochsMissing();
-    if (!st || st.disabled_at !== null || st.role !== staff.role || st.pin_hash !== staffPinHash)
+    // A Manager who signed in by PIN alone is derived as door staff: the row still says manager.
+    const doorCap =
+      scanner.staffPinKind === 'door' && staff.role === 'door' && st?.role === 'manager';
+    if (
+      !st ||
+      st.disabled_at !== null ||
+      (st.role !== staff.role && !doorCap) ||
+      st.pin_hash !== staffPinHash
+    )
       throw staffChanged();
     epochs.staff = { id: staff.id, auth: st.auth_epoch };
   }
