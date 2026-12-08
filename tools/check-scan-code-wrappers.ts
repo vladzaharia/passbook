@@ -23,11 +23,9 @@ export function unlistedWrappers(
   hits.forEach((m) => {
     const name = m[1] ?? m[2] ?? '';
     if (isOpenerName.test(name) || listed[rel]?.includes(name)) return;
-    // The export's own text: up to the next top-level declaration.
+    // The export's own text: up to the next top-level statement (any line that starts at column 0 with an identifier).
     const rest = code.slice(m.index + 1);
-    const end = rest.search(
-      /\n(?=(?:export|async function|function|const|let|class|type|interface|enum)\b)/,
-    );
+    const end = rest.search(/\n(?=[A-Za-z_$@])/);
     const body = end < 0 ? rest : rest.slice(0, end);
     if (opener.test(body))
       out.push(

@@ -11,7 +11,7 @@ describe('createLazyScanApi', () => {
     expect(typeof api.tagJobs.putTagDeviceCaps).toBe('function');
     await api.tagJobs.cancelTagJob('job-1');
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(String(fetchFn.mock.calls[0]?.[0])).toContain('/scan/tag-jobs/job-1');
+    expect(String(fetchFn.mock.calls[0]?.[0])).toBe('/api/v1/scan/tag-jobs/job-1/cancel');
   });
 
   it('keeps one proxy per path, so a namespace is stable across renders', () => {

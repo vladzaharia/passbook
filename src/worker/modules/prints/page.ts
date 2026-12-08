@@ -11,6 +11,7 @@ import { holderOrgName } from '../passes/brand-layer.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { assertPassSnapshot, capturePassSnapshot } from '../public/snapshot.ts';
+import { quadCodesOfPrints } from '../quad-codes/service.ts';
 import { printCodeOf, printKeyVersionLive } from './codes.ts';
 import { type PaperFiles, paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
@@ -35,6 +36,8 @@ export type PrintPageModel = { orgName: string; mode: Pass['mode'] } & (
       printedAt: number;
       /** The print code. It goes into the page's markup and nowhere else. */
       code: string;
+      /** The print's QuadCode, `XXXX XXXX`; null before it is minted. What the page types, never the full key. */
+      quad: string | null;
       generation: number;
       printId: string;
       /** The pass draws something else than this print did. */
@@ -98,6 +101,7 @@ export async function printPageModel(
           holderMayChange: audience === 'holder' && print.createdBy === 'holder',
           paperHash: hash,
           mark: brand.mark,
+          quad: (await quadCodesOfPrints(ctx, pass, [print])).get(print.id) ?? null,
           code: await printCodeOf(ctx.env, {
             id: print.id,
             passId: (await repo.codeFactsOf(ctx.env.DB, pass.orgId, print.id, pass.id)).passId,

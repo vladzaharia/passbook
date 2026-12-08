@@ -84,14 +84,14 @@ describe('a code that was sent', () => {
   const codeSent = () =>
     run(fresh(), [
       [T0, { type: 'open', to: 'code' }],
-      [T0 + 1, { type: 'edit', value: 'K7Q4XR' }],
+      [T0 + 1, { type: 'edit', value: 'H6K34V5J' }],
       [T0 + 2, { type: 'codeGo' }],
     ]);
 
   it('clears the cells as it goes, and a miss returns empty and failed', () => {
     const { state, effects } = codeSent();
     expect(state.screen).toMatchObject({ s: 'code', value: '', busy: true });
-    expect(effects).toEqual([expect.objectContaining({ t: 'code', code: 'K7Q4XR' })]);
+    expect(effects).toEqual([expect.objectContaining({ t: 'code', code: 'H6K34V5J' })]);
     const { state: after } = run(state, [
       [T0 + 3, { type: 'view', epoch: state.epoch, source: 'code', view: seeDesk }],
     ]);

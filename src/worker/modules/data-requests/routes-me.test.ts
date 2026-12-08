@@ -133,8 +133,8 @@ describe('a holder erasure', () => {
     for (const p of [mine.pass, moved.pass])
       await run(
         db(),
-        'INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, ?, ?, 9, 1)',
-        [kit.org.id, 'live', digest(p.id), p.id],
+        "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, expires_at, created_at) VALUES (?, ?, 'live', 'guest', ?, ?, 1, 9, 1)",
+        [`q-${p.id}`, kit.org.id, p.id, digest(p.id)],
       );
     const a = await file(mine.headers, 'erasure');
     const b = await file(moved.headers, 'erasure');
@@ -147,7 +147,7 @@ describe('a holder erasure', () => {
     await runErase(jobCtxOf(kit), a.id);
     await runErase(jobCtxOf(kit), b.id);
     const gone = (p: string) =>
-      first(db(), 'SELECT 1 AS n FROM pass_guest_codes WHERE pass_id = ?', [p]);
+      first(db(), 'SELECT 1 AS n FROM pass_quad_codes WHERE pass_id = ?', [p]);
     expect(await first(db(), 'SELECT 1 AS n FROM passes WHERE id = ?', [mine.pass.id])).toBeNull();
     expect(await gone(mine.pass.id)).toBeNull();
     expect(

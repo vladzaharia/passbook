@@ -1253,6 +1253,14 @@
     "resource": "messageRules",
     "method": "sendTest"
   },
+  "quad-codes.getQuadCodesReset": {
+    "resource": "quadCodes",
+    "method": "retrieveReset"
+  },
+  "quad-codes.resetQuadCodes": {
+    "resource": "quadCodes",
+    "method": "reset"
+  },
   "rehearsal.getPractice": {
     "resource": "rehearsal.practice",
     "method": "list",

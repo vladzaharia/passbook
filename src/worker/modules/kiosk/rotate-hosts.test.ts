@@ -6,8 +6,8 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeDigest } from './guest-code.ts';
 import { ACTOR_ROTATES } from './guest-code-limits.ts';
+import { mintGuest } from './guest-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
@@ -48,9 +48,9 @@ beforeAll(async () => {
 }, 30_000);
 
 const digestRows = (passId: string) =>
-  all<{ code_digest: string }>(
+  all<{ id: string; retired_at: number | null }>(
     kit.env.DB,
-    'SELECT code_digest FROM pass_guest_codes WHERE pass_id = ?',
+    "SELECT id, retired_at FROM pass_quad_codes WHERE pass_id = ? AND source = 'guest' AND retired_at IS NULL",
     [passId],
   );
 const setPreset = (preset: string) =>
@@ -59,7 +59,8 @@ const setPreset = (preset: string) =>
 describe('POST /passes/{id}/guest-code', () => {
   it('replaces the code: the old digest goes, the new one is stored, the field changes', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const old = String(pass.personalization.memberNo);
+    const old = await mintGuest(kit, pass);
+    const oldRows = await digestRows(pass.id);
     const lines: string[] = [];
     const spies = (['log', 'info', 'warn', 'error'] as const).map((m) =>
       vi.spyOn(console, m).mockImplementation((l) => void lines.push(String(l))),
@@ -71,17 +72,16 @@ describe('POST /passes/{id}/guest-code', () => {
     expect(lines.join('\n')).not.toContain(body.code);
     expect(body.code).not.toBe(old);
     const rows = await digestRows(pass.id);
-    expect(rows).toEqual([
-      { code_digest: await guestCodeDigest(kit.env, kit.org.id, 'live', body.code) },
-    ]);
-    expect(rows[0]?.code_digest).not.toBe(await guestCodeDigest(kit.env, kit.org.id, 'live', old));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.id).not.toBe(oldRows[0]?.id);
     expect(JSON.stringify(rows)).not.toContain(body.code);
     const stored = await first<{ personalization: string }>(
       kit.env.DB,
       'SELECT personalization FROM passes WHERE id = ?',
       [pass.id],
     );
-    expect(JSON.parse(stored?.personalization ?? '{}').memberNo).toBe(body.code);
+    expect(stored?.personalization ?? '').not.toContain(body.code);
+    expect(stored?.personalization ?? '').not.toContain(body.code.replace(' ', ''));
     const audit = await first<{ detail: string | null }>(
       kit.env.DB,
       "SELECT detail FROM audit_log WHERE action = 'pass.guest_code_rotate' AND target_id = ?",

@@ -29,16 +29,23 @@ import {
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import type { Call, ScanRequest } from '../api/scan-api-support.ts';
 
+/** The scan client prefixes `/api/v1/scan` itself; the contracts' paths carry a leading `/scan`. */
+export function scanApiPath(contractPath: string): string {
+  if (!contractPath.startsWith('/scan/'))
+    throw new Error(`not a scan contract path: ${contractPath}`);
+  return contractPath.slice('/scan'.length);
+}
+
 const writePath = (id: string, verb: 'complete' | 'abort') =>
-  `/scan/tags/writes/${encodeURIComponent(id)}/${verb}`;
+  `/tags/writes/${encodeURIComponent(id)}/${verb}`;
 
 const programPath = (id: string, verb = 'abort') =>
-  `/scan/tag-programs/${encodeURIComponent(id)}/${verb}`;
+  `/tag-programs/${encodeURIComponent(id)}/${verb}`;
 
 /** A program step is never replayed on a 409: it spends the tag's challenge. */
 const once = (call?: Call) => ({ ...call, retry: false as const });
 
-/** One open item of a job: a write (`/scan/tags/writes`) or a program session (`/scan/tag-programs`). */
+/** One open item of a job: a write (`/tags/writes`) or a program session (`/tag-programs`). */
 export interface ItemSession {
   kind: 'write' | 'program';
   id: string;
@@ -58,14 +65,20 @@ export function tagJobCalls(request: ScanRequest) {
   return {
     /** The device's authority for what to do now; a socket message only says to read it. */
     currentTagJob: (call?: Call) =>
-      request('GET', SCAN_TAG_JOB_CURRENT_PATH, ScanTagJobCurrentSchema, undefined, call),
+      request(
+        'GET',
+        scanApiPath(SCAN_TAG_JOB_CURRENT_PATH),
+        ScanTagJobCurrentSchema,
+        undefined,
+        call,
+      ),
     /** The overlay is up: the job turns `active`. */
     shownTagJob: (id: string, call?: Call) =>
-      request('POST', scanTagJobShownPath(id), null, {}, call),
+      request('POST', scanApiPath(scanTagJobShownPath(id)), null, {}, call),
     /** One tag for the job; the server takes the rest from the job. Never replayed on a 409; resent once on a network failure. */
     startTagJobItem: async (id: string, body: ScanTagJobStart, call?: Call) => {
       const send = () =>
-        request('POST', scanTagJobTagsPath(id), ScanTagJobStartResponseSchema, body, {
+        request('POST', scanApiPath(scanTagJobTagsPath(id)), ScanTagJobStartResponseSchema, body, {
           ...call,
           retry: false,
         });
@@ -113,14 +126,14 @@ export function tagJobCalls(request: ScanRequest) {
     startTagJobKeying: (jobId: string, body: TagJobKeyingStart, call?: Call) =>
       request(
         'POST',
-        `/scan/tag-jobs/${encodeURIComponent(jobId)}/keyings`,
+        `/tag-jobs/${encodeURIComponent(jobId)}/keyings`,
         TagJobKeyingSchema,
         body,
         once(call),
       ),
     /** Starts the program; the answer carries auth part 2. */
     startTagProgram: (body: TagJobProgramStart, call?: Call) =>
-      request('POST', '/scan/tag-programs', TagProgramStartedSchema, body, once(call)),
+      request('POST', '/tag-programs', TagProgramStartedSchema, body, once(call)),
     tagProgramAuth: (id: string, responses: string[], call?: Call) =>
       request('POST', programPath(id, 'auth'), TagProgramStepSchema, { responses }, once(call)),
     tagProgramProbe: (id: string, responses: string[], call?: Call) =>
@@ -138,10 +151,10 @@ export function tagJobCalls(request: ScanRequest) {
       request('POST', programPath(id, 'result'), TagProgramResultAnswerSchema, body, once(call)),
     /** The device cancels its own job. */
     cancelTagJob: (id: string, call?: Call) =>
-      request('POST', scanTagJobCancelPath(id), null, {}, call),
+      request('POST', scanApiPath(scanTagJobCancelPath(id)), null, {}, call),
     /** `404` from an older Worker: the caller ignores it (§2.2). */
     putTagDeviceCaps: (body: z.infer<typeof TagDeviceReportSchema>, call?: Call) =>
-      request('PUT', SCAN_TAG_DEVICE_ME_PATH, null, body, call),
+      request('PUT', scanApiPath(SCAN_TAG_DEVICE_ME_PATH), null, body, call),
   };
 }
 export type TagJobApi = ReturnType<typeof tagJobCalls>;

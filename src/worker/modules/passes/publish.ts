@@ -198,7 +198,7 @@ export async function publishPass(
         onGuestPlan(prepared.artifact.template.manifest, result.pass.personalization)
       ) {
         await queueLentWindow(ctx, result.pass);
-        await syncGuestCodeExpiry(ctx, result.pass, prepared.artifact.template.manifest);
+        await syncGuestCodeExpiry(ctx, result.pass);
       }
       return result;
     }

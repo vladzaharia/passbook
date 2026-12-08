@@ -51,15 +51,7 @@ const CASES: Case[] = [
     'both',
     (s) => ({ content: { ...base.content, fields: { section: `Gate ${s}` } } }),
   ],
-  [
-    'typed',
-    'cr80',
-    'front',
-    (s) => ({
-      code: { ...base.code, value: s },
-      credentials: { ...base.credentials, printCode: s },
-    }),
-  ],
+  ['typed', 'cr80', 'front', (s) => ({ code: { ...base.code, quad: s } })],
   [
     'code',
     'cr80',
@@ -130,7 +122,7 @@ describe.each(
 });
 
 describe('the guard lets through', () => {
-  it('the print code in the code and the typed code, and nowhere else', () => {
+  it('the print code in the code, the QuadCode in the typed slot, and nowhere else', () => {
     const solo = layoutScene(inputFor(EVERY, 'cr80', { faces: 'front' }));
     expect(solo.blanked).toBeUndefined();
     expect(JSON.stringify(solo)).toContain('H6K3');

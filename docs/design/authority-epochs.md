@@ -577,6 +577,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 **WP5a:** `scan/{repo-credential-keyset-authority,repo-credential-tombstones,repo-sample-scope-fence,guard}.ts`, plus the new `scan/authority-checks.ts`
 
 **WP5b:**
+- `quad-codes/repo-caps.ts` (the org typed-miss counters: bounded counter bumps and stop-grant parts, no authority column)
 - `scan/{act-check-in-success,act-held,act-stop,misses,repo-act-authority,repo-act-claim,repo-act-claim-current,repo-act-pass-fence,repo-pass-fence-release,repo-admission,repo-gates,repo-miss-authority,repo-scan-effect,repo-scans,rules,outcome}.ts`
 - all other `scan/act*.ts`
 - `events/service.ts`

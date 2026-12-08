@@ -86,6 +86,9 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+.scan-keypad[data-cols="4"] {
+  grid-template-columns: repeat(4, 1fr);
+}
 .scan-key {
   display: grid;
   place-items: center;
