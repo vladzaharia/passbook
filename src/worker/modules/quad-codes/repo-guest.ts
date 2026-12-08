@@ -59,6 +59,29 @@ export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now
 }
 
 /**
+ * The same swap for a bulk job, guarded by the row's id and its end of window as read (`from`) and not by the pass,
+ * so a write to the pass meanwhile does not stop it. A stale static row of the pass is left as it is. The first
+ * statement's change count says whether the row moved; the new row lands only after that retire did.
+ */
+export function replaceGuestRow(
+  g: Grant,
+  oldId: string,
+  plan: QuadPlan,
+  now: number,
+  from: number | null,
+): void {
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { id: oldId, retired_at: null, expires_at: from },
+    when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
+  });
+  insertQuadRow(g, plan, now, undefined, [
+    exists('pass_quad_codes', { id: oldId, retired_at: now }),
+    notExists('pass_quad_codes', { pass_id: plan.passId, source: 'guest', retired_at: null }),
+  ]);
+}
+
+/**
  * A transfer's new code takes the pass's guest code with it: the live guest row goes and the planned one
  * (the next generation) takes its place, or none does (`plan` null: no code was free, the guest code is
  * revoked). In the batch of the pass update; both land only while the pass carries this digest at `version`.

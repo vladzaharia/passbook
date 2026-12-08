@@ -19,6 +19,7 @@ import {
   resetPage,
   setResetProgress,
 } from './repo-reset.ts';
+import { GUEST_CURSOR, GUEST_PAGE, resetGuestPage } from './reset-guest.ts';
 import { planPassQuad, planPrintQuad, withQuadRetry } from './service.ts';
 
 const PAGE = 25;
@@ -88,6 +89,7 @@ const RESET_PAGE = 10;
  * generation (its full key and barcode stay) and a forced republish, so its wallet copy shows the new code.
  * A pass the page already moved has a newer row and is only republished, so a rerun never bumps twice.
  * A pass whose new code cannot be made loses its old one all the same and is counted in `failed`.
+ * Then the live guest codes of the org and mode get the same (see reset-guest.ts), under a `g:` cursor.
  * Each page saves its last id and time, so a stopped run can resume; the last page closes the run.
  */
 export async function handleQuadReset(
@@ -103,9 +105,15 @@ export async function handleQuadReset(
   const claim = resetGrant(ctx, job.orgId, mode, reset.id, 'quad_resets');
   claimReset(claim, reset, job.after, ctx.clock.now());
   if (!(await claim.commit())[0]?.meta.changes) return superseded(ctx, job);
-  const rows = await resetPage(ctx.env.DB, job.orgId, mode, startedAt, job.after, RESET_PAGE);
+  const guestPhase = job.after.startsWith(GUEST_CURSOR);
+  const guests = guestPhase
+    ? await resetGuestPage(ctx, job.orgId, mode, startedAt, job.after.slice(GUEST_CURSOR.length))
+    : null;
+  const rows = guestPhase
+    ? []
+    : await resetPage(ctx.env.DB, job.orgId, mode, startedAt, job.after, RESET_PAGE);
   let changed = 0;
-  let failed = 0;
+  let failed = guests?.failed ?? 0;
   for (const row of rows) {
     if (row.rowAt <= startedAt) {
       try {
@@ -146,13 +154,21 @@ export async function handleQuadReset(
   }
   if (changed > 0) await dispatchSafely(ctx);
   const last = rows.at(-1);
-  const finished = rows.length < RESET_PAGE;
-  const done = Math.min(reset.total, reset.done + rows.length);
+  const finished = guests ? guests.rows < GUEST_PAGE : false;
+  // The passes end into the guest codes, which end the run.
+  const next = guests
+    ? guests.last
+      ? GUEST_CURSOR + guests.last
+      : job.after
+    : rows.length < RESET_PAGE
+      ? GUEST_CURSOR
+      : (last?.id ?? job.after);
+  const done = Math.min(reset.total, reset.done + rows.length + (guests?.rows ?? 0));
   const g = resetGrant(ctx, job.orgId, mode, reset.id, 'quad_resets');
   setResetProgress(g, reset.id, job.after, {
     done,
     failed: reset.failed + failed,
-    cursor: last ? last.id : job.after,
+    cursor: next,
     updatedAt: ctx.clock.now(),
     finishedAt: finished ? ctx.clock.now() : null,
   });
@@ -172,9 +188,10 @@ export async function handleQuadReset(
     orgId: job.orgId,
     resetId: reset.id,
     passes: rows.length,
+    guests: guests?.rows ?? 0,
     failed,
   });
-  if (!finished && last) await ctx.env.JOBS.send({ ...job, after: last.id });
+  if (!finished) await ctx.env.JOBS.send({ ...job, after: next });
 }
 
 /** The pass's live row, if it is no newer than the run's start: the only one a reset may retire. */
