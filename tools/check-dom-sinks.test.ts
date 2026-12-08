@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findSinks, scan } from './check-dom-sinks.ts';
+import { ALLOW, findSinks, ROOTS, scan } from './check-dom-sinks.ts';
 
 const web = 'src/web/ui/x.ts';
 const ids = (rel: string, line: string) => findSinks(rel, line).map((f) => f.split(': ')[1]);
@@ -69,6 +69,15 @@ describe('check-dom-sinks', () => {
     expect(ids('src/web/portal/other.ts', 'types.createPolicy(SAVE_POLICY, {});')).toEqual([
       'policy',
     ]);
+  });
+
+  it('scans assets/screen-scenes with no allowance of its own, and a missing root is fine', () => {
+    expect(findSinks('assets/screen-scenes/screen-x.js', 'svg.innerHTML = m;')[0]).toMatch(
+      /^assets\/screen-scenes\/screen-x\.js:1: html: /,
+    );
+    expect(ROOTS).toContain('assets/screen-scenes');
+    expect(ALLOW.filter((a) => a.path.includes('screen-'))).toEqual([]);
+    expect(() => scan()).not.toThrow();
   });
 
   it('reports file and line', () => {

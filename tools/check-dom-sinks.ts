@@ -142,6 +142,7 @@ export function findSinks(rel: string, text: string): string[] {
 }
 
 function* sources(dir: string): Generator<string> {
+  if (!existsSync(dir)) return; // a root such as assets/screen-scenes exists only once its scenes do
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) yield* sources(path);
