@@ -23,7 +23,7 @@ export type SvgToken =
 
 /**
  * The one svg markup tokenizer: double-quoted attributes, no comments or CDATA. React icons
- * (`useSvg`) and the error scenes' DOM builder (`ui/error-stage/host.ts`) both read through it.
+ * (`useSvg`) and the error scenes' DOM builder (`ui/scene-rig/host.ts`) both read through it.
  */
 export function* svgTokens(markup: string): Generator<SvgToken> {
   let at = 0;
