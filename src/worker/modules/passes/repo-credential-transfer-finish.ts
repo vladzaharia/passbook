@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { grantTransferFinish } from '../delivery/repo-issuance.ts';
+import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
 import { CONFLICT_CODES, transferGrant } from './credential-transfer-grant.ts';
 import { transferAssetRetirement } from './repo-credential-transfer-assets.ts';
 import {
@@ -40,6 +41,7 @@ export interface FinishTransferInput {
   /** The column value for the new code (its digest), and its sealed copy. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
+  quad: PassQuadPlan;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];
@@ -153,7 +155,7 @@ export async function finishTransferBatch(
   if (!g) return false;
   const auth = await issueToken(ctx.env, 'apple-auth', p.id, p.orgId, i.authToken);
   // The new credential gets a new seed with its new scan code, if the pass rolls.
-  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id);
+  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id, p.mode);
   if (rolling) rotateRollingSeed(g, rolling, { expectedVersion: p.version, now });
   g.update('passes', {
     set: {
@@ -191,6 +193,7 @@ export async function finishTransferBatch(
   });
   // After the pass update: the first statement's result decides whether the transfer wrote.
   upsertScanCodeSeal(g, p.id, i.scanCodeDigest, p.version + 1, i.scanCodeSeal);
+  rotateQuadRow(g, i.quad, i.scanCodeDigest, p.version + 1, now);
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

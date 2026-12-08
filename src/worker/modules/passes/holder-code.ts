@@ -6,7 +6,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { AppError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { presentationCodeSvg } from '../../ssr/presentation-code.tsx';
-import { channelGate } from '../channels/gate.ts';
+import { channelGate, type HolderChannels } from '../channels/gate.ts';
 import { canPresent, type PresentationBarcode } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { guardLinkedOutlet } from './linked-delivery.ts';
@@ -78,9 +78,13 @@ function codeBarcode(json: Record<string, unknown>, scanCode: string, message: s
 export async function holderCodeAccess(
   ctx: ServiceContext,
   pass: Pass,
-  req: { withholdLinked: boolean },
+  req: { withholdLinked: boolean; channels?: HolderChannels },
 ): Promise<Record<string, unknown>> {
-  await channelGate(ctx, pass, 'mobile');
+  // A caller that already read the channels passes them, so one read decides everything it shows.
+  if (req.channels) {
+    if (!req.channels.effective.mobile.on)
+      throw new NotFoundError('This is not available.', 'CHANNEL_OFF');
+  } else await channelGate(ctx, pass, 'mobile');
   if ((await getOrg(ctx.env.DB, pass.orgId))?.status !== 'active') throw holderCodeNotFound();
   const raw = await passJsonAtVersion(ctx.env.DB, pass.id, pass.version);
   const json = raw ? (readStoredPassJson(raw) as Record<string, unknown>) : null;
@@ -88,6 +92,29 @@ export async function holderCodeAccess(
   if (req.withholdLinked && (await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
     throw holderCodeNotFound();
   return json;
+}
+
+/**
+ * Whether the holder may be shown the typed QuadCode of this pass: only where the code route would answer, since
+ * showing the code is showing the barcode. The same gate as `holderCodeAccess`, never a second copy of it.
+ */
+export async function holderQuadShown(
+  ctx: ServiceContext,
+  pass: Pass,
+  req: { withholdLinked: boolean; channels?: HolderChannels },
+): Promise<boolean> {
+  try {
+    await holderCodeAccess(ctx, pass, req);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.status === 404) return false;
+    throw error;
+  }
+}
+
+/** The barcode of a portal pass is kept only for a presentable pass whose mobile channel is on; Q follows it. */
+export function barcodeShown(presentationEligible: boolean, mobileOn: boolean): boolean {
+  return presentationEligible && mobileOn;
 }
 
 /**

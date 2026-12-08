@@ -1,5 +1,6 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
+import { QUAD_COPY } from './quad.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
@@ -20,6 +21,7 @@ export type ClientScanReason =
   | 'forbidden'
   | 'saved_offline'
   | 'offline_decide'
+  | 'quad_listed'
   | 'not_listed'
   | 'add_link';
 
@@ -104,6 +106,7 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
     headline: 'Offline',
     sub: 'Check it by eye. Tap {action} to save it for later.',
   },
+  quad_listed: QUAD_COPY.offlineListed,
   not_listed: { headline: 'Not found', sub: 'Not on the offline list from {time}.' },
   add_link: { headline: 'Add-to-Wallet link', sub: 'Ask them to open the pass in Wallet.' },
 };

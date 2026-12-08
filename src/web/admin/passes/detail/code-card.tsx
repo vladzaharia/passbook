@@ -4,10 +4,13 @@ import type { TemplateManifest } from '@/passkit/types.ts';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { PRINT_ANY } from '@/shared/copy/print-stock.ts';
+import { QUAD_COPY } from '@/shared/copy/quad.ts';
 import { periodFor, rollingWorksUpToS, walletWorksUpToS } from '@/shared/rolling-code.ts';
+import { CopyButton } from '../../../ui/copy-button.tsx';
 import { CredentialChip } from '../../../ui/credential-chip.tsx';
 import { Card, CardBody, CardHeader, KeyValue } from '../../../ui/index.ts';
 import { ThemedLiveCodePill } from '../../../ui/live-code-pill-themed.tsx';
+import { QuadCodeText } from '../../../ui/quad-code-text.tsx';
 import { usePassPrints } from '../print-api.ts';
 
 /** "5 min", "1 h", "90 min": whole hours read as hours, anything else in minutes. */
@@ -61,7 +64,33 @@ function Chips({ children, stack = false }: { children: ReactNode; stack?: boole
 /** How a rolling pass's code behaves on each wallet, and that its print keeps the static code. */
 export function CodeCard({ pass, manifest }: { pass: PassDetailDto; manifest: unknown }) {
   const rolling = rollingOf((manifest ?? {}) as TemplateManifest);
-  return rolling ? <RollingCode pass={pass} interval={rolling.interval} /> : null;
+  if (rolling) return <RollingCode pass={pass} interval={rolling.interval} />;
+  return pass.quadCode ? <StaticCode code={pass.quadCode} /> : null;
+}
+
+/** A pass with a static code: the typed QuadCode, two groups of four. */
+function StaticCode({ code }: { code: string }) {
+  return (
+    <Card>
+      <CardHeader title="Code" />
+      <CardBody>
+        <KeyValue
+          items={[
+            {
+              id: 'quad',
+              label: QUAD_COPY.label,
+              value: (
+                <span className="flex items-center gap-2">
+                  <QuadCodeText code={code} tone="two-tone" layout="row" />
+                  <CopyButton value={code} label={`Copy ${QUAD_COPY.label}`} />
+                </span>
+              ),
+            },
+          ]}
+        />
+      </CardBody>
+    </Card>
+  );
 }
 
 function RollingCode({ pass, interval }: { pass: PassDetailDto; interval: number }) {

@@ -7,13 +7,8 @@ import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import { RACE_STAFF_STARTS } from './race-tags.ts';
 import { listStaff } from './staff-admin.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
-import {
-  approveScanReleases,
-  grantScanMembership,
-  key,
-  codeOf as scanCodeOf,
-  setupScanKit,
-} from './test-kit.ts';
+import { grantScanMembership, key, codeOf as scanCodeOf, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 setupStaffAdminTestKit();
 

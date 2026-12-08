@@ -1,5 +1,5 @@
 import { type Grant, jobGrant } from '../../platform/authority.ts';
-import { notExists } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { CREATE_CODES } from './create-grant.ts';
 import type { PublishCommit } from './publish.ts';
@@ -51,6 +51,12 @@ function addRepoint(
       set: { pass_id: made.id, code_pass_id: plan.print.code_pass_id ?? old.id },
       where: { id: plan.print.id, pass_id: old.id, status: 'active' },
       when: [notExists('pass_prints', { pass_id: made.id, status: 'active' })],
+    });
+  if (plan.print)
+    g.update('pass_quad_codes', {
+      set: { pass_id: made.id },
+      where: { print_id: plan.print.id, source: 'print', pass_id: old.id },
+      when: [exists('pass_prints', { id: plan.print.id, pass_id: made.id })],
     });
   for (const t of plan.tags) {
     g.joined('tag_bindings', {
@@ -127,6 +133,7 @@ export async function moveVoidCommit(
           'scan_code_rotations',
           'bundle_passes',
           'pass_prints',
+          'pass_quad_codes',
           'tag_bindings',
           'pass_rolling',
           'pass_rolling_state',

@@ -7,7 +7,8 @@ import {
   unreviewedScanCodeRead,
 } from './check-scan-code.ts';
 
-const OUTSIDE = 'src/worker/modules/me/service.ts';
+// Not a reviewed caller (me/service.ts became one with the QuadCode display).
+const OUTSIDE = 'src/worker/modules/orgs/service.ts';
 
 describe('check-scan-code', () => {
   it('refuses a reveal, open or mint outside the reviewed callers', () => {
@@ -22,8 +23,25 @@ describe('check-scan-code', () => {
   });
 
   it('refuses every seam function outside the reviewed callers', () => {
-    for (const name of ['freshScanCode', 'newScanCode', 'sealScanCode', 'readScanCodeSeal'])
+    for (const name of [
+      'freshScanCode',
+      'newScanCode',
+      'sealScanCode',
+      'readScanCodeSeal',
+      'readScanCodeSeals',
+    ])
       expect(scanCodeViolations(OUTSIDE, `${name}(ctx);`), name).toHaveLength(1);
+  });
+
+  it('refuses a scanner file that opens a code through the QuadCode readers, but not the roster', () => {
+    for (const name of ['quadOfPassRow', 'quadsOfPassRows', 'scanCodesOf', 'scanCodeOf'])
+      expect(
+        scanCodeViolations('src/worker/modules/scan/other.ts', `await ${name}(ctx);`),
+        name,
+      ).toHaveLength(1);
+    expect(
+      scanCodeViolations('src/worker/modules/scan/roster-quad.ts', 'await quadsOfPassRows(ctx);'),
+    ).toEqual([]);
   });
 
   it('refuses the at-rest test switch in any non-test file, even a reviewed caller', () => {
@@ -278,6 +296,18 @@ describe('check-scan-code', () => {
         {},
       ),
     ).toHaveLength(0);
+  });
+
+  it('ends an export at the next top-level statement, so a route registration is not its body', () => {
+    const file = 'src/worker/modules/passes/create-row.ts';
+    const quad = { 'src/worker/modules/quad-codes/service.ts': ['quadCodeOfPass'] };
+    const route = 'register(r, spec, async () => quadCodeOfPass(x));\n';
+    const plain = "export function langOf() {\n  return 'en';\n}\n";
+    expect(scanCodeViolations(file, plain + route, quad)).toHaveLength(0);
+    const wrapper = 'export function langOf() {\n  return quadCodeOfPass(x);\n}\n';
+    expect(scanCodeViolations(file, wrapper + route, quad)).toEqual([
+      expect.stringContaining('exports langOf'),
+    ]);
   });
 
   it('refuses a non-seam file that re-exports an opener or a whole seam file', () => {

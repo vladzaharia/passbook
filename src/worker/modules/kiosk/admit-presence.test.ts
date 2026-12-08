@@ -56,9 +56,10 @@ describe('presence cancel (K-D18)', () => {
     expect(await helpRow(h.id)).toMatchObject({ state: 'cancelled' });
   });
 
-  it('a code entry cancels the open request', async () => {
+  it('a code entry that matches nothing cancels the open request', async () => {
     const h = await held();
-    await kit.post(h.k.headers, '/kiosk/code', { code: 'ZZZZZZ' });
+    const res = await kit.post(h.k.headers, '/kiosk/code', { code: '2345 6789' });
+    expect(await res.json()).toEqual({ screen: 'see_desk' });
     expect(await helpRow(h.id)).toMatchObject({ state: 'cancelled' });
   });
 });

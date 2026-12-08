@@ -289,6 +289,15 @@
         "pointer": "/voided"
       },
       "value": "{{lookups.void[status].void}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

@@ -45,12 +45,21 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/pass-test-fixtures.ts',
   'src/worker/modules/passes/scan-code-test-fixtures.ts',
   'src/worker/modules/prints/pdf-test-fixtures.ts',
+  // Open a pass's code through the stored-code seal API to derive its QuadCode; only the QuadCode leaves.
+  'src/worker/modules/quad-codes/pass-quad.ts',
+  'src/worker/modules/quad-codes/service.ts',
+  // Shows the pass's QuadCode (quadCodeOfPass) on the Console detail; the code itself is not returned by this path.
+  'src/worker/modules/passes/detail.ts',
+  // The holder's own pass (portal) and the public pass page show its QuadCode, only where the barcode is shown.
+  'src/worker/modules/me/service.ts',
+  'src/worker/modules/public/routes.ts',
 ]);
 
 const SEAM_CALL =
-  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
+  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal|readScanCodeSeals)\b/;
 /** The stored-pass-json openers: they reveal a code through the seam, so the scanner side may not call them either. */
-const SCANNER_OPENER = /\b(?:scanCodeOf|openStored|openStoredPassJson)\b/;
+const SCANNER_OPENER =
+  /\b(?:scanCodeOf|scanCodesOf|openStored|openStoredPassJson|quadOfPassRow|quadsOfPassRows)\b/;
 type Wrappers = Readonly<Record<string, readonly string[]>>;
 /** Exports of SEAM_CALLERS (or SCANNER_ALLOWED) files that return an opened code: openers themselves, so an importer must be a reviewed caller too. */
 const WRAPPERS: Wrappers = {
@@ -58,6 +67,9 @@ const WRAPPERS: Wrappers = {
   'src/worker/modules/scan/scan-code-test-fixtures.ts': ['revealedCode'],
   // Reveals a practice pass's code for the print alias and the kit's print sheet.
   'src/worker/modules/scan/practice-kit.ts': ['practiceCodeOf'],
+  // Open a pass's code through the seam to derive its QuadCode; callers take only the derived QuadCode.
+  'src/worker/modules/quad-codes/pass-quad.ts': ['quadsOfPassRows'],
+  'src/worker/modules/quad-codes/service.ts': ['quadCodeOfPass'],
 };
 /** Exports of reviewed callers that call an opener but do not hand back a bare code: each builds or mints a result that carries it to its one stated use. */
 const REVIEWED_EXPORTS: Wrappers = {
@@ -76,6 +88,12 @@ const REVIEWED_EXPORTS: Wrappers = {
   'src/worker/modules/scan/practice-codes.ts': ['practiceCodes'],
   // Returns the reader's own practice pass code for a printed practice code; test mode, own kit only; the caller forwards it into the scan path, never logs or returns it to the client. Its callers: scan/routes.ts (resolve, act) and scan/batch.ts; a new caller needs review.
   'src/worker/modules/scan/practice-print-alias.ts': ['practicePrintAliasOf'],
+  // Builds the pass detail every pass route returns (get, create, renew, stamps, connection bind): the opened pass JSON, as before D04-01, plus the derived QuadCode, behind each route's own pass read check. A new importer needs review.
+  'src/worker/modules/passes/detail.ts': ['detailOf'],
+  // Returns the holder's own pass with the derived QuadCode where the barcode is shown, never the code; a new importer needs review.
+  'src/worker/modules/me/service.ts': ['getMyPass'],
+  // Returns each rostered pass's QuadCode tag (through quadsOfPassRows), never the code.
+  'src/worker/modules/scan/roster-quad.ts': ['rosterQuads'],
 };
 const NEVER = /(?!)/;
 const wrapperCall = (w: Wrappers): RegExp => {
@@ -112,6 +130,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/practice-codes.ts',
   // Practice print alias runs inside the scan resolve/act/batch path and swaps the code in memory before the lookup; the revealed code never leaves the server.
   'src/worker/modules/scan/practice-print-alias.ts',
+  // Opens each rostered pass's code through quad-codes/pass-quad.ts to derive its QuadCode tag for the roster; only the tag leaves.
+  'src/worker/modules/scan/roster-quad.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */

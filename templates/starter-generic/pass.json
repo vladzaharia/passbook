@@ -116,6 +116,11 @@
         ]
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "Present the barcode when asked."
@@ -193,6 +198,11 @@
         "dataDetectorTypes": [
           "PKDataDetectorTypePhoneNumber"
         ]
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
       },
       {
         "key": "terms",

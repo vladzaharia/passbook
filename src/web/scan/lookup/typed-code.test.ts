@@ -8,7 +8,7 @@ describe('shownCode', () => {
   it('groups a code in progress and leaves other text alone', () => {
     expect(shownCode(GOOD)).toBe(groups(GOOD));
     expect(shownCode('h6k34v5jw')).toBe('H6K3 4V5J W');
-    for (const raw of ['Chung Hung', 'CHFHJKMPR', 'h6k34v5j', `${GOOD}2`, 'a@b.co'])
+    for (const raw of ['Chung Hung', 'CHFHJKMPR', `${GOOD}2`, 'a@b.co'])
       expect(shownCode(raw)).toBe(raw);
   });
 
@@ -77,5 +77,17 @@ describe('editRaw', () => {
     const out = editRaw(pasted, shownCode(pasted), `X${groups(GOOD)}`, 1, 'insertText');
     expect(out.raw.startsWith('Xh6k3 4v5j')).toBe(true);
     expect(out.raw).toContain('-');
+  });
+});
+
+describe('shownCode, QuadCode', () => {
+  it('shows 5 to 8 characters as two groups filling in', () => {
+    expect(shownCode('h6k3')).toBe('h6k3');
+    expect(shownCode('h6k34')).toBe('H6K3 4');
+    expect(shownCode('h6k34v5j')).toBe('H6K3 4V5J');
+    expect(shownCode('h6k3-4v5j')).toBe('H6K3 4V5J');
+  });
+  it('leaves digits alone', () => {
+    expect(shownCode('5551234')).toBe('5551234');
   });
 });

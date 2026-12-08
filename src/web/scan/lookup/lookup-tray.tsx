@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { SCAN_TRAY_COPY as COPY } from '../../../shared/copy/scan-tray.ts';
 import { ScanTextArea } from '../input/wedge-field.tsx';
-import { Keypad } from '../ui/keypad.tsx';
+import { Keypad, QuadLetters } from '../ui/keypad.tsx';
 import { Tray } from '../ui/tray.tsx';
 import { LookupConfirm } from './lookup-confirm.tsx';
 import type { LookupPanelProps } from './lookup-panel.tsx';
@@ -111,7 +111,7 @@ export function LookupTray({
                 }}
                 onChange={onField}
                 onValueRestore={lookup.change}
-                inputMode={letters ? 'text' : 'none'}
+                inputMode={letters && allowPeople ? 'text' : 'none'}
                 enterKeyHint="search"
                 autoComplete="off"
                 autoCorrect="off"
@@ -156,10 +156,17 @@ export function LookupTray({
                 />
               ) : null}
             </div>
-            {letters ? null : (
+            {letters && !allowPeople ? (
+              <QuadLetters
+                disabled={seconds > 0}
+                onLetter={(letter) => lookup.change(q + letter)}
+                onDelete={() => lookup.change(q.slice(0, -1))}
+              />
+            ) : null}
+            {letters && allowPeople ? null : letters ? null : (
               <Keypad
                 disabled={seconds > 0}
-                corner={allowPeople ? mode : undefined}
+                corner={mode}
                 onDigit={(digit) => lookup.change(q + digit)}
                 onDelete={() => lookup.change(q.slice(0, -1))}
               />
