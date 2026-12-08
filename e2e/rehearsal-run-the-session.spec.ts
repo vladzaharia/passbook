@@ -26,7 +26,7 @@ async function ownTours(page: Page) {
   });
 }
 
-async function freshOrg(page: Page): Promise<{ orgId: string; api: Api }> {
+async function freshOrg(page: Page): Promise<{ orgId: string; orgName: string; api: Api }> {
   await ownTours(page);
   const api = await apiAs('admin');
   const slug = uid('w2a').toLowerCase();
@@ -35,7 +35,7 @@ async function freshOrg(page: Page): Promise<{ orgId: string; api: Api }> {
     for (const key of Object.keys(localStorage))
       if (key.startsWith('wl-tours')) localStorage.removeItem(key);
   });
-  return { orgId: org.id as string, api };
+  return { orgId: org.id as string, orgName: org.name as string, api };
 }
 
 const panel = (page: Page) => page.locator('[data-lesson-panel]');
@@ -50,7 +50,7 @@ async function start(page: Page, orgId: string) {
   const welcome = page.getByRole('dialog');
   if (await welcome.isVisible().catch(() => false))
     await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Rehearsal' }).click();
+  await page.getByRole('button', { name: 'Rehearsal', exact: true }).click();
   await page
     .getByRole('button', { name: /^Run the session/ })
     .first()
@@ -61,14 +61,14 @@ async function start(page: Page, orgId: string) {
 async function checkIns(api: Api, orgId: string) {
   const res = await api.send('GET', `/api/v1/scans?orgId=${orgId}&limit=100`, undefined, TEST);
   return ((res.items ?? []) as { kind: string; outcome: string }[]).filter(
-    (r) => r.kind === 'check_in' && r.outcome === 'ok',
+    (r) => r.kind === 'add' && r.outcome === 'ok',
   );
 }
 
 test('run-the-session: read the page, pause and resume, then a typed check-in as Scan as Admin', async ({
   page,
 }) => {
-  const { orgId, api } = await freshOrg(page);
+  const { orgId, orgName, api } = await freshOrg(page);
   try {
     await start(page, orgId);
 
@@ -82,7 +82,7 @@ test('run-the-session: read the page, pause and resume, then a typed check-in as
     await step(page, read.devicesTitle);
     await page.locator('[data-tour="ss-devices"]').click();
     await step(page, read.activityTitle);
-    await panel(page).getByRole('button', { name: 'Next' }).click();
+    await page.locator('[data-tour="ss-activity"]').click();
     await step(page, read.tonightTitle);
     await page.locator('[data-tour="ss-tonight"]').click();
 
@@ -97,18 +97,21 @@ test('run-the-session: read the page, pause and resume, then a typed check-in as
     const href = await page.locator('[data-tour="ss-scan-admin"]').getAttribute('href');
     expect(href).toContain('/scan?admin=1');
     await page.goto(`${href}&mode=test`);
+    // Scan as Admin never picks the organization for you: choose the lesson's, then join.
+    await page.getByRole('combobox', { name: 'Organization' }).click();
+    await page.getByRole('option', { name: orgName, exact: true }).click();
     await page.getByRole('button', { name: 'Join session', exact: true }).click();
     await page.getByTestId('scan-start').click();
     await page.getByRole('button', { name: 'Search or type a code', exact: true }).click();
     await page.getByRole('textbox', { name: 'Name, email or code' }).fill('alex@example.com');
     await page.locator('[data-lookup-result]', { hasText: 'Alex Morgan' }).click();
-    await page.getByRole('button', { name: 'Let in', exact: true }).click();
-    await expect(page.getByTestId('scan-result')).toContainText('Checked in');
+    await page.getByRole('button', { name: 'Add stamp', exact: true }).click();
+    await expect(page.getByTestId('scan-result')).toBeVisible();
     expect(await checkIns(api, orgId)).toHaveLength(1);
 
     // Back in the Console the lesson reads the new check-in and finishes.
     await page.goto(`/admin/o/${orgId}/scanning`);
-    await page.getByRole('button', { name: 'Rehearsal' }).click();
+    await page.getByRole('button', { name: 'Rehearsal', exact: true }).click();
     await page
       .getByRole('button', { name: /^Continue/ })
       .first()

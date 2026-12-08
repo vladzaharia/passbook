@@ -28,13 +28,13 @@ export const COPY = {
   },
   scan: {
     chapter: 'Scan as Admin',
-    result: 'Alex Morgan is checked in from your own screen.',
+    result: 'Alex Morgan is stamped from your own screen.',
     openTitle: 'Scan as Admin',
     openBody: 'Press Scan as Admin. It opens the scanner on this device.',
     lookTitle: 'Look up Alex',
     lookBody: 'No camera needed: type alex in Name, email or code.',
-    checkTitle: 'Check Alex in',
-    checkBody: 'Pick Alex Morgan and press Check in.',
+    checkTitle: 'Stamp Alex',
+    checkBody: 'Pick Alex Morgan and press Add stamp.',
     checkHint:
       'Use Scan as Admin on a Test session; a Live session or a paired device does not count.',
   },

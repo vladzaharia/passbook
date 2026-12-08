@@ -23,7 +23,7 @@ export const lesson = defineLesson({
       title: read.chapter,
       result: read.result,
       minutes: 3,
-      needs: ['session:front-desk'],
+      needs: ['template', 'session:front-desk'],
       steps: [
         {
           kind: 'do',
@@ -74,7 +74,7 @@ export const lesson = defineLesson({
       title: hold.chapter,
       result: hold.result,
       minutes: 2,
-      needs: ['session:front-desk'],
+      needs: ['template', 'session:front-desk'],
       steps: [
         {
           kind: 'do',
@@ -114,7 +114,7 @@ export const lesson = defineLesson({
       title: scan.chapter,
       result: scan.result,
       minutes: 4,
-      needs: ['session:front-desk', 'pass:alex', 'device'],
+      needs: ['template', 'session:front-desk', 'pass:alex', 'device'],
       steps: [
         {
           kind: 'do',
@@ -138,16 +138,19 @@ export const lesson = defineLesson({
           hint: scan.checkHint,
           target: 'ss-scan-admin',
           // The learner's own Test check-in on the kit pass since the lesson began: not an undo, not an undone check-in.
+          // Front desk takes the stamp card, whose action is Add stamp; a door pass checks in.
           check: {
-            entity: 'scan-result',
-            where: {
-              passId: alex,
-              kind: 'check_in',
-              outcome: 'ok',
-              undoneAt: null,
-              actorUserId: { me: 'userId' },
-            },
-            since: 'at',
+            any: ['add', 'check_in'].map((kind) => ({
+              entity: 'scan-result' as const,
+              where: {
+                passId: alex,
+                kind,
+                outcome: 'ok',
+                undoneAt: null,
+                actorUserId: { me: 'userId' },
+              },
+              since: 'at',
+            })),
           },
         }),
       ],
