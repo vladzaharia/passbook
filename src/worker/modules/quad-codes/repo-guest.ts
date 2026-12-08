@@ -32,21 +32,16 @@ export async function liveGuestRow(
   return row ? { ...toRow(row), mode: row.mode } : null;
 }
 
-/**
- * A rotation of a guest code: the live row goes and the planned one takes its place, in the grant's one batch.
- * With `oldId` the new row lands only while that row is retired and no other guest row of the pass is live, and the retire only while
- * the row is still live and inside its window: a row revoked, expired or rotated meanwhile is never revived
- * and the call changes nothing.
- */
-export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now: number): void {
-  if (oldId)
-    g.update('pass_quad_codes', {
-      set: { retired_at: now },
-      where: { id: oldId, retired_at: null },
-      when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
-    });
-  // A guest pass has no static code: its live one goes with the guest row's arrival.
-  retireQuadRows(g, plan.passId, 'pass', now);
+/** Retires the guest row `oldId` while it is live and inside its window (and, with `from`, while that window is still the one the caller read). */
+const retireOldGuest = (g: Grant, oldId: string, now: number, from?: number | null) =>
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { id: oldId, retired_at: null, ...(from === undefined ? {} : { expires_at: from }) },
+    when: [exists('pass_quad_codes', { id: oldId, expires_at: orNull(gt(now)) })],
+  });
+
+/** Inserts the planned guest row; with `oldId` only once that row is retired and no other guest row of the pass is live. */
+const insertNewGuest = (g: Grant, oldId: string | null, plan: QuadPlan, now: number) =>
   insertQuadRow(
     g,
     plan,
@@ -59,6 +54,34 @@ export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now
         ]
       : [],
   );
+
+/**
+ * A rotation of a guest code: the live row goes and the planned one takes its place, in the grant's one batch.
+ * With `oldId` the new row lands only while that row is retired and no other guest row of the pass is live, and the retire only while
+ * the row is still live and inside its window: a row revoked, expired or rotated meanwhile is never revived
+ * and the call changes nothing.
+ */
+export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now: number): void {
+  if (oldId) retireOldGuest(g, oldId, now);
+  // A guest pass has no static code: its live one goes with the guest row's arrival.
+  retireQuadRows(g, plan.passId, 'pass', now);
+  insertNewGuest(g, oldId, plan, now);
+}
+
+/**
+ * The same swap for a bulk job, guarded by the row's id and its end of window as read (`from`) and not by the pass,
+ * so a write to the pass meanwhile does not stop it; a stale static row of the pass is left as it is. The first
+ * statement's change count says whether the row moved.
+ */
+export function replaceGuestRow(
+  g: Grant,
+  oldId: string,
+  plan: QuadPlan,
+  now: number,
+  from: number | null,
+): void {
+  retireOldGuest(g, oldId, now, from);
+  insertNewGuest(g, oldId, plan, now);
 }
 
 /**
