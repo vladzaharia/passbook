@@ -1,3 +1,5 @@
+import { expect } from 'vitest';
+import { TAG_HOLD_UID_HEADER } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { run } from '../../platform/db.ts';
 import { programTag } from './ntag424/sim/program.ts';
 import type { Ntag424Sim } from './ntag424/sim/tag.ts';
@@ -95,6 +97,18 @@ export async function keyTag(
 ) {
   const r = await startKeying(h, d.scanner.headers, jobId, sim, transport);
   const keying = (await r.json()) as { holdId: string };
+  // As perform-key does: the hold is fetched after `keyings` and before part 1, with no bind yet.
+  const { uid } = await h.hello(sim, transport);
+  const pre = await h.f.kit.get(
+    { ...d.scanner.headers, [TAG_HOLD_UID_HEADER]: uid },
+    `/tags/writes/${keying.holdId}/hold`,
+  );
+  expect(pre.status, await pre.clone().text()).toBe(200);
+  expect(await pre.json()).toMatchObject({
+    id: keying.holdId,
+    intent: 'program',
+    purpose: 'blank',
+  });
   const post = (path: string, body: unknown) => h.f.kit.post(d.scanner.headers, path, body);
   const inner = httpPort(post, { transport, jobId, extra: { keyingId: keying.holdId } });
   // A key job's result names the job; the server takes the bind from the job row.

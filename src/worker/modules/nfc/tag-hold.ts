@@ -111,7 +111,7 @@ export async function tagHoldOf(
             chip: null,
             purpose: 'rekey' as const,
           }
-        : keying && keyJob?.kind === 'key' && keying.challenge && keying.part2Sha256
+        : keying && keyJob?.kind === 'key'
           ? {
               kind: 'program' as const,
               live: keying.status === 'started' && isLiveJob(keyJob),
