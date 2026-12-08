@@ -12,6 +12,10 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const f2 = (v) => Math.round(v * 100) / 100;
   const f3 = (v) => Math.round(v * 1000) / 1000;
+  // The page's DOM writer: svg(el, markup) replaces el's children, css(el, 'a:b;c:d') replaces its inline style.
+  // The app builds nodes and CSSOM writes (no HTML or style sinks, for Trusted Types and style-src 'self'); boards may use innerHTML.
+  // The rig's own stylesheet is scene-rig.css, loaded by the page.
+  const dom = () => { const h = g.ErrorStageHost; if (!h) throw new Error('ErrorStageHost is missing: load it before the rig'); return h; };
 
   // ---------- easing (the repo's curves, plus two for acting)
   const bez = (x1, y1, x2, y2) => (t) => {
@@ -154,9 +158,9 @@
     o = Object.assign({}, spec, o);
     const el = (this.el = document.createElement('div'));
     el.className = 'es-p ' + (o.cls || '');
-    el.innerHTML = o.html || '';
+    dom().svg(el, o.html || '');
     this.w = o.w || 0; this.h = o.h || 0; this.ox = o.ox || 0; this.oy = o.oy || 0;
-    el.style.cssText = `width:${this.w}px;height:${this.h}px;transform-origin:${this.ox}px ${this.oy}px;z-index:${o.z || 1};${o.css || ''}`;
+    dom().css(el, `width:${this.w}px;height:${this.h}px;transform-origin:${this.ox}px ${this.oy}px;z-index:${o.z || 1};${o.css || ''}`);
     Thing.call(this, Object.assign({ x: o.x || 0, y: o.y || 0, r: 0, k: 0, s: 1, sx: 1, sy: 1, o: o.o == null ? 1 : o.o, v: 0 }, o.pose));
     root.appendChild(el);
   }
@@ -248,8 +252,8 @@
     svg.setAttribute('class', 'es-b');
     svg.setAttribute('width', f2(96 * k));
     svg.setAttribute('height', f2(72 * k));
-    svg.style.cssText = `transform-origin:${f2(48 * k)}px ${f2(72 * k)}px;z-index:${o.z || 5}`;
-    svg.innerHTML = markup();
+    dom().css(svg, `transform-origin:${f2(48 * k)}px ${f2(72 * k)}px;z-index:${o.z || 5}`);
+    dom().svg(svg, markup());
     svg.querySelector('.st').style.strokeDasharray = `${f2(2 / k)} ${f2(2.5 / k)}`; // the repo's stitches are in screen px
     const q = (s) => svg.querySelector(s);
     this.e = { bd: q('[data-bd]'), arm: [null, q('[data-arm="1"]'), q('[data-arm="2"]'), q('[data-arm="3"]')], hold: [null, q('[data-hold="1"]'), q('[data-hold="2"]'), q('[data-hold="3"]')],
@@ -269,9 +273,9 @@
   }
   Buddy.prototype = Object.assign(Object.create(Thing.prototype), {
     // Something held at the tip of arm n (arm space: the pass spans x 37..59, y 9..40), worn on the body, or drawn in front.
-    hold(n, html) { this.e.hold[n].innerHTML = html; return this; },
-    wear(html) { this.e.wear.innerHTML = html; return this; },
-    front(html) { this.e.front.innerHTML = html; return this; },
+    hold(n, html) { dom().svg(this.e.hold[n], html); return this; },
+    wear(html) { dom().svg(this.e.wear, html); return this; },
+    front(html) { dom().svg(this.e.front, html); return this; },
     // Stage position of a point given in the Buddy's 96×72 units.
     at(ux, uy) {
       const p = this.p, k = this.k * p.s, a = p.rot * RAD;
@@ -424,7 +428,7 @@
     const c = (this.c = document.createElement('canvas'));
     const d = (this.dpr = Math.min(g.devicePixelRatio || 1, 2));
     c.className = 'es-fx'; c.width = Math.round(W * d); c.height = Math.round(H * d);
-    c.style.cssText = `width:${W}px;height:${H}px;z-index:${z || 4}`;
+    dom().css(c, `width:${W}px;height:${H}px;z-index:${z || 4}`);
     this.x = c.getContext('2d'); this.W = W; this.H = H; this.cap = cap || 60; this.P = []; this.dirty = false; this.acc = 0; this.now = true;
     root.appendChild(c);
   }
@@ -520,22 +524,6 @@
     return { W, H, wide, card, free, u, k: u / 96, cx: free.x + free.w / 2, cy: free.y + free.h / 2, floor: Math.round(wide ? H * 0.78 : free.h * 0.9) };
   }
 
-  const CSS = `.es{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--pg);contain:strict;font-family:Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-.es-p,.es-b,.es-fx{position:absolute;left:0;top:0;will-change:transform,opacity}.es-fx{will-change:auto}.es-bg{position:absolute;inset:0}
-.es svg{display:block;overflow:visible;fill:none;stroke:var(--l);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
-.es-p>svg{width:100%;height:100%}.es-p svg *{vector-effect:non-scaling-stroke}.es svg.es-b{stroke-width:1.5}
-.es .o{fill:var(--o)}.es .s{fill:var(--s)}.es .pg{fill:var(--pg)}.es .a{stroke:var(--a);fill:color-mix(in srgb,var(--a) 20%,transparent)}
-.es .c1,.es .f1{fill:var(--f1)}.es .c2,.es .f2{fill:var(--f2)}.es .c3,.es .f3{fill:var(--f3)}.es .fr{fill:var(--ro)}.es .fa{fill:var(--aa)}.es .fd{fill:var(--dg)}.es .fl{fill:var(--l)}.es .fk{fill:var(--k)}.es .fm{fill:var(--mu)}
-.es .s1{stroke:var(--f1)}.es .s2{stroke:var(--f2)}.es .s3{stroke:var(--f3)}.es .sr{stroke:var(--ro)}.es .sa{stroke:var(--aa)}.es .sk,.es .m{stroke:var(--k)}.es .sm{stroke:var(--mu)}.es .sdg{stroke:var(--dg)}
-.es .hl{stroke:rgb(255 255 255/.55)}.es .e{stroke:none;fill:var(--k)}.es .n{stroke:none}.es .st{stroke-dasharray:2 2.5;opacity:.7}.es .sd{stop-color:var(--sh)}
-.es .bl{stroke:none;fill:var(--ro);opacity:.55}.es .dr{stroke:var(--a);fill:color-mix(in srgb,var(--a) 35%,var(--o))}
-.es .dash{stroke-dasharray:6 6}.es .thin{stroke-width:calc(var(--sw)*.66)}.es .fat{stroke-width:calc(var(--sw)*2.2)}.es .dim{opacity:.5}
-.es .t{stroke:none;fill:var(--k);font:700 10px Rubik,system-ui,sans-serif;letter-spacing:.1em;text-anchor:middle}`;
-  function ensureCss(doc) {
-    if (doc.getElementById('es-css')) return;
-    const s = doc.createElement('style'); s.id = 'es-css'; s.textContent = CSS; doc.head.appendChild(s);
-  }
-
   // ---------- mount: clock, story timeline, then the pool of gags
   const SCENES = {};
   const BLEND = 260; // ms: pose blend whenever a gag starts, ends or is interrupted
@@ -544,7 +532,6 @@
     opts = opts || {};
     const doc = host.ownerDocument, reduced = !!opts.reduced, manual = !!opts.manual;
     const theme = opts.theme || (g.matchMedia && g.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    ensureCss(doc);
     const root = doc.createElement('div');
     root.className = 'es'; root.dataset.theme = theme; root.dataset.scene = slug;
     host.appendChild(root);
@@ -560,13 +547,13 @@
       root.textContent = '';
       const L = layout(root, opts.cardEl, opts.cardRect), C = PAL[theme];
       lk = sizeKey();
-      root.style.cssText = `--pg:${C.page};--o:${C.raised};--s:${C.sunken};--l:${C.line};--k:${C.strong};--mu:${C.muted};--f1:${C.teal};--f2:${C.violet};--f3:${C.gold};--a:${C.teal};--ro:${C.rose};--dg:${C.danger};--aa:${C.aa};--sh:${C.shade};--sw:${f2(1.5 * L.k)}px`;
+      dom().css(root, `--pg:${C.page};--o:${C.raised};--s:${C.sunken};--l:${C.line};--k:${C.strong};--mu:${C.muted};--f1:${C.teal};--f2:${C.violet};--f3:${C.gold};--a:${C.teal};--ro:${C.rose};--dg:${C.danger};--aa:${C.aa};--sh:${C.shade};--sw:${f2(1.5 * L.k)}px`);
       const rng = prng(opts.seed || 7);
       const s = { things: [], tl: new Timeline(), rng, ep: null, epT0: 0, next: def.rest + 500, bag: [], lastGag: null, blend: null, pending: null, pokes: 0, fx: null, buddy: null, L };
       const ctx = {
         root, L, C, dark: theme === 'dark', reduced, rng, tl: s.tl, ptr,
         add(spec, o) { const p = new Prop(root, spec, o); s.things.push(p); return p; },
-        bg(css, html) { const d = doc.createElement('div'); d.className = 'es-bg'; d.style.cssText = css || ''; if (html) d.innerHTML = html; root.appendChild(d); return d; },
+        bg(css, html) { const d = doc.createElement('div'); d.className = 'es-bg'; dom().css(d, css || ''); if (html) dom().svg(d, html); root.appendChild(d); return d; },
         buddy(o) { o = o || {}; const b = new Buddy(root, L.k * (o.scale || 1), Object.assign({ rng, calm: reduced, noIn: skipIn }, o)); s.things.push(b); s.buddy = b; return b; },
         fx(z, cap) { return (s.fx = new Fx(root, L.W, L.H, z, cap)); },
         // Start a gag from the scene's own tap targets (a name from the pool or extra, or { name, fn }); ignored until the story has played.
@@ -719,6 +706,6 @@
   // The rig alone, for the app's own use: BuddyRig.create(hostEl, px) -> a Buddy at rest (call .render() after changing .p).
   g.BuddyRig = {
     MOOD, POSE, REST, markup,
-    create(host, px) { ensureCss(host.ownerDocument); const b = new Buddy(host, (px || 96) / 96, {}); b.p.x = px / 2; b.p.y = (px * 66) / 96; b.render(); return b; },
+    create(host, px) { const b = new Buddy(host, (px || 96) / 96, {}); b.p.x = px / 2; b.p.y = (px * 66) / 96; b.render(); return b; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

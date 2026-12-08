@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/screen-presets new operation",
+      "class": "additive",
+      "operationId": "scanners.getScreenPresets",
+      "op": "GET /api/v1/screen-presets",
+      "change": "new operation",
+      "note": "Lists one gallery of a screen kind: every preset id once."
+    },
+    {
+      "key": "GET /api/v1/screen-settings new operation",
+      "class": "additive",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "new operation",
+      "note": "Reads a screen kind's settings at org, setup, session or device level, with effective values computed by the server."
+    }
+  ]
+}

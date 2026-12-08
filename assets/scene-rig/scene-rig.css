@@ -1,0 +1,14 @@
+/* The error scenes' stylesheet: the rig's kit, then the props' extra colours. Loaded by the page (a real stylesheet, for style-src 'self'). */
+.es{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--pg);contain:strict;font-family:Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.es-p,.es-b,.es-fx{position:absolute;left:0;top:0;will-change:transform,opacity}.es-fx{will-change:auto}.es-bg{position:absolute;inset:0}
+.es svg{display:block;overflow:visible;fill:none;stroke:var(--l);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
+.es-p>svg{width:100%;height:100%}.es-p svg *{vector-effect:non-scaling-stroke}.es svg.es-b{stroke-width:1.5}
+.es .o{fill:var(--o)}.es .s{fill:var(--s)}.es .pg{fill:var(--pg)}.es .a{stroke:var(--a);fill:color-mix(in srgb,var(--a) 20%,transparent)}
+.es .c1,.es .f1{fill:var(--f1)}.es .c2,.es .f2{fill:var(--f2)}.es .c3,.es .f3{fill:var(--f3)}.es .fr{fill:var(--ro)}.es .fa{fill:var(--aa)}.es .fd{fill:var(--dg)}.es .fl{fill:var(--l)}.es .fk{fill:var(--k)}.es .fm{fill:var(--mu)}
+.es .s1{stroke:var(--f1)}.es .s2{stroke:var(--f2)}.es .s3{stroke:var(--f3)}.es .sr{stroke:var(--ro)}.es .sa{stroke:var(--aa)}.es .sk,.es .m{stroke:var(--k)}.es .sm{stroke:var(--mu)}.es .sdg{stroke:var(--dg)}
+.es .hl{stroke:rgb(255 255 255/.55)}.es .e{stroke:none;fill:var(--k)}.es .n{stroke:none}.es .st{stroke-dasharray:2 2.5;opacity:.7}.es .sd{stop-color:var(--sh)}
+.es .bl{stroke:none;fill:var(--ro);opacity:.55}.es .dr{stroke:var(--a);fill:color-mix(in srgb,var(--a) 35%,var(--o))}
+.es .dash{stroke-dasharray:6 6}.es .thin{stroke-width:calc(var(--sw)*.66)}.es .fat{stroke-width:calc(var(--sw)*2.2)}.es .dim{opacity:.5}
+.es .t{stroke:none;fill:var(--k);font:700 10px Rubik,system-ui,sans-serif;letter-spacing:.1em;text-anchor:middle}
+.es .g1{stop-color:var(--f1)}.es .g2{stop-color:var(--f2)}.es .g3{stop-color:var(--f3)}.es .gr{stop-color:var(--ro)}.es .ga{stop-color:var(--aa)}.es .gk{stop-color:var(--k)}.es .cf{stroke:color-mix(in srgb,var(--pg) 45%,var(--ro))}.es .n{stroke:none}
+.es .t.ti{fill:#060912}.es .t.td{opacity:.45}

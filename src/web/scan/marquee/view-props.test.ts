@@ -101,6 +101,14 @@ describe('customerLook', () => {
       customerLook({ preset: 'receipt', verdict: { style: 'v5' }, readerEdge: 'left' }),
     ).toMatchObject({ preset: 'receipt', vstyle: 'v5', edge: 'left' });
   });
+  it('layers the session words under the device slots, strings and {word} alike', () => {
+    const words = { in: 'Hello', out: 'Bye' };
+    expect(customerLook({ verdict: { slots: { in: { word: 'Hi' } } } }, words).words).toEqual({
+      in: 'Hi',
+      out: 'Bye',
+    });
+    expect(customerLook(undefined, words).words).toEqual(words);
+  });
   it('draws a chosen style on the Validator when the preset is auto', () => {
     expect(customerLook({ verdict: { style: 'v3' } })).toMatchObject({
       preset: 'validator',

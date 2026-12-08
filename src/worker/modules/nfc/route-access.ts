@@ -76,3 +76,21 @@ export const limitedKeyRefusal = () =>
     'A key limited to templates assigns spare tags to a pass only.',
     'TAG_KEY_LIMITED',
   );
+
+/** Who keyed a tag is a keying fact: `scanning:manage` for a person, `nfc:keys` for a key. */
+export async function mayReadKeying(
+  c: C,
+  authority: TenantPassWrite,
+  orgId: string,
+): Promise<boolean> {
+  if (authority.kind === 'api_key') return authority.scopes.includes('nfc:keys');
+  const auth = c.var.auth;
+  if (!auth) return false;
+  try {
+    await tenantAuthorityOf(serviceContext(c), auth, orgId, 'scanning:manage');
+    return true;
+  } catch (e) {
+    if (e instanceof ForbiddenError) return false;
+    throw e;
+  }
+}

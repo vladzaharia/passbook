@@ -22,12 +22,13 @@ import { cameraKey, setOwnCamera } from './camera-preference.ts';
 import { chipText } from './chip-text.ts';
 import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
-import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
+import { customerBrandingOf, customerSoundOf, customerZoneOf } from './customer-branding.ts';
 import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
 import { connectIdentify } from './identify-runtime.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
+import { createKeyRuntime } from './key-runtime.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { nativeControls } from './native-controls.ts';
@@ -252,11 +253,16 @@ export async function createRuntime(
     },
     webNfc,
     ...readers.view,
+    keying: createKeyRuntime(native, readers.view),
     update(next: ScanSession) {
       const nextKey = sessionKey(next);
       if (nextKey !== key) claims.reset();
       key = nextKey;
-      native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
+      native?.customerBranding(
+        customerBrandingOf(next),
+        customerSoundOf(next),
+        customerZoneOf(next),
+      );
       identify?.update(next);
       pending = next;
       void sealer.refresh(next);

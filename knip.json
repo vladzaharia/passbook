@@ -36,6 +36,8 @@
   },
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
+    "src/web/ui/screen-stage/**": ["files", "exports", "types"],
+    "src/shared/screen-scenes.ts": ["files", "exports", "types"],
     "src/worker/platform/{authority,authority-*,job-authority}.ts": ["files", "exports", "types"],
     "src/passkit/**": ["exports", "types"],
     "src/worker/modules/scan/**": ["exports", "types"],
@@ -46,7 +48,6 @@
     "src/web/ui/role-icon.tsx": ["files", "exports", "types"],
     "src/web/ui/lesson/{index,lesson-button,dock-store}.ts*": ["files", "exports", "types"],
     "src/web/scan/platform/help-alert.ts": ["files", "exports"],
-    "src/shared/screen-brightness.ts": ["files"],
     "src/shared/copy/screen-brightness.ts": ["files"],
     "src/shared/**": ["exports", "types"],
     "src/web/scan/{boot/admin-scope,ui/scan-menu}.tsx": ["files", "exports", "types"],

@@ -44,7 +44,27 @@ public class DeviceModePolicyTest {
             assertTrue(type, lock.find());
             boolean leaves = "leave".equals(lock.group(2));
             assertEquals(type, !leaves, DeviceModePolicy.of(type).locks());
+            // N2b: the profile's own `brightness:` value, not only its lock, decides who may set the backlight.
+            Matcher backlight = Pattern.compile("\\b" + type + ": (LOCKED|\\{[^}]*?brightness: '(\\w+)')", Pattern.DOTALL).matcher(policy);
+            assertTrue(type + " brightness", backlight.find());
+            String owner = "LOCKED".equals(backlight.group(1)) ? lockedBrightness(policy) : backlight.group(2);
+            assertEquals(type + " brightness owner", "page".equals(owner), DeviceModePolicy.of(type).allows("brightness", null));
         }
+    }
+
+    private static String lockedBrightness(String policy) {
+        Matcher locked = Pattern.compile("const LOCKED: DeviceModeProfile = \\{[^}]*?brightness: '(\\w+)'", Pattern.DOTALL).matcher(policy);
+        assertTrue("LOCKED brightness", locked.find());
+        return locked.group(1);
+    }
+
+    @Test public void noStoredTypeIsUnmanaged() {
+        DeviceModePolicy.Profile profile = DeviceModePolicy.of(null);
+        assertEquals("scanner", profile.type());
+        assertFalse(profile.locks());
+        assertFalse(profile.allows("brightness", null));
+        assertTrue(profile.allows("signIn", null));
+        assertFalse(DeviceModePolicy.known(null));
     }
 
     @Test public void staffTypesAllowEveryOp() {

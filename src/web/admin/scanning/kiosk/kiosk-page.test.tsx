@@ -205,6 +205,36 @@ describe('kiosk settings dialog', () => {
     expect(body.revision).toBe(kioskDevice().configRevision);
   });
 
+  it('edits brightness: Auto fields, a sleep window, and sends the whole object', async () => {
+    const bodies: unknown[] = [];
+    await setup({ bodies });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(await screen.findByRole('radio', { name: 'Auto' })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Add hours' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    const body = bodies[0] as { kiosk: { brightness: { mode: string; sleep: unknown[] } } };
+    expect(Object.keys(body.kiosk)).toEqual(['brightness']);
+    expect(body.kiosk.brightness.mode).toBe('auto');
+    expect(body.kiosk.brightness.sleep).toEqual([
+      { days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' },
+    ]);
+  });
+
+  it('Fixed shows one level; an idle level above ready blocks Save', async () => {
+    await setup({});
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Fixed' }));
+    expect(screen.getByLabelText('Level')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Idle')).toBeNull();
+    await userEvent.click(screen.getByRole('radio', { name: 'Auto' }));
+    const idle = screen.getByLabelText('Idle');
+    await userEvent.clear(idle);
+    await userEvent.type(idle, '90');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Idle cannot be brighter than ready.')).toBeInTheDocument();
+  });
+
   it('says so when the device changed elsewhere', async () => {
     await setup({ patchStatus: 409 });
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));

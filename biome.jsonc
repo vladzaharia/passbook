@@ -31,6 +31,8 @@
       "!docs/design/scanner/buddy-draft",
       "!templates",
       "!assets/error-scenes",
+      "!assets/scene-rig",
+      "!assets/screen-scenes",
       "!public/templates",
       "!public/fonts",
       "!public/pass-tilt.js",

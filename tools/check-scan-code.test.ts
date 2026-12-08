@@ -205,4 +205,99 @@ describe('check-scan-code', () => {
       ),
     ).toHaveLength(0);
   });
+
+  it('fails a star select over passes, bare or aliased, and passes the rest', () => {
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    for (const sql of [
+      'SELECT * FROM passes WHERE id = ?',
+      'SELECT p.* FROM passes p WHERE p.id = ?',
+      'SELECT DISTINCT p.* FROM bundles b JOIN passes AS p ON p.id = b.pass_id',
+      'SELECT passes.*, (SELECT count(*) FROM registrations r) AS n FROM passes',
+      'SELECT *,\n  (SELECT count(*) FROM registrations r WHERE r.pass_id = passes.id) AS n\n FROM passes',
+    ])
+      expect(unreviewedScanCodeRead(file, sql), sql).toHaveLength(1);
+    for (const sql of [
+      'SELECT * FROM templates WHERE id = ?',
+      'SELECT t.* FROM templates t JOIN passes p ON p.template_id = t.id',
+      'SELECT count(*) FROM passes',
+      'SELECT id, org_id FROM passes',
+      '// SELECT * FROM passes\nSELECT 1',
+    ])
+      expect(unreviewedScanCodeRead(file, sql), sql).toHaveLength(0);
+    expect(
+      unreviewedScanCodeRead('src/worker/modules/passes/repo-map.ts', 'SELECT * FROM passes'),
+    ).toHaveLength(0);
+    expect(
+      unreviewedScanCodeRead('src/worker/platform/new.ts', 'SELECT * FROM passes'),
+    ).toHaveLength(1);
+  });
+
+  it('catches scan_code after a scalar subquery and a constant holding the column name', () => {
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    expect(
+      unreviewedScanCodeRead(
+        file,
+        'SELECT (SELECT count(*) FROM registrations r WHERE r.pass_id = p.id) AS n, p.scan_code FROM passes p',
+      ),
+    ).toHaveLength(1);
+    expect(unreviewedScanCodeRead(file, "const COL = 'scan_code';")).toHaveLength(1);
+    expect(unreviewedScanCodeRead(file, 'const COL = `p.scan_code`;')).toHaveLength(1);
+    expect(unreviewedScanCodeRead(file, "const KIND = 'scan_codes';")).toHaveLength(0);
+    expect(unreviewedScanCodeRead(file, "// const COL = 'scan_code';\nSELECT 1")).toHaveLength(0);
+    expect(
+      unreviewedScanCodeRead(
+        'src/worker/modules/scan/repo-practice.ts',
+        "const COL = 'scan_code';",
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('treats a listed wrapper as an opener, so importers must be reviewed callers', () => {
+    const wrappers = { 'src/worker/modules/passes/create-row.ts': ['practiceCodeOf'] };
+    const use = "import { practiceCodeOf } from './create-row.ts';\npracticeCodeOf(kit);";
+    expect(scanCodeViolations(OUTSIDE, use, wrappers)).toHaveLength(1);
+    expect(scanCodeViolations(OUTSIDE, use, {})).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/passes/rolling-emit.ts', use, wrappers)).toEqual(
+      [],
+    );
+    expect(scanCodeViolations(OUTSIDE, '// practiceCodeOf', wrappers)).toHaveLength(0);
+  });
+
+  it('fails an unlisted export that calls an opener, and passes a listed one', () => {
+    const file = 'src/worker/modules/passes/create-row.ts';
+    const text = 'export async function practiceCodeOf(k: Kit) {\n  return revealScanCode(k);\n}\n';
+    expect(scanCodeViolations(file, text, {})).toHaveLength(1);
+    expect(scanCodeViolations(file, text, { [file]: ['practiceCodeOf'] })).toHaveLength(0);
+    expect(
+      scanCodeViolations(file, 'export const codeOf = async (k: Kit) => revealScanCode(k);\n', {}),
+    ).toHaveLength(1);
+    expect(
+      scanCodeViolations(
+        file,
+        'export function plain() {\n  return 1;\n}\nfunction helper() {\n  return revealScanCode(1);\n}\n',
+        {},
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('refuses a non-seam file that re-exports an opener or a whole seam file', () => {
+    for (const text of [
+      "export { scanCodeOf } from './stored-pass-json.ts';",
+      "export { scanCodeOf as codeOf } from './stored-pass-json.ts';",
+      "export * from './scan-code-seal.ts';",
+    ])
+      expect(scanCodeViolations(OUTSIDE, text, {}), text).toHaveLength(1);
+    for (const text of [
+      "export { other } from './stored-pass-json.ts';",
+      "export * from './unrelated.ts';",
+    ])
+      expect(scanCodeViolations(OUTSIDE, text, {}), text).toHaveLength(0);
+    expect(
+      scanCodeViolations(
+        'src/worker/modules/passes/scan-code.ts',
+        "export * from './scan-code-seal.ts';",
+        {},
+      ),
+    ).toHaveLength(0);
+  });
 });

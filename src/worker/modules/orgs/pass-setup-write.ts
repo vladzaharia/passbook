@@ -1,5 +1,5 @@
 import type { PassSetupPatch, PassSetupResult } from '../../../shared/contracts/pass-setup.ts';
-import { OrgSettingsSchema } from '../../../shared/contracts/settings.ts';
+import { OrgSettingsReadSchema } from '../../../shared/contracts/settings.ts';
 import type { WalletProvider } from '../../../shared/contracts/wallet-providers.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -157,7 +157,7 @@ export async function patchPassSetup(
     const after = await getPassSetup(ctx, auth, orgId, {
       ...(plan.name === null ? {} : { name: plan.name }),
       ...(plan.branding ? { branding: JSON.stringify(plan.branding) } : {}),
-      settings: OrgSettingsSchema.parse(next),
+      settings: OrgSettingsReadSchema.parse(next),
       enable: plan.enable,
     });
     return { dryRun: true, view: after.view, diff, impact };

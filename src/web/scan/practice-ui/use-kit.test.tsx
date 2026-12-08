@@ -8,9 +8,10 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { initialState } from '../machine/initial-state.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import type { PracticeApi } from '../practice/api.ts';
+import { initialRun, reduce } from '../practice/machine.ts';
 import { kitHas, type PracticeKit, personaOf, primeKit } from './kit.ts';
 import { usePracticeLayer } from './practice-layer.tsx';
-import { useKitCodes } from './use-kit.ts';
+import { useKit, useKitCodes } from './use-kit.ts';
 
 const SALT = 'salt-1';
 const CODE = 'KIT-CODE-p1-0001';
@@ -148,5 +149,51 @@ describe('practice codes after Switch staff', () => {
     await waitFor(() => expect(err).toHaveBeenCalled());
     expect(hook.result.current?.codes).toEqual({});
     err.mockRestore();
+  });
+});
+
+describe('the printed pack in the kit', () => {
+  const PRINT = 'PRINT-CODE-p1-0001';
+  const row = async (code: string, passId: string, staffId: string | null) => ({
+    passId,
+    personaId: 'p1',
+    staffId,
+    generation: 1,
+    codeDigest: await practiceCodeDigest(SALT, code),
+    mark: 'Practice',
+  });
+
+  it.each([
+    ['shared first', [0, 1]],
+    ['own first', [1, 0]],
+  ])('a scan of the print pass stays in the kit and keeps the run (%s)', async (_n, order) => {
+    const rows = [await row(PRINT, 'print-1', null), await row(CODE, 'own-1', 'dee')];
+    const syncKit = vi.fn(async () => ({
+      codeSalt: SALT,
+      passes: order.map((i) => rows[i]),
+    }));
+    const calls = { syncKit } as unknown as PracticeApi;
+    const hook = renderHook(() => useKit(calls, true, 'dee'));
+    await waitFor(() => expect(hook.result.current).not.toBeNull());
+    const kit = hook.result.current as PracticeKit;
+
+    await primeKit(kit, PRINT);
+    expect(kitHas(kit, PRINT)).toBe(true);
+    expect(personaOf(kit, PRINT)).toBe('p1');
+    // The person's own pass is the one a record opens by id.
+    expect(personaOf(kit, 'own-1')).toBe('p1');
+    expect(kit.passIds?.p1).toBe('own-1');
+
+    const started = reduce(initialRun(), {
+      type: 'start',
+      round: 'scanner',
+      run: 'round',
+      steps: ['scanner.green'],
+      mode: 'test',
+      now: 1,
+    }).state;
+    const out = reduce(started, { type: 'scan', inKit: kitHas(kit, PRINT), mode: 'test', now: 2 });
+    expect(out.state.status).toBe('running');
+    expect(out.state.endedBy).not.toBe('foreign_code');
   });
 });

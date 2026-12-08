@@ -4,7 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { assertBindable } from './pass-state.ts';
 import { ownerIsActive } from './repo-enrollments.ts';
-import { onlyPageKeyset, pageKeysetOf } from './repo-keying.ts';
+import { onlyPageKeyset, pageKeysetOf } from './repo-keying-pages.ts';
 import { passFacts } from './repo-tag-bindings.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 

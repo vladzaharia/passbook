@@ -20,6 +20,7 @@ import { SlateCard } from './slate.tsx';
 import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
+import { useKioskBrightness } from './use-kiosk-brightness.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import '../../marquee/shared.css';
 import './kiosk-screens.css';
@@ -72,6 +73,7 @@ export function KioskStage({
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
   useKioskCue(state);
+  useKioskBrightness(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
@@ -156,7 +158,15 @@ export function KioskStage({
     if (scr.s === 'view') {
       const v = scr.view;
       if (v.screen === 'welcome' || v.screen === 'goodbye')
-        return <ResultCard view={v} brand={brand} dispatch={dispatch} now={state.now} />;
+        return (
+          <ResultCard
+            view={v}
+            brand={brand}
+            dispatch={dispatch}
+            now={state.now}
+            liveCode={Boolean(cfg?.screen?.liveCodeMark) && state.net.online}
+          />
+        );
       const title =
         v.screen === 'closed'
           ? KIOSK_COPY.state.closed

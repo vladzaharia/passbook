@@ -92,6 +92,8 @@ export function createNativeSettle(send: (message: object) => void, settles: () 
     /** End a read the page never tracked. */
     dropNative: sendDrop,
     unanswered: (): string[] => [...pending.keys()],
+    /** The app's read id is one this reader sent and has no terminal for. */
+    has: (nativeId: string) => [...pending.values()].includes(nativeId),
     /** The ids the page is waiting on, emptied: the caller tells the machine. */
     takeAll(): string[] {
       const ids = [...pending.keys()];
