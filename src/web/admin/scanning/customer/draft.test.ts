@@ -14,11 +14,11 @@ import {
   setupBody,
 } from './draft.ts';
 
-const group = (key: string, source: string, value: unknown) => ({
+const group = (key: string, source: string, value: unknown, parentValue: unknown = null) => ({
   key,
   source,
   value,
-  parentValue: null,
+  parentValue,
   parentSource: 'org',
 });
 
@@ -173,7 +173,7 @@ describe('screen group bodies', () => {
   });
 
   it('setup: sound is sent with the display block, a reset sends the parent value', () => {
-    const view = viewOf('setup', [{ ...group('sound', 'setup', true), parentValue: false }]);
+    const view = viewOf('setup', [group('sound', 'setup', true, false)]);
     const set = setupBody(SETUP, view, edit(['sound', true]), {}, 5);
     expect(set.settings).toMatchObject({ sound: true });
     const reset = setupBody(SETUP, view, resetGroup(view, EMPTY_DRAFT, 'sound'), {}, 5);
