@@ -95,7 +95,7 @@ describe('resolve', () => {
 
   it("reads the org's flat scan.* keys (M1)", () => {
     const org = {
-      'scan.noteSuggestions': [{ id: 'n1', label: 'VIP' }],
+      'scan.noteSuggestions': ['VIP'],
       'scan.badges.enabled': true,
       'scan.lookupsPerHour': 50,
       'scan.undoWindowMinutes': 5,

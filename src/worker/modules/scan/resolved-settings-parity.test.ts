@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { ScanSetupPreset } from '../../../shared/contracts/scan-setup-intent.ts';
 import { ScanDeviceOverridesSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import { AUTO, autoDoorShape } from '../../../shared/contracts/scanning-sessions-doors.ts';
 import { ARRANGEMENT_KEYS } from '../../../shared/scan-arrangements.ts';
 import { PRESET_SPECS } from '../../../shared/scan-setup-presets.ts';
 import { DEFAULT_SETTINGS, parseSettings } from './dto-console.ts';
@@ -40,6 +41,22 @@ function legacyProjected(
     return { ...parseSettings(device.settings), acceptAllTemplates: false, lookup: false };
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
 }
+
+// Intended difference (M5): a stored `auto` on a door-contract key reads as unset. Before, it failed
+// the parse and locked the read. The oracle reads the same blob without those keys.
+const AUTO_KEYS = new Set(Object.keys(autoDoorShape));
+function stripAuto(json: string): string {
+  try {
+    const v: unknown = JSON.parse(json);
+    if (v === null || typeof v !== 'object' || Array.isArray(v)) return json;
+    const kept = Object.entries(v).filter(([k, x]) => !(x === AUTO && AUTO_KEYS.has(k)));
+    return JSON.stringify(Object.fromEntries(kept));
+  } catch {
+    return json;
+  }
+}
+const oracleSession = (s: ScanningSessionRow) => ({ ...s, settings: stripAuto(s.settings) });
+const oracleDevice = (d: ScanningDeviceRow) => ({ ...d, overrides: stripAuto(d.overrides) });
 
 type Blob = Record<string, unknown>;
 const base = DEFAULT_SETTINGS as Blob;
@@ -93,7 +110,6 @@ const variants: Blob[] = [
 const unreadable: (Blob | string)[] = [
   { ...base, flow: undefined },
   { ...base, letInAgain: 'sometimes' },
-  { ...base, reader: 'auto' },
   { ...base, tags: { offlineRecordMaxAge: 'soon' } },
   { ...base, checkIn: { acceptedCodes: 'live' } },
   { ...base, checkIn: { acceptedCodes: [] } },
@@ -102,6 +118,13 @@ const unreadable: (Blob | string)[] = [
   '[]',
   '"string"',
 ];
+// `auto` on an optional key now reads; on a required key nothing derives it yet (P1-e), so it still locks.
+const readsWithAuto: Blob[] = [{ ...base, showPhoto: 'auto', camera: 'auto' }];
+const locksWithAuto: Blob[] = [
+  { ...base, reader: 'auto' },
+  { ...base, lookup: 'auto', staffSignIn: 'auto', showPhoto: 'auto' },
+];
+const autoBlobs = [...readsWithAuto, ...locksWithAuto];
 const SESSIONS: string[] = [
   base,
   CREATION_SETTINGS as Blob,
@@ -109,6 +132,7 @@ const SESSIONS: string[] = [
   ...variants.map((v) => ({ ...base, ...v })),
   ...variants.map((v) => ({ ...(CREATION_SETTINGS as Blob), staffSignIn: true, ...v })),
   ...unreadable,
+  ...autoBlobs,
 ].map((s) => (typeof s === 'string' ? s : JSON.stringify(s)));
 
 const overrideCases: (Blob | string)[] = [
@@ -133,6 +157,7 @@ const overrideCases: (Blob | string)[] = [
   { follows: [STAFF_ID] },
   { identify: 'allowed', camera: 'off' },
   { reader: 'auto' },
+  { lookup: 'auto', camera: 'auto' },
   ...PRESETS.flatMap(presetDevices),
   // Refused by the overrides schema: the whole read locks.
   { staffSignIn: true },
@@ -168,7 +193,9 @@ describe('resolver parity with the pre-resolver settings', () => {
   it('reads every session alone the same', () => {
     let cases = 0;
     for (const s of SESSIONS) {
-      expect(effectiveSessionSettings(session(s)), s).toEqual(legacyEffective(session(s)));
+      expect(effectiveSessionSettings(session(s)), s).toEqual(
+        legacyEffective(oracleSession(session(s))),
+      );
       cases++;
     }
     expect(cases).toBe(SESSIONS.length);
@@ -180,12 +207,12 @@ describe('resolver parity with the pre-resolver settings', () => {
     for (const s of SESSIONS)
       for (const d of devices) {
         const label = `${s} + ${d.overrides}`;
-        const before = legacyEffective(session(s), d);
+        const before = legacyEffective(oracleSession(session(s)), oracleDevice(d));
         expect(effectiveSessionSettings(session(s), d), label).toEqual(before);
         if (before === null) locked++;
         for (const restricted of [true, false])
           expect(projectedDeviceSettings(session(s), d, scope(restricted)), label).toEqual(
-            legacyProjected(session(s), d, scope(restricted)),
+            legacyProjected(oracleSession(session(s)), oracleDevice(d), scope(restricted)),
           );
         cases++;
       }
@@ -193,6 +220,41 @@ describe('resolver parity with the pre-resolver settings', () => {
     // Both postures are covered: resolved settings and the locked fallback.
     expect(locked).toBeGreaterThan(0);
     expect(locked).toBeLessThan(cases);
+  });
+
+  it('reads every device role the same as before, and the same across roles', () => {
+    let cases = 0;
+    for (const s of SESSIONS.slice(0, PRESETS.length + 2))
+      for (const o of overrideCases) {
+        const overrides = typeof o === 'string' ? o : JSON.stringify(o);
+        const results = ROWS.map((row) => {
+          const d = { ...row, overrides, settings: DEVICE_SETTINGS[0] } as ScanningDeviceRow;
+          const now = projectedDeviceSettings(session(s), d, scope(false));
+          expect(now, `${row.device_role} ${s} + ${overrides}`).toEqual(
+            legacyProjected(oracleSession(session(s)), oracleDevice(d), scope(false)),
+          );
+          cases++;
+          return now;
+        });
+        // Neither read looks at the role or the bound staff member: one answer for every row.
+        for (const r of results) expect(r).toEqual(results[0]);
+      }
+    expect(cases).toBe((PRESETS.length + 2) * overrideCases.length * ROWS.length);
+  });
+
+  it('no longer locks on a stored `auto` itself (M5, intended); a required field with no value still does', () => {
+    for (const blob of autoBlobs) expect(legacyEffective(session(JSON.stringify(blob)))).toBeNull();
+    for (const blob of readsWithAuto) {
+      const read = effectiveSessionSettings(session(JSON.stringify(blob)));
+      expect(read).toEqual(legacyEffective(session(JSON.stringify(base))));
+    }
+    for (const blob of locksWithAuto)
+      expect(effectiveSessionSettings(session(JSON.stringify(blob)))).toBeNull();
+    const d = { ...ROWS[0], overrides: '{"showPhoto":"auto"}', settings: DEVICE_SETTINGS[0] };
+    expect(legacyEffective(session(JSON.stringify(base)), d as ScanningDeviceRow)).toBeNull();
+    expect(
+      effectiveSessionSettings(session(JSON.stringify(base)), d as ScanningDeviceRow),
+    ).not.toBeNull();
   });
 
   it('covers every preset and arrangement', () => {

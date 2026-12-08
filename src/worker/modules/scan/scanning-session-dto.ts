@@ -13,6 +13,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import { withoutAuto } from '../../../shared/scan-resolve.ts';
 import { isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
@@ -195,7 +196,7 @@ export function effectiveSessionSettings(
   device?: ScanningDeviceRow | null,
 ): ScannerSettings | null {
   try {
-    const raw = device ? JSON.parse(device.overrides) : {};
+    const raw = device ? withoutAuto(JSON.parse(device.overrides)) : {};
     const overrides = ScanDeviceOverridesSchema.safeParse(raw);
     if (!overrides.success) return null;
     return resolveScannerSettings(

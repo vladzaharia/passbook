@@ -5,6 +5,7 @@ import {
   type ResolveLayers,
   resolve,
   STORED_ONLY,
+  withoutAuto,
 } from '../../../shared/scan-resolve.ts';
 
 const SETTINGS_KEYS = new Set(Object.keys(ScannerSettingsSchema.shape));
@@ -26,7 +27,7 @@ function setPath(target: Record<string, unknown>, path: string, value: unknown):
   else at[last] = value;
 }
 
-/** A device's overrides: as stored for the resolver, and as validated for the readability check. */
+/** A device's overrides: as stored for the resolver (`auto` stripped), and as validated for the readability check. */
 export interface DeviceLayer {
   raw: RawSettings;
   parsed: RawSettings;
@@ -42,7 +43,8 @@ export function resolveScannerSettings(
   device?: DeviceLayer,
   facts?: ResolveLayers['facts'],
 ): ScannerSettings | null {
-  const sessionRaw: RawSettings = isRecord(session) ? session : {};
+  // A stored `auto` reads as unset (derive here), so it neither locks the read nor reaches the parse.
+  const sessionRaw: RawSettings = isRecord(session) ? withoutAuto(session) : {};
   const merged: Record<string, unknown> = { ...sessionRaw, ...device?.parsed };
   // A level this build cannot read is locked as a whole, never resolved around.
   if (!ScannerSettingsSchema.safeParse(merged).success) return null;

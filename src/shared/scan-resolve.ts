@@ -57,11 +57,15 @@ export const STORED_ONLY: DerivedSettings = Object.fromEntries(
 /** The paths where a stored `auto` means "derive here". Elsewhere (`flow`, `display.arrangement`) it is a value. */
 const AUTO_PATHS: ReadonlySet<string> = new Set(Object.keys(autoDoorShape));
 
-/** A level's settings without the `auto` values the door contract writes: they read as unset. */
-export function withoutAuto(raw: RawSettings): RawSettings {
+/**
+ * A level's settings without the `auto` values the door contract writes: they read as unset. Anything
+ * but a plain object comes back as it was, so a blob that does not read still does not read.
+ */
+export function withoutAuto<T>(raw: T): T {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return raw;
   return Object.fromEntries(
     Object.entries(raw).filter(([k, v]) => !(v === AUTO && AUTO_PATHS.has(k))),
-  );
+  ) as T;
 }
 
 /**
