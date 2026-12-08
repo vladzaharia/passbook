@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeApiKey, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { first } from '../../platform/db.ts';
 import * as kit from '../api-keys/test-kit.ts';
 import { f, h, member, org } from '../api-keys/test-kit.ts';
@@ -16,17 +16,31 @@ const base = () => `/api/v1/orgs/${org.id}`;
 describe('grants across a rotation', () => {
   it('counts and revokes what an earlier key of the lineage added', async () => {
     const admin = await member('org_admin');
-    const old = await makeApiKey(f(), {
+    // Minted by the admin through the API, so the admin may rotate it. The role it gives sits inside its scopes.
+    const minted = await kit.create(admin.session.headers, {
       orgId: org.id,
-      scopes: ['members:write', 'org:read', 'api-keys:write'],
+      name: 'members',
+      scopes: [
+        'members:write',
+        'org:read',
+        'templates:read',
+        'passes:read',
+        'passes:write',
+        'messages:write',
+        'scans:read',
+        'audit:read',
+      ],
       expiresAt: h.clock.now() + 30 * DAY,
     });
+    expect(minted.status, await minted.clone().text()).toBe(201);
+    const old = (await minted.json()) as { id: string; secret: string };
+    const oldHeaders = { authorization: `Bearer ${old.secret}` };
     const email = 'lineage@a.test';
     expect(
       (
         await h.call(`${base()}/invitations`, {
           method: 'POST',
-          headers: old.headers,
+          headers: oldHeaders,
           json: { email, roles: ['pass_operator'] },
         })
       ).status,
@@ -51,7 +65,7 @@ describe('grants across a rotation', () => {
       headers: admin.session.headers,
       json: { orgId: org.id },
     });
-    expect(rot.status).toBe(201);
+    expect(rot.status, await rot.clone().text()).toBe(201);
     const next = ((await rot.json()) as { key: { id: string } }).key;
 
     const res = await h.call(`/api/v1/api-keys/${next.id}?orgId=${org.id}`, {
