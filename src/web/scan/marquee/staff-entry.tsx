@@ -43,6 +43,7 @@ export function StaffEntry({
   paused,
   online,
   onPauseToggle,
+  onOpenChange,
   onReload = () => location.reload(),
   holdMs,
   userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent,
@@ -53,6 +54,8 @@ export function StaffEntry({
   paused: boolean;
   online: boolean;
   onPauseToggle: () => void;
+  /** The sheet is open (any step) or closed again; the screen holds its brightness while staff work. */
+  onOpenChange?: (open: boolean) => void;
   onReload?: () => void;
   holdMs?: number;
   userAgent?: string;
@@ -67,6 +70,12 @@ export function StaffEntry({
   const [until, setUntil] = useState(0);
   const [soundOn, setSoundOn] = useState(() => sound.enabled());
   const flow = useRef<ActFlow | null>(null);
+  const reportOpen = useRef(onOpenChange);
+  reportOpen.current = onOpenChange;
+  useEffect(() => {
+    reportOpen.current?.(phase !== 'closed');
+  }, [phase]);
+  useEffect(() => () => reportOpen.current?.(false), []);
   const claims = useSignInClaims();
   const acts = useMemo(() => createScreenActApi(api), [api]);
   const video = useRef<HTMLVideoElement | null>(null);

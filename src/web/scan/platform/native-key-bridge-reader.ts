@@ -36,6 +36,7 @@ export interface ReaderKeyBridgeDeps {
 export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
   let waiter: Waiter | null = null;
   let seq = 0;
+  let resets = 0;
   const ended = new Set<string>();
   let activeReader: string | null = null;
 
@@ -82,9 +83,11 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
       waiter?.done(null);
     };
     signal.addEventListener('abort', onAbort, { once: true });
+    const before = resets;
     const a = await w;
     signal.removeEventListener('abort', onAbort);
-    if (signal.aborted) {
+    // Ended by `reset`, not by the card timer: no card was seen.
+    if (signal.aborted || (a === null && resets !== before)) {
       if (a?.event === 'readerCard') end(a.session);
       return { type: 'aborted' } as const;
     }
@@ -195,6 +198,7 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
     },
     /** The app is gone (new `ready`): every wait ends without an answer. */
     reset() {
+      resets++;
       waiter?.done(null);
       ended.clear();
     },

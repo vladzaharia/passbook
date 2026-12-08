@@ -35,6 +35,9 @@ export const SESSION_CODES = {
   stale: 'SCANNING_SESSION_CHANGED',
 } as const;
 
+/** What a new session stores before the request's own settings; the settings view reads it to tell a stored choice from a creation default. */
+export const CREATION_SETTINGS = { ...DEFAULT_SETTINGS, lookup: true, showPhoto: true };
+
 export interface SessionPlan {
   id: string;
   input: z.infer<typeof CreateScanningSessionSchema>;
@@ -66,9 +69,7 @@ export async function planSession(
   const zoneIds = input.zoneIds ?? [];
   const settings = savedOfflineSettings(
     ScanningSessionSettingsSchema.parse({
-      ...DEFAULT_SETTINGS,
-      lookup: true,
-      showPhoto: true,
+      ...CREATION_SETTINGS,
       ...input.settings,
       acceptAllTemplates: input.accepts === null,
     }),

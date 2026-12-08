@@ -23812,6 +23812,8 @@ type ScanSetupsCreateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                                 `json:"posters,omitempty"`
 	Verdict    *ScanSetupsCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanSetupsCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                    `json:"buddy,omitempty"`
+	Scenes     *string                                                  `json:"scenes,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerBrightness struct {
@@ -24271,6 +24273,8 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                                 `json:"posters,omitempty"`
 	Verdict    *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                    `json:"buddy,omitempty"`
+	Scenes     *string                                                  `json:"scenes,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness struct {
@@ -25526,6 +25530,8 @@ type ScannersCreateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                               `json:"posters,omitempty"`
 	Verdict    *ScannersCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScannersCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                `json:"scenes,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerBrightness struct {
@@ -25908,6 +25914,8 @@ type ScannersUpdateParamsSettingsDisplayCustomer struct {
 	Posters    []string                                               `json:"posters,omitempty"`
 	Verdict    *ScannersUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScannersUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                `json:"scenes,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerBrightness struct {
@@ -26896,6 +26904,8 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer struct {
 	Posters    []string                                                               `json:"posters,omitempty"`
 	Verdict    *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                                `json:"scenes,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness struct {
@@ -27468,6 +27478,8 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer struct {
 	Posters    []string                                                               `json:"posters,omitempty"`
 	Verdict    *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
 	Brightness *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+	Buddy      *bool                                                                  `json:"buddy,omitempty"`
+	Scenes     *string                                                                `json:"scenes,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness struct {

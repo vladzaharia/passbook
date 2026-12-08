@@ -445,3 +445,19 @@ describe('device capabilities', () => {
     expect(ok(ReportedScanDeviceCapabilitiesSchema, reported)).toBe(true);
   });
 });
+
+describe('buddy and scenes settings', () => {
+  it('writes strictly and reads an unreadable value as absent', () => {
+    expect(ok(CustomerDisplaySettingsSchema, { buddy: false, scenes: 'lively' })).toBe(true);
+    expect(ok(CustomerDisplaySettingsSchema, { scenes: 'wild' })).toBe(false);
+    expect(ok(CustomerDisplaySettingsSchema, { buddy: 'yes' })).toBe(false);
+    const read = CustomerDisplaySettingsReadSchema.parse({ buddy: 'yes', scenes: 'wild' });
+    expect(read.buddy).toBeUndefined();
+    expect(read.scenes).toBeUndefined();
+  });
+
+  it('an old stored blob with neither field still parses', () => {
+    const read = CustomerDisplaySettingsReadSchema.parse({ preset: 'split' });
+    expect(read).toEqual({ preset: 'split' });
+  });
+});
