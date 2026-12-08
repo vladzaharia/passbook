@@ -64,7 +64,7 @@ export const GUEST_WRAPPERS: Readonly<Record<string, readonly string[]>> = {
 
 /** Guest-caller exports that call an opener but carry the code only to a stated use. */
 export const GUEST_REVIEWED_EXPORTS: Readonly<Record<string, readonly string[]>> = {
-  // REVIEW: return stored pass JSON with the guest code opened in; many importers (detail, prints, wallet-providers, workbench) take it as they take the scan code, not listed here.
+  // Return stored pass JSON with the guest code opened in, as they open the scan code; their importers are already listed under the scan-code rule (openStored is a scan-code opener), so a new importer is reviewed there.
   'src/worker/modules/passes/stored-pass-json.ts': ['openStored', 'openGuestMark'],
   // The code goes into the signed pass build (buildArtifact, its importers) and the seal into the batch; nothing returns it bare.
   'src/worker/modules/passes/builder.ts': ['buildArtifact'],
