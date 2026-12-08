@@ -11,7 +11,6 @@ import {
 import {
   isCustomerRole,
   isKioskRole,
-  isMonitorRole,
   isStaffDeviceRole,
 } from '../../../shared/scan-roles.ts';
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
