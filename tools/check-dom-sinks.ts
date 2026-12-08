@@ -6,7 +6,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-export const ROOTS = ['src/web', 'src/shared', 'assets/error-scenes', 'assets/scene-rig', 'public'];
+export const ROOTS = [
+  'src/web',
+  'src/shared',
+  'assets/error-scenes',
+  'assets/scene-rig',
+  'assets/screen-scenes',
+  'public',
+];
 const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
 const SKIP = /\.test\.[jt]sx?$|\.d\.ts$/;
 
@@ -135,6 +142,7 @@ export function findSinks(rel: string, text: string): string[] {
 }
 
 function* sources(dir: string): Generator<string> {
+  if (!existsSync(dir)) return; // a root such as assets/screen-scenes exists only once its scenes do
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) yield* sources(path);

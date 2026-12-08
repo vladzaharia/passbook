@@ -32,7 +32,10 @@ const isScene = (f: string) =>
 
 /** Every file that reaches the stage or a scene: parse each file's edges once, then walk back from the scene files. */
 const edgeCache = new Map<string, string[]>();
+const slotFile = join(web, 'ui/screen-stage/slot.tsx');
 const edges = (file: string) => {
+  // The screen slot ships in page chunks and only type-imports the lazy stage: its edges are not followed (screen-stage/bundle-guard.test.ts holds that line).
+  if (file === slotFile) return [];
   const cached = edgeCache.get(file);
   if (cached) return cached;
   const found = importEdges(file);
