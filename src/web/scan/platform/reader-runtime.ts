@@ -1,6 +1,7 @@
 import {
   defaultNfcReaderSettings,
   type NfcReaderRole,
+  type NfcReaderSettings,
 } from '../../../shared/contracts/nfc-reader.ts';
 import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { NativeReadersDeps } from '../input/native-readers.ts';
@@ -10,8 +11,8 @@ import type { ClockPort } from '../machine/ports.ts';
 
 /**
  * The page's external-reader wiring: one reader source that native reader slots attach to, and the answers the
- * keyboard-tag rule and the tag UI need. Device reader settings come from NR8 and are not merged: `use` is the
- * contract default for the role and the keyboard reader is never named, so a prefixed code stays a code.
+ * keyboard-tag rule and the tag UI need. `use` is the contract default for the role; the keyboard reader is named
+ * only by the device's own `connection: 'keyboard'`, so otherwise a prefixed code stays a code.
  */
 export function createReaderRuntime(deps: {
   clock: Pick<ClockPort, 'now'>;
@@ -20,6 +21,8 @@ export function createReaderRuntime(deps: {
   notice(text: string, polite?: boolean): void;
   /** The native readers' `externalReady`: a reader is ready and allowed to read. */
   externalReady(): boolean;
+  /** The device's keyboard-mode reader setting, or null: its prefixed codes are tags, not barcodes. */
+  keyboardReader?(): Pick<NfcReaderSettings, 'use' | 'connection'> | null;
   /** The kiosk's `nfcReader.use` setting. NR8 supplies it; until then a kiosk does not advertise. */
   kioskNfcReaderUse?(): boolean;
 }) {
@@ -67,10 +70,10 @@ export function createReaderRuntime(deps: {
         return () => void listeners.delete(l);
       },
     },
-    /** Rule 1 has no producer yet (settings: null), so a prefixed code is not a tag; a slot active drops a typed copy. */
+    /** A prefixed code is a tag only when the device's reader is in keyboard mode; a slot active drops a typed copy. */
     keyboardTag: (): KeyboardTagContext => ({
       role: nfcRole() ?? 'scan',
-      settings: null,
+      settings: deps.keyboardReader?.() ?? null,
       staffMenuPinned: false,
       slotActive: deps.externalReady(),
     }),
