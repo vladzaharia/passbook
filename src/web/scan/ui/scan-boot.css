@@ -27,6 +27,7 @@
   padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 .scan-stage {
+  container: scan-stage / inline-size;
   pointer-events: auto;
   width: min(100%, 32rem);
   min-width: 0;
