@@ -8,7 +8,6 @@ import { headers, liveSession, staffMember, sync } from './practice-test-fixture
 import {
   kit,
   setupPairingAuthorityFixture,
-  templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
 import { printPasses } from './repo-practice-print.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';

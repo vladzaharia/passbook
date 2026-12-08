@@ -99,18 +99,19 @@ export async function loadDoorInput(
   const zone = row.time_zone;
   const now = ctx.clock.now();
   const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
-  const [brand, undo, tpl, events, approvers, fromData, forms, logo, org, orgCodes] = await Promise.all([
-    orgBrandOf(ctx, row.org_id),
-    undoWindowMinutes(ctx),
-    templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
-    eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
-    approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
-    dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted, now),
-    acceptedForms(ctx, row.org_id, row.mode, accepted),
-    kitLogoOf(ctx, row.org_id),
-    orgFacts(ctx, row.org_id, row.mode),
-    orgCodesOf(ctx, row.org_id),
-  ]);
+  const [brand, undo, tpl, events, approvers, fromData, forms, logo, org, orgCodes] =
+    await Promise.all([
+      orgBrandOf(ctx, row.org_id),
+      undoWindowMinutes(ctx),
+      templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
+      eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
+      approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
+      dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted, now),
+      acceptedForms(ctx, row.org_id, row.mode, accepted),
+      kitLogoOf(ctx, row.org_id),
+      orgFacts(ctx, row.org_id, row.mode),
+      orgCodesOf(ctx, row.org_id),
+    ]);
   const modules = effectiveModules(
     req.setup,
     withOrgSignals(
