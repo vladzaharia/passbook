@@ -12,6 +12,7 @@ const TABLES = [
   'data_requests',
   'pass_import_rows',
   'connection_links',
+  'pass_guest_code_seals',
   'bundles',
   'outbox',
   'captured_emails',
@@ -35,7 +36,7 @@ function scrubGrant(ctx: ServiceContext, orgId: string, requestId: string, step:
 const total = (results: { meta: { changes?: number } }[]) =>
   results.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 
-/** The guarded rows of one deleted pass: its import rows lose their person, its connection links go. */
+/** The guarded rows of one deleted pass: its import rows lose their person, its connection links and guest-code seal go. */
 export async function scrubPassGuarded(
   ctx: ServiceContext,
   orgId: string,
@@ -48,6 +49,7 @@ export async function scrubPassGuarded(
     set: { holder_email: null, external_id: null, input: '{}', before: '{}', problems: null },
   });
   g.delete('connection_links', { where: { local_id: passId } });
+  g.delete('pass_guest_code_seals', { where: { pass_id: passId } });
   return total(await g.commit());
 }
 
