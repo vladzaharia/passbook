@@ -1,3 +1,5 @@
+import { sessionCreatorOf } from './repo-staff-usable.ts';
+
 /**
  * The one guard for staff authority. A practice staff row is usable in Test only; any other mode,
  * including one that is missing or unknown, is Live and never matches a practice row. Every read that
@@ -18,10 +20,6 @@ const isScope = (v: unknown): v is { mode: unknown; scannerId: string | null } =
 
 export const staffUsableIn = (mode: unknown): StaffMode =>
   (isScope(mode) ? mode.mode : mode) === 'test' ? 'test' : 'live';
-
-/** The user who created the scanning session this scanner sits in; NULL when there is none. */
-const sessionCreatorOf = (scannerIdExpr: string) =>
-  `(SELECT ss.created_by FROM scanning_devices sd JOIN scanning_sessions ss ON ss.id = sd.session_id AND ss.org_id = sd.org_id WHERE sd.scanner_id = ${scannerIdExpr})`;
 
 /** Sam (no creator) is usable on any Test session; another practice row only on a session its creator made. Fails closed. */
 const ownedBySession = (col: string, creatorExpr: string) =>
