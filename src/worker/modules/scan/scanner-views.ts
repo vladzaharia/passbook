@@ -2,12 +2,12 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import type { ScannerListQuerySchema } from '../../../shared/contracts/scanners.ts';
-import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { type Layer, orgLayer, settingsLayer } from './customer-settings-layers.ts';
-import { applyOrgDefaults } from './customer-settings-resolve.ts';
+import { isCustomerScreen } from './customer-screen-settings.ts';
+import { type Layer, orgLayer } from './customer-settings-layers.ts';
+import { screenWithOrgDefaults } from './customer-settings-resolve.ts';
 import { dayStartMs, scannerDto } from './dto-console.ts';
 import {
   type ConsoleScannerRow,
@@ -39,17 +39,17 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
     out: T,
     own: ScannerSettings | null,
   ): Promise<T> => {
-    if (!isCustomerRole(row.deviceRole)) return out;
+    if (!isCustomerScreen(row.deviceRole, out.settings)) return out;
     const org = orgDefaults.get(row.orgId) ?? orgLayer(ctx, row.orgId);
     orgDefaults.set(row.orgId, org);
-    const layer = settingsLayer(ctx, row.orgId, 'setup', own ? JSON.stringify(own) : row.settings);
     return {
       ...out,
-      settings: applyOrgDefaults(
+      settings: screenWithOrgDefaults(
+        ctx,
+        row.orgId,
         out.settings,
-        layer,
+        own ? JSON.stringify(own) : row.settings,
         await org,
-        ctx.env.SCREEN_SCENES_ENABLED === '0',
       ),
     };
   };

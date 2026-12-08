@@ -1,5 +1,9 @@
 import type { z } from 'zod';
-import { OrgSettingsSchema, PlatformSettingsSchema } from '../../../shared/contracts/settings.ts';
+import {
+  OrgSettingsReadSchema,
+  type OrgSettingsSchema,
+  PlatformSettingsSchema,
+} from '../../../shared/contracts/settings.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { ORG_WEBSITE_INVALID } from '../../../shared/copy/org-website.ts';
 import { checkFromName } from '../../../shared/email-from-name.ts';
@@ -92,7 +96,7 @@ function validStored(
   const values: Record<string, unknown> = {};
   for (const row of rows) {
     const def = registry.get(row.key);
-    const parsed = def?.schema.safeParse(JSON.parse(row.value));
+    const parsed = def?.read.safeParse(JSON.parse(row.value));
     if (parsed?.success) values[row.key] = parsed.data;
     else if (ctx)
       ctx.log.warn('settings.invalid_stored_value', {
@@ -117,7 +121,7 @@ export async function getPlatformSettings(ctx: ServiceContext): Promise<Platform
 }
 
 export async function getOrgSettings(ctx: ServiceContext, orgId: string): Promise<OrgSettings> {
-  return OrgSettingsSchema.parse(await readScope(ctx, `org:${orgId}`));
+  return OrgSettingsReadSchema.parse(await readScope(ctx, `org:${orgId}`)) as OrgSettings;
 }
 
 async function assertScope(ctx: ServiceContext, scope: string): Promise<void> {

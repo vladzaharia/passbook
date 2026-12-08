@@ -21,7 +21,10 @@ import {
   QuoteGuideSchema,
 } from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
-import { CustomerDisplaySettingsSchema } from './scan-customer-display.ts';
+import {
+  CustomerDisplaySettingsReadSchema,
+  CustomerDisplaySettingsSchema,
+} from './scan-customer-display.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScreenScenesSchema } from './scan-settings-spec.ts';
@@ -255,6 +258,15 @@ export const OrgSettingsSchema = z.object({
   'channels.blocked': z.array(ChannelSchema).max(CHANNELS.length).default([]),
   /** The pass assistant for this org. Off hides its entry points. */
   'assistant.enabled': z.boolean().default(true),
+});
+
+/**
+ * What a stored org row reads as: the write schema, except the two keys whose write schema lints
+ * words. A word banned after it was saved still reads, so a resave never drops it silently.
+ */
+export const OrgSettingsReadSchema = OrgSettingsSchema.extend({
+  'screen.customer.verdict': CustomerDisplaySettingsReadSchema.shape.verdict,
+  'screen.customer.modules': CustomerDisplaySettingsReadSchema.shape.modules,
 });
 
 export const ReplyToOrgSchema = z.object({ orgId: z.string().min(1) });

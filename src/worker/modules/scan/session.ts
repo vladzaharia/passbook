@@ -18,6 +18,7 @@ import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../sett
 import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { sessionScreenSettings } from './customer-screen-settings.ts';
 import type { ScanActor } from './guard.ts';
 import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
 import { mayReadNotes } from './history-scope.ts';
@@ -84,6 +85,13 @@ async function sessionFor(
   const screen = actor.scanner && !isStaffDeviceRole(actor.scanner.deviceRole);
   if (screen) actor = { ...actor, event: null, templateIds: [], staff: null };
   const templates = screen ? [] : (scopedTemplates?.templates ?? []);
+  const shown = await sessionScreenSettings(
+    ctx,
+    actor.orgId,
+    actor.scanner,
+    actor.settings,
+    actor.scanningSession?.id ?? null,
+  );
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const resetRequired = actor.staff?.pinResetRequired === true;
@@ -252,7 +260,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: shownSettings(screen ? omitRoutingSettings(actor.settings) : actor.settings),
+          settings: shownSettings(screen ? omitRoutingSettings(shown) : shown),
         }
       : null,
     admin:

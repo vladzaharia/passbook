@@ -3,6 +3,8 @@ import type { Json } from '../../../shared/contracts/common.ts';
 import {
   CustomerDisplaySettingsSchema,
   MarqueePresetSchema,
+  SessionCustomerSettingsSchema,
+  SessionVerdictSchema,
 } from '../../../shared/contracts/scan-customer-display.ts';
 import type { Level } from '../../../shared/contracts/scan-settings-base.ts';
 import {
@@ -13,7 +15,6 @@ import {
 
 const display = CustomerDisplaySettingsSchema.shape;
 const DISPLAY_LEVELS = ['org', 'setup', 'device'] as const satisfies readonly Level[];
-const SCREEN_LEVELS = ['org', 'setup', 'session', 'device'] as const satisfies readonly Level[];
 
 /** A display group is stored at `display.customer.<key>`; the org keeps it at `screen.customer.<key>`. */
 const displayGroup = <K extends string>(
@@ -32,15 +33,18 @@ const displayGroup = <K extends string>(
     schema,
   }) as const satisfies GroupSpec<K>;
 
-const sessionWord = <K extends string>(key: K) =>
+/** A field of the session's customer block: the session level only, as the session schema accepts it. */
+const sessionField = <K extends string>(key: K, path: string, schema: z.ZodType) =>
   ({
     key,
     section: 'words',
-    paths: [`customer.${key}`],
+    paths: [`customer.${path}`],
     levels: ['session'],
     presetable: false,
-    schema: z.boolean(),
+    schema,
   }) as const satisfies GroupSpec<K>;
+const sessionWord = <K extends string>(key: K) => sessionField(key, key, z.boolean());
+const session = SessionCustomerSettingsSchema.shape;
 
 /** The customer screen's groups in sheet order. */
 export const CUSTOMER_GROUPS = [
@@ -55,7 +59,7 @@ export const CUSTOMER_GROUPS = [
     section: 'screen',
     paths: ['sound'],
     pathsAt: { org: ['screen.customer.sound'] },
-    levels: SCREEN_LEVELS,
+    levels: DISPLAY_LEVELS,
     presetable: false,
     schema: z.boolean(),
   },
@@ -64,12 +68,15 @@ export const CUSTOMER_GROUPS = [
     section: 'screen',
     paths: ['appearance'],
     pathsAt: { org: ['screen.customer.appearance'] },
-    levels: SCREEN_LEVELS,
+    levels: DISPLAY_LEVELS,
     presetable: false,
     schema: z.enum(['system', 'light', 'dark']),
   },
-  { ...BUDDY_GROUP, pathsAt: { org: ['screen.customer.buddy'] } },
-  { ...SCENES_GROUP, pathsAt: { org: ['screen.customer.scenes'] } },
+  { ...BUDDY_GROUP, levels: DISPLAY_LEVELS, pathsAt: { org: ['screen.customer.buddy'] } },
+  { ...SCENES_GROUP, levels: DISPLAY_LEVELS, pathsAt: { org: ['screen.customer.scenes'] } },
+  sessionField('welcome', 'welcome', session.welcome.unwrap()),
+  sessionField('refusedLine', 'refusedLine', session.refusedLine.unwrap()),
+  sessionField('verdictWords', 'verdict.words', SessionVerdictSchema.shape.words.unwrap()),
   sessionWord('greet'),
   sessionWord('showReady'),
   sessionWord('showDraft'),
@@ -87,6 +94,9 @@ export const CUSTOMER_DEFAULTS: Readonly<Record<string, Json>> = {
   appearance: null,
   buddy: true,
   scenes: 'off',
+  welcome: null,
+  refusedLine: null,
+  verdictWords: null,
   greet: true,
   showReady: true,
   showDraft: true,

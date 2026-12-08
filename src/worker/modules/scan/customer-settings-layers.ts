@@ -1,6 +1,5 @@
 import type { z } from 'zod';
 import { CustomerDisplaySettingsReadSchema } from '../../../shared/contracts/scan-customer-display.ts';
-import { ScreenScenesSchema } from '../../../shared/contracts/scan-settings-spec.ts';
 import { OrgSettingsSchema } from '../../../shared/contracts/settings.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readScopeRows } from '../settings/repo.ts';
@@ -64,13 +63,26 @@ export async function orgLayer(ctx: ServiceContext, orgId: string): Promise<Laye
   return layer;
 }
 
+/** Reads an org's layer; one reader serves one publish, so a fan-out to many screens reads each org once. */
+export type OrgLayerReader = (orgId: string) => Promise<Layer>;
+export function orgLayerReader(ctx: ServiceContext): OrgLayerReader {
+  const seen = new Map<string, Promise<Layer>>();
+  return (orgId) => {
+    let read = seen.get(orgId);
+    if (!read) {
+      read = orgLayer(ctx, orgId);
+      seen.set(orgId, read);
+    }
+    return read;
+  };
+}
+
 /** `display.customer`, `sound` and `appearance` from a scanner row or a device override document. */
 function screenFields(ctx: ServiceContext, orgId: string, level: string, raw: string): Layer {
   const doc = parseJson(raw) as {
     display?: { customer?: unknown };
     sound?: unknown;
     appearance?: unknown;
-    screen?: { buddy?: unknown; scenes?: unknown };
   } | null;
   if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) {
     unreadable(ctx, orgId, level);
@@ -86,17 +98,17 @@ function screenFields(ctx: ServiceContext, orgId: string, level: string, raw: st
   if (typeof doc.sound === 'boolean') layer.sound = doc.sound;
   if (doc.appearance === 'system' || doc.appearance === 'light' || doc.appearance === 'dark')
     layer.appearance = doc.appearance;
-  return { ...layer, ...screenLook(doc.screen) };
+  return layer;
 }
 
-/** `screen.buddy` and `screen.scenes`: read here for the sheet; the wire has no field for them yet. */
-function screenLook(screen: unknown): Layer {
+/** The session's own `display.customer` Buddy and scenes: the one place the wire carries them. */
+function sessionLook(doc: unknown): Layer {
   const layer: Layer = {};
-  if (typeof screen !== 'object' || screen === null) return layer;
-  const { buddy, scenes } = screen as { buddy?: unknown; scenes?: unknown };
-  if (typeof buddy === 'boolean') layer.buddy = buddy;
-  const parsed = ScreenScenesSchema.safeParse(scenes);
-  if (parsed.success) layer.scenes = parsed.data;
+  const customer = (doc as { display?: { customer?: unknown } }).display?.customer;
+  const parsed = CustomerDisplaySettingsReadSchema.safeParse(customer ?? {});
+  if (!parsed.success) return layer;
+  if (parsed.data.buddy !== undefined) layer.buddy = parsed.data.buddy;
+  if (parsed.data.scenes !== undefined) layer.scenes = parsed.data.scenes;
   return layer;
 }
 
@@ -123,7 +135,7 @@ export function sessionLayer(ctx: ServiceContext, orgId: string, raw: string): L
     | {
         sound?: unknown;
         appearance?: unknown;
-        screen?: unknown;
+        display?: unknown;
       }
     | null
     | undefined;
@@ -133,9 +145,10 @@ export function sessionLayer(ctx: ServiceContext, orgId: string, raw: string): L
     if (typeof doc.sound === 'boolean') layer.sound = doc.sound;
     if (doc.appearance === 'system' || doc.appearance === 'light' || doc.appearance === 'dark')
       layer.appearance = doc.appearance;
-    Object.assign(layer, screenLook(doc.screen));
+    Object.assign(layer, sessionLook(doc));
   }
-  for (const key of ['greet', 'showReady', 'showDraft'] as const)
+  for (const key of ['welcome', 'refusedLine', 'greet', 'showReady', 'showDraft'] as const)
     if (customer[key] !== undefined) layer[key] = customer[key];
+  if (customer.verdict?.words !== undefined) layer.verdictWords = customer.verdict.words;
   return layer;
 }

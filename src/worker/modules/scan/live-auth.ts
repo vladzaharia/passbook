@@ -10,8 +10,8 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetCommitment } from '../passes/credential-keyset.ts';
 import type { ScanActor } from './actor.ts';
-import { orgLayer, settingsLayer } from './customer-settings-layers.ts';
-import { applyOrgDefaults } from './customer-settings-resolve.ts';
+import { type OrgLayerReader, orgLayer } from './customer-settings-layers.ts';
+import { screenWithOrgDefaults } from './customer-settings-resolve.ts';
 import { liveActorSchema } from './live-actor-schema.ts';
 import {
   type LiveAttachmentTenant,
@@ -221,6 +221,7 @@ function safeJson(raw: string): unknown {
 export async function liveRecipient(
   ctx: ServiceContext,
   a: LiveAttachment,
+  readOrg: OrgLayerReader = (orgId) => orgLayer(ctx, orgId),
 ): Promise<LiveRecipient | null> {
   if (
     !validLiveAttachment(a) ||
@@ -266,11 +267,12 @@ export async function liveRecipient(
     const live = cloneObservedScanActor(actor);
     // The screen's dwell and verdict read the org default wherever its own row leaves them unset.
     if (attachment.role === 'customer')
-      live.settings = applyOrgDefaults(
+      live.settings = screenWithOrgDefaults(
+        ctx,
+        actor.orgId,
         live.settings,
-        settingsLayer(ctx, actor.orgId, 'setup', scanner.settings),
-        await orgLayer(ctx, actor.orgId),
-        ctx.env.SCREEN_SCENES_ENABLED === '0',
+        scanner.settings,
+        await readOrg(actor.orgId),
       );
     return {
       actor: live,

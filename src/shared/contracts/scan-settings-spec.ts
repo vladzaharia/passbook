@@ -59,7 +59,7 @@ export type GroupSpec<K extends string = string> = GroupSpecBase<K> & (SecurityG
 export const BUDDY_GROUP = {
   key: 'buddy',
   section: 'screen',
-  paths: ['screen.buddy'],
+  paths: ['display.customer.buddy'],
   levels: ['org', 'session', 'device'],
   presetable: true,
   schema: z.boolean(),
@@ -75,7 +75,7 @@ export const SCENES_KINDS = ['customer', 'kiosk'] as const satisfies readonly Sc
 export const SCENES_GROUP = {
   key: 'scenes',
   section: 'screen',
-  paths: ['screen.scenes'],
+  paths: ['display.customer.scenes'],
   levels: ['org', 'session', 'device'],
   presetable: false,
   shownWhen: (draft: SettingsDraft) => draft[BUDDY_GROUP.key] !== false,

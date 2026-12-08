@@ -32,6 +32,9 @@ import { deviceConfigRevision } from './scanning-device-revision.ts';
 
 type Gate = z.infer<typeof SettingsGateSchema>;
 
+/** No org flag or plan entitlement marks a white-label screen yet; see issue #1547. */
+const ORG_WHITE_LABEL = false;
+
 export interface CustomerViewInput {
   level: SheetLevel;
   revision: number;
@@ -145,15 +148,16 @@ async function view(
     if (!session)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     layers.session = sessionLayer(ctx, orgId, session.settings);
-    if (query.level === 'session') revision = session.config_epoch;
+    if (query.level === 'session') revision = session.updated_at;
   }
   if (scanner) {
     layers.setup = setupLayer(ctx, orgId, scanner.settings);
-    revision = scanner.config_epoch;
+    // The setup write checks `scanners.updated_at`; the sheet hands back the number it will check.
+    revision = scanner.updated_at;
   }
   if (device) {
     layers.device = deviceLayer(ctx, orgId, device.overrides);
-    revision = deviceConfigRevision(device);
+    if (query.level === 'device') revision = deviceConfigRevision(device);
   }
   return buildCustomerSettingsView({
     level: query.level,
@@ -161,8 +165,7 @@ async function view(
     layers,
     standalone,
     gate: gateOf(await entitlementsOf(ctx, orgId)),
-    // No org or plan flag marks a white-label screen yet, so Buddy stays on until one exists.
-    whiteLabel: false,
+    whiteLabel: ORG_WHITE_LABEL,
     killed: ctx.env.SCREEN_SCENES_ENABLED === '0',
   });
 }
@@ -202,10 +205,11 @@ export const customerSettingsHandler = { kind: 'customer', view, presets } as co
  * fails is logged with a code and never fails the committed write.
  */
 export async function kickCustomerScreens(ctx: ServiceContext, orgId: string): Promise<void> {
-  const rows = await liveOrgScreens(ctx.env.DB, orgId).catch(() => {
-    ctx.log.warn('scan.customer_org_kick_failed', {
+  const rows = await liveOrgScreens(ctx.env.DB, orgId).catch((error: unknown) => {
+    ctx.log.error('scan.customer_org_kick_failed', {
       orgId,
       code: 'SCAN_CUSTOMER_ORG_KICK_FAILED',
+      errorClass: error instanceof Error ? error.name : typeof error,
     });
     return [];
   });

@@ -41,12 +41,8 @@ describe('customer settings view precedence', () => {
       parentSource: 'org',
     });
     expect(group(view, 'readerEdge')).toMatchObject({ value: 'left', source: 'org' });
-    expect(group(view, 'sound')).toMatchObject({
-      value: true,
-      source: 'session',
-      parentValue: true,
-      parentSource: 'session',
-    });
+    // The session schema holds no sound: only the org, setup and device set it.
+    expect(group(view, 'sound')).toMatchObject({ value: false, source: 'org' });
     expect(group(view, 'appearance')).toMatchObject({ value: 'dark', source: 'device' });
     expect(group(view, 'greet')).toMatchObject({ value: false, source: 'session' });
     expect(group(view, 'dwell')).toMatchObject({ value: null, source: 'default' });
@@ -68,7 +64,7 @@ describe('customer settings view precedence', () => {
     });
     const session = buildCustomerSettingsView({ ...base, level: 'session', layers });
     expect(group(session, 'preset')).toMatchObject({ value: 'split', source: 'org' });
-    expect(group(session, 'sound')).toMatchObject({ value: true, source: 'session' });
+    expect(group(session, 'sound')).toMatchObject({ value: false, source: 'org' });
   });
 });
 
@@ -199,7 +195,7 @@ describe('one resolver for the sheet and the live screen', () => {
       layers: { org, setup: { preset: 'frame' }, session: { sound: false } },
     });
     expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
-    expect(group(view, 'sound')).toMatchObject({ value: false, source: 'session' });
+    expect(group(view, 'sound')).toMatchObject({ value: true, source: 'org' });
   });
 
   it('the screen keeps what it sets and takes the org default only for the rest', () => {
@@ -225,19 +221,19 @@ describe('Buddy follows the look', () => {
 
   it('a level that sets Buddy wins over the look', () => {
     expect(
-      resolveKey('buddy', ['org', 'session'], {
+      resolveKey('buddy', ['org', 'setup'], {
         org: { preset: 'line' },
-        session: { buddy: true },
+        setup: { buddy: true },
       }),
     ).toEqual({
       value: true,
-      source: 'session',
+      source: 'setup',
     });
   });
 
   it('session and device layers read Buddy and scenes', () => {
     const { ctx } = ctxOf();
-    const raw = JSON.stringify({ screen: { buddy: false, scenes: 'idle' } });
+    const raw = JSON.stringify({ display: { customer: { buddy: false, scenes: 'idle' } } });
     expect(deviceLayer(ctx, 'org-1', raw)).toEqual({ buddy: false, scenes: 'idle' });
     expect(sessionLayer(ctx, 'org-1', raw)).toMatchObject({ buddy: false, scenes: 'idle' });
   });
@@ -245,7 +241,7 @@ describe('Buddy follows the look', () => {
 
 describe('kickCustomerScreens', () => {
   it('logs a failed row read with a code and does not throw', async () => {
-    const warn = vi.fn();
+    const error = vi.fn();
     const ctx = {
       env: {
         DB: {
@@ -254,12 +250,12 @@ describe('kickCustomerScreens', () => {
           },
         },
       },
-      log: { warn, info: vi.fn() },
+      log: { warn: vi.fn(), error, info: vi.fn() },
     } as unknown as ServiceContext;
     await expect(kickCustomerScreens(ctx, 'org-1')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(
+    expect(error).toHaveBeenCalledWith(
       'scan.customer_org_kick_failed',
-      expect.objectContaining({ code: 'SCAN_CUSTOMER_ORG_KICK_FAILED' }),
+      expect.objectContaining({ code: 'SCAN_CUSTOMER_ORG_KICK_FAILED', errorClass: 'Error' }),
     );
   });
 });

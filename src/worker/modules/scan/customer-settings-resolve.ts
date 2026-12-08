@@ -1,8 +1,9 @@
 import type { Json } from '../../../shared/contracts/common.ts';
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import type { Level, SheetLevel, Source } from '../../../shared/contracts/scan-settings-view.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { CUSTOMER_DEFAULTS, CUSTOMER_GROUPS } from './customer-settings-groups.ts';
-import { DISPLAY_KEYS, type Layer } from './customer-settings-layers.ts';
+import { DISPLAY_KEYS, type Layer, settingsLayer } from './customer-settings-layers.ts';
 
 export type Layers = Partial<Record<Level, Layer>>;
 
@@ -80,3 +81,22 @@ export function applyOrgDefaults(
   if (!changed) return settings;
   return { ...out, display: { ...settings.display, customer: display } } as ScannerSettings;
 }
+
+/**
+ * A customer screen's settings with the org default filled in, for every path that serves them (the
+ * console list, the live socket and GET /scan/session). `raw` is the settings document the screen
+ * runs on; the platform scenes kill switch is read from the environment here, once.
+ */
+export const screenWithOrgDefaults = (
+  ctx: ServiceContext,
+  orgId: string,
+  settings: ScannerSettings,
+  raw: string,
+  org: Layer,
+): ScannerSettings =>
+  applyOrgDefaults(
+    settings,
+    settingsLayer(ctx, orgId, 'setup', raw),
+    org,
+    ctx.env.SCREEN_SCENES_ENABLED === '0',
+  );
