@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
 import { GUIDE_SITUATION_COPY } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
+import { MODULE_GROUP } from '../../../shared/staff-training/modules.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { layoutDoorGuide } from './staff-kit-door.ts';
@@ -152,8 +153,8 @@ describe('door guide with every module on', () => {
     );
     expect(titles.slice(0, 4)).toEqual(core);
     expect(titles.slice(4, 6)).toEqual([titleOf('livecode'), titleOf('marquee')]);
-    const other = (['counter', 'pickup', 'house_rules'] as const).map(titleOf);
-    expect(titles.slice(-3)).toEqual(other);
+    const other = (['house_rules', 'pickup', 'counter'] as const).flatMap((m) => titleOf(m) ?? []);
+    expect(titles.slice(-other.length)).toEqual(other);
     expect(titles.indexOf(GUIDE_SITUATION_COPY.child.title)).toBeLessThan(
       titles.indexOf(other[0] as string),
     );
@@ -166,7 +167,8 @@ describe('door guide with every module on', () => {
       .pages[1]?.items.flatMap((i) => (i.k === 'text' ? [i.text] : []))
       .join(' ');
     const printed = text?.split('more:')[0] ?? '';
-    for (const m of input.modules) {
+    // The Other group ranks last by design, so counter, pickup and house rules may be in "+n more".
+    for (const m of input.modules.filter((x) => MODULE_GROUP[x] !== 'other')) {
       const t = titleOf(m);
       if (t) expect(printed, `${m}: ${t}`).toContain(t);
     }

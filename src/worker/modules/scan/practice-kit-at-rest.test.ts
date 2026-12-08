@@ -33,12 +33,8 @@ describe.each(STATES)('the practice kit with %s', (_name, state) => {
     const view = await getPracticeKit(kit.ctx, await liveRow(sessionId), staffId);
     expect(view.passes.map((p) => p.codeDigest)).toEqual(body.passes.map((p) => p.codeDigest));
     // The kit also lists the paper's print passes; a person's printed codes are their own passes only.
-    const printed = await printPasses(
-      kit.ctx.env.DB,
-      kit.org.id,
-      sessionId,
-      body.passes[0].templateId,
-    );
+    const templateId = view.passes[0]?.templateId ?? '';
+    const printed = await printPasses(kit.ctx.env.DB, kit.org.id, sessionId, templateId);
     const paper = new Set(printed.map((r) => r.pass_id));
     expect(paper.size).toBeGreaterThan(0);
     const codes = await practicePrintCodes(kit.ctx, kit.org.id, sessionId, staffId);

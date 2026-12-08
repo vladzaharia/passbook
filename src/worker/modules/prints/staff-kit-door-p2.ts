@@ -81,20 +81,20 @@ function situationBlock(
   rows: Situation[],
   size: DoorInput['meta']['size'],
   y0: number,
-  rowH: number,
+  heights: number[],
 ): number {
   const body = typeStyle('body', size);
   const ic = pt(size === 'large' ? 18 : 16);
   const w = g.span(6);
   rows.forEach((r, i) => {
     const x = g.colX((i % 2) * 6);
-    const y = y0 + Math.floor(i / 2) * rowH;
+    const y = y0 + heights.slice(0, Math.floor(i / 2)).reduce((a, b) => a + b, 0);
     page.icon(r.icon, x, y + pt(1), ic, COLORS.ink);
     const tx = x + ic + pt(8);
     page.text(page.pen.wrap(r.title, w - ic - pt(8), semi(body), 1)[0] ?? '', tx, y, semi(body));
     page.para(r.body, tx, y + page.pen.lineHeight(body), w - ic - pt(8), body, 2);
   });
-  return y0 + Math.ceil(rows.length / 2) * rowH;
+  return y0 + heights.reduce((a, b) => a + b, 0);
 }
 
 type Mark = { tone: RuleTone; shape: RuleRow['shape'] };
@@ -205,21 +205,31 @@ export function doorPage2(
   const sectionH = page.pen.lineHeight(typeStyle('eyebrow', size)) + pt(9);
   const cap = typeStyle('caption', size);
   const all = situationRows(d.modules, d.codes);
-  const capN = Math.min(all.length, size === 'large' ? 10 : 12);
-  const minRow = page.pen.lineHeight(body) * 3 + pt(4);
-  const maxRow = Math.max(pt(34), minRow);
+  const capN = Math.min(all.length, size === 'large' ? 16 : 20);
+  // A pair of rows needs a title line and as many body lines as the longer body wraps to (two at most).
+  const textW = g.span(6) - pt(size === 'large' ? 18 : 16) - pt(8);
+  const lineH = page.pen.lineHeight(body);
+  const pairHeights = (list: Situation[]): number[] =>
+    Array.from({ length: Math.ceil(list.length / 2) }, (_, p) => {
+      const lines = list
+        .slice(p * 2, p * 2 + 2)
+        .map((r) => Math.min(2, page.pen.wrap(r.body, textW, body, 2).length));
+      return lineH * (1 + Math.max(...lines)) + pt(4);
+    });
+  const sum = (a: number[]) => a.reduce((x, y2) => x + y2, 0);
   const avail = (more: boolean) =>
-    contentBottom(g) - y - sectionH - low - pt(12) - (more ? page.pen.lineHeight(cap) * 2 : 0);
+    contentBottom(g) - y - sectionH - low - pt(12) - (more ? lineH * 2 : 0);
   let n = capN;
-  while (n > 0 && Math.ceil(n / 2) * minRow > avail(n < all.length)) n--;
+  while (n > 0 && sum(pairHeights(all.slice(0, n))) > avail(n < all.length)) n--;
   const { rows, dropped } = pickSituations(all, n);
-  const room = avail(dropped.length > 0);
-  const rowH = rows.length
-    ? Math.min(maxRow, Math.max(minRow, room / Math.ceil(rows.length / 2)))
+  const base = pairHeights(rows);
+  const bonus = rows.length
+    ? Math.min(pt(10), Math.max(0, avail(dropped.length > 0) - sum(base)) / base.length)
     : 0;
+  const heights = base.map((h) => h + bonus);
 
   y = section(page, g, y, KIT_COPY.situations, size);
-  y = situationBlock(page, g, rows, size, y, rowH);
+  y = situationBlock(page, g, rows, size, y, heights);
   if (dropped.length > 0)
     y += page.para(
       `${fill(KIT_PRINT_COPY.more, dropped.length)}: ${dropped.join(', ')}`,

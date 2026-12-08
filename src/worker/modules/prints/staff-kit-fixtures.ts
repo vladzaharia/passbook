@@ -65,23 +65,24 @@ export function doorInput(
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
       role: i < 4 ? ('manager' as const) : ('desk' as const),
     })),
-    modules: max || all
-      ? [
-          'ins_outs',
-          'wrong_door',
-          'groups',
-          'photo_name',
-          'screenshots',
-          'offline',
-          'printed',
-          'capacity',
-          'approval',
-          'visitors',
-          'tags',
-          'badges',
-          ...(all ? (['livecode', 'marquee', 'counter', 'pickup', 'house_rules'] as const) : []),
-        ]
-      : [],
+    modules:
+      max || all
+        ? [
+            'ins_outs',
+            'wrong_door',
+            'groups',
+            'photo_name',
+            'screenshots',
+            'offline',
+            'printed',
+            'capacity',
+            'approval',
+            'visitors',
+            'tags',
+            'badges',
+            ...(all ? (['livecode', 'marquee', 'counter', 'pickup', 'house_rules'] as const) : []),
+          ]
+        : [],
     ...(all
       ? {
           codes: ['live', 'secure-nfc', 'basic-nfc', 'typed', 'print'],
