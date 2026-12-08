@@ -3,6 +3,7 @@ import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
 import { respondersExist } from './repo-help-reach.ts';
+import { staffScope } from './staff-usable.ts';
 
 /** Only a staff scanner or Operator raises `scanner_help`; a kiosk, customer screen or monitor does not. */
 export const helpDeviceMayRaise = (actor: ScanActor): boolean =>
@@ -21,5 +22,5 @@ export async function helpAvailable(
 ): Promise<boolean> {
   if (!helpDeviceMayRaise(actor) || !(await helpOnFor(ctx, actor))) return false;
   if (responders !== undefined) return responders;
-  return respondersExist(ctx.env.DB, actor.orgId);
+  return respondersExist(ctx.env.DB, actor.orgId, staffScope(actor.mode, actor.scanner?.id));
 }

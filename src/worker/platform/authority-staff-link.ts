@@ -1,5 +1,6 @@
 // The staff-link principal: a signed-in person joining one scanning session as their linked staff row.
 
+import { staffUsableSql } from '../modules/scan/staff-usable.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Binds, GrantScope, Principal } from './authority-principal.ts';
 
@@ -32,7 +33,7 @@ export function staffLinkActorSql(p: StaffLink, now: number, b: Binds): string {
         AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
   const link = `EXISTS (SELECT 1 FROM scan_staff st
       WHERE st.id = ${b.bind(p.staffId)} AND st.org_id = o.id AND st.user_id = ${b.bind(p.userId)}
-        AND st.disabled_at IS NULL)`;
+        AND st.disabled_at IS NULL AND ${staffUsableSql(p.mode, 'st')})`;
   return `SELECT o.id AS org_id, ${mode} AS mode,
     CASE WHEN ${session} AND ${link} THEN 1 ELSE 0 END AS actor_ok,
     CASE WHEN o.status = 'active' AND o.kind = 'standard' AND o.personal_user_id IS NULL THEN 1 ELSE 0 END AS org_ok,

@@ -6,7 +6,7 @@ import type {
 } from '../../../shared/contracts/tours.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { CONTEXT_KEYS, contextIdInOrg, tourOfUser, toursOfUser, upsertTour } from './repo.ts';
@@ -37,7 +37,7 @@ async function checkContext(
   orgId: string | undefined,
   context: NonNullable<SetLessonProgress['context']>,
 ): Promise<void> {
-  const entries = Object.entries(context);
+  const entries = Object.entries(context).filter(([key]) => key !== 'orgId');
   if (entries.length === 0) return;
   if (!orgId) throw new ValidationError('A lesson context needs the org it runs in.');
   await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
@@ -61,10 +61,21 @@ export async function setMyTour(
   orgId?: string,
 ): Promise<LessonProgress> {
   if (!TOUR_IDS.includes(tourId)) throw new NotFoundError('Tour not found.', 'TOUR_NOT_FOUND');
-  const isLesson = LESSON_META.some((l) => l.id === tourId);
-  const context = input.context ?? null;
-  if (context) await checkContext(ctx, auth, orgId, context);
+  const meta = LESSON_META.find((l) => l.id === tourId);
+  const isLesson = Boolean(meta);
+  if (meta && 'testOnly' in meta && input.status === 'started' && auth.mode !== 'test')
+    throw new ConflictError(
+      'This lesson works in Test mode. Switch to Test.',
+      'PRACTICE_TEST_ONLY',
+    );
+  const given = input.context ?? null;
+  if (given) await checkContext(ctx, auth, orgId, given);
   const before = isLesson ? await tourOfUser(ctx.env.DB, userId, tourId) : null;
+  // A Test-only lesson remembers the org it runs in, so its guards reach that org alone.
+  const { orgId: _client, ...ids } = given ?? {};
+  const runsIn = meta && 'testOnly' in meta ? (orgId ?? before?.context?.orgId) : undefined;
+  const hasIds = Object.keys(ids).length > 0;
+  const context = runsIn ? { ...ids, orgId: runsIn } : hasIds ? ids : null;
   const progress: LessonProgress = {
     tourId,
     status: input.status,
@@ -75,7 +86,12 @@ export async function setMyTour(
     chapter: isLesson ? input.chapter : 0,
     context: isLesson ? context : null,
   };
-  const changed = await upsertTour(ctx.env.DB, userId, progress);
+  const changed = await upsertTour(
+    ctx.env.DB,
+    userId,
+    progress,
+    isLesson && input.restart === true,
+  );
   if (changed && input.status !== 'offered') {
     const event = (isLesson ? LESSON_EVENT_OF : EVENT_OF)[input.status];
     writeEvent(ctx.env, { event, outcome: tourId, value: input.step }, ctx.log);

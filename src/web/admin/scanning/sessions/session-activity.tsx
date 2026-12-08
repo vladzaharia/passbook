@@ -9,7 +9,7 @@ export function SessionActivity({
   timeZone,
 }: z.infer<typeof SessionActivitySchema> & { timeZone?: string | undefined }) {
   return (
-    <Card>
+    <Card data-tour="ss-activity">
       <CardHeader title="Activity" />
       <CardBody>
         {!items.length ? (

@@ -121,7 +121,14 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
             ]
           : []),
       ...(i.approver?.sole
-        ? [onlyApproverCheck(actor.orgId, i.approver.id, actor.settings.approvals === 'desk')]
+        ? [
+            onlyApproverCheck(
+              actor.orgId,
+              i.approver.id,
+              actor.mode,
+              actor.settings.approvals === 'desk',
+            ),
+          ]
         : []),
       ...(i.holder
         ? [

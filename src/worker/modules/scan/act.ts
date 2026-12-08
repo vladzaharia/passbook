@@ -211,6 +211,7 @@ async function actOnce(
                   ctx.env.DB,
                   actor.orgId,
                   req.approval,
+                  actor.mode,
                   actor.settings.approvals === 'desk',
                 ),
               ]

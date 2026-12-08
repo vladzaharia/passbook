@@ -7,7 +7,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { RACE_STAFF_STARTS } from './race-tags.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { createStaff, listStaff, resetStaffPin, updateStaff } from './staff-admin.ts';
 import { makeStaffTenantFixture, type StaffTenantFixture } from './staff-tenant-split-fixture.ts';
 
@@ -33,7 +33,7 @@ describe('staff read and response authority', () => {
   it('rejects a caller that differs from the captured session or mode', async () => {
     await grant();
     const person = await makeScanStaff(f, { orgId });
-    const observed = await getStaff(env.DB, orgId, person.id);
+    const observed = await getStaffAdmin(env.DB, orgId, person.id);
     if (!observed) throw new Error('Missing staff');
     const ctx = createServiceContext(env, { clock });
     const store = createSessionStore(env, clock);

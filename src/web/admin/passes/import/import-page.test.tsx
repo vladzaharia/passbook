@@ -37,6 +37,15 @@ function setup(over: Record<string, unknown> = {}, memberships = [membership]) {
 afterEach(() => resetModeForTests());
 
 describe('import page', () => {
+  it('renders the anchors the import lesson points at', async () => {
+    const { container } = await setup().render();
+    await screen.findByRole('button', { name: 'Next' });
+    for (const id of ['im-template', 'im-source', 'im-wizard'])
+      await waitFor(() =>
+        expect(container.querySelector(`[data-tour="${id}"]`), id).not.toBeNull(),
+      );
+  });
+
   it('posts the template and the file, then opens the draft', async () => {
     const user = userEvent.setup();
     const t = setup();

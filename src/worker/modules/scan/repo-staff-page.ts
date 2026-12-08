@@ -1,5 +1,6 @@
 import { containsMatch, type SqlMatch } from '../../platform/db.ts';
 import { ValidationError } from '../../platform/errors.ts';
+import type { StaffViewer } from './staff-usable.ts';
 
 /** The last person of a page: active people first, then name (case-insensitive), then id. */
 interface StaffCursor {
@@ -14,6 +15,8 @@ export interface StaffPage {
   limit: number;
   staffId?: string | undefined;
   cursor?: StaffCursor | undefined;
+  /** Practice rows show only to this viewer, in Test; without one they are left out. */
+  viewer?: StaffViewer | undefined;
 }
 export const STAFF_PAGE_LIMIT = 50;
 export const STAFF_PAGE_MAX = 200;

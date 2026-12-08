@@ -4,6 +4,7 @@ import { first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { writeSystemValueStmt } from '../settings/repo.ts';
+import { type StaffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -47,17 +48,17 @@ export async function pinOnlyOff(db: D1Database, orgId: string): Promise<boolean
 }
 
 /** The number of active people (the budget scales with it). */
-export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string) =>
+export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string, mode: StaffScope) =>
   stmt(
     db,
-    'SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND practice = 0',
-    [orgId],
+    `SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)}`,
+    [orgId, ...staffUsableParams(mode)],
   );
 
 /** The flag and the number of active people, in one batch. */
-export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
+export const pinOnlyGateStatements = (db: D1Database, orgId: string, mode: StaffScope) => [
   ...flagStatements(db, orgId),
-  pinOnlyStaffCountStatement(db, orgId),
+  pinOnlyStaffCountStatement(db, orgId, mode),
 ];
 
 /** The counter every kiosk of an org spends from, so many kiosks cannot multiply guesses. */

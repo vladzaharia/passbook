@@ -47,6 +47,7 @@ export function MessageSection({
           {(control) => (
             <Textarea
               {...control}
+              data-tour="msg-text"
               rows={3}
               maxLength={BROADCAST_MESSAGE_MAX}
               value={state.message}
@@ -167,17 +168,19 @@ export function WhenSection({
   const zone = state.at?.zone ?? timeZone;
   return (
     <div className="flex flex-col gap-3">
-      <SegmentedControl
-        label="When"
-        options={[
-          { value: 'now', label: 'Now' },
-          { value: 'later', label: 'Schedule' },
-        ]}
-        value={state.when}
-        onValueChange={(when) =>
-          onChange({ when, at: when === 'later' ? (state.at ?? { local: '', zone }) : state.at })
-        }
-      />
+      <div data-tour="msg-when">
+        <SegmentedControl
+          label="When"
+          options={[
+            { value: 'now', label: 'Now' },
+            { value: 'later', label: 'Schedule' },
+          ]}
+          value={state.when}
+          onValueChange={(when) =>
+            onChange({ when, at: when === 'later' ? (state.at ?? { local: '', zone }) : state.at })
+          }
+        />
+      </div>
       {state.when === 'later' ? (
         <FormField label="Send at" error={error} help={`Time zone: ${zoneLabel(zone)}`}>
           {(control) => (
@@ -200,16 +203,18 @@ export function WhenSection({
 /** Text message or field change; switching clears what the other kind chose. */
 export function KindControl({ state, onChange }: { state: ComposerState; onChange: Patch }) {
   return (
-    <SegmentedControl
-      label="Type"
-      options={[
-        { value: 'message', label: 'Text message' },
-        { value: 'change', label: 'Field change' },
-      ]}
-      value={state.kind}
-      onValueChange={(kind) =>
-        onChange({ kind, templateIds: [], fields: [], values: {}, clearing: false })
-      }
-    />
+    <div data-tour="msg-kind">
+      <SegmentedControl
+        label="Type"
+        options={[
+          { value: 'message', label: 'Text message' },
+          { value: 'change', label: 'Field change' },
+        ]}
+        value={state.kind}
+        onValueChange={(kind) =>
+          onChange({ kind, templateIds: [], fields: [], values: {}, clearing: false })
+        }
+      />
+    </div>
   );
 }

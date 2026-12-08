@@ -131,7 +131,7 @@ export function readForAct(
       policy,
     );
     if (!resolved.ok) throw badgeRefusal(resolved);
-    const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
+    const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId, actor.mode);
     if (!staff || staff.disabledAt !== null || ROLE_RANK[staff.role] < ROLE_RANK[MIN_ROLE])
       throw notAccepted();
     await requireDevicePolicy(ctx, scanner, staff);
@@ -256,7 +256,7 @@ export function redeemForAct(
     const { row, pinned } = await openGrant(ctx, actor, scanner, body.grant, body.act, 'redeem');
     const taken = await consume(ctx, actor, scanner, row);
     if (!taken?.staffId) throw challengeInvalid();
-    const staff = await getStaff(ctx.env.DB, actor.orgId, taken.staffId);
+    const staff = await getStaff(ctx.env.DB, actor.orgId, taken.staffId, actor.mode);
     const commit = await commitOfChallenge(ctx, actor, taken);
     if (
       !staff ||

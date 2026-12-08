@@ -25,7 +25,7 @@ export function SessionSetup({
   onDialog: (dialog: HoursDialog) => void;
 }) {
   return (
-    <Card>
+    <Card data-tour="ss-setup">
       <CardHeader title="Setup" />
       <AdmitsRow session={session} live={live} canManage={canManage} />
       <WhereRow session={session} live={live} canManage={canManage} />

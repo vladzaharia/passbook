@@ -129,6 +129,37 @@ export async function lessonStartedAt(
   return row ? { startedAt: row.started_at } : null;
 }
 
+/** When my lesson run last started, even once it is done; null when never stamped. */
+export async function lessonStampAt(
+  db: D1Database,
+  userId: string,
+  lessonId: string,
+): Promise<number | null> {
+  const row = await first<{ started_at: number | null }>(
+    db,
+    'SELECT started_at FROM user_tours WHERE user_id = ? AND tour_id = ?',
+    [userId, lessonId],
+  );
+  return row?.started_at ?? null;
+}
+
+/** When I last kept what a lesson made; null when never. Kept work is not swept after this. */
+export async function lessonKeptAt(
+  db: D1Database,
+  orgId: string,
+  userId: string,
+  lessonId: string,
+): Promise<number | null> {
+  const row = await first<{ at: number | null }>(
+    db,
+    `SELECT MAX(at) AS at FROM audit_log
+     WHERE org_id = ? AND actor_id = ? AND action = 'practice.kept'
+       AND target_type = 'lesson' AND target_id = ?`,
+    [orgId, userId, lessonId],
+  );
+  return row?.at ?? null;
+}
+
 /** Who made a pass; null when the pass is gone or made by no signed-in person. */
 export async function passCreator(
   db: D1Database,

@@ -49,6 +49,7 @@ import { shownSettings } from './session-settings.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
+import { staffScope } from './staff-usable.ts';
 
 export async function buildSession(
   context: ServiceContext,
@@ -113,7 +114,7 @@ async function sessionFor(
     actor.principal === 'admin'
       ? userNameStmt(db, actor.actor.id)
       : listStaff
-        ? staffListStmt(db, actor.orgId)
+        ? staffListStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id))
         : null;
   // Same batch, no added trip, so a failing notices query fails the session: the incident-notes migration test pins
   // the schema. Guest-facing devices (customer, kiosk, display) never get notices.
@@ -131,7 +132,9 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
+  const helpStmt = helpDeviceMayRaise(actor)
+    ? managersStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id), true)
+    : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   // A customer screen always reads them in the batch (no extra trip): a refetch after another isolate's write must not see cached defaults.
   const customerScreen =
