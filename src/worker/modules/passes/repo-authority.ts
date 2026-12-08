@@ -40,7 +40,7 @@ export function tenantPassAuthoritySql(
         AND ${developerTestOnly('o', authority.mode === 'live' ? "'live'" : "'test'")}
         AND EXISTS (SELECT 1 FROM sessions s WHERE s.id_hash = ?
           AND s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > ? AND s.idle_expires_at > ?
-          AND ${consoleSessionSql('s')})
+          AND ${consoleSessionSql('s', '?', 'm.org_id')})
         AND EXISTS (SELECT 1 FROM json_each(m.roles) r JOIN json_each(?) g ON g.value = r.value WHERE r.type = 'text')
     ))`;
   }
@@ -133,7 +133,10 @@ export function membershipCapability(membershipId: string, capability: OrgCapabi
   );
 }
 
-/** Platform-wide actions have no tenant membership, but still require a live admin session. */
+/**
+ * Platform-wide actions have no tenant membership, but still require a live admin session. STRONG only: an org
+ * sign-on session carries no `admin` role (a table CHECK), so it never proves a platform action in any org.
+ */
 export const platformAdminSessionSql = `EXISTS (
   SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
   WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active'

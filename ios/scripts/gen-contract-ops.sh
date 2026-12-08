@@ -16,6 +16,9 @@ teardown="$(awk '/export const DEVICE_MODE_TEARDOWN = \[/{on=1;next} on&&/\] as 
 [ -n "$teardown" ] || { echo "DEVICE_MODE_TEARDOWN not found" >&2; exit 1; }
 ops="$(grep -ho "op: z.literal('[A-Za-z]*')" "${contracts[@]}" | sed "s/.*('//;s/').*//" | sort -u)"
 
+pages="$(cd "$root" && node --experimental-strip-types --no-warnings -e "import('./src/shared/contracts/native-device-policy.ts').then(m=>{const p=m.DEVICE_MODE_PROFILES;for(const t of Object.keys(p))if(p[t].brightness==='page')console.log(t)})")"
+[ -n "$pages" ] || { echo "no device type owns brightness in DEVICE_MODE_PROFILES" >&2; exit 1; }
+
 quote() { sed 's/.*/        "&",/'; }
 tmp="$(mktemp)"
 {
@@ -32,6 +35,10 @@ tmp="$(mktemp)"
   echo "    /// Every op literal the native contracts declare."
   echo "    static let declared: [String] = ["
   echo "$ops" | quote
+  echo "    ]"
+  echo "    /// Device types whose profile lets the page own the backlight (brightness: 'page')."
+  echo "    static let pageBrightnessTypes: [String] = ["
+  echo "$pages" | quote
   echo "    ]"
   echo "}"
 } > "$tmp"

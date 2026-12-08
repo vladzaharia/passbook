@@ -91,6 +91,8 @@ export interface Issued {
   orgs: readonly PlatformInvitationOrgInput[];
   /** Each existing org's name, from the checks (null for a new org). */
   orgNames: readonly (string | null)[];
+  /** The access request this answers; the issue batch fails when it is no longer pending. */
+  accessRequestId: string | null;
 }
 
 /** The audit detail: what was granted, never the address. */

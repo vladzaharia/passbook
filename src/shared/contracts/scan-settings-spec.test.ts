@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  BRIGHTNESS_GROUP,
+  BRIGHTNESS_KINDS,
   BUDDY_GROUP,
   checkPresetReplaces,
   GroupKeySchema,
@@ -69,6 +71,18 @@ describe('Buddy and scenes', () => {
   });
 });
 
+describe('Brightness', () => {
+  it('is a non-presetable Org, Session and Device group on the screens that own a backlight', () => {
+    const brightness: GroupSpec = BRIGHTNESS_GROUP;
+    expect(brightness.presetable).toBe(false);
+    expect(brightness.levels).toEqual(['org', 'session', 'device']);
+    expect(BRIGHTNESS_KINDS).toEqual(['customer', 'kiosk']);
+    expect(brightness.schema.safeParse({ mode: 'fixed', fixed: 60 }).success).toBe(true);
+    expect(brightness.schema.safeParse({ mode: 'dim' }).success).toBe(false);
+    expect(overlappingPaths([BUDDY_GROUP, SCENES_GROUP, BRIGHTNESS_GROUP])).toEqual([]);
+  });
+});
+
 describe('checkPresetReplaces', () => {
   const specs = [verdict, words, routes, SCENES_GROUP, networks];
 
@@ -84,6 +98,18 @@ describe('checkPresetReplaces', () => {
       'museum: scenes is not presetable',
       'museum: no group hologram',
     ]);
+  });
+});
+
+describe('checkPresetReplaces at a level', () => {
+  it('fails a group not stored at the level the preset applies at', () => {
+    const preset = { id: 'v3', replaces: ['verdict'] };
+    expect(checkPresetReplaces([{ ...verdict, levels: ['session'] }], preset, 'device')).toEqual([
+      'v3: verdict is not stored at device',
+    ]);
+    expect(checkPresetReplaces([{ ...verdict, levels: ['session'] }], preset, 'session')).toEqual(
+      [],
+    );
   });
 });
 

@@ -129,6 +129,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE link_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING link_id AS pk`,
   webhook_endpoint_secrets: `UPDATE webhook_endpoint_secrets SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
+  org_scim_tokens: `UPDATE org_scim_tokens SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   scan_push_subscriptions: `UPDATE scan_push_subscriptions SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   wallet_credential_versions: `UPDATE wallet_credential_versions SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?

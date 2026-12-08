@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { EntitlementKey } from './entitlements.ts';
 import type { Level, ScreenCapability, ScreenKind, ScreenSection } from './scan-settings-base.ts';
+import { BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
  * Server-side merges for security groups, strictest per field. `role_max`: the lowest role ceiling
@@ -82,6 +83,18 @@ export const SCENES_GROUP = {
   schema: ScreenScenesSchema,
 } as const satisfies GroupSpec<'scenes'>;
 
+/** Kinds that carry the brightness row: the handhelds leave the backlight to the OS. */
+export const BRIGHTNESS_KINDS = ['customer', 'kiosk'] as const satisfies readonly ScreenKind[];
+/** Screen brightness (G15 section 5): one object per level, replaced whole; never filled by a preset. */
+export const BRIGHTNESS_GROUP = {
+  key: 'brightness',
+  section: 'screen',
+  paths: ['screen.brightness'],
+  levels: ['org', 'session', 'device'],
+  presetable: false,
+  schema: BrightnessSettingsSchema,
+} as const satisfies GroupSpec<'brightness'>;
+
 /** The groups shown for a draft: drops those whose `shownWhen` fails. */
 export const shownGroups = <S extends GroupSpec>(specs: readonly S[], draft: SettingsDraft) =>
   specs.filter((spec) => spec.shownWhen?.(draft) ?? true);
@@ -94,11 +107,12 @@ export interface PresetReplaces {
 
 /**
  * Why a preset cannot fill its `replaces`: an unknown group, a security group or a group that is
- * not presetable. Empty means it may. Servers check every gallery entry with it in tests.
+ * not presetable, or, given the `level` the preset applies at, a group not stored there. Empty means it may. Servers check every gallery entry with it in tests.
  */
 export const checkPresetReplaces = (
   specs: readonly GroupSpec[],
   preset: PresetReplaces,
+  level?: Level,
 ): string[] => {
   const byKey = new Map(specs.map((spec) => [spec.key, spec]));
   const problems: string[] = [];
@@ -107,6 +121,8 @@ export const checkPresetReplaces = (
     if (!spec) problems.push(`${preset.id}: no group ${key}`);
     else if (spec.security) problems.push(`${preset.id}: ${key} is a security group`);
     else if (!spec.presetable) problems.push(`${preset.id}: ${key} is not presetable`);
+    else if (level && !(spec.levels as readonly Level[]).includes(level))
+      problems.push(`${preset.id}: ${key} is not stored at ${level}`);
   }
   return problems;
 };

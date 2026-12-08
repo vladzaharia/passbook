@@ -205,6 +205,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // An enrolment's events (the account row itself is written by `include` parts, tied to {org} and {mode}).
   wallet_enrolment_events: { org: 'org_id', mode: 'mode' },
   org_entitlements: { org: 'org_id' },
+  status_incident_orgs: { org: 'org_id' }, // 0592: platform-written, restricted
   // Billing (0268): platform-written; an org's own grants never reach them (restricted purposes).
   billing_accounts: { org: 'org_id' },
   billing_subscriptions: { org: 'org_id' },

@@ -1,18 +1,17 @@
 import { z } from 'zod';
-import { EmailSchema, IdSchema, ModeSchema, PlainLineSchema, TimestampSchema } from './common.ts';
-import { GuestCodeInputSchema } from './guest-codes.ts';
+import { IdSchema, ModeSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import {
   defaultNfcReaderSettings,
   NfcReaderSettingsSchema,
   NfcReaderStatusSchema,
 } from './nfc-reader.ts';
-import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
-import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan-agreements.ts';
+import { ScanRoleSchema } from './scan.ts';
+import { KioskAgreementTextSchema } from './scan-agreements.ts';
 import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
-import { KioskHostSchema } from './scan-hosts.ts';
 import { KioskApprovalSchema } from './scan-kiosk-approval.ts';
 import { KioskScreenReadSchema } from './scan-screen.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
+import { BrightnessSettingsReadSchema, BrightnessSettingsSchema } from './screen-brightness.ts';
 
 export type { KioskApproval } from './scan-kiosk-approval.ts';
 export {
@@ -21,6 +20,18 @@ export {
   KioskApprovePinSchema,
   KioskApproveSchema,
 } from './scan-kiosk-approval.ts';
+export type { KioskStaffSession } from './scan-kiosk-bodies.ts';
+export {
+  KioskCodeSchema,
+  KioskConfirmSchema,
+  KioskHandoffRevokeParamsSchema,
+  KioskPausedSchema,
+  KioskStaffAdmitSchema,
+  KioskStaffExitSchema,
+  KioskStaffSessionSchema,
+  KioskUnpairedSchema,
+  KioskWalkInSchema,
+} from './scan-kiosk-bodies.ts';
 
 // Entitlement gates (added by billing package E15, not here): `scanning.selfCheckIn` for a kiosk,
 // `scanning.kioskWalkIn` for `walkIn` and agreements. The server enforces them with `requireEntitled`.
@@ -102,6 +113,8 @@ export const KioskDeviceSettingsSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema.default(defaultNfcReaderSettings('kiosk')),
   /** The verdict cue plays on the Lobby; off unless the admin turns it on. */
   sound: z.boolean().default(false),
+  /** The backlight (G15). Absent: the defaults, with sleep after the staffed hours. */
+  brightness: BrightnessSettingsSchema.optional(),
 });
 export type KioskDeviceSettings = z.infer<typeof KioskDeviceSettingsSchema>;
 export const KioskCreateSchema = z.strictObject({
@@ -111,9 +124,11 @@ export const KioskCreateSchema = z.strictObject({
 });
 /** `.partial()` would apply the `nfcReader` and `sound` defaults and reset them on every PATCH. */
 export const KioskPatchSchema = z.strictObject({
-  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true, sound: true })
-    .partial()
-    .extend({ nfcReader: NfcReaderSettingsSchema.optional(), sound: z.boolean().optional() }),
+  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true, sound: true }).partial().extend({
+    nfcReader: NfcReaderSettingsSchema.optional(),
+    sound: z.boolean().optional(),
+    brightness: BrightnessSettingsSchema.optional(),
+  }),
 });
 
 export const KioskScreenSchema = z.enum([
@@ -163,6 +178,8 @@ export const KioskViewSchema = z.strictObject({
   room: z.number().int().min(1).max(999).optional(),
   hostNotified: z.boolean().optional(),
   approval: KioskApprovalSchema.optional(),
+  /** On `see_desk` after a scan: an override can lift this refusal. Absent means no. */
+  overridable: z.boolean().optional(),
   /** On `see_desk` after a badge read that was not accepted. */
   staffNote: z.enum(['not_accepted', 'locked']).optional(),
   handoff: z
@@ -211,6 +228,7 @@ export const KioskConfigSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema,
   /** The Lobby plays the verdict cue. */
   sound: z.boolean(),
+  brightness: BrightnessSettingsSchema.optional(),
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
   /** Accepted here and How to scan modules (`ways` is `kioskWaysOf`). Unreadable is absent. */
@@ -224,6 +242,8 @@ export const KioskConfigReadSchema = z.object({
   walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
   /** An older server sends none: silent. */
   sound: z.boolean().catch(false),
+  /** An older server sends none, and an unreadable blob reads as absent: the defaults. */
+  brightness: BrightnessSettingsReadSchema.optional().catch(undefined),
 });
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
@@ -250,44 +270,6 @@ export const KioskLookupSchema = z.strictObject({
   value: z.string().trim().min(1).max(254),
   direction: z.literal('out').optional(),
 });
-export const KioskCodeSchema = z.strictObject({ code: GuestCodeInputSchema });
-export const KioskConfirmSchema = z.strictObject({
-  handles: z.array(z.string().min(1).max(128)).min(1).max(8),
-  /** Redeems a `kiosk_admit` grant (K-D18). */
-  approval: z.strictObject({ requestId: IdSchema }).optional(),
-});
-const DetailSchema = z.strictObject({
-  firstName: PlainLineSchema(24),
-  lastName: PlainLineSchema(40),
-  email: EmailSchema,
-  phone: PlainLineSchema(24).optional(),
-  company: PlainLineSchema(60).optional(),
-  news: z.boolean().optional(),
-});
-export const KioskWalkInSchema = z.strictObject({
-  details: DetailSchema,
-  acceptances: z.array(AgreementAcceptanceInputSchema).max(5),
-  hostId: KioskHostSchema.shape.id.optional(),
-  /** Dedupes retries only; a repeat email still gets a new pass (K-D9). */
-  idempotencyKey: z.string().min(8).max(64),
-});
-export const KioskHandoffRevokeParamsSchema = z.strictObject({ id: IdSchema });
-export const KioskStaffAdmitSchema = z.union([
-  z.strictObject({ lastRefusal: z.literal(true) }),
-  z.strictObject({ handles: z.array(z.string().min(1).max(128)).min(1).max(8) }),
-]);
-/** Exit needs a fresh PIN with the binding. */
-export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
-/** `POST|DELETE /scan/staff` and `POST /scan/device` to a kiosk: who is in and until when (`expiresAt`, null when nobody), never the staff list, workspace or session. */
-export const KioskStaffSessionSchema = z.strictObject({
-  staff: z.strictObject({ name: z.string().max(80), role: ScanRoleSchema }).nullable(),
-  expiresAt: TimestampSchema.nullable(),
-});
-export type KioskStaffSession = z.infer<typeof KioskStaffSessionSchema>;
-/** `POST …/staff/pause` and `/resume`: the state after the call. */
-export const KioskPausedSchema = z.strictObject({ paused: z.boolean() });
-/** `POST …/staff/exit`: the device token is revoked; the next call is a 401 with reason `unpaired`. */
-export const KioskUnpairedSchema = z.strictObject({ unpaired: z.literal(true) });
 
 /** Kiosk-only codes. `FEATURE_NOT_INCLUDED` is the platform's. `KIOSK_NOT_ALLOWED` is in `scan-help.ts`. */
 export const KIOSK_ERROR_STATUS = { KIOSK_NETWORK: 403, KIOSK_TOO_MANY_LOOKUPS: 429 } as const;

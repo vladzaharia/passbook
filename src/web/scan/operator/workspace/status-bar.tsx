@@ -32,7 +32,7 @@ function primaryLabelOf(): string | undefined {
   const button = document.querySelector('[data-operator-record] [data-primary]');
   if (!button) return undefined;
   const copy = button.cloneNode(true) as Element;
-  for (const cap of copy.querySelectorAll('.op-keycap')) cap.remove();
+  for (const cap of copy.querySelectorAll('.op-keycap, kbd')) cap.remove();
   return copy.textContent?.trim() || undefined;
 }
 

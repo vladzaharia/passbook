@@ -6,6 +6,8 @@ export interface LastRefusal {
   passId: string;
   reason: string;
   at: number;
+  /** The scan recorded that an override can lift it; a row from before that read as no. */
+  overridable: boolean;
 }
 
 /**
@@ -24,11 +26,12 @@ export async function lastRefusalOf(
     pass_id: string | null;
     outcome: string | null;
     reason: string | null;
+    refusal_overridable: number | null;
     at: number;
     taken: number;
   }>(
     db,
-    `SELECT q.id, q.pass_id, q.outcome, q.reason, q.at,
+    `SELECT q.id, q.pass_id, q.outcome, q.reason, q.refusal_overridable, q.at,
        EXISTS (SELECT 1 FROM scans o WHERE o.override_of = q.id AND o.outcome = 'ok'
          AND o.state = 'done' AND o.undone_at IS NULL) AS taken
      FROM scans q
@@ -38,5 +41,11 @@ export async function lastRefusalOf(
   );
   if (!row || row.taken === 1 || !row.pass_id || !row.reason) return null;
   if (row.outcome !== 'refused' && row.outcome !== 'heads_up') return null;
-  return { id: row.id, passId: row.pass_id, reason: row.reason, at: row.at };
+  return {
+    id: row.id,
+    passId: row.pass_id,
+    reason: row.reason,
+    at: row.at,
+    overridable: row.refusal_overridable === 1,
+  };
 }

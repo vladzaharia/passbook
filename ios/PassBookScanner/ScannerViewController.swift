@@ -126,6 +126,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             },
         ]
         // The persisted profile is in force before the first load; the read and the lock follow it.
+        kit.brightness.restoreAtLaunch()
         deviceMode.controller.applyPersisted()
         customerDisplay.registerAccessory(on: self)
         loadScanner()
@@ -171,6 +172,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             customerDisplay.setExternalDisplayAllowed(profile.secondaries == .preset)
             installScripts(locked: profile.navigation == .scanOnly)
             ScanOnlyNavigation.configure(webView: webView, locked: profile.navigation == .scanOnly)
+            kit.brightness.profileApplied(profile)
             // Orientation `current` is the system's: there is no per-profile rotation to apply here.
         }
         effects.teardown = { [weak self] step in
@@ -183,7 +185,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             case .dismissAuthSheet: kit.signIn.teardown()
             case .closeSecondaryWebViews: customerDisplay.setStatus(.ready)
             case .dropKeepAwake: scan.keepsAwake = false
-            case .restoreBrightness: break // SEAM: B2 restores the captured brightness here.
+            case .restoreBrightness: kit.brightness.restore()
             }
         }
         effects.wipe = { [weak self] step in
@@ -214,6 +216,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        kit.brightness.screenMayHaveChanged()
         refreshCapabilities()
     }
 
