@@ -8645,6 +8645,12 @@ type OrgsSsoRetrieveResponseDomainsItem struct {
 
 type OrgsSsoRetrieveResult = OrgsSsoRetrieveResponse
 
+type OrgsSsoTestResponse struct {
+	URL string `json:"url"`
+}
+
+type OrgsSsoTestResult = OrgsSsoTestResponse
+
 type OrgsSsoUpdateBody = OrgsSsoUpdateParams
 
 type OrgsSsoUpdateParams struct {

@@ -3945,6 +3945,15 @@ func (r *OrgsSsoResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+// Test Start a test sign-in through the identity provider. Open the returned link in a browser; a pass records the test and signs no one in. `POST /api/v1/orgs/{id}/sso/test`
+func (r *OrgsSsoResource) Test(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoTestResult, error) {
+	var out OrgsSsoTestResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/test"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only. `PUT /api/v1/orgs/{id}/sso`
 func (r *OrgsSsoResource) Update(ctx context.Context, id string, body *OrgsSsoUpdateBody, opts ...RequestOption) (*OrgsSsoUpdateResult, error) {
 	var out OrgsSsoUpdateResult

@@ -419,6 +419,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:id/invitations/:invitationId/resend",
         "POST /api/v1/orgs/:id/scim-token",
         "POST /api/v1/orgs/:id/sso/check",
+        "POST /api/v1/orgs/:id/sso/test",
         "POST /api/v1/orgs/:id/status",
         "POST /api/v1/orgs/:orgId/brands",
         "POST /api/v1/orgs/:orgId/close",

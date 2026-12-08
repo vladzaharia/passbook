@@ -8560,6 +8560,28 @@
   }
  },
  {
+  "id": "orgs.testOrgSso",
+  "call": "orgs.sso.test",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/test",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "url": "x"
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,

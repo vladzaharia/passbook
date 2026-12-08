@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "GET /auth/org-sso/{slug}/start new operation",
+      "class": "additive",
+      "operationId": "auth.getAuthOrgSsoBySlugStart",
+      "op": "GET /auth/org-sso/{slug}/start",
+      "change": "new operation",
+      "note": "Browser start of an org sign-on, by org slug."
+    },
+    {
+      "key": "GET /auth/org-sso/callback new operation",
+      "class": "additive",
+      "operationId": "auth.getAuthOrgSsoCallback",
+      "op": "GET /auth/org-sso/callback",
+      "change": "new operation",
+      "note": "Browser callback of an org sign-on."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/test new operation",
+      "class": "additive",
+      "operationId": "orgs.testOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/test",
+      "change": "new operation",
+      "note": "Starts a test sign-in through the org's identity provider; returns the link to open."
+    }
+  ]
+}

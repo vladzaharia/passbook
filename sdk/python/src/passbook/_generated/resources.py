@@ -3627,6 +3627,14 @@ class OrgsSsoResource:
         """Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/sso", result=m.OrgsSsoRetrieveResult, **opts)
 
+    def test(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoTestResult:
+        """Start a test sign-in through the identity provider. Open the returned link in a browser; a pass records the test and signs no one in. `POST /api/v1/orgs/{id}/sso/test`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/test", result=m.OrgsSsoTestResult, **opts)
+
     def update(
         self,
         id: str,

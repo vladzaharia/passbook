@@ -49,6 +49,9 @@ POST /auth/logout
 POST /auth/logout
 GET /auth/breakglass
 POST /auth/breakglass
+ALL /auth/*
+GET /auth/org-sso/:slug/start
+GET /auth/org-sso/callback
 ALL /api/v1/session/*
 GET /api/v1/session
 ALL /api/v1/me/data-requests/*
@@ -622,6 +625,11 @@ POST /api/v1/orgs/:id/sso/check
 POST /api/v1/orgs/:id/sso/check
 POST /api/v1/orgs/:id/sso/check
 POST /api/v1/orgs/:id/sso/check orgSso:scoped
+ALL /api/v1/orgs/*
+POST /api/v1/orgs/:id/sso/test
+POST /api/v1/orgs/:id/sso/test
+POST /api/v1/orgs/:id/sso/test
+POST /api/v1/orgs/:id/sso/test orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
 ALL /api/v1/orgs/:id/*

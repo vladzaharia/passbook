@@ -579,6 +579,13 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
+  "auth get /org-sso/callback": [
+    "EMAIL_CONFLICT",
+    "FORBIDDEN",
+    "ORG_SSO_IDENTITY_CONFLICT",
+    "ORG_SSO_UNAVAILABLE"
+  ],
+  "auth get /org-sso/{slug}/start": [],
   "auth get /sign-in/continue": [],
   "auth get /step-up/done": [],
   "auth post /breakglass": [
@@ -6057,6 +6064,19 @@
     "ORG_FORBIDDEN",
     "ORG_SSO_DOMAIN_TAKEN",
     "ORG_SSO_LIVE_ONLY",
+    "ORG_SSO_PERSONAL_ORG",
+    "ORG_SSO_SCOPE",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "orgs post /{id}/sso/test": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_SSO_LIVE_ONLY",
+    "ORG_SSO_NOT_CONFIGURED",
     "ORG_SSO_PERSONAL_ORG",
     "ORG_SSO_SCOPE",
     "SANDBOX_TEST_ONLY",

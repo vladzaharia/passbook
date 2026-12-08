@@ -1140,6 +1140,8 @@ __all__ = [
     "OrgsSsoRetrieveResponse",
     "OrgsSsoRetrieveResponseDomainsItem",
     "OrgsSsoRetrieveResult",
+    "OrgsSsoTestResponse",
+    "OrgsSsoTestResult",
     "OrgsSsoUpdateBody",
     "OrgsSsoUpdateParams",
     "OrgsSsoUpdateResponse",
@@ -11291,6 +11293,9 @@ class OrgsSsoRetrieveResponseDomainsItem(_Model):
     verifiedAt: int | None
     lastCheckedAt: int | None
     state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoTestResponse(_Model):
+    url: str
 
 class OrgsSsoUpdateParams(_Model):
     issuer: str
@@ -31279,6 +31284,8 @@ OrgsScimTokenRevokeResult = OrgsScimTokenRevokeResponse
 OrgsSsoCheckResult = OrgsSsoCheckResponse
 
 OrgsSsoRetrieveResult = OrgsSsoRetrieveResponse
+
+OrgsSsoTestResult = OrgsSsoTestResponse
 
 OrgsSsoUpdateBody = OrgsSsoUpdateParams
 

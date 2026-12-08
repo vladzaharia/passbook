@@ -459,5 +459,10 @@
       "checked": 4,
       "current": 16
     }
+  },
+  "orgs.testOrgSso": {
+    "response": {
+      "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+    }
   }
 }

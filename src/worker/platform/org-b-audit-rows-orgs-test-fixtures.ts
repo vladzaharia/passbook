@@ -74,6 +74,7 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
       scopeRefused: true,
     },
     { method: 'POST', path: `${o}/sso/check`, scopeRefused: true },
+    { method: 'POST', path: `${o}/sso/test`, scopeRefused: true },
     { method: 'GET', path: `${o}/usage` },
     { method: 'GET', path: `${o}/usage/daily?meter=passes_issued` },
     { method: 'POST', path: `${o}/brand-assets`, body: { slot: 'logo', png } },

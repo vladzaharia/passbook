@@ -46427,6 +46427,18 @@
           "current"
         ]
       },
+      "OrgsSsoTestResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
       "MembershipsListResponse": {
         "type": "object",
         "properties": {
@@ -168541,6 +168553,81 @@
         ]
       }
     },
+    "/auth/org-sso/{slug}/start": {
+      "get": {
+        "summary": "Start org sign-on",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthOrgSsoBySlugStart",
+        "x-sdk": {
+          "resource": "auth.orgSso",
+          "method": "start",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "NOT_FOUND",
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/auth/org-sso/callback": {
+      "get": {
+        "summary": "Org sign-on callback",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthOrgSsoCallback",
+        "x-sdk": {
+          "resource": "auth.orgSso",
+          "method": "callback",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "EMAIL_CONFLICT",
+          "FORBIDDEN",
+          "ORG_SSO_IDENTITY_CONFLICT",
+          "ORG_SSO_UNAVAILABLE",
+          "RATE_LIMITED"
+        ]
+      }
+    },
     "/api/v1/session": {
       "get": {
         "summary": "Current session, roles and CSRF token",
@@ -191388,6 +191475,91 @@
           "ORG_FORBIDDEN",
           "ORG_SSO_DOMAIN_TAKEN",
           "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/test": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start a test sign-in through the identity provider. Open the returned link in a browser; a pass records the test and signs no one in.",
+        "operationId": "orgs.testOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoTestResponse"
+                },
+                "example": {
+                  "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "test"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
           "ORG_SSO_PERSONAL_ORG",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",

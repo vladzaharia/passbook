@@ -171,6 +171,18 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthOrgSsoBySlugStart": {
+    "resource": "auth.orgSso",
+    "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthOrgSsoCallback": {
+    "resource": "auth.orgSso",
+    "method": "callback",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcStart": {
     "resource": "auth.oidc",
     "method": "start",
@@ -1614,6 +1626,10 @@
   "orgs.checkOrgSso": {
     "resource": "orgs.sso",
     "method": "check"
+  },
+  "orgs.testOrgSso": {
+    "resource": "orgs.sso",
+    "method": "test"
   },
   "orgs.postOrgs": {
     "resource": "platform.orgs",

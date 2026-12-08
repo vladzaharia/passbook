@@ -19,6 +19,9 @@ import { isPlatformKeysOwn, platformKeyOf, signInLevelOf } from './sign-in-guard
 
 /** Open to anyone on purpose: a capability URL, a provider signature or a sign-in step is the route's own credential. */
 const PUBLIC = [
+  // Org sign-on: the start redirects to the org's identity provider; the callback is bound to the flow by cookie, state and issuer.
+  'GET /auth/org-sso/:slug/start',
+  'GET /auth/org-sso/callback',
   // The site's Request access form: same origin, honeypot and two rate limits; it stores the request and mails PassBook's inbox.
   'POST /access',
   // The site's pages and sitemap: static, public, no data.

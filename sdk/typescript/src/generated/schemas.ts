@@ -7407,6 +7407,10 @@ export type OrgsSsoRetrieveResponse = {
   updatedAt: number;
 };
 
+export type OrgsSsoTestResponse = {
+  url: string;
+};
+
 export type OrgsSsoUpdateParams = {
   issuer: string;
   clientId: string;

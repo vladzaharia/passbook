@@ -1764,6 +1764,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.sso.test", "POST", "/api/v1/orgs/id1/sso/test", false,
+		"", `{"url":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Test(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

@@ -6297,6 +6297,15 @@
       ]
     },
     {
+      "code": "ORG_SSO_IDENTITY_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_LIVE_ONLY",
       "statuses": [
         403
@@ -6324,6 +6333,15 @@
       ]
     },
     {
+      "code": "ORG_SSO_PROVIDER_UNREACHABLE",
+      "statuses": [
+        502
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_SCOPE",
       "statuses": [
         403
@@ -6340,6 +6358,15 @@
       ],
       "modules": [
         "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_UNAVAILABLE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
       ]
     },
     {
