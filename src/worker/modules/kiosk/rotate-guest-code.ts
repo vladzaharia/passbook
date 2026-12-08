@@ -58,6 +58,9 @@ export async function rotateGuestCode(
       });
       swapGuestRow(g, oldId, planned, ctx.clock.now());
       await g.commit();
+      // The swap lands only while the old row is live and unexpired: a row revoked meanwhile is not revived.
+      if ((await liveGuestRow(ctx.env.DB, pass.orgId, pass.id))?.id !== planned.id)
+        throw new ConflictError('The guest code changed meanwhile. Try again.', 'PASS_CONFLICT');
       return planned;
     },
   );

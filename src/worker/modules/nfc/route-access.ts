@@ -2,6 +2,7 @@ import type { OrgCapability } from '../../../shared/contracts/org-membership.ts'
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { tenantPrincipal } from '../passes/repo-authority.ts';
 import { passInTenantLimits } from './repo-tag-bindings.ts';
@@ -24,7 +25,7 @@ export async function actingIn(
   const ctx = serviceContext(c);
   const auth = c.var.auth;
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw notFound();
+  if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw notFound();
   return { ctx, authority: await tenantAuthorityOf(ctx, auth, orgId, capability) };
 }
 

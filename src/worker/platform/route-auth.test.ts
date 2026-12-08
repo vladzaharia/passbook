@@ -333,6 +333,7 @@ describe('mintable scopes', () => {
       'identities:write',
       'org:read',
       'org:write',
+      'org:sso',
       'wallet:write',
       'scanning:write',
       'scan-setup:read',

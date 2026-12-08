@@ -6,6 +6,7 @@ import { type AuthContext, assertOrgAccess, modeOf } from '../../platform/auth.t
 import { ConflictError, ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf, tenantKeyScopeOf } from '../passes/http.ts';
 import { listEligibleReleases } from './repo-eligible.ts';
 
@@ -34,7 +35,7 @@ export async function eligibleTemplates(
     if (scope !== 'templates:read' && scope !== 'passes:read') throw new ForbiddenError();
     capability = scope;
   } else {
-    const membership = await getOrgAccess(ctx, auth.userId, query.orgId);
+    const membership = await getOrgAccess(ctx, orgActorOf(auth), query.orgId);
     if (membership?.capabilities.includes('templates:read')) capability = 'templates:read';
     else if (membership?.capabilities.includes('passes:read')) capability = 'passes:read';
     else throw new ForbiddenError();

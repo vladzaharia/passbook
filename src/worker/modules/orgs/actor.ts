@@ -17,6 +17,7 @@ import {
   tenantPrincipal,
 } from '../passes/repo-authority.ts';
 import { requireOrgCapability } from './access.ts';
+import { orgActorOf } from './org-actor.ts';
 import * as repo from './repo-members.ts';
 
 type ApiScope = z.infer<typeof ApiScopeSchema>;
@@ -49,7 +50,7 @@ export async function managerOf(
       principal: { kind: 'platform', userId: auth.userId, sessionIdHash: auth.sessionId, orgId },
       checks: [],
     };
-  const membership = await requireOrgCapability(ctx, auth.userId, orgId, 'members:manage');
+  const membership = await requireOrgCapability(ctx, orgActorOf(auth), orgId, 'members:manage');
   return {
     principal: {
       kind: 'membership',
@@ -66,7 +67,7 @@ export async function managerOf(
  * it) and proves the route's `capability`. A key must be Live, of this org, and hold the scope behind `capability`,
  * checked here and again in the grant. Keys of no org and Test keys never get here.
  */
-export async function orgActorOf(
+export async function requireOrgActorFor(
   ctx: ServiceContext,
   auth: AuthContext,
   orgId: string,

@@ -320,6 +320,32 @@ final class DeviceModeControllerTests: XCTestCase {
         .type(deviceId: device, orgId: org, type: type, configEpoch: epoch, suspended: suspended, replaces: replaces)
     }
 
+    func testThePageResetOfAnExchangeLoadLeavesItsBindingCookieAlone() async {
+        let (handler, _, _, _, log, _) = make()
+        let auth = FakeAuthSession(), web = FakeWebPort()
+        let secrets = SignInSecrets.generate { Data(repeating: 7, count: $0) }
+        let signIn = SignInHandler(auth: auth, port: web, makeSecrets: { secrets })
+        signIn.attach(BridgeContext(emitter: RecordingEmitter()))
+        handler.effects.teardown = { step in
+            log.teardowns.append(step)
+            signIn.applyTeardown(step)
+        }
+        auth.immediate = .callback(URL(string: "https://passbook.mobile/auth/native/return?code=\(String(repeating: "C", count: 43))&state=\(secrets.state)")!)
+        signIn.handle(BridgeMessage(op: "signIn", version: 2, body: ["version": 2, "op": "signIn", "id": "s1", "next": "/scan"],
+                                    ready: true, wireVersion: 2, inForeground: true), reply: RecordingEmitter())
+        await signIn.running?.value
+        XCTAssertEqual(web.loads.count, 1)
+        // The exchange navigation starts; the router calls the handlers in registration order, sign-in first.
+        signIn.pageStarted()
+        handler.pageStarted()
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertTrue(log.teardowns.contains(.dismissAuthSheet))
+        XCTAssertEqual(web.clears, 0)
+        signIn.pageLoaded()
+        for _ in 0..<500 where web.clears == 0 { await Task.yield() }
+        XCTAssertEqual(web.clears, 1)
+    }
+
     func testAReplacementReadRebindsTheLockWithoutAWipe() async {
         let (handler, store, _, lock, log, _) = make(read: type(.kiosk, device: "dev-2", epoch: 9, replaces: "dev-1"))
         await handler.controller.refresh(id: "r")

@@ -1,6 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../../lib/test-utils.tsx';
 import { sessionFixture } from '../boot/session.test-support.ts';
-import { callManagerAvailable, callStatusOf, isHelpOff } from './use-call-manager.ts';
+import {
+  callManagerAvailable,
+  callStatusOf,
+  isHelpOff,
+  NONE_HOLD_MS,
+  useCallManager,
+} from './use-call-manager.ts';
+import type { UseHelp } from './use-help.ts';
 
 const ready = (over: Parameters<typeof sessionFixture>[0] = {}) =>
   sessionFixture({ state: 'ready', approvals: true, help: { available: true }, ...over });
@@ -43,5 +52,33 @@ describe('isHelpOff', () => {
     expect(isHelpOff({ code: 'HELP_FORBIDDEN' })).toBe(true);
     expect(isHelpOff({ code: 'HELP_LIMIT' })).toBe(false);
     expect(isHelpOff(new Error('x'))).toBe(false);
+  });
+});
+
+describe('useCallManager with nobody to answer', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const help = (scannerHelp: { s: string }, cancel: () => Promise<void>) =>
+    ({
+      store: { cancelScannerHelp: cancel },
+      snapshot: { scannerHelp, mine: [] },
+    }) as unknown as UseHelp;
+
+  it('says so at once, releases the request, and folds after the hold', async () => {
+    const cancel = vi.fn(async () => undefined);
+    const { result, rerender } = renderHook((p: UseHelp) => useCallManager(p), {
+      initialProps: help({ s: 'none' }, cancel),
+    });
+    expect(result.current.status).toBe('none');
+    await act(async () => undefined);
+    expect(cancel).toHaveBeenCalledTimes(1);
+    // The server's answer to the cancel: the request is gone from the screen's view.
+    rerender(help({ s: 'cancelled' }, cancel));
+    expect(result.current.status).toBe('none');
+    act(() => vi.advanceTimersByTime(NONE_HOLD_MS - 1));
+    expect(result.current.status).toBe('none');
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current.status).toBe('idle');
   });
 });

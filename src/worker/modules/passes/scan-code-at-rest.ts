@@ -42,7 +42,7 @@ export const SCAN_CODE_SENTINEL = SCAN_CODE_KIND.sentinel;
 /** The guest slot's kind: the value is derived at emit from the pass's guest row, so storage holds only this. */
 export const GUEST_CODE_KIND: SecretKind = {
   sentinel: '[[pb-guest-code]]',
-  reserved: () => new ValidationError('That value is reserved.', [], 'SCAN_CODE_RESERVED'),
+  reserved: () => new ValidationError('That value is reserved.', [], 'GUEST_CODE_RESERVED'),
 };
 export const GUEST_CODE_SENTINEL = GUEST_CODE_KIND.sentinel;
 

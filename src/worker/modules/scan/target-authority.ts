@@ -2,6 +2,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 
 type Capability = Parameters<typeof tenantAuthorityOf>[3];
@@ -17,7 +18,7 @@ async function targetAuthority(
   const outsider =
     auth.kind === 'api_key'
       ? auth.orgId !== orgId
-      : auth.kind === 'session' && !(await getOrgAccess(ctx, auth.userId, orgId));
+      : auth.kind === 'session' && !(await getOrgAccess(ctx, orgActorOf(auth), orgId));
   if (outsider) {
     throw kind === 'scanner'
       ? new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND')

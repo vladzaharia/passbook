@@ -22,6 +22,7 @@ import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from '../scan/credential-once.ts';
 import { chargedKeysetWrite, orgOf } from '../scan/key-credentials.ts';
@@ -61,7 +62,7 @@ async function acting(
     return { ctx, authority: await tenantAuthorityOf(ctx, auth, orgId, 'org:manage') };
   }
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw missing();
+  if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw missing();
   return { ctx, authority: await tenantAuthorityOf(ctx, auth, orgId, capability) };
 }
 
