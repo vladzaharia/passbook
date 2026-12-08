@@ -105,6 +105,7 @@ export const SCAN_BECAUSE_COPY: Readonly<Record<ScanBecause, string>> = {
   'help.admins': 'No managers, so admins respond.',
   'approvals.managers': 'Managers approve.',
   'approvals.admins': 'No managers, so admins approve.',
+  'accepted.none': 'No value is allowed at every level. Widen one.',
   'session.recipe': "From the door's starting point.",
   'template.codes': "Limited to the pass type's codes.",
   'admits.templates': 'Admits the pass types you chose.',
