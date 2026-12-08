@@ -426,4 +426,45 @@ describe('door actions', () => {
     expect(done.cmds).toContainEqual({ c: 'beat', beat: 'rewind' });
     expect(done.state.recent[0]?.undoable).toBe(false);
   });
+
+  describe('an undo that asks for the PIN', () => {
+    const scanId = fixtureOutcome().scanId ?? '';
+    function asked() {
+      const { state, key } = sent();
+      const v = step(state, answerOf(key), at(100));
+      const u = step(v.state, { type: 'undo', scanId }, at(200));
+      const undoKey = u.state.undo?.key ?? '';
+      const f = step(u.state, { type: 'fail', key: undoKey, error: 'pin_required' }, at(300));
+      return { f, undoKey };
+    }
+
+    it('keeps the session and the sheet, and wipes nothing', () => {
+      const { f } = asked();
+      expect(f.state.block).toBeNull();
+      expect(f.state.undo?.pin).toEqual({});
+      expect(f.cmds.map((c) => c.c)).not.toContain('block');
+    });
+
+    it('resends the undo with the PIN', () => {
+      const { f } = asked();
+      const r = step(f.state, { type: 'undo', scanId, approval: { staffId: 's1', pin: '482917' } });
+      expect(cmdsOf(r.cmds, 'undo')[0]).toMatchObject({
+        approval: { staffId: 's1', pin: '482917' },
+      });
+      expect(r.state.undo?.pin).toBeDefined();
+    });
+
+    it('a wrong PIN keeps the sheet with the tries left', () => {
+      const { f, undoKey } = asked();
+      const r = step(f.state, { type: 'fail', key: undoKey, error: 'pin_invalid', triesLeft: 2 });
+      expect(r.state.undo?.pin?.note).toEqual({ triesLeft: 2 });
+    });
+
+    it('cancel clears it with the normal failure and leaves the session alone', () => {
+      const { f } = asked();
+      const r = step(f.state, { type: 'undo.cancel' });
+      expect(r.state.undo).toBeNull();
+      expect(r.state.block).toBeNull();
+    });
+  });
 });

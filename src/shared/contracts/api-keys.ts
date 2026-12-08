@@ -80,6 +80,7 @@ export const MINTABLE_SCOPES = [
   'org:sso',
   'wallet:write',
   'scanning:write',
+  'screen-art:write',
   'scan-setup:read',
   'scanning:admin',
   'nfc:keys',
@@ -118,6 +119,7 @@ export const TEST_ONLY_SCOPES = [
 /** Billing has no mode, so a Test key never holds `billing:write`; only a Live key does. */
 export const LIVE_ONLY_SCOPES = [
   'billing:write',
+  'screen-art:write',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Template scopes act as the key's creator: a key with no human creator (a platform key, a child) never holds them. */
 export const TEMPLATE_ACT_AS_SCOPES = [

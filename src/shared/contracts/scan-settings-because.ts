@@ -25,6 +25,19 @@ export const SCAN_BECAUSE = [
   'help.admins',
   'session.recipe',
   'template.codes',
+  'admits.templates',
+  'admits.event',
+  'hours.always',
+  'hours.org',
+  'hours.event',
+  'areas.none',
+  'areas.capacity',
+  'type.proposed_scanner',
+  'type.proposed_operator',
+  'type.proposed_guest',
+  'approvals.managers',
+  'approvals.admins',
+  'accepted.none',
 ] as const;
 export const ScanBecauseSchema = z.enum(SCAN_BECAUSE);
 export type ScanBecause = z.infer<typeof ScanBecauseSchema>;

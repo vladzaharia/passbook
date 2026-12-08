@@ -21,7 +21,11 @@ export function requireFreshReach(
   action: ScanReachFreshAction,
 ): void {
   const device = actor.scanner;
-  if (!FRESH.has(action) || !device || device.ownership !== 'shared' || !actor.staff) return;
+  if (!FRESH.has(action) || !device || !actor.staff) return;
+  // A Personal device keeps the idle rule, except a staff-link one: its binding outlives idle, so it proves nothing.
+  // A Manager signed in by PIN alone is asked as well: their role comes back only with the PIN.
+  if (device.ownership !== 'shared' && device.staffVia !== 'link' && device.staffPinKind !== 'door')
+    return;
   const at = device.staffConfirmedAt;
   if (at !== null && ctx.clock.now() - at <= SHARED_REACH_CONFIRM_MS) return;
   ctx.log.info('scan.reach.confirm_required', {

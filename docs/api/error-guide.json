@@ -3221,6 +3221,12 @@
     "fix": "Ask an admin to reset the PIN in the Staff tab.",
     "retryable": false
   },
+  "STAFF_PIN_REQUIRED": {
+    "title": "PIN needed",
+    "when": "A step-up on a door manager's device came without the manager's PIN.",
+    "fix": "Send the manager's PIN with the step-up.",
+    "retryable": false
+  },
   "STAFF_PIN_RESET_NOT_REQUIRED": {
     "title": "PIN does not need replacing",
     "when": "The signed-in person's PIN is not flagged for a reset.",

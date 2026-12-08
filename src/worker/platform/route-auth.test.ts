@@ -317,7 +317,7 @@ describe('scope map', () => {
 describe('mintable scopes', () => {
   const body = { orgId: 'org-1', name: 'k', scopes: ['passes:read'] };
   // `scanning:write` joined when POST /templates/{id}/scan-setup began to accept it (WP4); `api-keys:write` when
-  // the key routes began to accept a key (WP6); `scan-setup:read` when GET /scan-setups did; `nfc:keys` when the keyset routes began to accept a key; `nfc:program` when the tag program routes did; `nfc:read` and `nfc:write` when the tag routes did. `templates:write`, `templates:review` and `templates:publish` when Test keys began to release templates; `audit:read` when the org audit routes began to accept a key; `members:read` and `members:write` when the developer invitation routes did; `identities:write` when the managed identity routes and retire did; `connections:credentials` and `webhooks:read` when the connection trust guard and the webhook read routes did.
+  // the key routes began to accept a key (WP6); `scan-setup:read` when GET /scan-setups did; `nfc:keys` when the keyset routes began to accept a key; `nfc:program` when the tag program routes did; `nfc:read` and `nfc:write` when the tag routes did. `templates:write`, `templates:review` and `templates:publish` when Test keys began to release templates; `audit:read` when the org audit routes began to accept a key; `members:read` and `members:write` when the developer invitation routes did; `identities:write` when the managed identity routes and retire did; `connections:credentials` and `webhooks:read` when the connection trust guard and the webhook read routes did; `screen-art:write` when the screen art poster routes did (SA0, SA2).
   it('are a subset of the scopes, and today they are exactly the ones that existed, plus the template write, review and publish, brand kit, scanning setup and key management ones', () => {
     expect([...MINTABLE_SCOPES]).toEqual([
       ...Object.keys(LEGACY_SCOPE_CAPABILITY).flatMap((scope) =>
@@ -336,6 +336,7 @@ describe('mintable scopes', () => {
       'org:sso',
       'wallet:write',
       'scanning:write',
+      'screen-art:write',
       'scan-setup:read',
       'scanning:admin',
       'nfc:keys',
@@ -380,7 +381,13 @@ describe('mintable scopes', () => {
     // scope; the service answers 404 for a kind the key's scopes do not reach). Its money routes are platform-only until C7.
     // `scans:write` and `assistant:run` are terminal scopes: their own guards check them (scan guard-api-key.ts, the assistant's run authority), not a route rule.
     // `zapier:hooks` is the same: the `/api/v1/zapier` guard checks it (`modules/zapier/routes.ts`, from N1-2), not a route rule.
-    const terminal = new Set<string>(['scans:write', 'assistant:run', 'zapier:hooks']);
+    // `screen-art:write` too: the poster routes' own guard checks it (`modules/screen-art/routes-posters.ts`), not a route rule.
+    const terminal = new Set<string>([
+      'scans:write',
+      'assistant:run',
+      'zapier:hooks',
+      'screen-art:write',
+    ]);
     const unaccepted = MINTABLE_SCOPES.filter(
       (s) => !named.has(s) && !terminal.has(s) && s !== MONEY_PLATFORM_SCOPE,
     );

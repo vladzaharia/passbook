@@ -25,6 +25,8 @@ export const ACCEPTED_PASS_CAP = 12;
 const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 /** A stored image asset, by sha-256. The art route serves only shas listed in the caller's own `ScreenInfo`. */
 export const ScreenShaSchema = z.string().regex(/^[0-9a-f]{64}$/);
+/** Most posters a screen lists. */
+export const SCREEN_POSTER_CAP = 5;
 const KeySchema = z.string().regex(/^[0-9a-f]{16}$/);
 
 const acceptedPassShape = {
@@ -45,6 +47,17 @@ const acceptedPassShape = {
 export const ScreenAcceptedPassSchema = z.strictObject(acceptedPassShape);
 export type ScreenAcceptedPass = z.infer<typeof ScreenAcceptedPassSchema>;
 
+/** An org poster a screen may fetch: sha, stored size, and the cover-crop focus in percent. */
+export const ScreenPosterSchema = z.strictObject({
+  sha: ScreenShaSchema,
+  w: z.number().int().min(1).max(2560),
+  h: z.number().int().min(1).max(2560),
+  fx: z.number().int().min(0).max(100),
+  fy: z.number().int().min(0).max(100),
+});
+export type ScreenPoster = z.infer<typeof ScreenPosterSchema>;
+export const ScreenPosterReadSchema = z.object(ScreenPosterSchema.shape);
+
 const screenInfoShape = {
   /** A hash of the canonical rest (`canonicalScreenInfo`): a screen redraws its modules only when it changes. */
   rev: KeySchema,
@@ -62,6 +75,8 @@ const screenInfoShape = {
    * accepted. Not `marks`, which lists verdict icon mask shas. Absent reads as false.
    */
   liveCodeMark: z.boolean().optional(),
+  /** The org's poster images for idle (art store). Absent reads as none; at most five. */
+  posters: z.array(ScreenPosterSchema).max(SCREEN_POSTER_CAP).optional(),
 };
 export const ScreenInfoSchema = z.strictObject(screenInfoShape);
 export type ScreenInfo = z.infer<typeof ScreenInfoSchema>;
@@ -75,6 +90,7 @@ export const ScreenAcceptedPassReadSchema = z.object(acceptedPassShape);
 export const ScreenInfoReadObjectSchema = z.object({
   ...screenInfoShape,
   liveCodeMark: z.boolean().default(false),
+  posters: z.array(ScreenPosterReadSchema).max(SCREEN_POSTER_CAP).optional().catch(undefined),
   passes: z.array(ScreenAcceptedPassReadSchema).max(ACCEPTED_PASS_CAP),
 });
 export const ScreenInfoReadSchema = ScreenInfoReadObjectSchema.optional().catch(undefined).meta({
@@ -130,5 +146,16 @@ export function canonicalScreenInfo(info: Omit<ScreenInfo, 'rev'>): string {
     ways: info.ways,
     marks: info.marks,
     ...(info.liveCodeMark ? { liveCodeMark: true } : {}),
+    ...(info.posters?.length
+      ? {
+          posters: info.posters.map((poster) => ({
+            sha: poster.sha,
+            w: poster.w,
+            h: poster.h,
+            fx: poster.fx,
+            fy: poster.fy,
+          })),
+        }
+      : {}),
   });
 }

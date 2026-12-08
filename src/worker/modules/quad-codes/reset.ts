@@ -18,6 +18,7 @@ import {
   type QuadReset,
   touchReset,
 } from './repo-reset.ts';
+import { countResetGuests } from './repo-reset-guest.ts';
 
 /** An open run no page has touched for this long is taken for stopped, and a start resumes it. */
 export const RESET_STALE_MS = 15 * 60 * 1000;
@@ -81,7 +82,9 @@ export async function startQuadReset(
     mode,
     startedAt: now,
     finishedAt: null,
-    total: await countResetPasses(ctx.env.DB, orgId, mode, now),
+    total:
+      (await countResetPasses(ctx.env.DB, orgId, mode, now)) +
+      (await countResetGuests(ctx.env.DB, orgId, mode, now)),
     done: 0,
     failed: 0,
     cursor: '',

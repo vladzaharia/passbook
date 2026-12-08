@@ -28,10 +28,13 @@ const autoDeviceShape = {
   lookup: z.union([z.boolean(), Auto]).optional(),
   showPhoto: z.union([z.boolean(), Auto]).optional(),
 };
+/** D13: a door may force sign-in on or derive it; only the org may turn it off. */
+export const DOOR_SIGN_IN_ORG_ONLY = 'Only the org can turn staff sign-in off.';
+
 /** Door-only: sign-in, Greenlight and Call manager. An org may force `staffSignIn` on. */
-const autoDoorShape = {
+export const autoDoorShape = {
   ...autoDeviceShape,
-  staffSignIn: z.union([z.boolean(), Auto]).optional(),
+  staffSignIn: z.union([z.literal(true), Auto], { error: DOOR_SIGN_IN_ORG_ONLY }).optional(),
   greenlight: z.union([z.boolean(), Auto]).optional(),
   help: z.union([z.boolean(), Auto]).optional(),
 };

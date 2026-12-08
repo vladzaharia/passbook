@@ -14,6 +14,7 @@ import { AppError } from '../../platform/errors.ts';
 import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { rotateGuestRow } from '../quad-codes/repo-guest.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
@@ -141,6 +142,16 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
     upsertScanCodeSeal(g, w.id, w.scanCodeDigest, w.expectedVersion + 1, w.scanCodeSeal);
   if (w.quad && w.scanCodeDigest)
     rotateQuadRow(g, w.quad, w.scanCodeDigest, w.expectedVersion + 1, ctx.clock.now());
+  if (w.quad?.guest && w.scanCodeDigest)
+    rotateGuestRow(
+      g,
+      w.id,
+      w.quad.guest.plan,
+      w.scanCodeDigest,
+      w.expectedVersion + 1,
+      ctx.clock.now(),
+      w.quad.guest.from,
+    );
   try {
     if (w.commit) {
       const done = await w.commit.add(g, {
