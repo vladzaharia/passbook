@@ -81,10 +81,34 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
               event: 'tagSession',
               id: m.id,
               session: 'tag-session-1',
-              tag: { uid, tech: 'isodep', ndef: { type: 'U', url: 'https://example.com/' } },
+              tag: { uid, tech: 'isodep', ndef: { type: 'U', value: 'https://example.com/' } },
             });
+          } else if (m.op === 'tagSessionHold') {
+            reply({
+              event: 'tagSessionHold',
+              id: m.id,
+              session: m.session,
+              intent: m.intent,
+              lock: 'none',
+              expiresAt: m.expiresAt,
+            });
+          } else if (m.op === 'readerArm') {
+            if (m.intent === 'program')
+              reply({
+                event: 'readerHold',
+                reader: m.reader,
+                intent: 'program',
+                session: m.session,
+                lock: 'none',
+                expiresAt: m.expiresAt,
+              });
           } else if (m.op === 'apdu' || m.op === 'readerApdu') {
-            void Promise.all((m.apdus as string[]).map((f) => simApdu(f))).then((responses) =>
+            // The reader answers its own GET UID pseudo-APDU; the tag never sees it.
+            const frame = (f: string) =>
+              f.toUpperCase() === 'FFCA000000'
+                ? Promise.resolve(`${uid.toUpperCase()}9000`)
+                : simApdu(f);
+            void Promise.all((m.apdus as string[]).map(frame)).then((responses) =>
               reply({
                 event: m.op,
                 id: m.id,
