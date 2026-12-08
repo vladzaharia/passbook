@@ -7509,6 +7509,7 @@ export type PassDetail = {
     cap?: "org" | "recipient";
   };
   reissueRequired: boolean;
+  quadCode?: string | null;
   pushBudget?: {
     used: number;
     limit: number;
@@ -10166,6 +10167,7 @@ export type PassesPrintsCreateResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
   code: string;
 };
 
@@ -10182,6 +10184,7 @@ export type PassesPrintsListResponse = {
     voidCause: string | null;
     claimedAt: number | null;
     size?: string;
+    quadCode?: string | null;
   }>;
   size?: string;
 };
@@ -10198,6 +10201,7 @@ export type PassesPrintsMarkDrawnResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -10212,6 +10216,7 @@ export type PassesPrintsVoidResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesRefreshResponse = {
@@ -18202,6 +18207,30 @@ export type PushFailedEvent = {
   simulated?: true;
 };
 
+export type QuadCodesResetResponse = {
+  id: string;
+  mode: "live" | "test";
+  total: number;
+  done: number;
+  failed: number;
+  startedAt: number;
+  finishedAt: number | null;
+  state: "running" | "done" | "finished_with_failures";
+};
+
+export type QuadCodesRetrieveResetResponse = {
+  reset: {
+    id: string;
+    mode: "live" | "test";
+    total: number;
+    done: number;
+    failed: number;
+    startedAt: number;
+    finishedAt: number | null;
+    state: "running" | "done" | "finished_with_failures";
+  } | null;
+};
+
 export type ReleaseResponse = {
   version: string;
   modes: {
@@ -19957,11 +19986,13 @@ export type ScanRoster = {
     gone?: boolean;
     refuse?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
     g?: string;
+    q?: string;
   }>;
   cursor: string | null;
   asOf: number;
   validUntil: number;
   sig?: string;
+  quadKey?: string;
   keys?: Array<{
     kid: number;
     use: "sign" | "seal";

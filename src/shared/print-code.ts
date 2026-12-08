@@ -17,7 +17,7 @@ export const PRINT_CODE_PATTERN = /^[2-9CFHJKMPRTVWX]{32}$/;
 export const DEMO_PRINT_CODE = 'H6K34V5JW3T834MM494VM3W59W3WWK9J';
 
 /** Look-alikes whose cluster has one member in the alphabet. A wrong guess still fails the check. */
-const ALIASES: Readonly<Record<string, string>> = {
+export const PRINT_CODE_ALIASES: Readonly<Record<string, string>> = {
   B: '8',
   S: '5',
   Z: '2',
@@ -68,16 +68,28 @@ export function isValidPrintCode(code: string): boolean {
   );
 }
 
+/**
+ * Typed text to upper-case ASCII with separators (space, `-`, `.`, `_`, `·`) dropped, or null. NFKC runs per
+ * character and must give exactly one ASCII character, so `ß` (to "SS") or `™` (to "TM") is refused, not expanded.
+ */
+export function foldTypedCode(raw: string): string | null {
+  let out = '';
+  for (const ch of raw) {
+    const k = ch.normalize('NFKC');
+    if (/^[\s\-._·]$/u.test(k)) continue;
+    if (k.length !== 1 || k > '\x7f') return null;
+    out += k;
+  }
+  return out.toUpperCase();
+}
+
 /** Typed or scanned text to the canonical code, or why it is not one. */
 export function normalisePrintCode(raw: string): NormalisedPrintCode {
-  const cleaned = raw
-    .normalize('NFKC')
-    .trim()
-    .toUpperCase()
-    .replace(/[\s\-._]/g, '');
+  const cleaned = foldTypedCode(raw);
+  if (cleaned === null) return { error: 'char' };
   let code = '';
   for (const ch of cleaned) {
-    const mapped = ALIASES[ch] ?? ch;
+    const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
     if (indexIn(mapped) < 0) return { error: 'char' };
     code += mapped;
   }
@@ -89,14 +101,11 @@ export const SETUP_CODE_LENGTH = 8;
 
 /** A typed setup code (`XXXX-XXXX`, any case, look-alikes, spaces) as 8 alphabet symbols, or null. */
 export function normaliseSetupCode(raw: string): string | null {
-  const cleaned = raw
-    .normalize('NFKC')
-    .trim()
-    .toUpperCase()
-    .replace(/[\s\-._]/g, '');
+  const cleaned = foldTypedCode(raw);
+  if (cleaned === null) return null;
   let code = '';
   for (const ch of cleaned) {
-    const mapped = ALIASES[ch] ?? ch;
+    const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
     if (indexIn(mapped) < 0) return null;
     code += mapped;
   }

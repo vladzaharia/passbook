@@ -1,0 +1,53 @@
+import type { Candidate } from './repo-lookup.ts';
+
+/** The pass and observation snapshot an audited door decision records. */
+export function candidateAudit(one: Candidate) {
+  const pass = one.pass;
+  return {
+    auditPassId: pass.id,
+    auditCandidate: one,
+    connectionGeneration: one.connectionGeneration,
+    auditPassSnapshot: {
+      orgId: pass.orgId,
+      mode: pass.mode,
+      identityId: pass.identityId,
+      serial: pass.serial,
+      templateId: pass.templateId,
+      templateVersion: pass.templateVersion,
+      releaseId: pass.releaseId,
+      version: pass.version,
+      revision: pass.revision,
+      credentialGeneration: pass.credentialGeneration,
+      lifecycleGeneration: pass.lifecycleGeneration,
+      imageGeneration: pass.imageGeneration,
+      linkGeneration: pass.linkGeneration,
+      status: pass.status,
+      removedAt: pass.removedAt,
+      deletedAt: pass.deletedAt,
+      testDataQuarantined: pass.testDataQuarantined,
+      connectionId: pass.connectionId,
+      connectionGeneration: one.connectionGeneration,
+      passPersonalizationSnapshot: one.passPersonalizationSnapshot,
+      fieldSourcesSnapshot: one.fieldSourcesSnapshot,
+      assetPhoto: one.assetPhoto,
+      passJsonSnapshot: one.passJsonSnapshot,
+      walletVersion: one.walletVersion,
+      walletTemplateVersion: one.walletTemplateVersion,
+      versionPersonalization: one.versionPersonalization,
+      identityPassTypeIdentifier: one.identityPassTypeIdentifier,
+      identityTeamIdentifier: one.identityTeamIdentifier,
+      transferPending: one.transferPending,
+      credentialKeysetCommitment: one.credentialKeysetCommitment,
+      credentialTombstoneRefs: one.credentialTombstoneRefs,
+      otherModeCredentialTombstoneRefs: one.otherModeCredentialTombstoneRefs,
+      identityRevision: one.identityRevision,
+      activeReleaseId: one.activeReleaseId,
+      activeReleaseGeneration: one.activeReleaseGeneration,
+      activeReleaseVersion: one.activeReleaseVersion,
+      activeReleaseCandidateHash: one.activeReleaseCandidateHash,
+      activeTemplateVersion: one.activeTemplateVersion,
+      orgRevision: one.orgRevision,
+      templateRevision: one.templateRevision,
+    },
+  };
+}

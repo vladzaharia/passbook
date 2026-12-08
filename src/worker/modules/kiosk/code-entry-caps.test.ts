@@ -4,6 +4,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { ORG_CODE_MISSES_PER_HOUR } from './code-caps.ts';
+import { mintGuest } from './guest-test-fixtures.ts';
 import { RESPONSE_FLOOR_MS } from './lookup-floor.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -13,7 +14,7 @@ let tpl: string;
 const withCode = {
   entries: { pass: true, findMe: true, code: true, walkIn: false, leaving: true },
 };
-const WRONG = { code: 'ZZZZZZ' };
+const WRONG = { code: '2222 2222' };
 const kioskPost = (headers: Record<string, string>, body: unknown) =>
   kit.post(headers, '/kiosk/code', body);
 
@@ -38,7 +39,7 @@ async function total(prefix: string, holds = ''): Promise<number> {
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
-  return String(pass.personalization.memberNo);
+  return await mintGuest(kit, pass);
 }
 
 beforeEach(async () => {
@@ -54,7 +55,7 @@ describe('code entry indistinguishability', () => {
   it('answers a code the scan cap refuses exactly as an unknown one, and settles the miss', async () => {
     const code = await issue();
     const expired = await issue();
-    await run(kit.env.DB, 'UPDATE pass_guest_codes SET expires_at = ? WHERE 1 = 1', [
+    await run(kit.env.DB, "UPDATE pass_quad_codes SET expires_at = ? WHERE source = 'guest'", [
       kit.clock.now() - 1,
     ]);
     const live = await issue();

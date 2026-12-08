@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/roster 200.entries[].q: field added",
+      "class": "additive",
+      "operationId": "scan.getScanRoster",
+      "op": "GET /api/v1/scan/roster",
+      "change": "200.entries[].q: field added",
+      "note": "Offline lookup tag for typed QuadCode entry; present only for pass-source rows."
+    },
+    {
+      "key": "GET /api/v1/scan/roster 200.quadKey: field added",
+      "class": "additive",
+      "operationId": "scan.getScanRoster",
+      "op": "GET /api/v1/scan/roster",
+      "change": "200.quadKey: field added",
+      "note": "Per-device key for the offline tag; derived per roster epoch."
+    }
+  ]
+}

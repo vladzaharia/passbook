@@ -33,6 +33,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Carry this card. It is yours only."
@@ -98,6 +103,11 @@
       }
     ],
     "backFields": [
+      {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
       {
         "key": "terms-poster",
         "label": "Terms",

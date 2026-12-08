@@ -1,5 +1,6 @@
 import { EMAIL_TOKENS as T } from '../../generated/resolved-tokens.ts';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
+import { type DigitTheme, digitColourOn } from '../../shared/pass-code-digits.ts';
 import { contrast, parseColor, type Rgb } from '../../shared/pass-view/color.ts';
 import markCss from '../../web/ui/layout/brand-mark.css?raw';
 import legalLinksCss from '../../web/ui/legal-links.css?raw';
@@ -29,10 +30,13 @@ function themeRule(hex: string, page: string, fallback: { fg: string }): string 
 export function brandCss(brand: Pick<OrgBrand, 'accent'> | undefined): string {
   const hex = brand?.accent;
   if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '';
-  const light = themeRule(hex, T.light.page, { fg: T.light.accentFg });
-  const dark = contrastOk(hex, T.dark.page)
-    ? themeRule(hex, T.dark.page, { fg: T.dark.accentFg })
-    : `--pk-accent:${T.dark.accent};--pk-accent-on:${T.dark.accentOn};--pk-accent-fg:${T.dark.accentFg}`;
+  const digit = (theme: DigitTheme) => `;--quad-digit:${digitColourOn(theme, hex).colour}`;
+  const light = themeRule(hex, T.light.page, { fg: T.light.accentFg }) + digit('light');
+  const dark =
+    (contrastOk(hex, T.dark.page)
+      ? themeRule(hex, T.dark.page, { fg: T.dark.accentFg })
+      : `--pk-accent:${T.dark.accent};--pk-accent-on:${T.dark.accentOn};--pk-accent-fg:${T.dark.accentFg}`) +
+    digit('dark');
   // The kit's own tokens sit in media-scoped and stamped blocks, so each theme needs the same shape.
   return `:root{${light}}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){${light}}}

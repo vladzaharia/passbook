@@ -4,7 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { SeenRead } from './accepted.ts';
 import { accessGateStop, waiveOf } from './access.ts';
 import { executeApprovedAction } from './act-approval.ts';
-import { countsAsMiss, stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
+import { missFlags, stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
 import { chooseAction } from './act-choose.ts';
 import { type ActRequest, claimOf } from './act-claim.ts';
 import {
@@ -198,7 +198,7 @@ export async function attempt(
       outcome: await finishStop(
         {
           ...stopFor(action),
-          countMiss: countsAsMiss(evaluated.reason),
+          ...(await missFlags(ctx.env, actor, req.input, evaluated.reason)),
         },
         evaluated,
         {

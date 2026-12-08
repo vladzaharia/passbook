@@ -89,6 +89,7 @@ export async function publishUnchangedAttempt(
     lookupHash: artifact.lookupHash,
     scanCode: prepared.scanCodeDigest,
     scanCodeSeal: prepared.newScanCodeSeal,
+    quad: prepared.quad,
     objectKey: current.objectKey,
     expectedPass,
     connectionContext: options.connectionContext,

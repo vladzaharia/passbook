@@ -2,6 +2,7 @@ import { type Grant, type GrantedStatement, grant } from '../../platform/authori
 import type { GrantCond } from '../../platform/authority-cond.ts';
 import { AppError, DENY_REASONS } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { orgQuadMissParts } from '../quad-codes/caps.ts';
 import type { ScanActor } from './actor.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import {
@@ -46,6 +47,8 @@ export function grantMiss(
   ctx: ServiceContext,
   actor: ScanActor,
   now: number,
+  /** The code was a typed QuadCode: the org's quad budget counts the miss too. */
+  quad = false,
 ) {
   const window = now - (now % WINDOW_MS);
   const key = missCounterKey(actor);
@@ -54,6 +57,8 @@ export function grantMiss(
   // `changes()` reads the statement before it: anything between them would silently stop the count.
   if (!increment || g.indexOf(increment) !== g.indexOf(closing) + 1)
     throw new Error('The miss increment must follow the statement that closes the scan.');
+  // Each applies only after a counted miss and changes one row, so the audit row still reads the last change.
+  if (quad) g.include(...orgQuadMissParts(actor.orgId, actor.mode, now));
   g.audit(
     {
       at: now,

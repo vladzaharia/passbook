@@ -63,6 +63,11 @@
         "value": ""
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "For entry checks and attendance."
@@ -126,6 +131,11 @@
       {
         "key": "note",
         "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
         "value": ""
       },
       {

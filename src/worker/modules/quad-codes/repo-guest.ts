@@ -1,0 +1,109 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import { inList, lte } from '../../platform/authority-expr.ts';
+import { all, first } from '../../platform/db.ts';
+import {
+  insertQuadRow,
+  type QuadPlan,
+  type QuadRow,
+  type QuadRowRaw,
+  retireQuadRows,
+  toRow,
+} from './repo.ts';
+
+export interface GuestRow extends QuadRow {
+  mode: Mode;
+}
+
+/** The live guest row of a pass, with the mode its code is keyed under, or null. */
+export async function liveGuestRow(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<GuestRow | null> {
+  const row = await first<QuadRowRaw & { mode: Mode }>(
+    db,
+    `SELECT id, mode, gen, salt, key_version, expires_at FROM pass_quad_codes
+     WHERE org_id = ? AND pass_id = ? AND source = 'guest' AND retired_at IS NULL`,
+    [orgId, passId],
+  );
+  return row ? { ...toRow(row), mode: row.mode } : null;
+}
+
+/**
+ * A rotation of a guest code: the live row goes and the planned one takes its place, in the grant's one batch.
+ * The new row lands only while the old one is the row this call retired, so a rotate that lost the race changes
+ * nothing (the live-row index refuses it).
+ */
+export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now: number): void {
+  if (oldId)
+    g.update('pass_quad_codes', {
+      set: { retired_at: now },
+      where: { id: oldId, retired_at: null },
+    });
+  // A guest pass has no static code: its live one goes with the guest row's arrival.
+  retireQuadRows(g, plan.passId, 'pass', now);
+  insertQuadRow(g, plan, now);
+}
+
+/** Moves a pass's live guest row from the end of window the caller read (`from`) to a new one; a row that moved meanwhile stays. */
+export const setGuestExpiry = (
+  g: Grant,
+  passId: string,
+  expiresAt: number,
+  from: number | null,
+): GrantedStatement =>
+  g.update('pass_quad_codes', {
+    set: { expires_at: expiresAt },
+    where: { pass_id: passId, source: 'guest', retired_at: null, expires_at: from },
+  });
+
+export interface ExpiredGuestRow {
+  id: string;
+  orgId: string;
+  mode: Mode;
+}
+
+/** Up to `limit` live guest rows whose window has ended, by id after `after`. */
+export async function expiredGuestRows(
+  db: D1Database,
+  now: number,
+  limit: number,
+  after = '',
+): Promise<ExpiredGuestRow[]> {
+  const rows = await all<{ id: string; org_id: string; mode: Mode }>(
+    db,
+    `SELECT id, org_id, mode FROM pass_quad_codes
+     WHERE source = 'guest' AND retired_at IS NULL AND expires_at <= ? AND id > ?
+     ORDER BY id LIMIT ?`,
+    [now, after, limit],
+  );
+  return rows.map((r) => ({ id: r.id, orgId: r.org_id, mode: r.mode }));
+}
+
+/** Retires these guest rows (all of one org and mode, at most 20) if still past their end; the reference stays reserved. */
+export const retireGuestRows = (g: Grant, ids: string[], now: number): GrantedStatement =>
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { id: inList(ids), source: 'guest', retired_at: null, expires_at: lte(now) },
+  });
+
+/** The pass a typed guest code opens: live, unexpired, source guest. Anything else is null, indistinguishably. */
+export async function livePassOfGuestRefs(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  refs: string[],
+  now: number,
+): Promise<string | null> {
+  if (refs.length === 0) return null;
+  const marks = refs.map(() => '?').join(', ');
+  const row = await first<{ pass_id: string }>(
+    db,
+    `SELECT pass_id FROM pass_quad_codes
+     WHERE org_id = ? AND mode = ? AND quad_ref IN (${marks})
+       AND source = 'guest' AND retired_at IS NULL AND expires_at > ?`,
+    [orgId, mode, ...refs, now],
+  );
+  return row?.pass_id ?? null;
+}

@@ -558,6 +558,15 @@
       },
       "value": "{{doorsAt}}",
       "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

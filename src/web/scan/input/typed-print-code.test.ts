@@ -39,3 +39,14 @@ describe('typedCode', () => {
     ['a long string', `${GOOD}2`],
   ])('does not take %s for a print code', (_n, v) => expect(typedCode(v)).toBeNull());
 });
+
+describe('typedCode, QuadCode', () => {
+  it('folds a typed 8-character code and ignores separators', () => {
+    expect(typedCode('h6k3 4v5j')).toEqual({ code: 'H6K34V5J' });
+    expect(typedCode('B6K3-4V5J')).toEqual({ code: '86K34V5J' });
+  });
+  it('leaves other 8-character text alone', () => {
+    expect(typedCode('Alvarez0')).toBeNull();
+    expect(typedCode('H6K34V5')).toBeNull();
+  });
+});

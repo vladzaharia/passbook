@@ -2903,6 +2903,10 @@ __all__ = [
     "PushFailedEventData",
     "PushFailedEventHelpRequest",
     "PushFailedEventLinksItem",
+    "QuadCodesResetResponse",
+    "QuadCodesResetResult",
+    "QuadCodesRetrieveResetResponse",
+    "QuadCodesRetrieveResetResult",
     "ReleaseResponse",
     "ReleaseResponse1",
     "ReleaseResponse1Modes",
@@ -11323,6 +11327,7 @@ class PassDetail(_Model):
     timeZone: str | None = None
     email: PassDetailEmail | None = None
     reissueRequired: bool
+    quadCode: str | None = None
     pushBudget: PassDetailPushBudget | None = None
     ownerName: str | None
     ownerEmail: str | None
@@ -13816,6 +13821,7 @@ class PassesPrintsCreateResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
@@ -13834,6 +13840,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -13847,6 +13854,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -13860,6 +13868,7 @@ class PassesPrintsVoidResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]
@@ -22307,6 +22316,19 @@ class PushFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class QuadCodesResetResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    total: int
+    done: int
+    failed: int
+    startedAt: int
+    finishedAt: int | None
+    state: _Literal["running", "done", "finished_with_failures"] | str
+
+class QuadCodesRetrieveResetResponse(_Model):
+    reset: _Dict[str, _Any] | None
+
 class ReleaseResponse1(_Model):
     version: str
     modes: ReleaseResponse1Modes
@@ -23360,6 +23382,7 @@ class ScanRoster(_Model):
     asOf: int
     validUntil: int
     sig: str | None = None
+    quadKey: str | None = None
     keys: _List[ScanRosterKeysItem] | None = None
     subjects: _List[ScanRosterSubjectsItem] | None = None
     subjectsEnded: _List[str] | None = None
@@ -23372,6 +23395,7 @@ class ScanRosterEntriesItem(_Model):
     gone: bool | None = None
     refuse: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     g: str | None = None
+    q: str | None = None
 
 class ScanRosterKeysItem(_Model):
     kid: int
@@ -31451,6 +31475,10 @@ PrintJobsCreateBody = PrintJobsCreateParams
 PrintJobsCreateResult = PrintJobsCreateResponse
 
 PrintJobsRetrieveResult = PrintJobsRetrieveResponse
+
+QuadCodesResetResult = QuadCodesResetResponse
+
+QuadCodesRetrieveResetResult = QuadCodesRetrieveResetResponse
 
 ReleaseResponse = ReleaseResponse1 | ReleaseResponse2
 

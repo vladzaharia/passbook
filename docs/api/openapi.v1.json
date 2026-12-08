@@ -11288,6 +11288,13 @@
           "reissueRequired": {
             "type": "boolean"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "pushBudget": {
             "type": "object",
             "properties": {
@@ -24072,6 +24079,10 @@
                 "g": {
                   "type": "string",
                   "pattern": "^[0-9]{1,6}$"
+                },
+                "q": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{6}$"
                 }
               },
               "required": [
@@ -24096,6 +24107,10 @@
             "minimum": 0
           },
           "sig": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "quadKey": {
             "type": "string",
             "maxLength": 64
           },
@@ -45894,6 +45909,129 @@
           "createdAt",
           "updatedAt",
           "revision"
+        ]
+      },
+      "QuadCodesResetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "finished_with_failures"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "total",
+          "done",
+          "failed",
+          "startedAt",
+          "finishedAt",
+          "state"
+        ]
+      },
+      "QuadCodesRetrieveResetResponse": {
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "test"
+                ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "startedAt": {
+                "type": "integer"
+              },
+              "finishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "done",
+                  "finished_with_failures"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "mode",
+              "total",
+              "done",
+              "failed",
+              "startedAt",
+              "finishedAt",
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "reset"
         ]
       },
       "OrgsScimTokenCreateResponse": {
@@ -87442,7 +87580,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "pattern": "^[0-9A-HJKMNP-TV-Z]{6}$"
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -89905,6 +90043,13 @@
           "size": {
             "type": "string"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "code": {
             "type": "string"
           }
@@ -89989,6 +90134,13 @@
                 },
                 "size": {
                   "type": "string"
+                },
+                "quadCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
                 }
               },
               "required": [
@@ -90074,6 +90226,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -90150,6 +90309,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -166947,6 +167113,13 @@
                             ],
                             "additionalProperties": false
                           },
+                          "quadCode": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+                          },
                           "livePaint": {
                             "type": [
                               "object",
@@ -168138,6 +168311,13 @@
                         "wallets"
                       ],
                       "additionalProperties": false
+                    },
+                    "quadCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
                     },
                     "livePaint": {
                       "type": [
@@ -187496,6 +187676,176 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/quad-codes/reset": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay",
+        "operationId": "quad-codes.resetQuadCodes",
+        "tags": [
+          "quad-codes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadCodesResetResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-80110c707926",
+                  "mode": "live",
+                  "total": 67,
+                  "done": 39,
+                  "failed": 28,
+                  "startedAt": 1794362400000,
+                  "finishedAt": 1795570500000,
+                  "state": "done"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "quadCodes",
+          "method": "reset"
+        },
+        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open and 429 QUAD_RESET_COOLDOWN, with Retry-After, within an hour of the last start; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "QUAD_RESET_COOLDOWN",
+          "QUAD_RESET_RUNNING",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The newest QuadCode reset of the mode, with its progress",
+        "operationId": "quad-codes.getQuadCodesReset",
+        "tags": [
+          "quad-codes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadCodesRetrieveResetResponse"
+                },
+                "example": {
+                  "reset": {
+                    "id": "0193a1b2-7c00-7000-8000-1b47e60ba560",
+                    "mode": "live",
+                    "total": 67,
+                    "done": 39,
+                    "failed": 28,
+                    "startedAt": 1794362400000,
+                    "finishedAt": 1795570500000,
+                    "state": "done"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "quadCodes",
+          "method": "retrieveReset"
+        },
+        "description": "The newest reset of the caller's mode with its progress, or null. state is running, done or finished_with_failures; failed counts passes that kept their old code. Needs org:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
@@ -218910,7 +219260,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_RESERVED",
@@ -222829,7 +223178,7 @@
                   "$ref": "#/components/schemas/PassesRotateGuestCodeResponse"
                 },
                 "example": {
-                  "code": "NW7K2Q",
+                  "code": "K7M2 R9WX",
                   "expiresAt": 1798790399999
                 }
               }
@@ -222867,7 +223216,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "GUEST_CODE_NOT_ENABLED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -225158,7 +225506,8 @@
                       "voidedAt": null,
                       "voidCause": "refund",
                       "claimedAt": 1795570500000,
-                      "size": "letter"
+                      "size": "letter",
+                      "quadCode": "K7M2 R9WX"
                     }
                   ],
                   "size": "letter"
@@ -258291,6 +258640,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -259521,6 +259871,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -265677,6 +266028,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "STALE",
           "TAGS_OFF",
           "TAG_APPROVAL_REQUIRED",
@@ -271592,13 +271944,15 @@
                       "refuse": [
                         "live"
                       ],
-                      "g": "1"
+                      "g": "1",
+                      "q": "a1b2c3"
                     }
                   ],
                   "cursor": "c1.4812",
                   "asOf": 1795570500000,
                   "validUntil": 1798790399999,
                   "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
+                  "quadKey": "demoQuadKeydemoQuadKeydemoQuadKeydemoQuadKe",
                   "keys": [
                     {
                       "kid": 33,
@@ -277476,6 +277830,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -278366,6 +278721,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ACT_NOT_ALLOWED",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
@@ -279433,6 +279789,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TAG_UID_RANDOM",
@@ -284965,7 +285322,6 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
-          "GUEST_CODE_EXHAUSTED",
           "HOST_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_REUSED",
@@ -293741,7 +294097,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -302721,7 +303076,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -303258,7 +303612,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -323715,6 +324068,9 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -323962,6 +324318,9 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -324160,6 +324519,9 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -324684,6 +325046,9 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -324764,6 +325129,8 @@
         "x-codes": [
           "ASSET_SLOT",
           "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -324900,7 +325267,6 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GUEST_CODE_EXHAUSTED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -325059,6 +325425,9 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

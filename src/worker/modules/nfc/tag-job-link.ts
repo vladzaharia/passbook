@@ -8,7 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { bumpTagCap } from '../scan/repo-tags-bind.ts';
-import { assertReadMatches, identifyRead, sunUsedMeanwhile } from '../scan/tags-sun.ts';
+import { assertReadMatches, identifyRead, sunUsedMeanwhile, sunWhoOf } from '../scan/tags-sun.ts';
 import { tagsRefusal } from './policy.ts';
 import type { JobRow } from './repo-tag-jobs.ts';
 import { addJobItemDone } from './repo-tag-jobs-write.ts';
@@ -35,7 +35,7 @@ export async function linkJobTag(
   if (off) throw off;
   // The enrollment bind cap, so a job is no way around it for guessing SUN reads.
   await bumpTagCap(ctx.env.DB, 'bind', actor.scanner?.id ?? actor.actorKey, ctx.clock.now());
-  const identity = await identifyRead(ctx, actor, read, actor);
+  const identity = await identifyRead(ctx, sunWhoOf(actor), read, actor);
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, identity.ref);
   await assertReadMatches(ctx, actor, identity, tag);
   const bind = await planWriteBind(ctx, a, {
