@@ -1,6 +1,9 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import { maxNow } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
+import { RACE_PAIR_CREDENTIAL } from './race-tags.ts';
+import type { Credential } from './repo-scanners-pair.ts';
 
 export interface JoinCodeRow {
   id: string;
@@ -70,3 +73,63 @@ export const joinCodeRow = (db: D1Database, orgId: string, sessionId: string, id
     `SELECT ${COLUMNS} FROM scan_join_codes jc WHERE jc.org_id = ? AND jc.session_id = ? AND jc.id = ?`,
     [orgId, sessionId, id],
   );
+
+/**
+ * Unpaired Scanner rows of a door, oldest first: the Console pair sheet's own rule. A phone, tablet or
+ * desk scanner with no token, not revoked, not a replacement and not an admin's own session; never an
+ * Operator, Customer or Kiosk row. Reads only: the claim below decides who gets one.
+ */
+export const spareScanners = async (
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  sessionId: string,
+  limit: number,
+): Promise<string[]> =>
+  (
+    await all<{ id: string }>(
+      db,
+      `SELECT s.id FROM scanners s
+       JOIN scanning_devices d ON d.scanner_id = s.id AND d.org_id = s.org_id AND d.mode = s.mode
+       WHERE s.org_id = ? AND s.mode = ? AND d.session_id = ? AND s.kind = 'device'
+         AND s.device_role = 'scan' AND s.token_hash IS NULL AND s.paired_at IS NULL
+         AND s.revoked_at IS NULL AND s.replaces_id IS NULL AND d.surface <> 'operator'
+         AND NOT EXISTS (SELECT 1 FROM scanner_setups m WHERE m.scanner_id = s.id AND m.admin_session = 1)
+       ORDER BY s.created_at, s.id LIMIT ?`,
+      [orgId, mode, sessionId, limit],
+    )
+  ).map((r) => r.id);
+
+/**
+ * Claims one spare row for a joining device in one conditional statement: it wins only while the row is
+ * still unpaired, so two joins never share a row (the loser's batch aborts on `lineage`). Writes the
+ * credential and drops the pair code on screen; the row keeps its name and settings, and nothing is revoked.
+ */
+export const addSpareClaim = (g: Grant, id: string, c: Credential): GrantedStatement =>
+  g.update('scanners', {
+    tag: RACE_PAIR_CREDENTIAL,
+    set: {
+      token_prefix: c.tokenPrefix,
+      token_hash: c.tokenHash,
+      csrf_secret: c.csrfSecret,
+      paired_at: c.now,
+      paired_label: c.label,
+      expires_at: c.expiresAt,
+      last_seen_at: c.now,
+      contact_at: c.now,
+      updated_at: maxNow(c.now),
+      pair_code_hash: null,
+      pair_expires_at: null,
+      pair_created_by: null,
+    },
+    where: {
+      id,
+      kind: 'device',
+      device_role: 'scan',
+      token_hash: null,
+      paired_at: null,
+      revoked_at: null,
+      replaces_id: null,
+    },
+    require: 'one',
+  });

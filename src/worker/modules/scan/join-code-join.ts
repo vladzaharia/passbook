@@ -1,19 +1,12 @@
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
-import { grant } from '../../platform/authority.ts';
-import { grantedBatchWith } from '../../platform/authority-batch.ts';
-import { rowIs } from '../../platform/authority-checks.ts';
-import { JOIN_CODE_PURPOSE, JOIN_CODE_TABLES } from '../../platform/authority-join-code.ts';
 import { bump, read } from '../../platform/counters.ts';
 import { AppError, ConflictError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { deviceLabel } from './dto-console.ts';
 import { hashJoinCode, normalizeJoinCode } from './join-code.ts';
+import { claimSpare, insertDevice } from './join-code-device.ts';
 import type { Paired } from './pairing.ts';
-import { withCredential } from './pairing-token.ts';
-import { audited } from './repo-admin-grant.ts';
-import { findLiveJoinCode } from './repo-join-codes.ts';
-import { scannerSlot } from './repo-scanners.ts';
-import { sessionRoomCheck } from './repo-scanning-devices.ts';
+import type { NewCredential } from './pairing-token.ts';
+import { findLiveJoinCode, spareScanners } from './repo-join-codes.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { effectiveSessionSettings, resolveSessionScope } from './scanning-session-dto.ts';
 
@@ -85,95 +78,22 @@ export async function joinWithCode(
       ...(scope.restricted ? { acceptAllTemplates: false } : {}),
     }),
   );
-  const target = ctx.ids.id();
-  const deviceKey = ctx.ids.id();
+  const door = { hit, session, settings, ip, agent };
+  const result = (id: string, done: NewCredential) => ({
+    scannerId: id,
+    token: done.token,
+    csrfSecret: done.csrfSecret ?? '',
+    expiresAt: done.expiresAt,
+    proposedType: 'scanner' as const,
+  });
   try {
-    const done = await withCredential(ctx, 'device', deviceLabel(agent), async (c) => {
-      const g = grant(ctx, {
-        purpose: JOIN_CODE_PURPOSE,
-        principal: {
-          kind: 'join_code',
-          codeId: hit.id,
-          orgId: hit.org_id,
-          sessionId: session.id,
-          mode: session.mode,
-        },
-        target,
-        tables: [...JOIN_CODE_TABLES],
-        checks: [
-          rowIs(
-            'scanning_sessions',
-            session.id,
-            { status: 'active', config_epoch: session.config_epoch },
-            'actor',
-          ),
-          scannerSlot(1),
-          sessionRoomCheck(session.id, 1),
-        ],
-        // An internal code: the catch below answers the uniform error.
-        codes: { actor: 'GRANT_JOIN_CODE_NONE' },
-      });
-      const cols = {
-        token_prefix: c.tokenPrefix,
-        token_hash: c.tokenHash,
-        csrf_secret: c.csrfSecret,
-        paired_at: c.now,
-        paired_label: c.label,
-        expires_at: c.expiresAt,
-        last_seen_at: c.now,
-        contact_at: c.now,
-      };
-      g.insertSelect(
-        'scanners',
-        [
-          'id',
-          'kind',
-          'device_role',
-          'name',
-          'settings',
-          'time_zone',
-          'created_at',
-          'updated_at',
-          ...Object.keys(cols),
-        ],
-        [
-          target,
-          'device',
-          'scan',
-          `${session.name.slice(0, 31)} · ${target.slice(-6)}`,
-          settings,
-          session.time_zone,
-          c.now,
-          c.now,
-          ...Object.values(cols),
-        ],
-      );
-      g.insertSelect(
-        'scanning_devices',
-        ['scanner_id', 'session_id', 'device_key', 'surface', 'effective_surface'],
-        [target, session.id, deviceKey, 'phone', 'phone'],
-      );
-      g.add(
-        audited(g, ctx, {
-          orgId: session.org_id,
-          actorType: 'system',
-          action: 'scan.device.join',
-          targetType: 'scanner',
-          targetId: target,
-          detail: { sessionId: session.id, codeId: hit.id, family: hit.family },
-          ipPrefix: ip,
-        }),
-      );
-      await grantedBatchWith(db, [g], []);
-      return c;
-    });
-    return {
-      scannerId: target,
-      token: done.token,
-      csrfSecret: done.csrfSecret ?? '',
-      expiresAt: done.expiresAt,
-      proposedType: 'scanner',
-    };
+    // A door's unpaired Scanner row is paired before any new one is made, so a full plan still joins.
+    for (const spare of await spareScanners(db, session.org_id, session.mode, session.id, 3)) {
+      const claimed = await claimSpare(ctx, door, spare);
+      if (claimed) return result(spare, claimed);
+    }
+    const target = ctx.ids.id();
+    return result(target, await insertDevice(ctx, door, target));
   } catch (error) {
     if (error instanceof AppError && error.code === 'GRANT_JOIN_CODE_NONE')
       return refuse(invalid());
