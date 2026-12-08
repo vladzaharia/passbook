@@ -250,7 +250,11 @@
         },
         {
           "t": "p",
-          "text": "You confirm that you have the rights to your content, including logos, trademarks, images and fonts, and that using it on passes doesn't infringe anyone's rights or break the law."
+          "text": "You confirm that you have the rights to your content, including logos, trademarks, images and fonts, and that using it on passes, screens and anything else PassBook shows it on doesn't infringe anyone's rights or break the law."
+        },
+        {
+          "t": "p",
+          "text": "We may remove or disable content that breaks these terms, and we tell the organization why."
         },
         {
           "t": "p",
@@ -402,6 +406,7 @@
           "items": [
             "break the law or help anyone else break it;",
             "make fake, counterfeit or misleading passes, or passes that pretend to be another business, a government ID or a payment card;",
+            "publish misleading passes or screen content, including codes that lead to scams or phishing;",
             "send spam, or messages people didn't ask for, through passes, pass updates or email;",
             "track, profile or watch people without telling them, or use scans or look-ups to stalk, harass or discriminate;",
             "upload malware, or content that is hateful, harassing, sexually exploits anyone or infringes someone's rights;",
