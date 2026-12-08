@@ -41,7 +41,9 @@ final class ScannerHardware {
     /// Writes and keying on the external transports; the built-in ones arrive as `tagSessionActive`.
     private(set) var exclusivity = ReaderExclusivity()
     var tagReading: Bool { !exclusivity.allowsTagRead(sheetOpen: TagReader.isActive || tagSessionActive) }
+    /// The owner of an external write must end it in a `defer` and on transport loss; a page start clears it.
     func setExternalWriting(_ transport: SessionTransport, _ active: Bool) { exclusivity.setWriting(transport, active) }
+    func clearExternalWriting() { exclusivity = ReaderExclusivity() }
 
     deinit { keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) } }
 

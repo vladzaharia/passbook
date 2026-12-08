@@ -41,7 +41,15 @@ final class ReaderExclusivityTests: XCTestCase {
         hardware.tagSessionActive = true
         hardware.tagSessionActive = false
         XCTAssertTrue(hardware.exclusivity.isWriting(.bluetooth))
+        XCTAssertTrue(hardware.tagReading)
         hardware.setExternalWriting(.bluetooth, false)
+        XCTAssertFalse(hardware.tagReading)
+    }
+
+    func testAPageStartClearsExternalWrites() {
+        let hardware = ScannerHardware()
+        hardware.setExternalWriting(.usb, true)
+        hardware.clearExternalWriting()
         XCTAssertFalse(hardware.tagReading)
     }
 

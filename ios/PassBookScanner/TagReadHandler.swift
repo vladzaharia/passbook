@@ -44,5 +44,6 @@ final class TagReadHandler: BridgeHandler {
 
     func pageStarted() {
         hardware.tagsEnabled = false
+        hardware.clearExternalWriting()
     }
 }
