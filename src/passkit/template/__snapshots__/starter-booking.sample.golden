@@ -35,6 +35,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Please arrive on time. Show the code at the desk."

@@ -18,10 +18,11 @@ import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import type { ScanActor } from './actor.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { passRollingOn } from './repo-rolling-marks.ts';
 import type { Stop } from './resolve.ts';
-import { candidateAudit, candidateWallet } from './resolve-candidates.ts';
+import { candidateWallet } from './resolve-candidates.ts';
 import { stop, type Waive } from './resolve-policy.ts';
 import { ROLE_RANK } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
@@ -103,7 +104,7 @@ export async function candidateCodes(
 }
 
 /**
- * What the door read. A LiveCode-shaped read is `live`, a print match is `print` (`typed` by hand), a tag is
+ * What the door read. A LiveCode-shaped read is `live`, a print match is `print` (`typed` by hand), a QuadCode match is `typed`, a tag is
  * its assurance, everything else (a scan code, barcode, lookup, serial or picked pass) is `static`.
  */
 export function readKindOf(
@@ -117,6 +118,8 @@ export function readKindOf(
     // `method` is the client's word: print and typed are both static, never a security boundary (D2).
     if (classifyRollingRead(input.code).kind === 'rolling') read = { kind: 'rolling' };
     else if (matchedBy === 'print') read = { kind: 'print', method: input.method };
+    // A QuadCode is only ever typed by hand: it is held to the door's `typed` kind.
+    else if (matchedBy === 'quad') read = { kind: 'print', method: 'manual' };
   }
   return codeKindOf(read);
 }

@@ -8,7 +8,8 @@ import { PrintDesignSchema } from './schema.ts';
 import type { PrintFormat } from './schema-base.ts';
 
 const PT = 25.4 / 72;
-const TWO = ['H6K3 4V5J W3T8 34MM', '494V M3W5 9W3W WK9J'];
+const SIDE = ['H6K3 4V5J'];
+const STACKED = ['H6K3', '4V5J'];
 
 /** A design holding one typed slot, so the row split is tested per stock. */
 function typedOn(format: PrintFormat, w: number, lines: 1 | 2, size = 10, h = 14) {
@@ -61,48 +62,39 @@ describe('typed print code', () => {
     expect(typed('card-landscape', 'cr80', 40, 2).label).toBe('PASS CODE');
   });
 
-  it('prints in groups of 4 in two rows on card', () => {
-    expect(typed('card-landscape', 'cr80', 40, 2).rows).toEqual([
-      'H6K3 4V5J W3T8 34MM',
-      '494V M3W5 9W3W WK9J',
-    ]);
+  it('prints the QuadCode as two groups of four side by side on card', () => {
+    expect(typed('card-landscape', 'cr80', 40, 2).rows).toEqual(SIDE);
   });
 
-  it('keeps two rows on a strip, even when one would fit', () => {
-    expect(typed('strip', 'atb', 120, 1).rows).toEqual(TWO);
+  it('keeps one row on a strip, a half sheet and a page', () => {
+    expect(typed('strip', 'atb', 120, 1).rows).toEqual(SIDE);
+    expect(typed('half', 'half', 100, 1).rows).toEqual(SIDE);
+    expect(typed('page', 'a4', 120, 1).rows).toEqual(SIDE);
   });
 
-  it('prints one row of eight only when the box cannot take two rows', () => {
-    const one = ['H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J'];
-    expect(typed('half', 'half', 100, 1).rows).toEqual(TWO);
-    expect(typed('page', 'a4', 120, 1).rows).toEqual(TWO);
-    // Label, a gap and one row fit; a second row does not.
-    expect(typed('page', 'a4', 120, 1, 10, 9).rows).toEqual(one);
+  it('stacks the two groups when the side by side row does not fit, never as one run of eight', () => {
+    const { rows } = typed('card-landscape', 'cr80', 10, 2, 10, 30);
+    expect(rows).toEqual(STACKED);
+    for (const r of rows) expect(r.replace(' ', '')).toHaveLength(r.includes(' ') ? 8 : 4);
   });
 
   it('gaps the groups by one and a quarter characters, never justified', () => {
-    const { lines } = typed('card-landscape', 'cr80', 40, 2);
-    for (const l of lines.slice(0, 1)) expect(l.words).toHaveLength(4);
-    const { texts } = typed('card-landscape', 'cr80', 40, 2);
+    const { lines, texts } = typed('card-landscape', 'cr80', 40, 2);
+    expect(lines[0]?.words).toHaveLength(2);
     const [a, b] = texts;
     const char = (a?.width ?? 0) / 4;
     expect(((b?.x ?? 0) - ((a?.x ?? 0) + (a?.width ?? 0))) / char).toBeCloseTo(1.25, 1);
   });
 
-  it('breaks after four groups on paper below 72 mm or when the slot asks for two lines', () => {
-    expect(typed('half', 'half', 70, 1).rows).toEqual(TWO);
-    expect(typed('page', 'a4', 100, 2).rows).toEqual(TWO);
-  });
-
-  it('steps down to the typed floor, then four rows of two groups, never ragged or with an ellipsis', () => {
-    const { rows, texts } = typed('card-landscape', 'cr80', 20, 2, 10, 30);
-    expect(rows).toEqual(['H6K3 4V5J', 'W3T8 34MM', '494V M3W5', '9W3W WK9J']);
+  it('steps down to the typed floor before it stacks, never with an ellipsis', () => {
+    const { rows, texts } = typed('card-landscape', 'cr80', 17, 2, 10, 30);
+    expect(rows).toEqual(SIDE);
     for (const r of rows) expect(r).not.toContain('…');
     for (const t of texts) expect(t.size).toBeCloseTo(8 * PT, 6);
   });
 
-  it('keeps the 4 x 2 block at the floor when nothing fits, for the design check to report', () => {
-    expect(typed('card-landscape', 'cr80', 12, 2, 10, 30).rows).toEqual(TWO);
+  it('keeps the side by side block at the floor when nothing fits, for the design check to report', () => {
+    expect(typed('card-landscape', 'cr80', 3, 2, 10, 5).rows).toEqual(SIDE);
   });
 
   it('never sets under the stock size, whatever the slot asks', () => {
@@ -113,8 +105,8 @@ describe('typed print code', () => {
   it('is set in exact ink and starts at the left edge of the slot', () => {
     const { texts } = typed('card-landscape', 'cr80', 40, 2);
     for (const t of texts) expect(t.color).toBe(INK);
-    const row = texts.slice(0, 4);
-    const [first, last] = [row[0], row[3]];
+    const row = texts.slice(0, 2);
+    const [first, last] = [row[0], row[1]];
     expect(first?.x).toBeCloseTo(2, 6);
     expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(2 + 40);
   });
@@ -130,23 +122,20 @@ describe('typed print code', () => {
       const t = typed('card-landscape', 'cr80', 40, 2, 7, h);
       return (t.lines[0]?.y ?? 0) - (t.labelAt?.y ?? 0);
     };
-    const tight = rowGap(9);
+    const tight = rowGap(6);
     const roomy = rowGap(30);
     expect(roomy).toBeGreaterThan(tight);
     expect(roomy).toBeLessThanOrEqual(2 * tight);
   });
 
-  it('prints the whole code, whatever its length', () => {
-    const input = inputFor(typedOn('card-landscape', 40, 2), 'cr80', {
-      faces: 'front',
-      code: { value: 'AB12CD', draw: () => ({ drawing: 'qr', modules: 25 }) },
-      credentials: { printCode: 'AB12CD' },
-    });
-    const items = layoutFaces(input).faces[0]?.slots[0]?.drawn.items ?? [];
-    const rows = items.flatMap((i) =>
+  it('never prints the full key as text', () => {
+    const items =
+      layoutFaces(inputFor(typedOn('card-landscape', 40, 2), 'cr80', { faces: 'front' })).faces[0]
+        ?.slots[0]?.drawn.items ?? [];
+    const text = items.flatMap((i) =>
       i.type === 'text' ? [i.runs.map((r) => r.text).join('')] : [],
     );
-    expect(rows.slice(1)).toEqual(['AB12', 'CD']);
+    expect(text.join('')).not.toContain(CODE.slice(0, 12));
     expect(CODE).toHaveLength(32);
   });
 });

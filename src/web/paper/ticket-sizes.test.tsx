@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PAPER_SPECS, type PaperSize, resolvePaper } from '../../passkit/template/paper.ts';
-import { printCodeRows } from '../../shared/copy/print.ts';
+import { quadCodeRows } from '../../shared/copy/print.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { ADMISSION } from '../../worker/modules/prints/pdf-render-fixtures.ts';
 import { pageRule } from './css.ts';
 import { drawPaperCode } from './drawing.ts';
@@ -18,7 +19,7 @@ const html = (size: PaperSize, over: object = {}, kind: 'admission' | 'permit' =
       mark="full"
       content={content}
       design={design}
-      code={CODE}
+      quad={DEMO_QUAD_CODE}
       drawing={drawPaperCode(toSvg, design.barcode, CODE)}
     />,
   );
@@ -33,7 +34,7 @@ describe('new sizes on the print page', () => {
       expect(out).toContain(`--w:${PAPER_SPECS[size].widthMm}`);
       expect(out).toContain('pp-strip');
       expect(out).toContain('Harbour Lights: Night Two');
-      for (const row of printCodeRows(CODE, 4)) expect(out).toContain(row);
+      for (const row of quadCodeRows(DEMO_QUAD_CODE, 2)) expect(out).toContain(row);
       expect(out).toContain('aria-label="QR code.');
     },
   );
@@ -65,7 +66,7 @@ describe('new sizes on the print page', () => {
         mark="full"
         content={{ ...ADMISSION, ink: 'mono' }}
         design={design}
-        code={CODE}
+        quad={DEMO_QUAD_CODE}
         drawing={drawPaperCode(toSvg, design.barcode, CODE)}
       />,
     );

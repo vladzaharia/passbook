@@ -34,6 +34,8 @@ const WALLET_RETIRE_TABLES = [
 
 /** The purposes that may act while the org is suspended, with the tables each may write. */
 const INACTIVE_OK_PURPOSES: Readonly<Record<string, readonly string[]>> = {
+  // Retiring an expired guest code is safe for a suspended org, and one org must not stall the sweep.
+  'org_mode.job.kiosk.guest_sweep': ['pass_quad_codes'],
   'org_mode.job.pass_import.finish': ['pass_imports', 'counters'],
   // An undo that cannot go on (a suspended org) ends as failed, so it can be asked for again.
   'org_mode.job.pass_import.undo_finish': ['pass_imports', 'pass_import_rows'],

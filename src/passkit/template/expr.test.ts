@@ -86,6 +86,13 @@ describe('expression errors and limits', () => {
     expect(evaluate('{{n}}', s)).toBe(12.5);
     expect(evaluate('{{n|str}}', s)).toBe('12.5');
   });
+  it('refuses every filter on pass.quadCode, in any spelling of the path', () => {
+    for (const filter of ['url', 'html', 'str', 'raw'])
+      expect(checkExpr(`{{pass.quadCode|${filter}}}`)).toMatch(/takes no filter/);
+    expect(checkExpr('{{ pass[quadCode] | url }}')).toMatch(/takes no filter/);
+    expect(checkExpr('{{pass.quadCode}}')).toBeNull();
+    expect(checkExpr('{{pass.scanCode|url}}')).toBeNull();
+  });
   it('lists references and statically checks', () => {
     expect(checkExpr('{{a')).toMatch(/Unclosed/);
     expect(checkExpr('ok')).toBeNull();

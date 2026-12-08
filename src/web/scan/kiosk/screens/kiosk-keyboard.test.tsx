@@ -78,21 +78,22 @@ describe('kiosk keyboard', () => {
     expect(field('Email').value).toBe('ma@.com');
   });
 
-  it('the code grid is the 32 key alphabet and fills the six cells', () => {
+  it('the code grid is the 20 key QuadCode alphabet and fills the eight cells', () => {
     mount();
     open('code');
     const labels = within(screen.getByTestId('kiosk-keys'))
       .getAllByRole('button')
       .map((b) => b.textContent);
-    expect(labels).toHaveLength(32);
-    expect(CODE_CHARS.join('')).toBe('0123456789ABCDEFGHJKMNPQRSTVWXYZ');
-    for (const bad of ['I', 'L', 'O', 'U']) expect(labels).not.toContain(bad);
-    for (const k of ['K', '7', 'Q', 'H', '2', 'M', 'Z']) fireEvent.click(keys().getByText(k));
+    expect(labels).toHaveLength(20);
+    expect(CODE_CHARS.join('')).toBe('23456789CFHJKMPRTVWX');
+    for (const bad of ['I', 'L', 'O', 'U', '0', '1', 'Z', 'B']) expect(labels).not.toContain(bad);
+    for (const k of ['K', '7', 'H', '2', 'M', '9', 'X', 'C']) fireEvent.click(keys().getByText(k));
     const input = document.querySelector('#kiosk-code-input') as HTMLInputElement;
-    expect(input.value).toBe('K7QH2M');
-    expect(document.querySelectorAll('.kcode-cell')).toHaveLength(6);
+    expect(input.value).toBe('K7H2M9XC');
+    expect(document.querySelectorAll('.kcode-cell')).toHaveLength(8);
+    expect(document.querySelectorAll('.kcode-group')).toHaveLength(2);
     fireEvent.click(screen.getByLabelText('Delete'));
-    expect(input.value).toBe('K7QH2');
+    expect(input.value).toBe('K7H2M9X');
   });
 
   it('a hardware keyboard still types into the same fields', () => {
@@ -142,7 +143,7 @@ describe('kiosk keyboard', () => {
     expect(applyKey('Van ', 'd', 'letters')).toBe('Van D');
     expect(applyKey('Ng-', 'b', 'letters')).toBe('Ng-B');
     expect(applyKey('0142', '5', 'digits', 4)).toBe('0142');
-    expect(applyKey('K', 'I', 'code', 6)).toBe('K');
+    expect(applyKey('K', 'I', 'code', 8)).toBe('K');
     expect(applyKey('A1', 'b', 'alnum')).toBe('A1B');
     expect(applyKey('A1', '@', 'alnum')).toBe('A1');
   });

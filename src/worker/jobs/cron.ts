@@ -64,6 +64,8 @@ import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
 import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
+import { resumeStaleQuadResets } from '../modules/quad-codes/resume-cron.ts';
+import { startQuadBackfill } from '../modules/quad-codes/start.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
 import { dailyReceiptLockProbe } from '../modules/retention/receipt-lock-probe.ts';
@@ -114,6 +116,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
   [MINUTE_CRON]: [
     { name: 'delivery.sweep', run: sweepDelivery },
     { name: 'webhooks.sweep', run: sweepWebhooks },
+    { name: 'quad_codes.resume_resets', run: resumeStaleQuadResets },
     { name: 'sandbox.forwards', run: sweepSandboxForwards },
     { name: 'device_passes.sweep', run: cronDevicePasses },
     { name: 'connections.schedule', run: reconcileConnections },
@@ -138,6 +141,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'passes.scan_code_at_rest', run: convertScanCodesAtRest },
     { name: 'scan.backfill', run: backfillScanLookups },
+    { name: 'quad.backfill_start', run: startQuadBackfill },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },

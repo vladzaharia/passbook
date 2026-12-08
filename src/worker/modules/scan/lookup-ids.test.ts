@@ -7,7 +7,8 @@ import { requireApprovedRelease } from '../templates/releases.ts';
 import { candidateById } from './repo-lookup.ts';
 import { kit, search, setupLookupIdsFixture, templateId } from './repo-lookup-ids-test-fixtures.ts';
 import { foundOf } from './resolve.ts';
-import { approveScanReleases, key, makeLegacyScanPass, setPass } from './test-kit.ts';
+import { key, makeLegacyScanPass, setPass } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 beforeEach(setupLookupIdsFixture);
 

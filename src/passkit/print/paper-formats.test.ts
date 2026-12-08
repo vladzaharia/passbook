@@ -70,13 +70,13 @@ describe('typed code on paper', () => {
       i.type === 'text' && i.runs[0]?.face.startsWith('JetBrains') ? [Math.round(i.baseline)] : [],
     );
 
-  it('sets 4 groups x 2 rows in a 42.2 mm box on a half sheet', () => {
+  it('sets two groups of four side by side in a 42.2 mm box on a half sheet', () => {
     const r = run(
       { type: 'typed', lines: 2, size: 10, box: { l: 10, t: 10, w: 42.21, h: 13 } },
       {},
       'half-letter',
     );
-    expect(new Set(words(r.items)).size).toBe(2);
+    expect(new Set(words(r.items)).size).toBe(1);
     expect(r.scene.fit ?? []).toEqual([]);
   });
 
@@ -88,14 +88,14 @@ describe('typed code on paper', () => {
     expect(issues(d).filter((i) => i.startsWith('PRINT_TYPED') && i.includes('half'))).toEqual([]);
   });
 
-  it('falls back to 2 groups x 4 rows only when the width needs it, and reports it', () => {
+  it('stacks the two groups only when the width needs it, and reports it', () => {
     const r = run(
-      { type: 'typed', lines: 2, size: 10, box: { l: 10, t: 10, w: 30, h: 22 } },
+      { type: 'typed', lines: 2, size: 10, box: { l: 10, t: 10, w: 14, h: 22 } },
       {},
       'half-letter',
     );
-    expect(new Set(words(r.items)).size).toBe(4);
-    expect(r.scene.fit?.some((e) => e.block === 'typed' && e.rows === 4)).toBe(true);
+    expect(new Set(words(r.items)).size).toBe(2);
+    expect(r.scene.fit?.some((e) => e.block === 'typed' && e.rows === 2)).toBe(true);
   });
 });
 

@@ -1967,7 +1967,8 @@
         404
       ],
       "modules": [
-        "channels"
+        "channels",
+        "passes"
       ]
     },
     {
@@ -3239,15 +3240,6 @@
       ],
       "modules": [
         "idp"
-      ]
-    },
-    {
-      "code": "GUEST_CODE_EXHAUSTED",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "kiosk"
       ]
     },
     {
@@ -7332,6 +7324,33 @@
       ]
     },
     {
+      "code": "QUAD_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
+      "code": "QUAD_RESET_COOLDOWN",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
+      "code": "QUAD_RESET_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
       "code": "QUOTE_BELOW_FLOOR",
       "statuses": [
         422
@@ -8876,6 +8895,7 @@
         429
       ],
       "modules": [
+        "quad-codes",
         "scan"
       ]
     },

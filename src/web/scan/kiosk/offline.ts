@@ -5,7 +5,7 @@ import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
 import { type QueueRow, type QueueStore, tailOf } from '../offline/queue-store.ts';
-import { createRosterStore } from '../offline/roster.ts';
+import { createRosterStore, QUAD_KEY, QUAD_ROW } from '../offline/roster.ts';
 import type { KeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
 import { createMemoryKioskStores, type KioskOfflineStores } from './offline-store.ts';
@@ -152,6 +152,10 @@ export function createKioskOffline(d: {
     wipe,
     /** Before the first sync: what another scanner left on this device goes. */
     async reconcile() {
+      // A device switched in place from Scanner keeps its QuadCode key and tags: a kiosk never types a quad.
+      await stores.meta.remove(QUAD_KEY);
+      for (const e of await stores.roster.all())
+        if (e.q) await stores.roster.remove(QUAD_ROW + e.q);
       const was = await stores.scope.get(SCOPE);
       if (was !== undefined && was !== d.scannerId) await wipe();
       await stores.scope.set(SCOPE, d.scannerId);

@@ -63,6 +63,7 @@ export function printPageScene(
     design: model.design,
     content: model.content,
     code: model.code,
+    quad: model.quad ?? '',
     mode: model.mode,
     mark: model.mark,
     issued: { generation: model.generation, at: new Date(model.printedAt).toISOString() },

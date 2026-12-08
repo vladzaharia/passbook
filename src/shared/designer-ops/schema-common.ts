@@ -27,6 +27,7 @@ export const SourceSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('input'), name: z.string() }),
   z.strictObject({ kind: z.literal('expr'), expr: z.string() }),
   z.strictObject({ kind: z.literal('scanCode') }),
+  z.strictObject({ kind: z.literal('quadCode') }),
 ]);
 
 export const DraftAssetSchema = z.strictObject({

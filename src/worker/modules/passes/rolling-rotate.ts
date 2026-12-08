@@ -18,7 +18,13 @@ export async function rotateRollingNow(
 ): Promise<boolean> {
   const row = await rollingSeedHead(ctx.env.DB, pass.orgId, pass.id);
   if (!row) return false;
-  const plan = await prepareRollingSeed(ctx, await loadKekRing(ctx.env), pass.orgId, pass.id);
+  const plan = await prepareRollingSeed(
+    ctx,
+    await loadKekRing(ctx.env),
+    pass.orgId,
+    pass.id,
+    row.mode,
+  );
   const applied = await reseedRolling(ctx.env.DB, plan, {
     orgId: pass.orgId,
     mode: row.mode,

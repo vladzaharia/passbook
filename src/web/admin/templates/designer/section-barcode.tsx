@@ -55,7 +55,7 @@ export function BarcodeSection() {
             label="Alt text from"
             data-tour="dz-barcode-alt"
             source={s.altText}
-            scanCode
+            quadCode
             staticLabel="Text in the template"
             onChange={(altText) => set({ altText })}
           />

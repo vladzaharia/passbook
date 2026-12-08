@@ -4,7 +4,7 @@ import type { PaperDesign } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { REAL_PRINT_CODE } from './pdf-render-fixtures.ts';
+import { REAL_PRINT_CODE, SAMPLE_QUAD } from './pdf-render-fixtures.ts';
 import type { renderSpecPdf } from './pdf-spec.ts';
 
 export const NAME = 'fixture-signature';
@@ -41,6 +41,7 @@ export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecP
   design: paper(),
   content: content(title),
   code: REAL_PRINT_CODE,
+  quad: SAMPLE_QUAD,
   mark: 'none' as const,
   mode: 'live' as const,
   images: {},
