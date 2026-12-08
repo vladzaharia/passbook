@@ -15,7 +15,7 @@ func main() {
 		panic(err)
 	}
 
-	result, err := pb.ScanningSessions.InspectTrainingSetup(ctx, "0193a1b2-7c00-7000-8000-0000000000e1", nil)
+	result, err := pb.Orgs.Sso.Retrieve(ctx, "0193a1b2-7c00-7000-8000-0000000000a1")
 	if err != nil {
 		panic(err)
 	}

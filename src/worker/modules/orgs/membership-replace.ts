@@ -12,7 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { guardMembershipGrant, withStubSlot } from '../billing/linkage-guard.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { memberDto, parseRoles } from './access.ts';
-import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
+import { auditOf, keyGrantGuard, keyRoleGuard, requireOrgActorFor } from './actor.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
 import {
   assertNotPersonal,
@@ -37,7 +37,7 @@ export async function resendOrgInvitation(
   orgId: string,
   invitationId: string,
 ): Promise<OrgInvitation> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
   await assertNotPreviewOnly(ctx.env.DB, orgId);
   const old = await repo.invitationById(ctx.env.DB, orgId, invitationId);
@@ -93,7 +93,7 @@ export async function changeOrgMemberRoles(
   membershipId: string,
   roles: OrgRole[],
 ): Promise<OrgMember> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
   keyGrantGuard(actor, roles);
   const current = await repo.activeMembershipById(ctx.env.DB, orgId, membershipId);

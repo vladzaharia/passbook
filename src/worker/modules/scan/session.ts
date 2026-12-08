@@ -20,12 +20,11 @@ import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { isCustomerScreen, shownForScreen } from './customer-screen-settings.ts';
 import type { ScanActor } from './guard.ts';
-import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
+import { helpAvailable } from './help-available.ts';
 import { mayReadNotes } from './history-scope.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
-import { managersStmt } from './repo-counts.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
 import { sealKeyStmt } from './repo-offline-seal.ts';
@@ -49,7 +48,6 @@ import { shownSettings } from './session-settings.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
-import { staffScope } from './staff-usable.ts';
 
 export async function buildSession(
   context: ServiceContext,
@@ -114,7 +112,7 @@ async function sessionFor(
     actor.principal === 'admin'
       ? userNameStmt(db, actor.actor.id)
       : listStaff
-        ? staffListStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id))
+        ? staffListStmt(db, actor.orgId)
         : null;
   // Same batch, no added trip, so a failing notices query fails the session: the incident-notes migration test pins
   // the schema. Guest-facing devices (customer, kiosk, display) never get notices.
@@ -132,9 +130,6 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  const helpStmt = helpDeviceMayRaise(actor)
-    ? managersStmt(db, actor.orgId, staffScope(actor.mode, actor.scanner?.id), true)
-    : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   // A customer screen always reads them in the batch (no extra trip): a refetch after another isolate's write must not see cached defaults.
   const customerScreen =
@@ -155,7 +150,6 @@ async function sessionFor(
   const countsAt = statements.length;
   statements.push(...(counts?.stmts ?? []));
   const linkedAt = slot(linkedStmt);
-  const helpAt = slot(helpStmt);
   const suggestAt = slot(suggestStmt);
   const [results, undoWindow, nfcOn, screenInfo] = await Promise.all([
     db.batch(statements),
@@ -240,8 +234,7 @@ async function sessionFor(
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
   const linked = linkedStmt ? linkedScannersOf(results[linkedAt]?.results ?? [], now) : [];
-  const responders = (results[helpAt]?.results?.[0] as { has?: number } | undefined)?.has === 1;
-  const help = { available: helpStmt ? await helpAvailable(ctx, actor, responders) : false };
+  const help = { available: await helpAvailable(ctx, actor) };
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {

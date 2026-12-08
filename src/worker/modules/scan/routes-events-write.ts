@@ -13,6 +13,7 @@ import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platf
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { captureEventAuthority, eventTarget, eventView, listEvents } from './events.ts';
 import { archiveEvent, assignScanners, createEvent, updateEvent } from './events-mutations.ts';
@@ -46,7 +47,7 @@ async function writer(
     return { ctx, auth, actorId: auth.keyId, authority };
   }
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw missing();
+  if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw missing();
   const authority = await captureEventAuthority(
     ctx,
     auth,

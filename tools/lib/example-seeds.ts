@@ -210,6 +210,7 @@ export const SEEDS: Record<string, unknown> = {
   ...QUOTE_SEEDS,
   ...COLLECT_SEEDS,
   ...WALLET_HEALTH_SEEDS,
+  'scanners.postScreenPreview request': { at: { level: 'org' } },
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
     spentUsd: 152.4,

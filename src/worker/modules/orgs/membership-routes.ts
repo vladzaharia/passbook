@@ -41,6 +41,7 @@ import {
   revokeOrgInvitation,
   revokeOrgMembership,
 } from './membership-service.ts';
+import { orgActorOf } from './org-actor.ts';
 import { invitationById } from './repo-members.ts';
 
 const session = (c: Context<AppBindings>): SessionAuth => {
@@ -170,7 +171,7 @@ register(
   },
   async (c) =>
     c.json({
-      items: await listMyOrgMemberships(serviceContext(c), session(c).userId),
+      items: await listMyOrgMemberships(serviceContext(c), orgActorOf(session(c))),
       nextCursor: null,
     }),
 );

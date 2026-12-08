@@ -10,6 +10,7 @@ import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platf
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { getOrgActivity } from './activity.ts';
 import { templateUsableByOrg } from './repo.ts';
 import { getOverview } from './service.ts';
@@ -23,7 +24,7 @@ async function requireMetricsReader(
   orgId: string,
 ): Promise<void> {
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
-  const membership = await getOrgAccess(ctx, auth.userId, orgId).catch((error: unknown) => {
+  const membership = await getOrgAccess(ctx, orgActorOf(auth), orgId).catch((error: unknown) => {
     if (error instanceof ForbiddenError) return null;
     throw error;
   });
@@ -58,10 +59,12 @@ register(
     const query = c.req.valid('query');
     const auth = c.var.auth;
     if (auth?.kind !== 'session') throw new UnauthenticatedError();
-    const membership = await getOrgAccess(ctx, auth.userId, query.orgId).catch((error: unknown) => {
-      if (error instanceof ForbiddenError) return null;
-      throw error;
-    });
+    const membership = await getOrgAccess(ctx, orgActorOf(auth), query.orgId).catch(
+      (error: unknown) => {
+        if (error instanceof ForbiddenError) return null;
+        throw error;
+      },
+    );
     if (
       !membership?.capabilities.includes('org:read') ||
       !membership.capabilities.includes('passes:read')

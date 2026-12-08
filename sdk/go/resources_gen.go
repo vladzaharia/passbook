@@ -3024,15 +3024,6 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
-// InspectTrainingSetup The saved staff kit setup for a session `GET /api/v1/scanning-sessions/{id}/training-setup`
-func (r *ScanningSessionsResource) InspectTrainingSetup(ctx context.Context, id string, query *ScanningSessionsInspectTrainingSetupQuery, opts ...RequestOption) (*ScanningSessionsInspectTrainingSetupResult, error) {
-	var out ScanningSessionsInspectTrainingSetupResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/training-setup", query: queryValues(query)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -3074,15 +3065,6 @@ func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts
 	return &out, nil
 }
 
-// SaveTrainingSetup Save the staff kit setup for a session `PUT /api/v1/scanning-sessions/{id}/training-setup`
-func (r *ScanningSessionsResource) SaveTrainingSetup(ctx context.Context, id string, body *ScanningSessionsSaveTrainingSetupBody, opts ...RequestOption) (*ScanningSessionsSaveTrainingSetupResult, error) {
-	var out ScanningSessionsSaveTrainingSetupResult
-	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/training-setup", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // ScreenPresets Screen presets `GET /api/v1/screen-presets`
 func (r *ScanningSessionsResource) ScreenPresets(ctx context.Context, query *ScanningSessionsScreenPresetsQuery, opts ...RequestOption) (*ScanningSessionsScreenPresetsResult, error) {
 	var out ScanningSessionsScreenPresetsResult
@@ -3090,6 +3072,13 @@ func (r *ScanningSessionsResource) ScreenPresets(ctx context.Context, query *Sca
 		return nil, err
 	}
 	return &out, nil
+}
+
+// ScreenPreview Screen preview `POST /api/v1/screen-preview`
+func (r *ScanningSessionsResource) ScreenPreview(ctx context.Context, body *ScanningSessionsScreenPreviewBody, opts ...RequestOption) (ScanningSessionsScreenPreviewResult, error) {
+	var out ScanningSessionsScreenPreviewResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/screen-preview", body: body}, &out, opts)
+	return out, err
 }
 
 // ScreenSettings Screen settings `GET /api/v1/screen-settings`
@@ -3928,6 +3917,43 @@ func (r *OrgsScimTokenResource) Revoke(ctx context.Context, id string, opts ...R
 	return &out, nil
 }
 
+type OrgsSsoResource struct {
+	c *core
+}
+
+func newOrgsSsoResource(c *core) *OrgsSsoResource {
+	return &OrgsSsoResource{
+		c: c,
+	}
+}
+
+// Check Look up the organization's domain records now. `POST /api/v1/orgs/{id}/sso/check`
+func (r *OrgsSsoResource) Check(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoCheckResult, error) {
+	var out OrgsSsoCheckResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/check"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`
+func (r *OrgsSsoResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoRetrieveResult, error) {
+	var out OrgsSsoRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/sso"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only. `PUT /api/v1/orgs/{id}/sso`
+func (r *OrgsSsoResource) Update(ctx context.Context, id string, body *OrgsSsoUpdateBody, opts ...RequestOption) (*OrgsSsoUpdateResult, error) {
+	var out OrgsSsoUpdateResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(id) + "/sso", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
@@ -3935,6 +3961,7 @@ type OrgsResource struct {
 	Plan         *OrgsPlanResource
 	Roles        *OrgsRolesResource
 	ScimToken    *OrgsScimTokenResource
+	Sso          *OrgsSsoResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3945,6 +3972,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		Plan:         newOrgsPlanResource(c),
 		Roles:        newOrgsRolesResource(c),
 		ScimToken:    newOrgsScimTokenResource(c),
+		Sso:          newOrgsSsoResource(c),
 	}
 }
 

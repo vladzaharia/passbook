@@ -6,6 +6,7 @@ import { ScanCustomerViewReadSchema, ScanCustomerViewSchema } from './scan-custo
 import { CreatableDeviceRoleSchema } from './scan-device.ts';
 import { ScanLiveDraftReadSchema } from './scan-draft.ts';
 import { ScanOccupancySchema, ScanOutCauseSchema, ScanPlaceRevSchema } from './scan-occupancy.ts';
+import { ScannerSettingsPatchSchema } from './scan-settings-patch.ts';
 import { ScannerAcceptsSchema, ScannerKindSchema, ScannerSchema } from './scanners.ts';
 
 export const ScanWatchSchema = z.strictObject({
@@ -44,7 +45,8 @@ export const UpdateScannerSetupSchema = z.object({
   name: PlainLineSchema(40).optional(),
   deviceRole: CreatableDeviceRoleSchema.optional(),
   accepts: ScannerAcceptsSchema.nullable().optional(),
-  settings: ScannerSettingsWriteSchema.partial().optional(),
+  /** A Screen key set to `null` is removed (`sound`, `appearance`, `display.customer.{buddy,scenes,brightness}`). */
+  settings: ScannerSettingsPatchSchema.optional(),
   watch: ScanWatchSchema.nullable().optional(),
   /** The setup's write revision as read; a stale save is refused with 409. Absent saves unconditionally. */
   revision: z.number().int().min(0).optional(),

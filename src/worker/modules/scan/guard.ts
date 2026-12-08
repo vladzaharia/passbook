@@ -14,6 +14,7 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { withKioskRefusal } from '../kiosk/network-refusal.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import {
   adminActor,
@@ -233,7 +234,10 @@ async function establish(
         rawScope && typeof rawScope === 'object' && 'orgId' in rawScope
           ? (rawScope as { orgId?: unknown }).orgId
           : undefined;
-      if (typeof claimedOrg === 'string' && !(await getOrgAccess(ctx, session.userId, claimedOrg)))
+      if (
+        typeof claimedOrg === 'string' &&
+        !(await getOrgAccess(ctx, orgActorOf(session), claimedOrg))
+      )
         throw new ForbiddenError();
       const managedRow = setupId ? await getScanner(ctx.env.DB, setupId) : null;
       if (managedRow && managedRow.orgId !== claimedOrg) throw new NotFoundError();

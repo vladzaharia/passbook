@@ -19,6 +19,7 @@ import { ScanTypeCountSchema } from './scan-admit.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
+import { ProposedDeviceTypeSchema } from './scan-device.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
@@ -297,3 +298,9 @@ export const ScanBatchResultSchema = z.object({
     }),
   ),
 });
+
+/** `/scan/pair` response once join codes ship (P2-a): the type a join code proposed. */
+export const ScanPairResponseSchema = ScanSessionSchema.extend({
+  proposedType: ProposedDeviceTypeSchema.optional(),
+});
+export type ScanPairResponse = z.infer<typeof ScanPairResponseSchema>;

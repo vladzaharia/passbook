@@ -31,7 +31,7 @@ import { resolveInvite } from '../idp/invitations/resolve.ts';
 import { withdrawForMember } from '../idp/invitations/withdraw.ts';
 import { platformAdminSessionParams, platformAdminSessionSql } from '../passes/repo-authority.ts';
 import { memberDto, parseRoles } from './access.ts';
-import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
+import { auditOf, keyGrantGuard, keyRoleGuard, requireOrgActorFor } from './actor.ts';
 import { invitationEmail } from './invitation-email.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
 import { assertPracticeAddress } from './practice-guard.ts';
@@ -76,7 +76,7 @@ export async function isOrgManager(
   orgId: string,
 ): Promise<boolean> {
   try {
-    await orgActorOf(ctx, auth, orgId, 'members:read');
+    await requireOrgActorFor(ctx, auth, orgId, 'members:read');
     return true;
   } catch (error) {
     if (error instanceof ForbiddenError) return false;
@@ -108,7 +108,7 @@ export async function listOrgMembers(
   auth: AuthContext,
   orgId: string,
 ): Promise<OrgMember[]> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:read');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:read');
   if (actor.userId === null) await refuseLimitedKey(ctx, actor.principal);
   const rows =
     actor.userId === null
@@ -121,7 +121,7 @@ export async function listOrgInvitations(
   auth: AuthContext,
   orgId: string,
 ): Promise<OrgInvitation[]> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:read');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:read');
   if (actor.userId === null) await refuseLimitedKey(ctx, actor.principal);
   const rows =
     actor.userId === null
@@ -196,7 +196,7 @@ export async function inviteOrgMember(
   orgId: string,
   input: InviteOrgMember,
 ): Promise<OrgInvitation> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
   await assertNotPreviewOnly(ctx.env.DB, orgId);
   const parsed = InviteOrgMemberSchema.safeParse(input);
@@ -249,7 +249,7 @@ export async function revokeOrgInvitation(
   orgId: string,
   invitationId: string,
 ): Promise<void> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:manage');
   const entry = auditOf(actor, orgId, 'org_invitation.revoke', 'org_invitation', invitationId);
   if (!(await revokePendingInvitation(ctx, actor.principal, actor.checks, invitationId, entry)))
     throw changed();
@@ -261,7 +261,7 @@ export async function revokeOrgMembership(
   orgId: string,
   membershipId: string,
 ): Promise<void> {
-  const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
+  const actor = await requireOrgActorFor(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
   const current = await repo.activeMembershipById(ctx.env.DB, orgId, membershipId);
   if (actor.keyId !== null && current) keyRoleGuard(actor, storedRoles(current.roles));

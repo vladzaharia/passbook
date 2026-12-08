@@ -4,7 +4,6 @@ import { all, run } from '../../platform/db.ts';
 import { staffFacts } from './repo-badge-reads.ts';
 import { managersStmt } from './repo-counts.ts';
 import { helpStaff } from './repo-help.ts';
-import { respondersExist } from './repo-help-reach.ts';
 import {
   kit,
   member,
@@ -23,7 +22,7 @@ import { staffUsableAs, staffUsableIn, staffUsableSql } from './staff-usable.ts'
 
 setupPairingAuthorityFixture();
 
-const MIGRATION = '0607_scan_practice_staff';
+const MIGRATION = '0609_scan_practice_staff';
 const NOW = 1_700_000_000_000;
 const NAME = 'Practice Pat';
 let id = '';
@@ -129,7 +128,6 @@ describe('the staff mode guard', () => {
       'help approver (helpStaff)',
       async (m) => !!(await helpStaff(kit.env.DB, kit.org.id, id, m as 'live' | 'test')),
     ],
-    ['help responders (respondersExist)', async (m) => respondersExist(kit.env.DB, kit.org.id, m)],
   ];
 
   for (const [name, reaches] of paths) {

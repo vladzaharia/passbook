@@ -1739,6 +1739,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.sso.retrieve", "GET", "/api/v1/orgs/id1/sso", false,
+		"", `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.update", "PUT", "/api/v1/orgs/id1/sso", false,
+		`{"issuer":"x","clientId":"x","domains":["x"]}`, `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b OrgsSsoUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Orgs.Sso.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"orgs.sso.check", "POST", "/api/v1/orgs/id1/sso/check", false,
+		"", `{"checked":0,"current":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Check(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3950,24 +3975,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"scanningSessions.inspectTrainingSetup", "GET", "/api/v1/scanning-sessions/id1/training-setup", false,
-		"", `{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off","updatedAt":0,"updatedBy":"x","printedEdition":"x"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"},"currentEdition":"x","modules":[{"id":"ins_outs","on":false,"recommended":false,"reasons":[{"signal":"checkin_limited"}],"gate":{"kind":"plan"}}],"roles":[{"id":"scanner","on":false,"recommended":false,"gate":{"kind":"plan"}}]}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.ScanningSessions.InspectTrainingSetup(ctx, "id1", nil)
-		},
-	},
-	{
-		"scanningSessions.saveTrainingSetup", "PUT", "/api/v1/scanning-sessions/id1/training-setup", false,
-		`{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"}}`, `{"setup":{"roles":["scanner"],"preset":"gym","modulesOn":["ins_outs"],"modulesOff":["ins_outs"],"houseRules":["x"],"contacts":["x"],"replacedRows":{},"requirePractice":"off","updatedAt":0,"updatedBy":"x","printedEdition":"x"},"controls":{"pieces":["door_guide"],"stations":{},"cards":{},"paper":"letter","cardStock":"badge_insert","cover":"panel","size":"standard","motif":"template_art"},"currentEdition":"x","modules":[{"id":"ins_outs","on":false,"recommended":false,"reasons":[{"signal":"checkin_limited"}],"gate":{"kind":"plan"}}],"roles":[{"id":"scanner","on":false,"recommended":false,"gate":{"kind":"plan"}}]}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b ScanningSessionsSaveTrainingSetupBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.ScanningSessions.SaveTrainingSetup(ctx, "id1", &b)
-		},
-	},
-	{
 		"scans.list", "GET", "/api/v1/scans", false,
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -4004,6 +4011,17 @@ var generatedOps = []opCase{
 		"", `{"kind":"scanner","gallery":"look","items":[{"id":"x","kind":"scanner","gallery":"look","replaces":["x"],"semantics":"live"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.ScreenPresets(ctx, nil)
+		},
+	},
+	{
+		"scanningSessions.screenPreview", "POST", "/api/v1/screen-preview", false,
+		`{"scope":{"orgId":"x","timeZone":"x"},"kind":"scanner","at":{"level":"org"},"draft":{"groups":{}},"sample":{"state":"ready"}}`, `{"kind":"scanner","view":null,"marks":["x"],"resolution":{"viewport":{"width":0,"height":0},"orientation":"landscape"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsScreenPreviewBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.ScreenPreview(ctx, &b)
 		},
 	},
 	{

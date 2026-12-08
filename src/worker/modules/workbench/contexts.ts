@@ -9,6 +9,7 @@ import { entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { homeSandboxOf } from '../developer/repo-home.ts';
 import { listMyOrgMemberships } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { orgTimeZoneOf, orgTimeZoneStmt } from '../scan/repo-org-clock.ts';
 import { testCapableOrg } from './context.ts';
 import { devicePassEnabled } from './device-pass-identity.ts';
@@ -35,12 +36,12 @@ export async function workbenchContexts(
 ): Promise<WorkbenchContexts> {
   const [sandbox, memberships] = await Promise.all([
     homeSandboxOf(ctx.env.DB, session.userId),
-    listMyOrgMemberships(ctx, session.userId),
+    listMyOrgMemberships(ctx, orgActorOf(session)),
   ]);
   const entries: { m: (typeof memberships)[number]; tools: Tool[] }[] = [];
   for (const m of memberships) {
     if (m.testOnly) continue;
-    const access = await testCapableOrg(ctx, session.userId, m.orgId);
+    const access = await testCapableOrg(ctx, orgActorOf(session), m.orgId);
     if (!access) continue;
     // Member Workbench tokens need the org's `api` level; without it the org offers no tools here.
     if (!isEntitled(await entitlementsOf(ctx, m.orgId), 'api', 'read')) continue;
