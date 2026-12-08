@@ -141,7 +141,7 @@ export function TourHost({ children }: { children: ReactNode }) {
   const inOrg = scope?.kind === 'org' && Boolean(membership);
   const row = progress[WELCOME_TOUR];
   const orgId = scope?.kind === 'org' ? scope.orgId : null;
-  const lessonOrgId = useHeldOrg(orgId, Boolean(scope), Boolean(lesson));
+  const lessonOrgId = useHeldOrg(orgId, Boolean(scope) || scopeLost, Boolean(lesson));
   const caps = membership?.capabilities;
   const where = useMemo(
     () => ({ kind: orgId ? ('org' as const) : ('platform' as const), caps: caps ?? [] }),
