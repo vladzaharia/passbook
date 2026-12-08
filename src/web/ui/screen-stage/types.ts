@@ -49,6 +49,10 @@ export interface CueOptions {
   help?: HelpCue;
   /** A rest that is a handoff (Lobby QR): the Buddy holds still and looks at this box. */
   look?: ScreenKeep;
+  /** The keeps for this cue, when the words moved with it (Marquee: per verdict). */
+  keeps?: readonly ScreenKeep[];
+  /** Tells two equal cues apart (the scan id): the same cue with a new id plays again. */
+  id?: string | number;
 }
 
 /** The stage a screen mounts in its slot. `destroy` releases every frame, timer and listener. */
@@ -57,6 +61,8 @@ export interface ScreenSceneHandle extends SceneHandle {
   /** Stops the clock and holds the current frame, synchronously. */
   pause(): void;
   resume(): void;
+  /** New keep rects (resize, moved words): the scene lays out around them again. */
+  setKeeps(keeps: readonly ScreenKeep[]): void;
 }
 
 /** What the stage reports for the device heartbeat (`stage: 'live' | 'still' | 'off'`). */
@@ -103,9 +109,14 @@ export interface RigScreenHandle {
   destroy(): void;
   pause(hold: boolean): void;
   calm(on: boolean): void;
-  /** True while an act or gag is running. */
+  /** True while an act, a gag or a pose blend is running. */
   busy(): boolean;
-  pose?(): RigPose | null;
+  /** The Buddy's pose, passed as `carry` to the next mount. */
+  pose(): RigPose | null;
+  /** Blinks and eye darts; off before a frame is held, so none is caught mid-way. */
+  blink(on: boolean): void;
+  /** Lays the scene out again around new keep rects, at the same point of its act. */
+  setKeeps(keeps: readonly ScreenKeep[]): void;
 }
 
 export interface RigScreenSceneApi {

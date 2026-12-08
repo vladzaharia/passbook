@@ -4,6 +4,7 @@ import {
   HELP_CAP_MS,
   HOLD_BLEND_MS,
   KEEP_GUARD_MS,
+  LOOP_CAP_MS,
   LOOP_GAGS,
   OUT_MS,
   REACTION_QUIET_MS,
@@ -12,8 +13,8 @@ import {
 } from './budget.ts';
 import { createFrameGuard } from './frame-guard.ts';
 import { cutsBack, helpGrowAt, helpStageFor } from './help-stage.ts';
-import { createStageClock, watchVisibility } from './stage-clock.ts';
-import { calmThen, countGags, createRewards, cullKeeps, prng, shuffle } from './stage-kit.ts';
+import { createStageClock, timerDeps, watchVisibility } from './stage-clock.ts';
+import * as K from './stage-kit.ts';
 import type { Mounted, ScreenStage, ScreenStageOptions } from './stage-options.ts';
 import type * as T from './types.ts';
 
@@ -28,15 +29,15 @@ export type { ScreenStage, ScreenStageOptions } from './stage-options.ts';
 export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): ScreenStage {
   const vis = o.visibility ?? (typeof document === 'undefined' ? undefined : document);
   const map = o.scenes;
-  const rng = prng((o.seed ?? 11) * 7919);
-  const order = shuffle(map.rest, rng);
-  const keeps = o.keeps ?? [];
+  const rng = K.prng((o.seed ?? 11) * 7919);
+  const order = K.shuffle(map.rest, rng);
+  let keeps = o.keeps ?? [];
   const bare = !!o.bare;
   let level: T.LiveLevel | 'off' = o.level;
   let [gt, n, oi, nextBout] = [0, 0, 0, 0];
   let [dead, still, paused, hidden, gone, cutNext] = [false, false, false, false, false, false];
   let lastReact = -1e9;
-  const rewards = createRewards(rng);
+  const rewards = K.createRewards(rng);
   let cur: Mounted | null = null;
   let lastCue: [T.ScreenCue, T.CueOptions] | null = null;
 
@@ -46,15 +47,12 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
         level: o.level,
         key: o.guard.key,
         storage: o.guard.storage,
-        onLevel: (lv) => stage.setLevel(lv),
+        onLevel: (lv) => (lv === 'off' ? toStills('still') : stage.setLevel(lv)),
       })
     : null;
+  const timer = timerDeps(o);
   const clock = createStageClock(
-    {
-      now: o.now ?? (() => performance.now()),
-      raf: o.raf ?? ((fn) => requestAnimationFrame(fn)),
-      caf: o.caf ?? ((id) => cancelAnimationFrame(id)),
-    },
+    { now: o.now, raf: o.raf, caf: o.caf, ...timer },
     (ts) => {
       guard?.sample(ts);
       return dead || still || paused || hidden;
@@ -63,42 +61,42 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
       gt += dt;
       if (gt < KEEP_GUARD_MS || !cur?.root) return;
       gt = 0;
-      cullKeeps(cur.root, el, keeps);
+      K.cullKeeps(cur.root, el, keeps);
     },
   );
   const after = clock.after;
+  // Frames only while a scene moves: a held frame, a still or no scene dozes (timers, no frames, no guard, no cull).
   const run = () => {
     if (dead || still || paused || hidden) return;
-    guard?.reset();
-    clock.run();
+    if (!cur || cur.held || o.reduced) return clock.doze();
+    if (clock.run()) guard?.reset();
   };
   const lose = () => {
     cur?.h.destroy();
     cur = null;
   };
-  const holdFrame = (mine: Mounted | null) => {
+  const holdFrame = (mine: Mounted | null, breathe = false) => {
     if (!mine || cur !== mine) return;
     mine.held = true;
     mine.h.pause(true);
+    if (breathe) mine.root?.classList.add('doze');
+    run();
   };
   const settled = (slug?: string) => (slug ? (o.apis[slug]?.def.rest ?? 0) : 0) + 20;
   const gags = () => LOOP_GAGS[0] + Math.floor(rng() * (LOOP_GAGS[1] - LOOP_GAGS[0] + 1));
 
-  function toStills(code?: string, slug?: string) {
-    if (code) {
-      // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
-      console.error(`screen_stage.${code}`, { surface: o.surface, slug });
-    }
+  function toStills(report: T.StageReport, code?: string, slug?: string) {
+    if (code) K.stageError(code, o.surface, slug);
     still = true;
     clock.clear();
     clock.halt();
     lose();
     for (const root of el.querySelectorAll(':scope > .es')) root.remove();
-    o.onReport?.('still');
+    o.onReport?.(report);
   }
 
   function mount(slug: string | undefined, mo: Partial<T.RigScreenMountOptions>): Mounted | null {
-    let carry = cur && !o.reduced ? (cur.h.pose?.() ?? null) : null;
+    let carry = cur && !o.reduced ? cur.h.pose() : null;
     if (carry && cur?.slug === map.help && carry.s > 1.15 && cutsBack(o.surface, cutNext))
       carry = null;
     lose();
@@ -122,9 +120,10 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
       if (mo.enter) root?.classList.add('enter');
       cur = { h, slug, root, held: false };
       o.onReport?.('live');
+      run();
       return cur;
     } catch {
-      toStills('mount_failed', slug);
+      toStills('still', 'mount_failed', slug);
       return null;
     }
   }
@@ -171,12 +170,13 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
   }
 
   const alive = (mine: Mounted) => () => cur === mine;
-  const calmDown = (mine: Mounted | null) => {
-    if (mine && cur === mine) calmThen(mine.h, alive(mine), after, () => holdFrame(mine));
+  const calmDown = (mine: Mounted | null, breathe = false) => {
+    if (mine && cur === mine)
+      K.calmThen(mine.h, alive(mine), after, () => holdFrame(mine, breathe));
   };
   const loopFor = (mine: Mounted | null, count: number, from: number) => {
     if (mine)
-      countGags(mine.h, alive(mine), after, clock.time, { count, from }, () => calmDown(mine));
+      K.countGags(mine.h, alive(mine), after, clock.time, { count, from }, () => calmDown(mine));
   };
 
   function react(name: T.ScreenCue, co: T.CueOptions) {
@@ -212,6 +212,7 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
   function cue(input: T.ScreenCue, co: T.CueOptions = {}) {
     if (dead) return;
     lastCue = [input, co];
+    if (co.keeps) keeps = co.keeps;
     if (still || hidden) return;
     const name = input === 'partial' && (co.tone === 'warn' || co.tone === 'stop') ? 'desk' : input;
     clock.clear();
@@ -225,45 +226,41 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
       if (mine && !o.reduced) after(CHECK_CAP_MS, () => holdFrame(mine));
     } else if (name === 'sleep' || name === 'offline') {
       const live = !o.reduced;
+      const breathe = live && name === 'sleep' && o.surface === 'marquee';
       const mine = mount(map.react, {
         cue: name,
         reduced: !live,
-        breathe: live && name === 'sleep' && o.surface === 'marquee',
+        breathe,
         ...(live ? { at: 0 } : {}),
         bare,
       });
+      // Sleep plays at most LOOP_CAP_MS, then holds its pose for the night (breathing in CSS on Marquee).
       if (live && name === 'offline') loopFor(mine, gags(), settled(map.react) + 180);
+      else if (live) after(LOOP_CAP_MS, () => calmDown(mine, breathe));
     } else if (name === 'rest') rest(co);
     else react(name, co);
   }
 
-  const unwatch = watchVisibility(
-    vis,
-    {
-      setTimer: o.setTimer ?? ((fn, ms) => setTimeout(fn, ms)),
-      clearTimer: o.clearTimer ?? ((id) => clearTimeout(id as number)),
+  const unwatch = watchVisibility(vis, timer, {
+    hide() {
+      hidden = true;
+      clock.halt();
+      cur?.h.pause(true);
     },
-    {
-      hide() {
-        hidden = true;
-        clock.halt();
-        cur?.h.pause(true);
-      },
-      expire() {
-        lose();
-        gone = true;
-      },
-      show() {
-        hidden = false;
-        if (gone && lastCue) {
-          gone = false;
-          lastReact = clock.time();
-          cue(...lastCue);
-        } else if (cur && !cur.held && !paused) cur.h.pause(false);
-        run();
-      },
+    expire() {
+      lose();
+      gone = true;
     },
-  );
+    show() {
+      hidden = false;
+      if (gone && lastCue) {
+        gone = false;
+        lastReact = clock.time();
+        cue(...lastCue);
+      } else if (cur && !cur.held && !paused) cur.h.pause(false);
+      run();
+    },
+  });
 
   const stage: ScreenStage = {
     cue,
@@ -279,8 +276,14 @@ export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): Screen
     },
     setLevel(next) {
       if (dead || still) return;
-      if (next === 'off') return toStills();
+      if (next === 'off') return toStills('off');
       level = next;
+    },
+    setKeeps(next) {
+      keeps = next;
+      if (dead || still || !cur) return;
+      cur.h.setKeeps(next);
+      if (cur.root) K.cullKeeps(cur.root, el, keeps);
     },
     destroy() {
       dead = true;

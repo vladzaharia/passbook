@@ -3,6 +3,12 @@ import type { RigScreenHandle, ScreenKeep } from './types.ts';
 
 type After = (ms: number, fn: () => void) => void;
 
+/** The stage's one stable failure log (the web has no client log). */
+export function stageError(code: string, surface: string, slug?: string) {
+  // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+  console.error(`screen_stage.${code}`, { surface, slug });
+}
+
 /** The board's seeded random (mulberry32). */
 export function prng(seed: number): () => number {
   let a = seed;
@@ -63,12 +69,13 @@ export function createRewards(rng: () => number) {
   };
 }
 
-/** The act in progress finishes, no new one starts, then `hold` runs. Never a pause mid-act. */
+/** The act in progress finishes, no new one starts, blinks stop, then `hold` runs. Never a pause mid-act. */
 export function calmThen(h: RigScreenHandle, alive: () => boolean, after: After, hold: () => void) {
   h.calm(true);
   const wait = () => {
     if (!alive()) return;
     if (h.busy()) return void after(100, wait);
+    h.blink(false);
     after(400, hold);
   };
   wait();

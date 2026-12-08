@@ -84,7 +84,16 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
   if (!begun && live && p.cue === 'rest') setBegun(true);
   const go = begun && live;
   const quiet: T.StageReport | null = p.level === 'off' ? 'off' : p.reduced ? 'still' : null;
-  const cueKey = JSON.stringify([p.cue, p.cueOptions ?? null]);
+  // `id` tells equal cues apart; keeps are not a cue (they go through setKeeps).
+  const cueKey = JSON.stringify([p.cue, p.cueOptions ?? null], (k, v) =>
+    k === 'keeps' ? undefined : v,
+  );
+  const keepsKey = JSON.stringify(p.keeps ?? null);
+  const waiters = useRef<(() => void)[]>([]);
+
+  useEffect(() => {
+    if (p.cue !== 'busy') for (const w of waiters.current.splice(0)) w();
+  }, [p.cue]);
 
   useEffect(() => {
     const el = ref.current;
@@ -111,10 +120,20 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
     const imp = p.importers ?? slotImporters;
     let cancelled = false;
     let made: ScreenStage | null = null;
+    // No chunk is fetched while the screen is busy: every preload step waits for the busy cue to end.
+    const calm = () =>
+      latest.current.cue === 'busy'
+        ? new Promise<void>((done) => waiters.current.push(done))
+        : Promise.resolve();
+    const quietWait = async () => {
+      await calm();
+      await idleWait();
+      await calm();
+    };
     void (async () => {
       let load: Awaited<ReturnType<SlotImporters['load']>> | null = null;
       try {
-        await idleWait();
+        await quietWait();
         if (cancelled) return;
         const [mod, l] = await Promise.all([imp.stage(), imp.load()]);
         load = l;
@@ -122,7 +141,7 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
         const cap = p.guard ? mod.readCap(store, p.guard) : null;
         if (cancelled) return;
         if (cap === 'off') return report('still');
-        const loaded = await load.loadSurface(p.surface, imp.scenes, idleWait);
+        const loaded = await load.loadSurface(p.surface, imp.scenes, quietWait);
         if (cancelled) return;
         const now = latest.current;
         made = mod.mountScreenStage(el, {
@@ -177,6 +196,11 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
   useEffect(() => {
     if (p.level !== 'off') stage.current?.setLevel(p.level);
   }, [p.level]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keepsKey stands for keeps
+  useEffect(() => {
+    stage.current?.setKeeps(latest.current.keeps ?? []);
+  }, [keepsKey]);
 
   return (
     <div

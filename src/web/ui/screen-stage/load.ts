@@ -14,8 +14,11 @@ export interface ScreenSceneImporters {
   scene: (slug: string) => Promise<unknown>;
 }
 
+/** The shared rig, then the screen-only hooks and props (`screen-rig.ts`), which error pages never load. */
+const loadScreenRig = () => loadRig().then(() => import('../scene-rig/screen-rig.ts'));
+
 export const screenImporters: ScreenSceneImporters = {
-  rig: loadRig,
+  rig: loadScreenRig,
   scene: (slug) => {
     const load = IMPORTS[slug];
     return load ? load() : Promise.reject(new Error(`screen scene ${slug} has no chunk`));
