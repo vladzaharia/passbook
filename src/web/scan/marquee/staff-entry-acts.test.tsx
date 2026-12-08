@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { STAFF_ACT_COPY } from '../../../shared/copy/staff-sheet.ts';
 import { json, problem } from '../../lib/test-utils.tsx';
 import { sessionFixture } from '../boot/session.test-support.ts';
@@ -36,7 +37,7 @@ function stub(handlers: Record<string, () => Response>) {
   return seen;
 }
 
-async function mount() {
+async function mount(onOpenChange?: (open: boolean) => void) {
   const { createScanApi } = await import('../api/scan-api.ts');
   const { badgeClock } = await import('../boot/use-badge-input.ts');
   held.claims = createInputClaims({ origins: [], clock: badgeClock, ids: { id: () => 's' } });
@@ -48,6 +49,7 @@ async function mount() {
       paused={false}
       online
       force
+      {...(onOpenChange ? { onOpenChange } : {})}
       {...props}
     />,
   );
@@ -131,5 +133,15 @@ describe('Marquee staff acts', () => {
     expect(screen.queryByTestId('mq-staff-pin')).toBeNull();
     expect(screen.getByTestId('ssheet-hotspot')).toBeTruthy();
     expect(t.onPauseToggle).not.toHaveBeenCalled();
+  });
+
+  it('reports the sheet open, then closed, through onOpenChange', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stub({});
+    const seen: boolean[] = [];
+    await mount((open) => seen.push(open));
+    expect(seen).toEqual([false, true]);
+    fireEvent.click(screen.getByRole('button', { name: KIOSK_COPY.staff.done }));
+    expect(seen).toEqual([false, true, false]);
   });
 });

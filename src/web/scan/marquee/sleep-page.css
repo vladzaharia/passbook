@@ -1,0 +1,34 @@
+.mq-sleep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: default;
+}
+.mq-sleep-seat {
+  --mq-sleep-w: min(28vmin, 220px);
+  width: var(--mq-sleep-w);
+  aspect-ratio: 96 / 72;
+  transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mq-sleep-seat {
+    transition: transform 2s var(--e-in, ease);
+  }
+}
+.mq-sleep-seat .wl-art[data-size="xl-scan"] {
+  width: var(--mq-sleep-w);
+  height: calc(var(--mq-sleep-w) * 0.75);
+  --art-h: calc(var(--mq-sleep-w) * 0.75);
+}
+/* The Zs are ink-dark in the art: on this black page they take the body's light grey. */
+.mq-sleep .wl-art [data-k="zz"] {
+  stroke: #b9c2d6;
+}
+/* The Buddy host anchors itself by its bottom edge; here it sits in the seat. */
+.mq-sleep-seat .wl-buddy {
+  position: static;
+  translate: none;
+}

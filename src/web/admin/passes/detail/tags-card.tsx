@@ -43,13 +43,14 @@ export function TagsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly: bo
   const rows = [...(query.data?.items ?? [])].sort(order);
   const fresh = useInsertHighlight(rows.map((t) => t.id));
   const voided = pass.status === 'voided';
-  const holderName = pass.ownerName ?? pass.ownerEmail ?? pass.holderEmail ?? 'the holder';
+  const holder = pass.ownerName ?? pass.ownerEmail ?? pass.holderEmail ?? undefined;
+  const holderName = holder ?? 'the holder';
   const canAssign = !readOnly && !voided;
   const keyEntry = (
     <KeyTagsButton
       orgId={pass.orgId}
       allowed={canAssign && canKey}
-      pass={{ passId: pass.id, passTitle: holderName }}
+      pass={{ passId: pass.id, passTitle: holder }}
       variant="ghost"
       size="sm"
     />

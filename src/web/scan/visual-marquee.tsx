@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { STAFF_ACT_COPY } from '../../shared/copy/staff-sheet.ts';
 import { customerDisplayDefaults } from '../../shared/scan-screen-defaults.ts';
@@ -111,11 +112,12 @@ function extrasFromUrl(): MarqueeExtras {
 }
 
 /** The gallery never drifts or dims: a frame is the same on every shot. */
-const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined };
+const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined, now: () => Date.now() };
 /** The attract dwell elapses at once, so the asleep frame needs no ten-minute wait. */
 const dwelledClock = {
   setTimeout: (fn: () => void, ms: number) => (ms === ATTRACT_MS ? window.setTimeout(fn, 0) : 0),
   clearTimeout: (h: unknown) => window.clearTimeout(h as number),
+  now: () => Date.now(),
 };
 /** A frame's reading clock: 400 ms in shows "Checking pass", 2 s in shows "Still checking…". */
 const READING_NOW = 100_000;
@@ -124,6 +126,13 @@ const readingClockFor = (scenario: MarqueeCase) => ({
   now: () => READING_NOW,
 });
 const noop = () => undefined;
+/** `?bright=attract|sleep`: the dwell (one minute) elapses at once; sleep reads a clock inside the sleep hours. */
+const BRIGHT_NOW = { attract: Date.UTC(2026, 11, 8, 18), sleep: Date.UTC(2026, 11, 8, 10) };
+const brightClockFor = (bright: keyof typeof BRIGHT_NOW) => ({
+  setTimeout: (fn: () => void, ms: number) => (ms === 60_000 ? window.setTimeout(fn, 0) : 0),
+  clearTimeout: (h: unknown) => window.clearTimeout(h as number),
+  now: () => BRIGHT_NOW[bright],
+});
 
 function staffFor(scenario: MarqueeCase) {
   if (scenario === 'staff' || scenario === 'staff-error')
@@ -249,14 +258,28 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   // The validity is one line: a sent `until` replaces the fixture's own note about it.
   const fixture =
     extras.until && scenario === 'in' ? { ...FIXTURE.in, note: undefined } : FIXTURE[scenario];
+  const bright = pick(params.get('bright'), ['attract', 'sleep'] as const);
+  const brightClock = useMemo(() => (bright ? brightClockFor(bright) : null), [bright]);
+  const brightProps = bright
+    ? {
+        brightness: {
+          idleAfterMin: 1,
+          sleep: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' }],
+        },
+        deviceType: 'customer' as const,
+        roleOverlay: true,
+        timeZone: 'America/Chicago',
+      }
+    : {};
   return (
     <MarqueeScreen
       {...extras}
       {...fixture}
+      {...brightProps}
       rows={ROWS}
       replay={1}
       readingClock={readingClockFor(scenario)}
-      clock={scenario === 'idle-asleep' ? dwelledClock : frozenClock}
+      clock={brightClock ?? (scenario === 'idle-asleep' ? dwelledClock : frozenClock)}
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}

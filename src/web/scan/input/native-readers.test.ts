@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import type { ReaderState } from '../../../shared/contracts/reader-bridge.ts';
+import { resetPageShell } from '../platform/page-shell.ts';
 import { createNativeReaders } from './native-readers.ts';
 import { createReaderSource } from './reader/reader-source.ts';
+
+afterEach(resetPageShell);
 
 const ATR_A = '3B8F8001804F0CA0000003060300030000000068'; // part 3 ATR, card name 0003 (Ultralight)
 const reader = (extra: Partial<ReaderState> = {}): ReaderState => ({
@@ -183,6 +186,15 @@ describe('native readers', () => {
     t.ev({ event: 'readerCard', reader: 'r-0123abcd', session: 'g2', atr: ATR_A });
     await t.serve(() => null, 'g2');
     expect(t.reads).toEqual([]);
+  });
+
+  it('takes an exchange event only for a session it opened, so a newer reader cannot swallow it', () => {
+    const s = setup();
+    s.ev({ event: 'readers', readers: [reader()] });
+    s.ev({ event: 'readerCard', reader: 'r-0123abcd', session: 's1', atr: ATR_A });
+    expect(s.ev({ event: 'readerCardGone', reader: 'r-0123abcd', session: 'other' })).toBe(false);
+    expect(s.ev({ event: 'readerApdu', id: 'q', session: 'other', responses: [] })).toBe(false);
+    expect(s.ev({ event: 'readerCardGone', reader: 'r-0123abcd', session: 's1' })).toBe(true);
   });
 
   it('turns a readerApdu error code and a timeout into a lost card', async () => {

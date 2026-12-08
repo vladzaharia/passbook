@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { connectNativeReader } from '../input/native-reader.ts';
 import { createBrightness } from './brightness.ts';
+import { connectPageBridge } from './page-bridge.ts';
 import { livePageShells, pageShell, resetPageShell } from './page-shell.ts';
 import { createScreenDim } from './screen-dim.ts';
 
@@ -31,7 +32,9 @@ function connect(
   const emit = (message: object) =>
     bridge.onmessage?.({ data: JSON.stringify({ version: 2, ...message }) });
   const ready = () => emit({ event: 'ready', features: ['brightness'] });
-  return { sent, bridge, client, emit, ready, read };
+  // The page's one connection; disposing it is the page going away.
+  const page = connectPageBridge(bridge);
+  return { sent, bridge, client, page, emit, ready, read };
 }
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const UNSUPPORTED = { ok: false, code: 'TIMEOUT' };
@@ -54,6 +57,8 @@ describe('pageShell', () => {
     a.emit({ event: 'shellResult', id: message.id, ok: true });
     await expect(op).resolves.toEqual({ ok: true });
     a.client?.dispose();
+    expect(early.has('brightness')).toBe(true);
+    a.page?.dispose();
     expect(early.has('brightness')).toBe(false);
     await expect(early.brightness(1, 0)).resolves.toEqual(UNSUPPORTED);
     const b = connect();
@@ -65,7 +70,7 @@ describe('pageShell', () => {
     const a = connect();
     a.ready();
     const op = pageShell.brightness(0.5, 0);
-    a.client?.dispose();
+    a.page?.dispose();
     await expect(op).resolves.toEqual(UNSUPPORTED);
   });
 
@@ -89,7 +94,7 @@ describe('pageShell', () => {
     expect(livePageShells()).toBe(1);
   });
 
-  it('one bridge shared across a replace: the new reader keeps its handler, the old is not called', async () => {
+  it('two readers on one bridge share the shell: the op stays, the newest takes scans', async () => {
     const sent: Record<string, unknown>[] = [];
     const shared = {
       postMessage: (s: string) => sent.push(JSON.parse(s)),
@@ -98,20 +103,24 @@ describe('pageShell', () => {
     const a = connect(shared);
     a.ready();
     const sentBefore = sent.length;
-    const op = pageShell.brightness(0.5, 0);
-    const oldId = (sent[sentBefore] as { id: string }).id;
+    const settled = vi.fn();
+    void pageShell.brightness(0.5, 0).then(settled);
+    const id = (sent[sentBefore] as { id: string }).id;
     const b = connect(shared);
-    expect(shared.onmessage).not.toBeNull();
-    await expect(op).resolves.toEqual(UNSUPPORTED);
-    b.ready();
+    expect(b.page).toBe(a.page);
+    // No new hello, so no new `ready`: the second reader is handed the state the bridge already holds.
     b.emit({ event: 'scan', id: 'n-1', source: 'barcode', value: 'X' });
     expect(b.read).toHaveBeenCalledTimes(1);
     expect(a.read).not.toHaveBeenCalled();
-    // A late reply to the old op reaches the new gate as an unknown id and settles nothing.
-    b.emit({ event: 'shellResult', id: oldId, ok: true });
-    expect(pageShell.has('brightness')).toBe(true);
+    b.emit({ event: 'shellResult', id, ok: true });
+    await flush();
+    expect(settled).toHaveBeenCalledWith({ ok: true });
+    b.client?.dispose();
+    a.emit({ event: 'scan', id: 'n-2', source: 'barcode', value: 'Y' });
+    expect(a.read).toHaveBeenCalledTimes(1);
     a.client?.dispose();
     expect(shared.onmessage).not.toBeNull();
+    expect(pageShell.has('brightness')).toBe(true);
     expect(livePageShells()).toBe(1);
   });
 
@@ -176,7 +185,7 @@ describe('pageShell', () => {
     expect(settled).toHaveBeenCalledWith({ ok: true });
   });
 
-  it('replace during an open tag read ends it with tagSessionEnd, and its late cancelled spares the new reader', async () => {
+  it('replace during an open tag read cancels it with tagCancel, and its late cancelled spares the new reader', async () => {
     const sent: Record<string, unknown>[] = [];
     const shared = {
       postMessage: (s: string) => sent.push(JSON.parse(s)),
@@ -187,8 +196,8 @@ describe('pageShell', () => {
     const tag = a.client?.tagRead('Hold a tag');
     expect(tag).toBeTruthy();
     const b = connect(shared);
-    expect(sent.some((m) => m.op === 'tagSessionEnd' && m.session === tag)).toBe(true);
-    expect(sent.some((m) => m.op === 'tagCancel')).toBe(false);
+    expect(sent.some((m) => m.op === 'tagCancel' && m.id === tag)).toBe(true);
+    expect(sent.some((m) => m.op === 'tagSessionEnd')).toBe(false);
     b.ready();
     b.emit({ event: 'scan', id: 'n-1', source: 'barcode', value: 'X' });
     b.emit({ event: 'cancelled', id: tag });
