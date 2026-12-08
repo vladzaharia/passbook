@@ -18,8 +18,13 @@ export type KitPiece = string;
  */
 export type BlockedUntil = `flag:${string}` | `marker:${string}`;
 
-/** A value read at run time: a kit piece, the launch context, an item the lesson marked earlier, or a param of the page the learner is on. */
-export type Ref = { kit: string } | { context: string } | { made: string } | { param: string };
+/** A value read at run time: a kit piece, the launch context, an item the lesson marked earlier, a param of the page the learner is on, or the learner's own id. */
+export type Ref =
+  | { kit: string }
+  | { context: string }
+  | { made: string }
+  | { param: string }
+  | { me: 'userId' };
 
 /** The real state that ticks a step (plan 1.4). `next` is only for `point` steps. */
 export type Check =
@@ -44,7 +49,7 @@ export type Check =
       where: Record<string, string | number | boolean | null | Ref>;
       min?: number;
       mark?: string;
-      /** Only rows whose time field (ms) is not before the lesson's start; a resumed lesson has no cut-off. */
+      /** Only rows whose time field (ms) is not before the lesson's start; a resume starts from the saved stamp, else from now. */
       since?: string;
     }
   | { all: Check[] }

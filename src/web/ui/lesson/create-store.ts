@@ -6,16 +6,11 @@ import { IDLE, type LessonAction, lessonReducer, type RouteRef } from './machine
 import type { Observer } from './observe.ts';
 import { findTarget, labelOf } from './probes.ts';
 import { progressFor, rowAt } from './progress-writes.ts';
-import {
-  afterClick,
-  firstRoute,
-  onLessonRoute,
-  routeKey,
-  seekGaveUp,
-  wandered,
-} from './route-guard.ts';
+import { afterClick, onLessonRoute, routeKey, seekGaveUp, wandered } from './route-guard.ts';
 import { startStampOf, writeStamp } from './start-stamp.ts';
 import type { LessonView } from './store.ts';
+import { createActions } from './store-actions.ts';
+import { createMarker } from './store-marks.ts';
 import {
   buildSnapshot,
   checkOf,
@@ -23,7 +18,6 @@ import {
   type Made,
   madeViewsOf,
   planOf,
-  rememberMarks,
   resumeAt,
   type StoreDeps,
 } from './store-support.ts';
@@ -74,6 +68,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
           collapsed,
           control: current ? labelOf(current.target, root) : null,
           made: madeViewsOf(made),
+          failed: marker.failedFor(stepKey()) && state.phase === 'step',
           upNext: finished ? (deps.upNext?.(def.id) ?? null) : null,
         })
       : null;
@@ -102,6 +97,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     if (prev.phase === 'idle' || prev.chapter !== state.chapter || prev.step !== state.step) {
       clicked = new Set();
       reanchor = null;
+      if (def) marker.leave(stepKey(), def.id);
       pressedNext = false;
       hintOpen = false;
     }
@@ -111,10 +107,28 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
-  function remember(marks: readonly Mark[], snap: Snapshot) {
-    const next = rememberMarks(made, marks, snap);
-    made = next.made;
-    for (const mark of next.added) if (def) deps.onMade?.(def.id, mark);
+  const stepKey = () => `${def?.id}:${state.chapter}:${state.step}`;
+  const marker = createMarker(deps, { retry: () => settle(), emit: () => emit() });
+
+  /** True when the step may pass now; false while its marks are stored or refused. */
+  function remember(marks: readonly Mark[], snap: Snapshot): boolean {
+    if (!def) return true;
+    const at = state;
+    return marker.remember({
+      step: stepKey(),
+      lessonId: def.id,
+      marks,
+      snap,
+      made,
+      setMade: (m) => {
+        made = m;
+      },
+      passed: () => {
+        if (state !== at) return;
+        dispatch({ type: 'passed' });
+        settle();
+      },
+    });
   }
 
   /** One look at the page for the current phase. */
@@ -140,8 +154,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
-        remember(verdict.marks, snap);
-        dispatch({ type: 'passed' });
+        if (remember(verdict.marks, snap)) dispatch({ type: 'passed' });
       } else {
         reanchor = afterClick(state.anchor, reanchor, here, clicked.has(current.target));
         if (wandered(current, [state.anchor, reanchor], here))
@@ -206,6 +219,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function reset() {
+    marker.reset();
     clearTimers();
     unwatch();
     dispatch({ type: 'reset' });
@@ -251,50 +265,25 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     },
     end: endLesson,
     stop: reset,
-    actions: {
-      showMe() {
-        const current = step();
-        if (current) deps.spotlight?.(findTarget(current.target, root));
-      },
+    actions: createActions({
+      deps,
+      root,
+      current: () => ({ def, state, step: step() }),
+      dispatch,
+      settle,
+      emit,
+      finish,
+      endLesson,
+      reset,
       toggleHint: () => {
         hintOpen = !hintOpen;
-        emit();
-      },
-      skip() {
-        if (step()?.kind === 'point' && state.phase === 'step') pressedNext = true;
-        else dispatch({ type: 'skip' });
-        settle();
-      },
-      pause: () => dispatch({ type: 'pause' }),
-      resume() {
-        dispatch({ type: 'resume' });
-        settle();
-      },
-      back() {
-        if (state.phase === 'wrongTurn') {
-          const to =
-            state.anchor ??
-            (def ? firstRoute(def.routes, deps.route.current(), deps.scope()?.orgId) : null);
-          if (to) deps.navigate?.(to);
-        }
-        dispatch({ type: 'back' });
-        settle();
       },
       setCollapsed: (next) => {
         collapsed = next;
-        emit();
       },
-      nextChapter() {
-        dispatch({ type: 'nextChapter' });
-        settle();
+      pressNext: () => {
+        pressedNext = true;
       },
-      keep: () => finish(deps.onKeep),
-      discard: () => finish(deps.onDiscard),
-      end: endLesson,
-      startNext() {
-        if (def) deps.onStartNext?.(def.id, deps.upNext?.(def.id)?.id ?? null);
-        reset();
-      },
-    },
+    }),
   };
 }

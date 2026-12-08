@@ -12,4 +12,5 @@ export const LESSON_LOADERS = {
   "open-the-lobby": () => import('../shared/tours/lessons/open-the-lobby/lesson.ts'),
   "quickstart": () => import('../shared/tours/lessons/quickstart/lesson.ts'),
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
+  "run-the-session": () => import('../shared/tours/lessons/run-the-session/lesson.ts'),
 } as const;

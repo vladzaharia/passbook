@@ -30,6 +30,8 @@ export interface Snapshot {
     kit: Readonly<Record<string, string>>;
     context: Readonly<Record<string, string>>;
     made: Readonly<Record<string, string>>;
+    /** The signed-in person; absent while the session is unknown. */
+    me?: Readonly<Record<string, string>>;
   };
   /** The person pressed Next on a point step. */
   next: boolean;
@@ -57,6 +59,7 @@ export function resolveRef(ref: Ref, snap: Snapshot): string | undefined {
   if ('kit' in ref) return snap.refs.kit[ref.kit];
   if ('context' in ref) return snap.refs.context[ref.context];
   if ('param' in ref) return snap.route.params[ref.param];
+  if ('me' in ref) return snap.refs.me?.[ref.me];
   return snap.refs.made[ref.made];
 }
 
