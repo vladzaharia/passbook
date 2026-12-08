@@ -1,3 +1,4 @@
+import { loadRig } from '../scene-rig/load-rig.ts';
 import type { SceneSlug } from './scene-map.ts';
 import type { SceneApi } from './types.ts';
 
@@ -23,7 +24,7 @@ export interface SceneImporters {
 }
 
 export const importers: SceneImporters = {
-  rig: () => import('./rig.ts'),
+  rig: loadRig,
   scene: (slug) => IMPORTS[slug](),
 };
 

@@ -29,7 +29,8 @@
         const box = document.createElement('textarea');
         box.value = location.href;
         box.setAttribute('readonly', '');
-        box.style.cssText = 'position:fixed;opacity:0';
+        box.style.setProperty('position', 'fixed');
+        box.style.setProperty('opacity', '0');
         document.body.appendChild(box);
         box.select();
         if (document.execCommand('copy')) done();

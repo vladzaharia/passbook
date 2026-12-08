@@ -20,8 +20,8 @@ function resolveImport(from: string, spec: string): string | null {
 
 const STATIC =
   /(?:^|\n)\s*(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g;
-const OPAQUE = /\bimport\((?!\s*['"][^'"]+['"]\s*\))/g;
-const DYNAMIC = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+const OPAQUE = /(?<![.\w$])import\((?!\s*['"][^'"]+['"]\s*\))/g;
+const DYNAMIC = /(?<![.\w$])import\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 /** Edges are read and parsed once per run: the bundle guard walks the graph from every file. */
 const edgeCache = new Map<string, string[]>();
