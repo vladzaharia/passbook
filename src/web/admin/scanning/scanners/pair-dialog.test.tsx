@@ -25,7 +25,10 @@ describe('PairDialog', () => {
     render(
       <StrictMode>
         <QueryClientProvider client={client}>
-          <PairDialog scanner={{ id: 'dev-1', name: 'Door', status: 'unpaired' } as never} onClose={vi.fn()} />
+          <PairDialog
+            scanner={{ id: 'dev-1', name: 'Door', status: 'unpaired' } as never}
+            onClose={vi.fn()}
+          />
         </QueryClientProvider>
       </StrictMode>,
     );

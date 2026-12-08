@@ -32,6 +32,7 @@ function Device({
   device,
   derived,
   open,
+  layout,
   onToggle,
   onChange,
   onRemove,
@@ -42,6 +43,7 @@ function Device({
   /** The direction the planner derived; the dot marks it until the admin picks one. */
   derived: Direction;
   open: boolean;
+  layout: (layout: Layout) => boolean;
   onToggle: () => void;
   onChange: (d: DeviceDraft) => void;
   onRemove: (() => void) | undefined;
@@ -64,7 +66,9 @@ function Device({
         layout="tiles"
         columns={2}
         value={device.layout}
-        sections={[{ options: LAYOUTS }]}
+        sections={[
+          { options: LAYOUTS.filter((o) => layout(o.value) || o.value === device.layout) },
+        ]}
         onChange={(layout) =>
           // A barcode reader cannot tell in from out.
           onChange({
@@ -98,10 +102,12 @@ export function DevicesStep({
   draft,
   set,
   directions,
+  layout,
   orgId,
   meter,
   planName,
 }: StepProps & {
+  layout: (layout: Layout) => boolean;
   directions: readonly Direction[];
   orgId: string;
   meter: { used: number; limit: number } | undefined;
@@ -132,6 +138,7 @@ export function DevicesStep({
           device={d}
           derived={directions[i] ?? 'in'}
           open={open === d.id}
+          layout={layout}
           onToggle={() => setOpen(open === d.id ? undefined : d.id)}
           onChange={(next) =>
             set({ devices: draft.devices.map((x) => (x.id === d.id ? next : x)) })
