@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_PRINT_CODE as GOOD } from '../../../shared/print-code.ts';
+import { DEMO_PRINT_CODE as GOOD, normalisePrintCode } from '../../../shared/print-code.ts';
 import { typedCode } from './typed-print-code.ts';
 
 const groups = (s: string) => s.match(/.{4}/g)?.join(' ') ?? '';
@@ -14,6 +14,20 @@ describe('typedCode', () => {
     ['aliased G and N', GOOD.replace('6', 'G').replace('M', 'N')],
     ['aliased B, S, Z, U, Y', GOOD.replace('8', 'B').replace('5', 'S').replace('2', 'Z')],
   ])('accepts %s', (_n, v) => expect(typedCode(v)).toEqual({ code: GOOD }));
+
+  it('reads typed letters exactly as the server parser does', () => {
+    const typed = [
+      GOOD.toLowerCase(),
+      groups(GOOD).toLowerCase().replaceAll(' ', '-'),
+      GOOD.replace('6', 'g').replace('M', 'n').replace('8', 'b'),
+      typo,
+      swapped,
+    ];
+    for (const v of typed) {
+      const server = normalisePrintCode(v);
+      expect(typedCode(v)).toEqual('code' in server ? server : 'bad');
+    }
+  });
 
   it('accepts aliases for V', () => {
     const v = 'H6K34V5JW3T834MM494VM3W59W3WWK9J';

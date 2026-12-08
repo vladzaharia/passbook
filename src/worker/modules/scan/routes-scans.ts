@@ -30,6 +30,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess, rolesGranting } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import {
   requireTenantSession,
   requireTenantSessionOrApiKey,
@@ -70,7 +71,7 @@ async function scanAuthority(
   orgId: string,
   capability: 'scanning:read' | 'passes:operate',
 ) {
-  const membership = await getOrgAccess(ctx, session.userId, orgId);
+  const membership = await getOrgAccess(ctx, orgActorOf(session), orgId);
   if (!membership) return null;
   if (!membership.capabilities.includes(capability)) throw new ForbiddenError();
   const authority = await tenantAuthorityOf(ctx, session, orgId, capability);

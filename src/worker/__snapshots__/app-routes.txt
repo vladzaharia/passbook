@@ -608,6 +608,21 @@ DELETE /api/v1/orgs/:id/scim-token
 DELETE /api/v1/orgs/:id/scim-token
 DELETE /api/v1/orgs/:id/scim-token orgSso:scoped
 ALL /api/v1/orgs/*
+GET /api/v1/orgs/:id/sso
+GET /api/v1/orgs/:id/sso
+GET /api/v1/orgs/:id/sso
+GET /api/v1/orgs/:id/sso orgSso:scoped
+PUT /api/v1/orgs/:id/sso
+PUT /api/v1/orgs/:id/sso
+PUT /api/v1/orgs/:id/sso
+PUT /api/v1/orgs/:id/sso
+PUT /api/v1/orgs/:id/sso
+PUT /api/v1/orgs/:id/sso orgSso:scoped
+POST /api/v1/orgs/:id/sso/check
+POST /api/v1/orgs/:id/sso/check
+POST /api/v1/orgs/:id/sso/check
+POST /api/v1/orgs/:id/sso/check orgSso:scoped
+ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
 ALL /api/v1/orgs/:id/*
 GET /api/v1/orgs/invitations/accept
@@ -3692,6 +3707,12 @@ GET /api/v1/screen-presets
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets orgSso:open
+ALL /api/v1/screen-preview/*
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview orgSso:scoped
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*

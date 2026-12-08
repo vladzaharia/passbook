@@ -82,7 +82,7 @@ export function SessionReview({
             {
               icon: Monitor,
               title: draft.flow === 'choose' ? 'Review before check-in' : 'Check in automatically',
-              line: draft.reader === 'barcode' ? 'Hardware scanner' : 'Camera',
+              line: { none: 'Camera', barcode: 'Hardware scanner', nfc: 'NFC' }[draft.reader],
             },
             { icon: UserSearch, title: draft.lookup ? 'Name search' : 'No name search' },
             {

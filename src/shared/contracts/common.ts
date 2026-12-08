@@ -112,6 +112,8 @@ export const ApiScopeSchema = z.enum([
   'templates:publish',
   'messages:read',
   'scanning:write',
+  /** Uploads org screen art through the API: ticked on purpose, live keys only, in no preset (`scanning:write` does not imply it). */
+  'screen-art:write',
   /** Reads the org's managed scanner and screen setups (`/api/v1/scan-setups`). */
   'scan-setup:read',
   /** Reserved: setup writes need a user creator, so no key route accepts it yet. */
@@ -129,6 +131,8 @@ export const ApiScopeSchema = z.enum([
   'api-keys:write',
   'org:read',
   'org:write',
+  /** The org's sign-on config and domains. Named on a Live key at mint; only a fresh step-up session mints it. */
+  'org:sso',
   'members:read',
   'members:write',
   'audit:read',

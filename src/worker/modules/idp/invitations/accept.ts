@@ -9,6 +9,7 @@ import { assertIdpReady, developerLimit } from '../../dev-access/availability.ts
 import { pendingCount } from '../../dev-access/repo.ts';
 import { type GroupSource, liveSponsorCount } from '../../dev-access/repo-sponsors.ts';
 import { getOrgAccess } from '../../orgs/access.ts';
+import { type OrgActor, orgActorOf } from '../../orgs/org-actor.ts';
 import { assertRolesEntitled } from '../../orgs/role-gate.ts';
 import { idpClient } from '../client.ts';
 import { markDirty } from '../repo-dirty.ts';
@@ -62,11 +63,11 @@ async function settleAccepted(
 async function outcomeOf(
   ctx: ServiceContext,
   invite: Invite,
-  userId: string,
+  actor: OrgActor,
   outcome: InvitationAccept['outcome'],
 ): Promise<InvitationAccept> {
   const membership: OrgMembership | null = invite.row.member_id
-    ? await getOrgAccess(ctx, userId, invite.row.org_id)
+    ? await getOrgAccess(ctx, actor, invite.row.org_id)
     : null;
   return { outcome, kind: invite.kind, orgName: invite.row.org_name, membership };
 }
@@ -74,9 +75,10 @@ async function outcomeOf(
 async function acceptMemberInvite(
   ctx: ServiceContext,
   invite: Invite,
-  userId: string,
+  session: SessionAuth,
   proven: readonly string[],
 ): Promise<InvitationAccept> {
+  const userId = session.userId;
   // An advanced role issued before a downgrade is refused here; the invitation stays pending to re-issue.
   await assertRolesEntitled(ctx, invite.row.org_id, invite.roles);
   await guardMembershipGrant(ctx, invite.row.org_id, userId, invite.roles);
@@ -91,7 +93,7 @@ async function acceptMemberInvite(
     }),
   );
   if (!landed) throw invalidInvitation();
-  const membership = await getOrgAccess(ctx, userId, invite.row.org_id);
+  const membership = await getOrgAccess(ctx, orgActorOf(session), invite.row.org_id);
   if (!membership || membership.id !== membershipId) throw changed();
   await settleAccepted(ctx, invite, proven);
   return { outcome: 'joined', kind: 'member', orgName: invite.row.org_name, membership };
@@ -163,7 +165,7 @@ async function acceptDeveloperInvite(
   return outcomeOf(
     ctx,
     invite,
-    session.userId,
+    orgActorOf(session),
     hasDeveloperAccess(session.roles) ? 'joined' : 'refresh',
   );
 }
@@ -189,7 +191,7 @@ export async function acceptInvitation(
     if (invite.kind !== 'developer') throw invalidInvitation();
     const by = await acceptedBy(db, invite.kind, invite.row.id);
     if (by?.user_id !== session.userId) throw invalidInvitation();
-    return outcomeOf(ctx, invite, session.userId, 'joined');
+    return outcomeOf(ctx, invite, orgActorOf(session), 'joined');
   }
   if (invite.state !== 'pending') throw invalidInvitation();
   if (!(await hasEmail(db, session.userId, invite.row.email)))
@@ -201,7 +203,7 @@ export async function acceptInvitation(
   if (invite.kind === 'member') {
     // The proof binds an account made from a token to the invitation; without tokens this is a plain accept.
     const made = await madeHere(ctx, invite, subjects);
-    return acceptMemberInvite(ctx, invite, session.userId, made.all);
+    return acceptMemberInvite(ctx, invite, session, made.all);
   }
   return acceptDeveloperInvite(
     ctx,

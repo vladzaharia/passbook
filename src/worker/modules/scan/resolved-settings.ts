@@ -7,6 +7,7 @@ import {
   STORED_ONLY,
   withoutAuto,
 } from '../../../shared/scan-resolve.ts';
+import { screenUnder, withOverrides } from './settings-patch.ts';
 
 const SETTINGS_KEYS = new Set(Object.keys(ScannerSettingsSchema.shape));
 
@@ -45,12 +46,17 @@ export function resolveScannerSettings(
 ): ScannerSettings | null {
   // A stored `auto` reads as unset (derive here), so it neither locks the read nor reaches the parse.
   const sessionRaw: RawSettings = isRecord(session) ? withoutAuto(session) : {};
-  const merged: Record<string, unknown> = { ...sessionRaw, ...device?.parsed };
+  // The device over the session, as every write of a device's settings merges them (C2).
+  const merged = device ? withOverrides(sessionRaw, device.parsed) : { ...sessionRaw };
   // A level this build cannot read is locked as a whole, never resolved around.
   if (!ScannerSettingsSchema.safeParse(merged).success) return null;
-  // A device's `display` replaces the session's whole object, as before the resolver.
+  // A device's `display` replaces the session's, except the session's Screen group under it.
   const { display: _replaced, ...withoutDisplay } = sessionRaw;
-  const sessionLayer = device && 'display' in device.raw ? withoutDisplay : sessionRaw;
+  const under = device ? screenUnder(sessionRaw, device.raw) : undefined;
+  const sessionLayer =
+    device && 'display' in device.raw
+      ? { ...withoutDisplay, ...(under ? { display: { customer: under } } : {}) }
+      : sessionRaw;
   const resolved = resolve({ session: sessionLayer, device: device?.raw, facts }, STORED_ONLY);
   const out = structuredClone(merged);
   for (const key of FIELD_KEYS) {

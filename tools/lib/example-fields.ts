@@ -209,6 +209,16 @@ const RULES: Rule[] = [
   [ANY, /\.walletOffers$/, []],
   // Google and Samsung issuance is gated until the platform releases them (contracts/wallet-providers.ts).
   [ANY, /\.(walletIssuance\.\w+|issuance)$/, { state: 'disabled', reason: 'not_released' }],
+  // Org sign-on config (modules/org-sso): the email domains it claims, the proof record each publishes, and the
+  // write-only client secret a request carries.
+  [
+    /^orgs\.(get|put)OrgSso$/,
+    /(^|\.)domains(\[\d+\])?$/,
+    (p: string) => (/\[\d+\]$/.test(p) ? 'example.com' : ['example.com']),
+  ],
+  [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.domain$/, 'example.com'],
+  [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.recordValue$/, 'passbook-verify=k3v9q2x7m1'],
+  [/^orgs\.putOrgSso/, /(^|\.)clientSecret$/, 'idp-client-secret-value'],
   // A Google Wallet issuer id is a long number (wallet-providers); a finished provisioning run is on its last step.
   [ANY, /\.issuerId$/, '3388000000022843210'],
   [

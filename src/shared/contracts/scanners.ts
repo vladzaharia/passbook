@@ -21,6 +21,7 @@ import {
 } from './scan.ts';
 import { BadgeStateSchema } from './scan-badge-state.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
+import { ScannerSettingsPatchSchema } from './scan-settings-patch.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
@@ -106,7 +107,7 @@ export const CreateScannerSchema = z.object({
 export const UpdateScannerSchema = z.object({
   name: PlainLineSchema(40).optional(),
   accepts: ScannerAcceptsSchema.optional(),
-  settings: ScannerSettingsWriteSchema.partial().optional(),
+  settings: ScannerSettingsPatchSchema.optional(),
 });
 /** `detachEvent` lets the change go through while the scanner sits on an event of the old mode. */
 export const ScannerModeSchema = z.object({

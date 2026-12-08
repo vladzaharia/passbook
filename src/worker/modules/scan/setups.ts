@@ -34,6 +34,7 @@ import {
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner } from './scanner-views.ts';
 import type { DeviceEnrollment } from './scanning-enrollment.ts';
+import { applySettingsPatch } from './settings-patch.ts';
 import { newCapture, slotChecks } from './setup-capture.ts';
 import {
   type CreateSetup,
@@ -116,16 +117,14 @@ export async function updateSetup(
   const settings =
     input.settings !== undefined || input.accepts !== undefined
       ? ScannerSettingsSchema.parse({
-          ...requireScannerSettings(row.settings),
-          ...input.settings,
+          ...applySettingsPatch(requireScannerSettings(row.settings), input.settings),
           ...(input.accepts === undefined ? {} : { acceptAllTemplates: input.accepts === null }),
         })
       : null;
   const parentSettings =
     parent && settings
       ? ScannerSettingsSchema.parse({
-          ...requireScannerSettings(parent.settings),
-          ...input.settings,
+          ...applySettingsPatch(requireScannerSettings(parent.settings), input.settings),
           ...(input.accepts === undefined ? {} : { acceptAllTemplates: input.accepts === null }),
         })
       : null;

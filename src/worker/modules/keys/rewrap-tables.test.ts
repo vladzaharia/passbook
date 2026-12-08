@@ -189,6 +189,7 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     tables: ['scan_agreement_acceptances'],
   },
   'modules/org-scim/token-service.ts': { calls: { encryptSecret: 1 }, tables: ['org_scim_tokens'] },
+  'modules/org-sso/service.ts': { calls: { encryptSecret: 1 }, tables: ['org_sso_configs'] },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
   'modules/scan/offline-seal.ts': {
     calls: { encryptSecret: 1 },
