@@ -15,6 +15,10 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: ['src/shared/contracts/native-contract-ops.test.ts'],
   },
   {
+    reason: 'Shipped web code uses no HTML or style sink the production CSP refuses',
+    paths: ['tools/check-dom-sinks.test.ts'],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',
