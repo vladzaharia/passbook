@@ -67,4 +67,59 @@ describe('settings view because and heldBy', () => {
     expect(group(org, 'undoWindow').heldBy).toBeUndefined();
     expect(group(org, 'resultFrame').heldBy).toBeUndefined();
   });
+
+  it('reads an org-set resultFrame as set, not baseline', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Org frame');
+    expect(
+      (
+        await fixture.call('PUT', '/settings', {
+          scope: `org:${kit.org.id}`,
+          values: { 'scan.resultFrame': false },
+        })
+      ).status,
+    ).toBe(200);
+    const org = await view(`kind=scanner&level=org&orgId=${kit.org.id}`);
+    expect(group(org, 'resultFrame')).toMatchObject({ source: 'org', value: false });
+    expect(group(org, 'resultFrame').because).toBeUndefined();
+    const sess = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect(group(sess, 'resultFrame').because).toBeUndefined();
+  });
+
+  it('keeps the device as holder silent on its own view, and names the org above it', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Device held');
+    const device = await fixture.device(session.id, 'Device held device');
+    const at = `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`;
+    expect(
+      (
+        await fixture.call('PUT', '/settings', {
+          scope: `org:${kit.org.id}`,
+          values: { 'scan.acceptedCodes': ['live', 'print'] },
+        })
+      ).status,
+    ).toBe(200);
+    await run(kit.env.DB, 'UPDATE scanning_devices SET overrides = ? WHERE scanner_id = ?', [
+      JSON.stringify({ checkIn: { acceptedCodes: ['live'] } }),
+      device.id,
+    ]);
+    expect(group(await view(at), 'acceptedCodes').heldBy).toBeUndefined();
+    await run(kit.env.DB, 'UPDATE scanning_devices SET overrides = ? WHERE scanner_id = ?', [
+      JSON.stringify({ checkIn: { acceptedCodes: ['live', 'print', 'typed'] } }),
+      device.id,
+    ]);
+    expect(group(await view(at), 'acceptedCodes').heldBy).toBe('org');
+  });
+
+  it('sends no plan or staff holder: the view feeds neither a plan nor a ceiling yet', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('No plan holder');
+    const device = await fixture.device(session.id, 'No plan holder device');
+    const dev = await view(
+      `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`,
+    );
+    for (const g of dev.groups) expect(['plan', 'staff']).not.toContain(g.heldBy);
+    const org = await view(`kind=scanner&level=org&orgId=${kit.org.id}`);
+    for (const g of org.groups) expect(['plan', 'staff']).not.toContain(g.heldBy);
+  });
 });

@@ -26,6 +26,24 @@ const HOLDER: Partial<Record<string, ScanHeldBy>> = {
 const asRaw = (v: unknown): RawSettings =>
   v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as RawSettings) : {};
 
+/** Objects merge per path, the more specific value replacing; anything else is replaced whole. */
+function mergePaths(base: RawSettings, over: RawSettings): RawSettings {
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(over)) {
+    const at = out[key];
+    out[key] =
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      at !== null &&
+      typeof at === 'object' &&
+      !Array.isArray(at)
+        ? mergePaths(at as RawSettings, value as RawSettings)
+        : value;
+  }
+  return out;
+}
+
 export interface ExplainLayers {
   /** The org's stored values by settings key (flat, `scan.*` included). */
   org: RawSettings;
@@ -46,7 +64,7 @@ export function explainGroups(
   layers: ExplainLayers,
 ): void {
   const setup = asRaw(layers.setup);
-  const door = level === 'setup' ? setup : { ...setup, ...asRaw(layers.session) };
+  const door = level === 'setup' ? setup : mergePaths(setup, asRaw(layers.session));
   const resolved = resolve(
     { org: layers.org, session: door, device: asRaw(layers.device) },
     STORED_ONLY,
