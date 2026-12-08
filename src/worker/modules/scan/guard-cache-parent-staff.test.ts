@@ -21,7 +21,7 @@ async function warmDevice() {
     name: `Parent staff switch ${seq}`,
     timeZone: 'UTC',
     accepts: { eventId: event.id },
-    settings: { staffSignIn: false, roleWithoutSignIn: 'door' },
+    settings: { roleWithoutSignIn: 'door' },
   });
   expect(created.status).toBe(201);
   const parent = (await created.json()) as { id: string };
