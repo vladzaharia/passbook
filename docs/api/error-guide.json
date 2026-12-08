@@ -2059,8 +2059,8 @@
   },
   "ORG_SSO_SCOPE": {
     "title": "Sign-in not allowed here",
-    "when": "This organization sign-in cannot call this operation or another organization.",
-    "fix": "Use your own account sign-in for this operation.",
+    "when": "This organization sign-in cannot call this operation, reach another organization, manage the sign-on config or make an org:sso key.",
+    "fix": "Sign in with Polaris ID and try again.",
     "retryable": false
   },
   "ORG_SUSPENDED": {
@@ -6189,12 +6189,6 @@
     "title": "No org sign-on on a personal organization",
     "when": "Org sign-on was set for a personal organization.",
     "fix": "Use a shared organization.",
-    "retryable": false
-  },
-  "ORG_SSO_SCOPE": {
-    "title": "Sign in with Polaris ID",
-    "when": "An org sign-on session tried to manage the config or mint an org:sso key.",
-    "fix": "Sign in with Polaris ID and try again.",
     "retryable": false
   },
   "ORG_SSO_DOMAIN_TAKEN": {
