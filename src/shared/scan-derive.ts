@@ -76,7 +76,7 @@ const nfcRow: DeriveRow = ({ device }) => {
 };
 
 const greenlightRow: DeriveRow = ({ plan }) =>
-  got(plan.greenlight, plan.greenlight ? 'plan.included' : 'plan.missing', plan.greenlight);
+  got(plan.approvals, plan.approvals ? 'plan.included' : 'plan.missing', plan.approvals);
 
 const helpRow: DeriveRow = ({ door }) =>
   got(true, door.managers > 0 ? 'help.managers' : 'help.admins');
@@ -265,7 +265,6 @@ export const BASELINE_INPUT: DeriveInput = {
     approvals: false,
     staff: false,
     nfcTags: false,
-    greenlight: false,
   },
   device: NONE,
   door: {

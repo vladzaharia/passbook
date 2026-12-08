@@ -27629,7 +27629,7 @@ class ScanningSessionsScreenSettingsResponseGroupsItem(_Model):
     effective: _List[ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem] | None = None
     warning: ScanningSessionsScreenSettingsResponseGroupsItemWarning | None = None
     fields: _List[ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem] | None = None
-    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins"] | str | None = None
+    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins", "accepted.none"] | str | None = None
     heldBy: _Literal["org", "session", "device", "template", "plan", "staff"] | str | None = None
 
 class ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem(_Model):
@@ -27643,7 +27643,7 @@ class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem(_Model):
     source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
     value: _Any
     template: ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate | None = None
-    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins"] | str | None = None
+    because: _Literal["baseline", "device.reported", "device.missing", "device.unknown", "display.reported", "plan.included", "plan.missing", "mode.test", "type.staff", "type.guest", "staff.pins", "staff.none", "staff.bound_manager", "org.forced", "level.stricter", "help.managers", "help.admins", "session.recipe", "template.codes", "admits.templates", "admits.event", "hours.always", "hours.org", "hours.event", "areas.none", "areas.capacity", "type.proposed_scanner", "type.proposed_operator", "type.proposed_guest", "approvals.managers", "approvals.admins", "accepted.none"] | str | None = None
     heldBy: _Literal["org", "session", "device", "template", "plan", "staff"] | str | None = None
 
 class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate(_Model):

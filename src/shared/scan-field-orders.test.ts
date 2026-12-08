@@ -25,6 +25,16 @@ describe('field classes', () => {
     }
   });
 
+  it('gives each exposure field an order, most exposed first', () => {
+    for (const k of FIELD_KEYS.filter((k) => fieldClass(k) === 'exposure')) {
+      const f: { order?: readonly unknown[] } = SCAN_FIELDS[k];
+      expect(f.order?.length, k).toBeGreaterThan(1);
+    }
+    expect(strictestOf('lookup', [true, false])).toBe(false);
+    expect(strictestOf('identify', ['default', 'allowed'])).toBe('allowed');
+    expect(strictestOf('monitorAudience', ['public', 'staff'])).toBe('public');
+  });
+
   it('gives only capability fields an off value', () => {
     for (const k of FIELD_KEYS) {
       expect('off' in SCAN_FIELDS[k] && fieldClass(k) !== 'capability', k).toBe(false);
@@ -58,6 +68,8 @@ describe('security order', () => {
     expect(strictestOf('tagAssignAll', ['manager', 'desk'])).toBe('manager');
     expect(strictestOf('tagConfirmBasic', ['none', 'manager', 'staff'])).toBe('manager');
     expect(strictestOf('tagRecordAge', [120, 30, undefined])).toBe(30);
+    expect(strictestOf('tagRecordAge', [480, 'soon'])).toBe(30);
+    expect(strictestOf('tagRecordAge', [480, null])).toBe(30);
     expect(strictestOf('badgeIn', [false, true])).toBe(true);
   });
 

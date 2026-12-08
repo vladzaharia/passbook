@@ -37,6 +37,7 @@ export const SCAN_BECAUSE = [
   'type.proposed_guest',
   'approvals.managers',
   'approvals.admins',
+  'accepted.none',
 ] as const;
 export const ScanBecauseSchema = z.enum(SCAN_BECAUSE);
 export type ScanBecause = z.infer<typeof ScanBecauseSchema>;

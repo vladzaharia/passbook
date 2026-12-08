@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import {
   ADMITS_TEMPLATE_CAP,
@@ -13,6 +13,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import { withoutAuto } from '../../../shared/scan-resolve.ts';
 import { isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
@@ -37,10 +38,10 @@ import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { sessionLastActivityAt } from './repo-scanning-session-archive.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
 import type { EventScope, ScanEventRow } from './repo-scope.ts';
+import { resolveScannerSettings } from './resolved-settings.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
-import { withOverrides } from './settings-patch.ts';
 
 /**
  * What a session read is authorized by: the org and mode, the session a device is bound to, and
@@ -189,20 +190,21 @@ export function storedCustomer(raw: string): { customer?: SessionCustomer } {
   }
 }
 
+/** The session's settings with a device's overrides, through the resolver; null when they do not read. */
 export function effectiveSessionSettings(
   session: ScanningSessionRow,
   device?: ScanningDeviceRow | null,
 ): ScannerSettings | null {
   try {
-    const overrides = ScanDeviceOverridesSchema.safeParse(
-      device ? JSON.parse(device.overrides) : {},
-    );
+    const raw = device ? withoutAuto(JSON.parse(device.overrides)) : {};
+    const overrides = ScanDeviceOverridesSchema.safeParse(raw);
     if (!overrides.success) return null;
-    const settings = ScannerSettingsSchema.safeParse(
-      withOverrides(JSON.parse(session.settings), overrides.data),
+    return resolveScannerSettings(
+      JSON.parse(session.settings),
+      device ? { raw, parsed: overrides.data } : undefined,
     );
-    return settings.success ? settings.data : null;
   } catch {
+    // A blob that is not JSON does not read: the caller applies the locked posture.
     return null;
   }
 }
