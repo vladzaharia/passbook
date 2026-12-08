@@ -13,7 +13,7 @@ import { expectSecretAbsent } from '../../../../test/helpers/secret-absent.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { getStaff, staffStatement } from './repo-staff.ts';
+import { getStaffAdmin, staffStatement } from './repo-staff.ts';
 import {
   checkPin,
   hashPin,
@@ -62,7 +62,7 @@ async function attempt(id: string, pin: string, managerOnly = true): Promise<voi
   const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: id });
   try {
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, id),
+      staffStatement(f.env.DB, orgId, id, 'live'),
       ...reservation.stmts,
     ]);
     await reservation.verify(results.slice(1), pinStaffFromResult(results[0]), pin, managerOnly);
@@ -80,7 +80,7 @@ describe('atomic PIN reservations', () => {
       { sql: '0', params: [] },
     );
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     expect(
@@ -181,7 +181,7 @@ describe('atomic PIN reservations', () => {
     clock.advance(12_001);
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     let committed = false;
@@ -203,7 +203,7 @@ describe('atomic PIN reservations', () => {
     });
     await reservation.refund();
     expect(committed).toBe(true);
-    expect((await getStaff(f.env.DB, orgId, manager.id))?.name).toBe('locked');
+    expect((await getStaffAdmin(f.env.DB, orgId, manager.id))?.name).toBe('locked');
     expect(await counter(personKey(manager.id), personWindow())).toBe(2);
     expect(await counter(scannerKey(), scannerWindow())).toBe(20);
   });
@@ -214,7 +214,7 @@ describe('atomic PIN reservations', () => {
     await seed(scannerKey(), scannerWindow(), 19);
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     try {
@@ -250,7 +250,7 @@ describe('atomic PIN reservations', () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager', pin: '482913' });
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     const staff = pinStaffFromResult(results[0]);
@@ -271,7 +271,7 @@ describe('atomic PIN reservations', () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager', pin: '482913' });
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     expect(
@@ -307,7 +307,7 @@ describe('atomic PIN reservations', () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager' });
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     const sign = vi.spyOn(crypto.subtle, 'sign').mockRejectedValueOnce(new Error('crypto failure'));
@@ -354,7 +354,7 @@ describe('atomic PIN reservations', () => {
         staffId: manager.id,
       });
       const results = await f.env.DB.batch([
-        staffStatement(f.env.DB, orgId, manager.id),
+        staffStatement(f.env.DB, orgId, manager.id, 'live'),
         ...reservation.stmts,
       ]);
       const captured = pinStaffFromResult(results[0]);
@@ -409,7 +409,7 @@ describe('atomic PIN reservations', () => {
       const ctx = createServiceContext({ ...f.env, DB: counted.db }, { clock });
       const reservation = preparePinReservation(ctx, { orgId, scannerId, staffId: manager.id });
       const results = await counted.db.batch([
-        staffStatement(counted.db, orgId, manager.id),
+        staffStatement(counted.db, orgId, manager.id, 'live'),
         ...reservation.stmts,
       ]);
       let committed = false;
@@ -427,7 +427,7 @@ describe('atomic PIN reservations', () => {
       await reservation.refund();
       expect(committed).toBe(true);
       expect(counted.count()).toBe(2);
-      expect((await getStaff(f.env.DB, orgId, manager.id))?.name).toBe('failed');
+      expect((await getStaffAdmin(f.env.DB, orgId, manager.id))?.name).toBe('failed');
       expect(await counter(personKey(manager.id), personWindow())).toBe(Math.min(before + 1, 5));
       expect(await counter(scannerKey(), scannerWindow())).toBe(before === 5 ? 0 : 1);
       const audits = await all(
@@ -443,7 +443,7 @@ describe('atomic PIN reservations', () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager', pin: '482913' });
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     let committed = false;
@@ -464,7 +464,7 @@ describe('atomic PIN reservations', () => {
 
   it('uses at most two trips for standalone success and simultaneous lock audits', async () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager', pin: '482913' });
-    const staff = await getStaff(f.env.DB, orgId, manager.id);
+    const staff = await getStaffAdmin(f.env.DB, orgId, manager.id);
     const counted = countD1(f.env.DB);
     const ctx = createServiceContext({ ...f.env, DB: counted.db }, { clock });
     await checkPin(ctx, { scannerId, orgId, staffId: manager.id, staff, pin: manager.pin });

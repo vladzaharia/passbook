@@ -6,8 +6,9 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { withBadgeState } from './badge-onboarding.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { adminGrant } from './repo-admin-grant.ts';
-import { getStaffBase, type ScanStaffRow, type StaffBase, staffSlot } from './repo-staff.ts';
+import { type ScanStaffRow, staffSlot } from './repo-staff.ts';
 import { listStaffAccounts } from './repo-staff-accounts.ts';
+import { getStaffBase, type StaffBase } from './repo-staff-base.ts';
 import {
   decodeStaffCursor,
   encodeStaffCursor,
