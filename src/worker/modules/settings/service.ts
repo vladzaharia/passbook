@@ -74,11 +74,16 @@ export async function getOrgScopeRows(ctx: ServiceContext, orgId: string): Promi
   return (await readScopeEntry(ctx, `org:${orgId}`)).rows;
 }
 
-/** The org's settings read as a batch statement, or null while a fresh cached value exists. */
+/**
+ * The org's settings read as a batch statement, or null while a fresh cached value exists. `always`
+ * skips the cache check: another isolate's write is not seen here until the entry expires.
+ */
 export function orgSettingsStmtIfCold(
   ctx: ServiceContext,
   orgId: string,
+  always = false,
 ): D1PreparedStatement | null {
+  if (always) return orgSettingsStmt(ctx.env.DB, orgId);
   const hit = cache.get(ctx.env.DB)?.get(`org:${orgId}`);
   const now = ctx.clock.now();
   if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return null;

@@ -81,6 +81,19 @@ describe('GET /scan/session for a customer screen', () => {
     });
   });
 
+  it("another isolate's write is served on the next session read, not after the cache expires", async () => {
+    await setOrg(ORG_VALUES);
+    const device = await screen('customer', []);
+    expect(customerOf(await sessionSettings(device.id))?.preset).toBe('split');
+    // The write lands from another isolate: this one's cache is not cleared.
+    await run(kit.env.DB, 'UPDATE settings SET value = ? WHERE scope = ? AND key = ?', [
+      JSON.stringify('line'),
+      `org:${kit.org.id}`,
+      'screen.customer.preset',
+    ]);
+    expect(customerOf(await sessionSettings(device.id))?.preset).toBe('line');
+  });
+
   it('SCREEN_SCENES_ENABLED "0" turns scenes off, unset or "1" leaves them', async () => {
     await setOrg(ORG_VALUES);
     const device = await screen('customer', []);
