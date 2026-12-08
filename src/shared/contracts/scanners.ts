@@ -13,9 +13,6 @@ import {
   ScannerSettingsSchema,
   ScannerSettingsWriteSchema,
   ScanReasonSchema,
-  ScanRecordKindSchema,
-  ScanRecordMethodSchema,
-  ScanRecordOutcomeSchema,
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
@@ -213,7 +210,12 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   status: z.enum(['upcoming', 'live', 'ended', 'archived']).optional(),
   q: z.string().trim().max(80).optional(),
 });
-export { type ScanRecordDto, ScanRecordSchema } from './scanners-records.ts';
+export {
+  ScanFeedRowSchema,
+  ScanFeedSchema,
+  type ScanRecordDto,
+  ScanRecordSchema,
+} from './scanners-records.ts';
 export const ScanEventLiveSchema = z.object({
   arrived: z.number().int(),
   inside: z.number().int().nullable(),
@@ -310,24 +312,3 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
-/** For API keys with `scans:read`: no pass titles, no staff names. */
-export const ScanFeedRowSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  passId: IdSchema.nullable(),
-  externalId: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  eventId: IdSchema.nullable(),
-  actionId: z.string().nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  method: ScanRecordMethodSchema,
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  undoneAt: TimestampSchema.nullable(),
-});
-export const ScanFeedSchema = pageOf(ScanFeedRowSchema);
