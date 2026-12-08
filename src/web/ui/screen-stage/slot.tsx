@@ -65,6 +65,14 @@ function localStore(): Storage | null {
   }
 }
 
+/** Runs `fn` two frames on, after the commit's own paint. Returns the cancel. */
+function twoFrames(fn: () => void): () => void {
+  let id = requestAnimationFrame(() => {
+    id = requestAnimationFrame(fn);
+  });
+  return () => cancelAnimationFrame(id);
+}
+
 /** Outline width in CSS px for art `artH` px tall: u = artH/72, line max(1.5 device px, 1.25u). */
 export const slotStroke = (artH: number, dpr: number) =>
   Math.max(SLOT_BUDGET.floor / (dpr || 1), (SLOT_BUDGET.line * artH) / SLOT_BUDGET.artUnits);
@@ -184,22 +192,22 @@ export function ScreenStageSlot(p: ScreenStageSlotProps) {
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    let id = requestAnimationFrame(() => {
-      id = requestAnimationFrame(() => {
-        s.cue(latest.current.cue, latest.current.cueOptions);
-        s.resume();
-      });
+    return twoFrames(() => {
+      s.cue(latest.current.cue, latest.current.cueOptions);
+      s.resume();
     });
-    return () => cancelAnimationFrame(id);
   }, [cueKey]);
 
   useEffect(() => {
     if (p.level !== 'off') stage.current?.setLevel(p.level);
   }, [p.level]);
 
+  // Keeps re-lay the scene out: never in the commit (a discrete event flushes effects before paint).
   // biome-ignore lint/correctness/useExhaustiveDependencies: keepsKey stands for keeps
   useEffect(() => {
-    stage.current?.setKeeps(latest.current.keeps ?? []);
+    const s = stage.current;
+    if (!s) return;
+    return twoFrames(() => s.setKeeps(latest.current.keeps ?? []));
   }, [keepsKey]);
 
   return (

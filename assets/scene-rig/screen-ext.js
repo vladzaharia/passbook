@@ -91,7 +91,10 @@
     const now = o.now || (() => performance.now());
     const raf = o.raf || ((fn) => requestAnimationFrame(fn));
     const caf = o.caf || ((id) => cancelAnimationFrame(id));
-    let id = 0, last = 0, acc = 0, held = false, dead = false;
+    let id = 0, last = 0, acc = 0, held = false, dead = false, relay = false;
+    const busy = () => !!(st.ep || st.carry || st.t - st.endT < BLEND);
+    // New keeps lay the scene out again between acts: a running gag plays on, the keep cull hides what touches them.
+    function relayout() { relay = false; h.seek(Math.min(h.time(), def.rest + 20)); st.ep = false; st.endT = -1e9; }
     function tick() {
       id = 0;
       if (dead || held) return;
@@ -100,6 +103,7 @@
       last = n0;
       const n = Math.floor(acc / STEP);
       if (n) { acc -= n * STEP; h.advance(n * STEP); }
+      if (relay && !busy()) relayout();
       loop();
     }
     function loop() { if (!id && !dead && !held && !o.reduced) id = raf(tick); }
@@ -109,10 +113,10 @@
       destroy() { dead = true; if (id) caf(id); id = 0; h.destroy(); },
       pause(on) { held = !!on; if (!held) return play(); if (id) caf(id); id = 0; },
       calm(on) { setCalm(st, !!on); },
-      busy: () => !!(st.ep || st.carry || st.t - st.endT < BLEND),
+      busy,
       pose: () => (st.buddy ? copy(st.buddy.p) : null),
       blink(on) { st.quiet = !on; if (st.buddy) st.buddy.calm = !on; },
-      setKeeps(keeps) { o.keeps = keeps || []; if (!dead) h.seek(Math.min(h.time(), def.rest + 20)); },
+      setKeeps(keeps) { o.keeps = keeps || []; relay = !dead; if (relay && !busy()) relayout(); },
     });
   }
 
