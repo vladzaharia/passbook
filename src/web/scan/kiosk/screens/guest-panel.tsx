@@ -1,55 +1,66 @@
-import type { KioskState } from '../types.ts';
-import { ChooserPanel } from './chooser-panel.tsx';
-import { CodePanel } from './code-panel.tsx';
-import type { Dispatch } from './kiosk-chrome.tsx';
-import { LookupPanel } from './lookup-panel.tsx';
-import type { KioskPanels } from './panels.ts';
-import { WalkinPanel } from './walkin-panel.tsx';
+import type { KioskState } from "../types.ts";
+import { ChooserPanel } from "./chooser-panel.tsx";
+import { CodePanel } from "./code-panel.tsx";
+import type { Dispatch } from "./kiosk-chrome.tsx";
+import { LookupPanel } from "./lookup-panel.tsx";
+import type { KioskPanels } from "./panels.ts";
+import { WalkinPanel } from "./walkin-panel.tsx";
 
 /** True while a guest panel stands over the attract screen: Find me, Leaving, the code, or what they found. */
 export function panelOpen(state: KioskState): boolean {
-  const sc = state.screen;
-  if (
-    sc.s === 'lookup' ||
-    sc.s === 'code' ||
-    sc.s === 'staff' ||
-    sc.s === 'approve' ||
-    sc.s === 'walkin'
-  )
-    return true;
-  return sc.s === 'view' && isChoice(sc.view);
+	const sc = state.screen;
+	if (
+		sc.s === "lookup" ||
+		sc.s === "code" ||
+		sc.s === "staff" ||
+		sc.s === "approve" ||
+		sc.s === "walkin"
+	)
+		return true;
+	return sc.s === "view" && isChoice(sc.view);
 }
 
 const isChoice = (v: { screen: string; rows?: unknown[] | undefined }) =>
-  (v.screen === 'choose' || v.screen === 'partial') && (v.rows?.length ?? 0) > 0;
+	(v.screen === "choose" || v.screen === "partial") &&
+	(v.rows?.length ?? 0) > 0;
 
 /** The panel for the screen the core is on, or nothing. */
 export function GuestPanel({
-  state,
-  dispatch,
-  panels,
-  orgName,
+	state,
+	dispatch,
+	panels,
+	orgName,
 }: {
-  state: KioskState;
-  dispatch: Dispatch;
-  panels: KioskPanels;
-  /** The brand the guest sees: what they consent to. */
-  orgName?: string;
+	state: KioskState;
+	dispatch: Dispatch;
+	panels: KioskPanels;
+	/** The brand the guest sees: what they consent to. */
+	orgName?: string;
 }) {
-  const sc = state.screen;
-  if (sc.s === 'lookup' && panels.lookup)
-    return (
-      <LookupPanel
-        key={`${sc.kind}${sc.direction ?? ''}`}
-        screen={sc}
-        kinds={state.config?.findMeKinds ?? [sc.kind]}
-        dispatch={dispatch}
-      />
-    );
-  if (sc.s === 'code' && panels.code) return <CodePanel screen={sc} dispatch={dispatch} />;
-  if (sc.s === 'walkin' && panels.walkin)
-    return <WalkinPanel state={state} screen={sc} orgName={orgName ?? ''} dispatch={dispatch} />;
-  if (sc.s === 'view' && isChoice(sc.view))
-    return <ChooserPanel view={sc.view} picked={sc.picked} dispatch={dispatch} />;
-  return null;
+	const sc = state.screen;
+	if (sc.s === "lookup" && panels.lookup)
+		return (
+			<LookupPanel
+				key={`${sc.kind}${sc.direction ?? ""}`}
+				screen={sc}
+				kinds={state.config?.findMeKinds ?? [sc.kind]}
+				dispatch={dispatch}
+			/>
+		);
+	if (sc.s === "code" && panels.code)
+		return <CodePanel screen={sc} dispatch={dispatch} />;
+	if (sc.s === "walkin" && panels.walkin)
+		return (
+			<WalkinPanel
+				state={state}
+				screen={sc}
+				orgName={orgName ?? ""}
+				dispatch={dispatch}
+			/>
+		);
+	if (sc.s === "view" && isChoice(sc.view))
+		return (
+			<ChooserPanel view={sc.view} picked={sc.picked} dispatch={dispatch} />
+		);
+	return null;
 }

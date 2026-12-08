@@ -1,99 +1,99 @@
 /* The kiosk's on-screen keyboard: one key height for every layout, 44 px at the least. */
 .kkeys {
-  --kkey-h: clamp(44px, 5.1dvh, 72px);
+	--kkey-h: clamp(44px, 5.1dvh, 72px);
 }
 .kkeys:not([data-layout="digits"]) {
-  justify-items: stretch;
+	justify-items: stretch;
 }
 .kkeys-row,
 .kkeys-grid {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 0.4em;
+	display: grid;
+	grid-template-columns: repeat(20, minmax(0, 1fr));
+	gap: 0.4em;
 }
 .kkeys-grid {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+	grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 .kkey,
 .kkeys .scan-key {
-  height: var(--kkey-h);
+	height: var(--kkey-h);
 }
 .kkey[data-kind="action"] {
-  background: var(--signal);
-  box-shadow: none;
-  color: var(--signal-on);
-  font-size: 1em;
+	background: var(--signal);
+	box-shadow: none;
+	color: var(--signal-on);
+	font-size: 1em;
 }
 .kkey[data-kind="action"]:active {
-  background: color-mix(in oklab, var(--signal) 82%, black);
+	background: color-mix(in oklab, var(--signal) 82%, black);
 }
 @media (min-aspect-ratio: 1 / 1) {
-  .kkeys {
-    --kkey-h: clamp(44px, 5.6dvh, 64px);
-    padding: 0.5em;
-  }
-  .kkeys-row,
-  .kkeys-grid {
-    gap: 0.35em;
-  }
+	.kkeys {
+		--kkey-h: clamp(44px, 5.6dvh, 64px);
+		padding: 0.5em;
+	}
+	.kkeys-row,
+	.kkeys-grid {
+		gap: 0.35em;
+	}
 }
 @media (pointer: coarse) and (min-width: 700px) {
-  .kkeys {
-    --kkey-h: clamp(48px, 5.4dvh, 76px);
-  }
+	.kkeys {
+		--kkey-h: clamp(48px, 5.4dvh, 76px);
+	}
 }
 
 /* The six code cells: two groups of three over one real input. */
 .kcode {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  justify-content: center;
-  gap: 1.2em;
+	position: relative;
+	display: flex;
+	min-width: 0;
+	justify-content: center;
+	gap: 1.2em;
 }
 .kcode-group {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 14em;
-  gap: 0.5em;
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 14em;
+	gap: 0.5em;
 }
 .kcode-cell {
-  display: grid;
-  place-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 4.4em;
-  aspect-ratio: 1;
-  border: 2px solid var(--pk-border-strong);
-  border-radius: 14px;
-  background: var(--pk-surface-page);
-  color: var(--pk-text-strong);
-  font-size: 1.6em;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+	display: grid;
+	place-items: center;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 4.4em;
+	aspect-ratio: 1;
+	border: 2px solid var(--pk-border-strong);
+	border-radius: 14px;
+	background: var(--pk-surface-page);
+	color: var(--pk-text-strong);
+	font-size: 1.6em;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 .kcode-cell[data-active] {
-  border-color: var(--signal);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--signal) 28%, transparent);
+	border-color: var(--signal);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--signal) 28%, transparent);
 }
 .kcode[data-failed] .kcode-cell {
-  border-color: var(--pk-danger-text, var(--pk-text-strong));
+	border-color: var(--pk-danger-text, var(--pk-text-strong));
 }
 .kcode-input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  border: 0;
-  background: none;
-  color: transparent;
-  caret-color: transparent;
-  font-size: 16px;
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	border: 0;
+	background: none;
+	color: transparent;
+	caret-color: transparent;
+	font-size: 16px;
 }
 fieldset.kkeys {
-  min-width: 0;
-  margin: 0;
-  border: 0;
+	min-width: 0;
+	margin: 0;
+	border: 0;
 }

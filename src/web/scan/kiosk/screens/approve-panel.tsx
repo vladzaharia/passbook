@@ -1,21 +1,25 @@
-import { BADGE_IN_COPY } from '../../../../shared/copy/staff-sheet.ts';
-import { formatTime } from '../../../lib/format.ts';
-import { BadgeIn } from '../../staff-sheet/badge-in.tsx';
-import { SheetButton, SheetFrame, SheetNote } from '../../staff-sheet/sheet-frame.tsx';
-import { useIdleClose } from '../../staff-sheet/use-idle-close.ts';
-import { STALE_CODE } from '../reduce-approve.ts';
-import { staffErrorText } from '../staff-errors.ts';
-import type { KioskScreen, KioskState } from '../types.ts';
-import type { Dispatch } from './kiosk-chrome.tsx';
-import '../../staff-sheet/badge-in.css';
+import { BADGE_IN_COPY } from "../../../../shared/copy/staff-sheet.ts";
+import { formatTime } from "../../../lib/format.ts";
+import { BadgeIn } from "../../staff-sheet/badge-in.tsx";
+import {
+	SheetButton,
+	SheetFrame,
+	SheetNote,
+} from "../../staff-sheet/sheet-frame.tsx";
+import { useIdleClose } from "../../staff-sheet/use-idle-close.ts";
+import { STALE_CODE } from "../reduce-approve.ts";
+import { staffErrorText } from "../staff-errors.ts";
+import type { KioskScreen, KioskState } from "../types.ts";
+import type { Dispatch } from "./kiosk-chrome.tsx";
+import "../../staff-sheet/badge-in.css";
 
 const A = BADGE_IN_COPY.approve;
-type Approve = Extract<KioskScreen, { s: 'approve' }>;
+type Approve = Extract<KioskScreen, { s: "approve" }>;
 const IDS = {
-  back: 'kiosk-approve-back',
-  cancel: 'kiosk-approve-cancel',
-  device: 'kiosk-approve-device',
-  done: 'kiosk-approve-done',
+	back: "kiosk-approve-back",
+	cancel: "kiosk-approve-cancel",
+	device: "kiosk-approve-device",
+	done: "kiosk-approve-done",
 };
 
 /**
@@ -24,68 +28,81 @@ const IDS = {
  * The sheet closes on use, on Cancel and after 20 s; nothing staff stays behind.
  */
 export function ApprovePanel({
-  state,
-  screen,
-  dispatch,
+	state,
+	screen,
+	dispatch,
 }: {
-  state: KioskState;
-  screen: Approve;
-  dispatch: Dispatch;
+	state: KioskState;
+	screen: Approve;
+	dispatch: Dispatch;
 }) {
-  const done = () => dispatch({ type: 'done' });
-  useIdleClose(done, undefined, screen.busy);
-  const { approval } = screen;
-  const stale = screen.error === STALE_CODE;
-  const line = screen.error ? (stale ? A.stale : staffErrorText(screen.error)) : null;
-  if (approval.needsPin)
-    return (
-      <BadgeIn
-        testId="kiosk-approve-pin"
-        ids={IDS}
-        purpose="approve"
-        phase="pin"
-        challenge={{ id: approval.grant, expiresAt: approval.expiresAt }}
-        allowStaffPin={false}
-        ways={{ camera: false, hid: false, nfc: false }}
-        busy={screen.busy}
-        error={line}
-        shake={screen.refusals}
-        onPin={(pin) => dispatch({ type: 'approvePin', pin })}
-        onCancel={done}
-        now={() => state.now}
-        cancelLabel={A.cancel}
-      />
-    );
-  const guest = approval.guest;
-  const tz = state.config?.timeZone ?? 'America/Los_Angeles';
-  return (
-    <SheetFrame testId="kiosk-approve" title={approval.staff?.name ?? ''}>
-      <div className="ssheet-pad badge-in">
-        {guest ? (
-          <div className="badge-in-guest" data-testid="kiosk-approve-guest">
-            <p className="badge-in-eyebrow">{BADGE_IN_COPY.thisGuest}</p>
-            <p className="badge-in-name">{guest.name}</p>
-            <p className="badge-in-sub">{guest.passType}</p>
-            <p className="badge-in-sub">
-              {A.reason[guest.reason]}
-              {guest.at && (guest.reason === 'already_done' || guest.reason === 'still_inside')
-                ? ` · ${A.at.replace('{time}', formatTime(guest.at, tz))}`
-                : ''}
-            </p>
-          </div>
-        ) : null}
-        <div className="ssheet-notes">{line ? <SheetNote>{line}</SheetNote> : null}</div>
-        <SheetButton
-          onClick={() => dispatch({ type: 'approveAdmit' })}
-          disabled={screen.busy || stale || !guest}
-          testId="kiosk-approve-admit"
-        >
-          {A.admit}
-        </SheetButton>
-        <SheetButton tone="quiet" onClick={done} disabled={screen.busy} testId={IDS.cancel}>
-          {A.cancel}
-        </SheetButton>
-      </div>
-    </SheetFrame>
-  );
+	const done = () => dispatch({ type: "done" });
+	useIdleClose(done, undefined, screen.busy);
+	const { approval } = screen;
+	const stale = screen.error === STALE_CODE;
+	const line = screen.error
+		? stale
+			? A.stale
+			: staffErrorText(screen.error)
+		: null;
+	if (approval.needsPin)
+		return (
+			<BadgeIn
+				testId="kiosk-approve-pin"
+				ids={IDS}
+				purpose="approve"
+				phase="pin"
+				challenge={{ id: approval.grant, expiresAt: approval.expiresAt }}
+				allowStaffPin={false}
+				ways={{ camera: false, hid: false, nfc: false }}
+				busy={screen.busy}
+				error={line}
+				shake={screen.refusals}
+				onPin={(pin) => dispatch({ type: "approvePin", pin })}
+				onCancel={done}
+				now={() => state.now}
+				cancelLabel={A.cancel}
+			/>
+		);
+	const guest = approval.guest;
+	const tz = state.config?.timeZone ?? "America/Los_Angeles";
+	return (
+		<SheetFrame testId="kiosk-approve" title={approval.staff?.name ?? ""}>
+			<div className="ssheet-pad badge-in">
+				{guest ? (
+					<div className="badge-in-guest" data-testid="kiosk-approve-guest">
+						<p className="badge-in-eyebrow">{BADGE_IN_COPY.thisGuest}</p>
+						<p className="badge-in-name">{guest.name}</p>
+						<p className="badge-in-sub">{guest.passType}</p>
+						<p className="badge-in-sub">
+							{A.reason[guest.reason]}
+							{guest.at &&
+							(guest.reason === "already_done" ||
+								guest.reason === "still_inside")
+								? ` · ${A.at.replace("{time}", formatTime(guest.at, tz))}`
+								: ""}
+						</p>
+					</div>
+				) : null}
+				<div className="ssheet-notes">
+					{line ? <SheetNote>{line}</SheetNote> : null}
+				</div>
+				<SheetButton
+					onClick={() => dispatch({ type: "approveAdmit" })}
+					disabled={screen.busy || stale || !guest}
+					testId="kiosk-approve-admit"
+				>
+					{A.admit}
+				</SheetButton>
+				<SheetButton
+					tone="quiet"
+					onClick={done}
+					disabled={screen.busy}
+					testId={IDS.cancel}
+				>
+					{A.cancel}
+				</SheetButton>
+			</div>
+		</SheetFrame>
+	);
 }

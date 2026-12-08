@@ -1,141 +1,146 @@
 /* The kiosk stage. Result, slate and closed screens reuse .cstage; home is .kstage. */
 .kiosk {
-  position: relative;
-  min-height: 100dvh;
-  overflow: hidden;
-  background: var(--pk-surface-page);
-  color: var(--pk-text-default);
-  transition: filter 600ms var(--wl-ease-move, ease);
+	position: relative;
+	min-height: 100dvh;
+	overflow: hidden;
+	background: var(--pk-surface-page);
+	color: var(--pk-text-default);
+	transition: filter 600ms var(--wl-ease-move, ease);
 }
 .kiosk[data-dim="closed"] {
-  filter: brightness(0.66);
+	filter: brightness(0.66);
 }
 :root[data-theme="dark"] .kiosk[data-dim="closed"] {
-  filter: brightness(0.45);
+	filter: brightness(0.45);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .kiosk[data-dim="closed"] {
-    filter: brightness(0.45);
-  }
+	:root:not([data-theme="light"]) .kiosk[data-dim="closed"] {
+		filter: brightness(0.45);
+	}
 }
 .kiosk-shift {
-  min-height: 100dvh;
-  transition: translate 1200ms ease-in-out;
+	min-height: 100dvh;
+	transition: translate 1200ms ease-in-out;
 }
 .kiosk {
-  font-size: clamp(16px, calc(1.7vmin + 10px), 30px);
+	font-size: clamp(16px, calc(1.7vmin + 10px), 30px);
 }
 .kiosk button {
-  cursor: pointer;
+	cursor: pointer;
 }
 .kiosk button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+	cursor: not-allowed;
+	opacity: 0.5;
 }
 
 /* The brand: a square mark and the name. */
 .kbrand {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  min-width: 0;
-  color: var(--pk-text-strong);
+	display: flex;
+	align-items: center;
+	gap: 0.7em;
+	min-width: 0;
+	color: var(--pk-text-strong);
 }
 .kbrand-mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.6em;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 0.7em;
-  background: var(--scan-org-accent, var(--pk-accent));
-  color: var(--pk-accent-on);
-  font-size: 1em;
-  font-weight: 800;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.6em;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 0.7em;
+	background: var(--scan-org-accent, var(--pk-accent));
+	color: var(--pk-accent-on);
+	font-size: 1em;
+	font-weight: 800;
 }
 .kbrand-logo {
-  width: 100%;
-  height: 100%;
-  padding: 0.25em;
-  object-fit: contain;
-  background: var(--pk-surface-raised);
+	width: 100%;
+	height: 100%;
+	padding: 0.25em;
+	object-fit: contain;
+	background: var(--pk-surface-raised);
 }
 .kbrand > p {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 1.15em;
-  font-weight: 700;
-  line-height: 1.2;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: 1.15em;
+	font-weight: 700;
+	line-height: 1.2;
 }
 
 /* Lobby's additions to the shared sheet button (staff-sheet.css): the hold ring and an icon. */
 .kbtn {
-  --ssheet-accent: var(--signal);
-  --ssheet-on: var(--signal-on);
-  position: relative;
-  min-width: 56px;
-  overflow: hidden;
-  isolation: isolate;
-  transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
+	--ssheet-accent: var(--signal);
+	--ssheet-on: var(--signal-on);
+	position: relative;
+	min-width: 56px;
+	overflow: hidden;
+	isolation: isolate;
+	transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
 }
 .kbtn svg {
-  width: 1.2em;
-  height: 1.2em;
-  flex: none;
+	width: 1.2em;
+	height: 1.2em;
+	flex: none;
 }
 .kiosk-action:focus-visible {
-  outline: 3px solid var(--pk-focus);
-  outline-offset: 3px;
+	outline: 3px solid var(--pk-focus);
+	outline-offset: 3px;
 }
 .kbtn-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  position: relative;
-  z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	position: relative;
+	z-index: 1;
 }
 /* Done drains over the hold: a fill that shrinks to nothing as the screen ends itself. */
 .kbtn-ring {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: color-mix(in oklab, var(--signal-on) 22%, transparent);
-  transform-origin: left center;
-  animation: kiosk-drain var(--kiosk-hold, 4000ms) linear forwards;
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background: color-mix(in oklab, var(--signal-on) 22%, transparent);
+	transform-origin: left center;
+	animation: kiosk-drain var(--kiosk-hold, 4000ms) linear forwards;
 }
 .kbtn[data-tone="quiet"] .kbtn-ring {
-  background: color-mix(in oklab, var(--signal) 34%, transparent);
-  border-right: 3px solid color-mix(in oklab, var(--signal) 70%, transparent);
+	background: color-mix(in oklab, var(--signal) 34%, transparent);
+	border-right: 3px solid color-mix(in oklab, var(--signal) 70%, transparent);
 }
 @keyframes kiosk-drain {
-  to {
-    transform: scaleX(0);
-  }
+	to {
+		transform: scaleX(0);
+	}
 }
 /* Result and slate rise in, then tint. */
 .kiosk-slate {
-  background: color-mix(in oklab, var(--pk-slate-bg) 92%, var(--pk-surface-page));
+	background: color-mix(
+		in oklab,
+		var(--pk-slate-bg) 92%,
+		var(--pk-surface-page)
+	);
 }
 .kview.kiosk-slate[data-signal="neutral"] {
-  background:
-    radial-gradient(ellipse at 70% 40%, var(--w-neu-wash), transparent 60%), var(--w-neu-sheet);
+	background:
+		radial-gradient(ellipse at 70% 40%, var(--w-neu-wash), transparent 60%),
+		var(--w-neu-sheet);
 }
 @keyframes kiosk-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.98);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.98);
+	}
 }
 
 /* The badge glyph: a manager may read a badge here. Decoration only, not a tap target. */
 .kview-corner {
-  position: absolute;
-  top: 1.3em;
-  right: 1.3em;
-  width: 1.8em;
-  height: 1.8em;
-  opacity: 0.55;
-  color: var(--w-neu-on);
-  pointer-events: none;
+	position: absolute;
+	top: 1.3em;
+	right: 1.3em;
+	width: 1.8em;
+	height: 1.8em;
+	opacity: 0.55;
+	color: var(--w-neu-on);
+	pointer-events: none;
 }
