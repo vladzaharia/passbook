@@ -15896,7 +15896,7 @@
           "ok"
         ]
       },
-      "ScanSession": {
+      "ScanPairResponse": {
         "type": "object",
         "properties": {
           "workspace": {
@@ -16671,6 +16671,15 @@
               ]
             },
             "maxItems": 3
+          },
+          "proposedType": {
+            "type": "string",
+            "enum": [
+              "scanner",
+              "operator",
+              "customer",
+              "kiosk"
+            ]
           }
         },
         "required": [
@@ -19468,6 +19477,799 @@
           "event",
           "asOf",
           "configRev"
+        ]
+      },
+      "ScanSession": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "$ref": "#/components/schemas/ScanWorkspace"
+          },
+          "offlineSeal": {
+            "type": "object",
+            "properties": {
+              "kid": {
+                "type": "string",
+                "description": "Id of the seal key."
+              },
+              "spki": {
+                "type": "string",
+                "description": "The key, P-256 SPKI DER, base64."
+              }
+            },
+            "required": [
+              "kid",
+              "spki"
+            ]
+          },
+          "principal": {
+            "type": "string",
+            "enum": [
+              "scanner",
+              "admin"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "staff_required",
+              "not_open",
+              "closed",
+              "unassigned"
+            ]
+          },
+          "branding": {
+            "$ref": "#/components/schemas/ScanBranding"
+          },
+          "pausedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "door",
+              "desk",
+              "manager",
+              "admin",
+              null
+            ]
+          },
+          "scanner": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "terminal",
+                  "display"
+                ]
+              },
+              "deviceRole": {
+                "type": "string",
+                "enum": [
+                  "scan",
+                  "customer",
+                  "monitor",
+                  "kiosk"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "test"
+                ]
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgName": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "settings": {
+                "$ref": "#/components/schemas/ScannerSettings"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "scanner",
+                      "operator",
+                      "customer",
+                      "kiosk",
+                      "monitor"
+                    ]
+                  },
+                  "suspended": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "scanning.desk",
+                          "scanning.display",
+                          "scanning.selfCheckIn"
+                        ]
+                      },
+                      "includedFrom": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "trial",
+                          "starter",
+                          "standard",
+                          "business",
+                          "premium",
+                          "enterprise",
+                          "legacy",
+                          "developer",
+                          "personal",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "includedFrom"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "deviceRole",
+              "mode",
+              "orgId",
+              "orgName",
+              "timeZone",
+              "settings"
+            ]
+          },
+          "admin": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "orgs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "orgs"
+            ]
+          },
+          "event": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "opensAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "closesAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "reentry": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 140
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "opensAt",
+              "closesAt",
+              "timeZone",
+              "reentry",
+              "note"
+            ]
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "style": {
+                  "type": "string"
+                },
+                "formats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "qr",
+                      "pdf417",
+                      "aztec",
+                      "code128",
+                      "code39",
+                      "codabar",
+                      "ean13",
+                      "itf"
+                    ]
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "check_in",
+                          "add",
+                          "take",
+                          "set",
+                          "use_up"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "style",
+                "formats",
+                "actions"
+              ]
+            }
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "qr",
+                "pdf417",
+                "aztec",
+                "code128",
+                "code39",
+                "codabar",
+                "ean13",
+                "itf"
+              ]
+            }
+          },
+          "staff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk",
+                  "manager"
+                ]
+              },
+              "pinResetRequired": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "assurance": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  },
+                  "via": {
+                    "type": "object",
+                    "properties": {
+                      "factor": {
+                        "type": "string",
+                        "enum": [
+                          "static",
+                          "printed",
+                          "rolling",
+                          "basic-nfc",
+                          "secure-nfc",
+                          "staff-pin",
+                          "polaris"
+                        ]
+                      },
+                      "pin": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "personal",
+                          "staff",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "factor",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "stepLevel": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  },
+                  "stepUntil": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "level",
+                  "via"
+                ]
+              },
+              "cameraDefault": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "on",
+                  "off",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "role"
+            ]
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "signIn": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "approve": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              }
+            },
+            "required": [
+              "signIn",
+              "approve"
+            ]
+          },
+          "badges": {
+            "type": "boolean"
+          },
+          "staffEnded": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
+          },
+          "staffList": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "desk",
+                    "manager"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "staffTruncated": {
+            "type": "boolean"
+          },
+          "approvals": {
+            "type": "boolean"
+          },
+          "csrfToken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "undoWindowMinutes": {
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ScanCounts"
+          },
+          "identify": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "start": {
+                "type": "string",
+                "enum": [
+                  "check_in",
+                  "identify"
+                ]
+              }
+            },
+            "required": [
+              "allowed",
+              "start"
+            ]
+          },
+          "noteSuggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 280
+            },
+            "maxItems": 8
+          },
+          "resultFrame": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "type": "object",
+            "properties": {
+              "nfc": {
+                "type": "boolean"
+              },
+              "externalReaders": {
+                "type": "boolean"
+              }
+            }
+          },
+          "screenInfo": {
+            "type": "object",
+            "description": "Same fields as `ScreenInfo`. Unknown keys are dropped; an unreadable body is absent."
+          },
+          "linked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "scanner"
+                  ]
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "lastScan": {
+                  "type": "object",
+                  "properties": {
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "out",
+                        "heads_up",
+                        "refused",
+                        "undone"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "not_found",
+                        "code_replaced",
+                        "ambiguous",
+                        "test_pass",
+                        "live_pass",
+                        "not_accepted",
+                        "wrong_event",
+                        "removed",
+                        "voided",
+                        "expired",
+                        "no_balance",
+                        "card_full",
+                        "managed_elsewhere",
+                        "limit_reached",
+                        "zone_not_included",
+                        "outside_hours",
+                        "guest_expired",
+                        "guest_visits_used",
+                        "suspended",
+                        "tag_lost",
+                        "tag_not_allowed",
+                        "tag_invalid",
+                        "tag_expired",
+                        "channel_off",
+                        "print_replaced",
+                        "print_voided",
+                        "code_expired",
+                        "code_used",
+                        "level_too_low",
+                        "rolling_failed",
+                        "rolling_static",
+                        "code_not_accepted",
+                        "already_done",
+                        "cooldown",
+                        "not_yet_valid",
+                        "ended",
+                        "capacity_full",
+                        "check_required",
+                        "needs_approval",
+                        "stale",
+                        "in_progress",
+                        "still_inside",
+                        "not_inside",
+                        "choose",
+                        null
+                      ]
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "verdict",
+                    "reason",
+                    "at"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role",
+                "online"
+              ]
+            }
+          },
+          "help": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available"
+            ]
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "status",
+                "impact",
+                "updatedAt"
+              ]
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "principal",
+          "state",
+          "scanner",
+          "admin",
+          "event",
+          "templates",
+          "formats",
+          "staff",
+          "staffList",
+          "approvals",
+          "csrfToken",
+          "undoWindowMinutes",
+          "counts"
         ]
       },
       "ScanSessionOrKiosk": {
@@ -256561,7 +257363,7 @@
     },
     "/api/v1/scan/pair": {
       "post": {
-        "summary": "Pair this browser as a scanner",
+        "summary": "Pair this browser as a scanner, with a pairing code or a door join code",
         "tags": [
           "scan"
         ],
@@ -256570,16 +257372,35 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "minLength": 10,
-                    "maxLength": 16
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 16
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "joinCode": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 32
+                      }
+                    },
+                    "required": [
+                      "joinCode"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "code"
                 ]
               },
               "example": {
@@ -256594,7 +257415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanPairResponse"
                 },
                 "example": {
                   "workspace": {
@@ -257060,6 +257881,7 @@
           "SCANNER_UNAUTHENTICATED",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_ACCESS_CHANGED",
           "SCAN_CONFIG_CHANGED",
@@ -266432,6 +267254,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -266918,6 +267742,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -267325,6 +268151,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -268178,6 +269006,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -268592,6 +269422,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -286183,6 +287015,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -286549,6 +287383,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -299188,6 +300024,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -299536,6 +300374,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -299884,6 +300724,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -300213,6 +301055,334 @@
           "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/join-codes": {
+      "post": {
+        "summary": "Mint a join code for a door",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "family": {
+                    "type": "string",
+                    "enum": [
+                      "staff",
+                      "guest"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "customer",
+                      "kiosk"
+                    ]
+                  }
+                },
+                "required": [
+                  "family"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "family": "staff"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 8,
+                      "maxLength": 32
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "url",
+                    "expiresAt"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000031",
+                  "code": "7K3M9QX2TAZR",
+                  "url": "https://passbook.mobile/scan#join=7K3M9QX2TAZR",
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdJoinCodes",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "createJoinCode",
+          "sdk": false,
+          "reason": "Console sessions only: mints a code a device joins a door with."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
+          "SCAN_MODE_LIVE_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "summary": "Live join codes of a door (never the codes)",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "family": {
+                            "type": "string",
+                            "enum": [
+                              "staff",
+                              "guest"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "createdAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "family",
+                          "expiresAt",
+                          "createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-3fade85c1e25",
+                      "family": "staff",
+                      "expiresAt": 1798790399999,
+                      "createdAt": 1794362400000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanningSessionsByIdJoinCodes",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "listJoinCodes",
+          "sdk": false,
+          "reason": "Console sessions only: lists a door's live join codes."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/join-codes/{codeId}": {
+      "delete": {
+        "summary": "Revoke a join code",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "codeId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.deleteScanningSessionsByIdJoinCodesByCodeId",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "revokeJoinCode",
+          "sdk": false,
+          "reason": "Console sessions only: revokes a door join code."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -300841,6 +302011,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -301220,6 +302392,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -301599,6 +302773,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -306784,6 +307960,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -307113,6 +308291,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -310223,6 +311403,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -310620,6 +311802,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -311017,6 +312201,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -312279,6 +313465,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",
@@ -312608,6 +313796,8 @@
           "SCAN_EXPORT_TOO_LARGE",
           "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
+          "SCAN_JOIN_CODE_NOT_FOUND",
+          "SCAN_JOIN_FAMILY_UNSUPPORTED",
           "SCAN_KEY_REUSED",
           "SCAN_LIVE_ORIGIN",
           "SCAN_LOOKUP_DISABLED",

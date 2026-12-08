@@ -2855,6 +2855,18 @@
     "fix": "Wait a moment and resend the identical request.",
     "retryable": true
   },
+  "SCAN_JOIN_CODE_NOT_FOUND": {
+    "title": "Join code not found",
+    "when": "A join code was revoked that does not belong to this door.",
+    "fix": "List the door's join codes and revoke one of those.",
+    "retryable": false
+  },
+  "SCAN_JOIN_FAMILY_UNSUPPORTED": {
+    "title": "Join code family not available",
+    "when": "A join code was minted for guests, which is not available yet.",
+    "fix": "Mint a staff join code.",
+    "retryable": false
+  },
   "SCAN_KEY_REUSED": {
     "title": "Request key reused",
     "when": "This request key was already used for a different scan action.",

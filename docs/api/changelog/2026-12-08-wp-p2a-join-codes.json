@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scanning-sessions/{id}/join-codes/{codeId} new operation",
+      "class": "additive",
+      "operationId": "scanners.deleteScanningSessionsByIdJoinCodesByCodeId",
+      "op": "DELETE /api/v1/scanning-sessions/{id}/join-codes/{codeId}",
+      "change": "new operation",
+      "note": "Revoke a door join code."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/join-codes new operation",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdJoinCodes",
+      "op": "GET /api/v1/scanning-sessions/{id}/join-codes",
+      "change": "new operation",
+      "note": "List a door's live join codes: id, family and expiry, never the code."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.proposedType: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.proposedType: field added",
+      "note": "Pairing answers the type the door proposes for the device."
+    },
+    {
+      "key": "POST /api/v1/scan/pair body.code: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "body.code: input field removed",
+      "note": "The body is now either the pairing code or a join code; the pairing code is accepted as before.",
+      "notice": "pair-body-union"
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/join-codes new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdJoinCodes",
+      "op": "POST /api/v1/scanning-sessions/{id}/join-codes",
+      "change": "new operation",
+      "note": "Mint a door join code; the code is shown once."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "pair-body-union",
+      "title": "POST /scan/pair takes a pairing code or a join code",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients generated from the OpenAPI document that build the pairing request from its schema.",
+      "before": "The body was an object with a required code.",
+      "after": "The body is either an object with code or an object with joinCode.",
+      "action": [
+        "Nothing for callers that send code; it works as before."
+      ]
+    }
+  ]
+}

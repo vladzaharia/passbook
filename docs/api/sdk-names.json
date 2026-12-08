@@ -4365,6 +4365,24 @@
     "sdk": false,
     "reason": "Binds the signed-in staff person as a scanner device."
   },
+  "scanners.postScanningSessionsByIdJoinCodes": {
+    "resource": "scanningSessions",
+    "method": "createJoinCode",
+    "sdk": false,
+    "reason": "Console sessions only: mints a code a device joins a door with."
+  },
+  "scanners.getScanningSessionsByIdJoinCodes": {
+    "resource": "scanningSessions",
+    "method": "listJoinCodes",
+    "sdk": false,
+    "reason": "Console sessions only: lists a door's live join codes."
+  },
+  "scanners.deleteScanningSessionsByIdJoinCodesByCodeId": {
+    "resource": "scanningSessions",
+    "method": "revokeJoinCode",
+    "sdk": false,
+    "reason": "Console sessions only: revokes a door join code."
+  },
   "nfc-tags.getNfcTagDevices": {
     "resource": "nfc.tagDevices",
     "method": "list",

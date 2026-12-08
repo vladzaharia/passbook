@@ -1204,6 +1204,12 @@ export const SEEDS: Record<string, unknown> = {
     status: 'ended',
     archivedAt: null,
   },
+  'scanners.postScanningSessionsByIdJoinCodes request': { family: 'staff' },
+  'scanners.postScanningSessionsByIdJoinCodes response': {
+    code: '7K3M9QX2TAZR',
+    url: 'https://passbook.mobile/scan#join=7K3M9QX2TAZR',
+  },
+  'scan.postScanPair request': { code: '7K3M9QX2TA' },
   'scanners.postScanningSessionsByIdHold request': { action: 'close', revision: 3 },
   'scanners.postScanningSessionsByIdHold response': {
     ...SESSION,

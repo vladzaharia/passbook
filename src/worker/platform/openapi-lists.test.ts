@@ -87,6 +87,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/nfc/tag-devices',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
+  // A door's live join codes: the newest 100, not a page.
+  '/api/v1/scanning-sessions/{id}/join-codes',
   // The platform notices an org sees: open and recent incidents aimed at it, the newest 20, not a page.
   '/api/v1/orgs/{id}/notices',
 ]);

@@ -4462,5 +4462,28 @@
         }
       ]
     }
+  },
+  "scanners.postScanningSessionsByIdJoinCodes": {
+    "request": {
+      "family": "staff"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000031",
+      "code": "7K3M9QX2TAZR",
+      "url": "https://passbook.mobile/scan#join=7K3M9QX2TAZR",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scanners.getScanningSessionsByIdJoinCodes": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-3fade85c1e25",
+          "family": "staff",
+          "expiresAt": 1798790399999,
+          "createdAt": 1794362400000
+        }
+      ]
+    }
   }
 }
