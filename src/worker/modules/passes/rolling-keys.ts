@@ -13,9 +13,11 @@ import {
   type Envelope,
   encryptSecret,
   type KekRing,
+  macKeyVersion,
 } from '../../platform/crypto.ts';
 import { BadRequestError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { quadLocator, quadLocRef } from './rolling-quad.ts';
 
 /**
  * Key hierarchy (badge-login D9), `n` = the KEK ring's current version when the seed is made, stored in `key_version`:
@@ -45,6 +47,9 @@ export interface RollingSeedPlan {
   envelope: Envelope;
   keyVersion: number;
   handleRef: string;
+  /** The typed-code locator's reference and key version; null when the caller gave no mode. */
+  quadLocRef: string | null;
+  quadLocVersion: number | null;
 }
 
 /** A fresh seed, sealed. Called for a first enable and for every scan code rotation. */
@@ -53,16 +58,22 @@ export async function prepareRollingSeed(
   ring: KekRing,
   orgId: string,
   passId: string,
+  mode?: string,
 ): Promise<RollingSeedPlan> {
   const seed = ctx.ids.token(SEED_BYTES);
   const master = await rollingMaster(ctx.env, ring.current);
   const handle = await deriveHandle(master, passId, seed);
+  const quadLocVersion = macKeyVersion(ctx.env);
   return {
     passId,
     orgId,
     envelope: await encryptSecret(ring, seed, credentialAad(passId, orgId, SEED_KIND)),
     keyVersion: ring.current,
     handleRef: await handleRef(master, handle),
+    quadLocRef: mode
+      ? await quadLocRef(ctx.env, orgId, mode, await quadLocator(master, handle), quadLocVersion)
+      : null,
+    quadLocVersion: mode ? quadLocVersion : null,
   };
 }
 
@@ -90,6 +101,21 @@ export async function rollingKeyMaterial(
     handle: await deriveHandle(master, row.passId, seed),
     key: await deriveTotpKey(master, row.passId, seed, channel),
   };
+}
+
+/** Server-side only: the master, seed and handle of a sealed row, to derive the typed live quad. Never returned or logged. */
+export async function rollingQuadKeys(
+  env: object,
+  ring: KekRing,
+  row: RollingSealed,
+): Promise<{ master: Uint8Array; seed: string; handle: string }> {
+  const seed = await decryptSecretText(
+    ring,
+    row.envelope,
+    credentialAad(row.passId, row.orgId, SEED_KIND),
+  );
+  const master = await rollingMaster(env, row.keyVersion);
+  return { master, seed, handle: await deriveHandle(master, row.passId, seed) };
 }
 
 /** A template may roll only if it declares `scan.rolling` and its barcode is the scan code (BL13's checks). */

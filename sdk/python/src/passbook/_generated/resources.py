@@ -2855,6 +2855,14 @@ class ScanningSessionsResource:
         """Screen presets `GET /api/v1/screen-presets`"""
         return self._core.request("GET", "/api/v1/screen-presets", query={"kind": kind, "gallery": gallery}, result=m.ScanningSessionsScreenPresetsResult, **opts)
 
+    def screen_preview(
+        self,
+        body: m.ScanningSessionsScreenPreviewBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenPreviewResult:
+        """Screen preview `POST /api/v1/screen-preview`"""
+        return self._core.request("POST", "/api/v1/screen-preview", body=body, result=m.ScanningSessionsScreenPreviewResult, **opts)
+
     def screen_settings(
         self,
         *,
@@ -3625,6 +3633,36 @@ class OrgsScimTokenResource:
         return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/scim-token", result=m.OrgsScimTokenRevokeResult, **opts)
 
 
+class OrgsSsoResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def check(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoCheckResult:
+        """Look up the organization's domain records now. `POST /api/v1/orgs/{id}/sso/check`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/check", result=m.OrgsSsoCheckResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoRetrieveResult:
+        """Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/sso", result=m.OrgsSsoRetrieveResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.OrgsSsoUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoUpdateResult:
+        """Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only. `PUT /api/v1/orgs/{id}/sso`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(id)}/sso", body=body, result=m.OrgsSsoUpdateResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3633,6 +3671,7 @@ class OrgsResource:
         self.plan = OrgsPlanResource(core)
         self.roles = OrgsRolesResource(core)
         self.scim_token = OrgsScimTokenResource(core)
+        self.sso = OrgsSsoResource(core)
 
     def retrieve_pass_setup(
         self,
@@ -3930,6 +3969,27 @@ class PrintDesignsResource:
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size, "faces": faces}, result=m.PrintDesignsRetrieveResult, **opts)
+
+
+class QuadCodesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def reset(
+        self,
+        org_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.QuadCodesResetResult:
+        """Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay `POST /api/v1/orgs/{orgId}/quad-codes/reset`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/quad-codes/reset", result=m.QuadCodesResetResult, **opts)
+
+    def retrieve_reset(
+        self,
+        org_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.QuadCodesRetrieveResetResult:
+        """The newest QuadCode reset of the mode, with its progress `GET /api/v1/orgs/{orgId}/quad-codes/reset`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/quad-codes/reset", result=m.QuadCodesRetrieveResetResult, **opts)
 
 
 class WalletAccountsGoogleManagedResource:
@@ -6037,6 +6097,7 @@ class Resources:
         self.brands = BrandsResource(core)
         self.identity_runs = IdentityRunsResource(core)
         self.print_designs = PrintDesignsResource(core)
+        self.quad_codes = QuadCodesResource(core)
         self.wallet_accounts = WalletAccountsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)

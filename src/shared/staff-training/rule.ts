@@ -72,6 +72,7 @@ export const CLIENT_REASONS = [
   'forbidden',
   'saved_offline',
   'offline_decide',
+  'quad_listed',
   'not_listed',
   'add_link',
 ] as const satisfies readonly ClientScanReason[];

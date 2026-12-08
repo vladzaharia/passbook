@@ -1,4 +1,6 @@
 import { type CSSProperties, type Ref, useState } from 'react';
+import { PRINT_CODE_ALIASES } from '../../shared/print-code.ts';
+import { QUAD_ALPHABET, QUAD_GROUP, QUAD_LENGTH } from '../../shared/quad-code.ts';
 import { cn } from '../lib/cn.ts';
 import './code-field.css';
 
@@ -17,8 +19,8 @@ export interface CodeFieldProps {
   length?: number;
   /** Slots per group, for the gap (3 gives 123 456; 5 gives K7QH2 M9XTR). Default 3. */
   group?: number;
-  /** `digits` (default) or Crockford base32, as in scanner pairing codes. */
-  alphabet?: 'digits' | 'crockford';
+  /** `digits` (default), Crockford base32 (scanner pairing codes), or `quad` (a QuadCode: always 8 characters in groups [4, 4]). */
+  alphabet?: 'digits' | 'crockford' | 'quad';
   /** `one-time-code` (default) lets a message fill a sign-in code; a PIN is `off`. */
   autoComplete?: 'one-time-code' | 'off';
 }
@@ -34,6 +36,16 @@ export const crockfordCode = (raw: string, length: number) =>
     .replace(/O/g, '0')
     .replace(/[^0-9A-HJKMNP-TV-Z]/g, '')
     .slice(0, length);
+
+/** A QuadCode as typed: upper-case, look-alikes folded (B to 8, O is refused), refused characters ignored, at most 8. */
+export const quadTyped = (raw: string) => {
+  let out = '';
+  for (const ch of raw.normalize('NFKC').toUpperCase()) {
+    const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
+    if (QUAD_ALPHABET.includes(mapped)) out += mapped;
+  }
+  return out.slice(0, QUAD_LENGTH);
+};
 
 function samePrefix(a: string, b: string): number {
   let i = 0;
@@ -55,14 +67,21 @@ export function CodeField({
   describedBy,
   inputRef,
   disabled,
-  length = CODE_LENGTH,
-  group = 3,
+  length: lengthProp = CODE_LENGTH,
+  group: groupProp = 3,
   alphabet = 'digits',
   autoComplete = 'one-time-code',
 }: CodeFieldProps) {
-  const crockford = alphabet === 'crockford';
+  const quad = alphabet === 'quad';
+  const length = quad ? QUAD_LENGTH : lengthProp;
+  const group = quad ? QUAD_GROUP : groupProp;
+  const crockford = alphabet === 'crockford' || quad;
   const normalise = (raw: string) =>
-    crockford ? crockfordCode(raw, length) : codeDigits(raw).slice(0, length);
+    quad
+      ? quadTyped(raw)
+      : crockford
+        ? crockfordCode(raw, length)
+        : codeDigits(raw).slice(0, length);
   // Digits from the last change pop; several at once (paste, autofill) pop 30 ms apart.
   const [change, setChange] = useState({ from: length, n: 0 });
   return (

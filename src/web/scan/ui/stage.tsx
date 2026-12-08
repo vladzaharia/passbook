@@ -1,4 +1,5 @@
 import { lazy, type ReactNode, Suspense } from 'react';
+import { ScanLockup } from './scan-lockup.tsx';
 import './scan-boot.css';
 
 const StageView = lazy(() => import('./stage-view.tsx'));
@@ -21,10 +22,11 @@ export interface StageProps {
   children?: ReactNode;
 }
 
-/** The `Checking…` band: the state a boot screen shows while it loads. */
+/** The `Checking…` band: the state a boot screen shows while it loads, the stacked lockup above it (static, so it paints at frame 0). */
 export function StageChecking() {
   return (
     <div className="scan-stage" data-testid="scan-checking">
+      <ScanLockup layout="stack" />
       <p role="status" className="scan-stage-checking">
         Checking…
       </p>

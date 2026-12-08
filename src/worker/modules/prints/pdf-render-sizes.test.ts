@@ -4,7 +4,7 @@ import { PAPER_SPECS, type PaperSize } from '../../../passkit/template/paper.ts'
 import { makePng } from './pdf-png-fixtures.ts';
 import { codeShapes, pdfText, readPdf } from './pdf-read.ts';
 import { renderPdf } from './pdf-render.ts';
-import { SAMPLE_CODE, sheet } from './pdf-render-fixtures.ts';
+import { SAMPLE_QUAD, sheet } from './pdf-render-fixtures.ts';
 
 const PT = 72 / 25.4;
 const render = (...sheets: Parameters<typeof renderPdf>[0]) =>
@@ -35,7 +35,7 @@ describe('new sizes render', () => {
           expect(p.size.w).toBeCloseTo(PAPER_SPECS[size].widthMm * PT, 0);
           expect(p.size.h).toBeCloseTo(PAPER_SPECS[size].heightMm * PT, 0);
         }
-        expect((await pdfText(bytes)).replace(/\s/g, '')).toContain(SAMPLE_CODE);
+        expect((await pdfText(bytes)).replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
         const shapes = codeShapes(read[0] as (typeof read)[number]);
         expect(shapes?.polygons.length ?? 0).toBeGreaterThan(10);
       }
@@ -48,7 +48,7 @@ describe('new sizes render', () => {
     );
     expect((await readPdf(mono)).length).toBeGreaterThan(0);
     const test = await render(sheet('admission', size, { mode: 'test' }));
-    expect((await pdfText(test)).replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect((await pdfText(test)).replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it.each([
@@ -58,7 +58,7 @@ describe('new sizes render', () => {
     ['coupon', 'atb'],
   ] as const)('%s on %s', async (kind, size) => {
     const text = await pdfText(await render(sheet(kind, size)));
-    expect(text.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect(text.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it.each(['a4', 'letter'] as const)('%s draws Code 128 at least 99 mm wide', async (size) => {
@@ -79,7 +79,7 @@ describe('new sizes render', () => {
         expect(read[0]?.size.w).toBeCloseTo(PAPER_SPECS[home].widthMm * PT, 0);
         expect(read[0]?.size.h).toBeCloseTo(PAPER_SPECS[home].heightMm * PT, 0);
         expect(codeShapes(read[0] as (typeof read)[number])).toBeDefined();
-        expect((await pdfText(bytes)).replace(/\s/g, '')).toContain(SAMPLE_CODE);
+        expect((await pdfText(bytes)).replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
       }
     },
   );

@@ -41,8 +41,7 @@ describe('customer settings view precedence', () => {
       parentSource: 'org',
     });
     expect(group(view, 'readerEdge')).toMatchObject({ value: 'left', source: 'org' });
-    // The session schema holds no sound: only the org, setup and device set it.
-    expect(group(view, 'sound')).toMatchObject({ value: false, source: 'org' });
+    expect(group(view, 'sound')).toMatchObject({ value: true, source: 'session' });
     expect(group(view, 'appearance')).toMatchObject({ value: 'dark', source: 'device' });
     expect(group(view, 'greet')).toMatchObject({ value: false, source: 'session' });
     expect(group(view, 'dwell')).toMatchObject({ value: null, source: 'default' });
@@ -64,7 +63,22 @@ describe('customer settings view precedence', () => {
     });
     const session = buildCustomerSettingsView({ ...base, level: 'session', layers });
     expect(group(session, 'preset')).toMatchObject({ value: 'split', source: 'org' });
-    expect(group(session, 'sound')).toMatchObject({ value: false, source: 'org' });
+    expect(group(session, 'sound')).toMatchObject({ value: true, source: 'session' });
+  });
+
+  it('shows a session Buddy, Scenes, Brightness and Sound with source session', () => {
+    const v = buildCustomerSettingsView({
+      ...base,
+      level: 'session',
+      layers: {
+        org: { preset: 'split' },
+        session: { buddy: true, scenes: 'idle', brightness: 40, sound: true },
+      },
+    });
+    for (const key of ['buddy', 'scenes', 'brightness', 'sound']) {
+      expect(group(v, key)).toMatchObject({ source: 'session' });
+    }
+    expect(group(v, 'brightness')?.value).toBe(40);
   });
 });
 
@@ -195,7 +209,7 @@ describe('one resolver for the sheet and the live screen', () => {
       layers: { org, setup: { preset: 'frame' }, session: { sound: false } },
     });
     expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
-    expect(group(view, 'sound')).toMatchObject({ value: true, source: 'org' });
+    expect(group(view, 'sound')).toMatchObject({ value: false, source: 'session' });
   });
 
   it('the screen keeps what it sets and takes the org default only for the rest', () => {

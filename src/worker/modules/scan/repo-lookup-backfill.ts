@@ -7,6 +7,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { insertScanCodeSeal } from '../passes/repo-scan-code-seal.ts';
 import type { ScanCodeSeal } from '../passes/scan-code-seal.ts';
+import { insertQuadRow, type QuadPlan } from '../quad-codes/repo.ts';
 import {
   RACE_BACKFILL_CANDIDATES,
   RACE_BACKFILL_DONE_WRITE,
@@ -245,6 +246,7 @@ export function backfillGrant(
   row: BackfillRow,
   keys: BackfillKeys,
   refs: readonly string[],
+  quad: QuadPlan | null = null,
 ): Grant | null {
   if (
     !Number.isSafeInteger(row.credentialGeneration) ||
@@ -261,6 +263,7 @@ export function backfillGrant(
     orgId: row.orgId,
     mode: row.mode,
     target: row.id,
+    ...(quad ? { tables: ['passes', 'pass_scan_code_seals', 'pass_quad_codes'] } : {}),
     checks: [
       rowIs('passes', row.id, { row_version: row.rowVersion }, 'stale'),
       rowIs(
@@ -290,6 +293,7 @@ export function backfillGrant(
     require: 'one',
     tag: RACE_BACKFILL_WRITE,
   });
+  if (quad && keys.scanCode) insertQuadRow(g, quad, ctx.clock.now(), keys.scanCode);
   if (keys.scanCode !== null && keys.seal) insertScanCodeSeal(g, row.id, keys.scanCode, keys.seal);
   return g;
 }

@@ -1,6 +1,9 @@
 import type { ScanDeviceOverrides, ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
+import { useNfcReaderOption } from '../reader-options.ts';
 import { InheritSelect } from './surface-picker.tsx';
+
+const READER_LABEL = { none: 'Camera', barcode: 'Hardware scanner', nfc: 'NFC' } as const;
 
 export function DeviceOverrides({
   value,
@@ -14,6 +17,7 @@ export function DeviceOverrides({
   /** Look up is for staff devices only: no control on a monitor. */
   staffDevice?: boolean;
 }) {
+  const nfc = useNfcReaderOption(session.orgId);
   function set<K extends keyof ScanDeviceOverrides>(
     key: K,
     next: ScanDeviceOverrides[K] | undefined,
@@ -38,12 +42,15 @@ export function DeviceOverrides({
       <InheritSelect
         label="Reader"
         value={value.reader ?? 'inherit'}
-        sessionLabel={session.settings.reader === 'none' ? 'Camera' : 'Hardware scanner'}
+        sessionLabel={READER_LABEL[session.settings.reader]}
         options={[
           { value: 'none', label: 'Camera' },
           { value: 'barcode', label: 'Hardware / keyboard scanner' },
+          nfc,
         ]}
-        onChange={(v) => set('reader', v === 'inherit' ? undefined : (v as 'none' | 'barcode'))}
+        onChange={(v) =>
+          set('reader', v === 'inherit' ? undefined : (v as 'none' | 'barcode' | 'nfc'))
+        }
       />
       <InheritSelect
         label="Direction"

@@ -8,6 +8,7 @@ import { principalOf } from '../../platform/idempotency.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { parseSteps, toDto } from './dto.ts';
 import { sendOperationRun } from './jobs.ts';
 import { progressOf } from './progress.ts';
@@ -242,7 +243,7 @@ export async function mayAct(ctx: ServiceContext, auth: AuthContext, id: string)
   if (row.audience === 'platform') return auth.roles.includes('admin');
   if (!row.org_id || !def.write) return false;
   try {
-    await requireOrgCapability(ctx, auth.userId, row.org_id, def.write);
+    await requireOrgCapability(ctx, orgActorOf(auth), row.org_id, def.write);
     return true;
   } catch (error) {
     if (error instanceof AppError) return false;

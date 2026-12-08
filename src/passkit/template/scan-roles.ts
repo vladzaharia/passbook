@@ -1,16 +1,30 @@
-import type { Target, TemplateManifest } from '../types.ts';
+import type { TemplateManifest } from '../types.ts';
 import { isRecord, propertiesOf, type Report, typeOf } from './scan-actions.ts';
 
 const ROLES = new Set(['guestCode', 'hostEmail']);
 
-/** Whether a pass field, the barcode, an image or the heading reads the input; an action or pointer binding is not shown. */
-function shown(manifest: TemplateManifest, input: string): boolean {
-  // The name must start a path: `{{pass.code}}` is not the input `code`.
+/** A reader of the input: its binding value, or a display string, names it as the start of a path (`{{pass.code}}` is not `code`). */
+function readerOf(input: string): (v: unknown) => boolean {
   const reads = new RegExp(`\\{\\{[^}]*(?<![\\w.])${input.replace(/[^\w]/g, '\\$&')}\\b`);
-  const read = (v: unknown) => v !== undefined && reads.test(JSON.stringify(v));
-  const visible = (to: Target) => !('action' in to) && !('pointer' in to);
+  return (v) => v !== undefined && reads.test(JSON.stringify(v));
+}
+
+/**
+ * Whether the input reaches anything but a wallet field showing it whole: the barcode, the heading, a
+ * pointer or action, or a field whose value is more than `{{input}}`. The code is derived at emit, so
+ * only that one shape can be opened and redacted exactly.
+ */
+function misplaced(manifest: TemplateManifest, input: string): boolean {
+  const read = readerOf(input);
+  const whole = new RegExp(`^\\{\\{\\s*${input.replace(/[^\w]/g, '\\$&')}\\s*\\}\\}$`);
   const places = [manifest.display.title, manifest.display.subtitle, manifest.display.status];
-  return manifest.bindings.some((b) => visible(b.to) && read(b.value)) || places.some(read);
+  return (
+    places.some(read) ||
+    manifest.bindings.some(
+      (b) =>
+        read(b.value) && !('field' in b.to && typeof b.value === 'string' && whole.test(b.value)),
+    )
+  );
 }
 
 /**
@@ -36,6 +50,13 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
       continue;
     }
     if (role !== 'guestCode') continue;
+    // The name is read by SQL over every template version, so it keeps to the usual field-name characters.
+    if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(name))
+      error(
+        'SCAN_ROLES',
+        'The guest code input name can only use letters, digits, underscores, dots and hyphens.',
+        path,
+      );
     if (Array.isArray(required) && required.includes(name))
       error(
         'SCAN_ROLES',
@@ -44,8 +65,12 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
       );
     if (manifest.scan?.lookup?.input === name)
       error('SCAN_ROLES', 'The guest code input cannot be the lookup input.', path);
-    if (shown(manifest, name))
-      error('SCAN_ROLES', 'The guest code input cannot feed the barcode or a visible field.', path);
+    if (misplaced(manifest, name))
+      error(
+        'SCAN_ROLES',
+        'The guest code input can only fill a wallet field, whole, not the barcode, heading or text around it.',
+        path,
+      );
     const guest = manifest.scan?.access?.plans.some((p) => p.kind === 'guest');
     if (!guest) error('SCAN_ROLES', 'A guest code needs an access plan of kind guest.', path);
   }

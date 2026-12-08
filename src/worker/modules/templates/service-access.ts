@@ -8,6 +8,7 @@ import {
 import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { getTemplate, type TemplateRow } from './repo.ts';
 import { templateVisibleToOrg } from './repo-list.ts';
@@ -45,14 +46,14 @@ export async function requireTemplateOrgRead(
     await refusePersonalForPlatformKey(ctx, auth, orgId, notFound);
     return;
   }
-  if (notFound && !(await getOrgAccess(ctx, auth.userId, orgId))) throw notFound();
+  if (notFound && !(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw notFound();
   try {
     await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
   } catch (error) {
     if (
       notFound &&
       error instanceof ForbiddenError &&
-      !(await getOrgAccess(ctx, auth.userId, orgId))
+      !(await getOrgAccess(ctx, orgActorOf(auth), orgId))
     )
       throw notFound();
     throw error;

@@ -2,6 +2,7 @@
 import { CODE128_SINGLE_READ } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { bundleCmd, wantsPeek } from './bundle-peek.ts';
+import type { PinNote } from './fail.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
@@ -162,6 +163,20 @@ export function fail(s: MachineState, ev: Fail, env: Env): Out {
   if (ev.error === 'revoked' || ev.error === 'suspended' || ev.error === 'signed_out')
     return block(s, ev.error, env);
   if (ev.error === 'staff_required') return block(s, 'staff', env);
+  if (s.undo?.key === ev.key && s.undo.pin !== undefined) {
+    const note: PinNote | undefined =
+      ev.error === 'pin_invalid'
+        ? { triesLeft: ev.triesLeft ?? 0 }
+        : ev.error === 'pin_locked'
+          ? {
+              locked: true,
+              ...(ev.retryAfterMs !== undefined ? { retryAfterMs: ev.retryAfterMs } : {}),
+            }
+          : undefined;
+    if (note) return out({ ...s, undo: { ...s.undo, pin: { note } } }, []);
+  }
+  if (ev.error === 'pin_required' && s.undo?.key === ev.key)
+    return out({ ...s, undo: { ...s.undo, pin: {} } }, []);
   if (s.undo?.key === ev.key)
     return out({ ...s, undo: null }, [
       { c: 'announce', text: "Couldn't undo. Try again.", polite: false },

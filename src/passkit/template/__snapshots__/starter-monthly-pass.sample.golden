@@ -39,6 +39,11 @@
         "value": "Any time, every day."
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Show this pass at the door. It's for you only."
@@ -106,6 +111,11 @@
         "key": "hours-poster",
         "label": "Hours",
         "value": "Any time, every day."
+      },
+      {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
       },
       {
         "key": "terms-poster",

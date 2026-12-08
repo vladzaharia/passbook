@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
-import { CODE_LENGTH, CodeField, codeDigits, crockfordCode } from './code-field.tsx';
+import { CODE_LENGTH, CodeField, codeDigits, crockfordCode, quadTyped } from './code-field.tsx';
 
 function Harness({
   length,
@@ -10,7 +10,7 @@ function Harness({
 }: {
   length?: number;
   group?: number;
-  alphabet?: 'digits' | 'crockford';
+  alphabet?: 'digits' | 'crockford' | 'quad';
 }) {
   const [v, setV] = useState('');
   return (
@@ -83,5 +83,32 @@ describe('CodeField autofill', () => {
   it('a disabled field cannot be typed into', () => {
     const { container } = render(<CodeField id="c" value="" onChange={() => {}} disabled />);
     expect(container.querySelector('input')).toBeDisabled();
+  });
+});
+
+describe('quad alphabet', () => {
+  it('folds look-alikes and ignores refused characters', () => {
+    expect(quadTyped('h6k3-4v5j')).toBe('H6K34V5J');
+    expect(quadTyped('b5 s2 aeio')).toBe('8552');
+    expect(quadTyped('H6K34V5JW3')).toBe('H6K34V5J');
+  });
+  it('draws two groups of four', () => {
+    const { container, getByRole } = render(<Harness alphabet="quad" />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'h6k3 4v5j' } });
+    expect(input.value).toBe('H6K34V5J');
+    const slots = [...container.querySelectorAll('.wl-code-slot')];
+    expect(slots).toHaveLength(8);
+    expect(slots.map((s) => s.hasAttribute('data-group-start'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(getByRole('textbox')).toBe(input);
   });
 });

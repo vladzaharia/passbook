@@ -109,7 +109,16 @@ describe('CustomerDisplaySettingsReadSchema', () => {
       posters: [],
       extra: 1,
     });
-    expect(parsed).toEqual({ readerEdge: 'top' });
+    expect(parsed).toEqual({ readerEdge: 'top', posters: [] });
+  });
+
+  it('reads posters, caps them at five and tolerates their absence', () => {
+    const sha = 'a'.repeat(64);
+    expect(CustomerDisplaySettingsReadSchema.parse({}).posters).toBeUndefined();
+    expect(CustomerDisplaySettingsReadSchema.parse({ posters: [sha] }).posters).toEqual([sha]);
+    expect(
+      CustomerDisplaySettingsReadSchema.parse({ posters: Array(6).fill(sha) }).posters,
+    ).toBeUndefined();
   });
 });
 

@@ -39,6 +39,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
   /** A guest pass's window inputs changed: its lent tags end with the new window. */
   z.object({ kind: z.literal('tags.lent_window'), passId: z.string(), orgId: z.string() }),
+  /** A guest pass's window inputs changed: its live guest code row moves to the new window end. */
+  z.object({ kind: z.literal('kiosk.guest_window'), passId: z.string(), orgId: z.string() }),
   /** Re-keys one page of an org's passes for kiosk Find me, then queues the next page after `after`. */
   z.object({
     kind: z.literal('kiosk.lookup_backfill'),
@@ -48,6 +50,14 @@ export const JobSchema = z.discriminatedUnion('kind', [
     passId: IdSchema.optional(),
     /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
     attempt: z.number().int().min(0).max(3).optional(),
+  }),
+  /** Gives one page of an org's passes their QuadCode row, then queues the next page after `after`. */
+  z.object({ kind: z.literal('quad.backfill'), orgId: IdSchema, after: z.string() }),
+  z.object({
+    kind: z.literal('quad.reset'),
+    orgId: IdSchema,
+    resetId: IdSchema,
+    after: z.string(),
   }),
   /** Tells the host of a kiosk guest they have arrived. Ids only: the handler reads the address. */
   z.object({

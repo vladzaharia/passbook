@@ -1,20 +1,13 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
+import { QuadCodeInputSchema, QuadCodeSchema } from './quad-code.ts';
 
-/** 6 Crockford base32 characters, as printed on a guest pass. */
-export const GUEST_CODE_LENGTH = 6;
-export const GuestCodeSchema = z
-  .string()
-  .regex(/^[0-9A-HJKMNP-TV-Z]{6}$/, 'Enter the 6-character code.');
-/** What a guest types: any case, spaces or hyphens, and the look-alikes I, L and O. */
-export function normalizeGuestCode(raw: string): string {
-  return raw.toUpperCase().replace(/[\s-]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
-}
-export const GuestCodeInputSchema = z
-  .string()
-  .max(24)
-  .transform(normalizeGuestCode)
-  .pipe(GuestCodeSchema);
+/** Guest codes are QuadCodes: 8 characters, shown as two groups of four. */
+export { QUAD_LENGTH as GUEST_CODE_LENGTH } from '../quad-code.ts';
+export const GuestCodeSchema = QuadCodeSchema;
+export const GuestCodeInputSchema = QuadCodeInputSchema;
+/** The longest window a guest code lives, from the pass's creation, whatever its template says. */
+export const GUEST_CODE_MAX_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
 /** `POST /passes/{id}/guest-code`: a new code replaces the old one. Shown once, never stored in clear. */
 export const GuestCodeRotatedSchema = z.strictObject({
   code: GuestCodeSchema,

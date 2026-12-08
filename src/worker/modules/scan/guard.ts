@@ -14,6 +14,7 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { withKioskRefusal } from '../kiosk/network-refusal.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import {
   adminActor,
@@ -42,6 +43,7 @@ import { screenGate } from './guard-screen.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
+import { renewLinkBinding } from './repo-device-staff-link.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
 import { readScannerScope } from './repo-scope.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
@@ -204,6 +206,9 @@ async function establish(
       const csrfSecret = terminal ? null : auth.csrfSecret;
       if (!terminal && !csrfSecret) throw unauthenticated();
       const scanner = { ...row, csrfSecret: null };
+      // A staff-link binding lasts as long as its link and device: the clock never ends it.
+      if (!terminal && bindingExpired(scanner, ctx.clock.now()))
+        await renewLinkBinding(ctx, scanner);
       const staffId =
         !terminal && scanner.staffId && !bindingExpired(scanner, ctx.clock.now())
           ? scanner.staffId
@@ -233,7 +238,10 @@ async function establish(
         rawScope && typeof rawScope === 'object' && 'orgId' in rawScope
           ? (rawScope as { orgId?: unknown }).orgId
           : undefined;
-      if (typeof claimedOrg === 'string' && !(await getOrgAccess(ctx, session.userId, claimedOrg)))
+      if (
+        typeof claimedOrg === 'string' &&
+        !(await getOrgAccess(ctx, orgActorOf(session), claimedOrg))
+      )
         throw new ForbiddenError();
       const managedRow = setupId ? await getScanner(ctx.env.DB, setupId) : null;
       if (managedRow && managedRow.orgId !== claimedOrg) throw new NotFoundError();

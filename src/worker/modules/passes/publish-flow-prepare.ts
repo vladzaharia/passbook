@@ -5,6 +5,9 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
 import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
+import { clearGuestSentinel, planGuestRotation } from '../quad-codes/guest-rotate.ts';
+import type { PassQuadPlan } from '../quad-codes/repo.ts';
+import { guestTextOfPlan, planRotatedPassQuad } from '../quad-codes/service.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
@@ -51,6 +54,8 @@ export interface PreparedPublishAttempt extends PublishAttempt {
   asRendered: boolean;
   /** A new scan code: the keyed hash of the code it replaces. */
   rotation: { oldCodeHash: string; oldRosterHash: string } | undefined;
+  /** The QuadCode row of a new scan code. */
+  quad: PassQuadPlan | undefined;
 }
 
 export async function preparePublishAttempt(
@@ -119,6 +124,11 @@ export async function preparePublishAttempt(
       ? await mintScanCode(ctx, { passId: current.id, orgId: current.orgId })
       : null;
   const scanCode = minted?.code ?? (existingCode as string);
+  // A new code takes the guest code with it: the old one stops working at the kiosk in the same batch.
+  const guest = options.rotateScanCode ? await planGuestRotation(ctx, current) : null;
+  const guestText = guest?.plan ? await guestTextOfPlan(ctx, guest.plan) : undefined;
+  const buildPersonalization = (p: typeof next.personalization) =>
+    guest && !guest.plan ? clearGuestSentinel(p) : p;
   const rotation =
     options.rotateScanCode && existingCode !== null && current.scanCodeDigest !== null
       ? {
@@ -131,7 +141,7 @@ export async function preparePublishAttempt(
           // What an offline door's list holds for the code: its delta takes this off.
           oldRosterHash: await rosterHashOfColumn(current.scanCodeDigest),
           // A rolling pass gets a new seed with its new scan code, in the same batch.
-          rolling: await rollingRotationPlan(ctx, current.orgId, current.id),
+          rolling: await rollingRotationPlan(ctx, current.orgId, current.id, current.mode),
         }
       : undefined;
   const removalAt = removalSnapshot.at;
@@ -168,7 +178,8 @@ export async function preparePublishAttempt(
     identityId: current.identityId,
     templateId: current.templateId,
     templateVersion: next.templateVersion,
-    personalization: next.personalization,
+    personalization: buildPersonalization(next.personalization),
+    ...(guestText ? { guestText } : {}),
     status: next.status,
     ...(options.rolling ? { rolling: true } : {}),
     prefetched: {
@@ -193,7 +204,7 @@ export async function preparePublishAttempt(
       [issueInput]: new Date(ctx.clock.now()).toISOString(),
     };
     next.fieldSources = { ...next.fieldSources, [issueInput]: 'manual' };
-    buildRequest.personalization = next.personalization;
+    buildRequest.personalization = buildPersonalization(next.personalization);
     artifact = await buildArtifact(buildCtx, buildRequest);
   }
   assertReleaseArtifact(release, artifact.template);
@@ -240,6 +251,9 @@ export async function preparePublishAttempt(
     scanCode,
     scanCodeDigest: minted?.digest ?? (current.scanCodeDigest as string),
     newScanCodeSeal: minted?.seal ?? null,
+    quad: minted
+      ? { ...(await planRotatedPassQuad(ctx, current, minted.code)), ...(guest ? { guest } : {}) }
+      : undefined,
     credentialKeysetCommitment,
     buildCtx,
     buildRequest,

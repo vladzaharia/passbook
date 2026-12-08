@@ -1739,6 +1739,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.sso.retrieve", "GET", "/api/v1/orgs/id1/sso", false,
+		"", `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.update", "PUT", "/api/v1/orgs/id1/sso", false,
+		`{"issuer":"x","clientId":"x","domains":["x"]}`, `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b OrgsSsoUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Orgs.Sso.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"orgs.sso.check", "POST", "/api/v1/orgs/id1/sso/check", false,
+		"", `{"checked":0,"current":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Check(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1912,6 +1937,20 @@ var generatedOps = []opCase{
 		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"label":"x","order":0,"locked":false,"hideable":false,"editable":false}],"offered":[{"id":"x","type":"x"}],"baseline":{},"regionFaces":{},"regionRules":{}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintDesigns.Retrieve(ctx, "id1", "id2", nil)
+		},
+	},
+	{
+		"quadCodes.retrieveReset", "GET", "/api/v1/orgs/id1/quad-codes/reset", false,
+		"", `{"reset":{"id":"x","mode":"live","total":0,"done":0,"failed":0,"startedAt":0,"finishedAt":0,"state":"running"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.QuadCodes.RetrieveReset(ctx, "id1")
+		},
+	},
+	{
+		"quadCodes.reset", "POST", "/api/v1/orgs/id1/quad-codes/reset", false,
+		"", `{"id":"x","mode":"live","total":0,"done":0,"failed":0,"startedAt":0,"finishedAt":0,"state":"running"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.QuadCodes.Reset(ctx, "id1")
 		},
 	},
 	{
@@ -3997,6 +4036,17 @@ var generatedOps = []opCase{
 		"", `{"kind":"scanner","gallery":"look","items":[{"id":"x","kind":"scanner","gallery":"look","replaces":["x"],"semantics":"live"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.ScreenPresets(ctx, nil)
+		},
+	},
+	{
+		"scanningSessions.screenPreview", "POST", "/api/v1/screen-preview", false,
+		`{"scope":{"orgId":"x","timeZone":"x"},"kind":"scanner","at":{"level":"org"},"draft":{"groups":{}},"sample":{"state":"ready"}}`, `{"kind":"scanner","view":null,"marks":["x"],"resolution":{"viewport":{"width":0,"height":0},"orientation":"landscape"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsScreenPreviewBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.ScreenPreview(ctx, &b)
 		},
 	},
 	{

@@ -44,6 +44,7 @@ import { nfcRoutes } from './modules/nfc/routes.ts';
 import { operationsRoutes } from './modules/operations/routes.ts';
 import { orgExportDownloadRoutes, orgLifecycleRoutes } from './modules/org-lifecycle/routes.ts';
 import { orgScimTokenRoutes } from './modules/org-scim/routes-token.ts';
+import { orgSsoRoutes } from './modules/org-sso/routes.ts';
 import { brandRoutes } from './modules/orgs/brand-routes.ts';
 import { passSetupRoutes } from './modules/orgs/pass-setup-routes.ts';
 import { passSetupWriteRoutes } from './modules/orgs/pass-setup-write-routes.ts';
@@ -53,6 +54,7 @@ import { orgRolesRoutes } from './modules/orgs/routes-roles.ts';
 import { passesRoutes } from './modules/passes/routes.ts';
 import { passImportRoutes } from './modules/passes/routes-import.ts';
 import { printDesignsRoutes } from './modules/print-designs/routes.ts';
+import { quadCodesRoutes } from './modules/quad-codes/routes.ts';
 import { practiceRoutes } from './modules/rehearsal/routes.ts';
 import { retentionRoutes } from './modules/retention/routes.ts';
 import { sandboxRoutes } from './modules/sandbox/routes.ts';
@@ -67,7 +69,11 @@ import { scanPracticeRoutes } from './modules/scan/routes-practice.ts';
 import { scannersRoutes } from './modules/scan/routes-scanners.ts';
 import { scanningSessionsRoutes } from './modules/scan/routes-scanning-sessions.ts';
 import { scansRoutes } from './modules/scan/routes-scans.ts';
-import { screenPresetsRoutes, screenSettingsRoutes } from './modules/scan/routes-settings-view.ts';
+import {
+  screenPresetsRoutes,
+  screenPreviewRoutes,
+  screenSettingsRoutes,
+} from './modules/scan/routes-settings-view.ts';
 import { scanSetupsRoutes } from './modules/scan/routes-setups.ts';
 import { scanStaffRoutes } from './modules/scan/routes-staff.ts';
 import { scanStaffAccessRoutes } from './modules/scan/routes-staff-join.ts';
@@ -134,7 +140,9 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
     ['/api/v1/orgs', brandsRoutes],
+    ['/api/v1/orgs', quadCodesRoutes],
     ['/api/v1/orgs', orgScimTokenRoutes],
+    ['/api/v1/orgs', orgSsoRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],
@@ -208,6 +216,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/kiosk-presets', kioskPresetsRoutes],
     ['/api/v1/screen-settings', screenSettingsRoutes],
     ['/api/v1/screen-presets', screenPresetsRoutes],
+    ['/api/v1/screen-preview', screenPreviewRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],

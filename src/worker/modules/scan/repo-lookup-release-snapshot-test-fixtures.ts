@@ -3,6 +3,7 @@ import { first } from '../../platform/db.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import { assetActorFor } from './asset-test-fixtures.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import {
   liveTemplateSnapshotFromResult,
   liveTemplateSnapshotStmt,
@@ -11,7 +12,6 @@ import { byIdStmt, candidateById, candidatesOf } from './repo-lookup.ts';
 import { registerLookupReleaseSnapshotGrantCase } from './repo-lookup-release-snapshot-grant-test-fixtures.ts';
 import { CHECK_IN, credentialKeysetCommitment, kit } from './repo-lookup-release-test-fixtures.ts';
 import { foundOf } from './resolve.ts';
-import { candidateAudit } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
 
 export function registerLookupReleaseSnapshotCases() {

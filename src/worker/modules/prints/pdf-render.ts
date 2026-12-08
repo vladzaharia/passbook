@@ -42,6 +42,8 @@ export interface PrintSheet {
   design: PaperDesign;
   content: PaperContent;
   code: string;
+  /** The QuadCode the sheet types as `XXXX XXXX`; empty when the print has none yet. */
+  quad: string;
   mode?: 'live' | 'test';
   issued?: Issued;
   /** The org's footer choice. */
@@ -215,6 +217,7 @@ export async function renderPdf(
         content: s.content,
         design: s.design,
         code: s.code,
+        quad: s.quad,
         drawing: drawPaperCode(toSvg, s.design.barcode, s.code),
         issued: s.issued,
         mark: s.mark,

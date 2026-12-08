@@ -119,7 +119,7 @@ test('a guest code checks the guest in', async () => {
 
 test('a wrong guest code is refused and says so', async () => {
   await action(page, 'code').click();
-  await page.getByTestId('kiosk-code').getByRole('textbox').fill('ZZZZZZ');
+  await page.getByTestId('kiosk-code').getByRole('textbox').fill('CFHJKMPR');
   await page.getByTestId('kiosk-code-go').click();
   await expect(page.getByTestId('kiosk-code')).toContainText("That code didn't work");
 });

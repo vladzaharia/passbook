@@ -79,7 +79,7 @@ export function override(s: MachineState, ev: Of<'override'>, env: Env): Out {
   // A Manager's PIN is the way past needs_approval, never a bare override.
   if (l.s !== 'verdict' || l.outcome.kind !== 'heads_up' || l.outcome.reason === 'needs_approval')
     return same(s);
-  if (l.outcome.reason === 'offline_decide') {
+  if (l.outcome.reason === 'offline_decide' || l.outcome.reason === 'quad_listed') {
     // Staff decide: save the read as unverified. The server checks it when the door is back online.
     const key = env.id();
     return out(
@@ -148,8 +148,23 @@ export const disarm = (s: MachineState, env: Env): Out =>
 
 export function undo(s: MachineState, ev: Of<'undo'>, env: Env): Out {
   const key = env.id();
-  return out({ ...s, undo: { scanId: ev.scanId, key, since: env.now }, lastActivity: env.now }, [
+  // With an approval in flight the PIN sheet stays up, so a wrong PIN can show its note on it.
+  const undo = {
+    scanId: ev.scanId,
+    key,
+    since: env.now,
+    ...(ev.approval ? { pin: {} } : {}),
+  };
+  return out({ ...s, undo, lastActivity: env.now }, [
     { c: 'undo', key, scanId: ev.scanId, ...(ev.approval ? { approval: ev.approval } : {}) },
+  ]);
+}
+
+/** The sheet was closed: the undo is dropped and the session is left as it was. */
+export function undoCancel(s: MachineState): Out {
+  if (!s.undo?.pin) return same(s);
+  return out({ ...s, undo: null }, [
+    { c: 'announce', text: "Couldn't undo. Try again.", polite: false },
   ]);
 }
 

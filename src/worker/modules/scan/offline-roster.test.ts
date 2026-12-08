@@ -23,7 +23,11 @@ describe('the offline roster', () => {
     expect(hashes).not.toContain(await hashOf(theirs.scanCode ?? ''));
     expect(roster.cursor).toBeNull();
     for (const entry of roster.entries)
-      expect(Object.keys(entry).sort()).toEqual(['h', 'state', 'status']);
+      expect(
+        Object.keys(entry)
+          .filter((k) => k !== 'q')
+          .sort(),
+      ).toEqual(['h', 'state', 'status']);
   });
 
   it('holds no name, id or code in the clear', async () => {

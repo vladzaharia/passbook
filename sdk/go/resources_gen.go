@@ -3097,6 +3097,13 @@ func (r *ScanningSessionsResource) ScreenPresets(ctx context.Context, query *Sca
 	return &out, nil
 }
 
+// ScreenPreview Screen preview `POST /api/v1/screen-preview`
+func (r *ScanningSessionsResource) ScreenPreview(ctx context.Context, body *ScanningSessionsScreenPreviewBody, opts ...RequestOption) (ScanningSessionsScreenPreviewResult, error) {
+	var out ScanningSessionsScreenPreviewResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/screen-preview", body: body}, &out, opts)
+	return out, err
+}
+
 // ScreenSettings Screen settings `GET /api/v1/screen-settings`
 func (r *ScanningSessionsResource) ScreenSettings(ctx context.Context, query *ScanningSessionsScreenSettingsQuery, opts ...RequestOption) (*ScanningSessionsScreenSettingsResult, error) {
 	var out ScanningSessionsScreenSettingsResult
@@ -3933,6 +3940,43 @@ func (r *OrgsScimTokenResource) Revoke(ctx context.Context, id string, opts ...R
 	return &out, nil
 }
 
+type OrgsSsoResource struct {
+	c *core
+}
+
+func newOrgsSsoResource(c *core) *OrgsSsoResource {
+	return &OrgsSsoResource{
+		c: c,
+	}
+}
+
+// Check Look up the organization's domain records now. `POST /api/v1/orgs/{id}/sso/check`
+func (r *OrgsSsoResource) Check(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoCheckResult, error) {
+	var out OrgsSsoCheckResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/check"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`
+func (r *OrgsSsoResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoRetrieveResult, error) {
+	var out OrgsSsoRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/sso"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only. `PUT /api/v1/orgs/{id}/sso`
+func (r *OrgsSsoResource) Update(ctx context.Context, id string, body *OrgsSsoUpdateBody, opts ...RequestOption) (*OrgsSsoUpdateResult, error) {
+	var out OrgsSsoUpdateResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(id) + "/sso", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
@@ -3940,6 +3984,7 @@ type OrgsResource struct {
 	Plan         *OrgsPlanResource
 	Roles        *OrgsRolesResource
 	ScimToken    *OrgsScimTokenResource
+	Sso          *OrgsSsoResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3950,6 +3995,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		Plan:         newOrgsPlanResource(c),
 		Roles:        newOrgsRolesResource(c),
 		ScimToken:    newOrgsScimTokenResource(c),
+		Sso:          newOrgsSsoResource(c),
 	}
 }
 
@@ -4230,6 +4276,34 @@ func (r *PrintDesignsResource) List(ctx context.Context, orgId string, query *Pr
 func (r *PrintDesignsResource) Retrieve(ctx context.Context, orgId string, id string, query *PrintDesignsRetrieveQuery, opts ...RequestOption) (*PrintDesignsRetrieveResult, error) {
 	var out PrintDesignsRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/" + pathEscape(id), query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type QuadCodesResource struct {
+	c *core
+}
+
+func newQuadCodesResource(c *core) *QuadCodesResource {
+	return &QuadCodesResource{
+		c: c,
+	}
+}
+
+// Reset Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay `POST /api/v1/orgs/{orgId}/quad-codes/reset`
+func (r *QuadCodesResource) Reset(ctx context.Context, orgId string, opts ...RequestOption) (*QuadCodesResetResult, error) {
+	var out QuadCodesResetResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/quad-codes/reset"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveReset The newest QuadCode reset of the mode, with its progress `GET /api/v1/orgs/{orgId}/quad-codes/reset`
+func (r *QuadCodesResource) RetrieveReset(ctx context.Context, orgId string, opts ...RequestOption) (*QuadCodesRetrieveResetResult, error) {
+	var out QuadCodesRetrieveResetResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/quad-codes/reset"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -6435,6 +6509,7 @@ type Resources struct {
 	Brands               *BrandsResource
 	IdentityRuns         *IdentityRunsResource
 	PrintDesigns         *PrintDesignsResource
+	QuadCodes            *QuadCodesResource
 	WalletAccounts       *WalletAccountsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
@@ -6494,6 +6569,7 @@ func newResources(c *core) Resources {
 		Brands:               newBrandsResource(c),
 		IdentityRuns:         newIdentityRunsResource(c),
 		PrintDesigns:         newPrintDesignsResource(c),
+		QuadCodes:            newQuadCodesResource(c),
 		WalletAccounts:       newWalletAccountsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),

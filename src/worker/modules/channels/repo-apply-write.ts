@@ -3,6 +3,7 @@ import { jobGrant } from '../../platform/authority.ts';
 import { exists, notExists } from '../../platform/authority-cond.ts';
 import { inList } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { retireQuadRows } from '../quad-codes/repo.ts';
 import type { Policy } from './repo.ts';
 import type { ApplyEvent, PagePass } from './repo-apply.ts';
 import type { ApplyCounts, ApplyRun } from './repo-runs.ts';
@@ -214,7 +215,13 @@ export async function writePassApply(
     ctx,
     run,
     'apply',
-    ['pass_channels', 'pass_prints', 'channel_apply_marks', 'channel_apply_runs'],
+    [
+      'pass_channels',
+      'pass_prints',
+      'pass_quad_codes',
+      'channel_apply_marks',
+      'channel_apply_runs',
+    ],
     { codes: { stale: 'CHANNEL_APPLY_STALE' } },
   );
   const now = ctx.clock.now();
@@ -249,6 +256,7 @@ export async function writePassApply(
       set: { status: 'voided', voided_at: now, void_cause: 'channel_off' },
       where: { pass_id: pass.id, status: 'active' },
     });
+    retireQuadRows(g, pass.id, 'print', now);
     g.audit(
       audit(ctx, run, 'pass.print_void', 'pass', pass.id, { printId: null, cause: 'channel_off' }),
       [

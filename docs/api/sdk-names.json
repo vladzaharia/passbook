@@ -1253,6 +1253,14 @@
     "resource": "messageRules",
     "method": "sendTest"
   },
+  "quad-codes.getQuadCodesReset": {
+    "resource": "quadCodes",
+    "method": "retrieveReset"
+  },
+  "quad-codes.resetQuadCodes": {
+    "resource": "quadCodes",
+    "method": "reset"
+  },
   "rehearsal.getPractice": {
     "resource": "rehearsal.practice",
     "method": "list",
@@ -1594,6 +1602,18 @@
   "orgs.postOrgScimToken": {
     "resource": "orgs.scimToken",
     "method": "create"
+  },
+  "orgs.getOrgSso": {
+    "resource": "orgs.sso",
+    "method": "retrieve"
+  },
+  "orgs.putOrgSso": {
+    "resource": "orgs.sso",
+    "method": "update"
+  },
+  "orgs.checkOrgSso": {
+    "resource": "orgs.sso",
+    "method": "check"
   },
   "orgs.postOrgs": {
     "resource": "platform.orgs",
@@ -4070,6 +4090,10 @@
   "scanners.getScreenPresets": {
     "resource": "scanningSessions",
     "method": "screenPresets"
+  },
+  "scanners.postScreenPreview": {
+    "resource": "scanningSessions",
+    "method": "screenPreview"
   },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",

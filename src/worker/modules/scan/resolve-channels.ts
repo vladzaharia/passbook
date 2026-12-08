@@ -21,7 +21,12 @@ export async function channelVerdict(
 ): Promise<ChannelVerdict> {
   const nfc = input.method === 'nfc' && 'passId' in input;
   const picked = input.method === 'manual' && 'passId' in input;
-  if ((!nfc && !picked && !matchedBy) || matchedBy === 'print') return null;
+  if (
+    (!nfc && !picked && !matchedBy) ||
+    matchedBy === 'print' ||
+    (matchedBy === 'quad' && one.print)
+  )
+    return null;
   // A camera read that matched the lookup value alone (the barcode is something else) is a typed
   // number. A keyboard wedge types into the desk field, which is already the typed path.
   const alone = matchedBy === 'lookup' && input.method === 'camera';

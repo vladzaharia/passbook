@@ -7,25 +7,12 @@ import { ownDeviceKeys } from './own-device-keys.ts';
 import { setSessionDeviceTemplates } from './repo-admin-unguarded.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
-
-type Json = Record<string, unknown>;
+import { withOverrides } from './settings-patch.ts';
 
 /** `follows` steers a screen's live watch; it is not a scanner setting. */
 function withoutFollows(overrides: Record<string, unknown>): Record<string, unknown> {
   const { follows: _follows, ...rest } = overrides;
   return rest;
-}
-
-/** RFC 7396 merge patch, as `json_patch` applies it: objects merge, null removes. */
-function mergePatch(base: unknown, patch: unknown): unknown {
-  if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) return patch;
-  const out: Json =
-    base !== null && typeof base === 'object' && !Array.isArray(base) ? { ...(base as Json) } : {};
-  for (const [key, value] of Object.entries(patch as Json)) {
-    if (value === null) delete out[key];
-    else out[key] = mergePatch(out[key], value);
-  }
-  return out;
 }
 
 /** The devices of a session are exactly these scanners (the set read before the edit). */
@@ -63,10 +50,10 @@ export function addSessionPropagation(
   for (const device of devices) {
     const set: Record<string, SetValue> = {};
     if (patch.settings) {
-      const merged = mergePatch(
+      const merged = withOverrides(
         JSON.parse(session.settings),
         withoutFollows(JSON.parse(device.overrides)),
-      ) as Json;
+      );
       // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
       const own = ownDeviceKeys({ ...device, org_id: session.org_id }, log);
       if (own !== null) set.settings = JSON.stringify({ ...merged, ...own });
