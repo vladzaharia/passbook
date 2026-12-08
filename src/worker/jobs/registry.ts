@@ -36,7 +36,7 @@ import {
 import { handleGoogleReconcile } from '../modules/wallet-providers/google-reconcile-job.ts';
 import { handleUncertainRecheck } from '../modules/wallet-providers/health-job.ts';
 import { handleProjectionSystem } from '../modules/wallet-providers/projection-system-job.ts';
-import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue.ts';
+import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue-job.ts';
 import { handleWebhookDeliver } from '../modules/webhooks/jobs.ts';
 import { handleZapierPlan } from '../modules/zapier/jobs.ts';
 import type { ServiceContext } from '../platform/service-context.ts';

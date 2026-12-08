@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { expectProblem } from '../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../test/helpers/index.ts';
 import { createApp } from '../app.ts';
-import { getOrgAccess, requireOrgCapability } from '../modules/orgs/access.ts';
+import {
+  getOrgAccess,
+  listMyOrgMemberships,
+  requireOrgCapability,
+} from '../modules/orgs/access.ts';
+import { OrgActor, orgActorOf } from '../modules/orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../modules/passes/http.ts';
 import { assertOrgAccess } from './auth.ts';
 import { assertScopeOrg, orgSsoOf, orgSsoUnchecked } from './auth-org-scope.ts';
@@ -45,7 +50,7 @@ register(
     if (auth?.kind !== 'session') throw new Error('session expected');
     await requireOrgCapability(
       serviceContext(c),
-      auth.userId,
+      orgActorOf(auth),
       c.req.valid('json').orgId,
       'org:read',
     );
@@ -197,14 +202,28 @@ describe('org sign-on: the org checks', () => {
 
   it('answers the unit checks at each choke point', async () => {
     const ctx = createServiceContext(env, { clock });
-    const scope = { orgId: orgA, check: { done: false } };
-    const scoped = { ...ctx, orgScope: () => scope };
-    expect(await getOrgAccess(scoped, userId, orgA)).not.toBeNull();
-    expect(await getOrgAccess(scoped, userId, orgB)).toBeNull();
-    expect(scope.check.done).toBe(true);
-    await expect(requireOrgCapability(scoped, userId, orgB, 'org:read')).rejects.toMatchObject({
+    const check = { done: false };
+    const actor = orgActorOf({
+      kind: 'session',
+      userId,
+      sessionId: 's1',
+      roles: ['user'],
+      csrfSecret: 'c',
+      amr: 'magic_link',
+      mode: 'live',
+      scopeOrg: orgA,
+      orgCheck: check,
+    });
+    expect(await getOrgAccess(ctx, actor, orgA)).not.toBeNull();
+    expect(await getOrgAccess(ctx, actor, orgB)).toBeNull();
+    expect(check.done).toBe(true);
+    await expect(requireOrgCapability(ctx, actor, orgB, 'org:read')).rejects.toMatchObject({
       status: 404,
     });
+    expect((await listMyOrgMemberships(ctx, actor)).map((m) => m.orgId)).toEqual([orgA]);
+    expect(
+      (await listMyOrgMemberships(ctx, OrgActor.unscoped(userId))).map((m) => m.orgId).sort(),
+    ).toEqual([orgA, orgB].sort());
     const session = {
       kind: 'session',
       userId,
