@@ -8,7 +8,7 @@ test.use({ viewport: { width: 1440, height: 1100 } });
 test.setTimeout(300_000);
 
 const TEST = { 'x-passbook-mode': 'test' };
-const KIT = 'Corner Coffee card';
+const KIT = /^Corner Coffee kit /;
 const LOGO = 'public/rehearsal/corner-coffee-logo.png';
 
 /** Tour rows are per person and shared by every spec, so each test reads its own in-memory copy. */
@@ -72,7 +72,7 @@ async function design(page: Page, orgId: string) {
   const welcome = page.getByRole('dialog');
   if (await welcome.isVisible().catch(() => false))
     await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Rehearsal' }).click();
+  await page.getByRole('button', { name: 'Rehearsal', exact: true }).click();
   await page
     .getByRole('button', { name: /^Design a pass/ })
     .first()

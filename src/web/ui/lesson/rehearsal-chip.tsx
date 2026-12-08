@@ -2,7 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { Check, ChevronRight, Compass } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { LessonProgress } from '../../../shared/contracts/tours.ts';
-import { minutesOf, progressOf, REHEARSAL_CHIP } from '../../../shared/copy/rehearsal-surfaces.ts';
+import {
+  chipName,
+  minutesOf,
+  progressOf,
+  REHEARSAL_CHIP,
+} from '../../../shared/copy/rehearsal-surfaces.ts';
 import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { cn } from '../../lib/cn.ts';
 import { useAdminScope } from '../../lib/org-filter.tsx';
@@ -54,6 +59,7 @@ export function RehearsalChipView({ lessons, progress, pulse, all, onStart }: Ch
         <button
           type="button"
           data-rehearsal
+          aria-label={chipName(lessons.length)}
           data-pulse={pulse || undefined}
           className="rh-chip inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-accent/50 bg-accent-subtle px-2.5 text-xs font-medium text-accent-fg wl-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-11"
         >

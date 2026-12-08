@@ -48,7 +48,7 @@ const panel = (page: Page) => page.locator('[data-lesson-panel]');
 async function start(page: Page, title: string) {
   const notNow = page.getByRole('button', { name: 'Not now' });
   if (await page.getByRole('dialog').count()) await notNow.click();
-  const rehearsal = page.getByRole('button', { name: 'Rehearsal' });
+  const rehearsal = page.getByRole('button', { name: 'Rehearsal', exact: true });
   await expect(rehearsal).toBeVisible();
   await rehearsal.click();
   const lesson = page.getByRole('button', { name: new RegExp(`^${title}`) }).first();

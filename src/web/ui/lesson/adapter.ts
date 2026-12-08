@@ -41,10 +41,13 @@ export function rowsOf(data: unknown): Row[] {
 
 const lessonKey = (kind: string, scope: EntityScope) => ['lesson', 'entity', kind, scope.orgId];
 
-/** Rows by id, the first seen winning, so a row in two caches counts once. */
+/** Rows by id, so a row in two caches counts once: the later `updatedAt` wins, else the first seen. */
 function unique(rows: readonly Row[]): Row[] {
   const seen = new Map<unknown, Row>();
-  for (const r of rows) if (!seen.has(r.id)) seen.set(r.id, r);
+  for (const r of rows) {
+    const had = seen.get(r.id);
+    if (!had || Number(r.updatedAt) > Number(had.updatedAt)) seen.set(r.id, r);
+  }
   return [...seen.values()];
 }
 

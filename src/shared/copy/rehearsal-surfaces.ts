@@ -40,6 +40,9 @@ export const REHEARSAL_CHIP = {
   all: 'All lessons',
 } as const;
 
+/** The chip's accessible name; the visible label alone would repeat the header's Rehearsal button. */
+export const chipName = (n: number) => `${REHEARSAL_CHIP.lessonsHeading}: ${n}`;
+
 export const PRACTICE_BADGE = { label: 'Practice' } as const;
 
 export const minutesOf = (n: number) => `${n} min`;

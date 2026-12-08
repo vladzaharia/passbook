@@ -50,7 +50,7 @@ export async function startLesson(page: Page, path: string, lesson: RegExp) {
   const welcome = page.getByRole('dialog');
   if (await welcome.isVisible().catch(() => false))
     await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Rehearsal' }).click();
+  await page.getByRole('button', { name: 'Rehearsal', exact: true }).click();
   await page.getByRole('button', { name: lesson }).first().click();
   await expect(panel(page)).toBeVisible({ timeout: 30_000 });
 }

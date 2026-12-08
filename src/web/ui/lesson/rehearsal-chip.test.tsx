@@ -54,7 +54,7 @@ describe('chip by route', () => {
         onStart={onStart}
       />,
     );
-    const chip = await screen.findByRole('button', { name: /Rehearsal/ });
+    const chip = await screen.findByRole('button', { name: /Lessons here/ });
     expect(chip).toHaveTextContent('2');
     fireEvent.click(chip);
     expect(await screen.findByText('1 of 2')).toBeInTheDocument();
@@ -77,10 +77,12 @@ describe('chip by route', () => {
       />
     );
     const { unmount } = withRouter(view(true));
-    expect(await screen.findByRole('button', { name: /Rehearsal/ })).toHaveAttribute('data-pulse');
+    expect(await screen.findByRole('button', { name: /Lessons here/ })).toHaveAttribute(
+      'data-pulse',
+    );
     unmount();
     withRouter(view(false));
-    expect(await screen.findByRole('button', { name: /Rehearsal/ })).not.toHaveAttribute(
+    expect(await screen.findByRole('button', { name: /Lessons here/ })).not.toHaveAttribute(
       'data-pulse',
     );
   });
