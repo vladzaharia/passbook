@@ -21,8 +21,13 @@ import {
   QuoteGuideSchema,
 } from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
+import {
+  CustomerDisplaySettingsReadSchema,
+  CustomerDisplaySettingsSchema,
+} from './scan-customer-display.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
+import { ScreenScenesSchema } from './scan-settings-spec.ts';
 
 export {
   SettingEntrySchema,
@@ -216,6 +221,17 @@ export const OrgSettingsSchema = z.object({
   'scan.levels.approve': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.approve),
   /** The org default of accepted codes (`accepted-codes.ts`). Unset: all five. Adding a kind needs a step-up. */
   'scan.acceptedCodes': AcceptedCodesSchema.optional(),
+  /** The org default of the customer screen (Marquee). Unset: the next level down, then the built-in. */
+  'screen.customer.preset': CustomerDisplaySettingsSchema.shape.preset,
+  'screen.customer.readerEdge': CustomerDisplaySettingsSchema.shape.readerEdge,
+  'screen.customer.dwell': CustomerDisplaySettingsSchema.shape.dwell,
+  'screen.customer.modules': CustomerDisplaySettingsSchema.shape.modules,
+  'screen.customer.verdict': CustomerDisplaySettingsSchema.shape.verdict,
+  'screen.customer.brightness': CustomerDisplaySettingsSchema.shape.brightness,
+  'screen.customer.sound': z.boolean().optional(),
+  'screen.customer.buddy': z.boolean().optional(),
+  'screen.customer.scenes': ScreenScenesSchema.optional(),
+  'screen.customer.appearance': z.enum(['system', 'light', 'dark']).optional(),
   /** In-person overrides: `dynamic` needs a rolling code or Secure NFC. */
   'scan.overrideFactor': OverrideFactorSchema.default('any'),
   /** In-person overrides one Manager may approve an hour. */
@@ -244,6 +260,15 @@ export const OrgSettingsSchema = z.object({
   'channels.blocked': z.array(ChannelSchema).max(CHANNELS.length).default([]),
   /** The pass assistant for this org. Off hides its entry points. */
   'assistant.enabled': z.boolean().default(true),
+});
+
+/**
+ * What a stored org row reads as: the write schema, except the two keys whose write schema lints
+ * words. A word banned after it was saved still reads, so a resave never drops it silently.
+ */
+export const OrgSettingsReadSchema = OrgSettingsSchema.extend({
+  'screen.customer.verdict': CustomerDisplaySettingsReadSchema.shape.verdict,
+  'screen.customer.modules': CustomerDisplaySettingsReadSchema.shape.modules,
 });
 
 export const ReplyToOrgSchema = z.object({ orgId: z.string().min(1) });

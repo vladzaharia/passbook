@@ -20552,6 +20552,8 @@ export type ScanSetupsCreateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -20906,6 +20908,8 @@ export type ScanSetupsUpdateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -22045,6 +22049,8 @@ export type ScannersCreateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -22322,6 +22328,8 @@ export type ScannersUpdateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -23125,6 +23133,8 @@ export type ScanningSessionsDevicesCreateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     follows?: Array<string>;
@@ -23617,6 +23627,8 @@ export type ScanningSessionsDevicesUpdateParams = {
             to: string;
           }>;
         };
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
       };
     };
     follows?: Array<string>;

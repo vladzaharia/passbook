@@ -26,6 +26,7 @@ import { requestActor } from '../audit/http.ts';
 import { configuredNames } from '../auth/service.ts';
 import { confirmReplyTo, replyToStatus, resendReplyTo, syncReplyTo } from '../delivery/reply-to.ts';
 import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
+import { kickCustomerScreens } from '../scan/customer-settings-view.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
 import {
   type BadgeChange,
@@ -225,6 +226,9 @@ register(
       const support = items.find((item) => item.key === 'support.email')?.value;
       await syncReplyTo(ctx, orgId, typeof support === 'string' ? support : null);
     }
+    // Screens read the org default when they load their settings: tell them to read it again.
+    if (orgId && Object.keys(input.values).some((key) => key.startsWith('screen.customer.')))
+      await kickCustomerScreens(ctx, orgId);
     return c.json({
       items,
       ...(warnings.length ? { warnings } : {}),
