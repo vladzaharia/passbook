@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { makeScanStaff } from '../../../../test/helpers/factories.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { makeHelpSession } from './help-raise-test-fixtures.ts';
@@ -82,6 +83,32 @@ describe('remoteUndo (D27)', () => {
       [w.scanId],
     );
     expect(row?.undone_by).toBeNull();
+  });
+
+  it('asks a Manager signed in by PIN alone for the PIN, then undoes with it', async () => {
+    const w = await world();
+    const boss = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'manager', pin: '482917' });
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = NULL,
+         staff_pin_kind = 'door', ownership = 'personal',
+         staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?`,
+      [boss.id, now, now, boss.id, w.s.first.id],
+    );
+    const asked = await w.undo(w.s.first.headers);
+    expect(asked.status).toBe(401);
+    expect(((await asked.json()) as { code?: string }).code).toBe('REACH_CONFIRM_REQUIRED');
+    const wrong = await kit.post(w.s.first.headers, `/scans/${w.scanId}/undo`, {
+      idempotencyKey: key(),
+      approval: { staffId: boss.id, pin: '000000' },
+    });
+    expect(wrong.status, await wrong.clone().text()).toBe(400);
+    const res = await kit.post(w.s.first.headers, `/scans/${w.scanId}/undo`, {
+      idempotencyKey: key(),
+      approval: { staffId: boss.id, pin: boss.pin },
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
   });
 
   it('refuses a Desk, with SCAN_UNDO_FORBIDDEN', async () => {

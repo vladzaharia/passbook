@@ -20,6 +20,7 @@ import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { closeHelpOnDevice } from './override-close-help.ts';
 import { bindingHashOf } from './override-start.ts';
+import { requireFreshReach } from './reach-fresh.ts';
 import {
   inActorSession,
   isRemoteUndo,
@@ -125,6 +126,18 @@ async function run(
               localDay(target.at, actor.timeZone) === localDay(now, actor.timeZone),
           },
         });
+  if (
+    !verdict.allow &&
+    actor.role === 'door' &&
+    actor.scanner?.staffPinKind === 'door' &&
+    isRemoteUndo(actor, target)
+  ) {
+    // A Manager signed in by PIN alone acts as door staff: the PIN is asked for, and a PIN that
+    // `requireRemoteUndoPin` verifies below raises the authority for this undo only.
+    if (!req.approval || !('pin' in req.approval) || !req.approval.pin)
+      requireFreshReach(ctx, actor, 'remote_undo');
+    else actor = { ...actor, role: 'manager' };
+  }
   let remote = false;
   let remoteDecision: PinDecision | null = null;
   if (!verdict.allow && isRemoteUndo(actor, target) && actor.role === 'manager') {

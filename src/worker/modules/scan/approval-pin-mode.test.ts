@@ -1,7 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/factories.ts';
 import { all, run } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { kit } from './act-test-fixtures.ts';
+import { requireDecisionPin } from './approval-pin.ts';
+import type { ScanActor } from './guard.ts';
 import {
   body,
   code,
@@ -102,6 +105,32 @@ describe('approval PIN mode: approve and deny', () => {
     );
     expect(detail).toMatchObject({ pinMode: 'never', pinEntered: false });
   });
+
+  it.each(['never', 'shared'])(
+    '%s: a staff-link device is asked, its lasting binding is no confirmation',
+    async (mode) => {
+      await setMode(mode);
+      const ctx = {
+        env: kit.env,
+        clock: { now: () => kit.clock.now() },
+        log: { info: () => undefined },
+      } as unknown as ServiceContext;
+      const actor = {
+        orgId: kit.org.id,
+        principal: 'scanner',
+        staff: { id: 's' },
+        scanner: {
+          ownership: 'personal',
+          staffVia: 'link',
+          staffPinKind: null,
+          staffConfirmedAt: null,
+        },
+      } as unknown as ScanActor;
+      await expect(requireDecisionPin(ctx, actor, 'remote_undo', undefined)).rejects.toMatchObject({
+        code: 'REACH_CONFIRM_REQUIRED',
+      });
+    },
+  );
 
   it.each(['approved', 'denied'])('shared (default): %s lands with the PIN', async (outcome) => {
     const w = await pending();
