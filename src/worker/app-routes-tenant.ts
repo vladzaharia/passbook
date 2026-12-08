@@ -53,6 +53,7 @@ import { orgRolesRoutes } from './modules/orgs/routes-roles.ts';
 import { passesRoutes } from './modules/passes/routes.ts';
 import { passImportRoutes } from './modules/passes/routes-import.ts';
 import { printDesignsRoutes } from './modules/print-designs/routes.ts';
+import { quadCodesRoutes } from './modules/quad-codes/routes.ts';
 import { practiceRoutes } from './modules/rehearsal/routes.ts';
 import { retentionRoutes } from './modules/retention/routes.ts';
 import { sandboxRoutes } from './modules/sandbox/routes.ts';
@@ -134,6 +135,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
     ['/api/v1/orgs', brandsRoutes],
+    ['/api/v1/orgs', quadCodesRoutes],
     ['/api/v1/orgs', orgScimTokenRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],

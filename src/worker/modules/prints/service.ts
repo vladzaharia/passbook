@@ -15,6 +15,7 @@ import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { planPrintQuad, quadCodesOfPrints, withQuadRetry } from '../quad-codes/service.ts';
 import { type Rotation, rotateIfClaimed, rotateIfDelivered } from './claim-rotate.ts';
 import {
   currentPrintKeyVersion,
@@ -43,6 +44,14 @@ export interface PrintCaller {
   /** Staff and keys only: a holder's link cannot rotate a credential. */
   rotation?: Rotation;
 }
+
+const quadCodeOfPrint = async (
+  ctx: ServiceContext,
+  pass: Pass,
+  id: string,
+  codeKeyVersion: number,
+): Promise<string | null> =>
+  (await quadCodesOfPrints(ctx, pass, [{ id, codeKeyVersion }])).get(id) ?? null;
 
 const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> => {
   const facts = await repo.codeFactsOf(ctx.env.DB, pass.orgId, print.id, pass.id);
@@ -104,7 +113,12 @@ export async function mintPrint(
   if (existing && !replace) {
     // The holder or staff opens the print again: it is drawn from the pass as it is now.
     await refreshActivePrint(ctx, caller.writer, pass);
-    return { ...repo.publicPrint(existing), stale: false, code: await codeOf(ctx, pass, existing) };
+    return {
+      ...repo.publicPrint(existing),
+      stale: false,
+      code: await codeOf(ctx, pass, existing),
+      quadCode: await quadCodeOfPrint(ctx, pass, existing.id, existing.codeKeyVersion),
+    };
   }
   if (replace && existing) await assertHolderMayChange(caller, existing);
   // A new print needs the plan; the holder is not told to ask PassBook.
@@ -139,24 +153,32 @@ export async function mintPrint(
   if (!codeHash || !globalRef)
     throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
-  const voided = await writeMint(
-    ctx,
-    writer,
-    pass.id,
-    {
-      id,
-      codeHash,
-      globalRef,
-      keyVersion,
-      rosterHash: await printRosterHash(code),
-      generation,
-      passVersion: pass.version,
-      templateId: pass.templateId,
-      templateVersion: pass.templateVersion,
-      paperHash: ticket ? await paperHash(ticket) : null,
-    },
-    replace,
-    existing?.id ?? null,
+  const rosterHash = await printRosterHash(code);
+  const drawn = ticket ? await paperHash(ticket) : null;
+  const printRef = { id, passId: pass.id, orgId: pass.orgId, mode: pass.mode, keyVersion };
+  const voided = await withQuadRetry(
+    () => planPrintQuad(ctx, printRef),
+    (quad) =>
+      writeMint(
+        ctx,
+        writer,
+        pass.id,
+        {
+          id,
+          codeHash,
+          globalRef,
+          keyVersion,
+          rosterHash,
+          generation,
+          passVersion: pass.version,
+          templateId: pass.templateId,
+          templateVersion: pass.templateVersion,
+          paperHash: drawn,
+          quad,
+        },
+        replace,
+        existing?.id ?? null,
+      ),
   );
   if (existing && voided > 0) await dropPrintPdfs(ctx, pass, existing.id);
   // A claim delivered between the first check and the mint: rotate now (the new print is voided with it).
@@ -174,7 +196,11 @@ export async function mintPrint(
   ]);
   const print = await repo.printById(ctx.env.DB, pass.orgId, pass.id, id);
   if (!print) throw new ConflictError('The print was not saved.', 'PRINT_CONFLICT');
-  return { ...repo.publicPrint(print), code };
+  return {
+    ...repo.publicPrint(print),
+    code,
+    quadCode: await quadCodeOfPrint(ctx, pass, id, keyVersion),
+  };
 }
 
 /** Voids the named print, or the active one when no id is given. */

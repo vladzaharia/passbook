@@ -16,6 +16,7 @@ import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import type { OutFile } from '../../developers/model/types.ts';
 import { PAPER_CSS } from '../../paper/css.ts';
 import { drawPaperCode } from '../../paper/drawing.ts';
@@ -51,7 +52,7 @@ function paperImage(root: string, t: ResolvedTemplate, slug: string, passJson: P
     <PaperTicket
       content={content}
       design={design}
-      code={SAMPLE_CODE}
+      quad={DEMO_QUAD_CODE}
       mark="full"
       drawing={drawing}
       testBand

@@ -11,6 +11,10 @@ export type CandidateMatchInput =
       serial: string | null;
       /** Keyed refs of a print code, one per live key version, when the input is shaped like one. */
       printRefs?: readonly string[];
+      /** Keyed refs of a typed QuadCode, one per live key version. */
+      quadRefs?: readonly string[];
+      /** The read's time: a quad row past its `expires_at` does not match. */
+      quadNow?: number;
     };
 
 /** Match the same credential alternatives used by candidate reads, over a `passes` row aliased `p`. */
@@ -39,6 +43,13 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
         `p.id IN (SELECT pass_id FROM pass_prints WHERE print_code_hash IN (${input.printRefs.map(() => '?').join(',')}))`,
       );
       params.push(...input.printRefs);
+    }
+    if (input.quadRefs?.length) {
+      matches.push(
+        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL${input.quadNow === undefined ? '' : ' AND (expires_at IS NULL OR expires_at > ?)'} AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}) AND NOT (source = 'pass' AND (EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = pass_quad_codes.pass_id) OR EXISTS (SELECT 1 FROM pass_quad_codes gq WHERE gq.pass_id = pass_quad_codes.pass_id AND gq.source = 'guest'))))`,
+      );
+      if (input.quadNow !== undefined) params.push(input.quadNow);
+      params.push(...input.quadRefs);
     }
   }
   return { sql: matches.join(' OR '), params };

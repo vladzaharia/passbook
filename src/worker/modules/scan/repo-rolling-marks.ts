@@ -23,7 +23,7 @@ export interface RollingRow {
   mark: number | null;
 }
 
-interface Raw {
+export interface RollingRaw {
   pass_id: string;
   handle_ref: string;
   kek_version: number;
@@ -60,7 +60,7 @@ export function rollingRowStmt(
     .bind(channel, orgId, mode, ...refs);
 }
 
-const rowOf = (r: Raw, orgId: string): RollingRow => ({
+export const rowOf = (r: RollingRaw, orgId: string): RollingRow => ({
   passId: r.pass_id,
   orgId,
   handleRef: r.handle_ref,
@@ -76,7 +76,7 @@ const rowOf = (r: Raw, orgId: string): RollingRow => ({
 });
 
 export function rollingRowOf(result: D1Result | undefined, orgId: string): RollingRow | null {
-  const r = (result?.results as Raw[] | undefined)?.[0];
+  const r = (result?.results as RollingRaw[] | undefined)?.[0];
   return r ? rowOf(r, orgId) : null;
 }
 
@@ -95,7 +95,7 @@ export async function rollingRowsOf(
     )
     .bind(orgId, mode, JSON.stringify(passIds))
     .all();
-  return (result.results as unknown as Raw[]).map((r) => rowOf(r, orgId));
+  return (result.results as unknown as RollingRaw[]).map((r) => rowOf(r, orgId));
 }
 
 /** Rolling is on for the pass: it has a sealed seed. Its static scan code is then refused at the door. */

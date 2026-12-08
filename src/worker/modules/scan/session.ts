@@ -133,10 +133,11 @@ async function sessionFor(
       : null;
   const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
-  const wantsOrg =
-    mayReadNotes(actor, now) ||
-    (actor.scanner !== null && isCustomerScreen(actor.scanner.deviceRole, actor.settings));
-  const suggestStmt = wantsOrg ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
+  // A customer screen always reads them in the batch (no extra trip): a refetch after another isolate's write must not see cached defaults.
+  const customerScreen =
+    actor.scanner !== null && isCustomerScreen(actor.scanner.deviceRole, actor.settings);
+  const wantsOrg = mayReadNotes(actor, now) || customerScreen;
+  const suggestStmt = wantsOrg ? orgSettingsStmtIfCold(ctx, actor.orgId, customerScreen) : null;
   // One batch; each optional statement's result index is taken as it is added, never counted by hand.
   const statements = [
     scanAuthorizedStmt(db, countAuthority.at(now)),

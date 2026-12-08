@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import { candidateById } from './repo-lookup.ts';
 import { CHECK_IN, kit, stageVersion } from './repo-lookup-release-test-fixtures.ts';
 import { foundOf } from './resolve.ts';
-import { candidateAudit } from './resolve-candidates.ts';
 import { key } from './test-kit.ts';
 
 export function registerLookupLegacyUnapprovedCase() {

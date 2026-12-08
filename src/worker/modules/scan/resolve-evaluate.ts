@@ -3,16 +3,10 @@ import { TYPED_NUMBER_FLAG } from '../../../shared/copy/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
-import {
-  kindStop,
-  lookupNeedsApproval,
-  readKindOf,
-  rollingStaticStop,
-  type SeenRead,
-} from './accepted.ts';
+import { kindStop, lookupNeedsApproval, readKindOf, rollingStaticStop } from './accepted.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
-import type { AdmissionPreread } from './admission-types.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -24,13 +18,12 @@ import {
 import type { ScanActor } from './guard.ts';
 import { occupancyAsRead, planOccupancy } from './occupancy/admission.ts';
 import { credentialTombstonesClear } from './repo-credential-tombstones.ts';
-import { type Candidate, hasScanPolicy } from './repo-lookup.ts';
+import { hasScanPolicy } from './repo-lookup.ts';
 import { codeRotatedOut } from './repo-rotations.ts';
-import { type Evaluated, type Found, foundOf } from './resolve.ts';
+import { type Evaluated, foundOf } from './resolve.ts';
 import { activeFlags } from './resolve-active-flags.ts';
 import {
   accepts,
-  candidateAudit,
   candidateCredentialSnapshotValid,
   candidateWallet,
   eventAcceptsPass,
@@ -38,30 +31,20 @@ import {
   matchesEvent,
 } from './resolve-candidates.ts';
 import { channelVerdict } from './resolve-channels.ts';
+import type { EvaluationOptions } from './resolve-evaluate-types.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
-import { admissionStop, stop, type Waive, windowStop } from './resolve-policy.ts';
+import {
+  admissionStop,
+  liveQuadCandidates,
+  stop,
+  type Waive,
+  windowStop,
+} from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { candidateTakesTagAt } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
 
-/** Additional request-local reads sharing the admission snapshot transaction. */
-export interface EvaluationReadPlan {
-  stmts: D1PreparedStatement[];
-  finish(results: readonly D1Result[]): Promise<void>;
-  /** The admission's history and presence, when the claim batch already read them. */
-  admission?: AdmissionPreread;
-}
-
-export interface EvaluationOptions {
-  candidateRead?: { candidates: Candidate[] | null; live?: 'verified' | 'stale' };
-  /** Filled with what the door read, for the outcome's `code`. */
-  seen?: SeenRead;
-  prepareReads?: (found: Found) => Promise<EvaluationReadPlan | undefined>;
-  /** False when the request runs a value action: admission, presence and capacity are a check-in's. */
-  admits?: (found: Found) => boolean;
-  /** OC4: true only when the caller will commit a tap-out of this Found (an act with a concrete check-in action). */
-  commitsExit?: (found: Found) => boolean;
-}
+export type { EvaluationOptions, EvaluationReadPlan } from './resolve-evaluate-types.ts';
 
 /** SA 2.6 steps 5-13. A found pass that passes every step comes back as `found`. */
 export async function evaluate(
@@ -110,7 +93,7 @@ async function evaluateObserved(
     return stop('gate', 'refused', 'not_accepted');
   const all =
     options.candidateRead === undefined
-      ? await findCandidates(ctx, actor, input, refs)
+      ? await findCandidates(ctx, actor, input, refs, true)
       : options.candidateRead.candidates;
   if (!all) return stop('gate', 'refused', 'not_found', { stale: true });
   const sameRefs = (left: readonly string[], right: readonly string[]) =>
@@ -129,16 +112,18 @@ async function evaluateObserved(
     )
   )
     return stop('gate', 'refused', 'not_found', { stale: true });
-  const first = all[0];
+  const live = liveQuadCandidates(ctx, actor.orgId, all);
+  if (!live) return stop('gate', 'refused', 'code_replaced');
+  const first = live[0];
   if (options.seen) options.seen.code = readKindOf(actor, input, undefined);
   if (!first)
     return 'passId' in input ||
       !(await codeRotatedOut(ctx.env.DB, actor.orgId, actor.mode, refs.credentialTombstoneRefs))
       ? stop('gate', 'refused', 'not_found')
       : stop('gate', 'refused', 'code_replaced');
-  if (all.some((candidate) => !candidateCredentialSnapshotValid(candidate)))
+  if (live.some((candidate) => !candidateCredentialSnapshotValid(candidate)))
     return stop('gate', 'refused', 'not_found', { stale: true });
-  const inMode = all.filter((candidate) => candidate.pass.mode === actor.mode);
+  const inMode = live.filter((candidate) => candidate.pass.mode === actor.mode);
   if (inMode.length === 0) {
     const otherMode = actor.mode === 'live' ? 'test' : 'live';
     if (

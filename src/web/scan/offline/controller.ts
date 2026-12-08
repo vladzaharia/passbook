@@ -4,6 +4,7 @@
  */
 
 import { normalisePrintCode } from '../../../shared/print-code.ts';
+import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
 import { typedCode } from '../input/typed-print-code.ts';
@@ -15,7 +16,7 @@ import { decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
-import type { RosterApi, RosterStore } from './roster.ts';
+import type { QuadFound, RosterApi, RosterStore } from './roster.ts';
 import { type BatchApi, syncQueue } from './sync.ts';
 import type { KeyValue } from './wipe.ts';
 
@@ -134,17 +135,27 @@ export function createOfflineController(d: OfflineDeps) {
   }
 
   /** The list entry of a code, if the list is live for this session. */
-  async function entryOf(code: string, now: number) {
-    const hashes = d.mode === 'list' ? await hashesOf(code) : [];
+  async function entryOf(code: string, now: number, method?: ScanInput['method']) {
+    // A typed 8-character code is a QuadCode: it matches the keyed tags, never a scan-code hash.
+    const quad =
+      d.mode === 'list' && method === 'manual'
+        ? (typedCode(code) as { code: string } | null)?.code
+        : undefined;
+    const quadCode = quad && quad.length === QUAD_LENGTH ? quad : null;
+    const hashes = d.mode === 'list' && !quadCode ? await hashesOf(code) : [];
     const stamp = await d.roster.meta();
     const fresh = stamp !== null && stamp.scopeKey === d.scope() && stamp.validUntil > now;
-    const found = fresh ? await d.roster.find(hashes) : null;
+    const found = fresh
+      ? quadCode
+        ? await d.roster.findQuad(quadCode)
+        : await d.roster.find(hashes)
+      : null;
     // A daily `in` from an earlier venue day no longer holds.
     const entry =
       found?.day && found.state === 'in' && found.inDay !== dayOf(now)
         ? { ...found, state: null }
         : found;
-    return { hashes, fresh, stamp, entry };
+    return { hashes, fresh, stamp, entry, found, quadCode };
   }
 
   return {
@@ -168,7 +179,11 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.outcome(key, localOutcome('refused', 'not_found', d.counts()));
         return;
       }
-      const { hashes, fresh, stamp, entry } = await entryOf(code, now);
+      const { hashes, fresh, stamp, entry, found, quadCode } = await entryOf(
+        code,
+        now,
+        input.method,
+      );
       const verdict = decide({
         mode: d.mode,
         unverified,
@@ -176,6 +191,7 @@ export function createOfflineController(d: OfflineDeps) {
         listAt: fresh && stamp ? stamp.asOf : null,
         counts: d.counts(),
         now,
+        ...(quadCode ? { quad: true } : {}),
         method: input.method,
       });
       if (verdict.door) {
@@ -197,7 +213,12 @@ export function createOfflineController(d: OfflineDeps) {
           d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
           return;
         }
-        if (verdict.markIn) for (const h of hashes) await d.roster.markIn(h, dayOf(now));
+        if (verdict.markIn) {
+          const quadFound = quadCode ? (found as QuadFound | null) : null;
+          // Several passes under one tag: none is marked, the door checks the pass.
+          const marked = quadCode ? (quadFound?.vias.length === 1 ? quadFound.vias : []) : hashes;
+          for (const h of marked) await d.roster.markIn(h, dayOf(now));
+        }
       }
       d.emit.outcome(key, verdict.outcome);
       await publish();
@@ -219,7 +240,7 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.identify(key, gone(false));
         return;
       }
-      const { fresh, stamp, entry } = await entryOf(code, d.clock.now());
+      const { fresh, stamp, entry } = await entryOf(code, d.clock.now(), input.method);
       const listAt = fresh && stamp ? stamp.asOf : null;
       d.emit.identify(
         key,

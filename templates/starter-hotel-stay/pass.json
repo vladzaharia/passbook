@@ -82,6 +82,11 @@
         "value": ""
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "This pass does not open your room. Show it at breakfast, the spa and the desk."
@@ -163,6 +168,11 @@
       {
         "key": "wifiPass",
         "label": "Wi-Fi password",
+        "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
         "value": ""
       },
       {

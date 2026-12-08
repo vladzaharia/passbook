@@ -10,6 +10,7 @@ import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
 import { CREATE_PASS_DOCS } from './passes-docs.ts';
 import { BulkReissueResponseSchema, BulkReissueSchema } from './passes-reissue.ts';
+import { QuadCodeSchema } from './quad-code.ts';
 import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { ScanTargetSchema } from './scan.ts';
 import { PUSH_BUDGET_DEFAULT } from './settings.ts';
@@ -136,6 +137,8 @@ export const PassDetailSchema = PassSummarySchema.extend({
   email: IssuanceEmailSchema.optional(),
   /** A verified waiting holder cannot be attached until this pass is replaced with fresh credentials. */
   reissueRequired: z.boolean(),
+  /** The pass's 8-character code, derived on read; null when it cannot be derived. */
+  quadCode: QuadCodeSchema.nullable().optional(),
   pushBudget: PushBudgetSchema.default({ used: 0, limit: PUSH_BUDGET_DEFAULT, resetsAt: null }),
   /** Owner's display name and email (null when unowned); the summary carries only the id. */
   ownerName: z.string().nullable(),

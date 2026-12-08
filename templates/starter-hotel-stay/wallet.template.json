@@ -280,6 +280,16 @@
         "pointer": "/expirationDate"
       },
       "value": "{{checkOut}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code-poster",
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

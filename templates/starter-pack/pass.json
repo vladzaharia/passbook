@@ -77,6 +77,11 @@
         "key": "pass-service",
         "label": "Pass service",
         "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
       }
     ]
   }

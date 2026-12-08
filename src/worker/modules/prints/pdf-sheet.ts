@@ -16,6 +16,8 @@ export interface Sheet {
   content: PaperContent;
   design: PaperDesign;
   code: string;
+  /** The QuadCode the sheet types as `XXXX XXXX`; empty when the print has none yet. */
+  quad: string;
   drawing: PaperDrawing | undefined;
   issued?: Issued | undefined;
   mark: BrandMark;
