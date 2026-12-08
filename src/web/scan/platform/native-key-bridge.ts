@@ -96,6 +96,8 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
    * answers `tagLost{session: id}` (swallowed in `handle`), or a `tagSession` that is ended by its minted id.
    */
   const cancelOpenSheet = (id: string) => {
+    if (ended.has(id)) return;
+    ended.add(id);
     orphan(id);
     deps.send({ op: 'tagSessionEnd', session: id });
   };
@@ -181,6 +183,22 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
     };
   };
 
+  const resetBuiltin = () => {
+    const open = [...pending].filter(([, p]) => !p.session).map(([id]) => id);
+    const all = [...pending.values()];
+    orphans.clear();
+    ended.clear();
+    // Sent now, not when the waiting op resolves: a hello's resume sends `start` straight after this.
+    for (const id of open) cancelOpenSheet(id);
+    for (const p of all) {
+      if (p.session && !ended.has(p.session)) {
+        ended.add(p.session);
+        deps.send({ op: 'tagSessionEnd', session: p.session });
+      }
+      p.done(null);
+    }
+  };
+
   return {
     /** The page features this bridge needs in `hello`. */
     pageFeatures: KEY_PAGE_FEATURES,
@@ -199,11 +217,11 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
     },
     /** Ends every op still waiting, as the app is gone (new `ready`). */
     reset() {
-      for (const p of [...pending.values()]) p.done(null);
-      orphans.clear();
-      ended.clear();
+      resetBuiltin();
       usb.reset();
     },
+    /** Ends only the built-in NFC sessions: another reader took the antenna, USB keying does not contend. */
+    resetBuiltin,
     /** True when the message answers a keying op. Anything else is left to the other handlers. */
     handle(message: Record<string, unknown>): boolean {
       if (usb.handle(message)) return true;

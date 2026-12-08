@@ -27,12 +27,14 @@ export function createBrightness(
   options: {
     deviceType: unknown;
     doc?: Document;
+    /** Where the overlay layer mounts; defaults to `body`. */
+    host?: () => HTMLElement;
     dim?: Dim;
     wakeLock?: Lock;
   },
 ) {
   const doc = options.doc ?? document;
-  const dim = options.dim ?? createScreenDim(doc);
+  const dim = options.dim ?? createScreenDim(doc, undefined, options.host);
   const wakeLock = options.wakeLock ?? createWakeLock(() => {});
   let deviceType = options.deviceType;
   let latched = false;
@@ -107,6 +109,7 @@ export function createBrightness(
      * answered `ok` to, so the held target goes out again. `wanted`, the latch and the type gate stay.
      */
     shellReset() {
+      // A new connection means native has forgotten the level, so a held `null` goes out again too.
       sent = undefined;
       inflight = undefined;
       if (wanted && !disposed && canSetBrightness(deviceType) && viaShell()) toShell(wanted);

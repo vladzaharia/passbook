@@ -198,6 +198,7 @@ async function join(
             staff_step_seen_at: null,
             updated_at: maxNow(c.now),
           },
+          inc: ['setup_revision'],
           where: { id: target },
           require: 'one',
         });

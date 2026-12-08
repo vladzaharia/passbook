@@ -1,4 +1,4 @@
-/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+/* Idle: the reader cue and the pixel shift. Transform and opacity only. */
 .cstage.mq .cue {
   position: absolute;
   z-index: 3;
@@ -114,19 +114,13 @@
 .cstage.mq[data-resting] .cue {
   transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
 }
-/* Attract: after a long wait the idle layer settles by opacity. Not on the paused screen. */
-.cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-  opacity: 0.6;
-}
+/* Attract is dimmed by brightness (G15), never by the page's own opacity. */
 
 @media (prefers-reduced-motion: no-preference) {
   .cstage.mq[data-resting] .cstage-brand,
   .cstage.mq[data-resting] .cstage-copy,
   .cstage.mq[data-resting] .cue {
     transition: transform 2s var(--e-in, ease);
-  }
-  .cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-    transition: opacity 1.2s var(--e-in, ease);
   }
   .cue-ar svg {
     animation: mq-cue-bob 1.6s var(--e-in, ease-in-out) infinite;

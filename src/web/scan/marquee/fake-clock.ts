@@ -1,8 +1,8 @@
 import type { IdleClock } from './clock.ts';
 
 /** A manual clock for tests: `advance` runs every timer that came due, in order. */
-export function fakeClock(): IdleClock & { advance(ms: number): void; pending(): number } {
-  let now = 0;
+export function fakeClock(start = 0): IdleClock & { advance(ms: number): void; pending(): number } {
+  let now = start;
   let id = 0;
   const timers = new Map<number, { at: number; fn: () => void }>();
   return {
@@ -11,6 +11,7 @@ export function fakeClock(): IdleClock & { advance(ms: number): void; pending():
       timers.set(id, { at: now + ms, fn });
       return id;
     },
+    now: () => now,
     clearTimeout(h) {
       timers.delete(h as number);
     },

@@ -20,6 +20,7 @@ let sessionId: string;
 let staffId: string;
 let user: Awaited<ReturnType<typeof makeUser>>;
 let login: SessionFixture;
+let fake: ReturnType<typeof fakeAuth>;
 
 const send = (path: string, body?: unknown, headers: Record<string, string> = login.headers) =>
   Promise.resolve(
@@ -59,7 +60,7 @@ async function newSession(orgId: string, status = 'active') {
 
 beforeEach(async () => {
   kit = await setupScanKit();
-  const fake = fakeAuth(ORIGIN);
+  fake = fakeAuth(ORIGIN);
   app = createApp({
     stores: {
       ...fake.stores,
@@ -114,6 +115,37 @@ describe('joining as linked staff', () => {
     const b = await read();
     expect(b?.id).toBe(a?.id);
     expect(b?.token_hash).not.toBe(a?.token_hash);
+  });
+
+  it('a rejoin bumps the setup revision, so a save on the old one gets 409', async () => {
+    expect((await join()).status).toBe(200);
+    const row = () =>
+      first<{ id: string; n: number }>(
+        kit.env.DB,
+        `SELECT s.id, s.setup_revision AS n FROM scanners s JOIN scanning_devices d ON d.scanner_id = s.id
+         WHERE d.session_id = ? AND s.revoked_at IS NULL`,
+        [sessionId],
+      );
+    const before = await row();
+    expect((await join()).status).toBe(200);
+    const after = await row();
+    expect(after?.id).toBe(before?.id);
+    expect(after?.n).toBe((before?.n ?? 0) + 1);
+    fake.bindSessions(kit.env.DB, kit.clock);
+    const admin = createApp({
+      stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
+      clock: kit.clock,
+    });
+    const stale = await admin.request(
+      `${ORIGIN}/api/v1/scan-setups/${before?.id}`,
+      {
+        method: 'PATCH',
+        headers: { ...fake.admin(), 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Stale save', revision: before?.n }),
+      },
+      kit.env,
+    );
+    expect(stale.status).toBe(409);
   });
 
   async function jobOnPersonDevice(): Promise<string> {
