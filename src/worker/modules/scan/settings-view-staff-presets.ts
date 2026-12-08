@@ -8,7 +8,7 @@ import type {
 import { galleryIds } from '../../../shared/contracts/scan-settings-view.ts';
 import { arrangementKeyOrAuto } from '../../../shared/scan-arrangements.ts';
 import { presetReplaces } from '../../../shared/scan-device-presets.ts';
-import { PRESET_SPECS } from '../../../shared/scan-setup-presets.ts';
+import { PRESET_SPECS, type PresetSpec } from '../../../shared/scan-setup-presets.ts';
 import { CREATION_SETTINGS } from './scanning-session-insert.ts';
 import { valueAt } from './settings-view-staff-resolve.ts';
 
@@ -46,7 +46,7 @@ function lookPreset(
 ): SettingsPresetView | null {
   let best: { id: string; size: number } | null = null;
   for (const id of galleryIds(kind, 'look') ?? []) {
-    const spec = PRESET_SPECS[id];
+    const spec = (PRESET_SPECS as Readonly<Record<string, PresetSpec | undefined>>)[id];
     if (!spec?.fills) continue;
     const expected = presetReplaces(spec, level).flatMap((key) => {
       const paths = specs.find((s) => s.key === key)?.paths;
