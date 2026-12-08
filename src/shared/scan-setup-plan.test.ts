@@ -42,7 +42,6 @@ describe('planScanSetup presets', () => {
     const [s] = plan.sessions;
     expect(s?.settings).toMatchObject({
       lookup: false,
-      staffSignIn: false,
       roleWithoutSignIn: 'desk',
     });
     expect(s?.devices).toHaveLength(1);
@@ -65,7 +64,6 @@ describe('planScanSetup presets', () => {
     expect(s?.settings.direction).toBeUndefined();
     expect(s?.settings.checkIn).toBeUndefined();
     expect(s?.settings).toMatchObject({
-      staffSignIn: false,
       roleWithoutSignIn: 'door',
       offline: true,
       whenOffline: 'list',
@@ -248,10 +246,8 @@ describe('planScanSetup derived defaults', () => {
     expect(staff.sessions[0]?.settings).toMatchObject({ staffSignIn: true });
     expect(staff.sessions[0]?.settings.roleWithoutSignIn).toBeUndefined();
     const anyone = planned({ doors: [door({ scanners: { by: 'anyone', as: 'desk' } })] });
-    expect(anyone.sessions[0]?.settings).toMatchObject({
-      staffSignIn: false,
-      roleWithoutSignIn: 'desk',
-    });
+    expect(anyone.sessions[0]?.settings).toMatchObject({ roleWithoutSignIn: 'desk' });
+    expect(anyone.sessions[0]?.settings.staffSignIn).toBeUndefined();
   });
 
   it('an event door: no zones and always open', () => {

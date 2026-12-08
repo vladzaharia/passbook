@@ -11,7 +11,7 @@ const fixture = staffSessionFixture();
 beforeAll(fixture.setup);
 
 describe('shared scanning session settings', () => {
-  it('uses inherited sign-in and keeps it when a door stores false while staff exist', async () => {
+  it('uses inherited sign-in: derived on while staff exist', async () => {
     const {
       kit,
       fake,
@@ -37,7 +37,7 @@ describe('shared scanning session settings', () => {
       name: 'Inherited staff settings',
       timeZone: 'UTC',
       accepts: { eventId: event.id },
-      settings: { staffSignIn: false, roleWithoutSignIn: 'door' },
+      settings: { roleWithoutSignIn: 'door' },
     });
     expect(created.status).toBe(201);
     const parent = (await created.json()) as { id: string };
@@ -120,7 +120,7 @@ describe('shared scanning session settings', () => {
     expect(await privileged.json()).toMatchObject({ kind: 'ok' });
     const other = await binding(neighbor.id);
     const disabled = await call('PATCH', `/scanning-sessions/${parent.id}`, admin, {
-      settings: { staffSignIn: false, roleWithoutSignIn: 'door' },
+      settings: { roleWithoutSignIn: 'door' },
     });
     expect(disabled.status).toBe(200);
     expect((await binding(scanner.id)).staffId).toBe(manager.id);
