@@ -79,7 +79,8 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
   'modules/scan/repo-approvals.ts::approvalsOfOwner': 'an owner own approvals list, display',
   'modules/scan/repo-scan-checks.ts::holderPart': 'staff name join for display',
   'modules/scan/repo-scan-checks.ts::presenceHolderPart': 'staff name join for display',
-  'modules/apple/repo-takeover.ts::badgeStaffOf': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/apple/repo-takeover.ts::badgeStaffOf':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
   'modules/billing/repo-plan-change.ts::OBJECTS': 'a count or seat figure: grants no authority',
   'modules/idp/invitations/repo-provision-accept.ts::staffLink':
     'user_id is never set on a practice row (trigger scan_staff_practice_unlinked)',
@@ -93,10 +94,14 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
     'user_id is never set on a practice row (trigger scan_staff_practice_unlinked)',
   'modules/kiosk/repo-help-route.ts::answererSignedIn':
     'reads the staff row of an already guarded binding or badge',
-  'modules/me/repo-badge-pin.ts::ownedBadge': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
-  'modules/me/repo-badge-pin.ts::badgePinWrite': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
-  'modules/me/repo-badge-pin.ts::setupCodeHolds': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
-  'modules/me/repo-badges.ts::myBadgeRows': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/me/repo-badge-pin.ts::ownedBadge':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/me/repo-badge-pin.ts::badgePinWrite':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/me/repo-badge-pin.ts::setupCodeHolds':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/me/repo-badges.ts::myBadgeRows':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
   'modules/nfc/repo-enrollments.ts::enrollScanners': 'display or Console read: grants no authority',
   'modules/nfc/repo-tag-devices.ts::jobDevices': 'display or Console read: grants no authority',
   'modules/nfc/repo-tag-history.ts::SELECT': 'display or Console read: grants no authority',
@@ -117,7 +122,8 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
     'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
   'modules/scan/repo-badge-onboarding.ts::FACTS_SQL':
     'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
-  'modules/scan/repo-badge-pin.ts::getBadgePin': 'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
+  'modules/scan/repo-badge-pin.ts::getBadgePin':
+    'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
   'modules/scan/repo-badge-setup.ts::getBadgePinChangedAt':
     'a practice row never has a badge (trigger scan_staff_badges_no_practice)',
   'modules/scan/repo-card-history.ts::CARD_HISTORY_SQL':
