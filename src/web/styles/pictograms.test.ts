@@ -112,11 +112,17 @@ describe('pictogram set', () => {
     expect(PICTOGRAM_PRINT['verdict-no']).toBe('verdict-no');
   });
 
-  it('draws the phone on one master (14 x 26, radius 3, top pill)', () => {
-    for (const n of ['form-wallet', 'dead-phone', 'tilt', 'cracked-screen']) {
+  it('draws the phone on one master (20 x 40, radius 5.5, island and home bar)', () => {
+    for (const n of ['dead-phone', 'tilt', 'cracked-screen']) {
       expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toContain(
-        '<rect x="17" y="11" width="14" height="26" rx="3"/><path d="M22 15h4"/>',
+        '<rect x="14" y="4" width="20" height="40" rx="5.5"/><path d="M21 9.5h6"/><path d="M21.5 38.5h5"/>',
       );
+    }
+    // Held or pocketed, the same slab: 20 wide, radius 5.5, never the old 14-wide bar.
+    for (const n of ['hold-up', 'form-wallet']) {
+      const svg = PICTOGRAMS[n as keyof typeof PICTOGRAMS];
+      expect(svg, n).toMatch(/<rect x="14" y="\d+" width="20" height="\d+" rx="5\.5"\/>/);
+      expect(svg, n).not.toContain('width="14"');
     }
   });
 });
