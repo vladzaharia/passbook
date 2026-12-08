@@ -179,11 +179,18 @@ export function createCamera(
         return;
       }
       cancelRevive();
+      if (!frames?.active()) return;
       const token = generation;
       const seen = frames?.frameCount() ?? 0;
       reviveTimer = setTimeout(() => {
         reviveTimer = null;
-        if (token === generation && wanted && !starting && (frames?.frameCount() ?? 0) <= seen)
+        if (
+          token === generation &&
+          wanted &&
+          !starting &&
+          frames?.active() &&
+          frames.frameCount() <= seen
+        )
           void start();
       }, REVIVE_FRAME_MS);
     },

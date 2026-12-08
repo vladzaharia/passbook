@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCamera, REVIVE_FRAME_MS } from './controller.ts';
 
 const mocks = vi.hoisted(() => ({
-  frames: { pause: vi.fn(), resume: vi.fn(), slow: vi.fn(), frameCount: vi.fn(() => 0) },
+  frames: {
+    pause: vi.fn(),
+    resume: vi.fn(),
+    slow: vi.fn(),
+    frameCount: vi.fn(() => 0),
+    active: vi.fn(() => true),
+  },
   decoder: { close: vi.fn() },
   createDecoder: vi.fn(),
   createFrames: vi.fn(),
@@ -211,6 +217,24 @@ describe('camera lifecycle', () => {
       await flush();
       expect(t.getUserMedia).toHaveBeenCalledTimes(1);
       mocks.frames.frameCount.mockReturnValue(0);
+    });
+    it('leaves a paused frame loop alone', async () => {
+      const t = await started();
+      mocks.frames.active.mockReturnValue(false);
+      t.camera.revive();
+      vi.advanceTimersByTime(REVIVE_FRAME_MS * 2);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+      mocks.frames.active.mockReturnValue(true);
+    });
+    it('does not restart when the loop pauses during the window', async () => {
+      const t = await started();
+      t.camera.revive();
+      mocks.frames.active.mockReturnValue(false);
+      vi.advanceTimersByTime(REVIVE_FRAME_MS * 2);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+      mocks.frames.active.mockReturnValue(true);
     });
     it('does not restart while a start is in flight', async () => {
       const t = await started();

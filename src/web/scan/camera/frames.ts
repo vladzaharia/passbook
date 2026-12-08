@@ -155,6 +155,8 @@ export function createFrames(
     pause,
     /** Frames drawn so far: a revive that sees no growth knows the stream is silent. */
     frameCount: () => count,
+    /** Whether the loop is running: a paused loop draws no frames, so silence means nothing. */
+    active: () => active,
     resume() {
       if (!active) {
         active = true;
