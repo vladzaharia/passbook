@@ -1,5 +1,4 @@
 import type {
-  PracticeDiscard,
   PracticeItem,
   PracticeKept,
   PracticeKit,
@@ -12,7 +11,6 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { discardOne } from './discard-one.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,

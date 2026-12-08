@@ -4,11 +4,11 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { discardOne } from './discard-one.ts';
 import { KIT_TEMPLATE_PIECE } from './kit-support.ts';
 import { defaultRegistry, type PracticeRegistry } from './registry.ts';
 import { deletePractice, type PracticeRow, practiceOf } from './repo.ts';
 import { kitMessagesOf } from './repo-observed.ts';
-import { discardOne } from './discard-one.ts';
 import { gate, gateOrg } from './service-gate.ts';
 
 /**
