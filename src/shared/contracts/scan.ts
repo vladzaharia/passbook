@@ -24,6 +24,7 @@ import {
 } from './scan-customer-display.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ArrangementKeyReadSchema } from './scan-displays.ts';
+import { ScanInputsSettingsReadSchema, ScanInputsSettingsSchema } from './scan-inputs.ts';
 import { ScanOccupancySchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
@@ -85,8 +86,10 @@ export const ScannerSettingsSchema = z.object({
   roleWithoutSignIn: z.enum(['door', 'desk']),
   staffSignIn: z.boolean(),
   letInAgain: z.enum(['anyone', 'manager', 'never']),
-  /** The built-in reader: a hand-held's barcode engine or the device's own NFC. External NFC readers are `nfcReader` (`nfc-reader.ts`). */
-  reader: z.enum(['none', 'barcode', 'nfc']),
+  /** @deprecated Use `inputs`; I5 makes it read-only. The built-in reader: a hand-held's barcode engine or the device's own NFC. External NFC readers are `nfcReader` (`nfc-reader.ts`). */
+  reader: z.enum(['none', 'barcode', 'nfc']).describe('Deprecated: use inputs.'),
+  /** Which inputs may read (`scan-inputs.ts`). Absent, or a key absent: `auto`, on when the hardware is there. */
+  inputs: ScanInputsSettingsReadSchema.optional(),
   lookup: z.boolean(),
   offline: z.boolean(),
   whenOffline: z.enum(['stop', 'decide', 'list']).optional(),
@@ -113,7 +116,7 @@ export const ScannerSettingsSchema = z.object({
     .optional(),
   /** Identify mode on this device. Absent is `off` (`identifyOf`). */
   identify: ScanIdentifySettingSchema.optional(),
-  /** Whether the camera starts on. Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice on the device come first. */
+  /** "Start with camera": whether the camera starts live (a battery choice). Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice come first. `inputs.camera` removes it. */
   camera: ScanCameraSettingSchema.optional(),
   /** The frame around a scan result. `null` or absent follows the org's `scan.resultFrame` (`resultFrameOf`). */
   resultFrame: z.boolean().nullable().optional(),
@@ -121,6 +124,7 @@ export const ScannerSettingsSchema = z.object({
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 /** What a setup or scanner write accepts: the preset key must be in the registry. */
 export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
+  inputs: ScanInputsSettingsSchema.optional(),
   tags: ScannerTagsWriteSchema.optional(),
   display: z
     .object({
