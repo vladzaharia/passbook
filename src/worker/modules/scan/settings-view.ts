@@ -28,7 +28,11 @@ import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { loadScanner } from './scanner-views.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { SCREEN_SETTINGS_HANDLERS } from './settings-view-handlers.ts';
-import type { ScreenSettingsActor, ScreenSettingsHandler } from './settings-view-port.ts';
+import type {
+  ScreenDevice,
+  ScreenSettingsActor,
+  ScreenSettingsHandler,
+} from './settings-view-port.ts';
 import { scannerAuthority, sessionAuthority } from './target-authority.ts';
 
 /**
@@ -70,10 +74,15 @@ const scannerNotFound = () => new NotFoundError('Scanner not found.', 'SCANNER_N
 const ROLE_OF_KIND: Record<ScreenKind, (role: unknown) => boolean> = {
   scanner: isStaffDeviceRole,
   operator: isStaffDeviceRole,
-  // The Console customer sheet also opens monitor and kiosk devices a session lists.
-  customer: (role) => isCustomerRole(role) || isMonitorRole(role) || isKioskRole(role),
+  customer: isCustomerRole,
   kiosk: isKioskRole,
 };
+
+/** The handler's own `serves` when it has one, else the kind's role. */
+function servesDevice(kind: ScreenKind, device: ScreenDevice): boolean {
+  const handler = SCREEN_SETTINGS_HANDLERS[kind];
+  return handler?.serves ? handler.serves(device) : ROLE_OF_KIND[kind](device.deviceRole);
+}
 
 /**
  * The org that owns the level, and the caller's `scanning:read` authority there. Same rules as the
@@ -98,7 +107,7 @@ async function readerOf(
         device.session_id !== session.id ||
         device.mode !== mode ||
         device.revoked_at !== null ||
-        !ROLE_OF_KIND[query.kind](device.device_role)
+        !servesDevice(query.kind, { deviceRole: device.device_role, settings: device.settings })
       )
         throw deviceNotFound();
     }
@@ -107,7 +116,12 @@ async function readerOf(
   if (query.deviceId !== undefined) {
     const scanner = await loadScanner(ctx, query.deviceId, mode);
     const otherOrg = query.orgId !== undefined && query.orgId !== scanner.orgId;
-    if (otherOrg || !ROLE_OF_KIND[query.kind](scanner.deviceRole)) throw scannerNotFound();
+    if (
+      otherOrg ||
+      scanner.revokedAt !== null ||
+      !servesDevice(query.kind, { deviceRole: scanner.deviceRole, settings: scanner.settings })
+    )
+      throw scannerNotFound();
     return scannerAuthority(ctx, auth, scanner.orgId, 'scanning:read');
   }
   const orgId = query.orgId ?? (auth.kind === 'api_key' ? auth.orgId : null);

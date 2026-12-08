@@ -14,7 +14,7 @@ import {
   type SheetLevel,
   VERDICT_STYLE_GALLERY,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { effectiveScenes } from '../../../shared/screen-scenes.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -30,7 +30,11 @@ import { customerScreenRow, liveOrgScreens } from './repo-customer-screens.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
-import type { ScreenSettingsHandler, ScreenSettingsRead } from './settings-view-port.ts';
+import type {
+  ScreenDevice,
+  ScreenSettingsHandler,
+  ScreenSettingsRead,
+} from './settings-view-port.ts';
 
 type Gate = z.infer<typeof SettingsGateSchema>;
 
@@ -201,9 +205,19 @@ function presets(gallery: ScreenGallery): ScreenPresetList {
   };
 }
 
+/** A customer screen by role or arrangement, or a monitor or kiosk a session lists (the Console sheet opens those). Pure: a throw is a 500. */
+function serves(device: ScreenDevice): boolean {
+  return (
+    isCustomerScreen(device.deviceRole, parseSettings(device.settings)) ||
+    isMonitorRole(device.deviceRole) ||
+    isKioskRole(device.deviceRole)
+  );
+}
+
 export const customerSettingsHandler = {
   kind: 'customer',
   view,
+  serves,
   presets,
 } as const satisfies ScreenSettingsHandler;
 

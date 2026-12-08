@@ -47,6 +47,19 @@ describe('GET /screen-settings and /screen-presets for the customer kind', () =>
     }
   });
 
+  it('serves a screen that is a customer screen by arrangement, not a plain scanner', async () => {
+    const { kit } = fixture;
+    const duo = await kit.scanner({
+      deviceRole: 'scan',
+      settings: { display: { arrangement: 'operator-customer' } },
+    });
+    const plain = await kit.scanner({ deviceRole: 'scan' });
+    const at = (id: string) =>
+      `/screen-settings?kind=customer&level=setup&orgId=${kit.org.id}&deviceId=${id}`;
+    expect((await get(at(duo.id))).status).toBe(200);
+    expect((await get(at(plain.id))).status).toBe(404);
+  });
+
   it('serves every gallery with each id once', async () => {
     for (const gallery of ['look', 'verdict_style', 'arrangement'] as const) {
       const res = await get(`/screen-presets?kind=customer&gallery=${gallery}`);
