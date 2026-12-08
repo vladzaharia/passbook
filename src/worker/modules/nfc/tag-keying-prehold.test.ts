@@ -1,10 +1,12 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { TAG_HOLD_UID_HEADER } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { programTag } from './ntag424/sim/program.ts';
 import { HOLD_TTL_MS } from './program-recover.ts';
 import { httpPort } from './program-relay-http-test-fixtures.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
+import { tagHoldOf } from './tag-hold.ts';
 import { keyingDevice, keyJob, startKeying } from './tag-keying-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
@@ -95,6 +97,15 @@ describe('the keying pre-hold', () => {
     await refused(await k.hold(k.d.scanner.headers, k.holdId, '04ffffffffffff'));
     await refused(await k.hold(k.d.scanner.headers, 'no-such-id'));
     expect((await k.hold(k.d.scanner.headers)).status).toBe(200);
+  });
+
+  it('is refused for another org and another mode', async () => {
+    const k = await keying();
+    const ctx = { ...createServiceContext(h.f.kit.env), clock: h.f.kit.clock };
+    const viewer = { orgId: h.f.kit.org.id, mode: 'live' as const, scannerId: k.d.scanner.id };
+    expect((await tagHoldOf(ctx, viewer, k.holdId, k.uid)).id).toBe(k.holdId);
+    await expect(tagHoldOf(ctx, { ...viewer, orgId: 'org-b' }, k.holdId, k.uid)).rejects.toThrow();
+    await expect(tagHoldOf(ctx, { ...viewer, mode: 'test' }, k.holdId, k.uid)).rejects.toThrow();
   });
 
   it('is refused for a keying that is not started, a non-live job or an expired keying', async () => {
