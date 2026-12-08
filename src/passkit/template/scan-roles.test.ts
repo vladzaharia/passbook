@@ -50,6 +50,20 @@ describe('scan.roles', () => {
     expect(codes({ access: ACCESS, roles: { hostEmail: 'count' } })).toEqual(['SCAN_ROLES']);
   });
 
+  it('keeps the guest code input name to field-name characters, with no quote or backslash', () => {
+    const named = (name: string) =>
+      codes(
+        { access: ACCESS, roles: { guestCode: name } },
+        { properties: { ...inputs.properties, [name]: { type: 'string' } } },
+      );
+    expect(named('member_no2')).toEqual([]);
+    expect(named('member-no')).toEqual([]);
+    expect(named('member.no')).toEqual([]);
+    expect(named('member"No')).toEqual(['SCAN_ROLES']);
+    expect(named('member\\No')).toEqual(['SCAN_ROLES']);
+    expect(named('member no')).toEqual(['SCAN_ROLES']);
+  });
+
   it('keeps the guest code input out of the required list', () => {
     expect(
       codes({ access: ACCESS, roles: { guestCode: 'code' } }, { required: ['plan', 'code'] }),

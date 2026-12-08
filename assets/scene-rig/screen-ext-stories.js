@@ -8,6 +8,15 @@
   P.held.walkie = '<rect class="o" x="43.5" y="-10" width="9" height="17" rx="2.2"/><path class="sk" d="M46 -10V-17.5"/><circle data-led class="f1 n" cx="48" cy="-5.5" r="1.5"/><path class="thin dim" d="M45.5 0h5M45.5 3h5"/>';
   P.feet = (k, cls) => P.disc(k, 2.6, cls || 'xa');
 
+  // The Lobby's layout. A short, wide box (an art box under the attract tile, not a screen) is all set: the band is the whole box,
+  // the Buddy sized from its height (about half of it drawn), the counter on its bottom. Any screen keeps S.screenLayout as it is.
+  S.lbBox = (root, o) => {
+    const W = root.clientWidth, H = root.clientHeight;
+    if (!(H > 0) || H >= 480 || W < 1.6 * H) return S.screenLayout(root, o);
+    const u = Math.round(clamp(Math.min(0.72 * H, 0.3 * W), 64, 250));
+    return S.screenLayout(root, Object.assign({}, o, { band: { x: 0, y: 0, w: W, h: H }, u, lip: false }));
+  };
+
   // The help scene: the same desk pose as the react scene (so the verdict frame is identical), then a pool of story gags, forever.
   S.helpScene = (ctx, o) => {
     const wide = o.surface === 'lb', R = S.reactScene(ctx, { surface: o.surface, flourish: { welcome: [], goodbye: [] } });

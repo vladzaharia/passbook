@@ -4,6 +4,7 @@ import { tokenMac } from '../../platform/capability-token.ts';
 import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/crypto.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { type GuestRotation, guestForTransfer } from '../quad-codes/guest-rotate.ts';
 import type { PassQuadPlan } from '../quad-codes/repo.ts';
 import { planRotatedPassQuad } from '../quad-codes/service.ts';
 import {
@@ -167,6 +168,8 @@ interface NewCredentials {
   scanCodeSeal: ScanCodeSeal;
   /** The QuadCode row the new code takes. */
   quad: PassQuadPlan;
+  /** The guest code's next row (or its revocation); null without a live guest code. */
+  guest: GuestRotation | null;
 }
 export interface TransferBuild {
   credentials: NewCredentials;
@@ -195,7 +198,10 @@ export async function buildTransfer(
           personalization: captured.personalization,
           fieldSources: withKeptGoal(captured.fieldSources, keptGoalOf(p.fieldSources), 'manual'),
         });
-  const content: ConnectionTransferContent = { ...captured, ...moved };
+  const { guest, guestText, content } = await guestForTransfer<ConnectionTransferContent>(ctx, p, {
+    ...captured,
+    ...moved,
+  });
   const base = await getOrg(ctx.env.DB, p.orgId);
   if (base?.status !== 'active') throw conflict();
   const org = await brandedOrg(ctx.env.DB, base, p.brandId, ctx.log);
@@ -207,6 +213,7 @@ export async function buildTransfer(
     scanCodeDigest: minted.digest,
     scanCodeSeal: minted.seal,
     quad: await planRotatedPassQuad(ctx, p, minted.code),
+    guest,
   };
   if (
     credentials.serial === p.serial ||
@@ -224,6 +231,7 @@ export async function buildTransfer(
     serial: credentials.serial,
     authToken: { fresh: credentials.authToken },
     scanCode: credentials.scanCode,
+    ...(guestText ? { guestText } : {}),
     webServiceUrl: p.webServiceUrl,
     identityId: p.identityId,
     templateId: p.templateId,

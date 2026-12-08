@@ -3252,6 +3252,15 @@
       ]
     },
     {
+      "code": "GUEST_CODE_RESERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "HANDOFF_NOT_FOUND",
       "statuses": [
         404
@@ -6279,12 +6288,58 @@
       ]
     },
     {
+      "code": "ORG_SSO_DOMAIN_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_LIVE_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_NOT_CONFIGURED",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_PERSONAL_ORG",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_SCOPE",
       "statuses": [
         403
       ],
       "modules": [
+        "api-keys",
         "platform"
+      ]
+    },
+    {
+      "code": "ORG_SSO_SECRET_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "org-sso"
       ]
     },
     {
@@ -6424,6 +6479,7 @@
         "connections",
         "delivery",
         "holders",
+        "kiosk",
         "passes",
         "scan"
       ]

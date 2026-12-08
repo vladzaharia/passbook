@@ -7,7 +7,7 @@ import { voidPass } from '../passes/service.ts';
 import { fixture, mock, restore, tokenOf } from './google-runtime-test-fixtures.ts';
 import { issueWalletOffer, listWalletOffers } from './offers.ts';
 import { drainWalletProviderSync } from './sync.ts';
-import { handleWalletReissue } from './wallet-reissue.ts';
+import { handleWalletReissue } from './wallet-reissue-job.ts';
 
 afterEach(() => {
   for (const undo of restore.splice(0).reverse()) undo();

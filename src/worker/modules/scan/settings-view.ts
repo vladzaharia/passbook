@@ -4,6 +4,9 @@ import {
   type ScreenKind,
   type ScreenPresetList,
   ScreenPresetListSchema,
+  type ScreenPreview,
+  type ScreenPreviewRequest,
+  ScreenPreviewSchema,
   type ScreenSettingsQuery,
   type SettingsView,
   SettingsViewSchema,
@@ -41,7 +44,7 @@ const handlerOf = (kind: ScreenKind): ScreenSettingsHandler => {
   return handler;
 };
 
-type ReadMeta = { orgId?: string; kind: ScreenKind; read: 'view' | 'presets' };
+type ReadMeta = { orgId?: string; kind: ScreenKind; read: 'view' | 'presets' | 'preview' };
 
 /** SCREEN_VIEW_INVALID (500): a handler result the C1 schema refuses, logged with the first path. */
 function refuse(ctx: ServiceContext, meta: ReadMeta, path: string): never {
@@ -176,4 +179,27 @@ export function screenPresets(
   if (list.kind !== kind) refuse(ctx, meta, 'kind');
   if (list.gallery !== gallery) refuse(ctx, meta, 'gallery');
   return list;
+}
+
+/** `POST /screen-preview`: the draft over the sample at the level; nothing is read live or written. */
+export async function screenPreview(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  request: ScreenPreviewRequest,
+): Promise<ScreenPreview> {
+  const query: ScreenSettingsQuery = {
+    kind: request.kind,
+    orgId: request.scope.orgId,
+    ...request.at,
+  };
+  const actor = await readerOf(ctx, auth, query);
+  const handler = handlerOf(request.kind);
+  if (!handler.preview)
+    throw new ConflictError('This preview is not available yet.', 'SCREEN_KIND_NOT_SERVED');
+  const read = { ...query, orgId: actor.orgId };
+  const meta: ReadMeta = { orgId: actor.orgId, kind: request.kind, read: 'preview' };
+  const view = checked(ctx, SettingsViewSchema, await handler.view(ctx, actor, read), meta);
+  const preview = checked(ctx, ScreenPreviewSchema, handler.preview(request, view), meta);
+  if (preview.kind !== request.kind) refuse(ctx, meta, 'kind');
+  return preview;
 }

@@ -15,6 +15,7 @@ export const ScanDeviceOverridesWriteSchema = ScannerSettingsWriteSchema.pick({
   monitorAudience: true,
   appearance: true,
   display: true,
+  sound: true,
 })
   .extend({
     follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(),

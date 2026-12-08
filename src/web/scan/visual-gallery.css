@@ -42,7 +42,8 @@
   inset: auto 0 16px;
   z-index: 3;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-inline: 16px;
 }
 .scan-visual-look-actions {
   padding-inline: 0;

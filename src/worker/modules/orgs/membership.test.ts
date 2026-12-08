@@ -27,6 +27,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess, membershipDto, requireOrgCapability } from './access.ts';
+import { OrgActor } from './org-actor.ts';
 
 const fake = fakeAuth();
 const clock = new ManualClock();
@@ -694,17 +695,24 @@ describe('organization memberships', () => {
       const { membership } = await join(org.id, person, [role]);
       expect(new Set(membership.capabilities)).toEqual(new Set(grants[role]));
       for (const capability of OrgCapabilitySchema.options) {
-        const check = requireOrgCapability(ctx, person.id, org.id, capability);
+        const check = requireOrgCapability(ctx, OrgActor.unscoped(person.id), org.id, capability);
         if (grants[role].includes(capability))
           await expect(check).resolves.toMatchObject({ id: membership.id });
         else await expect(check).rejects.toBeDefined();
       }
       await expect(
-        requireOrgCapability(ctx, person.id, org.id, 'anything' as OrgCapability),
+        requireOrgCapability(
+          ctx,
+          OrgActor.unscoped(person.id),
+          org.id,
+          'anything' as OrgCapability,
+        ),
       ).rejects.toBeDefined();
       expect((await call('DELETE', `/${org.id}/memberships/${membership.id}`)).status).toBe(200);
-      expect(await getOrgAccess(ctx, person.id, org.id)).toBeNull();
-      await expect(requireOrgCapability(ctx, person.id, org.id, 'org:read')).rejects.toBeDefined();
+      expect(await getOrgAccess(ctx, OrgActor.unscoped(person.id), org.id)).toBeNull();
+      await expect(
+        requireOrgCapability(ctx, OrgActor.unscoped(person.id), org.id, 'org:read'),
+      ).rejects.toBeDefined();
     }
   });
 
@@ -734,7 +742,13 @@ describe('organization memberships', () => {
       run(env.DB, 'DELETE FROM org_memberships WHERE id = ?', [membership.id]),
     ).rejects.toThrow(/immutable membership/);
     expect(
-      (await getOrgAccess(createServiceContext(env, { clock }), person.id, org.id))?.roles,
+      (
+        await getOrgAccess(
+          createServiceContext(env, { clock }),
+          OrgActor.unscoped(person.id),
+          org.id,
+        )
+      )?.roles,
     ).toEqual(['read_only']);
   });
 });
