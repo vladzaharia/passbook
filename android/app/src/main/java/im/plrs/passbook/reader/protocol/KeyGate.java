@@ -17,6 +17,8 @@ import java.util.Locale;
  */
 public final class KeyGate {
     private static final String PRE_HOLD = "9071000002000000";
+    /** The native instructions a blank hold admits until it carries a bind (same set as iOS blankUnboundNativeIns). */
+    private static final int[] BLANK_UNBOUND_NATIVE_INS = {0x71, 0xAF, 0x60, 0x64, 0xF5, 0x3C};
     private static final int BEFORE_LIFT = 1;
     private static final int AFTER_LIFT = 4;
 
@@ -96,16 +98,21 @@ public final class KeyGate {
 
     /**
      * A frame the allow-list already passed under {@code program}: false when the blank-hold {@code 90 71} rule stops it, or when a blank hold with no bind yet
-     * gets a write or key change ({@code 90 8D}, {@code 90 5F}, {@code 90 C4}). Counts the frame.
+     * gets any native instruction outside {@code BLANK_UNBOUND_NATIVE_INS}. Counts the frame.
      */
     public synchronized boolean admit(String apdu) {
         int[] b = ApduAllowList.toBytes(apdu);
         if (!blank || b == null || b.length < 2 || b[0] != 0x90) return true;
-        if (!bound && (b[1] == 0x8D || b[1] == 0x5F || b[1] == 0xC4)) return false;
+        if (!bound && !unboundIns(b[1])) return false;
         if (b[1] != 0x71) return true;
         if (!apdu.toUpperCase(Locale.ROOT).equals(PRE_HOLD) || n71 >= (spent ? AFTER_LIFT : BEFORE_LIFT)) return false;
         n71++;
         return true;
+    }
+
+    private static boolean unboundIns(int ins) {
+        for (int allowed : BLANK_UNBOUND_NATIVE_INS) if (allowed == ins) return true;
+        return false;
     }
 
     /** After an exchange under {@code read}: keeps {@code versionPending} true only for a {@code 91AF} answer to {@code 90 60} or {@code 90 AF}. */

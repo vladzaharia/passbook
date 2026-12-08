@@ -169,4 +169,38 @@ public class KeyGateTest {
         assertFalse(ApduAllowList.isApduAllowed("00D600000400000000", Intent.PROGRAM, o));
         assertFalse(ApduAllowList.isApduAllowed("FFD600040400000000", Intent.PROGRAM, o));
     }
+
+    private static KeyGate boundGate() { return blank(new TagHold.Bind("00".repeat(16), "11".repeat(32))); }
+
+    private static boolean writesOpen(KeyGate keys) { return program(WRITES[0], keys); }
+
+    @Test public void boundIsSetByLiftWithBind() {
+        assertTrue(writesOpen(boundGate()));
+    }
+
+    @Test public void boundIsClearedByPurpose() {
+        KeyGate keys = boundGate();
+        keys.purpose("rekey");
+        keys.purpose("blank");
+        assertFalse(writesOpen(keys));
+    }
+
+    @Test public void boundIsClearedByDrop() {
+        KeyGate keys = boundGate();
+        keys.drop();
+        keys.purpose("blank");
+        assertFalse(writesOpen(keys));
+    }
+
+    @Test public void boundIsClearedByReset() {
+        KeyGate keys = boundGate();
+        keys.reset();
+        keys.purpose("blank");
+        assertFalse(writesOpen(keys));
+    }
+
+    @Test public void unboundBlankRefusesEveryOtherNativeIns() {
+        KeyGate keys = blank(null);
+        for (String apdu : new String[] {"90510000", "90500000", "90AA000000", "90C400000100"}) assertFalse(apdu, program(apdu, keys));
+    }
 }
