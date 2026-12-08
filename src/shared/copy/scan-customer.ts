@@ -262,6 +262,20 @@ export const CUSTOMER_GROUP_TITLE_NAMES = {
   routes: 'Routes',
   timing: 'Timing',
   screen: 'Screen',
+  sound: 'Sound',
+  buddy: 'Buddy',
+  scenes: 'Scenes',
+  brightness: 'Brightness',
+} as const;
+
+/** The Screen group's control names: Sound and Buddy are switches, Scenes a three-way choice. */
+export const CUSTOMER_SCREEN_NAMES = {
+  sound: 'Sound',
+  buddy: 'Buddy',
+  scenes: 'Scenes',
+  scenesOff: 'Off',
+  scenesIdle: 'Idle',
+  scenesLively: 'Lively',
 } as const;
 
 export const CUSTOMER_PREVIEW_TAB_NAMES = {
@@ -292,6 +306,8 @@ export const CUSTOMER_SUMMARY_COPY = {
   defaultWords: 'Default words',
   defaultTiming: 'Default timing',
   accepted: '{n} s accepted',
+  on: 'On',
+  off: 'Off',
 } as const;
 
 export const CUSTOMER_AUTO_READOUT = {

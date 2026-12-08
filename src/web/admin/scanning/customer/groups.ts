@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  BRIGHTNESS_GROUP,
+  BUDDY_GROUP,
+  SCENES_GROUP,
+} from '@/shared/contracts/scan-settings-spec.ts';
 import type { GroupSpec } from '@/shared/contracts/scan-settings-view.ts';
 import { CUSTOMER_GROUP_TITLE_NAMES, CUSTOMER_PRESET_NAMES } from '@/shared/copy/scan-customer.ts';
 
@@ -63,8 +68,24 @@ const TIMING: GroupSpec<'timing'> = {
   schema: loose,
 };
 
-/** Sound, Buddy, scenes and brightness (M1b) join here; the sheet draws them through `renderScreen`. */
-export const SCREEN_GROUP_SPECS: readonly GroupSpec[] = [];
+/** Sound, Buddy, scenes and brightness: set at every level, the session's through its `display`. */
+const SOUND: GroupSpec<'sound'> = {
+  key: 'sound',
+  section: 'screen',
+  paths: ['sound'],
+  levels: LEVELS,
+  presetable: false,
+  schema: z.boolean(),
+};
+export const SCREEN_GROUP_SPECS: readonly GroupSpec[] = [
+  SOUND,
+  { ...BUDDY_GROUP, levels: LEVELS },
+  { ...SCENES_GROUP, levels: LEVELS },
+  { ...BRIGHTNESS_GROUP, levels: LEVELS },
+];
+
+/** The keys the Screen group owns. */
+export const SCREEN_KEYS: readonly string[] = SCREEN_GROUP_SPECS.map((spec) => spec.key);
 
 export const CUSTOMER_GROUP_SPECS: readonly GroupSpec[] = [
   MODULES,

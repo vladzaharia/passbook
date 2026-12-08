@@ -11,14 +11,15 @@ import {
   resetGroup,
   sessionBody,
   setGroup,
+  settle,
   setupBody,
 } from './draft.ts';
 
-const group = (key: string, source: string, value: unknown) => ({
+const group = (key: string, source: string, value: unknown, parentValue: unknown = null) => ({
   key,
   source,
   value,
-  parentValue: null,
+  parentValue,
   parentSource: 'org',
 });
 
@@ -148,5 +149,131 @@ describe('save bodies', () => {
     for (const k of Object.keys(out)) {
       expect(['welcome', 'refusedLine', 'verdict', 'greet', 'showReady', 'showDraft']).toContain(k);
     }
+  });
+});
+
+describe('screen group bodies', () => {
+  const screenView = viewOf('device', [
+    group('buddy', 'org', true),
+    group('scenes', 'org', 'off'),
+    group('brightness', 'org', null),
+  ]);
+
+  it('device: buddy, scenes and brightness land in display.customer and parse', () => {
+    const draft = edit(
+      ['buddy', false],
+      ['scenes', 'idle'],
+      ['brightness', { mode: 'fixed', fixed: 60 }],
+    );
+    const body = deviceBody(AT, screenView, draft, overrides, 3);
+    const out = (body.overrides as typeof overrides).display.customer as Record<string, unknown>;
+    expect(out.buddy).toBe(false);
+    expect(out.scenes).toBe('idle');
+    expect(out.brightness).toEqual({ mode: 'fixed', fixed: 60 });
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('setup: sound is sent with the display block, a reset removes the key', () => {
+    const view = viewOf('setup', [group('sound', 'setup', false, false)]);
+    const set = setupBody(SETUP, view, edit(['sound', true]), {}, 5);
+    expect(set.settings).toMatchObject({ sound: true });
+    const unchanged = setupBody(SETUP, view, edit(['sound', false]), {}, 5);
+    expect(unchanged.settings).not.toHaveProperty('sound');
+    const reset = setupBody(SETUP, view, resetGroup(view, EMPTY_DRAFT, 'sound'), {}, 5);
+    expect(reset.settings).toMatchObject({ sound: null });
+    expect(UpdateScannerSetupSchema.safeParse(set).error?.issues).toBeUndefined();
+    expect(UpdateScannerSetupSchema.safeParse(reset).error?.issues).toBeUndefined();
+  });
+
+  it('a reset removes sound with a null parent, at setup and session, and leaves it out at the device', () => {
+    const at = (level: string) => viewOf(level, [group('sound', level, true, null)]);
+    const setup = setupBody(
+      SETUP,
+      at('setup'),
+      resetGroup(at('setup'), EMPTY_DRAFT, 'sound'),
+      {},
+      1,
+    );
+    expect(setup.settings).toMatchObject({ sound: null });
+    const session = sessionBody(
+      SESSION,
+      at('session'),
+      resetGroup(at('session'), EMPTY_DRAFT, 'sound'),
+      {},
+      1,
+    );
+    expect(session.settings).toMatchObject({ sound: null });
+    expect(UpdateScanningSessionSchema.safeParse(session).error?.issues).toBeUndefined();
+    const dv = at('device');
+    const device = deviceBody(
+      AT,
+      dv,
+      resetGroup(dv, EMPTY_DRAFT, 'sound'),
+      { sound: true, follows: ['d2'] },
+      1,
+    );
+    expect(device.overrides).toEqual({ follows: ['d2'], display: { customer: {} } });
+    expect(UpdateScanningDeviceSchema.safeParse(device).error?.issues).toBeUndefined();
+  });
+
+  it('device: sound is written into the overrides and parses', () => {
+    const dv = viewOf('device', [group('sound', 'org', false)]);
+    const body = deviceBody(AT, dv, edit(['sound', true]), { follows: ['d2'] }, 1);
+    expect(body.overrides).toMatchObject({ follows: ['d2'], sound: true });
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('session: Screen keys go to settings.display.customer per key, a reset is null', () => {
+    const sv = viewOf('session', [
+      group('buddy', 'session', true),
+      group('scenes', 'session', 'idle'),
+      group('brightness', 'session', { mode: 'fixed', fixed: 50 }),
+    ]);
+    const written = sessionBody(SESSION, sv, edit(['buddy', false], ['sound', true]), {}, 2);
+    expect(written.settings).toMatchObject({
+      display: { customer: { buddy: false } },
+      sound: true,
+    });
+    let reset = EMPTY_DRAFT;
+    for (const key of ['buddy', 'scenes', 'brightness']) reset = resetGroup(sv, reset, key);
+    const body = sessionBody(SESSION, sv, reset, {}, 2);
+    expect(body.settings).toMatchObject({
+      display: { customer: { buddy: null, scenes: null, brightness: null } },
+    });
+    expect(UpdateScanningSessionSchema.safeParse(body).error?.issues).toBeUndefined();
+    const same = sessionBody(SESSION, sv, edit(['scenes', 'idle']), {}, 2);
+    expect(same.settings).not.toHaveProperty('display');
+  });
+
+  it.each([
+    ['setup', SETUP],
+    ['device', AT],
+  ] as const)(
+    '%s: a reset of buddy, scenes and brightness removes the stored keys',
+    (level, at) => {
+      const v = viewOf(level, [
+        group('buddy', level, false),
+        group('scenes', level, 'idle'),
+        group('brightness', level, { mode: 'fixed', fixed: 50 }),
+      ]);
+      let draft = EMPTY_DRAFT;
+      for (const key of ['buddy', 'scenes', 'brightness']) draft = resetGroup(v, draft, key);
+      const stored = {
+        buddy: false,
+        scenes: 'idle',
+        brightness: { mode: 'fixed', fixed: 50 },
+        dwell: { okMs: 3000 },
+      };
+      const out = mergeCustomer(at, v, draft, stored);
+      expect(out).toEqual({ dwell: { okMs: 3000 } });
+    },
+  );
+
+  it('turning Buddy off drops a pending scenes draft', () => {
+    const v = viewOf('device', [group('buddy', 'org', true), group('scenes', 'org', 'off')]);
+    const pending = edit(['scenes', 'lively']);
+    expect(settle(v, pending).groups).toHaveProperty('scenes');
+    const off = settle(v, setGroup(pending, 'buddy', false));
+    expect(off.groups).toEqual({ buddy: false });
   });
 });

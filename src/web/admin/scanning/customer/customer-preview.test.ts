@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SettingsView } from '@/web/ui/settings/index.ts';
-import { lookExtras, wordsOf } from './customer-preview.tsx';
+import { buddyShown, lookExtras, wordsOf } from './customer-preview.tsx';
 
 const view = (words: Record<string, unknown>, locked = false): SettingsView =>
   ({
@@ -34,5 +34,24 @@ describe('customer preview look', () => {
 
   it('passes the route when the plan includes it', () => {
     expect(lookExtras(view({})).route).toBe('l');
+  });
+});
+
+describe('buddyShown', () => {
+  const of = (buddy: { source: string; value: boolean } | null, look: string): SettingsView =>
+    ({
+      groups: buddy ? [{ key: 'buddy', ...buddy }] : [],
+      presets: [{ gallery: 'look', id: look }],
+    }) as unknown as SettingsView;
+
+  it('follows the setting once a level sets it', () => {
+    expect(buddyShown(of({ source: 'setup', value: false }, 'poster'))).toBe(false);
+    expect(buddyShown(of({ source: 'setup', value: true }, 'line'))).toBe(true);
+  });
+
+  it('defaults off on the Queue and Compact looks, on elsewhere', () => {
+    expect(buddyShown(of({ source: 'default', value: true }, 'line'))).toBe(false);
+    expect(buddyShown(of(null, 'strip'))).toBe(false);
+    expect(buddyShown(of(null, 'poster'))).toBe(true);
   });
 });
