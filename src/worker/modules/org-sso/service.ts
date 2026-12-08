@@ -7,14 +7,15 @@ import {
 } from '../../../shared/contracts/org-sso.ts';
 import type { Actor } from '../../platform/context.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgSsoAccess } from '../auth/sessions.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
-import { checkDomain, txtName, txtValue } from './dns.ts';
+import { txtName, txtValue } from './dns.ts';
+import { decideDomain, syncOrg } from './domain-check.ts';
 import { mailOrgSsoChange } from './notice.ts';
 import * as repo from './repo.ts';
-import { markDomainChecked, markDomainOk } from './repo.ts';
 
 type Config = z.infer<typeof OrgSsoConfigSchema>;
 
@@ -68,9 +69,15 @@ export async function putOrgSso(
   const db = ctx.env.DB;
   await assertNotPreviewOnly(db, orgId);
   const existing = await repo.getConfig(db, orgId);
-  if (!existing && !input.clientSecret)
+  const rebound =
+    existing !== null &&
+    (existing.issuer !== input.issuer || existing.client_id !== input.clientId);
+  // The stored secret belongs to the issuer and client it was entered for: it never carries over to another.
+  if ((!existing || rebound) && !input.clientSecret)
     throw new ValidationError(
-      'Enter the client secret.',
+      rebound
+        ? 'Enter the client secret again when the issuer or client changes.'
+        : 'Enter the client secret.',
       [{ path: 'clientSecret', message: 'Enter the client secret.' }],
       'ORG_SSO_SECRET_REQUIRED',
     );
@@ -125,30 +132,30 @@ export async function putOrgSso(
       },
     },
   );
+  await revokeOrgSsoAccess(ctx, orgId);
   ctx.waitUntil(mailOrgSsoChange(ctx, orgId, 'config_changed'));
   const saved = await repo.getConfig(db, orgId);
   if (!saved) throw new NotFoundError('Org sign-on is not set up.', 'ORG_SSO_NOT_CONFIGURED');
   return view(ctx, saved);
 }
 
-/** Looks every domain's proof record up now. A good answer verifies or restores a domain; an absent or failed one only records itself, and the job applies the suspension rules. */
+/** Looks every domain's proof record up now, by the same decision as the job: a good answer verifies or restores a domain, an absent one suspends it, an error counts toward the 50 h window. */
 export async function checkOrgSso(
   ctx: ServiceContext,
   orgId: string,
 ): Promise<z.infer<typeof OrgSsoCheckSchema>> {
-  const db = ctx.env.DB;
-  const domains = await repo.listDomains(db, orgId);
+  const domains = await repo.listDomains(ctx.env.DB, orgId);
   let current = 0;
+  let taken: unknown;
   for (const d of domains) {
-    const now = ctx.clock.now();
-    const result = await checkDomain(d.domain, d.token);
-    if (result === 'ok') {
-      await markDomainOk(db, d.id, now);
-      current++;
-    } else {
-      await markDomainChecked(db, d.id, now, result === 'error');
+    try {
+      if ((await decideDomain(ctx, d)) === 'ok') current++;
+    } catch (e) {
+      if (!(e instanceof ConflictError)) throw e;
+      taken ??= e;
     }
   }
-  await repo.syncState(ctx, orgId, ctx.clock.now(), ORG_SSO_DOMAIN_WINDOW_MS);
+  await syncOrg(ctx, orgId);
+  if (taken) throw taken;
   return { checked: domains.length, current };
 }

@@ -6278,6 +6278,15 @@
       ]
     },
     {
+      "code": "ORG_SSO_DOMAIN_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_LIVE_ONLY",
       "statuses": [
         403

@@ -61,7 +61,7 @@ describe('org sign-on config', () => {
     );
   });
 
-  it('needs the secret on first set, and keeps it when a later change omits it', async () => {
+  it('needs the secret on first set, and again when the issuer or client changes', async () => {
     const headers = await admin();
     await expectProblem(
       await put(headers, org.id, body({ clientSecret: undefined })),
@@ -69,21 +69,37 @@ describe('org sign-on config', () => {
       'ORG_SSO_SECRET_REQUIRED',
     );
     await put(headers, org.id, body());
-    const before = await first<{ ciphertext: ArrayBuffer }>(
+    for (const over of [{ clientId: 'client-2' }, { issuer: 'https://evil.example.net' }])
+      await expectProblem(
+        await put(headers, org.id, body({ clientSecret: undefined, ...over })),
+        422,
+        'ORG_SSO_SECRET_REQUIRED',
+      );
+    const stored = await first<{ issuer: string; client_id: string }>(
       h.env.DB,
-      'SELECT ciphertext FROM org_sso_configs WHERE org_id = ?',
+      'SELECT issuer, client_id FROM org_sso_configs WHERE org_id = ?',
       [org.id],
     );
-    const res = await put(headers, org.id, body({ clientSecret: undefined, clientId: 'client-2' }));
-    expect(res.status).toBe(200);
-    const after = await first<{ ciphertext: ArrayBuffer }>(
-      h.env.DB,
-      'SELECT ciphertext FROM org_sso_configs WHERE org_id = ?',
-      [org.id],
+    expect(stored).toEqual({ issuer: 'https://idp.example.com', client_id: 'client-1' });
+  });
+
+  it('keeps the secret when only the domains change', async () => {
+    const headers = await admin();
+    await put(headers, org.id, body());
+    const cipher = () =>
+      first<{ ciphertext: ArrayBuffer }>(
+        h.env.DB,
+        'SELECT ciphertext FROM org_sso_configs WHERE org_id = ?',
+        [org.id],
+      ).then((r) => new Uint8Array(r?.ciphertext ?? []));
+    const before = await cipher();
+    const res = await put(
+      headers,
+      org.id,
+      body({ clientSecret: undefined, domains: ['example.com', 'example.org'] }),
     );
-    expect(new Uint8Array(after?.ciphertext ?? [])).toEqual(
-      new Uint8Array(before?.ciphertext ?? []),
-    );
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await cipher()).toEqual(before);
   });
 
   it('a change drops the state to draft, ends org sign-on sessions, audits and mails the admins', async () => {
