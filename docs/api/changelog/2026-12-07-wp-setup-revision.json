@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan-setups 200.items[].revision: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].revision: field added",
+      "note": "Setup reads and saves return revision; send it back as revision to save safely."
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.revision: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.revision: field added",
+      "note": "Setup reads and saves return revision; send it back as revision to save safely."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.revision: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.revision: field added",
+      "note": "Setup reads and saves return revision; send it back as revision to save safely."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.revision: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.revision: optional input field added",
+      "note": "A setup save may carry the revision it read; a stale one is refused with 409 SCANNER_CHANGED."
+    },
+    {
+      "key": "POST /api/v1/scan-setups 201.revision: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "201.revision: field added",
+      "note": "Setup reads and saves return revision; send it back as revision to save safely."
+    }
+  ]
+}

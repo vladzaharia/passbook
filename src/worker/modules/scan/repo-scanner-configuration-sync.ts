@@ -75,7 +75,13 @@ export function addSessionPropagation(
     if (patch.accepts !== undefined) set.event_id = patch.accepts.eventId;
     if (Object.keys(set).length === 0) continue;
     set.updated_at = maxNow(now);
-    statements.push(g.update('scanners', { set, where: { id: device.scanner_id } }));
+    statements.push(
+      g.update('scanners', {
+        set,
+        inc: ['setup_revision'],
+        where: { id: device.scanner_id },
+      }),
+    );
   }
   if (patch.accepts !== undefined)
     statements.push(
