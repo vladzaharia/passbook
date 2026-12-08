@@ -1,4 +1,5 @@
 import type { PracticeRound } from '../contracts/scan-practice.ts';
+import { SCAN_BADGE_COPY } from '../copy/scan-badges.ts';
 import { type VerdictRef, verdict } from './rule.ts';
 
 /** The persona bible: one name, one behaviour, everywhere. Practice names never appear on a door piece. */
@@ -20,6 +21,7 @@ export const PERSONA_IDS = [
   'drew',
   'morgan',
   'sam',
+  'mgr_badge',
 ] as const;
 export type PersonaId = (typeof PERSONA_IDS)[number];
 
@@ -34,6 +36,8 @@ export interface Persona {
   /** The verdict a scan of this persona gives; `null` when the persona is not scanned. */
   verdict: VerdictRef | null;
   usedIn: readonly PersonaUse[];
+  /** Set for a manager's badge: the scanner's `Badge read` line, then the approve sheet. It is no pass and has no verdict. */
+  badgeRead?: string;
 }
 
 export const PRACTICE_MANAGER_PIN = '246 810';
@@ -143,7 +147,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     label: null,
     name: 'Drew Practice',
     verdict: { tone: 'green', word: 'checkedIn' },
-    usedIn: ['desk', 'kiosk', 'approval'],
+    usedIn: ['desk', 'kiosk'],
   },
   morgan: {
     id: 'morgan',
@@ -158,5 +162,13 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     name: 'Sam Practice',
     verdict: null,
     usedIn: ['scanner', 'approval', 'briefing'],
+  },
+  mgr_badge: {
+    id: 'mgr_badge',
+    label: null,
+    name: 'Manager badge',
+    verdict: null,
+    usedIn: ['approval'],
+    badgeRead: SCAN_BADGE_COPY.badgeRead,
   },
 };

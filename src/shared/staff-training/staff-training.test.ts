@@ -6,6 +6,7 @@ import {
 } from '../contracts/scan-practice.ts';
 import { SCAN_HEADS_UP_REASONS, SCAN_REFUSED_REASONS } from '../contracts/scan-reasons.ts';
 import { SCAN_COPY, SCAN_OCCUPANCY_COPY, SCAN_REASON_COPY } from '../copy/scan.ts';
+import { SCAN_BADGE_COPY } from '../copy/scan-badges.ts';
 import { MODULE_BY_ID, MODULES } from './modules.ts';
 import { PERSONA_IDS, PERSONAS } from './personas.ts';
 import { PRESET_BY_ID, TRAINING_PRESETS } from './presets.ts';
@@ -95,6 +96,13 @@ function checkVerdict(v: VerdictRef | null, where: string) {
 describe('personas and rounds', () => {
   it('gives every persona a known verdict reason', () => {
     for (const id of PERSONA_IDS) checkVerdict(PERSONAS[id].verdict, id);
+  });
+
+  it('scans the manager badge as a badge read, never a check-in', () => {
+    const badge = PERSONAS.mgr_badge;
+    expect(badge.verdict).toBeNull();
+    expect(badge.badgeRead).toBe(SCAN_BADGE_COPY.badgeRead);
+    expect(PERSONAS.drew.usedIn).not.toContain('approval');
   });
 
   it('only scans practice passes from the persona bible', () => {
