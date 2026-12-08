@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { ScannerSettingsSchema } from './scan.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 import { ScanningSessionSettingsWriteSchema } from './scanning-sessions.ts';
@@ -20,6 +21,7 @@ const OffOrAuto = z.enum(['off', AUTO]);
 /** The fields the derive table covers at a door and on a device. Absent: inherit. */
 const autoDeviceShape = {
   camera: z.union([ScanCameraSettingSchema, Auto]).optional(),
+  reader: z.union([ScannerSettingsSchema.shape.reader, Auto]).optional(),
   nfc: OffOrAuto.optional(),
   typed: OffOrAuto.optional(),
   /** Find by name. */

@@ -7780,7 +7780,7 @@ class CreatedScanningDeviceSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: CreatedScanningDeviceSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -23735,6 +23735,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanSetupAnswer2SessionsItemSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -23852,6 +23853,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanSetupsCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -24252,6 +24254,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanSetupsUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -25192,7 +25195,7 @@ class ScannerSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScannerSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -25332,6 +25335,7 @@ class ScannersCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScannersCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -25643,6 +25647,7 @@ class ScannersUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScannersUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -25942,7 +25947,7 @@ class ScanningDeviceSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScanningDeviceSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -26089,7 +26094,7 @@ class ScanningSessionDetailSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScanningSessionDetailSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -26165,7 +26170,7 @@ class ScanningSessionSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScanningSessionSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -26260,6 +26265,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanningSessionsCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -26468,7 +26474,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -26590,6 +26596,7 @@ class ScanningSessionsDevicesCreateParamsKioskNetwork(_Model):
 
 class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanningSessionsDevicesCreateParamsOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
@@ -26978,7 +26985,7 @@ class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str
     inputs: ScanningSessionsDevicesSetTypeResponseSettingsInputs | None = None
     lookup: bool
     offline: bool
@@ -27095,6 +27102,7 @@ class ScanningSessionsDevicesUpdateParamsKioskNetwork(_Model):
 
 class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanningSessionsDevicesUpdateParamsOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
@@ -27607,6 +27615,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanningSessionsSetupParamsDoorsItemMoreInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
@@ -27741,6 +27750,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
     inputs: ScanningSessionsUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None

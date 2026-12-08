@@ -19566,6 +19566,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -19633,6 +19634,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -20945,6 +20947,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21009,6 +21012,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21070,6 +21074,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21179,6 +21184,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21257,6 +21263,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -21390,6 +21397,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21421,6 +21429,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -21490,6 +21499,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21521,6 +21531,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -21589,6 +21600,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21620,6 +21632,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -21686,6 +21699,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -21769,6 +21783,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -21853,6 +21868,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -22172,6 +22188,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -22254,6 +22271,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -22285,6 +22303,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0
@@ -22353,6 +22372,7 @@
     "roleWithoutSignIn": "door",
     "staffSignIn": false,
     "letInAgain": "anyone",
+    "reader": "none",
     "lookup": false,
     "offline": false,
     "dailyAmount": 0
@@ -22384,6 +22404,7 @@
       "roleWithoutSignIn": "door",
       "staffSignIn": false,
       "letInAgain": "anyone",
+      "reader": "none",
       "lookup": false,
       "offline": false,
       "dailyAmount": 0

@@ -62,7 +62,6 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   display: true,
 })
   .extend({
-    reader: ScannerSettingsSchema.shape.reader.unwrap().optional(), // absent: the session's
     follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
     identify: ScanIdentifySettingSchema.optional(), // absent: the session's
     camera: ScanCameraSettingSchema.optional(), // absent: the session's
@@ -84,15 +83,10 @@ export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ displa
 export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
   customer: SessionCustomerSettingsReadSchema.optional(),
 });
-/** Strict: `reader` is read-only and refused. */
-export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.omit({
-  reader: true,
-})
-  .extend({
-    inputs: ScanInputsSettingsSchema.optional(),
-    tags: SessionTagRulesWriteSchema.optional(),
-  })
-  .strict();
+export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
+  inputs: ScanInputsSettingsSchema.optional(),
+  tags: SessionTagRulesWriteSchema.optional(),
+});
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
 /** Dated exceptions, in the session's zone: no spans is closed all day, else that date's own hours. */
 export const SessionDatesSchema = z

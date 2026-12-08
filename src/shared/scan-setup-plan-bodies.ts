@@ -44,14 +44,15 @@ export function planBodies(plan: ScanSetupPlan, orgId: string, idOf: (ref: strin
         zoneIds: s.zones.map(id),
         hours: s.hours,
       },
-      devices: s.devices.map((d) => {
-        // The plan's `reader` marks a barcode device for its checks; writes refuse it since I1.
-        const { reader: _reader, ...overrides } = d.overrides;
-        return {
-          ref: d.ref,
-          body: { name: d.name, surface: d.surface, deviceRole: d.role, overrides },
-        };
-      }),
+      devices: s.devices.map((d) => ({
+        ref: d.ref,
+        body: {
+          name: d.name,
+          surface: d.surface,
+          deviceRole: d.role,
+          overrides: d.overrides,
+        },
+      })),
     })),
   };
 }

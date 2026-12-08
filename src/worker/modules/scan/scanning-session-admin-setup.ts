@@ -35,7 +35,7 @@ export async function startAdminSetup(
           deviceRole: 'scan',
           adminUserId: userId,
           accepts: null,
-          settings: { ...ADMIN_SETTINGS, flow: 'auto' },
+          settings: { ...ADMIN_SETTINGS, flow: 'auto', reader: 'none' },
         },
         origin,
         authority,

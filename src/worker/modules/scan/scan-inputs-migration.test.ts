@@ -58,16 +58,17 @@ async function stored(id: string) {
 }
 
 describe(SCAN_INPUTS_MIGRATION, () => {
-  it('drops reader everywhere and never turns an input off for it', async () => {
+  it('keeps reader everywhere and never turns an input off for it', async () => {
     const ids = [];
     for (const reader of ['none', 'barcode', 'nfc'])
       ids.push(await device({ reader, camera: 'off', lookup: true }, { reader }, null));
     for (const q of queries()) await run(kit.env.DB, q);
-    for (const id of ids) {
+    for (const [n, id] of ids.entries()) {
+      const reader = ['none', 'barcode', 'nfc'][n];
       const s = await stored(id);
-      expect(s.scanner).toEqual({ camera: 'off', lookup: true });
-      expect(s.session).toEqual({ camera: 'off', lookup: true });
-      expect(s.overrides).toEqual({});
+      expect(s.scanner).toEqual({ reader, camera: 'off', lookup: true });
+      expect(s.session).toEqual(s.scanner);
+      expect(s.overrides).toEqual({ reader });
     }
   });
 

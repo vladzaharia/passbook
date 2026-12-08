@@ -3467,7 +3467,7 @@ export type CreatedScanningDevice = {
     roleWithoutSignIn: "door" | "desk";
     staffSignIn: boolean;
     letInAgain: "anyone" | "manager" | "never";
-    reader?: "none" | "barcode" | "nfc";
+    reader: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -20325,6 +20325,7 @@ export type ScanSetupAnswer = {
       roleWithoutSignIn?: "door" | "desk";
       staffSignIn?: boolean;
       letInAgain?: "anyone" | "manager" | "never";
+      reader?: "none" | "barcode" | "nfc";
       inputs?: {
         camera?: "auto" | "off";
         barcode?: "auto" | "off";
@@ -20464,6 +20465,7 @@ export type ScanSetupsCreateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -20826,6 +20828,7 @@ export type ScanSetupsUpdateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -21540,7 +21543,7 @@ export type ScanWorkspace = {
       roleWithoutSignIn: "door" | "desk";
       staffSignIn: boolean;
       letInAgain: "anyone" | "manager" | "never";
-      reader?: "none" | "barcode" | "nfc";
+      reader: "none" | "barcode" | "nfc";
       inputs?: {
         camera?: "auto" | "off";
         barcode?: "auto" | "off";
@@ -21866,7 +21869,7 @@ export type ScannerSettings = {
   roleWithoutSignIn: "door" | "desk";
   staffSignIn: boolean;
   letInAgain: "anyone" | "manager" | "never";
-  reader?: "none" | "barcode" | "nfc";
+  reader: "none" | "barcode" | "nfc";
   inputs?: {
     camera?: "auto" | "off";
     barcode?: "auto" | "off";
@@ -21992,6 +21995,7 @@ export type ScannersCreateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -22277,6 +22281,7 @@ export type ScannersUpdateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -22531,7 +22536,7 @@ export type ScanningDevice = {
     roleWithoutSignIn: "door" | "desk";
     staffSignIn: boolean;
     letInAgain: "anyone" | "manager" | "never";
-    reader?: "none" | "barcode" | "nfc";
+    reader: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -22611,7 +22616,7 @@ export type ScanningSession = {
     roleWithoutSignIn: "door" | "desk";
     staffSignIn: boolean;
     letInAgain: "anyone" | "manager" | "never";
-    reader?: "none" | "barcode" | "nfc";
+    reader: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -22725,7 +22730,7 @@ export type ScanningSessionDetail = {
     roleWithoutSignIn: "door" | "desk";
     staffSignIn: boolean;
     letInAgain: "anyone" | "manager" | "never";
-    reader?: "none" | "barcode" | "nfc";
+    reader: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -22853,6 +22858,7 @@ export type ScanningSessionsCreateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -23070,7 +23076,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       roleWithoutSignIn: "door" | "desk";
       staffSignIn: boolean;
       letInAgain: "anyone" | "manager" | "never";
-      reader?: "none" | "barcode" | "nfc";
+      reader: "none" | "barcode" | "nfc";
       inputs?: {
         camera?: "auto" | "off";
         barcode?: "auto" | "off";
@@ -23150,6 +23156,7 @@ export type ScanningSessionsDevicesCreateParams = {
   coverage?: Array<string> | null;
   overrides?: {
     flow?: "auto" | "choose";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -23592,7 +23599,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     roleWithoutSignIn: "door" | "desk";
     staffSignIn: boolean;
     letInAgain: "anyone" | "manager" | "never";
-    reader?: "none" | "barcode" | "nfc";
+    reader: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -23664,6 +23671,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   coverage?: Array<string> | null;
   overrides?: {
     flow?: "auto" | "choose";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";
@@ -24247,6 +24255,7 @@ export type ScanningSessionsSetupParams = {
       roleWithoutSignIn?: "door" | "desk";
       staffSignIn?: boolean;
       letInAgain?: "anyone" | "manager" | "never";
+      reader?: "none" | "barcode" | "nfc";
       inputs?: {
         camera?: "auto" | "off";
         barcode?: "auto" | "off";
@@ -24326,6 +24335,7 @@ export type ScanningSessionsUpdateParams = {
     roleWithoutSignIn?: "door" | "desk";
     staffSignIn?: boolean;
     letInAgain?: "anyone" | "manager" | "never";
+    reader?: "none" | "barcode" | "nfc";
     inputs?: {
       camera?: "auto" | "off";
       barcode?: "auto" | "off";

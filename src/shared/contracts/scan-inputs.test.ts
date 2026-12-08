@@ -21,6 +21,7 @@ const stored = {
   lookup: true,
   offline: false,
   dailyAmount: null,
+  reader: 'none',
 } as const;
 const inputs = { camera: 'auto', barcode: 'off', nfc: 'auto', nfcExternal: 'off', typed: 'auto' };
 
@@ -31,12 +32,12 @@ describe('scan inputs settings', () => {
     expect(ScanDeviceOverridesSchema.safeParse({ reader }).success).toBe(true);
   });
 
-  it('refuses reader on every write', () => {
+  it('still takes the deprecated reader on every write until I5', () => {
     for (const schema of [ScannerSettingsWriteSchema, ScanningSessionSettingsWriteSchema]) {
-      expect(schema.safeParse(stored).success).toBe(true);
-      expect(schema.safeParse({ ...stored, reader: 'none' }).success).toBe(false);
+      expect(schema.safeParse({ ...stored, reader: 'none' }).success).toBe(true);
+      expect(schema.safeParse({ ...stored, reader: 'nfc', inputs }).success).toBe(true);
     }
-    expect(ScanDeviceOverridesWriteSchema.safeParse({ reader: 'nfc' }).success).toBe(false);
+    expect(ScanDeviceOverridesWriteSchema.safeParse({ reader: 'nfc' }).success).toBe(true);
   });
 
   it('round-trips inputs on read and write', () => {

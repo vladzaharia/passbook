@@ -158,6 +158,7 @@ export const settingsOf = (d: ScannerDraft) => ({
   letInAgain: d.letInAgain,
   approvals: d.approvals,
   hardLimit: d.hardLimit,
+  reader: d.reader,
   lookup: d.lookup,
   dailyAmount: d.dailyAmount,
   checkIn: d.checkIn,

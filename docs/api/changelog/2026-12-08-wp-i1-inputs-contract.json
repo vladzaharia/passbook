@@ -31,15 +31,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "DELETE /api/v1/scan/staff 200|0.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200|0.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.capabilities.native.inputs: field added",
@@ -55,7 +47,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.settings.inputs: field added",
@@ -63,15 +55,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200|0.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.inputs: field added",
@@ -79,15 +63,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.deleteScanStaff",
-      "op": "DELETE /api/v1/scan/staff",
-      "change": "200|0.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan-setups 200.items[].settings.inputs: field added",
@@ -95,15 +71,7 @@
       "operationId": "scanners.getScanSetups",
       "op": "GET /api/v1/scan-setups",
       "change": "200.items[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scan-setups 200.items[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanSetups",
-      "op": "GET /api/v1/scan-setups",
-      "change": "200.items[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan-setups/{id} 200.settings.inputs: field added",
@@ -111,15 +79,7 @@
       "operationId": "scanners.getScanSetupsById",
       "op": "GET /api/v1/scan-setups/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scan-setups/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanSetupsById",
-      "op": "GET /api/v1/scan-setups/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan/session 200.inputs.barcode: field added",
@@ -151,15 +111,7 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scan/session 200.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.native.inputs: field added",
@@ -175,7 +127,7 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.settings.inputs: field added",
@@ -183,15 +135,7 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scan/session 200.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.session.settings.inputs: field added",
@@ -199,15 +143,7 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scan/session 200.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.getScanSession",
-      "op": "GET /api/v1/scan/session",
-      "change": "200.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanners 200.items[].settings.inputs: field added",
@@ -215,15 +151,7 @@
       "operationId": "scanners.getScanners",
       "op": "GET /api/v1/scanners",
       "change": "200.items[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scanners 200.items[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanners",
-      "op": "GET /api/v1/scanners",
-      "change": "200.items[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanners/{id} 200.settings.inputs: field added",
@@ -231,15 +159,7 @@
       "operationId": "scanners.getScannersById",
       "op": "GET /api/v1/scanners/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scanners/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScannersById",
-      "op": "GET /api/v1/scanners/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanning-sessions 200.items[].settings.inputs: field added",
@@ -247,15 +167,7 @@
       "operationId": "scanners.getScanningSessions",
       "op": "GET /api/v1/scanning-sessions",
       "change": "200.items[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions 200.items[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanningSessions",
-      "op": "GET /api/v1/scanning-sessions",
-      "change": "200.items[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.inputs: field added",
@@ -271,7 +183,7 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.inputs: field added",
@@ -279,15 +191,7 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanningSessionsById",
-      "op": "GET /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.settings.inputs: field added",
@@ -295,15 +199,7 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "GET /api/v1/scanning-sessions/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.getScanningSessionsById",
-      "op": "GET /api/v1/scanning-sessions/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} 200.settings.inputs: field added",
@@ -311,24 +207,7 @@
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scan-setups/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.patchScanSetupsById",
-      "op": "PATCH /api/v1/scan-setups/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "PATCH /api/v1/scan-setups/{id} body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.patchScanSetupsById",
-      "op": "PATCH /api/v1/scan-setups/{id}",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scan-setups/{id} body.settings.inputs: optional input field added",
@@ -336,16 +215,7 @@
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scan-setups/{id} body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.patchScanSetupsById",
-      "op": "PATCH /api/v1/scan-setups/{id}",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanners/{id} 200.settings.inputs: field added",
@@ -353,24 +223,7 @@
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanners/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.patchScannersById",
-      "op": "PATCH /api/v1/scanners/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "PATCH /api/v1/scanners/{id} body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.patchScannersById",
-      "op": "PATCH /api/v1/scanners/{id}",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanners/{id} body.settings.inputs: optional input field added",
@@ -378,16 +231,7 @@
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanners/{id} body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.patchScannersById",
-      "op": "PATCH /api/v1/scanners/{id}",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.inputs: field added",
@@ -403,7 +247,7 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.inputs: field added",
@@ -411,15 +255,7 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.inputs: field added",
@@ -427,24 +263,7 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.inputs: optional input field added",
@@ -452,16 +271,7 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.patchScanningSessionsById",
-      "op": "PATCH /api/v1/scanning-sessions/{id}",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.native.inputs: field added",
@@ -477,7 +287,7 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.inputs: field added",
@@ -485,15 +295,7 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.inputs: optional input field added",
@@ -501,16 +303,7 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "body.overrides.inputs: optional input field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
-    },
-    {
-      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-      "change": "body.overrides.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan-setups 201.settings.inputs: field added",
@@ -518,24 +311,7 @@
       "operationId": "scanners.postScanSetups",
       "op": "POST /api/v1/scan-setups",
       "change": "201.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan-setups 201.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanSetups",
-      "op": "POST /api/v1/scan-setups",
-      "change": "201.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "POST /api/v1/scan-setups body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.postScanSetups",
-      "op": "POST /api/v1/scan-setups",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan-setups body.settings.inputs: optional input field added",
@@ -543,16 +319,7 @@
       "operationId": "scanners.postScanSetups",
       "op": "POST /api/v1/scan-setups",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan-setups body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanSetups",
-      "op": "POST /api/v1/scan-setups",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/device 200|0.device.capabilities.native.inputs: field added",
@@ -568,7 +335,7 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200|0.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/device 200|0.device.settings.inputs: field added",
@@ -576,15 +343,7 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200|0.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/device 200|0.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanDevice",
-      "op": "POST /api/v1/scan/device",
-      "change": "200|0.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/device 200|0.session.settings.inputs: field added",
@@ -592,15 +351,7 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200|0.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/device 200|0.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanDevice",
-      "op": "POST /api/v1/scan/device",
-      "change": "200|0.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/device body.capabilities.native.inputs: optional input field added",
@@ -640,15 +391,7 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/pair 200.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.native.inputs: field added",
@@ -664,7 +407,7 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.device.settings.inputs: field added",
@@ -672,15 +415,7 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/pair 200.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/pair 200.workspace.session.settings.inputs: field added",
@@ -688,15 +423,7 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/pair 200.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanPair",
-      "op": "POST /api/v1/scan/pair",
-      "change": "200.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.inputs.barcode: field added",
@@ -728,15 +455,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff 200|0.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200|0.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.workspace.device.capabilities.native.inputs: field added",
@@ -752,7 +471,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.workspace.device.settings.inputs: field added",
@@ -760,15 +479,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff 200|0.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200|0.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.inputs: field added",
@@ -776,15 +487,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaff",
-      "op": "POST /api/v1/scan/staff",
-      "change": "200|0.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.inputs.barcode: field added",
@@ -816,15 +519,7 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge 200|0.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadge",
-      "op": "POST /api/v1/scan/staff/badge",
-      "change": "200|0.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.capabilities.native.inputs: field added",
@@ -840,7 +535,7 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.settings.inputs: field added",
@@ -848,15 +543,7 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadge",
-      "op": "POST /api/v1/scan/staff/badge",
-      "change": "200|0.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.inputs: field added",
@@ -864,15 +551,7 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadge",
-      "op": "POST /api/v1/scan/staff/badge",
-      "change": "200|0.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.inputs.barcode: field added",
@@ -904,15 +583,7 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge/pin 200|0.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadgePin",
-      "op": "POST /api/v1/scan/staff/badge/pin",
-      "change": "200|0.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.capabilities.native.inputs: field added",
@@ -928,7 +599,7 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.settings.inputs: field added",
@@ -936,15 +607,7 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadgePin",
-      "op": "POST /api/v1/scan/staff/badge/pin",
-      "change": "200|0.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.inputs: field added",
@@ -952,15 +615,7 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffBadgePin",
-      "op": "POST /api/v1/scan/staff/badge/pin",
-      "change": "200|0.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.inputs.barcode: field added",
@@ -992,15 +647,7 @@
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.native.inputs: field added",
@@ -1016,7 +663,7 @@
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.inputs: field added",
@@ -1024,15 +671,7 @@
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.inputs: field added",
@@ -1040,15 +679,7 @@
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffExtend",
-      "op": "POST /api/v1/scan/staff/extend",
-      "change": "200.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.inputs.barcode: field added",
@@ -1080,15 +711,7 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.native.inputs: field added",
@@ -1104,7 +727,7 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.inputs: field added",
@@ -1112,15 +735,7 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.inputs: field added",
@@ -1128,15 +743,7 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffPin",
-      "op": "POST /api/v1/scan/staff/pin",
-      "change": "200.session.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.inputs.barcode: field added",
@@ -1168,15 +775,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/step-up 200.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffStepUp",
-      "op": "POST /api/v1/scan/staff/step-up",
-      "change": "200.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.capabilities.native.inputs: field added",
@@ -1192,7 +791,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.settings.inputs: field added",
@@ -1200,15 +799,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffStepUp",
-      "op": "POST /api/v1/scan/staff/step-up",
-      "change": "200.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.inputs: field added",
@@ -1216,15 +807,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scan.postScanStaffStepUp",
-      "op": "POST /api/v1/scan/staff/step-up",
-      "change": "200.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanners 201.settings.inputs: field added",
@@ -1232,24 +815,7 @@
       "operationId": "scanners.postScanners",
       "op": "POST /api/v1/scanners",
       "change": "201.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanners 201.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanners",
-      "op": "POST /api/v1/scanners",
-      "change": "201.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "POST /api/v1/scanners body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.postScanners",
-      "op": "POST /api/v1/scanners",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanners body.settings.inputs: optional input field added",
@@ -1257,16 +823,7 @@
       "operationId": "scanners.postScanners",
       "op": "POST /api/v1/scanners",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanners body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanners",
-      "op": "POST /api/v1/scanners",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanners/{id}/mode 200.settings.inputs: field added",
@@ -1274,15 +831,7 @@
       "operationId": "scanners.postScannersByIdMode",
       "op": "POST /api/v1/scanners/{id}/mode",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanners/{id}/mode 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScannersByIdMode",
-      "op": "POST /api/v1/scanners/{id}/mode",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.inputs: field added",
@@ -1290,15 +839,7 @@
       "operationId": "scanners.postScannersByIdPairHere",
       "op": "POST /api/v1/scanners/{id}/pair-here",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScannersByIdPairHere",
-      "op": "POST /api/v1/scanners/{id}/pair-here",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanners/{id}/revoke 200.settings.inputs: field added",
@@ -1306,15 +847,7 @@
       "operationId": "scanners.postScannersByIdRevoke",
       "op": "POST /api/v1/scanners/{id}/revoke",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanners/{id}/revoke 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScannersByIdRevoke",
-      "op": "POST /api/v1/scanners/{id}/revoke",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.native.inputs: field added",
@@ -1330,7 +863,7 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].settings.inputs: field added",
@@ -1338,15 +871,7 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions 201.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "201.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.settings.inputs: field added",
@@ -1354,24 +879,7 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions 201.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "201.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions body.settings: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "body.settings: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions body.settings.inputs: optional input field added",
@@ -1379,16 +887,7 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "body.settings.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions body.settings.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessions",
-      "op": "POST /api/v1/scanning-sessions",
-      "change": "body.settings.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].capabilities.native.inputs: field added",
@@ -1404,7 +903,7 @@
       "operationId": "scanners.postScanningSessionsByIdArchive",
       "op": "POST /api/v1/scanning-sessions/{id}/archive",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].settings.inputs: field added",
@@ -1412,15 +911,7 @@
       "operationId": "scanners.postScanningSessionsByIdArchive",
       "op": "POST /api/v1/scanning-sessions/{id}/archive",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdArchive",
-      "op": "POST /api/v1/scanning-sessions/{id}/archive",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.inputs: field added",
@@ -1428,15 +919,7 @@
       "operationId": "scanners.postScanningSessionsByIdArchive",
       "op": "POST /api/v1/scanning-sessions/{id}/archive",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdArchive",
-      "op": "POST /api/v1/scanning-sessions/{id}/archive",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.native.inputs: field added",
@@ -1452,7 +935,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.inputs: field added",
@@ -1460,15 +943,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdDevices",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices",
-      "change": "201.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.inputs: optional input field added",
@@ -1476,16 +951,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "body.overrides.inputs: optional input field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessionsByIdDevices",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices",
-      "change": "body.overrides.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.capabilities.native.inputs: field added",
@@ -1501,7 +967,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
       "change": "200.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.settings.inputs: field added",
@@ -1509,15 +975,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].capabilities.native.inputs: field added",
@@ -1533,7 +991,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesType",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].settings.inputs: field added",
@@ -1541,15 +999,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesType",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdDevicesType",
-      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.native.inputs: field added",
@@ -1565,7 +1015,7 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.inputs: field added",
@@ -1573,15 +1023,7 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdHold",
-      "op": "POST /api/v1/scanning-sessions/{id}/hold",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.inputs: field added",
@@ -1589,15 +1031,7 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdHold",
-      "op": "POST /api/v1/scanning-sessions/{id}/hold",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].capabilities.native.inputs: field added",
@@ -1613,7 +1047,7 @@
       "operationId": "scanners.postScanningSessionsByIdRestore",
       "op": "POST /api/v1/scanning-sessions/{id}/restore",
       "change": "200.devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].settings.inputs: field added",
@@ -1621,15 +1055,7 @@
       "operationId": "scanners.postScanningSessionsByIdRestore",
       "op": "POST /api/v1/scanning-sessions/{id}/restore",
       "change": "200.devices[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdRestore",
-      "op": "POST /api/v1/scanning-sessions/{id}/restore",
-      "change": "200.devices[].settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.inputs: field added",
@@ -1637,15 +1063,7 @@
       "operationId": "scanners.postScanningSessionsByIdRestore",
       "op": "POST /api/v1/scanning-sessions/{id}/restore",
       "change": "200.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsByIdRestore",
-      "op": "POST /api/v1/scanning-sessions/{id}/restore",
-      "change": "200.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/join-staff 200.inputs.barcode: field added",
@@ -1677,15 +1095,7 @@
       "operationId": "scanners.postScanningSessionsJoinStaff",
       "op": "POST /api/v1/scanning-sessions/join-staff",
       "change": "200.scanner.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/join-staff 200.scanner.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsJoinStaff",
-      "op": "POST /api/v1/scanning-sessions/join-staff",
-      "change": "200.scanner.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.device.capabilities.native.inputs: field added",
@@ -1701,7 +1111,7 @@
       "operationId": "scanners.postScanningSessionsJoinStaff",
       "op": "POST /api/v1/scanning-sessions/join-staff",
       "change": "200.workspace.device.overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.device.settings.inputs: field added",
@@ -1709,15 +1119,7 @@
       "operationId": "scanners.postScanningSessionsJoinStaff",
       "op": "POST /api/v1/scanning-sessions/join-staff",
       "change": "200.workspace.device.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.device.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsJoinStaff",
-      "op": "POST /api/v1/scanning-sessions/join-staff",
-      "change": "200.workspace.device.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.session.settings.inputs: field added",
@@ -1725,15 +1127,7 @@
       "operationId": "scanners.postScanningSessionsJoinStaff",
       "op": "POST /api/v1/scanning-sessions/join-staff",
       "change": "200.workspace.session.settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.session.settings.reader: default \"none\" added",
-      "class": "notable",
-      "operationId": "scanners.postScanningSessionsJoinStaff",
-      "op": "POST /api/v1/scanning-sessions/join-staff",
-      "change": "200.workspace.session.settings.reader: default \"none\" added",
-      "note": "reader is read-only and deprecated; read inputs instead. Absent reads as none."
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.inputs: field added",
@@ -1741,7 +1135,7 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "200|1.sessions[].devices[].overrides.inputs: field added",
-      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off."
+      "note": "Device overrides take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.inputs: field added",
@@ -1749,25 +1143,7 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "200|1.sessions[].settings.inputs: field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.reader: field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessionsSetup",
-      "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "200|1.sessions[].settings.reader: field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more: unknown keys now refused",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessionsSetup",
-      "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "body.doors[].more: unknown keys now refused",
-      "note": "Session settings writes refuse unknown keys, reader included.",
-      "notice": "scan-reader-read-only"
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.inputs: optional input field added",
@@ -1775,31 +1151,7 @@
       "operationId": "scanners.postScanningSessionsSetup",
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "body.doors[].more.inputs: optional input field added",
-      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto."
-    },
-    {
-      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.reader: input field removed",
-      "class": "breaking",
-      "operationId": "scanners.postScanningSessionsSetup",
-      "op": "POST /api/v1/scanning-sessions/setup",
-      "change": "body.doors[].more.reader: input field removed",
-      "note": "reader is read-only: writes that send it are refused; send inputs instead.",
-      "notice": "scan-reader-read-only"
-    }
-  ],
-  "breaking": [
-    {
-      "id": "scan-reader-read-only",
-      "title": "Scanner settings reader is read-only; inputs replaces it",
-      "reach": "everyone",
-      "reason": "pre-ga",
-      "affects": "Clients that send reader in scanner, session, device override or setup settings.",
-      "before": "Writes took reader (none, barcode or nfc), and session settings writes kept unknown keys.",
-      "after": "Writes refuse reader and any unknown settings key with 422; reads still return reader for one deploy.",
-      "action": [
-        "Stop sending reader.",
-        "Send inputs, with off for an input to turn off; absent means auto."
-      ]
+      "note": "Settings take inputs: each of camera, barcode, nfc, nfcExternal and typed is auto or off; absent means auto. reader is deprecated in favour of inputs."
     }
   ]
 }

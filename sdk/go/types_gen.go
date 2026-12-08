@@ -4421,7 +4421,7 @@ type CreatedScanningDeviceSettings struct {
 	RoleWithoutSignIn  string                                `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                  `json:"staffSignIn"`
 	LetInAgain         string                                `json:"letInAgain"`
-	Reader             *string                               `json:"reader,omitempty"`
+	Reader             string                                `json:"reader"`
 	Inputs             *CreatedScanningDeviceSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                  `json:"lookup"`
 	Offline            bool                                  `json:"offline"`
@@ -23676,6 +23676,7 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
+	Reader             *string                                       `json:"reader,omitempty"`
 	Inputs             *ScanSetupAnswer2SessionsItemSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`
@@ -23809,6 +23810,7 @@ type ScanSetupsCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                                `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                  `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                `json:"letInAgain,omitempty"`
+	Reader             *string                                `json:"reader,omitempty"`
 	Inputs             *ScanSetupsCreateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                  `json:"lookup,omitempty"`
 	Offline            *bool                                  `json:"offline,omitempty"`
@@ -24278,6 +24280,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                                `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                  `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                `json:"letInAgain,omitempty"`
+	Reader             *string                                `json:"reader,omitempty"`
 	Inputs             *ScanSetupsUpdateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                  `json:"lookup,omitempty"`
 	Offline            *bool                                  `json:"offline,omitempty"`
@@ -25392,7 +25395,7 @@ type ScannerSettings struct {
 	RoleWithoutSignIn  string                  `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                    `json:"staffSignIn"`
 	LetInAgain         string                  `json:"letInAgain"`
-	Reader             *string                 `json:"reader,omitempty"`
+	Reader             string                  `json:"reader"`
 	Inputs             *ScannerSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                    `json:"lookup"`
 	Offline            bool                    `json:"offline"`
@@ -25552,6 +25555,7 @@ type ScannersCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                              `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                              `json:"letInAgain,omitempty"`
+	Reader             *string                              `json:"reader,omitempty"`
 	Inputs             *ScannersCreateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                `json:"lookup,omitempty"`
 	Offline            *bool                                `json:"offline,omitempty"`
@@ -25944,6 +25948,7 @@ type ScannersUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                              `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                              `json:"letInAgain,omitempty"`
+	Reader             *string                              `json:"reader,omitempty"`
 	Inputs             *ScannersUpdateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                `json:"lookup,omitempty"`
 	Offline            *bool                                `json:"offline,omitempty"`
@@ -26289,7 +26294,7 @@ type ScanningDeviceSettings struct {
 	RoleWithoutSignIn  string                         `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                           `json:"staffSignIn"`
 	LetInAgain         string                         `json:"letInAgain"`
-	Reader             *string                        `json:"reader,omitempty"`
+	Reader             string                         `json:"reader"`
 	Inputs             *ScanningDeviceSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                           `json:"lookup"`
 	Offline            bool                           `json:"offline"`
@@ -26451,7 +26456,7 @@ type ScanningSessionDetailSettings struct {
 	RoleWithoutSignIn  string                                 `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                   `json:"staffSignIn"`
 	LetInAgain         string                                 `json:"letInAgain"`
-	Reader             *string                                `json:"reader,omitempty"`
+	Reader             string                                 `json:"reader"`
 	Inputs             *ScanningSessionDetailSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             bool                                   `json:"lookup"`
 	Offline            bool                                   `json:"offline"`
@@ -26535,7 +26540,7 @@ type ScanningSessionSettings struct {
 	RoleWithoutSignIn  string                           `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                             `json:"staffSignIn"`
 	LetInAgain         string                           `json:"letInAgain"`
-	Reader             *string                          `json:"reader,omitempty"`
+	Reader             string                           `json:"reader"`
 	Inputs             *ScanningSessionSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             bool                             `json:"lookup"`
 	Offline            bool                             `json:"offline"`
@@ -26644,6 +26649,7 @@ type ScanningSessionsCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
+	Reader             *string                                       `json:"reader,omitempty"`
 	Inputs             *ScanningSessionsCreateParamsSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`
@@ -26876,7 +26882,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
 	RoleWithoutSignIn  string                                                                `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                                                  `json:"staffSignIn"`
 	LetInAgain         string                                                                `json:"letInAgain"`
-	Reader             *string                                                               `json:"reader,omitempty"`
+	Reader             string                                                                `json:"reader"`
 	Inputs             *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                                                  `json:"lookup"`
 	Offline            bool                                                                  `json:"offline"`
@@ -27020,6 +27026,7 @@ type ScanningSessionsDevicesCreateParamsKioskNetwork struct {
 
 type ScanningSessionsDevicesCreateParamsOverrides struct {
 	Flow            *string                                              `json:"flow,omitempty"`
+	Reader          *string                                              `json:"reader,omitempty"`
 	Inputs          *ScanningSessionsDevicesCreateParamsOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                              `json:"direction,omitempty"`
 	Lookup          *bool                                                `json:"lookup,omitempty"`
@@ -27484,7 +27491,7 @@ type ScanningSessionsDevicesSetTypeResponseSettings struct {
 	RoleWithoutSignIn  string                                                 `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                                   `json:"staffSignIn"`
 	LetInAgain         string                                                 `json:"letInAgain"`
-	Reader             *string                                                `json:"reader,omitempty"`
+	Reader             string                                                 `json:"reader"`
 	Inputs             *ScanningSessionsDevicesSetTypeResponseSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                                   `json:"lookup"`
 	Offline            bool                                                   `json:"offline"`
@@ -27620,6 +27627,7 @@ type ScanningSessionsDevicesUpdateParamsKioskNetwork struct {
 
 type ScanningSessionsDevicesUpdateParamsOverrides struct {
 	Flow            *string                                              `json:"flow,omitempty"`
+	Reader          *string                                              `json:"reader,omitempty"`
 	Inputs          *ScanningSessionsDevicesUpdateParamsOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                              `json:"direction,omitempty"`
 	Lookup          *bool                                                `json:"lookup,omitempty"`
@@ -28254,6 +28262,7 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	RoleWithoutSignIn  *string                                           `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                             `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                           `json:"letInAgain,omitempty"`
+	Reader             *string                                           `json:"reader,omitempty"`
 	Inputs             *ScanningSessionsSetupParamsDoorsItemMoreInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                             `json:"lookup,omitempty"`
 	Offline            *bool                                             `json:"offline,omitempty"`
@@ -28415,6 +28424,7 @@ type ScanningSessionsUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
+	Reader             *string                                       `json:"reader,omitempty"`
 	Inputs             *ScanningSessionsUpdateParamsSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`

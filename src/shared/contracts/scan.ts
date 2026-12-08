@@ -86,8 +86,8 @@ export const ScannerSettingsSchema = z.object({
   roleWithoutSignIn: z.enum(['door', 'desk']),
   staffSignIn: z.boolean(),
   letInAgain: z.enum(['anyone', 'manager', 'never']),
-  /** @deprecated Read only, for one deploy (absent reads `none`): no value turns an input off. Writes refuse it; use `inputs`. */
-  reader: z.enum(['none', 'barcode', 'nfc']).default('none'),
+  /** @deprecated Use `inputs`; I5 makes it read-only. The built-in reader: a hand-held's barcode engine or the device's own NFC. External NFC readers are `nfcReader` (`nfc-reader.ts`). */
+  reader: z.enum(['none', 'barcode', 'nfc']).describe('Deprecated: use inputs.'),
   /** Which inputs may read (`scan-inputs.ts`). Absent, or a key absent: `auto`, on when the hardware is there. */
   inputs: ScanInputsSettingsReadSchema.optional(),
   lookup: z.boolean(),
@@ -122,22 +122,20 @@ export const ScannerSettingsSchema = z.object({
   resultFrame: z.boolean().nullable().optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
-/** What a setup or scanner write accepts: the preset key must be in the registry. Strict: `reader` is refused. */
-export const ScannerSettingsWriteSchema = ScannerSettingsSchema.omit({ reader: true })
-  .extend({
-    inputs: ScanInputsSettingsSchema.optional(),
-    tags: ScannerTagsWriteSchema.optional(),
-    display: z
-      .object({
-        arrangement: ArrangementKeyReadSchema.refine(
-          (key): boolean => acceptsArrangementKey(key),
-          'Unknown arrangement',
-        ).optional(),
-        customer: CustomerDisplaySettingsSchema.optional(),
-      })
-      .optional(),
-  })
-  .strict();
+/** What a setup or scanner write accepts: the preset key must be in the registry. */
+export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
+  inputs: ScanInputsSettingsSchema.optional(),
+  tags: ScannerTagsWriteSchema.optional(),
+  display: z
+    .object({
+      arrangement: ArrangementKeyReadSchema.refine(
+        (key): boolean => acceptsArrangementKey(key),
+        'Unknown arrangement',
+      ).optional(),
+      customer: CustomerDisplaySettingsSchema.optional(),
+    })
+    .optional(),
+});
 
 /** An admin names the org in `scope`, as on any scan call. A scanner never sends it. */
 export const ScanUndoRequestSchema = z.strictObject({

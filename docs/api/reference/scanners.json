@@ -130,7 +130,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -197,7 +198,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -269,7 +271,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -345,7 +348,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -444,7 +448,8 @@
             "display": {
               "arrangement": "operator-customer",
               "customer": {}
-            }
+            },
+            "identify": "off"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -526,7 +531,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -604,7 +610,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -672,7 +679,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -739,7 +747,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -911,7 +920,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -978,7 +988,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1151,7 +1162,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -1221,7 +1233,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1398,7 +1411,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "capabilities": {
         "width": 320,
@@ -1574,7 +1588,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "capabilities": {
         "width": 320,
@@ -1748,7 +1763,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1816,7 +1832,8 @@
             "display": {
               "arrangement": "operator-customer",
               "customer": {}
-            }
+            },
+            "identify": "off"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1901,7 +1918,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1987,7 +2005,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -2079,7 +2098,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -2146,7 +2166,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -2450,7 +2471,8 @@
         "display": {
           "arrangement": "operator-customer",
           "customer": {}
-        }
+        },
+        "identify": "off"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -3392,7 +3414,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "capabilities": {
         "width": 320,
@@ -3570,7 +3593,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3637,7 +3661,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -3806,7 +3831,8 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "identify": "off"
+        "identify": "off",
+        "camera": "on"
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3873,7 +3899,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -4164,7 +4191,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -4231,7 +4259,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "identify": "off"
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -4412,7 +4441,8 @@
           "display": {
             "arrangement": "operator-customer",
             "customer": {}
-          }
+          },
+          "identify": "off"
         },
         "type": "scanner",
         "view": {

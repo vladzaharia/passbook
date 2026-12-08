@@ -17035,7 +17035,8 @@
                       "none",
                       "barcode",
                       "nfc"
-                    ]
+                    ],
+                    "description": "Deprecated: use inputs."
                   },
                   "inputs": {
                     "type": "object",
@@ -17270,7 +17271,7 @@
                       "barcode",
                       "nfc"
                     ],
-                    "default": "none"
+                    "description": "Deprecated: use inputs."
                   },
                   "inputs": {
                     "type": "object",
@@ -17497,6 +17498,7 @@
                   "roleWithoutSignIn",
                   "staffSignIn",
                   "letInAgain",
+                  "reader",
                   "lookup",
                   "offline",
                   "dailyAmount"
@@ -17838,7 +17840,7 @@
                   "barcode",
                   "nfc"
                 ],
-                "default": "none"
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -18124,6 +18126,7 @@
               "roleWithoutSignIn",
               "staffSignIn",
               "letInAgain",
+              "reader",
               "lookup",
               "offline",
               "dailyAmount"
@@ -19336,7 +19339,7 @@
               "barcode",
               "nfc"
             ],
-            "default": "none"
+            "description": "Deprecated: use inputs."
           },
           "inputs": {
             "type": "object",
@@ -19577,6 +19580,7 @@
           "roleWithoutSignIn",
           "staffSignIn",
           "letInAgain",
+          "reader",
           "lookup",
           "offline",
           "dailyAmount"
@@ -26680,6 +26684,15 @@
                             "never"
                           ]
                         },
+                        "reader": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "barcode",
+                            "nfc"
+                          ],
+                          "description": "Deprecated: use inputs."
+                        },
                         "inputs": {
                           "type": "object",
                           "properties": {
@@ -26969,8 +26982,7 @@
                           },
                           "additionalProperties": false
                         }
-                      },
-                      "additionalProperties": false
+                      }
                     },
                     "devices": {
                       "type": "array",
@@ -27010,7 +27022,8 @@
                                   "none",
                                   "barcode",
                                   "nfc"
-                                ]
+                                ],
+                                "description": "Deprecated: use inputs."
                               },
                               "inputs": {
                                 "type": "object",
@@ -27617,7 +27630,7 @@
                   "barcode",
                   "nfc"
                 ],
-                "default": "none"
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -27903,6 +27916,7 @@
               "roleWithoutSignIn",
               "staffSignIn",
               "letInAgain",
+              "reader",
               "lookup",
               "offline",
               "dailyAmount"
@@ -28633,7 +28647,8 @@
                   "none",
                   "barcode",
                   "nfc"
-                ]
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -28878,7 +28893,7 @@
                   "barcode",
                   "nfc"
                 ],
-                "default": "none"
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -29105,6 +29120,7 @@
               "roleWithoutSignIn",
               "staffSignIn",
               "letInAgain",
+              "reader",
               "lookup",
               "offline",
               "dailyAmount"
@@ -29528,7 +29544,8 @@
                   "none",
                   "barcode",
                   "nfc"
-                ]
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -29773,7 +29790,7 @@
                   "barcode",
                   "nfc"
                 ],
-                "default": "none"
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -30000,6 +30017,7 @@
               "roleWithoutSignIn",
               "staffSignIn",
               "letInAgain",
+              "reader",
               "lookup",
               "offline",
               "dailyAmount"
@@ -129978,6 +129996,15 @@
                   "never"
                 ]
               },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
+              },
               "inputs": {
                 "type": "object",
                 "properties": {
@@ -131173,8 +131200,7 @@
                   "null"
                 ]
               }
-            },
-            "additionalProperties": false
+            }
           }
         }
       },
@@ -131600,6 +131626,15 @@
                   "never"
                 ]
               },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
+              },
               "inputs": {
                 "type": "object",
                 "properties": {
@@ -132795,8 +132830,7 @@
                   "null"
                 ]
               }
-            },
-            "additionalProperties": false
+            }
           },
           "timeZone": {
             "type": "string",
@@ -133501,6 +133535,15 @@
                   "never"
                 ]
               },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
+              },
               "inputs": {
                 "type": "object",
                 "properties": {
@@ -134696,8 +134739,7 @@
                   "null"
                 ]
               }
-            },
-            "additionalProperties": false
+            }
           },
           "timeZone": {
             "type": "string",
@@ -135573,6 +135615,15 @@
                   "never"
                 ]
               },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
+              },
               "inputs": {
                 "type": "object",
                 "properties": {
@@ -136768,8 +136819,7 @@
                   "null"
                 ]
               }
-            },
-            "additionalProperties": false
+            }
           },
           "watch": {
             "type": [
@@ -137729,6 +137779,15 @@
                         "never"
                       ]
                     },
+                    "reader": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "barcode",
+                        "nfc"
+                      ],
+                      "description": "Deprecated: use inputs."
+                    },
                     "inputs": {
                       "type": "object",
                       "properties": {
@@ -138018,8 +138077,7 @@
                       },
                       "additionalProperties": false
                     }
-                  },
-                  "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -138267,6 +138325,15 @@
                   "manager",
                   "never"
                 ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -138557,8 +138624,7 @@
                 },
                 "additionalProperties": false
               }
-            },
-            "additionalProperties": false
+            }
           },
           "zoneIds": {
             "type": "array",
@@ -138863,6 +138929,15 @@
                   "never"
                 ]
               },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
+              },
               "inputs": {
                 "type": "object",
                 "properties": {
@@ -139152,8 +139227,7 @@
                 },
                 "additionalProperties": false
               }
-            },
-            "additionalProperties": false
+            }
           },
           "zoneIds": {
             "type": "array",
@@ -139411,6 +139485,15 @@
                   "auto",
                   "choose"
                 ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -141770,7 +141853,8 @@
                   "none",
                   "barcode",
                   "nfc"
-                ]
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -142015,7 +142099,7 @@
                   "barcode",
                   "nfc"
                 ],
-                "default": "none"
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -142242,6 +142326,7 @@
               "roleWithoutSignIn",
               "staffSignIn",
               "letInAgain",
+              "reader",
               "lookup",
               "offline",
               "dailyAmount"
@@ -143354,7 +143439,8 @@
                         "none",
                         "barcode",
                         "nfc"
-                      ]
+                      ],
+                      "description": "Deprecated: use inputs."
                     },
                     "inputs": {
                       "type": "object",
@@ -143599,7 +143685,7 @@
                         "barcode",
                         "nfc"
                       ],
-                      "default": "none"
+                      "description": "Deprecated: use inputs."
                     },
                     "inputs": {
                       "type": "object",
@@ -143826,6 +143912,7 @@
                     "roleWithoutSignIn",
                     "staffSignIn",
                     "letInAgain",
+                    "reader",
                     "lookup",
                     "offline",
                     "dailyAmount"
@@ -144141,6 +144228,15 @@
                   "auto",
                   "choose"
                 ]
+              },
+              "reader": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "barcode",
+                  "nfc"
+                ],
+                "description": "Deprecated: use inputs."
               },
               "inputs": {
                 "type": "object",
@@ -257977,7 +258073,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -258048,7 +258145,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -258235,7 +258333,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -258560,7 +258659,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -258631,7 +258731,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -258818,7 +258919,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -259232,7 +259334,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -259303,7 +259406,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -259490,7 +259594,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -259795,7 +259900,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -259866,7 +259972,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -260053,7 +260160,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -260518,7 +260626,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -260589,7 +260698,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -260776,7 +260886,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -261207,7 +261318,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -261278,7 +261390,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -261465,7 +261578,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -261732,7 +261846,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -261803,7 +261918,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -261990,7 +262106,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -262266,7 +262383,8 @@
                           "appearance": "system",
                           "monitorAudience": "public",
                           "sound": false,
-                          "identify": "off"
+                          "identify": "off",
+                          "camera": "on"
                         },
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
@@ -262337,7 +262455,8 @@
                           "appearance": "system",
                           "monitorAudience": "public",
                           "sound": false,
-                          "identify": "off"
+                          "identify": "off",
+                          "camera": "on"
                         },
                         "capabilities": {
                           "width": 320,
@@ -262524,7 +262643,8 @@
                         "display": {
                           "arrangement": "operator-customer",
                           "customer": {}
-                        }
+                        },
+                        "identify": "off"
                       },
                       "type": "scanner",
                       "view": {
@@ -262813,7 +262933,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -262884,7 +263005,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -263071,7 +263193,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -290701,7 +290824,8 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false,
-                      "identify": "off"
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
@@ -290772,7 +290896,8 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false,
-                      "identify": "off"
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "capabilities": {
                       "width": 320,
@@ -293944,7 +294069,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -294102,7 +294228,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -294253,7 +294380,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -294416,7 +294544,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -294582,7 +294711,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -294805,7 +294935,8 @@
                         "display": {
                           "arrangement": "operator-customer",
                           "customer": {}
-                        }
+                        },
+                        "identify": "off"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -295276,7 +295407,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -295685,7 +295817,8 @@
                         "display": {
                           "arrangement": "operator-customer",
                           "customer": {}
-                        }
+                        },
+                        "identify": "off"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -295871,7 +296004,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -296198,7 +296332,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -296386,7 +296521,8 @@
                     "display": {
                       "arrangement": "operator-customer",
                       "customer": {}
-                    }
+                    },
+                    "identify": "off"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -296799,7 +296935,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -296870,7 +297007,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -297057,7 +297195,8 @@
                       "display": {
                         "arrangement": "operator-customer",
                         "customer": {}
-                      }
+                      },
+                      "identify": "off"
                     },
                     "type": "scanner",
                     "view": {
@@ -297388,7 +297527,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -297553,7 +297693,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -297624,7 +297765,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -297905,7 +298047,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -297976,7 +298119,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -298243,7 +298387,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -298314,7 +298459,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -298605,7 +298751,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -298679,7 +298826,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -298967,7 +299115,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "capabilities": {
                     "width": 320,
@@ -299290,7 +299439,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "capabilities": {
                     "width": 320,
@@ -299681,7 +299831,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -299752,7 +299903,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -300009,7 +300161,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -300080,7 +300233,8 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "identify": "off"
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "capabilities": {
                         "width": 320,
@@ -300591,7 +300745,8 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "identify": "off"
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "capabilities": {
                     "width": 320,
