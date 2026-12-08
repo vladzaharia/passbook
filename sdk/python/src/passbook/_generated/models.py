@@ -606,8 +606,10 @@ __all__ = [
     "CreatedScanningDeviceAllowedTypesItem",
     "CreatedScanningDeviceOverrides",
     "CreatedScanningDeviceOverridesDisplay",
+    "CreatedScanningDeviceOverridesInputs",
     "CreatedScanningDeviceSettings",
     "CreatedScanningDeviceSettingsCheckIn",
+    "CreatedScanningDeviceSettingsInputs",
     "CreatedScanningDeviceSettingsTags",
     "CreatedScanningDeviceView",
     "CreatedScanningDeviceViewSuspended",
@@ -3114,11 +3116,13 @@ __all__ = [
     "ScanSetupAnswer2SessionsItemDevicesItem",
     "ScanSetupAnswer2SessionsItemDevicesItemOverrides",
     "ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay",
+    "ScanSetupAnswer2SessionsItemDevicesItemOverridesInputs",
     "ScanSetupAnswer2SessionsItemSettings",
     "ScanSetupAnswer2SessionsItemSettingsCheckIn",
     "ScanSetupAnswer2SessionsItemSettingsCustomer",
     "ScanSetupAnswer2SessionsItemSettingsCustomerVerdict",
     "ScanSetupAnswer2SessionsItemSettingsCustomerVerdictWords",
+    "ScanSetupAnswer2SessionsItemSettingsInputs",
     "ScanSetupAnswer2SessionsItemSettingsTags",
     "ScanSetupAnswer2SessionsItemZonesItem1",
     "ScanSetupAnswer2SessionsItemZonesItem2",
@@ -3166,6 +3170,7 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
+    "ScanSetupsCreateParamsSettingsInputs",
     "ScanSetupsCreateParamsSettingsTags",
     "ScanSetupsCreateResponse",
     "ScanSetupsCreateResponseAccepts1",
@@ -3226,6 +3231,7 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
+    "ScanSetupsUpdateParamsSettingsInputs",
     "ScanSetupsUpdateParamsSettingsTags",
     "ScanSetupsUpdateResponse",
     "ScanSetupsUpdateResponseAccepts1",
@@ -3338,6 +3344,7 @@ __all__ = [
     "ScannerSettings",
     "ScannerSettingsCheckIn",
     "ScannerSettingsDisplay",
+    "ScannerSettingsInputs",
     "ScannerSettingsTags",
     "ScannerStatusChangedEvent",
     "ScannerStatusChangedEventConnection",
@@ -3390,6 +3397,7 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
+    "ScannersCreateParamsSettingsInputs",
     "ScannersCreateParamsSettingsTags",
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
@@ -3453,14 +3461,17 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
+    "ScannersUpdateParamsSettingsInputs",
     "ScannersUpdateParamsSettingsTags",
     "ScannersUpdateResult",
     "ScanningDevice",
     "ScanningDeviceAllowedTypesItem",
     "ScanningDeviceOverrides",
     "ScanningDeviceOverridesDisplay",
+    "ScanningDeviceOverridesInputs",
     "ScanningDeviceSettings",
     "ScanningDeviceSettingsCheckIn",
+    "ScanningDeviceSettingsInputs",
     "ScanningDeviceSettingsTags",
     "ScanningDeviceView",
     "ScanningDeviceViewSuspended",
@@ -3478,6 +3489,7 @@ __all__ = [
     "ScanningSessionDetailSettingsCustomer",
     "ScanningSessionDetailSettingsCustomerVerdict",
     "ScanningSessionDetailSettingsCustomerVerdictWords",
+    "ScanningSessionDetailSettingsInputs",
     "ScanningSessionDetailSettingsTags",
     "ScanningSessionDetailWindow",
     "ScanningSessionSettings",
@@ -3485,6 +3497,7 @@ __all__ = [
     "ScanningSessionSettingsCustomer",
     "ScanningSessionSettingsCustomerVerdict",
     "ScanningSessionSettingsCustomerVerdictWords",
+    "ScanningSessionSettingsInputs",
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
     "ScanningSessionsArchiveResult",
@@ -3497,6 +3510,7 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsCustomer",
     "ScanningSessionsCreateParamsSettingsCustomerVerdict",
     "ScanningSessionsCreateParamsSettingsCustomerVerdictWords",
+    "ScanningSessionsCreateParamsSettingsInputs",
     "ScanningSessionsCreateParamsSettingsTags",
     "ScanningSessionsDevicesBulkSetTypeBody",
     "ScanningSessionsDevicesBulkSetTypeParams",
@@ -3512,9 +3526,11 @@ __all__ = [
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay",
+    "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesInputs",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn",
+    "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView",
     "ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended",
@@ -3567,6 +3583,7 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
+    "ScanningSessionsDevicesCreateParamsOverridesInputs",
     "ScanningSessionsDevicesCreateResult",
     "ScanningSessionsDevicesKioskStatusResponse",
     "ScanningSessionsDevicesKioskStatusResponseHelp",
@@ -3596,9 +3613,11 @@ __all__ = [
     "ScanningSessionsDevicesSetTypeResponseAllowedTypesItem",
     "ScanningSessionsDevicesSetTypeResponseOverrides",
     "ScanningSessionsDevicesSetTypeResponseOverridesDisplay",
+    "ScanningSessionsDevicesSetTypeResponseOverridesInputs",
     "ScanningSessionsDevicesSetTypeResponseResolved",
     "ScanningSessionsDevicesSetTypeResponseSettings",
     "ScanningSessionsDevicesSetTypeResponseSettingsCheckIn",
+    "ScanningSessionsDevicesSetTypeResponseSettingsInputs",
     "ScanningSessionsDevicesSetTypeResponseSettingsTags",
     "ScanningSessionsDevicesSetTypeResponseView",
     "ScanningSessionsDevicesSetTypeResponseViewSuspended",
@@ -3649,6 +3668,7 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
+    "ScanningSessionsDevicesUpdateParamsOverridesInputs",
     "ScanningSessionsDevicesUpdateResult",
     "ScanningSessionsDownloadDoorGuideParams",
     "ScanningSessionsDownloadDoorGuideParamsCards",
@@ -3711,6 +3731,7 @@ __all__ = [
     "ScanningSessionsSetupParamsDoorsItemMoreCustomer",
     "ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdict",
     "ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdictWords",
+    "ScanningSessionsSetupParamsDoorsItemMoreInputs",
     "ScanningSessionsSetupParamsDoorsItemMoreTags",
     "ScanningSessionsSetupParamsDoorsItemScanners1",
     "ScanningSessionsSetupParamsDoorsItemScanners2",
@@ -3731,6 +3752,7 @@ __all__ = [
     "ScanningSessionsUpdateParamsSettingsCustomer",
     "ScanningSessionsUpdateParamsSettingsCustomerVerdict",
     "ScanningSessionsUpdateParamsSettingsCustomerVerdictWords",
+    "ScanningSessionsUpdateParamsSettingsInputs",
     "ScanningSessionsUpdateParamsSettingsTags",
     "ScanningSessionsUpdateResult",
     "ScansListItem3",
@@ -7726,6 +7748,7 @@ class CreatedScanningDeviceAllowedTypesItem(_Model):
 class CreatedScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: CreatedScanningDeviceOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -7740,6 +7763,13 @@ class CreatedScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
 
+class CreatedScanningDeviceOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class CreatedScanningDeviceSettings(_Model):
     checkIn: CreatedScanningDeviceSettingsCheckIn | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -7750,7 +7780,8 @@ class CreatedScanningDeviceSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: CreatedScanningDeviceSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -7774,6 +7805,13 @@ class CreatedScanningDeviceSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+
+class CreatedScanningDeviceSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class CreatedScanningDeviceSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -23454,6 +23492,9 @@ class ScanSessionIdentify(_Model):
 class ScanSessionInputs(_Model):
     nfc: bool | None = None
     externalReaders: bool | None = None
+    camera: bool | None = None
+    barcode: bool | None = None
+    typed: bool | None = None
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
@@ -23662,6 +23703,7 @@ class ScanSetupAnswer2SessionsItemDevicesItem(_Model):
 class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanSetupAnswer2SessionsItemDevicesItemOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -23676,6 +23718,13 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
 
+class ScanSetupAnswer2SessionsItemDevicesItemOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScanSetupAnswer2SessionsItemSettings(_Model):
     checkIn: ScanSetupAnswer2SessionsItemSettingsCheckIn | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -23686,7 +23735,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanSetupAnswer2SessionsItemSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -23729,6 +23778,13 @@ class ScanSetupAnswer2SessionsItemSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanSetupAnswer2SessionsItemSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -23796,7 +23852,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanSetupsCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -23998,6 +24054,13 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model)
     kind: _Literal["text"] | str
     text: str
 
+class ScanSetupsCreateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScanSetupsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
@@ -24189,7 +24252,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanSetupsUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -24390,6 +24453,13 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model)
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
+
+class ScanSetupsUpdateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanSetupsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25122,7 +25192,8 @@ class ScannerSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScannerSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -25151,6 +25222,13 @@ class ScannerSettingsCheckIn(_Model):
 class ScannerSettingsDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
+
+class ScannerSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScannerSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25254,7 +25332,7 @@ class ScannersCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScannersCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -25456,6 +25534,13 @@ class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
 
+class ScannersCreateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScannersCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
@@ -25558,7 +25643,7 @@ class ScannersUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScannersUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -25760,6 +25845,13 @@ class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
 
+class ScannersUpdateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScannersUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
@@ -25818,6 +25910,7 @@ class ScanningDeviceAllowedTypesItem(_Model):
 class ScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningDeviceOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -25832,6 +25925,13 @@ class ScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
 
+class ScanningDeviceOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScanningDeviceSettings(_Model):
     checkIn: ScanningDeviceSettingsCheckIn | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -25842,7 +25942,8 @@ class ScanningDeviceSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningDeviceSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -25866,6 +25967,13 @@ class ScanningDeviceSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+
+class ScanningDeviceSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningDeviceSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25981,7 +26089,8 @@ class ScanningSessionDetailSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionDetailSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -26025,6 +26134,13 @@ class ScanningSessionDetailSettingsCustomerVerdictWords(_Model):
     hold: str | None = None
     desk: str | None = None
 
+class ScanningSessionDetailSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScanningSessionDetailSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
@@ -26049,7 +26165,8 @@ class ScanningSessionSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -26092,6 +26209,13 @@ class ScanningSessionSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -26136,7 +26260,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsCreateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -26179,6 +26303,13 @@ class ScanningSessionsCreateParamsSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsCreateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -26300,6 +26431,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem(_Mod
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -26313,6 +26445,13 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
+
+class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
@@ -26329,7 +26468,8 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -26353,6 +26493,13 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn(_Mode
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+
+class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -26443,7 +26590,7 @@ class ScanningSessionsDevicesCreateParamsKioskNetwork(_Model):
 
 class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesCreateParamsOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -26630,6 +26777,13 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsVal
     kind: _Literal["text"] | str
     text: str
 
+class ScanningSessionsDevicesCreateParamsOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
+
 class ScanningSessionsDevicesKioskStatusResponse(_Model):
     screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "staff_approve", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
     at: int | None
@@ -26787,6 +26941,7 @@ class ScanningSessionsDevicesSetTypeResponseAllowedTypesItem(_Model):
 class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesSetTypeResponseOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -26800,6 +26955,13 @@ class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
 class ScanningSessionsDevicesSetTypeResponseOverridesDisplay(_Model):
     arrangement: str | None = None
     customer: _Dict[str, _Any] | None = None
+
+class ScanningSessionsDevicesSetTypeResponseOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsDevicesSetTypeResponseResolved(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
@@ -26816,7 +26978,8 @@ class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str
     staffSignIn: bool
     letInAgain: _Literal["anyone", "manager", "never"] | str
-    reader: _Literal["none", "barcode", "nfc"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesSetTypeResponseSettingsInputs | None = None
     lookup: bool
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -26840,6 +27003,13 @@ class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+
+class ScanningSessionsDevicesSetTypeResponseSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsDevicesSetTypeResponseSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -26925,7 +27095,7 @@ class ScanningSessionsDevicesUpdateParamsKioskNetwork(_Model):
 
 class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsDevicesUpdateParamsOverridesInputs | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
@@ -27111,6 +27281,13 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsVal
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
+
+class ScanningSessionsDevicesUpdateParamsOverridesInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsDownloadDoorGuideParams(_Model):
     pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
@@ -27430,7 +27607,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsSetupParamsDoorsItemMoreInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -27473,6 +27650,13 @@ class ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsSetupParamsDoorsItemMoreInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -27557,7 +27741,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     roleWithoutSignIn: _Literal["door", "desk"] | str | None = None
     staffSignIn: bool | None = None
     letInAgain: _Literal["anyone", "manager", "never"] | str | None = None
-    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    inputs: ScanningSessionsUpdateParamsSettingsInputs | None = None
     lookup: bool | None = None
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
@@ -27600,6 +27784,13 @@ class ScanningSessionsUpdateParamsSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsUpdateParamsSettingsInputs(_Model):
+    camera: _Literal["auto", "off"] | str | None = None
+    barcode: _Literal["auto", "off"] | str | None = None
+    nfc: _Literal["auto", "off"] | str | None = None
+    nfcExternal: _Literal["auto", "off"] | str | None = None
+    typed: _Literal["auto", "off"] | str | None = None
 
 class ScanningSessionsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None

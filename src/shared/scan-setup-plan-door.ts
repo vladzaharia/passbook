@@ -145,7 +145,8 @@ export function planDoor(door: SetupDoor, i: number, env: DoorPlanEnv): PlannedS
     staffSignIn: scanners.by === 'staff',
     ...(scanners.by === 'anyone' ? { roleWithoutSignIn: scanners.as } : {}),
   };
-  const sessionReader = settings.reader ?? 'none';
+  // Session writes carry no `reader` (I1); a device's marks it for the checks, and `planBodies` drops it.
+  const sessionReader = 'none';
   const devices = (door.devices ?? [{}]).map((d, n) => {
     const layout = d.layout ?? 'phone';
     const reader =

@@ -27,6 +27,7 @@ import {
   staffDeviceFieldsValid,
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
+import { ScanInputsSettingsSchema } from './scan-inputs.ts';
 import { RequirePracticeSchema } from './scan-practice.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
@@ -52,6 +53,7 @@ export {
 export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   flow: true,
   reader: true,
+  inputs: true,
   direction: true,
   lookup: true,
   showPhoto: true,
@@ -60,6 +62,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   display: true,
 })
   .extend({
+    reader: ScannerSettingsSchema.shape.reader.unwrap().optional(), // absent: the session's
     follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
     identify: ScanIdentifySettingSchema.optional(), // absent: the session's
     camera: ScanCameraSettingSchema.optional(), // absent: the session's
@@ -81,9 +84,15 @@ export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ displa
 export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
   customer: SessionCustomerSettingsReadSchema.optional(),
 });
-export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
-  tags: SessionTagRulesWriteSchema.optional(),
-});
+/** Strict: `reader` is read-only and refused. */
+export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.omit({
+  reader: true,
+})
+  .extend({
+    inputs: ScanInputsSettingsSchema.optional(),
+    tags: SessionTagRulesWriteSchema.optional(),
+  })
+  .strict();
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
 /** Dated exceptions, in the session's zone: no spans is closed all day, else that date's own hours. */
 export const SessionDatesSchema = z

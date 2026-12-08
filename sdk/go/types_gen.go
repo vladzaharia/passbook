@@ -4386,6 +4386,7 @@ type CreatedScanningDeviceAllowedTypesItem struct {
 type CreatedScanningDeviceOverrides struct {
 	Flow            *string                                `json:"flow,omitempty"`
 	Reader          *string                                `json:"reader,omitempty"`
+	Inputs          *CreatedScanningDeviceOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                `json:"direction,omitempty"`
 	Lookup          *bool                                  `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                  `json:"showPhoto,omitempty"`
@@ -4402,6 +4403,14 @@ type CreatedScanningDeviceOverridesDisplay struct {
 	Customer    map[string]any `json:"customer,omitempty"`
 }
 
+type CreatedScanningDeviceOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type CreatedScanningDeviceSettings struct {
 	CheckIn            *CreatedScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
 	Direction          *string                               `json:"direction,omitempty"`
@@ -4412,7 +4421,8 @@ type CreatedScanningDeviceSettings struct {
 	RoleWithoutSignIn  string                                `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                  `json:"staffSignIn"`
 	LetInAgain         string                                `json:"letInAgain"`
-	Reader             string                                `json:"reader"`
+	Reader             *string                               `json:"reader,omitempty"`
+	Inputs             *CreatedScanningDeviceSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                  `json:"lookup"`
 	Offline            bool                                  `json:"offline"`
 	WhenOffline        *string                               `json:"whenOffline,omitempty"`
@@ -4437,6 +4447,14 @@ type CreatedScanningDeviceSettingsCheckIn struct {
 	DurationFrom    *string  `json:"durationFrom,omitempty"`
 	Days            *int64   `json:"days,omitempty"`
 	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
+}
+
+type CreatedScanningDeviceSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type CreatedScanningDeviceSettingsTags struct {
@@ -23372,6 +23390,9 @@ type ScanSessionIdentify struct {
 type ScanSessionInputs struct {
 	NFC             *bool `json:"nfc,omitempty"`
 	ExternalReaders *bool `json:"externalReaders,omitempty"`
+	Camera          *bool `json:"camera,omitempty"`
+	Barcode         *bool `json:"barcode,omitempty"`
+	Typed           *bool `json:"typed,omitempty"`
 }
 
 type ScanSessionLevels struct {
@@ -23620,6 +23641,7 @@ type ScanSetupAnswer2SessionsItemDevicesItem struct {
 type ScanSetupAnswer2SessionsItemDevicesItemOverrides struct {
 	Flow            *string                                                  `json:"flow,omitempty"`
 	Reader          *string                                                  `json:"reader,omitempty"`
+	Inputs          *ScanSetupAnswer2SessionsItemDevicesItemOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                                  `json:"direction,omitempty"`
 	Lookup          *bool                                                    `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                                    `json:"showPhoto,omitempty"`
@@ -23636,6 +23658,14 @@ type ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay struct {
 	Customer    map[string]any `json:"customer,omitempty"`
 }
 
+type ScanSetupAnswer2SessionsItemDevicesItemOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScanSetupAnswer2SessionsItemSettings struct {
 	CheckIn            *ScanSetupAnswer2SessionsItemSettingsCheckIn  `json:"checkIn,omitempty"`
 	Direction          *string                                       `json:"direction,omitempty"`
@@ -23646,7 +23676,7 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
-	Reader             *string                                       `json:"reader,omitempty"`
+	Inputs             *ScanSetupAnswer2SessionsItemSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
@@ -23693,6 +23723,14 @@ type ScanSetupAnswer2SessionsItemSettingsCustomerVerdictWords struct {
 	Value *string `json:"value,omitempty"`
 	Hold  *string `json:"hold,omitempty"`
 	Desk  *string `json:"desk,omitempty"`
+}
+
+type ScanSetupAnswer2SessionsItemSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemSettingsTags struct {
@@ -23771,7 +23809,7 @@ type ScanSetupsCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                                `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                  `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                `json:"letInAgain,omitempty"`
-	Reader             *string                                `json:"reader,omitempty"`
+	Inputs             *ScanSetupsCreateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                  `json:"lookup,omitempty"`
 	Offline            *bool                                  `json:"offline,omitempty"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
@@ -24010,6 +24048,14 @@ type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Text string `json:"text"`
 }
 
+type ScanSetupsCreateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScanSetupsCreateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
@@ -24232,7 +24278,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                                `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                  `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                `json:"letInAgain,omitempty"`
-	Reader             *string                                `json:"reader,omitempty"`
+	Inputs             *ScanSetupsUpdateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                  `json:"lookup,omitempty"`
 	Offline            *bool                                  `json:"offline,omitempty"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
@@ -24469,6 +24515,14 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1 struct {
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
+}
+
+type ScanSetupsUpdateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsTags struct {
@@ -25338,7 +25392,8 @@ type ScannerSettings struct {
 	RoleWithoutSignIn  string                  `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                    `json:"staffSignIn"`
 	LetInAgain         string                  `json:"letInAgain"`
-	Reader             string                  `json:"reader"`
+	Reader             *string                 `json:"reader,omitempty"`
+	Inputs             *ScannerSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                    `json:"lookup"`
 	Offline            bool                    `json:"offline"`
 	WhenOffline        *string                 `json:"whenOffline,omitempty"`
@@ -25369,6 +25424,14 @@ type ScannerSettingsCheckIn struct {
 type ScannerSettingsDisplay struct {
 	Arrangement *string        `json:"arrangement,omitempty"`
 	Customer    map[string]any `json:"customer,omitempty"`
+}
+
+type ScannerSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScannerSettingsTags struct {
@@ -25489,7 +25552,7 @@ type ScannersCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                              `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                              `json:"letInAgain,omitempty"`
-	Reader             *string                              `json:"reader,omitempty"`
+	Inputs             *ScannersCreateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                `json:"lookup,omitempty"`
 	Offline            *bool                                `json:"offline,omitempty"`
 	WhenOffline        *string                              `json:"whenOffline,omitempty"`
@@ -25728,6 +25791,14 @@ type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Text string `json:"text"`
 }
 
+type ScannersCreateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScannersCreateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
@@ -25873,7 +25944,7 @@ type ScannersUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                              `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                              `json:"letInAgain,omitempty"`
-	Reader             *string                              `json:"reader,omitempty"`
+	Inputs             *ScannersUpdateParamsSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             *bool                                `json:"lookup,omitempty"`
 	Offline            *bool                                `json:"offline,omitempty"`
 	WhenOffline        *string                              `json:"whenOffline,omitempty"`
@@ -26112,6 +26183,14 @@ type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Text string `json:"text"`
 }
 
+type ScannersUpdateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScannersUpdateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
@@ -26175,6 +26254,7 @@ type ScanningDeviceAllowedTypesItem struct {
 type ScanningDeviceOverrides struct {
 	Flow            *string                         `json:"flow,omitempty"`
 	Reader          *string                         `json:"reader,omitempty"`
+	Inputs          *ScanningDeviceOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                         `json:"direction,omitempty"`
 	Lookup          *bool                           `json:"lookup,omitempty"`
 	ShowPhoto       *bool                           `json:"showPhoto,omitempty"`
@@ -26191,6 +26271,14 @@ type ScanningDeviceOverridesDisplay struct {
 	Customer    map[string]any `json:"customer,omitempty"`
 }
 
+type ScanningDeviceOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScanningDeviceSettings struct {
 	CheckIn            *ScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
 	Direction          *string                        `json:"direction,omitempty"`
@@ -26201,7 +26289,8 @@ type ScanningDeviceSettings struct {
 	RoleWithoutSignIn  string                         `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                           `json:"staffSignIn"`
 	LetInAgain         string                         `json:"letInAgain"`
-	Reader             string                         `json:"reader"`
+	Reader             *string                        `json:"reader,omitempty"`
+	Inputs             *ScanningDeviceSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                           `json:"lookup"`
 	Offline            bool                           `json:"offline"`
 	WhenOffline        *string                        `json:"whenOffline,omitempty"`
@@ -26226,6 +26315,14 @@ type ScanningDeviceSettingsCheckIn struct {
 	DurationFrom    *string  `json:"durationFrom,omitempty"`
 	Days            *int64   `json:"days,omitempty"`
 	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
+}
+
+type ScanningDeviceSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningDeviceSettingsTags struct {
@@ -26354,7 +26451,8 @@ type ScanningSessionDetailSettings struct {
 	RoleWithoutSignIn  string                                 `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                   `json:"staffSignIn"`
 	LetInAgain         string                                 `json:"letInAgain"`
-	Reader             string                                 `json:"reader"`
+	Reader             *string                                `json:"reader,omitempty"`
+	Inputs             *ScanningSessionDetailSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             bool                                   `json:"lookup"`
 	Offline            bool                                   `json:"offline"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
@@ -26403,6 +26501,14 @@ type ScanningSessionDetailSettingsCustomerVerdictWords struct {
 	Desk  *string `json:"desk,omitempty"`
 }
 
+type ScanningSessionDetailSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScanningSessionDetailSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
@@ -26429,7 +26535,8 @@ type ScanningSessionSettings struct {
 	RoleWithoutSignIn  string                           `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                             `json:"staffSignIn"`
 	LetInAgain         string                           `json:"letInAgain"`
-	Reader             string                           `json:"reader"`
+	Reader             *string                          `json:"reader,omitempty"`
+	Inputs             *ScanningSessionSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             bool                             `json:"lookup"`
 	Offline            bool                             `json:"offline"`
 	WhenOffline        *string                          `json:"whenOffline,omitempty"`
@@ -26476,6 +26583,14 @@ type ScanningSessionSettingsCustomerVerdictWords struct {
 	Value *string `json:"value,omitempty"`
 	Hold  *string `json:"hold,omitempty"`
 	Desk  *string `json:"desk,omitempty"`
+}
+
+type ScanningSessionSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionSettingsTags struct {
@@ -26529,7 +26644,7 @@ type ScanningSessionsCreateParamsSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
-	Reader             *string                                       `json:"reader,omitempty"`
+	Inputs             *ScanningSessionsCreateParamsSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
@@ -26576,6 +26691,14 @@ type ScanningSessionsCreateParamsSettingsCustomerVerdictWords struct {
 	Value *string `json:"value,omitempty"`
 	Hold  *string `json:"hold,omitempty"`
 	Desk  *string `json:"desk,omitempty"`
+}
+
+type ScanningSessionsCreateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsCreateParamsSettingsTags struct {
@@ -26712,6 +26835,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem struc
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides struct {
 	Flow            *string                                                                `json:"flow,omitempty"`
 	Reader          *string                                                                `json:"reader,omitempty"`
+	Inputs          *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                                                `json:"direction,omitempty"`
 	Lookup          *bool                                                                  `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                                                  `json:"showPhoto,omitempty"`
@@ -26726,6 +26850,14 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides struct {
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay struct {
 	Arrangement *string        `json:"arrangement,omitempty"`
 	Customer    map[string]any `json:"customer,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved struct {
@@ -26744,7 +26876,8 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
 	RoleWithoutSignIn  string                                                                `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                                                  `json:"staffSignIn"`
 	LetInAgain         string                                                                `json:"letInAgain"`
-	Reader             string                                                                `json:"reader"`
+	Reader             *string                                                               `json:"reader,omitempty"`
+	Inputs             *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                                                  `json:"lookup"`
 	Offline            bool                                                                  `json:"offline"`
 	WhenOffline        *string                                                               `json:"whenOffline,omitempty"`
@@ -26769,6 +26902,14 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn struct
 	DurationFrom    *string  `json:"durationFrom,omitempty"`
 	Days            *int64   `json:"days,omitempty"`
 	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags struct {
@@ -26879,7 +27020,7 @@ type ScanningSessionsDevicesCreateParamsKioskNetwork struct {
 
 type ScanningSessionsDevicesCreateParamsOverrides struct {
 	Flow            *string                                              `json:"flow,omitempty"`
-	Reader          *string                                              `json:"reader,omitempty"`
+	Inputs          *ScanningSessionsDevicesCreateParamsOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                              `json:"direction,omitempty"`
 	Lookup          *bool                                                `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                                `json:"showPhoto,omitempty"`
@@ -27102,6 +27243,14 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValu
 	Text string `json:"text"`
 }
 
+type ScanningSessionsDevicesCreateParamsOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
+}
+
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
 type ScanningSessionsDevicesKioskStatusResponse struct {
@@ -27294,6 +27443,7 @@ type ScanningSessionsDevicesSetTypeResponseAllowedTypesItem struct {
 type ScanningSessionsDevicesSetTypeResponseOverrides struct {
 	Flow            *string                                                 `json:"flow,omitempty"`
 	Reader          *string                                                 `json:"reader,omitempty"`
+	Inputs          *ScanningSessionsDevicesSetTypeResponseOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                                 `json:"direction,omitempty"`
 	Lookup          *bool                                                   `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                                   `json:"showPhoto,omitempty"`
@@ -27308,6 +27458,14 @@ type ScanningSessionsDevicesSetTypeResponseOverrides struct {
 type ScanningSessionsDevicesSetTypeResponseOverridesDisplay struct {
 	Arrangement *string        `json:"arrangement,omitempty"`
 	Customer    map[string]any `json:"customer,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsDevicesSetTypeResponseResolved struct {
@@ -27326,7 +27484,8 @@ type ScanningSessionsDevicesSetTypeResponseSettings struct {
 	RoleWithoutSignIn  string                                                 `json:"roleWithoutSignIn"`
 	StaffSignIn        bool                                                   `json:"staffSignIn"`
 	LetInAgain         string                                                 `json:"letInAgain"`
-	Reader             string                                                 `json:"reader"`
+	Reader             *string                                                `json:"reader,omitempty"`
+	Inputs             *ScanningSessionsDevicesSetTypeResponseSettingsInputs  `json:"inputs,omitempty"`
 	Lookup             bool                                                   `json:"lookup"`
 	Offline            bool                                                   `json:"offline"`
 	WhenOffline        *string                                                `json:"whenOffline,omitempty"`
@@ -27351,6 +27510,14 @@ type ScanningSessionsDevicesSetTypeResponseSettingsCheckIn struct {
 	DurationFrom    *string  `json:"durationFrom,omitempty"`
 	Days            *int64   `json:"days,omitempty"`
 	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsDevicesSetTypeResponseSettingsTags struct {
@@ -27453,7 +27620,7 @@ type ScanningSessionsDevicesUpdateParamsKioskNetwork struct {
 
 type ScanningSessionsDevicesUpdateParamsOverrides struct {
 	Flow            *string                                              `json:"flow,omitempty"`
-	Reader          *string                                              `json:"reader,omitempty"`
+	Inputs          *ScanningSessionsDevicesUpdateParamsOverridesInputs  `json:"inputs,omitempty"`
 	Direction       *string                                              `json:"direction,omitempty"`
 	Lookup          *bool                                                `json:"lookup,omitempty"`
 	ShowPhoto       *bool                                                `json:"showPhoto,omitempty"`
@@ -27674,6 +27841,14 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValu
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
+}
+
+type ScanningSessionsDevicesUpdateParamsOverridesInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
@@ -28079,7 +28254,7 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	RoleWithoutSignIn  *string                                           `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                             `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                           `json:"letInAgain,omitempty"`
-	Reader             *string                                           `json:"reader,omitempty"`
+	Inputs             *ScanningSessionsSetupParamsDoorsItemMoreInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                             `json:"lookup,omitempty"`
 	Offline            *bool                                             `json:"offline,omitempty"`
 	WhenOffline        *string                                           `json:"whenOffline,omitempty"`
@@ -28126,6 +28301,14 @@ type ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdictWords struct {
 	Value *string `json:"value,omitempty"`
 	Hold  *string `json:"hold,omitempty"`
 	Desk  *string `json:"desk,omitempty"`
+}
+
+type ScanningSessionsSetupParamsDoorsItemMoreInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
@@ -28232,7 +28415,7 @@ type ScanningSessionsUpdateParamsSettings struct {
 	RoleWithoutSignIn  *string                                       `json:"roleWithoutSignIn,omitempty"`
 	StaffSignIn        *bool                                         `json:"staffSignIn,omitempty"`
 	LetInAgain         *string                                       `json:"letInAgain,omitempty"`
-	Reader             *string                                       `json:"reader,omitempty"`
+	Inputs             *ScanningSessionsUpdateParamsSettingsInputs   `json:"inputs,omitempty"`
 	Lookup             *bool                                         `json:"lookup,omitempty"`
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
@@ -28279,6 +28462,14 @@ type ScanningSessionsUpdateParamsSettingsCustomerVerdictWords struct {
 	Value *string `json:"value,omitempty"`
 	Hold  *string `json:"hold,omitempty"`
 	Desk  *string `json:"desk,omitempty"`
+}
+
+type ScanningSessionsUpdateParamsSettingsInputs struct {
+	Camera      *string `json:"camera,omitempty"`
+	Barcode     *string `json:"barcode,omitempty"`
+	NFC         *string `json:"nfc,omitempty"`
+	NFCExternal *string `json:"nfcExternal,omitempty"`
+	Typed       *string `json:"typed,omitempty"`
 }
 
 type ScanningSessionsUpdateParamsSettingsTags struct {

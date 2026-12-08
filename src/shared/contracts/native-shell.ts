@@ -7,6 +7,7 @@ import {
   NativeLockChangedEventSchema,
   NativePowerEventSchema,
 } from './native-device-mode.ts';
+import { ScanInputSwitchSchema } from './scan-inputs.ts';
 
 /**
  * Native staff app shell features (wire v2, additive like `scanAck`). Both sides list a feature in
@@ -21,6 +22,7 @@ export const NATIVE_SHELL_FEATURES = [
   'deviceMode',
   'power',
   'brightness',
+  'inputs',
 ] as const;
 export const NativeShellFeatureSchema = z.enum(NATIVE_SHELL_FEATURES);
 export type NativeShellFeature = z.infer<typeof NativeShellFeatureSchema>;
@@ -105,6 +107,17 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
     id: Id,
     level: z.number().min(BRIGHTNESS_MIN).max(1).nullable(),
     rampMs: z.number().int().min(0).max(BRIGHTNESS_MAX_RAMP_MS).optional(),
+  }),
+  /**
+   * The session's resolved input switches (I1), sent on load and on every settings change. The
+   * shell stops its readers for an input that is `off` (Android reader mode for `nfc`). No reply.
+   */
+  z.strictObject({
+    version: Version,
+    op: z.literal('inputs'),
+    barcode: ScanInputSwitchSchema,
+    nfc: ScanInputSwitchSchema,
+    nfcExternal: ScanInputSwitchSchema,
   }),
   NativeDeviceModeOpSchema,
 ]);

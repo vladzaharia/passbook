@@ -38,6 +38,7 @@ const lockedAllowed = new Set([
   'tagSession',
   'tagSessionEnd',
   'brightness',
+  'inputs',
 ]);
 
 describe('device mode op policy', () => {
@@ -181,8 +182,9 @@ describe('brightness in the policy', () => {
     for (const ops of lists) expect(ops).toBe(LOCKED_PROFILE_ALLOWED_OPS);
   });
 
-  it('widens the locked allow-list by brightness and nothing else', () => {
-    expect(LOCKED_PROFILE_ALLOWED_OPS.filter((e) => e !== 'brightness')).toEqual([
+  it('widens the locked allow-list by brightness and inputs and nothing else', () => {
+    // `inputs` only turns readers off, so a locked screen may take it.
+    expect(LOCKED_PROFILE_ALLOWED_OPS.filter((e) => e !== 'brightness' && e !== 'inputs')).toEqual([
       'hello',
       'start',
       'stop',

@@ -87,6 +87,8 @@ describe('presetReplaces', () => {
   it('maps every session setting key to a group, or the guest block', () => {
     for (const key of Object.keys(ScanningSessionSettingsWriteSchema.partial().shape)) {
       if (key === 'customer') continue;
+      // The Inputs group comes with its registry keys (I2) and its Console switches (I5).
+      if (key === 'inputs') continue;
       const leaves = key === 'checkIn' ? CHECK_IN_LEAVES.map((l) => `checkIn.${l}`) : [key];
       for (const path of leaves) expect(groupOfSetting(path), path).toBeTruthy();
     }

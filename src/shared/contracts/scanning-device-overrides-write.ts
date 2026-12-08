@@ -4,10 +4,10 @@ import { ScannerSettingsWriteSchema } from './scan.ts';
 import { SESSION_DEVICE_CAP } from './scan-access.ts';
 import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
 
-/** What a create or an edit of a device's overrides accepts: the layout key must be in the registry. Same keys as `ScanDeviceOverridesSchema`, which reads keep lenient. */
+/** What a create or an edit of a device's overrides accepts: the layout key must be in the registry. Same keys as `ScanDeviceOverridesSchema`, which reads keep lenient, less `reader`, which writes refuse. */
 export const ScanDeviceOverridesWriteSchema = ScannerSettingsWriteSchema.pick({
   flow: true,
-  reader: true,
+  inputs: true,
   direction: true,
   lookup: true,
   showPhoto: true,

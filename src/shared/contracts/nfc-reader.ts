@@ -7,9 +7,11 @@ import {
   type ReaderState,
   ReaderText,
 } from './reader-bridge.ts';
+import type { ScanInputSwitch, ScanInputsSettings } from './scan-inputs.ts';
 
 /** An external NFC reader on a Staff device or a kiosk: the admin's setting, and what the device reports. */
 export const NfcReaderSettingsSchema = z.strictObject({
+  /** @deprecated Read for one deploy: `inputs.nfcExternal` replaces it (`nfcExternalOf`). `false` migrates to `'off'`. */
   use: z.boolean(),
   model: z.enum(['any', 'acr1555u', 'acr1552u']),
   connection: z.enum(['auto', 'usb', 'bluetooth', 'keyboard']),
@@ -45,13 +47,21 @@ export const defaultNfcReaderSettings = (role: NfcReaderRole): NfcReaderSettings
   connection: 'auto',
 });
 
+/** The `inputs.nfcExternal` switch, with the old `use: false` read as `off` until it is dropped. */
+export const nfcExternalOf = (
+  inputs: Pick<ScanInputsSettings, 'nfcExternal'> | undefined,
+  settings: Pick<NfcReaderSettings, 'use'> | undefined,
+): ScanInputSwitch => (inputs?.nfcExternal === 'off' || settings?.use === false ? 'off' : 'auto');
+
 /** One rule for the server and every client: may cards be read from this reader on this device? */
 export function readerMayRead(args: {
   role: NfcReaderRole;
   settings: Pick<NfcReaderSettings, 'use'>;
+  /** The device's resolved inputs; absent until a caller passes them. A kiosk still needs a pin. */
+  inputs?: Pick<ScanInputsSettings, 'nfcExternal'>;
   reader: Pick<ReaderState, 'pinned' | 'pinnedBy'>;
 }): boolean {
-  if (!args.settings.use) return false;
+  if (nfcExternalOf(args.inputs, args.settings) === 'off') return false;
   if (isKioskRole(args.role)) return args.reader.pinned && args.reader.pinnedBy === 'staffMenu';
   return true;
 }

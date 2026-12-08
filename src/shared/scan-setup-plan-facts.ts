@@ -98,7 +98,7 @@ export function planCheckFacts(
       name: d.name,
       role: d.role,
       direction: d.overrides.direction ?? s.settings.direction ?? null,
-      reader: d.overrides.reader ?? s.settings.reader ?? 'none',
+      reader: d.overrides.reader ?? 'none',
     })),
   });
   return {

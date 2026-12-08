@@ -90,7 +90,9 @@ export function DeviceSheet({
     setError('');
     try {
       // A scan surface leaves `follows` out: the server keeps the stored ids, inert, for a flip back.
-      const { follows: _follows, ...scanOverrides } = overrides;
+      // `reader` is read-only since I1; I5 removes its select.
+      const { reader: _reader, ...written } = overrides;
+      const { follows: _follows, ...scanOverrides } = written;
       let next = revision;
       // A layout change is a type change: the type route, never the PATCH.
       if (choice && surface !== stored) {
@@ -105,7 +107,7 @@ export function DeviceSheet({
         ...(name.trim() !== device.name ? { name: name.trim() } : {}),
         ...(input !== storedInput ? { input } : {}),
         ...(JSON.stringify(overrides) !== JSON.stringify(device.overrides)
-          ? { overrides: layout === 'customer' ? overrides : scanOverrides }
+          ? { overrides: layout === 'customer' ? written : scanOverrides }
           : {}),
       };
       if (Object.keys(rest).length > 0) await save.mutateAsync({ ...rest, revision: next });

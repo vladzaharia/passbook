@@ -23,8 +23,9 @@ describe('field registry coverage', () => {
 
   it('covers every stored top-level settings key', () => {
     const shape = ScannerSettingsSchema.shape as Record<string, unknown>;
+    // `inputs.<key>` rows are I2's; I1 adds the stored shape only.
     const missing = Object.keys(shape).filter(
-      (k) => !covered(k) && k !== 'checkIn' && k !== 'display',
+      (k) => !covered(k) && k !== 'checkIn' && k !== 'display' && k !== 'inputs',
     );
     expect(missing, `no registry entry owns: ${missing}`).toEqual([]);
   });

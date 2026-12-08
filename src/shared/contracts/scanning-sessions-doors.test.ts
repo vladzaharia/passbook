@@ -21,7 +21,6 @@ const id = '0190a000-0000-7000-8000-000000000001';
 
 const doorAuto = {
   camera: 'auto',
-  reader: 'auto',
   nfc: 'auto',
   typed: 'auto',
   lookup: 'auto',
@@ -40,12 +39,12 @@ describe('auto on writes', () => {
     expect(ok(ScanningSessionSettingsAutoWriteSchema, {})).toBe(true);
     const old = {
       camera: 'off',
-      reader: 'barcode',
       lookup: false,
       staffSignIn: true,
       flow: 'auto',
     };
     expect(ScanningSessionSettingsAutoWriteSchema.parse(old)).toEqual(old);
+    expect(ok(ScanningSessionSettingsAutoWriteSchema, { reader: 'barcode' })).toBe(false);
   });
 
   it('turns capability inputs off only', () => {
@@ -55,7 +54,7 @@ describe('auto on writes', () => {
   });
 
   it('takes auto on a device, but not the door-only fields', () => {
-    const device = { camera: 'auto', reader: 'auto', nfc: 'off', typed: 'auto', lookup: 'auto' };
+    const device = { camera: 'auto', nfc: 'off', typed: 'auto', lookup: 'auto' };
     expect(ScanDeviceOverridesAutoWriteSchema.parse({ ...device, showPhoto: 'auto' })).toEqual({
       ...device,
       showPhoto: 'auto',
