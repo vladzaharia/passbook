@@ -3,11 +3,22 @@ import type { ScanBecause, ScanHeldBy } from './contracts/scan-settings-because.
 import { AUTO, autoDoorShape } from './contracts/scanning-sessions-doors.ts';
 import { resolveStored, type StoredLevel } from './scan-derive.ts';
 import type { Derived } from './scan-derive-types.ts';
-import { FIELD_KEYS, type FieldEntry, type FieldKey, SCAN_FIELDS } from './scan-field-orders.ts';
+import {
+  FIELD_KEYS,
+  type FieldEntry,
+  type FieldKey,
+  SCAN_FIELDS,
+  strictestOf,
+} from './scan-field-orders.ts';
 
 /**
  * The one resolver of effective scanner settings (DIRECTION §7): org default, then door (session),
  * then device, against the derive table. Server-only: the Console reads its results, never this.
+ *
+ * Accepted codes differ from the live door on purpose (D5, decided for P1-e): here the org, the
+ * session, the device and the template intersect. Today's `acceptedCodesFor` (`accepted-codes.ts`)
+ * takes the org only as the default when no other layer is set, and stays authoritative at the door
+ * until P1-e switches the live path together with the derivations.
  */
 
 /** A level's stored settings exactly as stored (parsed JSON, no schema defaults). */
@@ -21,10 +32,10 @@ export interface ResolveLayers {
   template?: { acceptedCodes?: readonly unknown[] };
   /** What the event admits and its window, by stored path (`checkIn.mode`, `checkIn.validFrom`, ...). */
   event?: RawSettings;
-  /** Staff ceiling: an exposure field named here is held at this value (its off value). */
+  /** Staff ceiling: the most an exposure field may expose; a less exposed value stays. */
   staffCeiling?: Partial<Record<FieldKey, unknown>>;
-  /** Device facts applied after resolution. */
-  facts?: { boundManager?: boolean; orgForcesSignIn?: boolean };
+  /** Device facts applied after resolution. Whether the org forces sign-in is read from `org`. */
+  facts?: { boundManager?: boolean };
 }
 
 export interface ResolvedField {
@@ -46,13 +57,25 @@ export const STORED_ONLY: DerivedSettings = Object.fromEntries(
 /** The paths where a stored `auto` means "derive here". Elsewhere (`flow`, `display.arrangement`) it is a value. */
 const AUTO_PATHS: ReadonlySet<string> = new Set(Object.keys(autoDoorShape));
 
-/** A stored value at a dotted path; `auto` reads as unset where the door contract writes it. */
+/** A level's settings without the `auto` values the door contract writes: they read as unset. */
+export function withoutAuto(raw: RawSettings): RawSettings {
+  return Object.fromEntries(
+    Object.entries(raw).filter(([k, v]) => !(v === AUTO && AUTO_PATHS.has(k))),
+  );
+}
+
+/**
+ * A stored value at a dotted path; `auto` reads as unset where the door contract writes it. A flat
+ * key wins over the nested walk: org settings store `scan.*` keys flat (`contracts/settings.ts`).
+ */
 export function readPath(raw: RawSettings | undefined, path: string): unknown {
   let at: unknown = raw;
-  for (const part of path.split('.')) {
-    if (at === null || typeof at !== 'object' || Array.isArray(at)) return undefined;
-    at = (at as Record<string, unknown>)[part];
-  }
+  if (raw && Object.hasOwn(raw, path)) at = raw[path];
+  else
+    for (const part of path.split('.')) {
+      if (at === null || typeof at !== 'object' || Array.isArray(at)) return undefined;
+      at = (at as Record<string, unknown>)[part];
+    }
   return at === AUTO && AUTO_PATHS.has(path) ? undefined : at;
 }
 
@@ -66,6 +89,9 @@ function readField(field: FieldEntry, raw: RawSettings | undefined): unknown {
   );
   return Object.keys(group).length ? group : undefined;
 }
+
+/** Where the org stores a field under another key than a door's. */
+const ORG_PATHS: Partial<Record<FieldKey, string>> = { acceptedCodes: 'scan.acceptedCodes' };
 
 type Level = 'org' | 'event' | 'session' | 'device' | 'template';
 const SOURCE: Record<Level, Source> = {
@@ -84,7 +110,9 @@ const HELD: Record<Level, ScanHeldBy> = {
 };
 
 function levelsOf(key: FieldKey, field: FieldEntry, layers: ResolveLayers): StoredLevel[] {
-  const out: StoredLevel[] = [{ level: 'org', value: readField(field, layers.org) }];
+  const orgPath = ORG_PATHS[key];
+  const org = orgPath ? readPath(layers.org, orgPath) : readField(field, layers.org);
+  const out: StoredLevel[] = [{ level: 'org', value: org }];
   if (field.doorOnly) out.push({ level: 'event', value: readField(field, layers.event) });
   out.push({ level: 'session', value: readField(field, layers.session) });
   // D6: a door-only field is refused on a device.
@@ -134,13 +162,17 @@ function resolveField(key: FieldKey, derived: Derived, layers: ResolveLayers): R
 function applyFacts(out: ResolvedSettings, layers: ResolveLayers): void {
   for (const [key, ceiling] of Object.entries(layers.staffCeiling ?? {})) {
     const k = key as FieldKey;
-    if (SCAN_FIELDS[k].class !== 'exposure' || ceiling === undefined || same(out[k].value, ceiling))
+    // Unset stays unset: every exposure field's absent value is its least exposed or required.
+    if (SCAN_FIELDS[k].class !== 'exposure' || ceiling === undefined || out[k].value === undefined)
       continue;
-    out[k] = { value: ceiling, source: out[k].source, heldBy: 'staff' };
+    // A ceiling caps: the less exposed of the two, never the ceiling over a closed value.
+    const capped = strictestOf(k, [out[k].value, ceiling]);
+    if (!same(capped, out[k].value))
+      out[k] = { value: capped, source: out[k].source, heldBy: 'staff' };
   }
-  const { boundManager, orgForcesSignIn } = layers.facts ?? {};
+  const orgForcesSignIn = readField(SCAN_FIELDS.staffSignIn, layers.org) === true;
   // D13: a manager's own Personal device skips sign-in unless the org forces it; a door cannot.
-  if (boundManager && !orgForcesSignIn)
+  if (layers.facts?.boundManager && !orgForcesSignIn)
     out.staffSignIn = { value: false, source: 'device', because: 'staff.bound_manager' };
 }
 

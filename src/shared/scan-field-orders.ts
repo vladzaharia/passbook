@@ -5,7 +5,8 @@
  *
  * - capability: the hardware or plan decides; a stored value may only turn it off.
  * - preference: the most specific level wins.
- * - exposure: the most specific level wins, within the plan and staff ceiling.
+ * - exposure: the most specific level wins, within the plan and staff ceiling. Its order runs from
+ *   most exposed to least; a ceiling caps a value at the ceiling's rank, never raises it.
  * - security: the strictest value across all levels wins, by the field's order.
  *
  * Constraints (D5): `acceptedCodes` and `tagTypes` intersect instead of ordering, and a session
@@ -27,7 +28,7 @@ export interface FieldEntry {
   class: FieldClass;
   /** Stored settings paths the field owns, as `ScannerSettingsSchema` and the `scan.*` org keys name them. */
   stored: readonly string[];
-  /** Security: weakest first. A later value is stricter. */
+  /** Security: weakest first, a later value is stricter. Exposure: most exposed first. */
   order?: readonly Value[];
   /** Security: values merge by intersection, not by order. */
   intersect?: true;
@@ -56,7 +57,7 @@ const entry = (
 const capability = (stored: string | readonly string[], off?: Value) =>
   entry('capability', stored, off === undefined ? {} : { off });
 const preference = (stored: string | readonly string[]) => entry('preference', stored);
-const exposure = (stored: string | readonly string[]) => entry('exposure', stored);
+const exposure = (stored: string, order: readonly Value[]) => entry('exposure', stored, { order });
 const doorOnly = (e: FieldEntry): FieldEntry => ({ ...e, doorOnly: true });
 const security = (stored: string | readonly string[], order: readonly Value[]) =>
   entry('security', stored, { order });
@@ -76,10 +77,10 @@ export const SCAN_FIELDS = {
   offline: security('offline', [true, false]),
   whenOffline: security('whenOffline', ['decide', 'list', 'stop']),
   noteSuggestions: preference('scan.noteSuggestions'),
-  lookup: exposure('lookup'),
+  lookup: exposure('lookup', [true, false]),
   lookupLimit: preference('scan.lookupsPerHour'),
   // Staff kinds: identify
-  identify: exposure('identify'),
+  identify: exposure('identify', ['default', 'allowed', 'off']),
   camera: capability('camera', 'off'),
   photo: preference('showPhoto'),
   signInRole: security('roleWithoutSignIn', ['desk', 'door']),
@@ -113,7 +114,7 @@ export const SCAN_FIELDS = {
   sound: preference('sound'),
   buddy: preference('display.customer.buddy'),
   appearance: preference('appearance'),
-  monitorAudience: exposure('monitorAudience'),
+  monitorAudience: exposure('monitorAudience', ['staff', 'public']),
   resultFrame: preference('resultFrame'),
   arrangement: capability('display.arrangement'),
   acceptedCodes: entry('security', 'checkIn.acceptedCodes', { intersect: true }),
@@ -139,14 +140,15 @@ export const FIELD_KEYS = Object.keys(SCAN_FIELDS) as FieldKey[];
 export const fieldClass = (key: FieldKey): FieldClass => SCAN_FIELDS[key].class;
 export const isFieldKey = (key: string): key is FieldKey => Object.hasOwn(SCAN_FIELDS, key);
 
-/** A value's rank in a security field's order: 0 is weakest. -1 when the order does not know it. */
+/** A value's rank in a field's order: 0 is weakest (most exposed). -1 when the order does not know it. */
 const rankOf = (field: FieldEntry, value: unknown): number =>
   (field.order as readonly unknown[] | undefined)?.indexOf(value) ?? -1;
 
 /**
  * The strictest of the values set across levels. An unknown value is stricter than any known one
  * (a stored value this build cannot read never opens a door); `undefined` means unset and is
- * skipped. Intersecting fields (`acceptedCodes`) have no order and are merged by the resolver.
+ * skipped. Intersecting fields (`acceptedCodes`) have no order and are merged by the resolver. On an
+ * exposure field it is the least exposed value.
  */
 export function strictestOf(key: FieldKey, values: readonly unknown[]): unknown {
   const field: FieldEntry = SCAN_FIELDS[key];
@@ -157,7 +159,7 @@ export function strictestOf(key: FieldKey, values: readonly unknown[]): unknown 
     const nums = set as number[];
     return nums.length ? Math.min(...nums) : undefined;
   }
-  if (field.class !== 'security' || !field.order) throw new Error(`${key} has no order`);
+  if (!field.order) throw new Error(`${key} has no order`);
   let held: unknown;
   let heldRank = -2;
   for (const value of set) {

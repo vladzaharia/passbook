@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { acceptedCodesFor } from './accepted-codes.ts';
 import type { Derived } from './scan-derive-types.ts';
-import { emptyIntersections, readPath, resolve, STORED_ONLY } from './scan-resolve.ts';
+import { emptyIntersections, readPath, resolve, STORED_ONLY, withoutAuto } from './scan-resolve.ts';
 
 const derived = (over: Partial<Record<string, Derived>>) => ({ ...STORED_ONLY, ...over });
 
@@ -62,7 +63,7 @@ describe('resolve', () => {
   it('intersects accepted codes across levels and the template', () => {
     const r = resolve(
       {
-        org: { checkIn: { acceptedCodes: ['live', 'typed', 'print'] } },
+        org: { 'scan.acceptedCodes': ['live', 'typed', 'print'] },
         session: { checkIn: { acceptedCodes: ['live', 'typed'] } },
         template: { acceptedCodes: ['live'] },
       },
@@ -74,20 +75,46 @@ describe('resolve', () => {
       because: 'template.codes',
       heldBy: 'template',
     });
+  });
+
+  it('intersects the org with the door (D5), unlike the live acceptedCodesFor until P1-e', () => {
+    const org = ['live'] as const;
+    const door = ['live', 'typed'] as const;
     const levels = resolve(
       {
-        org: { checkIn: { acceptedCodes: ['live'] } },
-        session: { checkIn: { acceptedCodes: ['live', 'typed'] } },
+        org: { 'scan.acceptedCodes': [...org] },
+        session: { checkIn: { acceptedCodes: [...door] } },
       },
       STORED_ONLY,
     );
     expect(levels.acceptedCodes).toMatchObject({ value: ['live'], heldBy: 'org' });
+    // Today's door rule: the org is only the default when no other layer is set.
+    expect(acceptedCodesFor({ org, scanner: door }).kinds).toEqual(['live', 'typed']);
+    expect(acceptedCodesFor({ org }).kinds).toEqual(['live']);
+  });
+
+  it("reads the org's flat scan.* keys (M1)", () => {
+    const org = {
+      'scan.noteSuggestions': [{ id: 'n1', label: 'VIP' }],
+      'scan.badges.enabled': true,
+      'scan.lookupsPerHour': 50,
+      'scan.undoWindowMinutes': 5,
+      'scan.acceptedCodes': ['live', 'print'],
+      checkIn: { acceptedCodes: ['typed'] },
+    };
+    const r = resolve({ org }, STORED_ONLY);
+    expect(r.noteSuggestions).toEqual({ value: org['scan.noteSuggestions'], source: 'org' });
+    expect(r.badgeIn).toEqual({ value: true, source: 'org' });
+    expect(r.lookupLimit.value).toBe(50);
+    expect(r.undoWindow.value).toBe(5);
+    expect(r.acceptedCodes).toEqual({ value: ['live', 'print'], source: 'org' });
+    expect(readPath({ scan: { badges: { enabled: true } } }, 'scan.badges.enabled')).toBe(true);
   });
 
   it('surfaces an empty intersection as a readiness code, never as an open door', () => {
     const r = resolve(
       {
-        org: { checkIn: { acceptedCodes: ['live'] }, tags: { types: ['standard'] } },
+        org: { 'scan.acceptedCodes': ['live'], tags: { types: ['standard'] } },
         session: { checkIn: { acceptedCodes: ['typed'] }, tags: { types: ['vip'] } },
       },
       STORED_ONLY,
@@ -135,7 +162,7 @@ describe('resolve', () => {
     });
   });
 
-  it('holds an exposure field at the staff ceiling', () => {
+  it('caps an exposure field at the staff ceiling, never opens it (H1)', () => {
     const r = resolve({ device: { lookup: true }, staffCeiling: { lookup: false } }, STORED_ONLY);
     expect(r.lookup).toEqual({ value: false, source: 'device', heldBy: 'staff' });
     const under = resolve(
@@ -143,6 +170,29 @@ describe('resolve', () => {
       STORED_ONLY,
     );
     expect(under.lookup).toEqual({ value: false, source: 'device' });
+    for (const level of ['session', 'device'] as const) {
+      const closed = resolve(
+        { [level]: { lookup: false }, staffCeiling: { lookup: true } },
+        STORED_ONLY,
+      );
+      expect(closed.lookup, level).toEqual({ value: false, source: level });
+    }
+    const identify = resolve(
+      { session: { identify: 'off' }, staffCeiling: { identify: 'default' } },
+      STORED_ONLY,
+    );
+    expect(identify.identify.value).toBe('off');
+    const capped = resolve(
+      { session: { identify: 'default' }, staffCeiling: { identify: 'allowed' } },
+      STORED_ONLY,
+    );
+    expect(capped.identify).toMatchObject({ value: 'allowed', heldBy: 'staff' });
+    const audience = resolve(
+      { device: { monitorAudience: 'staff' }, staffCeiling: { monitorAudience: 'public' } },
+      STORED_ONLY,
+    );
+    expect(audience.monitorAudience).toMatchObject({ value: 'public', heldBy: 'staff' });
+    expect(resolve({ staffCeiling: { lookup: true } }, STORED_ONLY).lookup.value).toBeUndefined();
   });
 
   it('applies the bound-manager exemption after resolution, unless the org forces sign-in', () => {
@@ -153,11 +203,26 @@ describe('resolve', () => {
       source: 'device',
       because: 'staff.bound_manager',
     });
+    expect(resolve(door, STORED_ONLY).staffSignIn.value).toBe(true);
+  });
+
+  it('reads whether the org forces sign-in from the org layer, not a caller fact (M3)', () => {
     const forced = resolve(
-      { ...door, org: { staffSignIn: true }, facts: { boundManager: true, orgForcesSignIn: true } },
+      { session: { staffSignIn: true }, org: { staffSignIn: true }, facts: { boundManager: true } },
       STORED_ONLY,
     );
     expect(forced.staffSignIn.value).toBe(true);
-    expect(resolve(door, STORED_ONLY).staffSignIn.value).toBe(true);
+    const orgOnly = resolve(
+      { org: { staffSignIn: true }, facts: { boundManager: true } },
+      STORED_ONLY,
+    );
+    expect(orgOnly.staffSignIn).toMatchObject({ value: true, source: 'org' });
+  });
+
+  it('strips a stored `auto` only where the door contract writes it (M5)', () => {
+    expect(withoutAuto({ reader: 'auto', lookup: 'auto', flow: 'auto', sound: 'on' })).toEqual({
+      flow: 'auto',
+      sound: 'on',
+    });
   });
 });
