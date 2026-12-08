@@ -4389,10 +4389,25 @@
     {
       "code": "IMAGE_BYTES",
       "statuses": [
+        413,
+        422
+      ],
+      "primary": [
+        413,
         422
       ],
       "modules": [
-        "orgs"
+        "orgs",
+        "screen-art"
+      ]
+    },
+    {
+      "code": "IMAGE_FORMAT",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "screen-art"
       ]
     },
     {
@@ -5299,6 +5314,15 @@
         "dev-access",
         "idp",
         "orgs"
+      ]
+    },
+    {
+      "code": "LENGTH_REQUIRED",
+      "statuses": [
+        411
+      ],
+      "modules": [
+        "screen-art"
       ]
     },
     {
@@ -9099,6 +9123,51 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_BLOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_LIVE_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_QUOTA",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "screen-art"
+      ]
+    },
+    {
+      "code": "SCREEN_ART_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "screen-art"
       ]
     },
     {
