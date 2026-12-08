@@ -7,7 +7,6 @@ import {
   type Level,
   type ScreenGallery,
   type ScreenPresetList,
-  type ScreenSettingsQuery,
   type SettingsGateSchema,
   type SettingsGroupView,
   type SettingsView,
@@ -15,20 +14,22 @@ import {
   type SheetLevel,
   VERDICT_STYLE_GALLERY,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { effectiveScenes } from '../../../shared/screen-scenes.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readOrgConfigRevision } from '../settings/repo.ts';
+import { isCustomerScreen } from './customer-screen-settings.ts';
 import { CUSTOMER_GROUPS } from './customer-settings-groups.ts';
 import { deviceLayer, orgLayer, sessionLayer, setupLayer } from './customer-settings-layers.ts';
 import { chainFor, type Layers, type Resolved, resolveKey } from './customer-settings-resolve.ts';
+import { parseSettings } from './dto-console.ts';
 import { kickScreen } from './live.ts';
 import { customerScreenRow, liveOrgScreens } from './repo-customer-screens.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
+import type { ScreenSettingsHandler, ScreenSettingsRead } from './settings-view-port.ts';
 
 type Gate = z.infer<typeof SettingsGateSchema>;
 
@@ -119,12 +120,6 @@ function gateOf(entitlements: Entitlements): Gate {
   return { key, included: isEntitled(entitlements, key), includedFrom: from ?? null };
 }
 
-/**
- * The shape of V1a's `ScreenSettingsHandler` (`settings-view-port.ts`, #1542), typed locally until
- * both land: whichever lands second adds the map line with `satisfies ScreenSettingsHandler`.
- */
-type ScreenSettingsRead = ScreenSettingsQuery & { orgId: string };
-
 async function view(
   ctx: ServiceContext,
   actor: { orgId: string },
@@ -137,13 +132,19 @@ async function view(
   const needsDevice = query.level === 'setup' || query.level === 'device';
   const scanner =
     needsDevice && query.deviceId ? await customerScreenRow(db, orgId, query.deviceId) : null;
-  if (needsDevice && !isCustomerRole(scanner?.device_role))
+  if (
+    needsDevice &&
+    !(scanner && isCustomerScreen(scanner.device_role, parseSettings(scanner.settings)))
+  )
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   // A standalone screen has no session device row; it reads its own scanner row as the setup.
   const device = scanner ? await scanningDeviceRow(db, orgId, scanner.id) : null;
   const sessionId = device ? device.session_id : query.sessionId;
   const standalone = needsDevice && !device;
-  if (query.level === 'session' || (query.level === 'device' && !standalone)) {
+  // The Console saves a standalone screen through the setup route; the device write needs a session device row.
+  if (query.level === 'device' && standalone)
+    throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
+  if (query.level === 'session' || query.level === 'device') {
     const session = sessionId ? await scanningSessionRow(db, orgId, sessionId) : null;
     if (!session)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
@@ -197,7 +198,11 @@ function presets(gallery: ScreenGallery): ScreenPresetList {
   };
 }
 
-export const customerSettingsHandler = { kind: 'customer', view, presets } as const;
+export const customerSettingsHandler = {
+  kind: 'customer',
+  view,
+  presets,
+} as const satisfies ScreenSettingsHandler;
 
 /**
  * After an org `screen.customer.*` write: every live screen of the org re-reads its settings. A screen
@@ -218,7 +223,7 @@ export async function kickCustomerScreens(ctx: ServiceContext, orgId: string): P
   );
   const failed = results.filter((result) => result.status === 'rejected').length;
   if (failed > 0)
-    ctx.log.warn('scan.customer_org_kick_failed', {
+    ctx.log.error('scan.customer_org_kick_failed', {
       orgId,
       count: failed,
       code: 'SCAN_CUSTOMER_ORG_KICK_FAILED',

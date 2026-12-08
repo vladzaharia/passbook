@@ -184,7 +184,7 @@ describe('org defaults reach the screen', () => {
   const group = (view: { groups: { key: string }[] }, key: string) =>
     view.groups.find((g) => g.key === key) as { value: unknown; source: string } | undefined;
 
-  it('a standalone screen with no session row gets its view at setup and device level', async () => {
+  it('a standalone screen with no session row gets its view at setup level, and none at device level', async () => {
     const org = await makeOrg(fx);
     const screen = await makeScanner(fx, {
       orgId: org.id,
@@ -193,14 +193,20 @@ describe('org defaults reach the screen', () => {
     });
     await put(org.id, { 'screen.customer.preset': 'split' });
     const ctx = createServiceContext(appEnv);
-    for (const level of ['setup', 'device'] as const) {
-      const view = await customerSettingsHandler.view(
+    const view = await customerSettingsHandler.view(
+      ctx,
+      { orgId: org.id },
+      { orgId: org.id, kind: 'customer', level: 'setup', deviceId: screen.id },
+    );
+    expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
+    // The Console saves a standalone screen at setup level; the device write needs a session device row.
+    await expect(
+      customerSettingsHandler.view(
         ctx,
         { orgId: org.id },
-        { orgId: org.id, kind: 'customer', level, deviceId: screen.id },
-      );
-      expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
-    }
+        { orgId: org.id, kind: 'customer', level: 'device', deviceId: screen.id },
+      ),
+    ).rejects.toMatchObject({ code: 'SCANNING_DEVICE_NOT_FOUND' });
   });
 
   it('the screen the console serves carries the org default it does not set itself', async () => {
@@ -274,7 +280,6 @@ describe('org defaults reach the screen', () => {
       { level: 'org' },
       { level: 'setup', deviceId: screen.id },
       { level: 'session', sessionId: 'view-session' },
-      { level: 'device', deviceId: screen.id },
     ] as const;
     for (const query of queries) {
       const view = await customerSettingsHandler.view(

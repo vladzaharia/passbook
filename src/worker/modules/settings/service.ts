@@ -45,7 +45,7 @@ export type OrgSettings = z.infer<typeof OrgSettingsSchema>;
 const CACHE_TTL_MS = 5000;
 const cache = new WeakMap<
   D1Database,
-  Map<string, { at: number; values: Record<string, unknown> }>
+  Map<string, { at: number; values: Record<string, unknown>; rows: SettingRow[] }>
 >();
 
 /** Drops cached settings for this isolate (tests, and after every write). */
@@ -53,15 +53,25 @@ export function clearSettingsCache(db?: D1Database): void {
   if (db) cache.delete(db);
 }
 
-async function readScope(ctx: ServiceContext, scope: string): Promise<Record<string, unknown>> {
+async function readScopeEntry(ctx: ServiceContext, scope: string) {
   const now = ctx.clock.now();
   const byScope = cache.get(ctx.env.DB) ?? new Map();
   cache.set(ctx.env.DB, byScope);
   const hit = byScope.get(scope);
-  if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return hit.values;
-  const values = validStored(ctx, scope, await readScopeRows(ctx.env.DB, scope));
-  byScope.set(scope, { at: now, values });
-  return values;
+  if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return hit;
+  const rows = await readScopeRows(ctx.env.DB, scope);
+  const entry = { at: now, values: validStored(ctx, scope, rows), rows };
+  byScope.set(scope, entry);
+  return entry;
+}
+
+async function readScope(ctx: ServiceContext, scope: string): Promise<Record<string, unknown>> {
+  return (await readScopeEntry(ctx, scope)).values;
+}
+
+/** The org's stored rows as written (cached like its settings), for a reader that must see an unreadable value. */
+export async function getOrgScopeRows(ctx: ServiceContext, orgId: string): Promise<SettingRow[]> {
+  return (await readScopeEntry(ctx, `org:${orgId}`)).rows;
 }
 
 /** The org's settings read as a batch statement, or null while a fresh cached value exists. */
@@ -80,10 +90,8 @@ export function primeOrgSettings(ctx: ServiceContext, orgId: string, result: D1R
   const scope = `org:${orgId}`;
   const byScope = cache.get(ctx.env.DB) ?? new Map();
   cache.set(ctx.env.DB, byScope);
-  byScope.set(scope, {
-    at: ctx.clock.now(),
-    values: validStored(ctx, scope, result.results as SettingRow[]),
-  });
+  const rows = result.results as SettingRow[];
+  byScope.set(scope, { at: ctx.clock.now(), values: validStored(ctx, scope, rows), rows });
 }
 
 /** Stored values that still pass their schema; unknown or invalid ones fall back to the default. */

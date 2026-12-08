@@ -149,7 +149,7 @@ describe('Buddy and scenes live in one place', () => {
     const view = await customerSettingsHandler.view(
       kit.ctx,
       { orgId: kit.org.id },
-      { orgId: kit.org.id, kind: 'customer', level: 'device', deviceId: device.id },
+      { orgId: kit.org.id, kind: 'customer', level: 'setup', deviceId: device.id },
     );
     const group = (key: string) => view.groups.find((g) => g.key === key);
     expect(group('buddy')).toMatchObject({ value: true, source: 'setup' });

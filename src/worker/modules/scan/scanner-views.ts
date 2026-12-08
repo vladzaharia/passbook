@@ -32,7 +32,7 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
       .filter((r) => r.kind !== 'display')
       .map((r) => ({ id: r.id, since: dayStartMs(r.timeZone, now) })),
   );
-  const orgDefaults = new Map<string, Promise<Layer>>();
+  const orgDefaults = new Map<string, Promise<Layer | null>>();
   /** A customer screen runs on the org default wherever its own levels leave a field unset. */
   const withOrg = async <T extends { settings: ScannerSettings }>(
     row: ConsoleScannerRow,
@@ -40,8 +40,18 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
     own: ScannerSettings | null,
   ): Promise<T> => {
     if (!isCustomerScreen(row.deviceRole, out.settings)) return out;
-    const org = orgDefaults.get(row.orgId) ?? orgLayer(ctx, row.orgId);
+    const org =
+      orgDefaults.get(row.orgId) ??
+      orgLayer(ctx, row.orgId).catch((): null => {
+        ctx.log.error('scan.customer_list_defaults_failed', {
+          orgId: row.orgId,
+          code: 'SCAN_CUSTOMER_LIST_DEFAULTS_FAILED',
+        });
+        return null;
+      });
     orgDefaults.set(row.orgId, org);
+    const layer = await org;
+    if (layer === null) return out;
     return {
       ...out,
       settings: screenWithOrgDefaults(
@@ -49,7 +59,8 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
         row.orgId,
         out.settings,
         own ? JSON.stringify(own) : row.settings,
-        await org,
+        layer,
+        row.deviceRole,
       ),
     };
   };

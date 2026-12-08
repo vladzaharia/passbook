@@ -1,6 +1,7 @@
 import type { Json } from '../../../shared/contracts/common.ts';
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import type { Level, SheetLevel, Source } from '../../../shared/contracts/scan-settings-view.ts';
+import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { CUSTOMER_DEFAULTS, CUSTOMER_GROUPS } from './customer-settings-groups.ts';
 import { DISPLAY_KEYS, type Layer, settingsLayer } from './customer-settings-layers.ts';
@@ -55,6 +56,7 @@ export function applyOrgDefaults(
   own: Layer,
   org: Layer,
   scenesKilled = false,
+  topLevel = true,
 ): ScannerSettings {
   const layers: Layers = { org, setup: own };
   const chain = chainFor('setup', true);
@@ -67,7 +69,8 @@ export function applyOrgDefaults(
     display[key] = r.value;
     changed = true;
   }
-  for (const key of ['sound', 'appearance'] as const) {
+  // A staff screen with a customer region keeps its own sound and appearance; only display.customer is shared.
+  for (const key of topLevel ? (['sound', 'appearance'] as const) : []) {
     const r = resolveKey(key, chain, layers);
     if (r.source !== 'org') continue;
     out[key] = r.value;
@@ -93,10 +96,12 @@ export const screenWithOrgDefaults = (
   settings: ScannerSettings,
   raw: string,
   org: Layer,
+  deviceRole?: string,
 ): ScannerSettings =>
   applyOrgDefaults(
     settings,
     settingsLayer(ctx, orgId, 'setup', raw),
     org,
     ctx.env.SCREEN_SCENES_ENABLED === '0',
+    deviceRole === undefined || isCustomerRole(deviceRole),
   );
