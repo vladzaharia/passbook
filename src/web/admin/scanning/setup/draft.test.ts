@@ -167,3 +167,15 @@ describe('first draft from what the org has', () => {
     );
   });
 });
+
+describe('Add a Manager fix', () => {
+  it('never invents a name', () => {
+    const d = applyFix(
+      { ...initialDraft('front_desk', 'UTC'), staff: [] },
+      { kind: 'add_staff', role: 'manager' },
+    );
+    expect(d.staff).toHaveLength(1);
+    expect(d.staff[0]?.name).toBe('');
+    expect(stepProblem(d, 'scanners')).toBe('Name every person.');
+  });
+});

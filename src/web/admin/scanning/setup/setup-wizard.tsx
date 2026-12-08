@@ -142,7 +142,13 @@ function Body({
       ? { person: promotable(draft)?.name ?? '' }
       : {}),
   });
-  const fix = (c: ScanSetupCheck) => c.fix && setDraft((d) => (c.fix ? applyFix(d, c.fix) : d));
+  const fix = (c: ScanSetupCheck) => {
+    if (!c.fix) return;
+    // A new Manager has no name yet: the person types it on Who scans.
+    const unnamed = c.fix.kind === 'add_staff' && !promotable(draft);
+    setDraft((d) => (c.fix ? applyFix(d, c.fix) : d));
+    if (unnamed) wizard.go('scanners');
+  };
 
   const zone = draft.timeZone;
   const result = apply.data
