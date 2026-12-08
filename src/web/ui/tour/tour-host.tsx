@@ -22,14 +22,10 @@ import { personKey, setPerson } from '../../lib/person.ts';
 import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
-import {
-  type LessonProgressMap,
-  useLessonProgress,
-  useSetLessonProgress,
-} from '../lesson/progress.ts';
+import { useEndTestOnlyLesson } from '../lesson/end-test-only.ts';
+import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
 import { useLessonResume } from '../lesson/resume.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
-import { useStopTestOnlyLesson } from '../lesson/test-only-stop.ts';
 import { toast } from '../toaster.tsx';
 import {
   mayDismissWelcome,
@@ -57,13 +53,11 @@ export interface ToursApi {
   /** The Tours popover: the top-bar button opens it, and the phone's account menu row. */
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
-  /** The person's lesson progress. */
   lessons: LessonProgressMap;
-  /** The lesson running now. */
   activeLesson: string | null;
-  /** Starts a lesson (Test mode, kit, panel). One guidance at a time: it ends a running tour. */
   /** Whether this person can run the lesson here (scope, capabilities, blocker). */
   canStartLesson: (lessonId: string) => boolean;
+  /** Starts a lesson (Test mode, kit, panel). One guidance at a time: it ends a running tour. */
   startLesson: (
     lessonId: string,
     opts?: { context?: LessonContext | null; resume?: boolean },
@@ -211,24 +205,7 @@ export function TourHost({ children }: { children: ReactNode }) {
 
   const idle = !!lessonsSettled && !!authed && !lesson && !request && !welcome;
   useLessonResume({ idle, orgId, onPlatform, where, lessons, startLesson });
-  const saveLesson = useSetLessonProgress();
-  useStopTestOnlyLesson(
-    lesson?.lessonId ?? null,
-    useCallback(() => {
-      // Ending it for the mode leaves the row `dismissed`, so a stale `started` never restricts later.
-      const id = lesson?.lessonId;
-      const row = id ? lessonsRef.current[id] : undefined;
-      if (id && row)
-        saveLesson(id, {
-          status: 'dismissed',
-          step: row.step,
-          chapter: row.chapter,
-          version: row.version,
-          context: row.context,
-        });
-      setLesson(null);
-    }, [lesson?.lessonId, saveLesson]),
-  );
+  useEndTestOnlyLesson(lesson?.lessonId ?? null, lessonsRef, () => setLesson(null));
 
   const raisePointer = useCallback(() => {
     if (pointerSeen()) return;

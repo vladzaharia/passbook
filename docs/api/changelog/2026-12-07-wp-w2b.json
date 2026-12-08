@@ -7,7 +7,7 @@
       "operationId": "me.getMeTours",
       "op": "GET /api/v1/me/tours",
       "change": "200.items[].context.orgId: field added",
-      "note": ""
+      "note": "Lesson context carries the lesson's org id."
     },
     {
       "key": "PUT /api/v1/me/tours/{tourId} 200.context.orgId: field added",
@@ -15,7 +15,7 @@
       "operationId": "me.putMeToursByTourId",
       "op": "PUT /api/v1/me/tours/{tourId}",
       "change": "200.context.orgId: field added",
-      "note": ""
+      "note": "Lesson context carries the lesson's org id."
     },
     {
       "key": "PUT /api/v1/me/tours/{tourId} body.context.orgId: optional input field added",
@@ -23,7 +23,7 @@
       "operationId": "me.putMeToursByTourId",
       "op": "PUT /api/v1/me/tours/{tourId}",
       "change": "body.context.orgId: optional input field added",
-      "note": ""
+      "note": "Lesson context carries the lesson's org id."
     }
   ]
 }
