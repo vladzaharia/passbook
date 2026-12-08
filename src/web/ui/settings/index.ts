@@ -1,5 +1,6 @@
 export * from './adapter.ts';
 export * from './arrangement-gallery.tsx';
+export * from './brightness-editor.tsx';
 export * from './copy.ts';
 export * from './editors.tsx';
 export * from './effective-lines.tsx';
