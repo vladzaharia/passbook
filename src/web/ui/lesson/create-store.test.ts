@@ -333,7 +333,7 @@ describe('entity checks', () => {
       rows = [{ id: 't2', name: 'Gym' }, ...rows];
       await mutate();
       await tick(130);
-      expect(made.map((m) => m.id)).toEqual(['t1', 't2']);
+      expect(made.map((m) => (m as { id: string }).id)).toEqual(['t1', 't2']);
       expect(store.getSnapshot()?.phase).toBe('passed');
       expect(store.getSnapshot()?.failed).toBe(false);
       store.stop();
