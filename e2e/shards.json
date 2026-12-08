@@ -47,6 +47,7 @@
     "e2e/36-menubar.spec.ts": 6.5,
     "e2e/36-sign-in-strength.spec.ts": 3.8,
     "e2e/37-developer-role.spec.ts": 5.2,
+    "e2e/37-kiosk-scenes-csp.spec.ts": 10.7,
     "e2e/37-production-csp.spec.ts": 10.7,
     "e2e/37-save-to-phone.spec.ts": 9.5,
     "e2e/37-trusted-types.spec.ts": 23.6,
@@ -264,7 +265,8 @@
       "e2e/66-console-nav.spec.ts",
       "e2e/99-kiosk-walkin.spec.ts",
       "e2e/bl20-call-manager.spec.ts",
-      "e2e/rehearsal-design-a-pass.spec.ts"
+      "e2e/rehearsal-design-a-pass.spec.ts",
+      "e2e/37-kiosk-scenes-csp.spec.ts"
     ]
   ]
 }
