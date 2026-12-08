@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
+import { TimeZoneSchema } from '../../../shared/contracts/scan-base.ts';
 
 const NativeTag = z.object({
   uid: TagUidSchema.optional(),
@@ -31,7 +32,7 @@ export const CustomerDisplay = z.object({ supported: z.boolean(), available: z.b
  * The `customerBranding` op. `branding` keeps exactly these three keys (released Android drops the op
  * for any other shape); the zone rides at the op's top level beside `sound`. Extra top-level keys read fine.
  */
-export const CustomerZone = z.string().trim().min(1).max(64);
+export const CustomerZone = TimeZoneSchema;
 export const CustomerBranding = z.strictObject({
   name: z.string().trim().min(1).max(120),
   accent: z

@@ -4,6 +4,7 @@ import { createBrightness } from './brightness.ts';
 import { connectPageBridge } from './page-bridge.ts';
 import { pageShell, resetPageShell } from './page-shell.ts';
 import { createScreenDim } from './screen-dim.ts';
+import { getThermalState, setThermalState } from './thermal-state.ts';
 
 afterEach(() => {
   resetPageShell();
@@ -95,6 +96,16 @@ describe('connectPageBridge', () => {
     expect(sent).toMatchObject({ level: 0.5 });
     n.emit({ event: 'shellResult', id: sent?.id, ok: true });
     await expect(op).resolves.toEqual({ ok: true });
+  });
+
+  it('a ready that drops power clears the held heat and battery reading', () => {
+    const n = native();
+    connectPageBridge(n.bridge, { setTimeout: n.setTimeout });
+    n.emit({ event: 'ready', version: 2, features: ['power'] });
+    setThermalState('slow');
+    expect(getThermalState()).toBe('slow');
+    n.emit({ event: 'ready', version: 2, features: ['brightness'] });
+    expect(getThermalState()).toBe('nominal');
   });
 
   it('featuresChanged fans out once per ready to each reader and subscriber', () => {

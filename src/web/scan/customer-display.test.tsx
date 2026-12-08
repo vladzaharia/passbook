@@ -159,7 +159,7 @@ describe('customer display level 2', () => {
     cleanup();
     const other = setup();
     vi.useFakeTimers({
-      now: Date.parse('2026-12-08T16:00:00Z'),
+      now: Date.parse('2026-12-08T10:00:00Z'),
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
     });
     await other.send({
@@ -170,7 +170,7 @@ describe('customer display level 2', () => {
       display: brightness,
     });
     act(() => void vi.advanceTimersByTime(60_000));
-    expect(other.container.querySelector('[data-testid="mq-sleep"]')).toBeNull();
+    expect(other.container.querySelector('[data-testid="mq-sleep"]')).not.toBeNull();
     vi.useRealTimers();
   });
 

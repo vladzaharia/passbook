@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { STAFF_ACT_COPY } from '../../shared/copy/staff-sheet.ts';
 import { customerDisplayDefaults } from '../../shared/scan-screen-defaults.ts';
@@ -258,6 +259,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const fixture =
     extras.until && scenario === 'in' ? { ...FIXTURE.in, note: undefined } : FIXTURE[scenario];
   const bright = pick(params.get('bright'), ['attract', 'sleep'] as const);
+  const brightClock = useMemo(() => (bright ? brightClockFor(bright) : null), [bright]);
   const brightProps = bright
     ? {
         brightness: {
@@ -277,9 +279,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       rows={ROWS}
       replay={1}
       readingClock={readingClockFor(scenario)}
-      clock={
-        bright ? brightClockFor(bright) : scenario === 'idle-asleep' ? dwelledClock : frozenClock
-      }
+      clock={brightClock ?? (scenario === 'idle-asleep' ? dwelledClock : frozenClock)}
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}

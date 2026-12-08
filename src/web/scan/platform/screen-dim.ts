@@ -3,8 +3,8 @@ export const dimOpacity = (level: number) => 1 - level;
 
 /**
  * The browser fallback for G15 brightness: one fixed, full-viewport, click-through black layer.
- * It sits above the stage (`--scan-z-frame` 13) and below the capsule and sheets (20), so staff
- * never work through a dim. A ramp is an opacity transition only; a verdict has no ramp, and
+ * It mounts inside `.cstage` at z 15, above the stage content and below the staff sheet (20),
+ * so staff never work through a dim. A ramp is an opacity transition only; a verdict has no ramp, and
  * reduced motion never ramps.
  */
 export function createScreenDim(

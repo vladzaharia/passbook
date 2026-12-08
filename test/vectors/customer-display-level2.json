@@ -1396,7 +1396,8 @@
         "branding": null,
         "sound": true,
         "timeZone": "../x"
-      }
+      },
+      "page": "The page reads the unreadable timeZone as absent."
     },
     {
       "name": "overlong timeZone reads as absent, the message passes",
@@ -1408,7 +1409,8 @@
         "branding": null,
         "sound": true,
         "timeZone": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-      }
+      },
+      "page": "The page reads the overlong timeZone as absent."
     },
     {
       "name": "bad status fails the message",

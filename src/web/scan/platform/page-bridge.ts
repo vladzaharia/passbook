@@ -148,6 +148,11 @@ function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: numbe
       } else lastCaps = message;
       if (message.event === 'ready' || Array.isArray(message.features)) {
         shell.setFeatures(version >= 2 ? message.features : []);
+        // A shell that no longer offers `power` leaves no stale heat or battery reading behind.
+        if (
+          !(version >= 2 && Array.isArray(message.features) && message.features.includes('power'))
+        )
+          resetPower();
         flushDeviceModeHint();
       }
       each((r) => r.state(message, newSession));

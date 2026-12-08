@@ -12,10 +12,10 @@ import { pageShell } from '../platform/page-shell.ts';
 import { usePower } from '../platform/thermal-state.ts';
 import { type IdleClock, realClock } from './clock.ts';
 
-/** A role page has no native frame of its own to dim: it never offers the shell. */
 /** The dim layer mounts inside the stage, below the staff sheet, which sits in the same stacking context. */
 const host = () => document.querySelector<HTMLElement>('.cstage') ?? document.body;
 
+/** A role page has no native frame of its own to dim: it never offers the shell. */
 const NO_SHELL = {
   has: () => false,
   brightness: () => Promise.resolve({ ok: false as const, code: 'UNSUPPORTED' as const }),
