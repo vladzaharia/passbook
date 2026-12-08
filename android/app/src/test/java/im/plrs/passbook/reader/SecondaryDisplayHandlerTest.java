@@ -34,6 +34,7 @@ public final class SecondaryDisplayHandlerTest {
         String o = SecondaryDisplayHandler.OBJECT_SCRIPT;
         assertTrue(o.contains("o.hello=function(v){o.hello_=v;}"));
         assertTrue(o.contains("hello_:null"));
+        assertTrue(o.contains("timeZone:null"));
         assertTrue(o.contains("if(window.PassBookCustomerDisplay)return;"));
         assertTrue(CustomerDisplayBridge.deliverScript("{\"status\":\"ready\",\"revision\":1}").contains("var h=d.hello_,"));
     }
