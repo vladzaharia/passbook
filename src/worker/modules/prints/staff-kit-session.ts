@@ -5,6 +5,7 @@ import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
 import { offlineModeOf } from '../../../shared/scan-offline.ts';
+import type { SetupSignal } from '../../../shared/staff-training/module-types.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -14,13 +15,14 @@ import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readValidEventScopes } from '../scan/repo-scope-events.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
-import { dataSignals } from './repo-staff-kit-signals.ts';
+import { dataFacts } from './repo-staff-kit-signals.ts';
 import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { doorEdition } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
 import { accentOf } from './staff-kit-furniture.ts';
 import { kitLogoOf } from './staff-kit-image-load.ts';
+import { orgFacts, withOrgSignals } from './staff-kit-org-facts.ts';
 import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
 
 const hex = (c: Rgb) => `#${[c.r, c.g, c.b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
@@ -95,15 +97,16 @@ export async function loadDoorInput(
   const zone = row.time_zone;
   const now = ctx.clock.now();
   const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
-  const [brand, undo, tpl, events, approvers, fromData, forms, logo] = await Promise.all([
+  const [brand, undo, tpl, events, approvers, fromData, forms, logo, org] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
     templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
     eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
-    dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
+    dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
     acceptedForms(ctx, row.org_id, row.mode, accepted),
     kitLogoOf(ctx, row.org_id),
+    orgFacts(ctx, row.org_id, row.mode),
   ]);
   const body = {
     templates: [
@@ -117,16 +120,20 @@ export async function loadDoorInput(
     offline: offlineModeOf(settings.data),
     modules: effectiveModules(
       req.setup,
-      new Set([
-        ...setupSignals({
-          settings: settings.data,
-          hours: row.hours,
-          eventIds: admits?.eventIds ?? [],
-        }),
-        ...fromData,
-        ...(forms.printDesign ? (['print_design_template'] as const) : []),
-        ...(forms.pickup ? (['pickup_template'] as const) : []),
-      ]),
+      withOrgSignals(
+        new Set<SetupSignal>([
+          ...setupSignals({
+            settings: settings.data,
+            hours: row.hours,
+            eventIds: admits?.eventIds ?? [],
+          }),
+          ...fromData.signals,
+          ...(forms.printDesign ? (['print_design_template'] as const) : []),
+          ...(forms.pickup ? (['pickup_template'] as const) : []),
+        ]),
+        org,
+      ),
+      { ...org.gates, counts: fromData.counts },
     ),
     setup: {
       roles: req.setup.roles,

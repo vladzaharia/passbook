@@ -1,8 +1,7 @@
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import type { KitPrintRequest, TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
 import type { SetupSignal } from '../../../shared/staff-training/module-types.ts';
-import { MODULES } from '../../../shared/staff-training/modules.ts';
-import { PRESET_BY_ID } from '../../../shared/staff-training/presets.ts';
+import { effectiveModuleIds, type TrainingFacts } from '../../../shared/staff-training/resolve.ts';
 
 /** What the session itself shows; template, zone and badge signals come from `dataSignals`. */
 export interface SessionFacts {
@@ -42,18 +41,14 @@ export function setupSignals(f: SessionFacts): Set<SetupSignal> {
   return new Set(on.filter(([, v]) => v).map(([k]) => k));
 }
 
-/** Preset modules, auto-on modules (§7.2) and the ones switched on by hand, minus the ones switched off. */
+/** What the org's plan and the platform settings take away; `effectiveModules` leaves these modules out. */
+export type ModuleGates = Pick<TrainingFacts, 'planOff' | 'planFor' | 'hidden' | 'counts'>;
+
+/** Preset modules, auto-on modules (§7.2) and the ones switched on by hand, minus the ones switched off and the gated ones. */
 export function effectiveModules(
   setup: KitPrintRequest['setup'],
   signals: ReadonlySet<SetupSignal> = new Set(),
+  gates: ModuleGates = {},
 ): TrainingModuleId[] {
-  const preset = PRESET_BY_ID[setup.preset];
-  const auto = MODULES.filter(
-    (m) =>
-      m.autoOn.signals.some((s) => signals.has(s)) ||
-      m.autoOn.setupPresets.some((p) => preset.follows.includes(p)),
-  ).map((m) => m.id);
-  const set = new Set<TrainingModuleId>([...preset.modules, ...auto, ...setup.modulesOn]);
-  for (const m of setup.modulesOff) set.delete(m);
-  return [...set];
+  return effectiveModuleIds(setup, { signals, ...gates });
 }

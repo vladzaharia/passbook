@@ -10,6 +10,7 @@ import { passTemplates } from './repo-staff-kit-practice.ts';
 import { formTemplates } from './repo-staff-kit-signals.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
+import { orgFacts } from './staff-kit-org-facts.ts';
 import { passArtOf } from './staff-kit-practice-art-load.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import { factsOfSettings } from './staff-kit-practice-facts.ts';
@@ -100,6 +101,7 @@ export async function loadPracticeInput(
   codesOf: PracticeCodeSource = kitPracticeCodes,
 ): Promise<PracticeInput> {
   const door = await loadDoorInput(ctx, row, req);
+  const org = await orgFacts(ctx, row.org_id, row.mode);
   const rows = await formTemplates(ctx.env.DB, row.org_id, null);
   const ids = rows.map((r) => r.id);
   const [names, title, codes] = await Promise.all([
@@ -134,6 +136,7 @@ export async function loadPracticeInput(
     paper: req.paper,
     templates,
     codes,
+    approvalMode: org.approvalMode,
     lobby: req.setup.roles.includes('kiosk'),
     facts: factsOfSettings(row.settings),
   };

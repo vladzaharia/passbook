@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
-import { dataSignals } from './repo-staff-kit-signals.ts';
+import { dataFacts, dataSignals } from './repo-staff-kit-signals.ts';
 
 const fixture = scanningSessionsFixture();
 beforeAll(fixture.setup);
@@ -93,5 +93,19 @@ describe('dataSignals', () => {
     expect(await signals(session.id, [])).toEqual([]);
     await link(b, 1);
     expect(await signals(session.id, [])).toEqual(['counted_place', 'several_doors']);
+  });
+
+  it('reads managers from the org staff and counts them', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Signals managers');
+    const before = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, []);
+    expect(before.signals.has('managers_set')).toBe(false);
+    const boss = await kit.staff('manager', 'Boss');
+    const after = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, []);
+    expect(after.signals.has('managers_set')).toBe(true);
+    expect(after.counts.managers_set).toBe(1);
+    await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [boss.id]);
+    const off = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, []);
+    expect(off.signals.has('managers_set')).toBe(false);
   });
 });
