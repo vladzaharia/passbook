@@ -113,4 +113,12 @@ describe('verdict style map', () => {
   it('idle tones resolve to no verdict slot', () => {
     expect(resolveVerdict('v2', 'ready', {})).toBeNull();
   });
+  it('says the words it is given, not the style default', () => {
+    const words = { in: 'Welcome in', out: 'Bye', hold: 'Wait', desk: 'Help here' };
+    expect(resolveVerdict('v2', 'accepted', { words })?.word).toBe('Welcome in');
+    expect(resolveVerdict('v2', 'checkedOut', { words })?.word).toBe('Bye');
+    expect(resolveVerdict('v2', 'attention', { hold: true, words })?.word).toBe('Wait');
+    expect(resolveVerdict('v2', 'rejected', { words })?.word).toBe('Help here');
+    expect(resolveVerdict('v2', 'accepted', {})?.word).toBe('Go');
+  });
 });

@@ -35,6 +35,8 @@ export interface SaveBarProps {
   extra?: ReactNode;
   /** The Rehearsal anchor of the Save button. */
   'data-tour'?: string;
+  /** Inside a sheet: sticks to the bottom of its scroll area instead of the viewport. */
+  contained?: boolean;
 }
 
 /** How one form's save ended. 'refused': field errors show. 'failed': the form already said why. */
@@ -115,9 +117,11 @@ function SaveBarView({
   label = 'Unsaved changes',
   extra,
   'data-tour': tour,
+  contained,
 }: SaveBarProps) {
   const [phase, setPhase] = useState<Phase>(dirty ? 'shown' : 'hidden');
-  const barRef = useBottomBar<HTMLElement>();
+  const shellBar = useBottomBar<HTMLElement>();
+  const barRef = contained ? undefined : shellBar;
   const wasSaving = useRef(false);
   useEffect(() => {
     if (saving) wasSaving.current = true;
@@ -153,7 +157,12 @@ function SaveBarView({
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget && phase === 'closing') setPhase('hidden');
       }}
-      className="wl-bar fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-overlay pb-[env(safe-area-inset-bottom)] shadow-elevation-3 lg:left-60"
+      className={cn(
+        'wl-bar border-t border-border bg-surface-overlay shadow-elevation-3',
+        contained
+          ? 'sticky bottom-0 z-10 -mx-4'
+          : 'fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] lg:left-60',
+      )}
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-safe py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:[--wl-gutter:1.5rem]">
         {/* Phones: the buttons say it; the label stays for screen readers and for "Saved". */}
