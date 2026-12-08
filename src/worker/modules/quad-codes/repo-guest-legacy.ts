@@ -239,6 +239,14 @@ export interface GuestLegacyCursor {
   retry: number;
 }
 
+export const cursorOf = (value: unknown): GuestLegacyCursor => {
+  const c = (value ?? {}) as Partial<GuestLegacyCursor>;
+  return {
+    after: typeof c.after === 'string' ? c.after : '',
+    retry: Number(c.retry) || 0,
+  };
+};
+
 async function writeSystem(
   ctx: ServiceContext,
   key: string,

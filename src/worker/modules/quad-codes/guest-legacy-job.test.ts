@@ -386,6 +386,31 @@ describe('convertGuestLegacy', () => {
     expect(await flag()).not.toBeNull();
   });
 
+  it('refuses the code of a pass found unreadable only in the final check, then finishes', async () => {
+    await resetFlag();
+    const { headers } = await pairKiosk(kit, tpl, {
+      entries: { pass: true, findMe: true, code: true, walkIn: false, leaving: true },
+    });
+    const { pass, code } = await legacyGuestPass();
+    const screenOf = async () =>
+      ((await (await kit.post(headers, '/kiosk/code', { code })).json()) as { screen: string })
+        .screen;
+    await run(db(), "UPDATE pass_versions SET pass_json = 'not json' WHERE pass_id = ?", [pass.id]);
+    await run(
+      db(),
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 0)",
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: '\uffff', retry: 0 })],
+    );
+    await convertGuestLegacy(jobCtx());
+    expect(await screenOf()).toBe('see_desk');
+    expect(await flag()).not.toBeNull();
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
+      [pass.id],
+    );
+  });
+
   it('finishes with a recorded list of 2,600 ids, past the statement limits, and stores no list', async () => {
     await resetFlag();
     const ids = Array.from(

@@ -13,6 +13,11 @@ export async function retireUnreadableGuest(
   ctx: ServiceContext,
   pass: { passId: string; orgId: string; mode: Mode },
 ): Promise<boolean> {
+  ctx.log.warn('passes.guest_legacy_unreadable_pass', {
+    code: 'GUEST_LEGACY_UNREADABLE',
+    orgId: pass.orgId,
+    passId: pass.passId,
+  });
   const db = ctx.env.DB;
   const live = await first<{ id: string }>(
     db,

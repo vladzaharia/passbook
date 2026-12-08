@@ -8,6 +8,7 @@ import { isNotFound, resolveTemplate } from '../passes/template-resolve.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import {
   commitConversions,
+  cursorOf,
   dirtyGuestPage,
   type GuestConversionPlan,
   type GuestLegacyCursor,
@@ -213,13 +214,16 @@ async function commitChunk(ctx: ServiceContext, plans: GuestConversionPlan[]): P
   return converted;
 }
 
-const cursorOf = (value: unknown): GuestLegacyCursor => {
-  const c = (value ?? {}) as Partial<GuestLegacyCursor>;
-  return {
-    after: typeof c.after === 'string' ? c.after : '',
-    retry: Number(c.retry) || 0,
-  };
-};
+/** Stops the guest code of an unreadable pass working, since it can no longer be scrubbed. False when that fails. */
+async function retireUnreadable(ctx: ServiceContext, plan: Unreadable, id: string) {
+  try {
+    await retireUnreadableGuest(ctx, plan);
+    return true;
+  } catch (error) {
+    logFailed(ctx, plan.orgId, id, error);
+    return false;
+  }
+}
 
 /**
  * Minute: moves a guest code still held in a pass's input and stored JSON out of them. A pass with a live
@@ -253,18 +257,7 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
         if (plan === 'retry') retry++;
         else if (plan && 'unreadable' in plan) {
           bad.add(id);
-          ctx.log.warn('passes.guest_legacy_unreadable_pass', {
-            code: 'GUEST_LEGACY_UNREADABLE',
-            orgId: plan.orgId,
-            passId: id,
-          });
-          // Its code can no longer be scrubbed, so it stops working instead.
-          try {
-            await retireUnreadableGuest(ctx, plan);
-          } catch (error) {
-            logFailed(ctx, plan.orgId, id, error);
-            retry++;
-          }
+          if (!(await retireUnreadable(ctx, plan, id))) retry++;
         } else if (plan) plans.push(plan);
       } catch (error) {
         logFailed(ctx, null, id, error);
@@ -283,8 +276,11 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
   let unreadable = 0;
   const isUnreadable = async (id: string) => {
     try {
-      const plan = bad.has(id) ? null : await planOf(ctx, id);
-      if (!bad.has(id) && (!plan || plan === 'retry' || !('unreadable' in plan))) return false;
+      if (!bad.has(id)) {
+        const plan = await planOf(ctx, id);
+        if (!plan || plan === 'retry' || !('unreadable' in plan)) return false;
+        if (!(await retireUnreadable(ctx, plan, id))) return false;
+      }
       unreadable += 1;
       return true;
     } catch (error) {
