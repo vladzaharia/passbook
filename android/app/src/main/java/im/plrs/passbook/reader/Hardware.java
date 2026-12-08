@@ -33,9 +33,13 @@ final class Hardware {
         }
     }
 
-    /** A broadcast-intent scanner counts as a barcode input: the Reader settings action is set, or a vendor engine is present. */
-    static boolean barcodePresent(String barcodeAction, List<Vendor> vendorsPresent) {
-        return (barcodeAction != null && !barcodeAction.isEmpty()) || !vendorsPresent.isEmpty();
+    /** A broadcast-intent scanner counts as a barcode input: the Reader settings action is set, or a vendor scan service is installed (a manufacturer match alone is not enough). */
+    static boolean barcodePresent(String barcodeAction, List<Vendor> vendorsPresent, Set<String> installedPackages) {
+        if (barcodeAction != null && !barcodeAction.isEmpty()) return true;
+        for (Vendor vendor : vendorsPresent) {
+            for (String name : vendor.packages()) if (installedPackages.contains(name)) return true;
+        }
+        return false;
     }
 
     static final List<Vendor> VENDORS = List.of(
