@@ -7,8 +7,10 @@ import {
   StaffPinSchema,
   UpdateScanStaffSchema,
 } from '@/shared/contracts/scanners.ts';
+import { COPY as STAFF_LESSON } from '@/shared/tours/lessons/staff-and-pins/copy.ts';
 import { api } from '@/web/lib/api.ts';
-import { isApiError } from '@/web/lib/errors.ts';
+import { isApiError, UserMessageError } from '@/web/lib/errors.ts';
+import { useMode } from '@/web/lib/mode.ts';
 import {
   ConfirmDialog,
   FormDialog,
@@ -19,6 +21,7 @@ import {
   SwitchRow,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { useDockState } from '@/web/ui/lesson/dock-store.ts';
 import { IDENTIFY_LABEL } from './identify-copy.ts';
 import { issued } from './scanner-api.ts';
 import { type ScanStaff, staffPath } from './staff-dialogs.tsx';
@@ -65,6 +68,9 @@ export function StaffFormDialog({
   onUncertain: () => void;
 }) {
   const roleGroup = useId();
+  // While the Staff and PINs lesson runs, the new person is a practice row: Test only, never a Live sign-in.
+  const practice = useDockState().active === STAFF_LESSON.id;
+  const mode = useMode();
   const [name, setName] = useState(staff?.name ?? '');
   const [role, setRole] = useState<ScanRole>(staff?.role ?? 'door');
   const [camera, setCamera] = useState<CameraChoice>(staff?.cameraDefault ?? 'device');
@@ -96,8 +102,10 @@ export function StaffFormDialog({
         await api.patch(staffPath(staff.id), ScanStaffSchema, body, { query: { orgId } });
         onSaved();
       } else {
+        if (practice && mode !== 'test') throw new UserMessageError(STAFF_LESSON.add.needsTest);
         const created = await api.post('/api/v1/scan-staff', CreatedStaffSchema, {
           ...parsed.data,
+          ...(practice ? { practice: true } : {}),
           ...(camera === 'device' ? {} : { cameraDefault: camera }),
           ...(identify ? { identify } : {}),
         });
@@ -127,7 +135,11 @@ export function StaffFormDialog({
         open
         onOpenChange={(open) => !open && onClose()}
         title={staff ? `Edit ${staff.name}` : 'Add staff'}
-        description="Staff and their PINs are shared across live and test."
+        description={
+          practice && !staff
+            ? STAFF_LESSON.add.dialogNote
+            : 'Staff and their PINs are shared across live and test.'
+        }
         dirty={dirty && !uncertain}
         check={check}
         onSubmit={submit}
@@ -147,6 +159,7 @@ export function StaffFormDialog({
             <Input
               {...props}
               data-autofocus
+              data-tour="st-name"
               value={name}
               maxLength={40}
               placeholder="Sam K."
@@ -166,6 +179,13 @@ export function StaffFormDialog({
               icon={option.icon}
               checked={role === option.value}
               onSelect={() => setRole(option.value)}
+              data-tour={
+                option.value === 'desk'
+                  ? 'st-role-desk'
+                  : option.value === 'manager'
+                    ? 'st-role-manager'
+                    : undefined
+              }
             />
           ))}
         </fieldset>
@@ -191,6 +211,7 @@ export function StaffFormDialog({
           title={`Change ${staff.name}'s role?`}
           description="Their scanner permissions change in both live and test."
           confirmLabel="Change role"
+          data-tour="st-confirm"
           onConfirm={save}
         />
       ) : null}

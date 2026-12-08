@@ -75,6 +75,7 @@ export function SecretReveal({
   savedLabel = 'I saved the secret',
   children,
   className,
+  'data-tour': tour,
 }: {
   fields: readonly SecretField[];
   onDone: () => void;
@@ -84,6 +85,8 @@ export function SecretReveal({
   /** Extra content under the fields (an example request). */
   children?: ReactNode;
   className?: string;
+  /** The lesson target id (`data-tour`), on the saved checkbox and Done row. */
+  'data-tour'?: string;
 }) {
   const [saved, setSaved] = useState(false);
   return (
@@ -99,7 +102,7 @@ export function SecretReveal({
       className={className}
     >
       {children}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3" data-tour={tour}>
         <CheckboxField
           label={savedLabel}
           checked={saved}
