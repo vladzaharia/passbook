@@ -4437,12 +4437,10 @@
               "template": {
                 "name": "Day pass"
               },
-              "because": "baseline",
-              "heldBy": "org"
+              "because": "baseline"
             }
           ],
-          "because": "baseline",
-          "heldBy": "org"
+          "because": "baseline"
         }
       ]
     }

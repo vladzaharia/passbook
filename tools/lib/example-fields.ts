@@ -403,6 +403,8 @@ const RULES: Rule[] = [
       },
     ],
   ],
+  // `heldBy` names the level that holds a security value; other fields leave it out.
+  [/^scanners\./, /(^|\.)groups\[\d+\](\.fields\[\d+\])?\.heldBy$/, OMIT],
   // Only a sample event carries `sample` (webhooks/payload.ts); a real one leaves it out.
   [/^(events|webhooks)\./, /(^|\.items\[\d+\]|\.payload)\.sample$/, OMIT],
   // A capture holds the body exactly as it would have been signed and sent (webhooks/payload.ts).

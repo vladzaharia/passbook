@@ -152254,7 +152254,18 @@
                           "help.managers",
                           "help.admins",
                           "session.recipe",
-                          "template.codes"
+                          "template.codes",
+                          "org.default",
+                          "admits.templates",
+                          "admits.event",
+                          "hours.always",
+                          "hours.org",
+                          "hours.event",
+                          "areas.none",
+                          "areas.capacity",
+                          "type.proposed_scanner",
+                          "type.proposed_operator",
+                          "type.proposed_guest"
                         ]
                       },
                       "heldBy": {
@@ -152299,7 +152310,18 @@
                     "help.managers",
                     "help.admins",
                     "session.recipe",
-                    "template.codes"
+                    "template.codes",
+                    "org.default",
+                    "admits.templates",
+                    "admits.event",
+                    "hours.always",
+                    "hours.org",
+                    "hours.event",
+                    "areas.none",
+                    "areas.capacity",
+                    "type.proposed_scanner",
+                    "type.proposed_operator",
+                    "type.proposed_guest"
                   ]
                 },
                 "heldBy": {
@@ -314706,12 +314728,10 @@
                           "template": {
                             "name": "Day pass"
                           },
-                          "because": "baseline",
-                          "heldBy": "org"
+                          "because": "baseline"
                         }
                       ],
-                      "because": "baseline",
-                      "heldBy": "org"
+                      "because": "baseline"
                     }
                   ]
                 }
