@@ -27,14 +27,21 @@ describe('settings view: because and heldBy', () => {
 
   it('reads auto with a because code, and a held security value', () => {
     const auto = group({ value: 'auto', because: 'device.reported' });
-    const held = group({ key: 'letInAgain', value: 'manager', because: 'level.stricter', heldBy: 'org' });
+    const held = group({
+      key: 'letInAgain',
+      value: 'manager',
+      because: 'level.stricter',
+      heldBy: 'org',
+    });
     const parsed = SettingsViewSchema.parse(view([auto, held]));
     expect(parsed.groups[0]).toMatchObject({ value: 'auto', because: 'device.reported' });
     expect(parsed.groups[1]).toMatchObject({ heldBy: 'org' });
   });
 
   it('carries because and heldBy per row', () => {
-    const fields = [{ key: 'in', source: 'org', value: 'auto', because: 'baseline', heldBy: 'plan' }];
+    const fields = [
+      { key: 'in', source: 'org', value: 'auto', because: 'baseline', heldBy: 'plan' },
+    ];
     expect(SettingsGroupViewSchema.safeParse(group({ fields })).success).toBe(true);
   });
 

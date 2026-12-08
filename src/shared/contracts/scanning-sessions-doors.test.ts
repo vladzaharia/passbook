@@ -38,7 +38,13 @@ describe('auto on writes', () => {
 
   it('keeps every field optional and old values valid', () => {
     expect(ok(ScanningSessionSettingsAutoWriteSchema, {})).toBe(true);
-    const old = { camera: 'off', reader: 'barcode', lookup: false, staffSignIn: true, flow: 'auto' };
+    const old = {
+      camera: 'off',
+      reader: 'barcode',
+      lookup: false,
+      staffSignIn: true,
+      flow: 'auto',
+    };
     expect(ScanningSessionSettingsAutoWriteSchema.parse(old)).toEqual(old);
   });
 

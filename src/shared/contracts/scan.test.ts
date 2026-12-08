@@ -111,7 +111,9 @@ describe('scan contracts', () => {
     expect(ScanSessionSchema.parse({ ...session, proposedType: 'operator' }).proposedType).toBe(
       'operator',
     );
-    expect(ScanSessionSchema.safeParse({ ...session, proposedType: 'monitor' }).success).toBe(false);
+    expect(ScanSessionSchema.safeParse({ ...session, proposedType: 'monitor' }).success).toBe(
+      false,
+    );
     expect(ScanSessionSchema.safeParse({ ...session, resultFrame: 'on' }).success).toBe(false);
     expect(
       ScanSessionSchema.safeParse({
