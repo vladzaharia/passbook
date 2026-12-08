@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import { isSignInErrorCode, type OidcFailure } from '../../../shared/copy/sign-in.ts';
+import { isSignInErrorCode } from '../../../shared/copy/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { envString } from '../../platform/env.ts';
@@ -36,8 +36,9 @@ import {
   type RelyingParty,
   redeemAuthorizationCode,
 } from './oidc-client.ts';
+import { oidcErrorPage, previewResponse, replayLanding } from './oidc-replay.ts';
 import { signInOidc } from './oidc-sign-in.ts';
-import { noAccessPage, oidcFailurePage, signInErrorPage } from './pages.ts';
+import { noAccessPage, signInErrorPage } from './pages.ts';
 import { saveOidcFlow, takeOidcFlow } from './service.ts';
 import { heldStepUpUser, stepUpWrongAccount } from './step-up.ts';
 import { stepUpAttemptOf } from './step-up-attempt.ts';
@@ -68,16 +69,6 @@ export function oidcConfig(env: AppBindings['Bindings']): RelyingParty | null {
 /** The `amr` a native flow must carry: `OIDC_NATIVE_REQUIRE_AMR`, else the web's `OIDC_REQUIRE_AMR`. */
 export function nativeRequiredAmr(env: AppBindings['Bindings']): string | undefined {
   return envString(env, 'OIDC_NATIVE_REQUIRE_AMR') ?? envString(env, 'OIDC_REQUIRE_AMR');
-}
-
-/** A failed round trip: one line and a way back to sign-in that keeps next. */
-function errorPage(
-  c: Context<AppBindings>,
-  failure: OidcFailure,
-  status: 400 | 502,
-  next: string | null,
-) {
-  return c.html(oidcFailurePage(c.var.nonce, failure, next, requestTheme(c)), status);
 }
 
 /** GET /auth/no-access: where a Polaris ID without PassBook access lands (a clean URL). */
@@ -172,6 +163,8 @@ export async function callbackOidc(c: Context<AppBindings>) {
 }
 
 async function runCallback(c: Context<AppBindings>) {
+  const preview = previewResponse(c);
+  if (preview) return preview;
   await enforceRateLimit(c.env, 'RL_LOGIN', `oidc:${clientRatePrefix(c)}`);
   const ctx = serviceContext(c);
   const { code, state, iss, error } = c.req.query();
@@ -184,17 +177,24 @@ async function runCallback(c: Context<AppBindings>) {
     const page = nativeRefusalPage(c.var.nonce, refusal, requestTheme(c));
     return c.html(page.html, page.status);
   };
-  if (!state || !binding) return nativeState ? nativeFail() : errorPage(c, 'cancelled', 400, null);
+  if (!state || !binding)
+    return nativeState
+      ? nativeFail()
+      : (state && (await replayLanding(c, ctx))) || oidcErrorPage(c, 'cancelled', 400, null);
   const rp = oidcConfig(c.env);
   if (!rp) throw new UnavailableError('Sign-in is not configured.', 'OIDC_UNCONFIGURED');
 
   const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
-  if (!flow) return nativeState ? nativeFail() : errorPage(c, 'expired', 400, null);
+  if (!flow)
+    return nativeState
+      ? nativeFail()
+      : ((await replayLanding(c, ctx)) ?? oidcErrorPage(c, 'expired', 400, null));
   // The prefix and the stored kind must agree; the stored kind wins the page, the flow is spent either way.
   if (nativeState !== Boolean(flow.native_id))
-    return flow.native_id ? nativeFail() : errorPage(c, 'expired', 400, null);
+    return flow.native_id ? nativeFail() : oidcErrorPage(c, 'expired', 400, null);
   const next = flow.redirect_path;
-  if (error || !code) return flow.native_id ? nativeFail() : errorPage(c, 'cancelled', 400, next);
+  if (error || !code)
+    return flow.native_id ? nativeFail() : oidcErrorPage(c, 'cancelled', 400, next);
 
   let claims: Record<string, unknown>;
   let discovered: Discovered;
@@ -215,11 +215,11 @@ async function runCallback(c: Context<AppBindings>) {
       ctx.log.error('auth.oidc_network', { error: cause });
       return flow.native_id
         ? nativeFail('NATIVE_UNAVAILABLE')
-        : errorPage(c, 'unavailable', 502, next);
+        : oidcErrorPage(c, 'unavailable', 502, next);
     }
     if (cause instanceof OidcVerifyError || cause instanceof OidcGrantRefusedError) {
       ctx.log.warn('auth.oidc_rejected', { code: 'OIDC_REJECTED', error: cause });
-      return flow.native_id ? nativeFail() : errorPage(c, 'unverified', 400, next);
+      return flow.native_id ? nativeFail() : oidcErrorPage(c, 'unverified', 400, next);
     }
     throw cause;
   }
