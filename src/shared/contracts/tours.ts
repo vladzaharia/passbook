@@ -42,6 +42,8 @@ const ContextId = z
 /** The ids a lesson may be launched with. The service checks each belongs to the current org (RH2). */
 export const LessonContextSchema = z
   .strictObject({
+    /** Set by the server on a Test-only lesson: the org it runs in. */
+    orgId: ContextId.optional(),
     deviceId: ContextId.optional(),
     scannerId: ContextId.optional(),
     sessionId: ContextId.optional(),

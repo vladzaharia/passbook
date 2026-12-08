@@ -5903,6 +5903,12 @@
     "fix": "Fix the session's settings in Live, then sync the kit again.",
     "retryable": false
   },
+  "PRACTICE_ADDRESS_ONLY": {
+    "title": "Practice address only",
+    "when": "An invitation was sent to another address while the invite lesson is running.",
+    "fix": "Invite colleague@example.com, or finish or leave the lesson first.",
+    "retryable": false
+  },
   "PRACTICE_TEST_MODE": {
     "title": "Test mode required",
     "when": "The request was not made in Test mode.",

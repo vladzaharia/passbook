@@ -6860,12 +6860,30 @@
       ]
     },
     {
+      "code": "PRACTICE_ADDRESS_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "PRACTICE_CODES_NOT_FOUND",
       "statuses": [
         404
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6973,7 +6991,8 @@
         409
       ],
       "modules": [
-        "rehearsal"
+        "rehearsal",
+        "tours"
       ]
     },
     {

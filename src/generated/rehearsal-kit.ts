@@ -11,8 +11,8 @@ export const KIT_BUILDERS = {
 /** Worker practice kinds (verify and discard): src/worker/modules/rehearsal/kinds/<kind>.ts. */
 export const PRACTICE_KINDS = {
   "api-key": () => import('../worker/modules/rehearsal/kinds/api-key.ts'),
-  "broadcast": () => import('../worker/modules/rehearsal/kinds/broadcast.ts'),
-  "message-rule": () => import('../worker/modules/rehearsal/kinds/message-rule.ts'),
+  "import-pass": () => import('../worker/modules/rehearsal/kinds/import-pass.ts'),
+  "invite": () => import('../worker/modules/rehearsal/kinds/invite.ts'),
   "pass": () => import('../worker/modules/rehearsal/kinds/pass.ts'),
   "scan-device": () => import('../worker/modules/rehearsal/kinds/scan-device.ts'),
   "scan-staff": () => import('../worker/modules/rehearsal/kinds/scan-staff.ts'),

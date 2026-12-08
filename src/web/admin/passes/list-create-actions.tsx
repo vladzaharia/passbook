@@ -7,7 +7,7 @@ export function CreateActions({ variant }: { variant: 'primary' | 'outline' }) {
   return (
     <>
       <DescribeLink />
-      <Button asChild variant="outline" iconStart={<Upload aria-hidden />}>
+      <Button asChild variant="outline" iconStart={<Upload aria-hidden />} data-tour="im-open">
         <Link to="/admin/passes/import">Import</Link>
       </Button>
       <Button asChild variant="outline" iconStart={<ImagePlus aria-hidden />}>
