@@ -189,6 +189,7 @@ export function addEventArchive(
     out.push(
       g.update('scanners', {
         set: { event_id: null, settings: closedOpen(scanner.settings), updated_at: maxNow(now) },
+        inc: ['setup_revision'],
         where: { id: scanner.id },
       }),
     );
@@ -258,6 +259,7 @@ export function addEventAssign(
       g.update('scanners', {
         tag: RACE_EVENT_ASSIGN,
         set: { event_id: eventId, updated_at: maxNow(now) },
+        inc: ['setup_revision'],
         where: { id: inList(ids.slice(at, at + 20)) },
         returning: ['id'],
       }),

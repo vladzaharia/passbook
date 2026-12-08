@@ -30,6 +30,7 @@ export async function listSetups(
           ? { id: meta.admin_user_id, name: meta.admin_name ?? 'Admin' }
           : null,
         watch: watchOf(meta ?? null),
+        revision: meta?.revision ?? 0,
       };
     }),
   };
@@ -46,5 +47,6 @@ export async function setupView(ctx: ServiceContext, id: string) {
       ? { id: meta.admin_user_id, name: meta.admin_name ?? 'Admin' }
       : null,
     watch: watchOf(meta),
+    revision: meta?.revision ?? 0,
   };
 }
