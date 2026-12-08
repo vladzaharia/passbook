@@ -4,11 +4,17 @@
       "pass_events:93fa910529e3"
     ],
     "src/worker/modules/auth/repo-sessions.ts": [
+      "nfc_tag_jobs:1cd68369df7d",
       "nfc_tag_jobs:95c103dc03f9",
       "scan_staff:55102f65ada7",
+      "scan_staff:bbcdd2be1068",
+      "scanners:0b6bc79631f5",
       "scanners:93772cb988c6",
       "sessions:52e6852de8c6",
       "sessions:70917955b048",
+      "sessions:73cf50e09f4f",
+      "sessions:78e8426fba69",
+      "sessions:7ac36ae6b42f",
       "sessions:b0a06a56c10d",
       "sessions:bc3585af752c",
       "sessions:d0c2564ed9b5",

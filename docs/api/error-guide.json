@@ -6185,9 +6185,15 @@
     "fix": "Sign in with Polaris ID and try again.",
     "retryable": false
   },
+  "ORG_SSO_DOMAIN_TAKEN": {
+    "title": "Domain already verified",
+    "when": "Another org has already verified this domain.",
+    "fix": "Remove the domain or have the other org release it.",
+    "retryable": false
+  },
   "ORG_SSO_SECRET_REQUIRED": {
     "title": "Client secret needed",
-    "when": "The first save of the org sign-on config had no client secret.",
+    "when": "The first save of the org sign-on config, or a change of issuer or client id, had no client secret.",
     "fix": "Send clientSecret.",
     "retryable": false
   },

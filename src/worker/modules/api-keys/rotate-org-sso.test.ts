@@ -3,8 +3,8 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, makeSession } from '../../../../test/helpers/index.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import type { ApiKeyAuthority } from './access.ts';
-import { f, h, member, org, setup, teardown } from './test-kit.ts';
 import { rotateApiKey } from './service-rotate.ts';
+import { f, h, member, org, setup, teardown } from './test-kit.ts';
 
 beforeEach(setup);
 afterEach(teardown);

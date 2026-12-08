@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { ORG_SSO_DOMAIN_WINDOW_MS } from '../../../shared/contracts/org-sso.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { f, h, member, org, other, setup, teardown } from '../api-keys/test-kit.ts';
-import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { dnsSeam } from './dns.ts';
 import { checkOrgSsoDomains } from './jobs.ts';
 
