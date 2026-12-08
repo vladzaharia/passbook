@@ -219,6 +219,44 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertEqual(emitter.events.first?["id"] as? String, "tag-1")
     }
 
+    func testTagReadWhileAnExternalWriteIsOpenSaysBusyWithItsId() {
+        arm()
+        for transport in [SessionTransport.usb, .bluetooth] {
+            hardware.setExternalWriting(transport, true)
+            send("tagRead", ["id": "tag-1", "prompt": "Hold", "timeoutMs": 1000])
+            XCTAssertEqual(names(), ["busy"])
+            XCTAssertEqual(emitter.events.first?["id"] as? String, "tag-1")
+            hardware.setExternalWriting(transport, false)
+            emitter.events.removeAll()
+        }
+    }
+
+    func testTagReadWhileABuiltInSessionIsOpenSaysBusyWithItsId() {
+        arm()
+        hardware.tagSessionActive = true
+        send("tagRead", ["id": "tag-1", "prompt": "Hold", "timeoutMs": 1000])
+        XCTAssertEqual(names(), ["busy"])
+        XCTAssertEqual(emitter.events.first?["id"] as? String, "tag-1")
+    }
+
+    func testTagReadOpensTheSheetOnlyOnARequestAndNeverBeforeOne() {
+        nonisolated(unsafe) var opened: [String] = []
+        hardware.nfcAvailable = { true }
+        hardware.tagReadingAvailable = { true }
+        hardware.startTagReader = { id, _, _ in opened.append(id) }
+        arm()
+        hardware.setNFCReading(false)
+        hardware.onChange?()
+        hardware.stop()
+        hardware.start()
+        XCTAssertTrue(opened.isEmpty)
+        send("tagRead", ["id": "tag-1", "prompt": "Hold", "timeoutMs": 1000])
+        XCTAssertEqual(opened, ["tag-1"])
+        hardware.onCancelled?()
+        hardware.onTag?("tag-1", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: nil))
+        XCTAssertEqual(opened, ["tag-1"])
+    }
+
     func testTagsAreEnabledOnlyForWireV2() {
         hello(version: 1)
         XCTAssertFalse(hardware.tagsEnabled)
@@ -260,6 +298,20 @@ final class BridgeBehaviorTests: XCTestCase {
         send("nfcRead")
         XCTAssertEqual(names(), ["cancelled"])
         XCTAssertTrue(starts.tag().isEmpty)
+    }
+
+    func testNfcReadEndsCancelledWhileAnExternalWriteIsOpen() {
+        for tagReading in [true, false] {
+            let starts = recordNFCStarts()
+            hardware.tagReadingAvailable = { tagReading }
+            arm()
+            hardware.setExternalWriting(.bluetooth, true)
+            send("nfcRead")
+            XCTAssertEqual(names(), ["cancelled"])
+            XCTAssertTrue(starts.tag().isEmpty)
+            XCTAssertEqual(starts.legacy(), 0)
+            hardware.setExternalWriting(.bluetooth, false)
+        }
     }
 
     func testNfcReadEndsCancelledWhileAScanIsInFlight() {

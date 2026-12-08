@@ -69,6 +69,18 @@ adb logcat -c && adb logcat -s PassBook:V
 | Abort before the tap | The sheet or overlay closes and the job shows aborted |
 | Refused on BLE (ACR1555U or any Bluetooth reader) | The Console does not offer that device for Key tags |
 
+## 2a. NFC sheet under the camera (iPhone)
+
+Open Read NFC on the scanner page with the camera live, so the preview runs behind the sheet.
+
+| Check | Pass condition |
+| --- | --- |
+| Preview while the sheet is up | Record: does the camera preview freeze (yes or no)? |
+| Cancel the sheet | The page leaves the reading state and the camera decodes a QR within 1 s |
+| Sheet times out (60 s, no tag) | Same: the camera decodes again within 1 s |
+| Tag read | The scan shows its verdict and the camera decodes the next QR within 1 s |
+| Keyboard wedge or Bluetooth reader read while the sheet is up | Record: does the read still arrive (yes or no)? |
+
 ## 3. Screen brightness (G15)
 
 Waits for #1555 and #1546 on main. Run only on a build that contains both.

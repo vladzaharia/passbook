@@ -38,7 +38,10 @@ final class ScannerHardware {
 
     private var cachedCameras: [HardwareMap.Camera]?
     var tagSessionActive = false
-    var tagReading: Bool { TagReader.isActive || tagSessionActive }
+    /// Writes and keying on the external transports; the built-in ones arrive as `tagSessionActive`.
+    private(set) var exclusivity = ReaderExclusivity()
+    var tagReading: Bool { !exclusivity.allowsTagRead(sheetOpen: TagReader.isActive || tagSessionActive) }
+    func setExternalWriting(_ transport: SessionTransport, _ active: Bool) { exclusivity.setWriting(transport, active) }
 
     deinit { keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) } }
 
