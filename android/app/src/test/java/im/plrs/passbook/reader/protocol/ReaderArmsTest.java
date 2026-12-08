@@ -172,4 +172,28 @@ public final class ReaderArmsTest {
         arms.forget("r-1");
         assertEquals(Intent.READ, arms.intent("r-1", NOW));
     }
+
+    @Test public void forgettingAnArmedReaderClosesTheWindow() {
+        ReaderArms arms = new ReaderArms();
+        arms.arm("r-1", Intent.WRITE, "h", NOW + 60_000, NOW, NOW);
+        verified(arms, "r-1", "h");
+        assertNotNull(arms.writer(NOW));
+        arms.forget("r-1");
+        assertNull(arms.writer(NOW));
+        assertEquals(0, arms.windowLeft(NOW));
+    }
+
+    @Test public void changeListenerFiresOnArmDropAndExpiry() {
+        ReaderArms arms = new ReaderArms();
+        int[] fired = {0};
+        arms.onChange(() -> fired[0]++);
+        arms.arm("r-1", Intent.WRITE, "h", NOW + 60_000, NOW, NOW);
+        verified(arms, "r-1", "h");
+        int afterArm = fired[0];
+        assertTrue(afterArm > 0);
+        assertEquals(60_000, arms.windowLeft(NOW));
+        assertNull(arms.writer(NOW + 60_001));
+        assertTrue("expiry notifies", fired[0] > afterArm);
+        assertEquals(0, arms.windowLeft(NOW + 60_001));
+    }
 }

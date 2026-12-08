@@ -22,6 +22,13 @@ public final class ReaderArms {
     private boolean verified;
     private TagLock lock = TagLock.NONE;
     private String purpose;
+    private Runnable changed = () -> { };
+
+    /** Called (under the lock, so it must only post) when a write or program window may have opened or closed. */
+    public synchronized void onChange(Runnable listener) { changed = listener == null ? () -> { } : listener; }
+
+    /** Milliseconds until the window of the armed writer expires, or 0 when none is open. */
+    public synchronized long windowLeft(long now) { return writer(now) == null ? 0 : Math.max(1, expiresAt - now); }
 
     /** An armed hold waiting for its card's UID: the page's id and the intent it asked for. */
     public record Pending(String hold, Intent intent, boolean pageLock) {}
@@ -39,6 +46,7 @@ public final class ReaderArms {
         String before = writer(elapsedNow);
         active = reader; intent = wanted; expiresAt = windowed ? elapsedNow + (expires - wallNow) : 0;
         holdId = windowed ? hold : null; pageLock = windowed && wantLock; verified = false; lock = TagLock.NONE; purpose = null;
+        changed.run();
         return new Result(true, before != null && !before.equals(reader) ? before : null);
     }
 
@@ -74,7 +82,7 @@ public final class ReaderArms {
 
     /** The hold was refused: the arm is dropped and the reader is back to {@code read}. */
     public synchronized void drop(String reader) {
-        if (reader != null && reader.equals(active)) { intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; holdId = null; }
+        if (reader != null && reader.equals(active)) { intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; holdId = null; changed.run(); }
     }
 
     /** The card changed or left: a verified hold belonged to that card's UID, so the arm waits for the next one. */
@@ -85,7 +93,7 @@ public final class ReaderArms {
     /** The reader holding an unexpired write or program arm, or null. Clears an expired one. */
     public synchronized String writer(long now) {
         if (intent == Intent.READ || active == null) return null;
-        if (now >= expiresAt) { intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; return null; }
+        if (now >= expiresAt) { intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; changed.run(); return null; }
         return active;
     }
 
@@ -98,7 +106,7 @@ public final class ReaderArms {
     }
 
     /** Back to {@code read} with no active reader: a new page session. */
-    public synchronized void reset() { active = null; intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; holdId = null; }
+    public synchronized void reset() { active = null; intent = Intent.READ; expiresAt = 0; verified = false; lock = TagLock.NONE; purpose = null; holdId = null; changed.run(); }
 
     /** A card session on {@code reader} ended: a {@code program} arm does not outlive it. */
     public synchronized void released(String reader) {

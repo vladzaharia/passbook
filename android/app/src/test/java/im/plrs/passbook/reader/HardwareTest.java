@@ -171,4 +171,15 @@ public class HardwareTest {
         String cut = entries.get(0).name();
         assertFalse(Character.isHighSurrogate(cut.charAt(cut.length() - 1)));
     }
+
+    @Test public void broadcastScannerCountsAsBarcode() {
+        Hardware.Vendor zebra = Hardware.VENDORS.get(0);
+        Set<String> none = Set.of();
+        Set<String> installed = Set.of("com.symbol.datawedge");
+        assertTrue(Hardware.barcodePresent("com.example.SCAN", List.of(), none));
+        assertTrue(Hardware.barcodePresent("", List.of(zebra), installed));
+        assertFalse("a manufacturer match without the vendor package is not a scanner", Hardware.barcodePresent("", List.of(zebra), none));
+        assertFalse(Hardware.barcodePresent("", List.of(), none));
+        assertFalse(Hardware.barcodePresent(null, List.of(), none));
+    }
 }
