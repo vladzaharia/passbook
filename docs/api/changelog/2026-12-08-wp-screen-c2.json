@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "changes": [
     {
       "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.overrides.sound: field added",
@@ -71,7 +71,7 @@
       "operationId": "scanners.patchScanSetupsById",
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "body.settings.display.customer.scenes: enum value null added",
-      "note": "A session holds display.customer buddy, scenes and brightness; null removes one."
+      "note": "A PATCH sets sound, appearance or a display.customer Screen key to null to remove it."
     },
     {
       "key": "PATCH /api/v1/scanners/{id} body.settings.appearance: enum value null added",
@@ -87,7 +87,7 @@
       "operationId": "scanners.patchScannersById",
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "body.settings.display.customer.scenes: enum value null added",
-      "note": "A session holds display.customer buddy, scenes and brightness; null removes one."
+      "note": "A PATCH sets sound, appearance or a display.customer Screen key to null to remove it."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.sound: field added",
