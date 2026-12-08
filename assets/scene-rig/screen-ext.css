@@ -1,0 +1,13 @@
+/* The screen scenes' additions to scene-rig.css: loaded only with the screen stage, never on error pages.
+   A screen scene sits on the screen's own wash, takes the org accent (--x), and draws the Buddy's line in art units (1.25). */
+.es.clear{background:none}
+.es.scr svg.es-b{--sw:1.25;stroke-width:var(--sw)}.es.scr svg.es-b *{vector-effect:none}
+.es.scr .f{stroke-width:calc(var(--sw)*4/3)}.es.scr .fat,.es.scr .h{stroke-width:calc(var(--sw)*2)}
+.es.scr .xa{fill:var(--x)}.es.scr .xs{stroke:var(--x)}.es.scr .xl{fill:color-mix(in srgb,var(--x) 22%,var(--o))}.es.scr .gx{stop-color:var(--x)}
+.es.scr .wa{fill:color-mix(in srgb,var(--k) 7%,transparent);stroke:none}
+/* A held sleep pose breathes on the compositor (translate composes with the rig's inline transform): no frame clock runs while it is held. */
+.es.doze svg.es-b{animation:es-breathe 4.8s ease-in-out infinite}
+.es.doze [data-zz]{animation:es-zz 4.8s ease-in-out infinite}
+@keyframes es-breathe{50%{translate:0 calc(var(--art-h,120px)*-.012)}}
+@keyframes es-zz{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.es.doze svg.es-b,.es.doze [data-zz]{animation:none}}

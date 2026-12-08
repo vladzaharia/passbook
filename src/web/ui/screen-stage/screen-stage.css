@@ -1,0 +1,27 @@
+/* Loaded with the stage chunk. Motion is transform and opacity only. */
+.es-p.cull {
+  visibility: hidden;
+}
+.es.enter {
+  animation: ss-in 280ms ease-out both;
+}
+.es.exit {
+  opacity: 0;
+  transition: opacity 280ms ease-in;
+}
+@keyframes ss-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .es.enter {
+    animation: none;
+  }
+  .es.exit {
+    transition: none;
+  }
+}

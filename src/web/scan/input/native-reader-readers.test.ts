@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { ReaderState } from '../../../shared/contracts/reader-bridge.ts';
+import { resetPageShell } from '../platform/page-shell.ts';
 import { connectNativeReader } from './native-reader.ts';
 import { createReaderSource } from './reader/reader-source.ts';
 import type { RawRead } from './types.ts';
+
+afterEach(resetPageShell);
 
 const ATR = '3B8F8001804F0CA0000003060300030000000068';
 const reader: ReaderState = {
@@ -64,6 +67,7 @@ describe('native reader wiring', () => {
       op: 'hello',
       features: expect.arrayContaining(['nfcReaders']),
     });
+    resetPageShell();
     expect(setup(false).sent[0]?.features).not.toContain('nfcReaders');
   });
 
@@ -73,7 +77,7 @@ describe('native reader wiring', () => {
     expect(s.sent[0]?.features).not.toContain('nfcReaders');
     on = true;
     s.client?.rehello();
-    expect(s.sent.at(-1)?.features).toContain('nfcReaders');
+    expect(s.sent.findLast((o) => o.op === 'hello')?.features).toContain('nfcReaders');
   });
 
   it('a reader event reaches a slot and yields a read', async () => {
