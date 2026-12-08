@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { claimMark, claimOnline, type KioskRef, type StatusMark } from './repo-status-feed.ts';
 
@@ -13,10 +14,11 @@ async function announce(
   try {
     await claimMark(ctx.env.DB, mark, scope, ctx.clock.now(), since);
     return true;
-  } catch {
+  } catch (error) {
     ctx.log.error('kiosk.status_event.failed', {
       orgId: scope.orgId,
       code: 'KIOSK_STATUS_EVENT_FAILED',
+      kind: classifyD1Error(error)?.kind ?? 'unknown',
     });
     return false;
   }
@@ -52,10 +54,11 @@ export const kioskNetworkRefused = (ctx: ServiceContext, k: KioskRef) =>
 export async function kioskBeat(ctx: ServiceContext, k: KioskRef): Promise<void> {
   try {
     await claimOnline(ctx.env.DB, k.scannerId, ctx.clock.now());
-  } catch {
+  } catch (error) {
     ctx.log.error('kiosk.status_event.failed', {
       orgId: k.orgId,
       code: 'KIOSK_STATUS_EVENT_FAILED',
+      kind: classifyD1Error(error)?.kind ?? 'unknown',
     });
   }
 }

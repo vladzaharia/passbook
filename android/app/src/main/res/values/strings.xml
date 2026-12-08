@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PassBook Reader</string>
+    <string name="app_name">PassBook</string>
     <string name="reload">Reload</string>
     <string name="shortcut_settings">Reader settings</string>
     <string name="restriction_start_url">Start URL</string>

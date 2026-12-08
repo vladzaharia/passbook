@@ -9,7 +9,8 @@
           "lessonId": "first-pass",
           "piece": "pass:alex"
         }
-      ]
+      ],
+      "startedAt": 1794362400000
     }
   },
   "rehearsal.postPracticeKit": {
@@ -69,7 +70,7 @@
         {
           "id": "0193a1b2-7c00-7000-8000-1e991b640ade",
           "type": "generic",
-          "state": "state",
+          "state": "draft",
           "at": 1795570500000
         }
       ]

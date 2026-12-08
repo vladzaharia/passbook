@@ -33,9 +33,11 @@ export type Check =
   | { open: 'dialog' | 'sheet' | 'menu'; target?: TargetId; wizardStep?: number }
   | {
       entity: EntityKind;
-      where: Record<string, string | number | boolean | Ref>;
+      where: Record<string, string | number | boolean | null | Ref>;
       min?: number;
       mark?: string;
+      /** Only rows whose time field (ms) is not before the lesson's start; a resumed lesson has no cut-off. */
+      since?: string;
     }
   | { all: Check[] }
   | { any: Check[] }
@@ -99,6 +101,8 @@ export interface LessonDefinition {
   /** Console routes it teaches, for the page chip. */
   routes: readonly string[];
   needs: LessonNeeds;
+  /** Context keys the lesson cannot run without; it is not offered from the menu, only from its page. */
+  requiresContext?: readonly string[];
   /** The whole lesson is hidden from paths and chips but still linted. */
   blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapter[];
@@ -129,6 +133,7 @@ export interface LessonMeta {
   paths: readonly string[];
   routes: readonly string[];
   needs: LessonNeeds;
+  requiresContext?: readonly string[];
   blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapterMeta[];
 }

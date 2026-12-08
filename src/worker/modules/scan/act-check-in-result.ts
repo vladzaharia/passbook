@@ -9,7 +9,8 @@ import type { ScanActor } from './guard.ts';
 import { recordResult } from './ledger.ts';
 import { type PreparedPhotoGrant, photoGrantUrl } from './member-photo.ts';
 import { blankOutcome, safeDisplay, safeOutcomeDetails } from './outcome.ts';
-import { activeFlags, type Found } from './resolve.ts';
+import type { Found } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import type { FinalizedDisplayHistory } from './scan-display-history.ts';
 
 interface CheckInResult {

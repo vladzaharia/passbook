@@ -26,8 +26,7 @@ const WRITE = {
   platform: 'platform:users',
   // The personal role entitles a non-admin to an org: a person grants it, never a key (personal-group design).
   key: {
-    unless: (_c: unknown, body: Record<string, unknown> | null) =>
-      body?.role !== 'developer' && body?.role !== 'support',
+    unless: (_c: unknown, body: Record<string, unknown> | null) => body?.role !== 'developer',
   },
   signIn: 'oidc',
   stepUp: { maxAgeSec: STEP_UP_SECONDS },
@@ -78,7 +77,7 @@ register(
     method: 'post',
     path: '/{id}/roles',
     summary:
-      'Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute.',
+      'Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute.',
     operationId: 'polaris-access.postUsersByIdRoles',
     params: IdParamSchema,
     body: GrantRoleSchema,

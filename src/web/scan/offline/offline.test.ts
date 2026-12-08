@@ -29,7 +29,13 @@ const LIVE = {
 };
 
 const DAY_OF = (t: number) => new Date(t).toISOString().slice(0, 10);
-const base = { unverified: false, listAt: NOW - 60_000, counts: null, now: NOW } as const;
+const base = {
+  unverified: false,
+  listAt: NOW - 60_000,
+  counts: null,
+  now: NOW,
+  method: 'camera',
+} as const;
 
 describe('decide', () => {
   it('queues a listed, active pass that is not in', () => {
@@ -56,6 +62,22 @@ describe('decide', () => {
     expect(reasons({ status: 'removed', state: null })).toBe('removed');
     expect(reasons(null)).toBe('not_listed');
     expect(decide({ ...base, mode: 'list', entry: null }).door).toBe('refused');
+  });
+
+  it('refuses a kind the entry refuses, and fails closed on a set it cannot read', () => {
+    const go = (refuse: unknown, method: 'camera' | 'manual' | 'nfc' = 'manual') =>
+      decide({ ...base, method, mode: 'list', entry: { status: 'active', state: null, refuse } });
+    expect(go(['typed'])).toMatchObject({
+      door: 'refused',
+      outcome: { kind: 'refused', reason: 'code_not_accepted' },
+    });
+    expect(go(['typed'], 'camera').door).toBe('listed');
+    expect(go(['print'], 'camera').door).toBe('refused');
+    expect(go(['secure-nfc'], 'nfc').door).toBe('refused');
+    expect(go([]).door).toBe('listed');
+    expect(go(undefined).door).toBe('listed');
+    for (const bad of ['typed', ['typed', 'fax'], {}, null, 7])
+      expect(go(bad).door).toBe('refused');
   });
 
   it('says No connection, and queues nothing, with no list or an expired one', () => {
@@ -106,6 +128,19 @@ describe('roster store', () => {
     expect(api.roster.mock.calls.at(-1)?.[1]).toBeGreaterThan(0);
     expect(await store.find(['a'])).not.toBeNull();
     expect(await store.find(['b'])).toEqual({ status: 'voided', state: null });
+  });
+
+  it('keeps an entry refuse set as sent', async () => {
+    const rows = createMemoryKeyValue<RosterEntry>();
+    const store = createRosterStore(rows, createMemoryKeyValue<RosterMeta>());
+    const api = {
+      roster: async () => ({
+        ...page([{ h: 'a', status: 'active', state: null }]),
+        entries: [{ h: 'a', status: 'active' as const, state: null, refuse: ['typed' as const] }],
+      }),
+    };
+    await store.refresh(api, NOW, 'S:1', DAY_OF);
+    expect(await store.find(['a'])).toEqual({ status: 'active', state: null, refuse: ['typed'] });
   });
 
   it('deletes a hash a delta marks gone, and stores none it never held', async () => {

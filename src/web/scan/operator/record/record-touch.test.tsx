@@ -57,13 +57,7 @@ describe('the PIN on a touch console', () => {
   const dialog = (mode: 'touch' | 'keys', onApprove = vi.fn()) =>
     inMode(
       mode,
-      <PinDialog
-        open
-        onOpenChange={() => undefined}
-        desk={desk(onApprove)}
-        name="Maya"
-        held={null}
-      />,
+      <PinDialog open onOpenChange={() => undefined} desk={desk(onApprove)} name="Maya" />,
     );
 
   it('is a keypad with no text field, and sends the six digits once', () => {
@@ -73,6 +67,14 @@ describe('the PIN on a touch console', () => {
     expect(document.querySelector('input')).toBeNull();
     for (const d of '123456') fireEvent.click(screen.getByRole('button', { name: d }));
     expect(onApprove).toHaveBeenCalledExactlyOnceWith('m1', '123456');
+  });
+
+  it('shows Greenlight once, as the lockup, and no repeat line', () => {
+    dialog('touch');
+    const dlg = screen.getByTestId('op-pin');
+    expect(dlg.querySelectorAll('[data-brand="greenlight"]')).toHaveLength(1);
+    expect(dlg.querySelector('.op-pin-held')).toBeNull();
+    expect(dlg.textContent).not.toContain('needs a Greenlight');
   });
 
   it('keeps the field form in keys mode', () => {

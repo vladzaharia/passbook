@@ -16,7 +16,7 @@ export function SessionSummary({
 }) {
   const rows = [
     ['Offline', OFFLINE[offlineModeOf(session.settings)]],
-    ['Lookup', session.settings.lookup ? 'On' : 'Off'],
+    ['Name search', session.settings.lookup ? 'On' : 'Off'],
     ['Photos', session.settings.showPhoto === false ? 'Off' : 'On'],
     ['Time zone', zoneLabel(session.timeZone)],
   ];

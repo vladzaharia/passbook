@@ -13,26 +13,30 @@ function Row({
   to,
   dispatch,
   testId,
+  locked,
 }: {
   label: string;
   value: string;
   to: number;
   dispatch: Dispatch;
   testId: string;
+  locked: boolean;
 }) {
   return (
     <li className="kwalk-row">
       <span className="kwalk-row-label">{label}</span>
       <span className="kwalk-row-value">{value}</span>
-      <button
-        type="button"
-        className="kpanel-link"
-        data-testid={testId}
-        aria-label={`${KIOSK_COPY.walkIn.edit} ${label}`}
-        onClick={() => dispatch({ type: 'walkInJump', i: to })}
-      >
-        {KIOSK_COPY.walkIn.edit}
-      </button>
+      {locked ? null : (
+        <button
+          type="button"
+          className="kpanel-link"
+          data-testid={testId}
+          aria-label={`${KIOSK_COPY.walkIn.edit} ${label}`}
+          onClick={() => dispatch({ type: 'walkInJump', i: to })}
+        >
+          {KIOSK_COPY.walkIn.edit}
+        </button>
+      )}
     </li>
   );
 }
@@ -60,6 +64,7 @@ export function WalkinReview({
           value={fullName(d)}
           to={0}
           dispatch={dispatch}
+          locked={screen.failed}
           testId="kiosk-walkin-edit-details"
         />
         <li className="kwalk-row kwalk-row-sub">
@@ -88,6 +93,7 @@ export function WalkinReview({
             value={KIOSK_COPY.walkIn.signed}
             to={n + 1}
             dispatch={dispatch}
+            locked={screen.failed}
             testId={`kiosk-walkin-edit-${n + 1}`}
           />
         ))}
@@ -96,6 +102,7 @@ export function WalkinReview({
         <WalkinCheck
           checked={d.news === true}
           testId="kiosk-walkin-news"
+          disabled={screen.failed}
           onChange={(on) => dispatch({ type: 'walkInEdit', patch: { news: on } })}
         >
           {KIOSK_COPY.walkIn.news.replace('{org}', orgName)}

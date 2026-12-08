@@ -4,6 +4,7 @@ import {
   fixtures,
   makeApiKey,
   makeOrg,
+  makeScanner,
   makeSession,
   makeUser,
 } from '../../../../test/helpers/index.ts';
@@ -181,6 +182,30 @@ describe('lessons', () => {
     await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
   });
 
+  it('takes a Test device in the context and refuses a live one', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const test = await makeScanner(f(), { orgId: org.id, mode: 'test' });
+    const live = await makeScanner(f(), { orgId: org.id, mode: 'live' });
+    const ok = await lesson(s.headers, org.id, { ...base, context: { deviceId: test.id } });
+    expect(ok.status).toBe(200);
+    const res = await lesson(s.headers, org.id, { ...base, context: { deviceId: live.id } });
+    await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
+  });
+
+  it('takes a Test Lobby device, and refuses an id from another table as the device', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const lobby = await makeScanner(f(), { orgId: org.id, mode: 'test', deviceRole: 'kiosk' });
+    expect(
+      (await lesson(s.headers, org.id, { ...base, context: { deviceId: lobby.id } })).status,
+    ).toBe(200);
+    const res = await lesson(s.headers, org.id, { ...base, context: { deviceId: org.id } });
+    await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
+  });
+
   it('never lets an offer replace progress, and resumes after a version bump', async () => {
     const s = await consoleUser();
     const org = await makeOrg(f());
@@ -190,5 +215,36 @@ describe('lessons', () => {
     expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 2 });
     await lesson(s.headers, org.id, { ...base, version: 2, step: 0, chapter: 0 });
     expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 0 });
+  });
+
+  it('moves startedAt only on an explicit restart, keeps it on a resume, and hides it when not running', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const read = async () =>
+      (await list(s.headers)).items[0] as unknown as { startedAt: number | null };
+    const first = h.clock.now();
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first);
+    h.clock.set(first + 1000);
+    await lesson(s.headers, org.id, { ...base, step: 3, chapter: 1 });
+    expect((await read()).startedAt).toBe(first);
+    h.clock.set(first + 2000);
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first);
+    h.clock.set(first + 3000);
+    await lesson(s.headers, org.id, { ...base, step: 4, chapter: 1, restart: true });
+    expect((await read()).startedAt).toBe(first + 3000);
+    h.clock.set(first + 4000);
+    await lesson(s.headers, org.id, {
+      ...base,
+      status: 'done',
+      step: 5,
+      chapter: 2,
+      restart: true,
+    });
+    expect((await read()).startedAt).toBeNull();
+    await lesson(s.headers, org.id, base);
+    expect((await read()).startedAt).toBe(first + 4000);
   });
 });

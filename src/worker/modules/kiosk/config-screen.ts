@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import type { PassJson } from '../../../passkit/types.ts';
+import { acceptedCodesFor, layerOf } from '../../../shared/accepted-codes.ts';
 import {
   ACCEPTED_PASS_CAP,
   type ScreenAcceptedPass,
@@ -65,10 +67,18 @@ async function passOf(
   row: ScreenTemplateRow,
   sessionKey: string,
   accent: string | null,
-): Promise<ScreenAcceptedPass | null> {
+): Promise<{ pass: ScreenAcceptedPass; live: boolean } | null> {
   let passJson: PassJson;
+  let live: boolean;
   try {
-    passJson = (await resolveTemplate(ctx, actor.orgId, row.id)).passJson;
+    const template = await resolveTemplate(ctx, actor.orgId, row.id);
+    passJson = template.passJson;
+    live =
+      rollingOf(template.manifest) !== undefined &&
+      acceptedCodesFor({
+        template: layerOf(template.manifest.scan?.acceptedCodes),
+        scanner: layerOf(actor.settings.checkIn?.acceptedCodes),
+      }).kinds.includes('live');
   } catch (error) {
     if (isNotFound(error)) return null;
     throw error;
@@ -77,7 +87,7 @@ async function passOf(
   const logoText = lineOf(json.logoText);
   const fallback = accent ? { ...NEUTRAL, bg: hexOf(accent, NEUTRAL.bg) } : NEUTRAL;
   const style = PassStyleSchema.safeParse(styleOf(passJson));
-  return {
+  const pass: ScreenAcceptedPass = {
     key: (await keyedDigest(ctx.env, 'kiosk.screen-pass.v1', `${sessionKey}|${row.id}`)).slice(
       0,
       16,
@@ -91,6 +101,7 @@ async function passOf(
     },
     art: { logo: null, strip: null, background: null, icon: null, logoText },
   };
+  return { pass, live };
 }
 
 /** A 16-hex digest of the parts that make up the screen, so the Lobby redraws only on a change. */
@@ -132,6 +143,27 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Scree
     },
     settings?.nfcReader.use ?? false,
   );
+  const { passes: resolved, more, liveCodeMark } = await acceptedPasses(ctx, actor);
+  // The session's order holds; an `all` door lists by name, which the query already did.
+  const nfcTags =
+    (settings?.nfcReader.use ?? false) &&
+    (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
+  const body = {
+    media: kioskMediaOf({ hasPasses: resolved.length > 0, nfcTags }),
+    passes: resolved,
+    more,
+    ways,
+    marks: [],
+    ...(liveCodeMark ? { liveCodeMark } : {}),
+  };
+  return { rev: await revOf(ctx, body), ...body };
+}
+
+/** The pass types a door accepts as the screen draws them: the first twelve, and how many more there are. */
+export async function acceptedPasses(
+  ctx: ServiceContext,
+  actor: ScanActor,
+): Promise<{ passes: ScreenAcceptedPass[]; more: number; liveCodeMark: boolean }> {
   const { sessionKey, ids } = await acceptedIds(ctx, actor);
   const rows = ids === 'all' ? await activeOrgTemplates(ctx.env.DB, actor.orgId) : [];
   const named = ids === 'all' ? [] : await activeTemplatesByIds(ctx.env.DB, actor.orgId, ids);
@@ -146,23 +178,21 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Scree
   const accent = (await orgBrandOf(ctx, actor.orgId)).accent;
   // Skipped templates make room for the next ones, within two batches so a config load stays cheap.
   const resolved: ScreenAcceptedPass[] = [];
+  let liveCodeMark = false;
   for (let at = 0; at < ACCEPTED_PASS_CAP * 2 && resolved.length < ACCEPTED_PASS_CAP; ) {
     const batch = ordered.slice(at, at + ACCEPTED_PASS_CAP - resolved.length);
     if (batch.length === 0) break;
     at += batch.length;
     const got = await Promise.all(batch.map((r) => passOf(ctx, actor, r, sessionKey, accent)));
-    resolved.push(...got.filter((p): p is ScreenAcceptedPass => p !== null));
+    for (const g of got) {
+      if (!g) continue;
+      resolved.push(g.pass);
+      liveCodeMark ||= g.live;
+    }
   }
-  // The session's order holds; an `all` door lists by name, which the query already did.
-  const nfcTags =
-    (settings?.nfcReader.use ?? false) &&
-    (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
-  const body = {
-    media: kioskMediaOf({ hasPasses: resolved.length > 0, nfcTags }),
+  return {
     passes: resolved,
     more: Math.min(100, Math.max(0, ordered.length - resolved.length)),
-    ways,
-    marks: [],
+    liveCodeMark,
   };
-  return { rev: await revOf(ctx, body), ...body };
 }

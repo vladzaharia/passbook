@@ -228,6 +228,43 @@ describe('mark level', () => {
   });
 });
 
+describe('pass code digit colour', () => {
+  it('is null by default, then set, kept by an accent-only save, and cleared', async () => {
+    expect((await kit()).json.passCodeDigitColor).toBeNull();
+    expect((await patch({ passCodeDigitColor: '#336699' })).status).toBe(200);
+    expect((await kit()).json.passCodeDigitColor).toBe('#336699');
+    expect((await orgBrandOf(ctx(), orgId)).passCodeDigitColor).toBe('#336699');
+    expect((await patch({ accent: '#112233' })).status).toBe(200);
+    expect((await orgBrandOf(ctx(), orgId)).passCodeDigitColor).toBe('#336699');
+    expect((await auditOf(api.rig.db, 'org.update')).at(-1)?.detail).toContain('branding.accent');
+    expect((await patch({ passCodeDigitColor: null })).status).toBe(200);
+    expect((await orgBrandOf(ctx(), orgId)).passCodeDigitColor).toBeNull();
+    expect((await auditOf(api.rig.db, 'org.update')).at(-1)?.detail).toContain(
+      'branding.passCodeDigitColor',
+    );
+    await patch({ accent: null });
+  });
+
+  it('refuses anything but a 6-digit hex', async () => {
+    for (const bad of ['red', '#fff', '#12345g', 'red;}', 5])
+      expect((await patch({ passCodeDigitColor: bad })).status).toBe(422);
+    expect((await orgBrandOf(ctx(), orgId)).passCodeDigitColor).toBeNull();
+  });
+
+  it('takes the same permission as the accent', async () => {
+    const reader = await api.member(['read_only']);
+    expect((await patch({ passCodeDigitColor: '#336699' }, reader)).status).toBe(403);
+    const wrong = await api.key({ scopes: ['passes:read'] });
+    expect((await patch({ passCodeDigitColor: '#336699' }, wrong)).status).toBe(403);
+    expect((await patch({ passCodeDigitColor: '#336699' }, admin, other)).status).toBe(403);
+    const key = await api.key({ scopes: ['brand:manage'] });
+    expect(
+      (await api.call('PATCH', '/api/v1/brand', { passCodeDigitColor: '#336699' }, key)).status,
+    ).toBe(200);
+    await patch({ passCodeDigitColor: null });
+  });
+});
+
 describe('who may use the brand kit', () => {
   it('lets a key with brand:manage read and change its own org', async () => {
     const key = await api.key({ scopes: ['brand:manage'] });

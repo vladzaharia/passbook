@@ -1,4 +1,4 @@
-/** Call manager in the input bar (`?visual=1&surface=callmanager&case=`): each status, the tab under a result, the sheet. */
+/** Call manager in the input bar (`?visual=1&surface=callmanager&case=`): each status, and over a result. */
 import { useState } from 'react';
 import type { CallManagerHandle, CallStatus } from './help/use-call-manager.ts';
 import { fixtureOutcome } from './machine/fixture-data.test-support.ts';
@@ -9,7 +9,7 @@ import { MenuTrigger } from './ui/capsule.tsx';
 import { barControlsOf } from './ui/input-controls.ts';
 import { lookFromUrl, recentRows } from './visual-handheld.ts';
 
-const CALL_CASES = ['idle', 'waiting', 'claimed', 'none', 'result', 'sheet'] as const;
+const CALL_CASES = ['idle', 'waiting', 'claimed', 'none', 'result'] as const;
 type CallCase = (typeof CALL_CASES)[number];
 
 const STATUS: Record<CallCase, CallStatus> = {
@@ -18,7 +18,6 @@ const STATUS: Record<CallCase, CallStatus> = {
   claimed: 'claimed',
   none: 'none',
   result: 'claimed',
-  sheet: 'waiting',
 };
 
 const FACTS = {
@@ -64,7 +63,7 @@ export function CallManagerVisual({ scenario }: { scenario: CallCase }) {
           onReader={noop}
         />
       }
-      callManager={<CallManager {...handle} defaultSheet={scenario === 'sheet'} />}
+      callManager={<CallManager {...handle} />}
     />
   );
 }

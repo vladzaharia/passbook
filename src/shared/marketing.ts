@@ -1,6 +1,7 @@
 /** The public site's addresses and the one Trusted Types policy its pages make. */
 export const MARKETING_PATHS = {
   home: '/',
+  features: '/features',
   door: '/door',
   blueprints: '/blueprints',
   build: '/build',
@@ -20,6 +21,7 @@ export const MARKETING_POLICY = 'passbook-marketing';
  */
 export const MARKETING_ASSETS = {
   [MARKETING_PATHS.home]: '/marketing/',
+  [MARKETING_PATHS.features]: '/marketing/features',
   [MARKETING_PATHS.door]: '/marketing/door',
   [MARKETING_PATHS.blueprints]: '/marketing/blueprints',
   [MARKETING_PATHS.build]: '/marketing/build',
@@ -31,6 +33,7 @@ export const MARKETING_ASSETS = {
 /** The addresses a sitemap lists. */
 export const SITEMAP_PATHS = [
   MARKETING_PATHS.home,
+  MARKETING_PATHS.features,
   MARKETING_PATHS.door,
   MARKETING_PATHS.blueprints,
   MARKETING_PATHS.build,

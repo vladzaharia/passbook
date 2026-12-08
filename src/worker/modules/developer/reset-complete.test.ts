@@ -70,7 +70,7 @@ async function clone(table: string, orgId: string, n: number, unique: string[]) 
   ).map((c) => c.name);
   const expr = cols.map((c) =>
     unique.includes(c)
-      ? `${c.endsWith('_token') ? "'h1:' || " : ''}lower(hex(randomblob(16)))`
+      ? `${c.endsWith('_token') ? "'h1:' || " : ''}lower(hex(randomblob(${c === 'scan_code' ? 32 : 16})))`
       : `src.${c}`,
   );
   await run(

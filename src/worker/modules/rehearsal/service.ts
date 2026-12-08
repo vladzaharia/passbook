@@ -1,29 +1,18 @@
-import { LESSON_META } from '../../../generated/tour-index.ts';
-import type { EntitlementKey } from '../../../shared/contracts/entitlements.ts';
-import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import type {
+  PracticeDiscard,
   PracticeItem,
   PracticeKept,
   PracticeKit,
   PracticeList,
 } from '../../../shared/contracts/rehearsal.ts';
-import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
-import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
-import { isEntitled } from '../../platform/entitlements.ts';
-import {
-  ConflictError,
-  FeatureNotIncludedError,
-  NotFoundError,
-  ValidationError,
-} from '../../platform/errors.ts';
-import { entitlementsIn } from '../../platform/feature-guard.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { tenantAuthorityOf } from '../passes/http.ts';
+import { discardOne } from './discard-one.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,
@@ -35,52 +24,8 @@ import {
   practiceOfEntity,
   practiceOfPiece,
 } from './repo.ts';
+import { audit, gate, gateOrg, notFound, toItem } from './service-gate.ts';
 import type { PracticeScope } from './types.ts';
-
-const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
-
-/** Who is practising where: the lesson's own needs are proved before anything is read or made. */
-export async function gate(
-  ctx: ServiceContext,
-  auth: SessionAuth,
-  orgId: string,
-  lessonId: string,
-): Promise<PracticeScope> {
-  // The route has already proved a signed-in person; Practice is Test mode only.
-  if (auth.mode !== 'test')
-    throw new ConflictError('Practice works in Test mode. Switch to Test.', 'PRACTICE_TEST_ONLY');
-  const meta: LessonMeta | undefined = LESSON_META.find((l) => l.id === lessonId);
-  if (!meta) throw notFound();
-  const ent = await entitlementsIn(ctx, orgId, 'test');
-  const missing = meta.needs.features?.find((k) => !isEntitled(ent, k as EntitlementKey));
-  if (missing) throw new FeatureNotIncludedError(missing, featureNotIncluded(missing));
-  const caps = new Set<string>(['org:read', ...meta.needs.caps]);
-  for (const cap of caps) await tenantAuthorityOf(ctx, auth, orgId, cap as OrgCapability);
-  return { ctx, auth, orgId };
-}
-
-/** The mode and org checks of the routes that name no lesson (list all, discard all). */
-export async function gateOrg(
-  ctx: ServiceContext,
-  auth: SessionAuth,
-  orgId: string,
-): Promise<PracticeScope> {
-  if (auth.mode !== 'test')
-    throw new ConflictError('Practice works in Test mode. Switch to Test.', 'PRACTICE_TEST_ONLY');
-  await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
-  return { ctx, auth, orgId };
-}
-
-async function toItem(registry: PracticeRegistry, row: PracticeRow): Promise<PracticeItem> {
-  const kind = await kindOf(registry, row.entityKind);
-  return {
-    kind: row.entityKind,
-    id: row.entityId,
-    label: kind?.label ?? row.entityKind,
-    lessonId: row.lessonId,
-    piece: row.piece,
-  };
-}
 
 export async function listPractice(
   ctx: ServiceContext,
@@ -91,7 +36,11 @@ export async function listPractice(
 ): Promise<PracticeList> {
   const scope = lessonId ? await gate(ctx, auth, orgId, lessonId) : await gateOrg(ctx, auth, orgId);
   const rows = await practiceOf(ctx.env.DB, scope.orgId, auth.userId, lessonId);
-  return { items: await Promise.all(rows.map((r) => toItem(registry, r))) };
+  const started = lessonId ? await lessonStartedAt(ctx.env.DB, auth.userId, lessonId) : null;
+  return {
+    items: await Promise.all(rows.map((r) => toItem(registry, r))),
+    startedAt: started?.startedAt ?? null,
+  };
 }
 
 /**
@@ -129,7 +78,20 @@ export async function makeKit(
       limited = true;
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
-    const entity = await builder.build(scope, piece);
+    let entity: Awaited<ReturnType<typeof builder.build>>;
+    try {
+      entity = await builder.build(scope, piece);
+    } catch (error) {
+      // A concurrent build of this learner's piece took the name first. Its registry row is the answer
+      // once written; if it is not yet, the conflict stands and the client retries the call once.
+      const winner =
+        error instanceof ConflictError
+          ? await practiceOfPiece(ctx.env.DB, orgId, auth.userId, piece)
+          : null;
+      if (!winner) throw error;
+      made[piece] = { kind: winner.entityKind, id: winner.entityId };
+      continue;
+    }
     const row: PracticeRow = {
       orgId,
       userId: auth.userId,
@@ -243,22 +205,4 @@ export async function keepPractice(
     detail: { count: kept },
   });
   return { kept };
-}
-
-async function audit(
-  ctx: ServiceContext,
-  auth: SessionAuth,
-  orgId: string,
-  action: string,
-  row: PracticeRow,
-): Promise<void> {
-  await recordAudit(ctx, {
-    orgId,
-    actorType: actorOf(auth).type,
-    actorId: auth.userId,
-    action,
-    targetType: row.entityKind,
-    targetId: row.entityId,
-    detail: { lessonId: row.lessonId, piece: row.piece },
-  });
 }

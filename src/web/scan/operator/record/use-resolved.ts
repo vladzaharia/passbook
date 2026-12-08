@@ -5,6 +5,7 @@ import { scanId } from '../../platform/id.ts';
 
 /** Settles a pass for the record: a read that changes nothing until an action is taken. */
 export function useResolved(api: ScanApi, passId: string, delayMs: number) {
+  const [_attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{ outcome: ScanOutcome | null; failed: boolean }>({
     outcome: null,
     failed: false,
@@ -31,7 +32,7 @@ export function useResolved(api: ScanApi, passId: string, delayMs: number) {
       ac.abort();
     };
   }, [api, passId, delayMs]);
-  return state;
+  return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
 
 /** Tells the one-tap run this pass will never resolve: its read failed, or its record is gone. */

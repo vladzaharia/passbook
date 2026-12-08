@@ -7,6 +7,27 @@ const org = { kind: 'org', orgId: 'o1' } as const;
 const labels = (groups: { label: string }[][]) => groups.map((g) => g.map((i) => i.label));
 
 describe('admin navigation per scope', () => {
+  it('shows a Billing-only member the Plan page alone and lands there', () => {
+    const billing = membershipFixture('o1', {
+      roles: ['billing'],
+      capabilities: ['org:read', 'billing:read', 'billing:manage'],
+    });
+    expect(labels(adminNavGroups(org, false, billing))).toEqual([['Plan']]);
+    expect(firstAllowedPath(org, false, billing)).toBe('/admin/o/o1/plan');
+  });
+
+  it('keeps the org-read pages for a member who has more than billing', () => {
+    const viewer = membershipFixture('o1', {
+      roles: ['read_only', 'billing'],
+      capabilities: ['org:read', 'billing:read', 'passes:read'],
+    });
+    const flat = adminNavGroups(org, false, viewer)
+      .flat()
+      .map((i) => i.label);
+    expect(flat).toContain('Settings');
+    expect(flat).toContain('Plan');
+  });
+
   it('lists the organization console for a member with every capability', () => {
     expect(labels(adminNavGroups(org, false, membershipFixture('o1')))).toEqual([
       ['Overview'],
@@ -46,8 +67,8 @@ describe('admin navigation per scope', () => {
     const groups = adminNavGroups(PLATFORM, true);
     expect(labels(groups)).toEqual([
       ['Overview'],
-      ['Organizations', 'Users', 'Polaris ID'],
-      ['Status', 'Audit log', 'Retention'],
+      ['Organizations', 'Users', 'Access requests', 'Polaris ID'],
+      ['Status', 'Incidents', 'Audit log', 'Retention'],
       ['Plans', 'Wallet accounts', 'API keys', 'Ask Buddy', 'Settings'],
     ]);
     expect(groups.flat().every((item) => item.to.startsWith('/admin/platform'))).toBe(true);

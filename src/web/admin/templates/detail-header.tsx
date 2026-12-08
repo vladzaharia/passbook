@@ -158,6 +158,7 @@ export function TemplateDetailHeader({
               asChild
               variant="outline"
               className="whitespace-nowrap max-md:hidden"
+              data-tour="dz-design"
               iconStart={<ACTION_ICON.design aria-hidden />}
             >
               <Link

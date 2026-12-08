@@ -43,7 +43,11 @@ export const PracticeOrgQuerySchema = z.strictObject({ orgId: z.string().min(1).
 export const PracticeListQuerySchema = PracticeOrgQuerySchema.extend({
   lessonId: PracticeLessonIdSchema.optional(),
 });
-export const PracticeListSchema = z.strictObject({ items: z.array(PracticeItemSchema).max(500) });
+export const PracticeListSchema = z.strictObject({
+  items: z.array(PracticeItemSchema).max(500),
+  /** When the person started the asked lesson; null when no lesson was asked, it is not started, or the start was not stamped. */
+  startedAt: z.number().int().nullable(),
+});
 export type PracticeList = z.infer<typeof PracticeListSchema>;
 
 export const PracticeKitRequestSchema = z.strictObject({

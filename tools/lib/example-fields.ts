@@ -20,6 +20,8 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Practice observed (modules/rehearsal/repo-observed.ts): a message's or rule's own state column.
+  [/^rehearsal\.getPracticeObserved$/, /(^|\.)items\[\d+\]\.state$/, 'draft'],
   // The accepted passes feed (modules/scan/accepted-passes.ts): the org's brand and zone, and the clock the forms
   // draw their dates at.
   [/^scan\.getScanAcceptedPasses$/, /^org\.color$/, '#1f2937'],
@@ -252,6 +254,18 @@ const RULES: Rule[] = [
   ],
   [/TagPrograms/, /(^|\.)auth1$/, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a'],
   [/TagPrograms/, /(^|\.)transport$/, 'builtin'],
+  [
+    /TagJobsByIdKeyings$/,
+    /(^|\.)version$/,
+    '04040404040404040404040404040404040404040404040404040404',
+  ],
+  [
+    /TagJobsByIdKeyings$/,
+    /(^|\.)sig$/,
+    'abababababababababababababababababababababababababababababababababababababababababababababababababababababababab',
+  ],
+  [/TagJobsByIdKeyings$/, /(^|\.)transport$/, 'builtin'],
+  [/TagJobsByIdKeyings$/, /(^|\.)idem$/, 'keying-0001'],
   [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
   [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
   [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],
@@ -286,6 +300,8 @@ const RULES: Rule[] = [
   [/^users\./, /\.(primaryEmail|email|emailClaim)$/, 'sam@example.com'],
   // A platform invitation's creator is named by its id; the name is optional.
   [ANY, /\.createdBy\.name$/, null],
+  // An incident update's author is the signed-in admin; the example leaves it unnamed.
+  [/^status\./, /\.postedBy(Label)?$/, null],
   // A sweep the receipt calls ok was verified against the policy (retention/receipt-service.ts).
   [/^retention\./, /\.verified$/, true],
   // The org is Northwind; an org object's id is the org's (orgs, brand, workspace).

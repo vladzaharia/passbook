@@ -11,6 +11,7 @@ import {
   missCounterKey,
   missCountStmt,
   missIncrementPart,
+  missWindow,
   readMissIncrementPart,
 } from './repo-miss-authority.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
@@ -178,3 +179,7 @@ export async function grantReadMiss(
   throwCapped(result, window, now);
   return result === 'not_committed' ? 'not_committed' : 'counted';
 }
+
+/** The miss counter a `not_found` or expired-LiveCode read counts in; no credential ref or pass is observed here. */
+export const countRollingMiss = (ctx: ServiceContext, actor: ScanActor) =>
+  grantReadMiss(ctx, actor, { refs: [], unchanged: missWindow('{org} IS NOT NULL', []) });

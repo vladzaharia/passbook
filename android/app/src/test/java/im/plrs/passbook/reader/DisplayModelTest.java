@@ -303,7 +303,8 @@ public final class DisplayModelTest {
         model.assign(json("{\"external\":\"customer\"}"));
         model.reconcile();
         model.loaded("external", true);
-        // 8192 bytes serialized: two quotes plus 8190 slashes, which org.json would count as 16380.
+        assertEquals("DISPLAY_MESSAGE_MAX_BYTES", 16384, DisplayModel.POST_MAX_BYTES);
+        // 16384 bytes serialized: two quotes plus slashes, which org.json would count double.
         String atLimit = "/".repeat(DisplayModel.POST_MAX_BYTES - 2);
         assertNotNull(model.route("external", atLimit));
         assertNull(model.route("external", atLimit + "/"));

@@ -41,6 +41,7 @@ export interface PlatformRow {
   org_ended: number;
   /** The person's name, or the key's. */
   creator_name: string | null;
+  access_request_id: string | null;
 }
 
 /** The columns, and whether the creator still stands and the paired org invitation is still open at `now`. */
@@ -48,7 +49,7 @@ export function columns(now: number) {
   const live = platformCreatorLive('platform_invitations', now);
   return {
     sql: `id, email, token_hash, groups, developer, personal, platform_admin, name, support, org_invitation_id, new_org, org_staff, more_orgs, accepted_org_id,
-  created_by_user, created_by_key, created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject,
+  created_by_user, created_by_key, created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject, access_request_id,
   (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_org,
   (SELECT roles FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_roles,
   (SELECT o.name FROM orgs o WHERE o.id = COALESCE(platform_invitations.accepted_org_id,

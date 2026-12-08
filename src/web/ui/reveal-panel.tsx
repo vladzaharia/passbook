@@ -179,6 +179,7 @@ export function RevealPanel({
   zone = DEFAULT_TIME_ZONE,
   children,
   className,
+  'data-tour': tour,
 }: {
   values: readonly RevealValue[];
   /** In the org's zone: "Expires 3:42 PM" today, else with the date. */
@@ -188,13 +189,18 @@ export function RevealPanel({
   /** Instructions under the value. */
   children?: ReactNode;
   className?: string;
+  /** The lesson target id (`data-tour`). */
+  'data-tour'?: string;
 }) {
   const qrs = values.filter((v) => v.kind === 'qr');
   const rest = values.filter((v) => v.kind !== 'qr');
   // One sheen per reveal reads best: the first masked secret catches it.
   const sheenOn = rest.find((v) => v.kind === 'secret' && v.masked !== false);
   return (
-    <div className={cn('wl-turn @container flex min-w-0 flex-col gap-4', className)}>
+    <div
+      data-tour={tour}
+      className={cn('wl-turn @container flex min-w-0 flex-col gap-4', className)}
+    >
       <div
         className={cn(
           'flex min-w-0 flex-col gap-3 rounded-xl border p-4',
