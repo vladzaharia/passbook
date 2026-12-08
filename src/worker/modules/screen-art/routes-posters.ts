@@ -84,6 +84,8 @@ async function proveWriter(
     return;
   }
   if (auth?.kind === 'api_key' && verifiedScopeOf(auth) === 'screen-art:write') {
+    // Org art: only a key of this org writes it (assertOrgAccess admits a key with no org).
+    if (auth.orgId === null || auth.orgId !== orgId) throw new ForbiddenError();
     assertOrgAccess(auth, orgId);
     return;
   }

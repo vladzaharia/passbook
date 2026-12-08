@@ -12,10 +12,16 @@ vi.mock('../../platform/auth.ts', async (original) => ({
     order.push('auth');
     const mode = c.req.header('x-test-mode') ?? 'live';
     const who = c.req.header('x-test-who') ?? 'manager';
+    const keyOrg = c.req.header('x-test-key-org');
     c.set(
       'auth',
       who === 'key'
-        ? { kind: 'api_key', orgId: 'org-1', scopes: ['screen-art:write'], mode }
+        ? {
+            kind: 'api_key',
+            orgId: keyOrg === 'none' ? null : (keyOrg ?? 'org-1'),
+            scopes: ['screen-art:write'],
+            mode,
+          }
         : { kind: 'session', roles: [who], mode },
     );
     await next();
@@ -206,6 +212,35 @@ describe('POST /posters', () => {
     expect(response.status).toBe(413);
     expect(cancelled).toBe(true);
     expect(pulls).toBeLessThan(12);
+  });
+
+  it('posters: only a manager session or a key of this org writes', async () => {
+    const { post } = await harness();
+    const member = await post(jpegLike(), { 'x-test-who': 'member' });
+    expect(member.status).toBe(403);
+    expect((await post(jpegLike(), { 'x-test-who': 'manager' })).status).toBe(201);
+    expect((await post(jpegLike(), { 'x-test-who': 'key' })).status).toBe(200);
+    for (const keyOrg of ['org-2', 'none']) {
+      const refused = await post(jpegLike(), { 'x-test-who': 'key', 'x-test-key-org': keyOrg });
+      expect(refused.status).toBe(403);
+    }
+  });
+
+  it('posters: a refused writer never has its body read', async () => {
+    const reads = vi.fn();
+    // highWaterMark 0: the runtime pulls only when a reader asks.
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull() {
+          reads();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const { postStream } = await harness();
+    const response = await postStream(stream, { 'x-test-who': 'member', 'content-length': '10' });
+    expect(response.status).toBe(403);
+    expect(reads).not.toHaveBeenCalled();
   });
 
   it('posters: declared type must match', async () => {
