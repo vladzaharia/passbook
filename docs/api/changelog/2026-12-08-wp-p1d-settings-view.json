@@ -1,0 +1,765 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/sso operation removed",
+      "class": "breaking",
+      "operationId": "orgs.getOrgSso",
+      "op": "GET /api/v1/orgs/{id}/sso",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions 200.items[].settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessions",
+      "op": "GET /api/v1/scanning-sessions",
+      "change": "200.items[].settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"accepted.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"accepted.none\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"admits.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"admits.event\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"admits.templates\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"admits.templates\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.admins\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"approvals.admins\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.managers\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"approvals.managers\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.capacity\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"areas.capacity\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"areas.none\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.always\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.always\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.event\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.org\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.org\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_guest\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_guest\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_operator\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_operator\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_scanner\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_scanner\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"accepted.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"accepted.none\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"admits.event\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.templates\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"admits.templates\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.admins\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"approvals.admins\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.managers\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"approvals.managers\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.capacity\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"areas.capacity\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"areas.none\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.always\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.always\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.event\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.org\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.org\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.appearance: enum value null removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.appearance: enum value null removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.scenes: enum value null removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.scenes: enum value null removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.appearance: enum value null removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.appearance: enum value null removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.scenes: enum value null removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.scenes: enum value null removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.appearance: enum value null removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "body.settings.appearance: enum value null removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.sound: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.sound: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"org:sso\" removed",
+      "class": "breaking",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"org:sso\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/check operation removed",
+      "class": "breaking",
+      "operationId": "orgs.checkOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/check",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions body.settings.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "body.settings.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.sound: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.sound: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.device.overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.workspace.device.overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.session.settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.workspace.session.settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.sound: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].devices[].overrides.sound: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.display: field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].settings.display: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.display: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.doors[].more.display: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/screen-preview operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScreenPreview",
+      "op": "POST /api/v1/screen-preview",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/orgs/{id}/sso operation removed",
+      "class": "breaking",
+      "operationId": "orgs.putOrgSso",
+      "op": "PUT /api/v1/orgs/{id}/sso",
+      "change": "operation removed",
+      "note": ""
+    }
+  ]
+}

@@ -34,6 +34,7 @@ import type {
   ScreenSettingsHandler,
   ScreenSettingsRead,
 } from './settings-view-port.ts';
+import { explainGroups } from './settings-view-explain.ts';
 import { defaultFor } from './settings-view-staff-defaults.ts';
 import { presetsFor } from './settings-view-staff-presets.ts';
 import {
@@ -234,6 +235,14 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
       }
       groups.push(group);
     }
+    explainGroups(groups, query.level, {
+      org: Object.fromEntries(
+        entries.filter((entry) => entry.source === 'org').map((entry) => [entry.key, entry.value]),
+      ),
+      setup: stored.setup,
+      session: stored.session,
+      device: stored.device,
+    });
     return {
       kind,
       level: query.level,
