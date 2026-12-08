@@ -50,7 +50,7 @@ describe('kiosk brightness', () => {
   it('sends the native op, and no overlay, when the page shell lists brightness', () => {
     const brightness = vi.fn(() => Promise.resolve({ ok: true as const }));
     const off = registerPageShell(
-      { has: (f) => f === 'brightness', brightness } as never,
+      { has: (f: string) => f === 'brightness', brightness } as never,
       () => {},
     );
     try {
