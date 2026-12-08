@@ -83,6 +83,12 @@ add('unknown view fields stay at level 2', 2, {
   ...status,
   view: { ...(views.ok as object), future: 'x' },
 });
+add('timeZone passes through at level 2', 2, { ...status, timeZone: 'Asia/Tokyo' });
+add('timeZone stays at level 1', 1, { ...status, timeZone: 'Asia/Tokyo', view: views.ok });
+add('unreadable timeZone reads as absent, the message passes', 2, {
+  ...status,
+  timeZone: 'Mars/Base',
+});
 add('bad status fails the message', 2, { ...status, status: 'nope' });
 add('negative revision fails the message', 2, { ...status, revision: -1 });
 add('not JSON fails the message', 2, '{"status":');

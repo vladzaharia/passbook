@@ -1346,6 +1346,59 @@
       }
     },
     {
+      "name": "timeZone passes through at level 2",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"Asia/Tokyo\"}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "timeZone": "Asia/Tokyo"
+      }
+    },
+    {
+      "name": "timeZone stays at level 1",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"Asia/Tokyo\",\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "timeZone": "Asia/Tokyo",
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unreadable timeZone reads as absent, the message passes",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"timeZone\":\"Mars/Base\"}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "timeZone": "Mars/Base"
+      }
+    },
+    {
       "name": "bad status fails the message",
       "level": 2,
       "input": "{\"status\":\"nope\",\"revision\":4,\"branding\":null,\"sound\":true}",

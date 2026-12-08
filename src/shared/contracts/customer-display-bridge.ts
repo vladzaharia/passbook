@@ -36,6 +36,16 @@ export const DisplayBrandingSchema = z.strictObject({
     .nullable(),
 });
 
+/** An IANA zone name as `ScanSession.timeZone` carries it (`z.string()`), and one `Intl` can resolve. */
+const isZone = (value: string) => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** Read tolerantly: a newer native shell's keys are dropped, not refused. */
 export const DisplayMessageSchema = z.object({
   status: DisplayStatusSchema,
@@ -43,6 +53,12 @@ export const DisplayMessageSchema = z.object({
   branding: DisplayBrandingSchema.nullable().optional(),
   /** The station's Sound setting (`ScannerSettings.sound`); absent keeps the last value, off at first. */
   sound: z.boolean().optional(),
+  /**
+   * The org's time zone (`ScanSession.timeZone`), for sleep hours and the clock. Sent for native decoders:
+   * the shell fills it with the org zone, else `DEFAULT_TIME_ZONE`, never UTC. An unreadable zone reads as
+   * absent, and the page falls back to `DEFAULT_TIME_ZONE`. `downgradeDisplayMessage` leaves it in at every level.
+   */
+  timeZone: z.string().refine(isZone).optional().catch(undefined),
   /** The body to draw; `null` is idle. Read tolerantly: a newer server's keys are dropped, not refused. */
   view: ScanCustomerViewReadSchema.nullable().optional().catch(undefined),
   screenInfo: ScreenInfoReadSchema,
