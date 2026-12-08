@@ -588,6 +588,7 @@ describe('the corpus: every table with a template column is covered', () => {
     data_request_passes: 'reached through a data request, which has no template',
     wallet_enrolment_events: 'no template column',
     scan_zones: 'no template column',
+    org_screen_art: 'org art has no template',
     scan_staff: 'no template column',
     captured_emails: 'the sandbox inbox is org-wide; pass_id is a link, not a template',
     connection_runs: 'reached through a connection, which has no template',

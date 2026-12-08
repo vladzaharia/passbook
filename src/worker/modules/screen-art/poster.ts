@@ -2,9 +2,9 @@ import {
   SCREEN_ART_LIMITS,
   ScreenArtPosterUploadFactsSchema,
 } from '../../../shared/contracts/screen-art.ts';
+import { POSTER_MESSAGES } from '../../../shared/copy/screen-art.ts';
 import { UnavailableError, ValidationError } from '../../platform/errors.ts';
 import type { Logger } from '../../platform/log.ts';
-import { POSTER_MESSAGES } from './messages.ts';
 import type { ScreenArtImages } from './ports.ts';
 import { declaredSize, isAnimatedImage, sniffMime } from './sniff.ts';
 import { readWebp } from './webp.ts';

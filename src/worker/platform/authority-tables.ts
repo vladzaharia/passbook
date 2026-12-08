@@ -116,6 +116,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scanning_sessions: { org: 'org_id', mode: 'mode' },
   // Org data, not per mode: a test scanner opens the same pool.
   scan_zones: { org: 'org_id' },
+  // Org art (Marquee): marks and posters, live data; the sha is the public id, the row id keys the object.
+  org_screen_art: { org: 'org_id' },
   // Its triggers move scanning_sessions.config_epoch. Both parents must be in the grant's tenant.
   scanning_session_zones: {
     org: null,

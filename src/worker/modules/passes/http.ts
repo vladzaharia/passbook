@@ -94,8 +94,8 @@ export async function tenantAuthorityOf(
   auth: AuthContext,
   orgId: string,
   capability: OrgCapability,
-  /** `tillKey`: the call site is one a till's `scans:write` key may reach as `passes:operate` (roll call). */
-  options: { tillKey?: true } = {},
+  /** `tillKey`: roll-call routes accept a till's `scans:write` key as `passes:operate`. `artKey`: the art writers accept a `screen-art:write` key of an org as `scanning:manage`. */
+  options: { tillKey?: true; artKey?: true } = {},
 ): Promise<TenantPassWrite> {
   // A Workbench token acts in its own org only (any other is not found), and in Test only, even when a
   // handler re-reads the principal under a requested mode.
@@ -131,7 +131,17 @@ export async function tenantAuthorityOf(
     // (the roll-call routes) accepts it.
     const rollCall =
       options.tillKey === true && scope === 'scans:write' && capability === 'passes:operate';
-    if (!scope || !(rollCall || scopeExercises(scope, capability)) || !auth.scopes.includes(scope))
+    // The art store's `screen-art:write` exercises no capability; only the art writers opt in, for a key of an org.
+    const artWrite =
+      options.artKey === true &&
+      auth.orgId !== null &&
+      scope === 'screen-art:write' &&
+      capability === 'scanning:manage';
+    if (
+      !scope ||
+      !(rollCall || artWrite || scopeExercises(scope, capability)) ||
+      !auth.scopes.includes(scope)
+    )
       throw new ForbiddenError();
     authority = {
       kind: 'api_key',

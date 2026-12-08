@@ -3,6 +3,7 @@ import type {
   ScreenArtFocus,
   ScreenArtKind,
 } from '../../../shared/contracts/screen-art.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
 
 /** Who an upload is recorded under. */
 export interface ScreenArtActor {
@@ -21,6 +22,8 @@ export interface ScreenArtImages {
     bytes: Uint8Array,
   ): Promise<{ width: number; height: number; format: string; animated?: boolean }>;
   toWebp(bytes: Uint8Array, options: { maxSide: number; quality: number }): Promise<Uint8Array>;
+  /** PNG re-encode that scales down only (marks). */
+  toPng(bytes: Uint8Array, options: { maxSide: number }): Promise<Uint8Array>;
 }
 
 export interface NewScreenArtRow {
@@ -50,7 +53,7 @@ export interface ScreenArtStore {
   /** Any of `shas` (output or input) is blocked in this org (exact bytes quarantined there); never across orgs. */
   isBlocked(orgId: string, shas: readonly string[]): Promise<boolean>;
   /** The object key of a row; the one place the key shape lives. */
-  artKey(orgId: string, id: string): string;
+  artKey(orgId: string, id: string, kind: ScreenArtKind): string;
   /** Upserts the reconcile marker; always before an R2 put. */
   markReconcile(orgId: string): Promise<void>;
   putObject(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
@@ -67,6 +70,8 @@ export interface ScreenArtStore {
     row: NewScreenArtRow,
     cap: number,
     audit: ScreenArtUploadRecord,
+    /** The writer's proof: the grant is built from it. The in-memory fake ignores it. */
+    authority?: TenantPassWrite,
   ): Promise<{ status: 'inserted'; art: ScreenArt } | { status: 'lost' } | { status: 'exists' }>;
   /** Active rows among `shas`, for reference checks. */
   activeBySha(
@@ -79,7 +84,7 @@ export interface ScreenArtStore {
 export interface ScreenArtUploadRecord {
   orgId: string;
   actor: ScreenArtActor;
-  kind: 'poster';
+  kind: ScreenArtKind;
   sha: string;
   inputSha: string;
   width: number;

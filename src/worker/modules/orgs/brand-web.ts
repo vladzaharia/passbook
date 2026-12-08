@@ -11,7 +11,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { isPngInfo, parsePng } from '../templates/package/png.ts';
+import { isAnimatedPng, isPngInfo, parsePng } from '../templates/package/png.ts';
 import { allowedMarks } from './brand-mark.ts';
 import { decodeBase64 } from './branding.ts';
 import { webLogoKey } from './branding-files.ts';
@@ -23,19 +23,6 @@ type Branding = z.infer<typeof OrgBrandingSchema>;
 
 const invalid = (message: string, code: string) => new ValidationError(message, [], code);
 
-/** True when the PNG carries an animation control chunk (APNG). */
-function isAnimated(bytes: Uint8Array): boolean {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let at = 8;
-  while (at + 12 <= bytes.length) {
-    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
-    if (type === 'acTL') return true;
-    if (type === 'IDAT') return false;
-    at += 12 + view.getUint32(at);
-  }
-  return false;
-}
-
 /**
  * PNG only: the signature, every chunk's CRC, no animation, within the byte and pixel caps. SVG,
  * JPEG and the rest fail the signature; nothing else is ever stored or served.
@@ -45,7 +32,7 @@ export function checkWebLogo(bytes: Uint8Array): { w: number; h: number } {
     throw invalid('The web logo is over 512 KB.', 'IMAGE_BYTES');
   const info = parsePng(bytes);
   if (!isPngInfo(info)) throw invalid(`Web logo: ${info.error}`, 'IMAGE_INVALID');
-  if (isAnimated(bytes)) throw invalid('Use a still PNG, not an animated one.', 'IMAGE_ANIMATED');
+  if (isAnimatedPng(bytes)) throw invalid('Use a still PNG, not an animated one.', 'IMAGE_ANIMATED');
   const { width: w, height: h } = info;
   if (w > WEB_LOGO.maxWidth || h > WEB_LOGO.maxHeight)
     throw invalid(

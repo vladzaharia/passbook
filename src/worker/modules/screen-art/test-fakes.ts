@@ -1,4 +1,5 @@
 import type { ScreenArt, ScreenArtKind } from '../../../shared/contracts/screen-art.ts';
+import { crc32 } from '../templates/package/hash.ts';
 import type {
   NewScreenArtRow,
   ScreenArtImages,
@@ -128,7 +129,7 @@ export function fakeImages(options: {
   out?: Uint8Array | ((quality: number) => Uint8Array);
   outError?: Error;
 }) {
-  const calls = { info: 0, toWebp: [] as number[] };
+  const calls = { info: 0, toWebp: [] as number[], toPng: 0 };
   const images: ScreenArtImages = {
     async info() {
       calls.info++;
@@ -140,6 +141,12 @@ export function fakeImages(options: {
       if (options.outError) throw options.outError;
       const out = options.out ?? new Uint8Array();
       return typeof out === 'function' ? out(quality) : out;
+    },
+    async toPng() {
+      calls.toPng++;
+      if (options.outError) throw options.outError;
+      const out = options.out ?? new Uint8Array();
+      return typeof out === 'function' ? out(0) : out;
     },
   };
   return { images, calls };
@@ -201,3 +208,25 @@ export function pngLike(animated: boolean, width = 1920, height = 1080): Uint8Ar
 
 export const jpegLike = (): Uint8Array => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
 export const text = (value: string): Uint8Array => new TextEncoder().encode(value);
+
+const be32Of = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+
+/** A PNG chunk with its real length and CRC. */
+export function crcChunk(type: string, body: number[] = []): number[] {
+  const typed = new Uint8Array([...ascii(type), ...body]);
+  return [...be32Of(body.length), ...typed, ...be32Of(crc32(typed))];
+}
+
+/** A PNG whose chunks all carry valid CRCs: colour type 6 (RGBA) unless set. */
+export function realPng(
+  options: { width?: number; height?: number; colorType?: number; extra?: number[][] } = {},
+): Uint8Array {
+  const { width = 256, height = 256, colorType = 6, extra = [] } = options;
+  return new Uint8Array([
+    ...PNG_SIGNATURE,
+    ...crcChunk('IHDR', [...be32Of(width), ...be32Of(height), 8, colorType, 0, 0, 0]),
+    ...extra.flat(),
+    ...crcChunk('IDAT', [1, 2, 3, 4]),
+    ...crcChunk('IEND'),
+  ]);
+}
