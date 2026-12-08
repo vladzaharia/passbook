@@ -33,10 +33,11 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
     void noteAvailability() { lastAvailable = controller.available(); }
 
     @Override public void onResume() {
+        controller.resumed(true);
         ContextCompat.registerReceiver(ctx.activity, stateReceiver,
             new IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
-    @Override public void onPause() { ctx.activity.unregisterReceiver(stateReceiver); }
+    @Override public void onPause() { controller.resumed(false); ctx.activity.unregisterReceiver(stateReceiver); }
     @Override public void onDestroy() { controller.destroy(); }
 
     /** The contract's {@code TagRead} without {@code source}: the caller adds it where the shape needs it. */

@@ -18,6 +18,8 @@ final class ScanHandler implements BridgeHandler {
     private final ScanGate gate = new ScanGate();
     private final VerdictStatus verdicts = new VerdictStatus();
     private boolean armed = true;
+    /** The operator's Pause NFC button: the only thing, besides settings and the page's {@code inputs}, that stops v2 tag reads. */
+    private boolean paused;
     private boolean vasOn = true;
     private boolean tagOn;
     private String oneShot;
@@ -49,7 +51,7 @@ final class ScanHandler implements BridgeHandler {
     @Override public List<String> features() { return FEATURES; }
 
     @Override public void onHello() {
-        endOneShot(); vasOn = true; tagOn = false; armed = false;
+        endOneShot(); vasOn = true; tagOn = false; armed = false; paused = false;
         gate.reset(); verdicts.hello(ctx.feature("scanSettle"));
         if (ctx.foreground) resumeReader();
     }
@@ -126,7 +128,7 @@ final class ScanHandler implements BridgeHandler {
                 vas |= formats.optString(index).equals("wallet-vas");
                 tags |= formats.optString(index).equals("tag");
             }
-            if (start) { armed = true; vasOn = vas; tagOn = tags; }
+            if (start) { armed = true; paused = false; vasOn = vas; tagOn = tags; }
             else { vasOn &= !vas; tagOn &= !tags; armed = vasOn || tagOn; }
         }
         resumeReader(); ctx.report.run();
@@ -143,7 +145,7 @@ final class ScanHandler implements BridgeHandler {
     }
 
     /** The Pause NFC / Start NFC button. */
-    void toggleArmed() { armed = !armed; resumeReader(); ctx.report.run(); }
+    void toggleArmed() { paused = !paused; armed = !paused; resumeReader(); ctx.report.run(); }
 
     /** The settings dialog opened: stop reading until it closes. */
     void settingsOpened() {
@@ -164,17 +166,18 @@ final class ScanHandler implements BridgeHandler {
     private void endOneShot() { oneShot = null; ctx.handler.removeCallbacks(oneShotExpiry); }
 
     void resumeReader() {
-        boolean vas = armed && vasOn, tags = (armed && tagOn) || oneShot != null;
+        // Built-in tag reads run for the whole resumed life on a v2 page, not only inside a page tagRead (N5).
+        boolean vas = armed && vasOn, tags = (armed && tagOn) || oneShot != null || (ctx.version() == 2 && !paused);
         if (!ctx.foreground || !ctx.isReady() || ctx.configuring || !(vas || tags)) nfc.controller.stop();
         else nfc.controller.start(ctx.config.passTypeIds(), vas, tags);
         nfc.noteAvailability();
         ctx.keepAwake.accept(InsetsPlan.keepAwake(armed, ctx.foreground, ctx.isReady(), ctx.configuring));
-        ctx.ui.scanLabel(armed ? "Pause NFC" : "Start NFC");
+        ctx.ui.scanLabel(paused ? "Start NFC" : "Pause NFC");
         ctx.notice(idleText());
     }
 
     private String idleText() {
-        return !ctx.isReady() ? "Waiting for verifier connection" : !armed || ctx.configuring ? "NFC paused"
+        return !ctx.isReady() ? "Waiting for verifier connection" : paused || ctx.configuring ? "NFC paused"
             : nfc.controller.isReading() ? "Barcode ready · NFC capture unverified" : "NFC unavailable · barcode ready";
     }
 

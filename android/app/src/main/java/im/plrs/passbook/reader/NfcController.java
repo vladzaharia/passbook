@@ -39,6 +39,7 @@ public final class NfcController {
     private boolean lastTags;
     /** A tag session owns reader mode: found tags go to it, and {@link #start} and {@link #stop} only record what scanning wants. */
     private volatile Consumer<Tag> sink;
+    private final ReaderModeState mode = new ReaderModeState();
     private boolean wantRun;
     private List<String> wantIds = List.of();
     private boolean wantVas;
@@ -83,7 +84,25 @@ public final class NfcController {
         if (wantRun) begin(wantIds, wantVas, wantTags);
     }
 
+    /** The activity resumed or paused: reader mode lives exactly as long as it is resumed (N5). */
+    public void resumed(boolean value) { mode.resumed(value); refresh(); }
+
+    /** An external transport opened or settled a write or keying window: reader mode goes off, then back on. */
+    public void externalWrite(boolean open) {
+        if (mode.externalWrite() == open) return;
+        mode.externalWrite(open); refresh();
+    }
+
+    /** The page's {@code inputs.nfc}; not wired until the I1 contract lands. */
+    void nfcSwitch(ReaderModeState.Switch value) { mode.nfcSwitch(value); refresh(); }
+
+    private void refresh() {
+        if (sink != null) return;
+        if (wantRun) begin(wantIds, wantVas, wantTags); else halt();
+    }
+
     private void begin(List<String> identifiers, boolean vas, boolean tags) {
+        if (sink == null && !mode.readerModeOn(available())) { halt(); return; }
         // Restarting reader mode can drop a tap in progress: skip it when nothing changed.
         if (enabled && vas == lastVas && tags == lastTags && identifiers.equals(lastIds)) return;
         halt();

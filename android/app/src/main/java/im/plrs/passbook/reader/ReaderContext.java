@@ -87,6 +87,8 @@ final class ReaderContext implements BridgeEmitter {
     Runnable awakeChanged = () -> { };
     /** A device profile was applied; set by the brightness handler so a profile that does not own the backlight takes it back. */
     Runnable profileApplied = () -> { };
+    /** An external transport (USB or BLE) started or settled a write or keying window; set to the NFC controller. */
+    java.util.function.Consumer<Boolean> externalWrite = open -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 
