@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { registerPageShell } from '../../platform/page-shell.ts';
 import { CONFIG, fresh } from '../fixtures.test-support.ts';
 import { KioskStage } from './kiosk-stage.tsx';
 
@@ -38,6 +39,26 @@ describe('kiosk brightness', () => {
       expect(opacity()).toBeCloseTo(0.2);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('draws the overlay when no shell is connected', () => {
+    render(stage());
+    expect(document.querySelector('[data-screen-dim]')).not.toBeNull();
+  });
+
+  it('sends the native op, and no overlay, when the page shell lists brightness', () => {
+    const brightness = vi.fn(() => Promise.resolve({ ok: true as const }));
+    const off = registerPageShell(
+      { has: (f) => f === 'brightness', brightness } as never,
+      () => {},
+    );
+    try {
+      render(stage());
+      expect(brightness).toHaveBeenCalledWith(expect.closeTo(0.8), expect.any(Number));
+      expect(document.querySelector('[data-screen-dim]')).toBeNull();
+    } finally {
+      off();
     }
   });
 });
