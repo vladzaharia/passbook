@@ -14,6 +14,7 @@ import {
   type VerifiedPinSnapshot,
 } from './staff-pin.ts';
 import { assertNamedDayRows, countNamedMiss, dayWindowOf } from './staff-pin-day.ts';
+import { staffScope } from './staff-usable.ts';
 
 /**
  * A PIN stays the approval; a `{requestId}` becomes a redemption of that approved help request; an
@@ -63,7 +64,8 @@ export async function verifyApproval(
   // The PIN is tested against every manager: that count sets what an attempt costs.
   const testedManagers = staffId
     ? 1
-    : (await managerRosterStatement(db, orgId, actor.mode).all()).results.length;
+    : (await managerRosterStatement(db, orgId, staffScope(actor.mode, actor.scanner?.id)).all())
+        .results.length;
   const reservation = preparePinReservation(
     ctx,
     {
@@ -83,7 +85,7 @@ export async function verifyApproval(
       ? [namedDayCountsStatement(db, staffId, scannerId, dayWindowOf(ctx.clock.now()), actor.mode)]
       : [];
     const all = await db.batch([
-      approverStatement(db, orgId, staffId, actor.mode),
+      approverStatement(db, orgId, staffId, staffScope(actor.mode, actor.scanner?.id)),
       ...reservation.stmts,
       ...day,
     ]);

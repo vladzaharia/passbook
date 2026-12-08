@@ -72,6 +72,7 @@ import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
+import { sweepPracticeStaff } from '../modules/scan/practice-staff.ts';
 import { dailyRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { hourlyAlertSync } from '../modules/status/alerts.ts';
@@ -144,6 +145,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'kiosk.offline', run: sweepKioskOffline },
     { name: 'kiosk.walk_in_void', run: sweepUnacceptedWalkIns },
     { name: 'scan.retention', run: minuteScanRetention },
+    { name: 'scan.practice_retention', run: sweepPracticeStaff },
     { name: 'audit.retention', run: minuteAudit },
     { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },

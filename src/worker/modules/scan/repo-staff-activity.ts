@@ -13,6 +13,7 @@ import {
   PIN_SCANNER_WINDOW_MS,
 } from './staff-pin.ts';
 import { dayWindowOf, PIN_MISSES_PER_STAFF_DAY } from './staff-pin-day.ts';
+import { staffRosterSql } from './staff-usable.ts';
 
 /** The scanner time zones of the org and mode: day boundaries need JS `Intl`, so they are read first. */
 export async function staffTimeZones(db: D1Database, auth: ScanReadAuthority): Promise<string[]> {
@@ -31,12 +32,14 @@ export async function staffTimeZones(db: D1Database, auth: ScanReadAuthority): P
 export function staffPageSql(page: StaffPage) {
   const name = staffNameMatch(page.q);
   const cursor = afterCursorSql(page.cursor);
+  const roster = staffRosterSql(page.viewer);
   return {
     sql: `${page.staffId === undefined ? '' : ' AND st.id = ?'}
-        AND ${name.sql} ${cursor.sql}
+        AND ${roster.sql} AND ${name.sql} ${cursor.sql}
       ORDER BY st.disabled_at IS NOT NULL, st.name COLLATE NOCASE, st.id LIMIT ?`,
     params: [
       ...(page.staffId === undefined ? [] : [page.staffId]),
+      ...roster.params,
       ...name.params,
       ...cursor.params,
       page.limit + 1,

@@ -41,7 +41,7 @@ export function hitStatements(
             db,
             `SELECT ${STAFF_COLUMNS} FROM scan_staff
                WHERE id = (SELECT staff_id FROM scanners WHERE id = ?1) AND org_id = ?2
-                 AND ${staffUsableAs('(SELECT mode FROM scanners WHERE id = ?1)')}`,
+                 AND ${staffUsableAs('(SELECT mode FROM scanners WHERE id = ?1)', '', '?1')}`,
             [scannerId, orgId],
           ),
         ]

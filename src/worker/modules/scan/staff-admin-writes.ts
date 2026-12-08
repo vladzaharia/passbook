@@ -34,6 +34,7 @@ export async function commitStaffUpdate(
   observed: ScanStaffRow,
   input: UpdateStaff,
   ip: string | null = null,
+  practice = false,
 ): Promise<void> {
   const { orgId, id } = observed;
   const now = ctx.clock.now();
@@ -50,7 +51,7 @@ export async function commitStaffUpdate(
     authority,
     orgId,
     // Re-enabling takes a slot again, so it holds the cap that creating does.
-    input.disabled === false && observed.disabledAt !== null ? [staffSlot()] : [],
+    input.disabled === false && observed.disabledAt !== null && !practice ? [staffSlot()] : [],
     STAFF_CODES,
     id,
   );
@@ -63,7 +64,11 @@ export async function commitStaffUpdate(
       action,
       targetType: 'scan_staff',
       targetId: id,
-      detail: { fields: Object.keys(input), ...(input.role ? { role: input.role } : {}) },
+      detail: {
+        fields: Object.keys(input),
+        ...(input.role ? { role: input.role } : {}),
+        ...(practice ? { practice: true } : {}),
+      },
     }),
   );
   try {
@@ -85,6 +90,7 @@ export async function commitPinReset(
   holdsOrgManage: boolean,
   ip: string | null = null,
   committed: () => void = () => {},
+  practice = false,
 ): Promise<string> {
   const { orgId, id } = staff;
   // Never the old PIN (under either root mid-rotation), and unique among the org's active staff.
@@ -117,7 +123,7 @@ export async function commitPinReset(
       action: 'scan_staff.pin_reset',
       targetType: 'scan_staff',
       targetId: id,
-      detail: {},
+      detail: practice ? { practice: true } : {},
     }),
   );
   try {

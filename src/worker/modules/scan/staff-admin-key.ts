@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { withBadgeState } from './badge-onboarding.ts';
 import { credentialKeyOf } from './key-credentials.ts';
+import { practiceTestOnly } from './practice-staff.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { type ScanStaffRow, staffSlot } from './repo-staff.ts';
 import { listStaffAccounts } from './repo-staff-accounts.ts';
@@ -79,6 +80,7 @@ export async function createStaffByKey(
   ip: string | null,
   committed: () => void = () => {},
 ) {
+  if (input.practice) throw practiceTestOnly();
   const key = credentialKeyOf(authority, input.orgId, actorId, 'scanning:admin');
   const capture = newCapture({
     userId: actorId,

@@ -21,7 +21,7 @@ export {
   expectedCountStmt,
 } from './repo-counts-query.ts';
 
-import { staffUsableSql } from './staff-usable.ts';
+import { type StaffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 /** Today's ok scans by this actor (`scans_actor`). Undone scans and undo rows do not count. */
 export const todayStmt = (db: Db, actorKey: string, orgId: string, mode: Mode, since: number) =>
@@ -43,12 +43,12 @@ export const identifiedTodayStmt = (db: Db, orgId: string, mode: Mode, since: nu
     [orgId, mode, since],
   );
 
-export const managersStmt = (db: Db, orgId: string, mode: Mode, deskOk = false) =>
+export const managersStmt = (db: Db, orgId: string, mode: StaffScope, deskOk = false) =>
   stmt(
     db,
     `SELECT EXISTS (SELECT 1 FROM scan_staff
        WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL AND ${staffUsableSql(mode)}) AS has`,
-    [orgId],
+    [orgId, ...staffUsableParams(mode)],
   );
 
 /** A cached count younger than this is not rewritten; every read still counts live. */

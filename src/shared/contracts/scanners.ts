@@ -265,6 +265,8 @@ export const ScanStaffSchema = z.object({
   identify: z.boolean().optional(),
   /** The camera this person starts with; null or absent follows the device. */
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** A practice person: Test only, listed to the learner who made them. */
+  practice: z.boolean().optional(),
 });
 /** Links a staff row to the PassBook user who has this email. */
 export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
@@ -274,6 +276,8 @@ export const CreateScanStaffSchema = z.object({
   role: ScanRoleSchema,
   identify: z.boolean().optional(),
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** Makes a practice person: Test only, one per learner, never counted against seats. */
+  practice: z.boolean().optional(),
 });
 export const UpdateScanStaffSchema = z.object({
   name: PlainLineSchema(40).optional(),

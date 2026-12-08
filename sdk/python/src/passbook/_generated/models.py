@@ -24430,6 +24430,7 @@ class ScanStaff(_Model):
     overridesThisHour: int | None = None
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -24539,6 +24540,7 @@ class ScanStaffCreateParams(_Model):
     role: _Literal["door", "desk", "manager"] | str
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
