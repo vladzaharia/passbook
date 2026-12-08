@@ -65,14 +65,6 @@ export const lesson = defineLesson({
           check: { next: true },
         },
         {
-          kind: 'point',
-          title: start.sampleTitle,
-          body: start.sampleBody,
-          target: 'im-sample',
-          in: 'page',
-          check: { next: true },
-        },
-        {
           kind: 'do',
           title: start.sourceTitle,
           body: start.sourceBody,
@@ -94,14 +86,6 @@ export const lesson = defineLesson({
       minutes: 2,
       steps: [
         {
-          kind: 'point',
-          title: check.matchTitle,
-          body: check.matchBody,
-          target: 'im-wizard',
-          in: 'page',
-          check: { next: true },
-        },
-        {
           kind: 'do',
           title: check.rowsTitle,
           body: check.rowsBody,
@@ -113,14 +97,6 @@ export const lesson = defineLesson({
               { entity: 'pass-import', where: { state: 'done' } },
             ],
           },
-        },
-        {
-          kind: 'point',
-          title: check.tilesTitle,
-          body: check.tilesBody,
-          target: 'im-wizard',
-          in: 'page',
-          check: { next: true },
         },
       ],
     },
@@ -144,14 +120,6 @@ export const lesson = defineLesson({
       result: undo.result,
       minutes: 1,
       steps: [
-        {
-          kind: 'point',
-          title: undo.seeTitle,
-          body: undo.seeBody,
-          target: 'im-wizard',
-          in: 'page',
-          check: { next: true },
-        },
         {
           kind: 'do',
           title: undo.undoTitle,
