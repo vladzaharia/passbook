@@ -25,7 +25,7 @@ it('applies configuration without stopping the session or losing its recent scan
   expect(store.getSnapshot().state).toMatchObject({
     started: true,
     posture: 'desk',
-    camera: 'disabled',
+    camera: 'live',
     reader: { kind: 'barcode' },
     recent: initial.recent,
   });

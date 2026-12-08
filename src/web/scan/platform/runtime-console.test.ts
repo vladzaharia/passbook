@@ -21,6 +21,7 @@ const ports = vi.hoisted(() => ({
   },
   native: {
     start: vi.fn(),
+    shell: { inputs: vi.fn(() => true) },
     stop: vi.fn(),
     result: vi.fn(),
     customerStatus: vi.fn(),

@@ -194,8 +194,6 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
         counts,
         armed: changed ? null : state.armed,
         ignore: changed ? [] : state.ignore,
-        camera:
-          reader !== 'none' ? 'disabled' : state.reader.kind !== 'none' ? 'off' : state.camera,
       };
       rearm();
       publish();

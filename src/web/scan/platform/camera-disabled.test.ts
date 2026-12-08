@@ -23,17 +23,26 @@ const sessionOf = (
 const disabled = (s: ScanSession) => cameraDisabledFor(s, s.scanner);
 
 describe('cameraDisabledFor', () => {
-  it('keeps the camera on an operator surface with no reader', () => {
+  it('keeps the camera on beside every reader and surface', () => {
     expect(disabled(sessionOf('operator', 'none'))).toBe(false);
+    expect(disabled(sessionOf('operator', 'barcode', true))).toBe(false);
+    expect(disabled(sessionOf('scanner', 'barcode', true))).toBe(false);
+    expect(disabled(sessionOf('scanner', 'nfc'))).toBe(false);
   });
 
-  it('turns it off on an operator surface with a native barcode reader', () => {
-    expect(disabled(sessionOf('operator', 'barcode', true))).toBe(true);
-  });
-
-  it('leaves a phone surface as it was', () => {
-    expect(disabled(sessionOf('scanner', 'none'))).toBe(false);
-    expect(disabled(sessionOf('scanner', 'barcode', true))).toBe(true);
-    expect(disabled(sessionOf('scanner', 'barcode', false))).toBe(false);
+  it('turns it off only by the camera input, then by the person', () => {
+    const s = sessionOf('scanner', 'none');
+    const off = {
+      ...s,
+      scanner: s.scanner && {
+        ...s.scanner,
+        settings: { ...s.scanner.settings, inputs: { camera: 'off' } },
+      },
+    } as ScanSession;
+    expect(disabled(off)).toBe(true);
+    expect(disabled({ ...s, inputs: { camera: false } })).toBe(true);
+    expect(
+      disabled({ ...s, staff: { ...(s.staff as object), cameraDefault: 'off' } } as ScanSession),
+    ).toBe(true);
   });
 });

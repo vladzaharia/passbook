@@ -2,15 +2,11 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { cameraOf } from '../../../shared/scan-defaults.ts';
 import { cameraKey, ownCamera } from './camera-preference.ts';
 import { duoPosture, type Layout } from './duo-division.ts';
+import { effectiveInputs } from './effective-inputs.ts';
 import { CONSOLE_WIDE, consoleSurface } from './local-surface.ts';
-import { getNativeCapabilities } from './native-capabilities.ts';
 import { segmentLayout } from './viewport-segments.ts';
 
-/**
- * The camera's default is the person's last choice here, then the staff `cameraDefault`, then the
- * scanner's. A choice of `on` or `off` decides alone; only the scanner's `on` is a default that
- * leaves a native reader's rule below in force.
- */
+/** The camera's default is the person's last choice here, then the staff `cameraDefault`, then the scanner's. */
 function cameraChoice(session: ScanSession, scanner: ScanSession['scanner']): 'on' | 'off' | null {
   const own =
     ownCamera(cameraKey(scanner?.id, session.staff?.id)) ?? session.staff?.cameraDefault ?? null;
@@ -19,19 +15,12 @@ function cameraChoice(session: ScanSession, scanner: ScanSession['scanner']): 'o
 }
 
 /**
- * A device with a native reader scans without the camera. An operator surface keeps it: the console
- * offers it on a tap and never starts it on its own.
+ * The camera is one input beside the others: a reader, a barcode engine or NFC no longer turns it
+ * off. Only the camera switch (`inputs.camera`, or the plan) removes it, then the person's choice.
  */
 export function cameraDisabledFor(session: ScanSession, scanner: ScanSession['scanner']): boolean {
-  const chosen = cameraChoice(session, scanner);
-  if (chosen) return chosen === 'off';
-  const layout =
-    getNativeCapabilities()?.layout ?? session.workspace?.device.capabilities?.native?.layout;
-  if (duoPosture(layout)) return false;
-  const native = getNativeCapabilities() ?? session.workspace?.device.capabilities?.native;
-  if (scanner?.settings.reader === 'barcode')
-    return session.workspace?.device.capabilities?.nativeBarcode ?? native?.platform === 'android';
-  return scanner?.settings.reader === 'nfc' && (native?.vas.available ?? false);
+  if (!effectiveInputs(session, scanner).camera) return true;
+  return cameraChoice(session, scanner) === 'off';
 }
 
 /**

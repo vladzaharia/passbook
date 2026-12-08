@@ -14,6 +14,7 @@ const ports = vi.hoisted(() => ({
   camera: { start: vi.fn(), stop: vi.fn(), pause: vi.fn(), resume: vi.fn(), slow: vi.fn() },
   native: {
     start: vi.fn(),
+    shell: { inputs: vi.fn(() => true) },
     stop: vi.fn(),
     result: vi.fn(),
     customerStatus: vi.fn(),

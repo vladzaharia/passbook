@@ -24,6 +24,7 @@ import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf, customerZoneOf } from './customer-branding.ts';
 import { draftPortOf } from './draft-port.ts';
+import { effectiveInputs, readAllowed } from './effective-inputs.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
 import { connectIdentify } from './identify-runtime.ts';
@@ -132,6 +133,11 @@ export async function createRuntime(
     notice,
     role: () => scanner?.deviceRole,
     externalReady: () => native?.readers?.externalReady() ?? false,
+    // `use` stays true: a keyboard reader that is switched off is dropped by `readAllowed`, not read as a barcode.
+    keyboardReader: () =>
+      session.workspace?.device.nfcReader?.connection === 'keyboard'
+        ? { use: true, connection: 'keyboard' }
+        : null,
   });
   const bus = createBus({
     dispatch: store.dispatch,
@@ -147,8 +153,9 @@ export async function createRuntime(
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const rescan = createRescan(() => store.getSnapshot().state.unsure, clock);
+  const inputs = () => effectiveInputs(session, scanner);
   const emit = (read: RawRead) => {
-    if (held || claims.route(read) || idle()) return null;
+    if (held || claims.route(read) || !readAllowed(inputs(), read) || idle()) return null;
     if (rescan.take(read, bus)) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
@@ -173,6 +180,11 @@ export async function createRuntime(
     syncCameraMode,
     turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     refreshCamera: () => camera.refresh(),
+    reviveCamera: () => {
+      camera.revive();
+      driveCamera(camera, store.getSnapshot().state);
+    },
+    inputs,
     diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
     fail: (key) => store.dispatch({ type: 'fail', key, error: 'timeout' }),
@@ -210,6 +222,7 @@ export async function createRuntime(
     if (advertised !== readers.native.advertise()) native?.rehello();
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
+    nativeRuntime.syncInputs();
     tapOnly.turn(() => wakeLock.requestQuiet());
   };
   const unsubscribe = store.subscribe(() => {
