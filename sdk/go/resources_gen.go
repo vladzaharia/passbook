@@ -3083,6 +3083,24 @@ func (r *ScanningSessionsResource) SaveTrainingSetup(ctx context.Context, id str
 	return &out, nil
 }
 
+// ScreenPresets Screen presets `GET /api/v1/screen-presets`
+func (r *ScanningSessionsResource) ScreenPresets(ctx context.Context, query *ScanningSessionsScreenPresetsQuery, opts ...RequestOption) (*ScanningSessionsScreenPresetsResult, error) {
+	var out ScanningSessionsScreenPresetsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/screen-presets", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ScreenSettings Screen settings `GET /api/v1/screen-settings`
+func (r *ScanningSessionsResource) ScreenSettings(ctx context.Context, query *ScanningSessionsScreenSettingsQuery, opts ...RequestOption) (*ScanningSessionsScreenSettingsResult, error) {
+	var out ScanningSessionsScreenSettingsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/screen-settings", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Setup Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`
 func (r *ScanningSessionsResource) Setup(ctx context.Context, body *ScanningSessionsSetupBody, query *ScanningSessionsSetupQuery, opts ...RequestOption) (ScanningSessionsSetupResult, error) {
 	var out ScanningSessionsSetupResult
@@ -3338,6 +3356,15 @@ func (r *NfcTagsResource) ReportLost(ctx context.Context, id string, opts ...Req
 func (r *NfcTagsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*NfcTagsRestoreResult, error) {
 	var out NfcTagsRestoreResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tags/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetireMany Retire tags in bulk `POST /api/v1/nfc/tags/retire`
+func (r *NfcTagsResource) RetireMany(ctx context.Context, body *NfcTagsRetireManyBody, opts ...RequestOption) (*NfcTagsRetireManyResult, error) {
+	var out NfcTagsRetireManyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tags/retire", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

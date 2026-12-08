@@ -2838,6 +2838,28 @@ class ScanningSessionsResource:
         """Save the staff kit setup for a session `PUT /api/v1/scanning-sessions/{id}/training-setup`"""
         return self._core.request("PUT", f"/api/v1/scanning-sessions/{_p(id)}/training-setup", body=body, result=m.ScanningSessionsSaveTrainingSetupResult, **opts)
 
+    def screen_presets(
+        self,
+        *,
+        kind: _Literal["scanner", "operator", "customer", "kiosk"],
+        gallery: _Literal["look", "arrangement", "verdict_style"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenPresetsResult:
+        """Screen presets `GET /api/v1/screen-presets`"""
+        return self._core.request("GET", "/api/v1/screen-presets", query={"kind": kind, "gallery": gallery}, result=m.ScanningSessionsScreenPresetsResult, **opts)
+
+    def screen_settings(
+        self,
+        *,
+        kind: _Literal["scanner", "operator", "customer", "kiosk"],
+        level: _Literal["org", "setup", "session", "device"],
+        session_id: str | None = None,
+        device_id: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenSettingsResult:
+        """Screen settings `GET /api/v1/screen-settings`"""
+        return self._core.request("GET", "/api/v1/screen-settings", query={"kind": kind, "level": level, "sessionId": session_id, "deviceId": device_id}, result=m.ScanningSessionsScreenSettingsResult, **opts)
+
     def setup(
         self,
         body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
@@ -3100,6 +3122,14 @@ class NfcTagsResource:
     ) -> m.NfcTagsRestoreResult:
         """Restore a retired or lost tag `POST /api/v1/nfc/tags/{id}/restore`"""
         return self._core.request("POST", f"/api/v1/nfc/tags/{_p(id)}/restore", result=m.NfcTagsRestoreResult, **opts)
+
+    def retire_many(
+        self,
+        body: m.NfcTagsRetireManyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagsRetireManyResult:
+        """Retire tags in bulk `POST /api/v1/nfc/tags/retire`"""
+        return self._core.request("POST", "/api/v1/nfc/tags/retire", body=body, result=m.NfcTagsRetireManyResult, **opts)
 
     def retrieve(
         self,

@@ -1066,6 +1066,12 @@ __all__ = [
     "NfcTagsReportLostResult",
     "NfcTagsRestoreResponse",
     "NfcTagsRestoreResult",
+    "NfcTagsRetireManyBody",
+    "NfcTagsRetireManyParams",
+    "NfcTagsRetireManyParams1",
+    "NfcTagsRetireManyParams2",
+    "NfcTagsRetireManyResponse",
+    "NfcTagsRetireManyResult",
     "NfcTagsRetireResponse",
     "NfcTagsRetrieveResponse",
     "NfcTagsRetrieveResult",
@@ -3390,6 +3396,10 @@ __all__ = [
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
     "ScannersPairingRetrieveResult",
+    "ScannersRevokeResponse",
+    "ScannersRevokeResponseAccepts1",
+    "ScannersRevokeResponseAccepts2",
+    "ScannersRevokeResponseAccepts3",
     "ScannersRevokeResult",
     "ScannersRotateTokenResponse",
     "ScannersRotateTokenResult",
@@ -3674,6 +3684,20 @@ __all__ = [
     "ScanningSessionsRetrieveResult",
     "ScanningSessionsSaveTrainingSetupBody",
     "ScanningSessionsSaveTrainingSetupResult",
+    "ScanningSessionsScreenPresetsResponse",
+    "ScanningSessionsScreenPresetsResponseItemsItem",
+    "ScanningSessionsScreenPresetsResult",
+    "ScanningSessionsScreenSettingsResponse",
+    "ScanningSessionsScreenSettingsResponseGroupsItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate",
+    "ScanningSessionsScreenSettingsResponseGroupsItemGate",
+    "ScanningSessionsScreenSettingsResponseGroupsItemWarning",
+    "ScanningSessionsScreenSettingsResponsePresetsItem",
+    "ScanningSessionsScreenSettingsResponsePresetsItemAuto",
+    "ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport",
+    "ScanningSessionsScreenSettingsResult",
     "ScanningSessionsSetupBody",
     "ScanningSessionsSetupParams",
     "ScanningSessionsSetupParamsDoorsItem",
@@ -10688,6 +10712,16 @@ class NfcTagsRestoreResponse(_Model):
     keysetId: str | None
     binding: _Dict[str, _Any] | None
     keyedBy: _Dict[str, _Any] | None = None
+
+class NfcTagsRetireManyParams1(_Model):
+    keyedBy: str
+
+class NfcTagsRetireManyParams2(_Model):
+    tagIds: _List[str]
+
+class NfcTagsRetireManyResponse(_Model):
+    retired: int
+    remaining: int
 
 class NfcTagsRetireResponse(_Model):
     id: str
@@ -23988,6 +24022,7 @@ class ScanSetupsCreateResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
     pairing: _Dict[str, _Any] | None
 
 class ScanSetupsCreateResponseAccepts1(_Model):
@@ -24026,6 +24061,7 @@ class ScanSetupsListItem(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsListItemAccepts1(_Model):
     templateIds: _List[str]
@@ -24067,6 +24103,7 @@ class ScanSetupsListResponseItemsItem(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsListResponseItemsItemAccepts1(_Model):
     templateIds: _List[str]
@@ -24104,6 +24141,7 @@ class ScanSetupsRetrieveResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsRetrieveResponseAccepts1(_Model):
     templateIds: _List[str]
@@ -24121,6 +24159,7 @@ class ScanSetupsUpdateParams(_Model):
     accepts: ScanSetupsUpdateParamsAccepts1 | ScanSetupsUpdateParamsAccepts2 | None = None
     settings: ScanSetupsUpdateParamsSettings | None = None
     watch: _Dict[str, _Any] | None = None
+    revision: int | None = None
 
 class ScanSetupsUpdateParamsAccepts1(_Model):
     eventId: str
@@ -24374,6 +24413,7 @@ class ScanSetupsUpdateResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsUpdateResponseAccepts1(_Model):
     templateIds: _List[str]
@@ -24404,6 +24444,7 @@ class ScanStaff(_Model):
     overridesThisHour: int | None = None
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -24513,6 +24554,7 @@ class ScanStaffCreateParams(_Model):
     role: _Literal["door", "desk", "manager"] | str
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
+    practice: bool | None = None
 
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
@@ -25425,10 +25467,45 @@ class ScannersPairingCreateResponse(_Model):
     code: str | None
     url: str | None
     expiresAt: int
+    keyedTags: int | None = None
 
 class ScannersPairingRetrieveResponse(_Model):
     state: _Literal["waiting", "paired", "expired"] | str
     device: _Dict[str, _Any] | None
+
+class ScannersRevokeResponse(_Model):
+    id: str
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["device", "terminal", "display"] | str
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
+    name: str
+    accepts: ScannersRevokeResponseAccepts1 | ScannersRevokeResponseAccepts2 | ScannersRevokeResponseAccepts3 | None
+    settings: ScannerSettings
+    settingsInvalid: bool | None = None
+    timeZone: str
+    status: _Literal["not_paired", "paired", "revoked"] | str
+    online: bool
+    pairedAt: int | None
+    pairedLabel: str | None
+    lastSeenAt: int | None
+    expiresAt: int | None
+    staff: _Dict[str, _Any] | None
+    today: int
+    createdAt: int
+    keyedTags: int
+
+class ScannersRevokeResponseAccepts1(_Model):
+    templateIds: _List[str]
+    eventIds: _List[str]
+
+class ScannersRevokeResponseAccepts2(_Model):
+    eventId: str
+
+class ScannersRevokeResponseAccepts3(_Model):
+    templateIds: _List[str]
 
 class ScannersRotateTokenResponse(_Model):
     token: str | None
@@ -27203,6 +27280,79 @@ class ScanningSessionsOverrideHoursParams2(_Model):
 class ScanningSessionsOverrideHoursParams3(_Model):
     action: _Literal["clear"] | str
     revision: int | None = None
+
+class ScanningSessionsScreenPresetsResponse(_Model):
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    items: _List[ScanningSessionsScreenPresetsResponseItemsItem]
+
+class ScanningSessionsScreenPresetsResponseItemsItem(_Model):
+    id: str
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    replaces: _List[str]
+    semantics: _Literal["live", "stamped"] | str
+
+class ScanningSessionsScreenSettingsResponse(_Model):
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    level: _Literal["org", "setup", "session", "device"] | str
+    revision: int
+    presets: _List[ScanningSessionsScreenSettingsResponsePresetsItem]
+    groups: _List[ScanningSessionsScreenSettingsResponseGroupsItem]
+
+class ScanningSessionsScreenSettingsResponseGroupsItem(_Model):
+    key: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    value: _Any
+    parentValue: _Any
+    parentSource: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    levels: _List[_Literal["org", "setup", "session", "device", "template"] | str]
+    gate: ScanningSessionsScreenSettingsResponseGroupsItemGate | None = None
+    hidden: _Literal["capability"] | str | None = None
+    effective: _List[ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem] | None = None
+    warning: ScanningSessionsScreenSettingsResponseGroupsItemWarning | None = None
+    fields: _List[ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem] | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem(_Model):
+    label: str
+    value: str
+    sources: _List[_Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str]
+    rule: _Literal["intersect", "strictest", "most_specific", "replace", "deny"] | str
+
+class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem(_Model):
+    key: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    value: _Any
+    template: ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate(_Model):
+    name: str
+
+class ScanningSessionsScreenSettingsResponseGroupsItemGate(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "members.sync", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    included: bool
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
+    addonId: str | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemWarning(_Model):
+    code: _Literal["resolve_fallback"] | str
+    from_: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str = _Field(alias="from")
+
+class ScanningSessionsScreenSettingsResponsePresetsItem(_Model):
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    id: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    edited: bool
+    auto: ScanningSessionsScreenSettingsResponsePresetsItemAuto | None = None
+
+class ScanningSessionsScreenSettingsResponsePresetsItemAuto(_Model):
+    viewport: ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport
+    orientation: _Literal["landscape", "portrait"] | str
+    resolved: str
+
+class ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport(_Model):
+    width: int
+    height: int
 
 class ScanningSessionsSetupParams(_Model):
     orgId: str
@@ -29437,8 +29587,8 @@ class TrainingSetupState(_Model):
 class TrainingSetupStateFacts(_Model):
     signals: _List[_Literal["checkin_limited", "tracks_in_out", "event_pinned", "hours_set", "several_doors", "bundle_template", "show_photo", "offline_decide_or_list", "print_design_template", "counted_place", "hard_limit", "produces_needs_approval", "guest_template", "tags_on", "badge_signin", "badge_template", "stamp_store_coupon_template", "pickup_template", "livecode_in_use", "marquee_paired", "lobby_paired", "operator_paired", "managers_set", "tags_linked", "guest_codes", "prints_issued"] | str]
     lobby: bool
-    counts: _Dict[str, int]
-    phoneTap: bool
+    counts: _Dict[str, int] | None = None
+    phoneTap: bool | None = None
 
 class TrainingSetupStateModulesItem(_Model):
     id: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str
@@ -30817,6 +30967,12 @@ NfcTagsReportLostResult = NfcTagsReportLostResponse
 
 NfcTagsRestoreResult = NfcTagsRestoreResponse
 
+NfcTagsRetireManyParams = NfcTagsRetireManyParams1 | NfcTagsRetireManyParams2
+
+NfcTagsRetireManyBody = NfcTagsRetireManyParams
+
+NfcTagsRetireManyResult = NfcTagsRetireManyResponse
+
 NfcTagsRetrieveResult = NfcTagsRetrieveResponse
 
 OperationsCancelResult = OperationsCancelResponse
@@ -31505,7 +31661,7 @@ ScannersPairingCreateResult = ScannersPairingCreateResponse
 
 ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
-ScannersRevokeResult = Scanner
+ScannersRevokeResult = ScannersRevokeResponse
 
 ScannersRotateTokenResult = ScannersRotateTokenResponse
 
@@ -31568,6 +31724,10 @@ ScanningSessionsRetrieveResult = ScanningSessionDetail
 ScanningSessionsSaveTrainingSetupBody = TrainingSetupSave
 
 ScanningSessionsSaveTrainingSetupResult = TrainingSetupState
+
+ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
+
+ScanningSessionsScreenSettingsResult = ScanningSessionsScreenSettingsResponse
 
 ScanningSessionsSetupBody = ScanningSessionsSetupParams
 

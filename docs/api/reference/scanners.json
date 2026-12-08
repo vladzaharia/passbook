@@ -4418,31 +4418,39 @@
       "modules": [
         {
           "id": "ins_outs",
-          "on": false,
-          "recommended": false,
+          "on": true,
+          "recommended": true,
           "reasons": [
             {
-              "signal": "checkin_limited",
-              "count": 12
+              "signal": "several_doors"
             }
           ],
+          "gate": null
+        },
+        {
+          "id": "capacity",
+          "on": false,
+          "recommended": false,
+          "reasons": [],
           "gate": {
             "kind": "plan",
-            "key": "tier",
-            "plan": "Day pass"
+            "key": "scanning.rules:capacity",
+            "plan": "Backstage"
           }
         }
       ],
       "roles": [
         {
           "id": "scanner",
-          "on": false,
+          "on": true,
+          "recommended": true,
+          "gate": null
+        },
+        {
+          "id": "desk",
+          "on": true,
           "recommended": false,
-          "gate": {
-            "kind": "plan",
-            "key": "tier",
-            "plan": "Day pass"
-          }
+          "gate": null
         }
       ]
     }
@@ -4517,31 +4525,39 @@
       "modules": [
         {
           "id": "ins_outs",
-          "on": false,
-          "recommended": false,
+          "on": true,
+          "recommended": true,
           "reasons": [
             {
-              "signal": "checkin_limited",
-              "count": 12
+              "signal": "several_doors"
             }
           ],
+          "gate": null
+        },
+        {
+          "id": "capacity",
+          "on": false,
+          "recommended": false,
+          "reasons": [],
           "gate": {
             "kind": "plan",
-            "key": "tier",
-            "plan": "Day pass"
+            "key": "scanning.rules:capacity",
+            "plan": "Backstage"
           }
         }
       ],
       "roles": [
         {
           "id": "scanner",
-          "on": false,
+          "on": true,
+          "recommended": true,
+          "gate": null
+        },
+        {
+          "id": "desk",
+          "on": true,
           "recommended": false,
-          "gate": {
-            "kind": "plan",
-            "key": "tier",
-            "plan": "Day pass"
-          }
+          "gate": null
         }
       ]
     }
