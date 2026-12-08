@@ -68,23 +68,23 @@ const TIMING: GroupSpec<'timing'> = {
   schema: loose,
 };
 
-/** Sound, Buddy, scenes and brightness: the device and the scanner's own, never the session's. */
+/** Sound, Buddy, scenes and brightness: set at every level, the session's through its `display`. */
 const SOUND: GroupSpec<'sound'> = {
   key: 'sound',
   section: 'screen',
   paths: ['sound'],
-  levels: ['org', 'setup'],
+  levels: LEVELS,
   presetable: false,
   schema: z.boolean(),
 };
 export const SCREEN_GROUP_SPECS: readonly GroupSpec[] = [
   SOUND,
-  { ...BUDDY_GROUP, levels: NOT_SESSION },
-  { ...SCENES_GROUP, levels: NOT_SESSION },
-  { ...BRIGHTNESS_GROUP, levels: NOT_SESSION },
+  { ...BUDDY_GROUP, levels: LEVELS },
+  { ...SCENES_GROUP, levels: LEVELS },
+  { ...BRIGHTNESS_GROUP, levels: LEVELS },
 ];
 
-/** The keys the Screen group owns; the session sheet leaves them out. */
+/** The keys the Screen group owns. */
 export const SCREEN_KEYS: readonly string[] = SCREEN_GROUP_SPECS.map((spec) => spec.key);
 
 export const CUSTOMER_GROUP_SPECS: readonly GroupSpec[] = [

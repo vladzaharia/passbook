@@ -62,13 +62,24 @@ const settingsOf = (b: BrightnessDraft): BrightnessSettings => ({
  * The brightness object, replaced whole. An edit that does not pass stays in the editor with its
  * message and is not handed to the sheet, so a save never carries it.
  */
-export function BrightnessField({ value, onChange, timeZone }: EditorProps & { timeZone: string }) {
+export function BrightnessField({
+  value,
+  onChange,
+  timeZone,
+  onInvalid,
+}: EditorProps & { timeZone: string; onInvalid?: (invalid: boolean) => void }) {
   const [local, setLocal] = useState<BrightnessDraft | null>(null);
   const key = JSON.stringify(value ?? null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new value from the sheet replaces the edit
   useEffect(() => setLocal(null), [key]);
   const shown = local ?? draftOf(value);
   const error = local ? brightnessProblem(local) : undefined;
+  const bad = error !== undefined;
+  // The sheet disables Save while an edit here does not pass; leaving the editor clears it.
+  useEffect(() => {
+    onInvalid?.(bad);
+    return () => onInvalid?.(false);
+  }, [bad, onInvalid]);
   return (
     <BrightnessEditor
       value={shown}
@@ -80,4 +91,39 @@ export function BrightnessField({ value, onChange, timeZone }: EditorProps & { t
       }}
     />
   );
+}
+
+interface ScreenFieldsProps {
+  field: string;
+  value: unknown;
+  /** Whether the screen shows Buddy, which the Buddy switch reads. */
+  buddy: boolean;
+  onChange: (value: unknown) => void;
+  timeZone: string;
+  onInvalid: (invalid: boolean) => void;
+}
+
+/** The Screen group's rows (Sound, Buddy, Scenes, Brightness); null for any other key. */
+export function ScreenFields({
+  field,
+  value,
+  buddy,
+  onChange,
+  timeZone,
+  onInvalid,
+}: ScreenFieldsProps) {
+  if (field === 'sound') return <SwitchField value={value} onChange={onChange} label={N.sound} />;
+  if (field === 'buddy') return <SwitchField value={buddy} onChange={onChange} label={N.buddy} />;
+  if (field === 'scenes') return <ScenesField value={value} onChange={onChange} />;
+  if (field === 'brightness') {
+    return (
+      <BrightnessField
+        value={value}
+        onChange={onChange}
+        timeZone={timeZone}
+        onInvalid={onInvalid}
+      />
+    );
+  }
+  return null;
 }

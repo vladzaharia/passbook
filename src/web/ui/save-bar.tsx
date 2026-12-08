@@ -18,6 +18,8 @@ import { Button } from './button.tsx';
 export interface SaveBarProps {
   dirty: boolean;
   saving?: boolean;
+  /** Save cannot run yet, e.g. a field holds a value the server would refuse. */
+  saveDisabled?: boolean;
   /** The save mutation is waiting for the network (TanStack paused it offline). */
   paused?: boolean;
   /** Without formId: Save runs this. In a SaveBarGroup it may resolve how the save ended. */
@@ -109,6 +111,7 @@ type Phase = 'hidden' | 'shown' | 'saved' | 'closing';
 function SaveBarView({
   dirty,
   saving,
+  saveDisabled,
   paused,
   onSave,
   formId,
@@ -181,7 +184,7 @@ function SaveBarView({
               loading={saving && !paused}
               paused={paused}
               data-tour={tour}
-              disabled={done}
+              disabled={done || saveDisabled}
               iconStart={done ? <Check aria-hidden className="wl-check" /> : <Save aria-hidden />}
               onClick={formId || !onSave ? undefined : () => void onSave()}
             >

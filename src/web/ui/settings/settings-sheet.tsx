@@ -27,6 +27,8 @@ export interface SettingsSheetProps {
   gate: (group: GroupView) => Omit<GroupGateProps, 'title'>;
   /** The Look group: a PresetGallery. Drawn first, outside the override model. */
   look?: ReactNode;
+  /** Groups drawn together under one Rehearsal anchor, e.g. the Screen section. */
+  band?: { keys: readonly string[]; tour: string };
   /** The preview pane (a PreviewFrame). */
   preview?: ReactNode;
   /** Names the compact preview card below 1024 px. */
@@ -44,6 +46,8 @@ export interface SettingsSheetProps {
   /** Number of changed groups, for the bar's status line. */
   changes?: number;
   saving?: boolean;
+  /** A field holds a value that cannot be saved: Save stays off until it is fixed. */
+  saveDisabled?: boolean;
   onSave: () => void;
   onDiscard: () => void;
   /** A 409: "Changed elsewhere · Reload". */
@@ -63,6 +67,7 @@ export function SettingsSheet({
   titles,
   renderGroup,
   summary,
+  band,
   gate,
   look,
   preview,
@@ -77,6 +82,7 @@ export function SettingsSheet({
   changes,
   saving,
   onSave,
+  saveDisabled,
   onDiscard,
   conflict,
   contained,
@@ -89,6 +95,26 @@ export function SettingsSheet({
   const shown = view.groups.filter((g) => !g.hidden && !g.security);
   const capabilityHidden = view.groups.filter((g) => g.hidden === 'capability' && !g.security);
   const anyOwned = shown.some((g) => g.source === view.level);
+  const drawGroup = (group: GroupView) => {
+    const title = titles[group.key] ?? group.key;
+    if (group.gate && !group.gate.included) {
+      return <GroupGate key={group.key} title={title} {...gate(group)} />;
+    }
+    return (
+      <SettingsGroup
+        key={group.key}
+        group={group}
+        title={title}
+        level={view.level}
+        summary={summary(group.key)}
+        onOverride={onOverride}
+        onReset={onReset}
+        fieldTitles={fieldTitles}
+      >
+        {renderGroup(group.key)}
+      </SettingsGroup>
+    );
+  };
   return (
     // The bottom padding is the SaveBar's height, always reserved, so the bar never covers a row.
     <div
@@ -130,26 +156,12 @@ export function SettingsSheet({
       <div className={cn('grid min-w-0 gap-6', !contained && 'lg:grid-cols-[minmax(0,1fr)_24rem]')}>
         <div className="flex min-w-0 flex-col divide-y divide-border">
           {look ? <div className="py-4">{look}</div> : null}
-          {shown.map((group) => {
-            const title = titles[group.key] ?? group.key;
-            if (group.gate && !group.gate.included) {
-              return <GroupGate key={group.key} title={title} {...gate(group)} />;
-            }
-            return (
-              <SettingsGroup
-                key={group.key}
-                group={group}
-                title={title}
-                level={view.level}
-                summary={summary(group.key)}
-                onOverride={onOverride}
-                onReset={onReset}
-                fieldTitles={fieldTitles}
-              >
-                {renderGroup(group.key)}
-              </SettingsGroup>
-            );
-          })}
+          {shown.filter((g) => !band?.keys.includes(g.key)).map(drawGroup)}
+          {band && shown.some((g) => band.keys.includes(g.key)) ? (
+            <div data-tour={band.tour} className="flex min-w-0 flex-col divide-y divide-border">
+              {shown.filter((g) => band.keys.includes(g.key)).map(drawGroup)}
+            </div>
+          ) : null}
           {capabilityHidden.length > 0 ? (
             <p className="py-3 text-sm text-fg-muted" data-hidden-groups>
               {notOnDeviceLabel} {capabilityHidden.map((g) => titles[g.key] ?? g.key).join(', ')}
@@ -174,6 +186,7 @@ export function SettingsSheet({
         contained={contained}
         dirty={dirty}
         saving={saving}
+        saveDisabled={saveDisabled}
         onSave={onSave}
         onDiscard={onDiscard}
         label={

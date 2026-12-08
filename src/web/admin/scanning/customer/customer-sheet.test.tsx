@@ -95,6 +95,28 @@ describe('CustomerSheet', () => {
     expect(document.querySelector('[data-tour="customer-modules"]')).toBeTruthy();
   });
 
+  it('marks the whole Screen section, and each Screen row by its own key', async () => {
+    state.view = view({
+      groups: [
+        group('timing', { value: { okMs: 4000 } }),
+        group('sound', { source: 'device', value: true }),
+        group('buddy', { source: 'device', value: true }),
+        group('scenes', { source: 'device', value: 'off' }),
+        group('brightness', { source: 'device', value: { mode: 'system' } }),
+      ],
+    });
+    await mount();
+    await screen.findByText('Front screen');
+    const band = document.querySelector('[data-tour="customer-screen"]') as HTMLElement;
+    expect(document.querySelectorAll('[data-tour="customer-screen"]').length).toBe(1);
+    for (const key of ['sound', 'buddy', 'scenes', 'brightness']) {
+      const row = document.querySelector(`[data-tour="customer-${key}"]`) as HTMLElement;
+      expect(row).toBeTruthy();
+      expect(band.contains(row)).toBe(true);
+    }
+    expect(band.contains(document.querySelector('[data-tour="customer-timing"]'))).toBe(false);
+  });
+
   it('shows effective values and no Select placeholder', async () => {
     await mount();
     await screen.findByText('Front screen');

@@ -24,6 +24,15 @@ export const BRIGHTNESS_COPY = {
   errors: BRIGHTNESS_ERRORS,
 } as const;
 
+/** Messages of the brightness form's checks (`web/ui/settings/brightness-problem.ts`). */
+export const BRIGHTNESS_PROBLEMS = {
+  levels: (min: number) => `Levels run ${min} to 100.`,
+  idleAfter: 'Between 1 and 120 min.',
+  windows: (max: number) => `At most ${max} windows.`,
+  pickDay: 'Pick a day for each window.',
+  setTimes: 'Set a start and end time.',
+} as const;
+
 /** Where each automatic state sits, for a summary line. A verdict is always full in Auto. */
 export const BRIGHTNESS_STATE_LABELS: Record<BrightnessState, string> = {
   verdict: 'Result',

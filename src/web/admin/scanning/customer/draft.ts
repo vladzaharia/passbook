@@ -182,14 +182,49 @@ export function mergeCustomer(
 }
 
 /**
- * Sound lives beside `display`, not in it. A write is the new value; a reset is the parent's value
- * (the scanner's settings merge cannot drop a key). Setup only: a device's overrides take no sound. Undefined: untouched.
+ * Sound lives beside `display`, not in it. A write is the new value; a reset is `null`, which
+ * removes the key so the level follows its parent again. Undefined: untouched.
  */
-function soundChange(base: SettingsView, draft: CustomerDraft): boolean | undefined {
-  const group = base.groups.find((g) => g.key === 'sound');
-  if (typeof draft.groups.sound === 'boolean') return draft.groups.sound;
-  if (!draft.reset.includes('sound')) return undefined;
-  return typeof group?.parentValue === 'boolean' ? group.parentValue : undefined;
+function soundChange(base: SettingsView, draft: CustomerDraft): boolean | null | undefined {
+  if (typeof draft.groups.sound === 'boolean') {
+    // A value this level already holds is not written again.
+    const was = base.groups.find((g) => g.key === 'sound');
+    return was?.source === base.level && was.value === draft.groups.sound
+      ? undefined
+      : draft.groups.sound;
+  }
+  return draft.reset.includes('sound') ? null : undefined;
+}
+
+const SCREEN_LEAVES = ['buddy', 'scenes', 'brightness'] as const;
+
+/**
+ * A session's Screen keys: `settings.display.customer`, merged per key by the server. A write is
+ * the value, a reset is `null`; a value the session already holds is not sent again.
+ */
+function sessionScreen(base: SettingsView, draft: CustomerDraft): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of SCREEN_LEAVES) {
+    if (key in draft.groups) {
+      const was = base.groups.find((g) => g.key === key);
+      if (was?.source === base.level && same(was.value, draft.groups[key])) continue;
+      out[key] = draft.groups[key];
+    } else if (draft.reset.includes(key)) out[key] = null;
+  }
+  return out;
+}
+
+/**
+ * Buddy off hides Scenes, so a scenes draft goes with it: nothing the sheet no longer shows is
+ * saved.
+ */
+export function settle(base: SettingsView, draft: CustomerDraft): CustomerDraft {
+  const buddy = localView(base, draft).groups.find((g) => g.key === 'buddy');
+  if (buddy?.source === 'default' || buddy?.value !== false || !('scenes' in draft.groups)) {
+    return draft;
+  }
+  const { scenes: _gone, ...groups } = draft.groups;
+  return { ...draft, groups };
 }
 
 /**
@@ -223,7 +258,7 @@ export function setupBody(
   const sound = soundChange(base, draft);
   const settings = {
     display: { ...asRecord(stored), customer },
-    ...(typeof sound === 'boolean' ? { sound } : {}),
+    ...(sound !== undefined ? { sound } : {}),
   };
   return { settings, revision } as SetupBody;
 }
@@ -237,7 +272,12 @@ export function deviceBody(
 ): DeviceBody {
   const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
   const display = { ...asRecord(asRecord(stored).display), customer };
-  return { overrides: { ...asRecord(stored), display }, revision } as DeviceBody;
+  // The overrides are replaced whole: a removed key is simply left out.
+  const { sound: _was, ...rest } = asRecord(stored);
+  const sound = soundChange(base, draft);
+  const kept = sound === undefined ? asRecord(stored).sound : (sound ?? undefined);
+  const overrides = { ...rest, display, ...(kept === undefined ? {} : { sound: kept }) };
+  return { overrides, revision } as DeviceBody;
 }
 
 const SESSION_KEYS = ['welcome', 'refusedLine', 'greet', 'showReady', 'showDraft'];
@@ -259,5 +299,12 @@ export function sessionBody(
   revision: number,
 ): SessionBody {
   const customer = onlySessionKeys(mergeCustomer(at, base, draft, storedCustomer(at, stored)));
-  return { settings: { customer }, revision } as SessionBody;
+  const screen = sessionScreen(base, draft);
+  const sound = soundChange(base, draft);
+  const settings = {
+    customer,
+    ...(Object.keys(screen).length ? { display: { customer: screen } } : {}),
+    ...(sound !== undefined ? { sound } : {}),
+  };
+  return { settings, revision } as SessionBody;
 }
