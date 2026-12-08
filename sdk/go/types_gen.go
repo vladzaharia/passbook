@@ -23306,6 +23306,7 @@ type ScanSession struct {
 	Workspace         ScanWorkspace              `json:"workspace,omitempty"`
 	OfflineSeal       *ScanSessionOfflineSeal    `json:"offlineSeal,omitempty"`
 	Principal         string                     `json:"principal"`
+	ProposedType      *string                    `json:"proposedType,omitempty"`
 	State             string                     `json:"state"`
 	Branding          *ScanBranding              `json:"branding,omitempty"`
 	PausedBy          *string                    `json:"pausedBy,omitempty"`
@@ -27936,6 +27937,8 @@ type ScanningSessionsScreenSettingsResponseGroupsItem struct {
 	Effective    []ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem `json:"effective,omitempty"`
 	Warning      *ScanningSessionsScreenSettingsResponseGroupsItemWarning        `json:"warning,omitempty"`
 	Fields       []ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem    `json:"fields,omitempty"`
+	Because      *string                                                         `json:"because,omitempty"`
+	HeldBy       *string                                                         `json:"heldBy,omitempty"`
 }
 
 type ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem struct {
@@ -27950,6 +27953,8 @@ type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem struct {
 	Source   string                                                              `json:"source"`
 	Value    any                                                                 `json:"value"`
 	Template *ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate `json:"template,omitempty"`
+	Because  *string                                                             `json:"because,omitempty"`
+	HeldBy   *string                                                             `json:"heldBy,omitempty"`
 }
 
 type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate struct {

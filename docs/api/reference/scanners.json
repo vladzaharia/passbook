@@ -4091,6 +4091,7 @@
         "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
+      "proposedType": "scanner",
       "state": "ready",
       "branding": {
         "accent": "#ffc400",
@@ -4260,20 +4261,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
-          "name": "Evening shift",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
@@ -4436,9 +4424,13 @@
               "value": "standard",
               "template": {
                 "name": "Day pass"
-              }
+              },
+              "because": "baseline",
+              "heldBy": "org"
             }
-          ]
+          ],
+          "because": "baseline",
+          "heldBy": "org"
         }
       ]
     }

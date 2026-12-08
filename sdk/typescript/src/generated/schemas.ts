@@ -19987,6 +19987,7 @@ export type ScanSession = {
     spki: string;
   };
   principal: "scanner" | "admin";
+  proposedType?: "scanner" | "operator" | "customer" | "kiosk";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
   pausedBy?: "door" | "desk" | "manager" | "admin" | null;
@@ -23964,7 +23965,11 @@ export type ScanningSessionsScreenSettingsResponse = {
       template?: {
         name: string;
       };
+      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "door.recipe" | "template.codes";
+      heldBy?: "org" | "door" | "device" | "template" | "plan" | "staff";
     }>;
+    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "door.recipe" | "template.codes";
+    heldBy?: "org" | "door" | "device" | "template" | "plan" | "staff";
   }>;
 };
 
