@@ -126,6 +126,13 @@ describe('golden cases', () => {
     expect(d).toMatchObject({ value: false, because: 'staff.bound_manager' });
   });
 
+  it('a plan that allows staff but has none derives off', () => {
+    expect(deriveField('staffSignIn', make({ plan: fullPlan }))).toMatchObject({
+      value: false,
+      because: 'staff.none',
+    });
+  });
+
   it('no staff means no sign-in', () => {
     expect(deriveField('staffSignIn', BASELINE_INPUT)).toMatchObject({
       value: false,

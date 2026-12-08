@@ -60,11 +60,10 @@ const photoRow: DeriveRow = ({ device }) => {
   return got(staff, staff ? 'type.staff' : 'type.guest');
 };
 
-const staffSignInRow: DeriveRow = ({ orgForcesSignIn, door, plan }) => {
+const staffSignInRow: DeriveRow = ({ orgForcesSignIn, door }) => {
   if (orgForcesSignIn) return got(true, 'org.forced');
   if (door.boundManager) return got(false, 'staff.bound_manager');
   if (door.staffWithPins > 0) return got(true, 'staff.pins');
-  if (plan.staff) return got(true, 'plan.included');
   return got(false, 'staff.none');
 };
 
