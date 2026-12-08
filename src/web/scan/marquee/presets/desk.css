@@ -1,12 +1,15 @@
 /* P8 Desk: one grid. Words pane left, poster card right, the Buddy on the words' bottom line. */
 .cstage .layer[data-preset="desk"] {
+  /* The poster's proportions; the Buddy seat reads them to sit left of the poster. */
+  --desk-poster-w: 100;
+  --desk-poster-h: 183;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--s4);
 }
 .cstage [data-preset="desk"] > .mq-poster {
   height: 100%;
-  aspect-ratio: 100 / 183;
+  aspect-ratio: var(--desk-poster-w) / var(--desk-poster-h);
 }
 .cstage [data-preset="desk"] .dk-words {
   display: grid;

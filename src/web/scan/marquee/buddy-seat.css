@@ -4,7 +4,7 @@
 .cstage .layer[data-seat] {
   --bd-h: clamp(130px, calc(var(--mq-verdict) * 1.9), 250px);
   --bd-w: calc(var(--bd-h) * 4 / 3);
-  --bd-lane: calc(var(--bd-w) + var(--s4));
+  --bd-lane: calc(var(--bd-w) + var(--s4) + var(--s1));
 }
 .cstage .layer[data-seat] > .cstage-copy {
   padding-bottom: calc(var(--bd-h) + var(--s2));
@@ -64,7 +64,13 @@
   }
   /* Desk: the poster is the right column, as wide as the content height allows. */
   .cstage .layer[data-preset="desk"] .bd-seat[data-side="r"] {
-    right: calc(var(--pad) + var(--s4) + (100dvh - 2 * var(--pad)) * 100 / 183);
+    right: calc(
+      var(--pad) +
+      var(--s4) +
+      (100dvh - 2 * var(--pad)) *
+      var(--desk-poster-w) /
+      var(--desk-poster-h)
+    );
   }
 }
 /* The beats are the kit's (one per state, 480 ms at most); only the idle glance is ours. */
@@ -93,14 +99,19 @@
 }
 /* Split and Desk keep the cue in the foot of the verdict pane; the lane is the seat's, not the cue's. */
 .cstage .layer[data-seat][data-side="r"]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot {
-  padding-inline-end: var(--bd-lane);
+  padding-inline-end: calc(var(--bd-lane) + var(--s2));
 }
 .cstage .layer[data-seat][data-side="l"]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot {
-  padding-inline-start: var(--bd-lane);
+  padding-inline-start: calc(var(--bd-lane) + var(--s2));
 }
 /* Frame: the welcome chip stays left of the seat; in portrait it sits above it. */
 .cstage .layer[data-seat] .fp-chip {
   max-width: min(calc(100% - var(--fw) * 3 - var(--bd-lane)), 30em);
+}
+@media (orientation: landscape) {
+  .cstage .layer[data-seat][data-side="l"] .fp-chip {
+    left: calc(var(--fw) * 2 + var(--bd-lane));
+  }
 }
 @media (orientation: portrait) {
   .cstage .layer[data-seat] .fp-chip {
@@ -150,17 +161,23 @@
     gap: var(--s2);
   }
 }
-/* The staff sheet stops short of the lane: the card in portrait, and the column when the lane is on its side. */
-.cstage.mq[data-seat][data-side="r"] > .mq-staff {
-  right: calc(var(--pad) + var(--bd-lane));
-}
-.cstage.mq[data-seat][data-side="l"] > .mq-staff {
-  left: calc(var(--pad) + var(--bd-lane));
+/* The staff sheet stops short of the lane: in portrait it sits above the seat, in landscape the column
+   ends at the lane when the seat is in the corner beside it; Split and Desk seat mid-screen, so the
+   column stays on the far edge. */
+.cstage.mq[data-seat] > .mq-staff {
+  bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+  max-height: calc(100% - var(--pad) - var(--bd-h) - var(--s2));
 }
 @media (min-aspect-ratio: 1 / 1) {
-  .cstage.mq[data-seat][data-side="l"] > .mq-staff {
-    left: auto;
-    right: 0;
+  .cstage.mq[data-seat] > .mq-staff {
+    bottom: 0;
+    max-height: none;
+  }
+  .cstage.mq[data-seat][data-seat-at="mid"] > .mq-staff {
+    width: min(38%, 460px);
+  }
+  .cstage.mq[data-seat][data-seat-at="corner"][data-side="r"] > .mq-staff {
+    right: calc(var(--pad) + var(--bd-lane));
   }
 }
 /* Landscape Greeting: the tile band runs full width, so it stops short of the lane. */

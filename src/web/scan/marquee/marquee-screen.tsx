@@ -85,6 +85,9 @@ export interface MarqueeScreenProps extends MarqueeExtras {
  * wash move around them. Held and refused cards are anonymous: the person and the reason never reach a
  * public wall.
  */
+/** Presets whose seat sits mid-screen in landscape, beside the words column or the poster. */
+const MID_SEAT = new Set<string>(['split', 'desk']);
+
 export function MarqueeScreen({
   style,
   staff,
@@ -131,6 +134,7 @@ export function MarqueeScreen({
         ? {
             'data-seat': '',
             'data-side': (content.edge ?? DEFAULT_READER_EDGE) === 'left' ? 'l' : 'r',
+            'data-seat-at': MID_SEAT.has(preset ?? '') ? 'mid' : 'corner',
           }
         : {})}
       style={vars}

@@ -60,7 +60,7 @@ describe('seat placement', () => {
   });
   it('sizes the seat 130 to 250 px and reserves seat width plus a gap as the lane', () => {
     expect(css).toMatch(/--bd-h:\s*clamp\(130px,[^;]*250px\)/);
-    expect(css).toMatch(/--bd-lane:\s*calc\(var\(--bd-w\) \+ var\(--s4\)\)/);
+    expect(css).toMatch(/--bd-lane:\s*calc\(var\(--bd-w\) \+ var\(--s4\) \+ var\(--s1\)\)/);
     expect(css).not.toMatch(/stroke/);
   });
   it('is one function that decides visibility, with the look default when absent', () => {

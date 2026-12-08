@@ -16,7 +16,7 @@ import { Hours } from './screen-modules/hours.tsx';
 import { HowToScan } from './screen-modules/howto.tsx';
 import { InfoStack } from './screen-modules/info-stack.tsx';
 import { Message } from './screen-modules/message.tsx';
-import type { AcceptedPass } from './screen-modules/types.ts';
+import type { AcceptedPass, ReaderEdge } from './screen-modules/types.ts';
 import { Wifi } from './screen-modules/wifi.tsx';
 import { BadgeIn } from './staff-sheet/badge-in.tsx';
 
@@ -43,6 +43,7 @@ export const MARQUEE_CASES = [
   'offline',
   'failed',
 ] as const;
+const READER_EDGES: readonly string[] = ['top', 'right', 'bottom', 'left'];
 export type MarqueeCase = (typeof MARQUEE_CASES)[number];
 
 const FIXTURE: Record<
@@ -273,6 +274,9 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       }
       seal={params.get('seal') === '1'}
       {...(params.get('wl') === '1' ? { whiteLabel: true } : {})}
+      {...(READER_EDGES.includes(params.get('edge') as ReaderEdge)
+        ? { edge: params.get('edge') as ReaderEdge }
+        : {})}
       {...(params.get('buddy') ? { buddy: params.get('buddy') === '1' } : {})}
       {...(params.get('duo') === 'inside' || params.get('duo') === 'outside'
         ? { duo: params.get('duo') as 'inside' | 'outside' }

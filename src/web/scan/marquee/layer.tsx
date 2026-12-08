@@ -85,7 +85,7 @@ export function Layer({
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       {...(seat ? { 'data-seat': '', 'data-side': edge === 'left' ? 'l' : 'r' } : {})}
-      data-preset={preset ? c.preset : undefined}
+      data-preset={c.preset}
       data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
