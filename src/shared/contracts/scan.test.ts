@@ -16,7 +16,7 @@ import {
 } from './scan.ts';
 import { ScanActRequestSchema } from './scan-act.ts';
 import { ScanDisplaySchema } from './scan-display.ts';
-import { ScanSessionSchema } from './scan-session.ts';
+import { ScanPairResponseSchema, ScanSessionSchema } from './scan-session.ts';
 import {
   CreateScanEventSchema,
   CreateScannerSchema,
@@ -108,10 +108,10 @@ describe('scan contracts', () => {
     };
     expect(ScanSessionSchema.parse(session)).toEqual(session);
     expect(ScanSessionSchema.parse({ ...session, resultFrame: false }).resultFrame).toBe(false);
-    expect(ScanSessionSchema.parse({ ...session, proposedType: 'operator' }).proposedType).toBe(
-      'operator',
-    );
-    expect(ScanSessionSchema.safeParse({ ...session, proposedType: 'monitor' }).success).toBe(
+    expect(
+      ScanPairResponseSchema.parse({ ...session, proposedType: 'operator' }).proposedType,
+    ).toBe('operator');
+    expect(ScanPairResponseSchema.safeParse({ ...session, proposedType: 'monitor' }).success).toBe(
       false,
     );
     expect(ScanSessionSchema.safeParse({ ...session, resultFrame: 'on' }).success).toBe(false);

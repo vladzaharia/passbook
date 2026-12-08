@@ -103,6 +103,6 @@ export const SCAN_BECAUSE_COPY: Readonly<Record<ScanBecause, string>> = {
   'level.stricter': 'A stricter setting holds it.',
   'help.managers': 'Managers on duty respond.',
   'help.admins': 'No managers, so admins respond.',
-  'door.recipe': "From the door's starting point.",
+  'session.recipe': "From the door's starting point.",
   'template.codes': "Limited to the pass type's codes.",
 };

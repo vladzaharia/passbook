@@ -23,14 +23,14 @@ export const SCAN_BECAUSE = [
   'level.stricter',
   'help.managers',
   'help.admins',
-  'door.recipe',
+  'session.recipe',
   'template.codes',
 ] as const;
 export const ScanBecauseSchema = z.enum(SCAN_BECAUSE);
 export type ScanBecause = z.infer<typeof ScanBecauseSchema>;
 
 /** The level that holds a security value: the strictest one wins, and this names it. */
-export const SCAN_HELD_BY = ['org', 'door', 'device', 'template', 'plan', 'staff'] as const;
+export const SCAN_HELD_BY = ['org', 'session', 'device', 'template', 'plan', 'staff'] as const;
 export const ScanHeldBySchema = z.enum(SCAN_HELD_BY);
 export type ScanHeldBy = z.infer<typeof ScanHeldBySchema>;
 

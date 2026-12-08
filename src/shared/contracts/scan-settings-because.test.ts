@@ -47,11 +47,11 @@ describe('settings view: because and heldBy', () => {
 
   it('refuses an unknown code or level', () => {
     expect(SettingsGroupViewSchema.safeParse(group({ because: 'hunch' })).success).toBe(false);
-    expect(SettingsGroupViewSchema.safeParse(group({ heldBy: 'session' })).success).toBe(false);
+    expect(SettingsGroupViewSchema.safeParse(group({ heldBy: 'setup' })).success).toBe(false);
   });
 
-  it('holds by org, door, device, template, plan or staff', () => {
-    expect([...SCAN_HELD_BY]).toEqual(['org', 'door', 'device', 'template', 'plan', 'staff']);
+  it('holds by org, session, device, template, plan or staff', () => {
+    expect([...SCAN_HELD_BY]).toEqual(['org', 'session', 'device', 'template', 'plan', 'staff']);
   });
 
   it('has terse copy for every because code and none extra', () => {

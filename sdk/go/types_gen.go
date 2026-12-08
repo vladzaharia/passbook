@@ -23306,7 +23306,6 @@ type ScanSession struct {
 	Workspace         ScanWorkspace              `json:"workspace,omitempty"`
 	OfflineSeal       *ScanSessionOfflineSeal    `json:"offlineSeal,omitempty"`
 	Principal         string                     `json:"principal"`
-	ProposedType      *string                    `json:"proposedType,omitempty"`
 	State             string                     `json:"state"`
 	Branding          *ScanBranding              `json:"branding,omitempty"`
 	PausedBy          *string                    `json:"pausedBy,omitempty"`

@@ -85,8 +85,6 @@ export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
   offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),
-  /** On the `/scan/pair` response only, after a join code: the type the device was given. */
-  proposedType: ProposedDeviceTypeSchema.optional(),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
   /** Who paused this device, by role; null or absent when unknown or not paused. */
@@ -315,3 +313,9 @@ export const ScanBatchResultSchema = z.object({
     }),
   ),
 });
+
+/** `/scan/pair` response once join codes ship (P2-a): the type a join code proposed. */
+export const ScanPairResponseSchema = ScanSessionSchema.extend({
+  proposedType: ProposedDeviceTypeSchema.optional(),
+});
+export type ScanPairResponse = z.infer<typeof ScanPairResponseSchema>;
