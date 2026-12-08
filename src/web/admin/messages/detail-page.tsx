@@ -227,6 +227,7 @@ function LoadedMessageDetail({
             ) : null}
             {canOperate && (draft || b.state === 'scheduled') ? (
               <Button
+                data-tour="msg-cancel"
                 variant="outline"
                 iconStart={<Ban aria-hidden />}
                 onClick={() => setAsking(true)}

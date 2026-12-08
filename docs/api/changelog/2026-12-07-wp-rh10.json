@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/practice/observed new operation",
+      "class": "additive",
+      "operationId": "rehearsal.getPracticeObserved",
+      "op": "GET /api/v1/practice/observed",
+      "change": "new operation",
+      "note": "Signed-in people read what they did in Test since a lesson started."
+    }
+  ]
+}

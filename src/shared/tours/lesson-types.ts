@@ -33,9 +33,11 @@ export type Check =
   | { open: 'dialog' | 'sheet' | 'menu'; target?: TargetId; wizardStep?: number }
   | {
       entity: EntityKind;
-      where: Record<string, string | number | boolean | Ref>;
+      where: Record<string, string | number | boolean | null | Ref>;
       min?: number;
       mark?: string;
+      /** Only rows whose time field (ms) is not before the lesson's start; a resumed lesson has no cut-off. */
+      since?: string;
     }
   | { all: Check[] }
   | { any: Check[] }

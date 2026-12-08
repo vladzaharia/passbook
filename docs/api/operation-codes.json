@@ -9020,6 +9020,11 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "rehearsal get /observed": [
+    "NOT_FOUND",
+    "PRACTICE_NOT_OBSERVED",
+    "UNAUTHENTICATED"
+  ],
   "rehearsal post /discard": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

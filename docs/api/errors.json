@@ -6905,6 +6905,15 @@
       ]
     },
     {
+      "code": "PRACTICE_NOT_OBSERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_PIECE_UNKNOWN",
       "statuses": [
         422
