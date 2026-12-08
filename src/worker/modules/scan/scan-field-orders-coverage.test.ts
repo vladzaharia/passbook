@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ScannerTagsSettingsSchema } from '../../../shared/contracts/nfc-tags.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import { BadgePolicySchema } from '../../../shared/contracts/scan-badges.ts';
-import { ScanningSessionSettingsAutoWriteSchema } from '../../../shared/contracts/scanning-sessions-doors.ts';
+import {
+  autoDoorShape,
+  ScanningSessionSettingsAutoWriteSchema,
+} from '../../../shared/contracts/scanning-sessions-doors.ts';
 import { SCAN_DERIVE } from '../../../shared/scan-derive.ts';
 import { FIELD_KEYS, isFieldKey, SCAN_FIELDS } from '../../../shared/scan-field-orders.ts';
 import { SCAN_SETTINGS_GROUPS } from '../../../shared/scan-settings-groups.ts';
@@ -56,21 +59,14 @@ describe('field registry coverage', () => {
   });
 
   it('has a derive row for every field a write accepts as auto', () => {
-    const autoKeys = Object.keys(ScanningSessionSettingsAutoWriteSchema.shape).filter((k) =>
-      [
-        'camera',
-        'reader',
-        'nfc',
-        'typed',
-        'lookup',
-        'showPhoto',
-        'staffSignIn',
-        'greenlight',
-        'help',
-      ].includes(k),
+    const autoKeys = Object.keys(autoDoorShape);
+    expect(autoKeys.length).toBeGreaterThan(0);
+    const unowned = autoKeys.filter(
+      (k) => !FIELD_KEYS.some((f) => SCAN_FIELDS[f].stored.includes(k)),
     );
-    const owned = autoKeys.filter((k) => FIELD_KEYS.some((f) => SCAN_FIELDS[f].stored.includes(k)));
-    expect(owned).toEqual(autoKeys);
+    expect(unowned, `no registry entry owns these auto keys: ${unowned}`).toEqual([]);
+    for (const k of autoKeys)
+      expect(ScanningSessionSettingsAutoWriteSchema.shape, k).toHaveProperty(k);
     for (const f of FIELD_KEYS) expect(SCAN_DERIVE[f], f).toBeTypeOf('function');
   });
 

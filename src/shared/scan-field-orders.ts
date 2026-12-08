@@ -35,6 +35,8 @@ export interface FieldEntry {
   off?: Value;
   /** Security: numbers merge by the smallest value (a shorter window is stricter). */
   min?: true;
+  /** With `min`: the smallest allowed value, which an unreadable stored value resolves to. */
+  smallest?: number;
   /** Security: the derived value is a floor; only this level may lower it (D13). */
   loosenAt?: 'org';
   /** Set at the door (or the org default) only; the most specific level wins (D6). */
@@ -90,7 +92,7 @@ export const SCAN_FIELDS = {
   tagAssignAll: security('tags.assignAll', ['desk', 'manager', 'never']),
   tagTypes: entry('security', 'tags.types', { intersect: true }),
   tagConfirmBasic: security('tags.confirmBasic', ['none', 'staff', 'manager']),
-  tagRecordAge: entry('security', 'tags.offlineRecordMaxAge', { min: true }),
+  tagRecordAge: entry('security', 'tags.offlineRecordMaxAge', { min: true, smallest: 30 }),
   tagChoose: preference('tags.chooseSeconds'),
   badgeIn: security('scan.badges.enabled', [false, true]),
   // Staff kinds: timing and screen
@@ -150,7 +152,9 @@ export function strictestOf(key: FieldKey, values: readonly unknown[]): unknown 
   const field: FieldEntry = SCAN_FIELDS[key];
   const set = values.filter((v) => v !== undefined);
   if (field.class === 'security' && field.min) {
-    const nums = set.filter((v): v is number => typeof v === 'number');
+    // An unreadable value fails closed: the smallest allowed window.
+    if (set.some((v) => typeof v !== 'number' || !Number.isFinite(v))) return field.smallest;
+    const nums = set as number[];
     return nums.length ? Math.min(...nums) : undefined;
   }
   if (field.class !== 'security' || !field.order) throw new Error(`${key} has no order`);

@@ -58,6 +58,8 @@ describe('security order', () => {
     expect(strictestOf('tagAssignAll', ['manager', 'desk'])).toBe('manager');
     expect(strictestOf('tagConfirmBasic', ['none', 'manager', 'staff'])).toBe('manager');
     expect(strictestOf('tagRecordAge', [120, 30, undefined])).toBe(30);
+    expect(strictestOf('tagRecordAge', [480, 'soon'])).toBe(30);
+    expect(strictestOf('tagRecordAge', [480, null])).toBe(30);
     expect(strictestOf('badgeIn', [false, true])).toBe(true);
   });
 

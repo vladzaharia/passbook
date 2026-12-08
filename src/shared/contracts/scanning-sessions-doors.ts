@@ -29,7 +29,7 @@ const autoDeviceShape = {
   showPhoto: z.union([z.boolean(), Auto]).optional(),
 };
 /** Door-only: sign-in, Greenlight and Call manager. An org may force `staffSignIn` on. */
-const autoDoorShape = {
+export const autoDoorShape = {
   ...autoDeviceShape,
   staffSignIn: z.union([z.boolean(), Auto]).optional(),
   greenlight: z.union([z.boolean(), Auto]).optional(),
