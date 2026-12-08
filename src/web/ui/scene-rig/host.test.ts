@@ -64,6 +64,9 @@ describe('appendSvg', () => {
     const el = svgRoot();
     appendSvg(el, '<rect fill="url(#g)" mask="url( \'#m\' )"/>');
     expect(el.querySelector('rect')?.getAttribute('fill')).toBe('url(#g)');
+    expect(() => appendSvg(svgRoot(), '<rect fill="url( https://example.test/x)"/>')).toThrow(
+      /fill/,
+    );
     for (const attr of ['fill', 'stroke', 'filter', 'mask', 'clip-path', 'marker-end'])
       expect(() => appendSvg(svgRoot(), `<rect ${attr}="url(https://example.test/x)"/>`)).toThrow(
         new RegExp(attr),
