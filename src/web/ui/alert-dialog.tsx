@@ -26,6 +26,8 @@ export interface ConfirmDialogProps {
   confirmDisabled?: boolean;
   /** Shows only the cancel button, for a dialog with nothing to confirm. */
   hideConfirm?: boolean;
+  /** Controls under the description, such as an opt-in checkbox. */
+  children?: ReactNode;
   /** May be async; the dialog stays open and shows loading until it settles. */
   onConfirm: () => void | Promise<void>;
 }
@@ -41,6 +43,7 @@ export function ConfirmDialog({
   destructive,
   confirmDisabled,
   hideConfirm,
+  children,
   onConfirm,
 }: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
@@ -83,6 +86,7 @@ export function ConfirmDialog({
               {description}
             </DialogPrimitive.Description>
           ) : null}
+          {children}
           {error ? (
             <p role="alert" className="mt-3 text-sm text-danger">
               {error}

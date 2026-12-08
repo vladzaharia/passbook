@@ -41,6 +41,7 @@ const base = {
   parent: null,
   replacedBy: null,
   childCount: 1,
+  grants: { members: 0, invitations: 0 },
 };
 const child = {
   ...base,
@@ -134,7 +135,12 @@ describe('API key page', () => {
       memberships: [manager],
       handlers: handlers({
         '/api/v1/api-keys/k2': () =>
-          json({ ...child, parent: { id: 'k1', name: 'Deploy job' }, childCount: 0 }),
+          json({
+            ...child,
+            parent: { id: 'k1', name: 'Deploy job' },
+            childCount: 0,
+            grants: { members: 0, invitations: 0 },
+          }),
         '/api/v1/api-keys/k2/activity': () => json({ ...activity, recent: [] }),
       }),
     });

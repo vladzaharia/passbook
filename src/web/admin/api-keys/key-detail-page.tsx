@@ -7,6 +7,7 @@ import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
   Button,
+  CheckboxField,
   ConfirmDialog,
   detailError,
   SkeletonDetail,
@@ -26,6 +27,8 @@ import { KeysHeader, useKeysHost } from './keys-host.tsx';
 import { keyState, useRevokeKey } from './queries.ts';
 import { RotateDialog } from './rotate-dialog.tsx';
 import type { KeyAccess } from './use-key-access.ts';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** A key's page for a known access; the Workbench renders it with its own. */
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
@@ -77,6 +80,7 @@ function KeyDetail({
   const revoke = useRevokeKey(principal);
   const [rotating, setRotating] = useState(false);
   const [revoking, setRevoking] = useState(false);
+  const [alsoGrants, setAlsoGrants] = useState(false);
   const now = useNow();
   const zone = useOrgTimeZone(orgId ?? undefined);
   const listCrumb = { label: 'API keys', to: listPath };
@@ -90,6 +94,7 @@ function KeyDetail({
     });
   const key = detail.data;
   const crumbs = [listCrumb, { label: key.name }];
+  const grants = key.grants.members + key.grants.invitations;
   if (key.orgId !== orgId)
     return (
       <>
@@ -207,7 +212,10 @@ function KeyDetail({
       />
       <ConfirmDialog
         open={revoking}
-        onOpenChange={setRevoking}
+        onOpenChange={(open) => {
+          setRevoking(open);
+          if (!open) setAlsoGrants(false);
+        }}
         {...revokeKeyConfirm(key.name)}
         description={
           key.childCount > 0
@@ -216,10 +224,23 @@ function KeyDetail({
         }
         destructive
         onConfirm={async () => {
-          await revoke.mutateAsync({ id: key.id, orgId: key.orgId });
+          await revoke.mutateAsync({
+            id: key.id,
+            orgId: key.orgId,
+            grants: grants > 0 && alsoGrants,
+          });
           toast.success('Key revoked');
         }}
-      />
+      >
+        {grants > 0 ? (
+          <CheckboxField
+            className="mt-3"
+            checked={alsoGrants}
+            onCheckedChange={(value) => setAlsoGrants(value === true)}
+            label={`Also remove ${plural(key.grants.members, 'member')} and ${plural(key.grants.invitations, 'invitation')} this key added`}
+          />
+        ) : null}
+      </ConfirmDialog>
     </>
   );
 }

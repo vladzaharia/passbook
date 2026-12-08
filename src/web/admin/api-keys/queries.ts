@@ -10,6 +10,7 @@ import {
   type ApiKeySchema,
   type CreateApiKeySchema,
   CreatedApiKeySchema,
+  RevokeApiKeyResultSchema,
 } from '@/shared/contracts/api-keys.ts';
 import { MODE_HEADER } from '@/shared/contracts/common.ts';
 import { SCOPE_LABEL } from '@/shared/copy/api-key-scopes.ts';
@@ -59,10 +60,20 @@ export function useRevokeKey(principal: string) {
   const api = useToolApi();
   const root = useKeysRoot();
   return useMutation({
-    mutationFn: ({ id, orgId }: Pick<ApiKey, 'id' | 'orgId'>) =>
-      api.delete(`/api/v1/api-keys/${encodeURIComponent(id)}`, {
-        query: { orgId: orgId ?? 'null' },
-      }),
+    mutationFn: async ({
+      id,
+      orgId,
+      grants,
+    }: Pick<ApiKey, 'id' | 'orgId'> & {
+      /** Also remove the members and invitations the key added. */
+      grants?: boolean;
+    }) => {
+      const path = `/api/v1/api-keys/${encodeURIComponent(id)}`;
+      if (!grants) return void (await api.delete(path, { query: { orgId: orgId ?? 'null' } }));
+      return api.deleteJson(path, RevokeApiKeyResultSchema, {
+        query: { orgId: orgId ?? 'null', grants: 'revoke' },
+      });
+    },
     onSuccess: (_done, { id, orgId }) => {
       const at = Date.now();
       client.setQueryData<InfiniteData<Page>>(

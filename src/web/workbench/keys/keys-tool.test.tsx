@@ -165,7 +165,14 @@ describe('Keys in the Workbench', () => {
       handlers: {
         ...keysApi(),
         '/api/v1/api-keys/k1': () =>
-          json({ ...key(), lastIpPrefix: null, childCount: 0, parent: null, replacedBy: null }),
+          json({
+            ...key(),
+            lastIpPrefix: null,
+            childCount: 0,
+            grants: { members: 0, invitations: 0 },
+            parent: null,
+            replacedBy: null,
+          }),
       },
     });
     // The list stays, with the key's row selected, and its page sits beside it.
@@ -203,7 +210,14 @@ describe('Keys in the Workbench', () => {
   it("marks the sandbox's own key and offers no Revoke on its page", async () => {
     const user = userEvent.setup();
     const detail = (over: Record<string, unknown>) =>
-      json({ ...key(over), lastIpPrefix: null, childCount: 0, parent: null, replacedBy: null });
+      json({
+        ...key(over),
+        lastIpPrefix: null,
+        childCount: 0,
+        grants: { members: 0, invitations: 0 },
+        parent: null,
+        replacedBy: null,
+      });
     await renderApp('/workbench/o/sbx/keys', {
       session: 'developer',
       handlers: {
