@@ -78,6 +78,8 @@ const PASS_JSON_READERS = new Set([
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',
   'src/worker/modules/passes/repo-credential-transfer-read.ts',
   'src/worker/modules/passes/repo-history.ts',
+  // The guest code conversion rewrites the stored JSON of a pass and its versions: the guest code leaves it.
+  'src/worker/modules/passes/repo-guest-code-at-rest.ts',
   'src/worker/modules/passes/repo-read-pass.ts',
   'src/worker/modules/passes/repo-read-publish-bundle.ts',
   'src/worker/modules/passes/repo-scan-code-at-rest.ts',

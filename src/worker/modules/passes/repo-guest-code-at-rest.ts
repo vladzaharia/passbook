@@ -3,42 +3,36 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, stmt } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { GUEST_CODE_SENTINEL, type GuestCodeSeal } from './guest-code-seal.ts';
 import { upsertGuestCodeSeal } from './repo-guest-code-seal.ts';
-import {
-  type PreparedConversion,
-  pendingJsonSet,
-  readPendingJson,
-  rewriteVersionTexts,
-  type VersionTexts,
-} from './repo-scan-code-at-rest.ts';
+import type { PreparedConversion } from './repo-scan-code-at-rest.ts';
 
 type Db = D1Database;
 
-/** A pass that has a digest row, no seal and no mark in its input: its guest code is still in the input. */
-const UNSEALED = `EXISTS (SELECT 1 FROM pass_guest_codes c WHERE c.pass_id = q.id AND c.org_id = q.org_id)
-  AND NOT EXISTS (SELECT 1 FROM pass_guest_code_seals s WHERE s.pass_id = q.id)
-  AND instr(q.personalization, '${GUEST_CODE_SENTINEL}') = 0`;
+/** The template's guest field, from the manifest of the pass's template version. */
+const FIELD = "json_extract(tv.manifest, '$.scan.roles.guestCode')";
+const PATH = `'$."' || ${FIELD} || '"'`;
+/** True when the input in `column` holds plaintext in the guest field: a text that is neither empty nor the mark. */
+const plain = (column: string) =>
+  `(json_type(${column}, ${PATH}) = 'text' AND json_extract(${column}, ${PATH}) NOT IN ('', '${GUEST_CODE_SENTINEL}'))`;
 
-/** The next page of passes still holding a guest code in their input, after `after` in id order. */
+/** A pass whose input, or an unpurged version's input, still holds plaintext in its template's guest field. */
+const DIRTY = `passes q JOIN template_versions tv ON tv.template_id = q.template_id
+  AND tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
+  WHERE ${FIELD} IS NOT NULL AND (${plain('q.personalization')} OR EXISTS (
+    SELECT 1 FROM pass_versions pv WHERE pv.pass_id = q.id AND pv.purged_at IS NULL AND ${plain('pv.personalization')}))`;
+
+/** The next page of passes still holding a plaintext guest code, after `after` in id order. */
 export async function unsealedGuestPage(db: Db, after: string, limit: number): Promise<string[]> {
   const rows = await all<{ id: string }>(
     db,
-    `SELECT q.id FROM passes q WHERE q.id > ? AND ${UNSEALED} ORDER BY q.id LIMIT ?`,
+    `SELECT q.id FROM ${DIRTY} AND q.id > ? ORDER BY q.id LIMIT ?`,
     [after, limit],
   );
   return rows.map((r) => r.id);
-}
-
-export async function countUnsealedGuests(db: Db): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    `SELECT COUNT(*) AS n FROM passes q WHERE ${UNSEALED}`,
-  );
-  return row?.n ?? 0;
 }
 
 export interface GuestPassRow {
@@ -95,6 +89,68 @@ export async function hasGuestDigestRow(
   );
 }
 
+/** The pass's pending pass JSON, null when it has none. */
+export async function readPendingJson(db: Db, passId: string): Promise<string | null> {
+  const r = await first<{ pending_pass_json: string | null }>(
+    db,
+    'SELECT pending_pass_json FROM passes WHERE id = ?',
+    [passId],
+  );
+  return r?.pending_pass_json ?? null;
+}
+
+/** The column set that writes a pending pass JSON; empty when there is none to write. */
+export const pendingJsonSet = (json: string | null): { pending_pass_json?: string } =>
+  json === null ? {} : { pending_pass_json: json };
+
+export interface VersionTexts {
+  version: number;
+  personalization: string;
+  json: string | null;
+}
+
+/** Every unpurged version's input and JSON. */
+export async function versionTexts(db: Db, passId: string): Promise<VersionTexts[]> {
+  const rows = await all<{ version: number; personalization: string; pass_json: string | null }>(
+    db,
+    `SELECT version, personalization, pass_json FROM pass_versions
+     WHERE pass_id = ? AND purged_at IS NULL ORDER BY version`,
+    [passId],
+  );
+  return rows.map((r) => ({
+    version: r.version,
+    personalization: r.personalization,
+    json: r.pass_json,
+  }));
+}
+
+/** A version's input and JSON rewritten, landing only while the pass is still at `rowVersion`. */
+export const rewriteVersionTexts = (db: Db, passId: string, rowVersion: number, v: VersionTexts) =>
+  stmt(
+    db,
+    `UPDATE pass_versions SET personalization = ?, pass_json = ?
+     WHERE pass_id = ? AND version = ? AND purged_at IS NULL
+       AND EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.row_version = ?)`,
+    [v.personalization, v.json, passId, v.version, passId, rowVersion],
+  );
+
+export async function hasGuestSealRow(db: Db, passId: string): Promise<boolean> {
+  return (
+    (await first(db, 'SELECT 1 AS found FROM pass_guest_code_seals WHERE pass_id = ?', [
+      passId,
+    ])) !== null
+  );
+}
+
+/** Drops the pass's digest rows while the pass is still as read: its code is dead, so nothing finds it. */
+const dropDigestRows = (db: Db, plan: GuestConversionPlan) =>
+  stmt(
+    db,
+    `DELETE FROM pass_guest_codes WHERE pass_id = ? AND org_id = ?
+       AND EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.row_version = ?)`,
+    [plan.passId, plan.orgId, plan.passId, plan.rowVersion],
+  );
+
 /** What the conversion writes for one pass; every text is already rewritten. */
 export interface GuestConversionPlan {
   passId: string;
@@ -105,7 +161,10 @@ export interface GuestConversionPlan {
   personalization: string;
   pendingPassJson: string | null;
   versions: VersionTexts[];
-  seal: GuestCodeSeal;
+  /** Null when nothing is sealed: the code had no digest row (it is emptied), or the pass has a seal. */
+  seal: GuestCodeSeal | null;
+  /** The code had no digest row: its place is emptied and the pass's digest rows go with it. */
+  dead: boolean;
 }
 
 /**
@@ -134,17 +193,18 @@ export function prepareGuestConversion(
     where: { id: plan.passId, row_version: plan.rowVersion },
     require: 'one',
   });
-  upsertGuestCodeSeal(g, plan.passId, plan.version, plan.seal);
+  if (plan.seal) upsertGuestCodeSeal(g, plan.passId, plan.version, plan.seal);
   const before = plan.versions.map((v) => rewriteVersionTexts(db, plan.passId, plan.rowVersion, v));
+  if (plan.dead) before.push(dropDigestRows(db, plan));
   return { grant: g, before };
 }
 
 const NONE_LEFT: Check = {
   reason: 'lineage',
-  ok: () => `NOT EXISTS (SELECT 1 FROM passes q WHERE ${UNSEALED})`,
+  ok: () => `NOT EXISTS (SELECT 1 FROM ${DIRTY})`,
 };
 
-/** Records the finish, only while no pass still holds a guest code in its input. False when the check refuses. */
+/** Records the finish, only while no pass or version holds a plaintext guest code. False when the check refuses. */
 export async function markGuestAtRestDone(ctx: ServiceContext, doneKey: string): Promise<boolean> {
   const g = jobGrant(ctx, {
     purpose: 'platform.job.passes.guest_code_at_rest',

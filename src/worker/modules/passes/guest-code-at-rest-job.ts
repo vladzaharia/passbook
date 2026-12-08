@@ -1,24 +1,21 @@
-import type { PassJson, Personalization } from '../../../passkit/types.ts';
+import type { Personalization } from '../../../passkit/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readSystemValue } from '../settings/repo.ts';
+import { GUEST_CODE_SENTINEL, guestCodeDigest, sealGuestCode } from './guest-code-seal.ts';
 import {
-  GUEST_CODE_KIND,
-  GUEST_CODE_SENTINEL,
-  guestCodeDigest,
-  sealGuestCode,
-} from './guest-code-seal.ts';
-import {
-  countUnsealedGuests,
   type GuestConversionPlan,
   hasGuestDigestRow,
+  hasGuestSealRow,
   markGuestAtRestDone,
   prepareGuestConversion,
   readGuestPass,
   unsealedGuestPage,
+  type VersionTexts,
+  versionTexts,
 } from './repo-guest-code-at-rest.ts';
-import { commitConversions, versionTexts } from './repo-scan-code-at-rest.ts';
-import { atRest, redactSecret } from './scan-code-at-rest.ts';
+import { commitConversions } from './repo-scan-code-at-rest.ts';
+import { atRest } from './scan-code-at-rest.ts';
 import { resolveTemplate } from './template-resolve.ts';
 
 /** System setting: set once no pass holds a guest code in its input. */
@@ -42,56 +39,112 @@ function logFailed(ctx: ServiceContext, orgId: string | null, passId: string, er
   });
 }
 
-const withMark = (text: string, field: string, code: string): string => {
-  const input = JSON.parse(text) as Personalization;
-  return input[field] === code ? JSON.stringify({ ...input, [field]: GUEST_CODE_SENTINEL }) : text;
+const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function mapStrings(value: unknown, fn: (s: string) => string): unknown {
+  if (typeof value === 'string') return fn(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, mapStrings(v, fn)]),
+    );
+  return value;
+}
+
+/** A stored JSON with `code` replaced by `to` in its strings, whatever else it holds. */
+const replaced = (text: string, code: string, to: string): string => {
+  const pattern = new RegExp(escaped(code), 'gi');
+  return JSON.stringify(mapStrings(JSON.parse(text), (s) => s.replace(pattern, () => to)));
 };
 
-/** The JSON text with `code` replaced by the mark; as it is when it already holds the mark. */
-const redactedJson = (text: string, code: string): string =>
-  text.includes(GUEST_CODE_SENTINEL)
-    ? text
-    : JSON.stringify(redactSecret(GUEST_CODE_KIND, JSON.parse(text) as PassJson, code));
+/** The plaintext in a stored input's guest field, or null when it is empty, the mark or not text. */
+function plainOf(input: Personalization, field: string): string | null {
+  const value = input[field];
+  return typeof value === 'string' && value !== '' && value !== GUEST_CODE_SENTINEL ? value : null;
+}
 
-/** The rewrite of one pass, or null when its code or stored texts cannot be rewritten (it stays as it is and is counted). */
-async function planOf(ctx: ServiceContext, id: string): Promise<GuestConversionPlan | null> {
+/**
+ * One stored version rewritten: its guest field is emptied, field by field, and its JSON loses that value
+ * (the pass's own code, when sealed, becomes the mark). Null when it holds no plaintext.
+ */
+function scrubVersion(
+  v: VersionTexts,
+  field: string,
+  to: (value: string) => string,
+): VersionTexts | null {
+  const input = JSON.parse(v.personalization) as Personalization;
+  const value = plainOf(input, field);
+  if (value === null) return null;
+  return {
+    version: v.version,
+    personalization: JSON.stringify({ ...input, [field]: to(value) }),
+    json: v.json === null ? null : replaced(v.json, value, to(value)),
+  };
+}
+
+/**
+ * The rewrite of one pass, undefined when it holds nothing to move, or null when its stored texts cannot be
+ * rewritten (it stays as it is and is counted). A code with no digest row is dead: its place is emptied and
+ * its digest rows go.
+ */
+async function planOf(
+  ctx: ServiceContext,
+  id: string,
+): Promise<GuestConversionPlan | null | undefined> {
   const db = ctx.env.DB;
   const row = await readGuestPass(db, id);
-  if (!row) return null;
+  if (!row) return undefined;
   const template = await resolveTemplate(ctx, row.orgId, row.templateId, row.templateVersion);
   const field = template.manifest.scan?.roles?.guestCode;
-  const code = field ? row.personalization[field] : undefined;
-  if (!field || typeof code !== 'string' || code === '') return null;
-  const digest = await guestCodeDigest(ctx.env, row.orgId, row.mode, code);
-  // Only a code the kiosk lookup already holds is converted: any other value is not a guest code.
-  if (!(await hasGuestDigestRow(db, { id, orgId: row.orgId, mode: row.mode }, digest))) {
-    logFailed(ctx, row.orgId, id, 'GUEST_CODE_AT_REST_UNREADABLE');
-    return null;
-  }
+  if (!field) return undefined;
   try {
-    const versions: GuestConversionPlan['versions'] = [];
-    for (const v of await versionTexts(db, id)) {
-      const personalization = withMark(v.personalization, field, code);
-      const json = v.json === null ? null : redactedJson(v.json, code);
-      if (personalization !== v.personalization || json !== v.json)
-        versions.push({ version: v.version, personalization, json });
-    }
+    const code = plainOf(row.personalization, field);
+    const digest = code ? await guestCodeDigest(ctx.env, row.orgId, row.mode, code) : '';
+    const sealed = code !== null && (await hasGuestSealRow(db, id));
+    const live =
+      code !== null &&
+      !sealed &&
+      (await hasGuestDigestRow(db, { id, orgId: row.orgId, mode: row.mode }, digest));
+    // The pass's own code becomes the mark when it is sealed here; every other plaintext is emptied.
+    const to = (value: string) => (live && value === code ? GUEST_CODE_SENTINEL : '');
+    const versions = (await versionTexts(db, id))
+      .map((v) => scrubVersion(v, field, to))
+      .filter((v): v is VersionTexts => v !== null);
+    if (code === null && versions.length === 0) return undefined;
     return {
       passId: id,
       orgId: row.orgId,
       mode: row.mode,
       rowVersion: row.rowVersion,
       version: row.version,
-      personalization: JSON.stringify({ ...row.personalization, [field]: GUEST_CODE_SENTINEL }),
+      personalization: JSON.stringify({
+        ...row.personalization,
+        ...(code === null ? {} : { [field]: to(code) }),
+      }),
       pendingPassJson:
-        row.pendingPassJson === null ? null : redactedJson(row.pendingPassJson, code),
+        row.pendingPassJson === null || code === null
+          ? null
+          : replaced(row.pendingPassJson, code, to(code)),
       versions,
-      seal: await sealGuestCode(ctx.env, code, { passId: id, orgId: row.orgId, digest }),
+      seal: live
+        ? await sealGuestCode(ctx.env, code as string, { passId: id, orgId: row.orgId, digest })
+        : null,
+      dead: code !== null && !sealed && !live,
     };
   } catch {
     logFailed(ctx, row.orgId, id, 'GUEST_CODE_AT_REST_UNREADABLE');
     return null;
   }
+}
+
+/** A code that could not be sealed was emptied: logged once, as the pass leaves the selection. */
+function logDead(ctx: ServiceContext, id: string, plan: GuestConversionPlan) {
+  if (plan.dead)
+    ctx.log.warn('passes.guest_code_emptied', {
+      code: 'GUEST_CODE_UNSEALABLE',
+      orgId: plan.orgId,
+      passId: id,
+    });
 }
 
 /** Commits a chunk; a chunk that fails is retried one pass at a time. Returns how many passes converted. */
@@ -105,6 +158,7 @@ async function commitChunk(
       db,
       items.map((i) => prepareGuestConversion(ctx, db, i.plan)),
     );
+    for (const i of items) logDead(ctx, i.id, i.plan);
     return items.length;
   } catch {
     // Retried one at a time below, so one pass cannot hold the others. A grant commits once: each try prepares its own.
@@ -114,6 +168,7 @@ async function commitChunk(
     try {
       await commitConversions(db, [prepareGuestConversion(ctx, db, plan)]);
       converted++;
+      logDead(ctx, id, plan);
     } catch (error) {
       logFailed(ctx, plan.orgId, id, error);
     }
@@ -124,7 +179,7 @@ async function commitChunk(
 /**
  * Minute: seals the guest code of a pass that still holds it in its input and stored JSON, and puts the
  * mark in its place, in the pass and its versions. Runs only while the redaction switch is on, and
- * finishes by setting `passes.guestCodeAtRestDone` once no such pass remains.
+ * finishes by setting `passes.guestCodeAtRestDone` once a full pass finds none it could not move.
  */
 export async function convertGuestCodesAtRest(ctx: ServiceContext): Promise<void> {
   if (!atRest.redact) return;
@@ -135,9 +190,13 @@ export async function convertGuestCodesAtRest(ctx: ServiceContext): Promise<void
   let seen = 0;
   let converted = 0;
   let skipped = 0;
+  let exhausted = false;
   while (seen < MAX_ROWS && ctx.clock.now() - started < MAX_MS) {
     const ids = await unsealedGuestPage(db, after, PAGE);
-    if (ids.length === 0) break;
+    if (ids.length === 0) {
+      exhausted = true;
+      break;
+    }
     after = ids[ids.length - 1] as string;
     seen += ids.length;
     const items: { id: string; plan: GuestConversionPlan }[] = [];
@@ -145,7 +204,7 @@ export async function convertGuestCodesAtRest(ctx: ServiceContext): Promise<void
       try {
         const plan = await planOf(ctx, id);
         if (plan) items.push({ id, plan });
-        else skipped++;
+        else if (plan === null) skipped++;
       } catch (error) {
         logFailed(ctx, null, id, error);
         skipped++;
@@ -158,8 +217,8 @@ export async function convertGuestCodesAtRest(ctx: ServiceContext): Promise<void
       skipped += chunk.length - done;
     }
   }
-  const remaining = await countUnsealedGuests(db);
   if (converted + skipped > 0)
-    ctx.log.info('passes.guest_code_at_rest', { converted, skipped, remaining });
-  if (remaining === 0) await markGuestAtRestDone(ctx, GUEST_AT_REST_DONE);
+    ctx.log.info('passes.guest_code_at_rest', { converted, skipped, exhausted });
+  // The grant's check refuses the finish while any plaintext guest code remains.
+  if (exhausted && skipped === 0) await markGuestAtRestDone(ctx, GUEST_AT_REST_DONE);
 }

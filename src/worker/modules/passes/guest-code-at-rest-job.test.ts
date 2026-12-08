@@ -75,20 +75,122 @@ describe('convertGuestCodesAtRest', () => {
     expect(await flag()).not.toBeNull();
   });
 
-  it('leaves a value that is not the pass code as it is and does not finish', async () => {
+  it('scrubs an older version that holds another plaintext code', async () => {
     await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
       GUEST_AT_REST_DONE,
     ]);
-    const { pass } = await legacyGuestPass();
+    const { pass, code } = await legacyGuestPass();
     await run(
       db(),
-      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', 'NOTACODE') WHERE id = ?",
+      `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+       SELECT pass_id, version + 100, template_version, json_set(personalization, '$.memberNo', 'OLDCODE1'),
+         replace(pass_json, ?, 'OLDCODE1'), cause, created_at FROM pass_versions WHERE pass_id = ? LIMIT 1`,
+      [code, pass.id],
+    );
+    const ctx = createJobContext(kit.env, 'test', { clock: kit.clock });
+    await convertGuestCodesAtRest(ctx);
+    expect(await texts(pass.id)).not.toContain('OLDCODE1');
+    expect(await texts(pass.id)).not.toContain(code);
+    const old = await first<{ personalization: string }>(
+      db(),
+      'SELECT personalization FROM pass_versions WHERE pass_id = ? AND version >= 100',
+      [pass.id],
+    );
+    expect(JSON.parse(old?.personalization ?? '{}').memberNo).toBe('');
+    expect(await sealRows(pass.id)).toHaveLength(1);
+  });
+
+  it('empties a code that has no digest row to seal against and finishes', async () => {
+    await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
+      GUEST_AT_REST_DONE,
+    ]);
+    const { pass, code } = await legacyGuestPass();
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', 'DEADCODE') WHERE id = ?",
+      [pass.id],
+    );
+    await run(
+      db(),
+      "UPDATE pass_versions SET personalization = json_set(personalization, '$.memberNo', 'DEADCODE') WHERE pass_id = ?",
       [pass.id],
     );
     const ctx = createJobContext(kit.env, 'test', { clock: kit.clock });
     await convertGuestCodesAtRest(ctx);
+    const row = await first<{ personalization: string }>(
+      db(),
+      'SELECT personalization FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(JSON.parse(row?.personalization ?? '{}').memberNo).toBe('');
+    expect(await texts(pass.id)).not.toContain('DEADCODE');
+    expect(await texts(pass.id)).not.toContain(code);
     expect(await sealRows(pass.id)).toHaveLength(0);
+    expect(
+      await all(db(), 'SELECT 1 FROM pass_guest_codes WHERE pass_id = ?', [pass.id]),
+    ).toHaveLength(0);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('is a no-op on a rerun', async () => {
+    await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
+      GUEST_AT_REST_DONE,
+    ]);
+    const { pass } = await legacyGuestPass();
+    const ctx = createJobContext(kit.env, 'test', { clock: kit.clock });
+    await convertGuestCodesAtRest(ctx);
+    const first = await texts(pass.id);
+    await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
+      GUEST_AT_REST_DONE,
+    ]);
+    await convertGuestCodesAtRest(ctx);
+    expect(await texts(pass.id)).toBe(first);
+    expect(await sealRows(pass.id)).toHaveLength(1);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('refuses a pass that changed between select and commit, then converts it', async () => {
+    await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
+      GUEST_AT_REST_DONE,
+    ]);
+    const { pass, code } = await legacyGuestPass();
+    let bumped = false;
+    const racing = {
+      ...kit.env,
+      DB: new Proxy(kit.env.DB, {
+        get(target, key) {
+          const value = Reflect.get(target, key, target);
+          if (key !== 'prepare') return typeof value === 'function' ? value.bind(target) : value;
+          return (sql: string) => {
+            const statement = target.prepare(sql);
+            if (!sql.includes('FROM pass_versions') || !sql.includes('pass_json') || bumped)
+              return statement;
+            const bind = statement.bind.bind(statement);
+            statement.bind = (...args: unknown[]) => {
+              const bound = bind(...args);
+              const all = bound.all.bind(bound);
+              bound.all = (async () => {
+                const result = await all();
+                bumped = true;
+                await run(target, 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [
+                  pass.id,
+                ]);
+                return result;
+              }) as typeof bound.all;
+              return bound;
+            };
+            return statement;
+          };
+        },
+      }),
+    } as typeof kit.env;
+    await convertGuestCodesAtRest(createJobContext(racing, 'test', { clock: kit.clock }));
+    expect(bumped).toBe(true);
+    expect(await texts(pass.id)).toContain(code);
     expect(await flag()).toBeNull();
-    await run(db(), 'DELETE FROM pass_guest_codes WHERE pass_id = ?', [pass.id]);
+    await convertGuestCodesAtRest(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    expect(await texts(pass.id)).not.toContain(code);
+    expect(await sealRows(pass.id)).toHaveLength(1);
+    expect(await flag()).not.toBeNull();
   });
 });
