@@ -265,7 +265,7 @@ export function bindKeying(
   });
 }
 
-/** Active tags whose current keying record is this device: what a revoke or replace leaves exposed. */
+/** Active tags whose current keying record is this device: what revoking the device, or replacing it, leaves exposed. */
 export async function keyedTagCount(
   db: D1Database,
   orgId: string,
