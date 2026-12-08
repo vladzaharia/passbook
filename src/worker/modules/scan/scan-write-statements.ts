@@ -13,6 +13,8 @@ export interface Finalize {
   claimAt: number;
   outcome: 'ok' | 'heads_up' | 'refused';
   reason: string | null;
+  /** Whether an override can lift this refusal; stored 0 when unset, never null for a refusal. */
+  refusalOverridable?: boolean;
   passId: string | null;
   templateId: string | null;
   actionId: string | null;
@@ -46,6 +48,7 @@ export function finalizeScan(g: Grant, f: Finalize, when: GrantCond[] = []): Gra
       state: 'done',
       outcome: f.outcome,
       reason: f.reason,
+      ...(f.outcome === 'ok' ? {} : { refusal_overridable: f.refusalOverridable ? 1 : 0 }),
       pass_id: f.passId,
       template_id: f.templateId,
       action_id: f.actionId,

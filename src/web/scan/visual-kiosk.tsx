@@ -213,6 +213,7 @@ export const APPROVE_CASES: Record<string, () => KioskState> = {
 export const KIOSK_CASES: Record<string, () => KioskState> = {
   attract: () => fresh(),
   accepted: () => fresh({ ...CONFIG, screen: SCREEN_INFO }),
+  'attract-livecode': () => fresh({ ...CONFIG, screen: { ...SCREEN_INFO, liveCodeMark: true } }),
   'accepted-none': () => fresh({ ...CONFIG, screen: SCREEN_EMPTY }),
   'accepted-camera': () => fresh({ ...CONFIG, screen: SCREEN_CAMERA_ONLY }),
   nfc: () => fresh({ ...CONFIG, nfcReader: { ...defaultNfcReaderSettings('kiosk'), use: true } }),
@@ -226,6 +227,10 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
     screen: { s: 'checking', source: 'pass', since: T0, visible: true },
   }),
   welcome: () => view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' } }),
+  'welcome-livecode': () => {
+    const w = KIOSK_CASES.welcome?.() as KioskState;
+    return { ...w, config: { ...CONFIG, screen: { ...SCREEN_INFO, liveCodeMark: true } } };
+  },
   reward: () =>
     view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' }, reward: { ready: true } }),
   goodbye: () => view({ screen: 'goodbye', greet: 'Maya', card: { band: 'out' } }),

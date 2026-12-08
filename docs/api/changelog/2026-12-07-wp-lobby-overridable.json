@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/approve 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprove",
+      "op": "POST /api/v1/scan/kiosk/approve",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/approve/pin 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprovePin",
+      "op": "POST /api/v1/scan/kiosk/approve/pin",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/code 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskCode",
+      "op": "POST /api/v1/scan/kiosk/code",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/confirm 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskConfirm",
+      "op": "POST /api/v1/scan/kiosk/confirm",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/lookup 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskLookup",
+      "op": "POST /api/v1/scan/kiosk/lookup",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/admit 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffAdmit",
+      "op": "POST /api/v1/scan/kiosk/staff/admit",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/walk-in 200.overridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskWalkIn",
+      "op": "POST /api/v1/scan/kiosk/walk-in",
+      "change": "200.overridable: field added",
+      "note": "Kiosk view carries overridable: false when the refusal cannot be let in."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.refusalOverridable: field added",
+      "class": "additive",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.refusalOverridable: field added",
+      "note": "Scan outcome carries refusalOverridable: true only when an override can lift the refusal."
+    }
+  ]
+}

@@ -240,7 +240,7 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.identify(key, gone(false));
         return;
       }
-      const { fresh, stamp, entry } = await entryOf(code, d.clock.now());
+      const { fresh, stamp, entry } = await entryOf(code, d.clock.now(), input.method);
       const listAt = fresh && stamp ? stamp.asOf : null;
       d.emit.identify(
         key,

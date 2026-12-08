@@ -8,7 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeRefs } from '../prints/codes.ts';
-import { quadCapError, typedQuadRefs } from '../quad-codes/caps.ts';
+import { quadCapErrorOf, quadCapStmt, typedQuadRefs } from '../quad-codes/caps.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -105,7 +105,9 @@ export async function planCandidateReads(
   ];
   const matchKinds: NonNullable<Candidate['matchedBy']>[] = [];
   let rollingRead: RollingParsed | null = null;
+  let rowStmt: D1PreparedStatement | null = null;
   let quadStmt: D1PreparedStatement | null = null;
+  let quadCap: D1PreparedStatement | null = null;
   let quadLoc: Pick<RollingQuadRead, 'locator' | 'live' | 'refs'> | null = null;
   let capError: AppError | null = null;
   let capacityInput: CandidateMatchInput | null = null;
@@ -145,15 +147,13 @@ export async function planCandidateReads(
         matchKinds.push('serial');
       }
       if (quadRefs.length > 0) {
-        // Over the cap only the quad read is skipped: a number or code of the same shape still resolves.
-        capError = await quadCapError(ctx, actor.orgId, actor.mode);
-        if (!capError) {
-          stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs, ctx.clock.now()));
-          matchKinds.push('quad');
-        }
-        const rollingQuad = capError ? null : await rollingQuadStmt(ctx, actor, input.code);
+        // The cap counters ride in the same batch; `finish` drops the quad reads when the org is over it.
+        // A number or code of the same shape still resolves.
+        quadCap = quadCapStmt(db, actor.orgId, actor.mode, ctx.clock.now());
+        stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs, ctx.clock.now()));
+        matchKinds.push('quad');
+        const rollingQuad = await rollingQuadStmt(ctx, actor, input.code);
         if (rollingQuad) {
-          // The sealed rows are read in the same batch and are no candidate: always the last statement.
           quadLoc = { locator: rollingQuad.locator, live: rollingQuad.live, refs };
           quadStmt = rollingQuad.stmt;
         }
@@ -175,12 +175,13 @@ export async function planCandidateReads(
         const refs = await rollingRefs(ctx.env, await loadKekRing(ctx.env), rolled.handle);
         stmts.push(byRollingRefsStmt(db, actor.orgId, actor.mode, refs));
         matchKinds.push('scan_code');
-        // The sealed row is read in the same batch and is no candidate: it is always the last statement.
-        stmts.push(rollingRowStmt(db, actor.orgId, actor.mode, refs, rolled.channel));
+        rowStmt = rollingRowStmt(db, actor.orgId, actor.mode, refs, rolled.channel);
       }
     }
   }
-  if (quadStmt) stmts.push(quadStmt);
+  // Sealed rows and cap counters are read in the same batch and are no candidate: they follow the reads.
+  const extras = [rowStmt, quadCap, quadStmt].filter((x): x is D1PreparedStatement => !!x);
+  stmts.push(...extras);
   const now = ctx.clock.now();
   const guard =
     initGuard === undefined
@@ -201,23 +202,36 @@ export async function planCandidateReads(
     stmts.unshift(credentialRefKeysetInitializeStmt(db, refs.credentialKeysetCommitment, guard));
   const capacityStmt = candidateCapacityStmt(db, actor, capacityInput);
   const clearIndex = initialize ? 1 : 0;
+  const readEnd = stmts.length - extras.length;
+  const quadRead = quadLoc && quadStmt ? { ...quadLoc, rowIndex: stmts.indexOf(quadStmt) } : null;
   return {
     now,
     stmts,
     capacityStmt,
     matchInput: capacityInput,
     clearIndex,
-    ...(rollingRead ? { rolling: { read: rollingRead, rowIndex: stmts.length - 1 } } : {}),
-    ...(quadLoc ? { rollingQuad: { ...quadLoc, rowIndex: stmts.length - 1 } } : {}),
+    ...(rollingRead && rowStmt
+      ? { rolling: { read: rollingRead, rowIndex: stmts.indexOf(rowStmt) } }
+      : {}),
+    // Gone once the org's typed quad cap is seen closed: no sealed row is read for a closed cap.
+    get rollingQuad() {
+      return capError || !quadRead ? undefined : quadRead;
+    },
     finish(results) {
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
-      const reads = results.slice(
-        clearIndex + 1,
-        rollingRead || quadLoc ? stmts.length - 1 : undefined,
-      );
+      if (quadCap)
+        capError = quadCapErrorOf(
+          ctx,
+          actor.orgId,
+          actor.mode,
+          results[stmts.indexOf(quadCap)],
+          now,
+        );
+      const reads = results.slice(clearIndex + 1, readEnd);
       for (const [i, result] of reads.entries()) {
         const matchedBy = matchKinds[i];
+        if (matchedBy === 'quad' && capError) continue;
         const hit = candidatesOf(result);
         if (
           hit.some(

@@ -1,14 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
+import { seedNote } from '../status/incident-test-fixtures.ts';
 import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
 import {
   checkIn,
   checkInById,
+  checkInTyped,
   kit,
   lookup,
   type Measure,
   measure,
   resolve,
+  resolveTyped,
   setupDoorBudget,
 } from './scan-door-budget-test-fixtures.ts';
 
@@ -44,6 +51,14 @@ const CEILING = {
   'session lookup then check-in': { trips: 5, stmts: null },
   'session resolve miss': { trips: 5, stmts: 25 },
   'session resolve hit': { trips: 5, stmts: 18 },
+  // A typed QuadCode reads its cap counters and the org's accepted kinds in the candidate batch, so it costs
+  // the resolve's trips; the rolling form verifies its sealed rows before it can name a pass, one dependent read more.
+  'session typed quad miss': { trips: 5, stmts: 29 },
+  'session typed quad hit': { trips: 5, stmts: 22 },
+  'session typed rolling quad miss': { trips: 6, stmts: 30 },
+  'session typed rolling quad hit': { trips: 6, stmts: 23 },
+  'session typed quad check-in miss': { trips: 3, stmts: 53 },
+  'session typed quad check-in hit': { trips: 2, stmts: 45 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
@@ -138,9 +153,75 @@ describe('scan door budget', () => {
     within('session resolve hit', hit);
   });
 
+  it('keeps a typed QuadCode resolve within its trips and statements', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    const text = await quadCodeOfPass(kit.ctx, {
+      id: pass.id,
+      orgId: kit.org.id,
+      mode: 'live',
+      scanCodeDigest: await scanCodeDigest(await kit.codeOf(pass.id)),
+    });
+    if (!text) throw new Error('no quad');
+    const { miss, hit } = await coldWarm(() => resolveTyped(f.sessionHeaders, text));
+    within('session typed quad miss', miss);
+    within('session typed quad hit', hit);
+  });
+
+  it('keeps a typed rolling QuadCode resolve within its trips and statements', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    const rolling = await seedRolling(kit, pass, 600);
+    const code = await rolling.quadAtStep(rolling.quadStepAt(kit.clock.now()));
+    const { miss, hit } = await coldWarm(() => resolveTyped(f.sessionHeaders, code));
+    within('session typed rolling quad miss', miss);
+    within('session typed rolling quad hit', hit);
+  });
+
   it('answers every measured check-in from the claim batch (the speculative hit rate)', () => {
     // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
     expect(specStats.miss).toBe(0);
     expect(specStats.hit).toBe(6);
+  });
+
+  it('keeps a typed QuadCode check-in within its trips and statements', async () => {
+    const typed = async () => {
+      const pass = await kit.scanPass(f.templateId);
+      const text = await quadCodeOfPass(kit.ctx, {
+        id: pass.id,
+        orgId: kit.org.id,
+        mode: 'live',
+        scanCodeDigest: await scanCodeDigest(await kit.codeOf(pass.id)),
+      });
+      if (!text) throw new Error('no quad');
+      return text;
+    };
+    resetGuardCache();
+    within(
+      'session typed quad check-in miss',
+      await measure(checkInTyped(f.sessionHeaders, await typed())),
+    );
+    within(
+      'session typed quad check-in hit',
+      await measure(checkInTyped(f.sessionHeaders, await typed())),
+    );
+  });
+
+  it('polls the session in the same trips with and without an open scanner notice', async () => {
+    const poll = () => kit.get(f.freeHeaders, '/session');
+    await run(kit.env.DB, 'DELETE FROM status_incidents');
+    // Warm the guard cache first: the first poll pays its one-off reads, which would count against the cold measure.
+    await poll();
+    const without = await measure(poll);
+    await seedNote(kit.env.DB, {
+      id: 'budget-notice',
+      component: 'scanning',
+      startedAt: kit.clock.now(),
+    });
+    try {
+      const withNotice = await measure(poll);
+      expect(withNotice.trips).toBe(without.trips);
+      expect(withNotice.stmts).toBe(without.stmts);
+    } finally {
+      await run(kit.env.DB, 'DELETE FROM status_incidents');
+    }
   });
 });

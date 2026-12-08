@@ -14,11 +14,18 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
-    file: '0592_quad_codes.sql',
+    file: '0598_quad_codes.sql',
     kind: 'drop-table',
     table: 'pass_guest_codes',
     reason:
       'Guest codes move to pass_quad_codes (source guest) as QuadCodes; prod has no guest passes, so nothing is carried over.',
+  },
+  {
+    file: '0592_status_incident_updates.sql',
+    kind: 'table-rebuild',
+    table: 'status_incidents',
+    reason:
+      'Rebuild keeps rows via status_incidents_v2 and status_incident_seed: adds the update timeline and withdrawn_at.',
   },
   {
     file: '0450_usage_event_emails.sql',
@@ -170,5 +177,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'scan_identifies',
     reason:
       'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
+  },
+  {
+    file: '0597_org_sso_sessions.sql',
+    kind: 'table-rebuild',
+    table: 'sessions',
+    reason:
+      'Rebuild copies every row and column into sessions_new and recreates the indexes and four triggers: adds the org_sso method and the scope org with their CHECKs.',
   },
 ];

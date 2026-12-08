@@ -22,8 +22,17 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
-import { ScanSessionHelpShape } from './scan-session-help.ts';
 import { ScanRosterEntrySchema } from './scan-session-roster.ts';
+
+export {
+  ScanDevicePauseSchema,
+  ScanDeviceSignOutSchema,
+  ScanPairPreviewSchema,
+  ScanPairRequestSchema,
+  ScanStaffSignInSchema,
+} from './scan-session-device.ts';
+
+import { ScanSessionStatusShape } from './scan-session-notices.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
@@ -133,35 +142,10 @@ export const ScanSessionSchema = z.object({
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
   ...ScanSessionScreenShape,
-  ...ScanSessionHelpShape,
+  ...ScanSessionStatusShape,
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 
-/** `POST /scan/devices/{id}/sign-out` and `POST /scanners/{id}/sign-out`: the binding ended, and the help claims it held reopened. */
-export const ScanDeviceSignOutSchema = z.object({
-  scannerId: IdSchema,
-  endedAt: TimestampSchema,
-  claimsReopened: z.number().int().nonnegative(),
-});
-/** `POST /scan/devices/{id}/pause` and `/resume`: the kiosk's state after the call, and when it changed. */
-export const ScanDevicePauseSchema = z.object({
-  scannerId: IdSchema,
-  paused: z.boolean(),
-  at: TimestampSchema,
-});
-export const ScanPairRequestSchema = z.object({ code: z.string().min(10).max(16) });
-export const ScanPairPreviewSchema = z.object({
-  scannerName: z.string(),
-  /** The session the device would join; absent for a legacy scanner. */
-  sessionName: z.string().nullable().default(null),
-  orgName: z.string(),
-  mode: ModeSchema,
-});
-export const ScanStaffSignInSchema = z.object({
-  /** Omitted: the PIN is matched among the org's active Door and Desk staff. `STAFF_NAME_REQUIRED` says to send the name. */
-  staffId: IdSchema.optional(),
-  pin: z.string().regex(/^\d{6}$/),
-});
 /** `POST /scan/staff/pin`: the server's new PIN for the signed-in person, shown once, while a reset is required. */
 export const ScanStaffNewPinSchema = z.object({
   pin: z.string().regex(/^\d{6}$/),

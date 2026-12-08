@@ -33,6 +33,7 @@ const METHOD_LABEL: Record<SignInMethod, string> = {
   oidc: 'Polaris ID',
   magic_link: 'Email link',
   breakglass: 'Break-glass',
+  org_sso: 'Org sign-on',
 };
 
 const asRoles = (raw: string): Role[] => parseRoles(raw);

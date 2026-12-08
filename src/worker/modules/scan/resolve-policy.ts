@@ -39,11 +39,13 @@ export function currentActions(
 }
 
 export const stop = (
+  source: Stop['source'],
   kind: Stop['kind'],
   reason: ScanReason,
-  more: Partial<Omit<Stop, 'stop' | 'kind' | 'reason'>> = {},
+  more: Partial<Omit<Stop, 'stop' | 'source' | 'kind' | 'reason'>> = {},
 ): Stop => ({
   stop: true,
+  source,
   kind,
   reason,
   pass: null,
@@ -53,6 +55,20 @@ export const stop = (
   found: null,
   ...more,
 });
+
+/** A pass or kiosk entry rule refused the scan: no override lifts it. */
+export const admissionStop = (
+  admission: { reason: ScanReason; at: number | null; flags: string[] },
+  known: Parameters<typeof stop>[3],
+): Stop =>
+  stop(
+    'entry',
+    admission.reason === 'not_accepted' || admission.reason === 'wrong_event'
+      ? 'refused'
+      : 'heads_up',
+    admission.reason,
+    { ...known, at: admission.at, flags: admission.flags, hard: true },
+  );
 
 const MINUTE = 60_000;
 const instant = (value: unknown): number | null => {
@@ -84,16 +100,16 @@ export function windowStop(actor: ScanActor, found: Found, now: number, waive: W
           ? null
           : until + (w.lateMinutes ?? 0) * MINUTE;
     if (opens !== null && now < opens)
-      return stop('heads_up', 'not_yet_valid', { ...withFound, at: opens });
+      return stop('gate', 'heads_up', 'not_yet_valid', { ...withFound, at: opens });
     if (closes !== null && now > closes)
-      return stop('heads_up', 'ended', { ...withFound, at: closes });
+      return stop('gate', 'heads_up', 'ended', { ...withFound, at: closes });
   }
   const event = actor.event;
   if (event && !waive.window) {
     if (now < event.opensAt)
-      return stop('heads_up', 'not_yet_valid', { ...withFound, at: event.opensAt });
+      return stop('gate', 'heads_up', 'not_yet_valid', { ...withFound, at: event.opensAt });
     if (now > event.closesAt)
-      return stop('heads_up', 'ended', { ...withFound, at: event.closesAt });
+      return stop('gate', 'heads_up', 'ended', { ...withFound, at: event.closesAt });
   }
   return null;
 }
