@@ -1,5 +1,6 @@
 import { all } from '../../platform/db.ts';
 import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
 
 /**
  * One NDJSON file of the archive. `select` binds the org as `?1`, the last rowid as `?2` and the page size as
@@ -40,7 +41,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   },
   inOrg(
     'passes',
-    'id, mode, serial, template_id, template_version, display_title, display_subtitle, external_id, holder_email, status, personalization, field_sources, version, created_at, modified_at, removed_at, deleted_at',
+    `id, mode, serial, template_id, template_version, display_title, display_subtitle, external_id, holder_email, status, REPLACE(personalization, '${GUEST_CODE_SENTINEL}', '') AS personalization, field_sources, version, created_at, modified_at, removed_at, deleted_at`,
   ),
   inOrg(
     'templates',
