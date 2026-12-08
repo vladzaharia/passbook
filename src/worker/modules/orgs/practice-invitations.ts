@@ -2,8 +2,6 @@ import { isExampleAddress } from '../../../shared/email.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { invitationForPractice, pendingInvitationsBy } from './repo-practice-invitations.ts';
 
-export type { PracticeInvitationRow } from './repo-practice-invitations.ts';
-
 /** One invitation as the practice kind sees it (address, state, who sent it); the caller checks the mode. */
 export const practiceInvitationOf = (ctx: ServiceContext, orgId: string, id: string) =>
   invitationForPractice(ctx.env.DB, orgId, id);
