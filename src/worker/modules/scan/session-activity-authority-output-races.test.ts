@@ -11,7 +11,8 @@ import {
   noLeak,
   record,
 } from './repo-session-activity-authority-test-fixtures.ts';
-import { approveScanReleases, startScanCredentialTransfer } from './test-kit.ts';
+import { startScanCredentialTransfer } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const changes = [
   'removed',

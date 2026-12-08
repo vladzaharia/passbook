@@ -6,16 +6,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { sandboxOfUser } from '../developer/repo.ts';
 import { orgOfCaller } from '../developer/request-log-service.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { type OrgActor, orgActorOf } from '../orgs/org-actor.ts';
 
 const notFound = () => new NotFoundError('Context not found.', 'WORKBENCH_CONTEXT_NOT_FOUND');
 
 /** An organization the Workbench may open in Test: one that is not a sandbox and whose plan has Test passes. */
 export async function testCapableOrg(
   ctx: ServiceContext,
-  userId: string,
+  actor: OrgActor,
   orgId: string,
 ): Promise<{ capabilities: readonly OrgCapability[] } | null> {
-  const access = await getOrgAccess(ctx, userId, orgId);
+  const access = await getOrgAccess(ctx, actor, orgId);
   if (!access || access.testOnly || !access.capabilities.includes('org:read')) return null;
   return isEntitled(await entitlementsOf(ctx, orgId), 'passes.test') ? access : null;
 }
@@ -37,6 +38,6 @@ export async function contextOrg(
   }
   if (auth?.kind !== 'session') return orgOfCaller(ctx, auth);
   if ((await sandboxOfUser(ctx.env.DB, auth.userId))?.org_id === orgId) return orgId;
-  if (!(await testCapableOrg(ctx, auth.userId, orgId))) throw notFound();
+  if (!(await testCapableOrg(ctx, orgActorOf(auth), orgId))) throw notFound();
   return orgId;
 }

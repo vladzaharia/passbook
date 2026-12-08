@@ -9,7 +9,7 @@ import { pdfFingerprint } from './pdf-cache.ts';
 import { makePng } from './pdf-png-fixtures.ts';
 import { codeShapes, pdfText, rasterize, readPdf } from './pdf-read.ts';
 import { renderPdf } from './pdf-render.ts';
-import { SAMPLE_CODE, sheet } from './pdf-render-fixtures.ts';
+import { SAMPLE_CODE, SAMPLE_QUAD, sheet } from './pdf-render-fixtures.ts';
 
 const PT = 72 / 25.4;
 const LOGO = makePng({ width: 8, height: 8 });
@@ -40,7 +40,7 @@ describe('every size renders', () => {
     ['permit', 'a4'],
   ] as const)('%s on %s', async (kind, size) => {
     const text = await pdfText(await render(sheet(kind, size)));
-    expect(text.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect(text.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it('puts several tickets in one PDF, a page each (two for a card)', async () => {
@@ -76,7 +76,7 @@ describe('text', () => {
       'Print 2',
     ])
       expect(text).toContain(want);
-    expect(text.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect(text.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it.each(COMBOS_PDF)('draws the footer credit by mark on %s %s', async (kind, size) => {
@@ -94,7 +94,7 @@ describe('text', () => {
     expect(curves(markPages)).toBeGreaterThan(curves(nonePages));
     const none = await pdfText(await render(sheet(kind, size, { mark: 'none' })));
     expect(none).not.toContain('PassBook');
-    expect(none.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect(none.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it('says the venue once on a half sheet, and never twice in one line', async () => {

@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Buddy, type BuddyProps, type BuddyScene } from '../../ui/art/index.ts';
 
 export type CustomerBuddyStatus =
@@ -31,6 +32,9 @@ const MOOD: Record<CustomerBuddyStatus, Mood> = {
   undone: 'flat',
 };
 
+/** Whether the screen shows Buddy at all (the look's default, or the setting). */
+export const BuddyShownContext = createContext(true);
+
 export function CustomerBuddy({
   status,
   replay,
@@ -40,6 +44,7 @@ export function CustomerBuddy({
   replay: number;
   className?: string;
 }) {
+  if (!useContext(BuddyShownContext)) return null;
   return (
     <Buddy
       className={className}

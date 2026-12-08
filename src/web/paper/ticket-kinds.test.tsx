@@ -5,6 +5,7 @@ import { blueprintPass, SCAN_CODE } from '../../passkit/template/paper-blueprint
 import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { drawPaperCode } from './drawing.ts';
 import { PaperTicket } from './ticket.tsx';
 
@@ -30,7 +31,7 @@ async function html(
     <PaperTicket
       content={content}
       design={design}
-      code={CODE}
+      quad={DEMO_QUAD_CODE}
       drawing={drawPaperCode(toSvg, design.barcode, CODE)}
       mark="full"
       assets={photo ? { photo } : undefined}

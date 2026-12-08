@@ -217,6 +217,30 @@ export async function revokeOrgSsoSessions(
 }
 
 /**
+ * An org's sign-on lapsed (config changed, suspended, or one email domain suspended): the same end as
+ * `revokeOrgSsoSessions` for every org sign-on person of the org, or of the domain (Polaris ID people keep theirs). Their CLI tokens there end too.
+ * Runs after the change commits, which has already ended the session rows.
+ */
+export async function revokeOrgSsoAccess(
+  ctx: ServiceContext,
+  orgId: string,
+  domain?: string,
+): Promise<void> {
+  const users = await repo.orgSsoUserIds(ctx.env.DB, orgId, domain);
+  const { jobs } = await repo.revokeOrgSsoRows(
+    ctx,
+    orgId,
+    domain ? { domain } : {},
+    ctx.clock.now(),
+  );
+  for (const userId of users) await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
+  await ringCancelledJobs(
+    ctx,
+    jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
+  );
+}
+
+/**
  * Ends a person's sessions, keeping `except`. A caller who signed in by email link ends only email-link
  * sessions: an inbox alone cannot end the same person's Polaris ID sessions.
  */

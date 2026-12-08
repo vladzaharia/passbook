@@ -2057,6 +2057,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SSO_SCOPE": {
+    "title": "Sign-in not allowed here",
+    "when": "This organization sign-in cannot call this operation, reach another organization, manage the sign-on config or make an org:sso key.",
+    "fix": "Sign in with Polaris ID and try again.",
+    "retryable": false
+  },
   "ORG_SUSPENDED": {
     "title": "Organization suspended",
     "when": "The organization was suspended while the operation ran, so it stopped.",
@@ -2284,6 +2290,18 @@
     "when": "The list names no template, and leaves out the kind or the size.",
     "fix": "Pass templateId, or pass both kind and size.",
     "retryable": false
+  },
+  "QUAD_RESET_COOLDOWN": {
+    "title": "QuadCode reset too soon",
+    "when": "The last reset of this mode began less than an hour ago.",
+    "fix": "Wait for the time in Retry-After, then reset again.",
+    "retryable": true
+  },
+  "QUAD_RESET_RUNNING": {
+    "title": "QuadCode reset running",
+    "when": "A reset of this mode is still open; one at a time.",
+    "fix": "Wait for it to finish, then start another if needed.",
+    "retryable": true
   },
   "PRINT_JOB_NOT_FOUND": {
     "title": "Print job not found",
@@ -5399,12 +5417,6 @@
     "fix": "Pick a date within the allowed range.",
     "retryable": false
   },
-  "GUEST_CODE_EXHAUSTED": {
-    "title": "No free guest code",
-    "when": "Eight random codes in a row were already taken.",
-    "fix": "Retry the request.",
-    "retryable": true
-  },
   "GUEST_CODE_NOT_ENABLED": {
     "title": "No guest code on this pass",
     "when": "The pass is not on a guest plan, or its template has no guest code field.",
@@ -6159,6 +6171,36 @@
     "title": "Access request already exists",
     "when": "This address already has a pending request.",
     "fix": "Resolve the pending request first.",
+    "retryable": false
+  },
+  "ORG_SSO_LIVE_ONLY": {
+    "title": "Org sign-on is Live only",
+    "when": "The org sign-on config was changed with a test-mode key or session.",
+    "fix": "Make the change in Live mode.",
+    "retryable": false
+  },
+  "ORG_SSO_NOT_CONFIGURED": {
+    "title": "No org sign-on config",
+    "when": "The organization has no sign-on config yet.",
+    "fix": "Set it with PUT /api/v1/orgs/{id}/sso.",
+    "retryable": false
+  },
+  "ORG_SSO_PERSONAL_ORG": {
+    "title": "No org sign-on on a personal organization",
+    "when": "Org sign-on was set for a personal organization.",
+    "fix": "Use a shared organization.",
+    "retryable": false
+  },
+  "ORG_SSO_DOMAIN_TAKEN": {
+    "title": "Domain already verified",
+    "when": "Another org has already verified this domain.",
+    "fix": "Remove the domain or have the other org release it.",
+    "retryable": false
+  },
+  "ORG_SSO_SECRET_REQUIRED": {
+    "title": "Client secret needed",
+    "when": "The first save of the org sign-on config, or a change of issuer or client id, had no client secret.",
+    "fix": "Send clientSecret.",
     "retryable": false
   },
   "SCIM_PERSONAL_ORG": {

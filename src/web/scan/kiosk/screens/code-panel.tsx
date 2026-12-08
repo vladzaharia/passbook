@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { GUEST_CODE_LENGTH } from '../../../../shared/contracts/guest-codes.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
-import { crockfordCode } from '../../../ui/code-field.tsx';
+import { quadTyped } from '../../../ui/code-field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { KioskScreen } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
@@ -12,7 +12,7 @@ import { PanelNote, PanelShell, PRIVATE_INPUT } from './panel-shell.tsx';
 
 type Code = Extract<KioskScreen, { s: 'code' }>;
 
-/** Six cells in two groups of three over one real input, so a hardware keyboard or a paste still lands. */
+/** Eight cells in two groups of four (stacked 2x1 when narrow) over one real input, so a hardware keyboard or a paste still lands. */
 function KioskCode({
   value,
   disabled,
@@ -63,12 +63,11 @@ function KioskCode({
   );
 }
 
-/** "I have a code": six characters of the guest code alphabet, then the same chooser or confirm as Find me. */
+/** "I have a code": eight characters of the QuadCode alphabet, then the same chooser or confirm as Find me. */
 export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispatch }) {
   const { value, busy, failed } = screen;
   const ready = value.length === GUEST_CODE_LENGTH && !busy;
-  const set = (next: string) =>
-    dispatch({ type: 'edit', value: crockfordCode(next, GUEST_CODE_LENGTH) });
+  const set = (next: string) => dispatch({ type: 'edit', value: quadTyped(next) });
   const go = () => {
     if (ready) dispatch({ type: 'codeGo' });
   };

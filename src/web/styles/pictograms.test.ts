@@ -112,10 +112,26 @@ describe('pictogram set', () => {
     expect(PICTOGRAM_PRINT['verdict-no']).toBe('verdict-no');
   });
 
-  it('draws the phone on one master (14 x 26, radius 3, top pill)', () => {
-    for (const n of ['form-wallet', 'dead-phone', 'tilt', 'cracked-screen']) {
+  it('draws the phone on one master (24 x 38, radius 4, full-width bezel lines)', () => {
+    for (const n of ['dead-phone', 'hand-holding']) {
       expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toContain(
-        '<rect x="17" y="11" width="14" height="26" rx="3"/><path d="M22 15h4"/>',
+        '<rect x="12" y="5" width="24" height="38" rx="4"/><path d="M12 12h24M12 36h24"/>',
+      );
+    }
+    for (const n of ['hold-up', 'cracked-screen', 'scan-scene']) {
+      const svg = PICTOGRAMS[n as keyof typeof PICTOGRAMS];
+      expect(svg, n).toMatch(/<rect x="\d+" y="5" width="24" height="38" rx="4"\/>/);
+      expect(svg, n).not.toContain('rotate(');
+    }
+    expect(PICTOGRAMS['hold-up']).not.toContain('h.01');
+    // Tilt turns the same body about 20 degrees, with the arrow clear of it.
+    expect(PICTOGRAMS.tilt).toContain(
+      'rotate(-20 18 24)"><rect x="6" y="5" width="24" height="38" rx="4"/>',
+    );
+    // Pocketed or in an envelope scene the phone shrinks but keeps the ratio and bezels.
+    for (const n of ['open-pass', 'form-wallet']) {
+      expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toMatch(
+        /rx="3\.5"\/><path d="M\d+ \d+h1[78]M/,
       );
     }
   });

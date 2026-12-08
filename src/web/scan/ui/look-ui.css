@@ -28,10 +28,12 @@
   --id-hatch: repeating-linear-gradient(135deg, rgb(76 195 245 / 0.26) 0 6px, transparent 6px 12px);
 }
 
-/* The lit toggle: Look up pressed is sky, with a ring that Check in never has. */
-.scan-mode-toggle[data-look] button[aria-pressed="true"] {
-  background: var(--id);
+/* The lit segment: Look up chosen is sky, with a ring that Check in never has. */
+.scan-mode-toggle[data-look] [role="radio"][aria-checked="true"] {
   color: var(--idOn);
+}
+.scan-mode-toggle[data-look] .wl-indicator {
+  background: var(--id);
   box-shadow: 0 0 0 3px var(--idS);
 }
 

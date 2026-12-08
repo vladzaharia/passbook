@@ -1967,7 +1967,8 @@
         404
       ],
       "modules": [
-        "channels"
+        "channels",
+        "passes"
       ]
     },
     {
@@ -3242,7 +3243,7 @@
       ]
     },
     {
-      "code": "GUEST_CODE_EXHAUSTED",
+      "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409
       ],
@@ -3251,12 +3252,12 @@
       ]
     },
     {
-      "code": "GUEST_CODE_NOT_ENABLED",
+      "code": "GUEST_CODE_RESERVED",
       "statuses": [
-        409
+        422
       ],
       "modules": [
-        "kiosk"
+        "passes"
       ]
     },
     {
@@ -6287,12 +6288,58 @@
       ]
     },
     {
+      "code": "ORG_SSO_DOMAIN_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_LIVE_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_NOT_CONFIGURED",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_PERSONAL_ORG",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_SCOPE",
       "statuses": [
         403
       ],
       "modules": [
+        "api-keys",
         "platform"
+      ]
+    },
+    {
+      "code": "ORG_SSO_SECRET_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "org-sso"
       ]
     },
     {
@@ -6432,6 +6479,7 @@
         "connections",
         "delivery",
         "holders",
+        "kiosk",
         "passes",
         "scan"
       ]
@@ -7329,6 +7377,33 @@
       ],
       "modules": [
         "apple"
+      ]
+    },
+    {
+      "code": "QUAD_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
+      "code": "QUAD_RESET_COOLDOWN",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
+      "code": "QUAD_RESET_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
       ]
     },
     {
@@ -8876,6 +8951,7 @@
         429
       ],
       "modules": [
+        "quad-codes",
         "scan"
       ]
     },

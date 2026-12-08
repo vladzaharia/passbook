@@ -12,13 +12,8 @@ import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts'
 import { countOrgTemplates, readScannerScope, readValidEventScope } from './repo-scope.ts';
 import { captureTemplateStamps } from './repo-scope-releases.ts';
 import { bindScanningSession } from './scanning-workspace.ts';
-import {
-  approveScanReleases,
-  makeLegacyScanPass,
-  proofedScanActor,
-  type ScanKit,
-  setupScanKit,
-} from './test-kit.ts';
+import { makeLegacyScanPass, proofedScanActor, type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
 let kit: ScanKit;

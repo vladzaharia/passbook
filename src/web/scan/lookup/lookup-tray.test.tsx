@@ -68,9 +68,19 @@ describe('Enter code tray', () => {
     expect(screen.getByTestId('scan-keypad')).toBeVisible();
   });
 
-  it('with lookup off it takes a code only: no ABC, Enter', () => {
+  it('with lookup off, ABC shows only the 12 letters of the alphabet', () => {
     setup(false);
-    expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Letters' }));
+    const keys = screen
+      .getByTestId('scan-quad-letters')
+      .querySelectorAll('button:not([data-kind])');
+    expect([...keys].map((k) => k.textContent).join('')).toBe('CFHJKMPRTVWX');
+    fireEvent.click(screen.getByRole('button', { name: 'Numbers' }));
+  });
+
+  it('with lookup off it takes a code only: ABC stays for the code letters, Enter', () => {
+    setup(false);
+    expect(screen.getByRole('button', { name: 'Letters' })).toBeVisible();
     expect(screen.getByRole('textbox', { name: 'Code' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Enter' })).toBeVisible();
   });

@@ -3,7 +3,7 @@ import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { worstContent } from '@/passkit/print/blocks/worst-case.ts';
 import { type Faces, layoutFaces } from '@/passkit/print/layout.ts';
 import { printContext } from '@/passkit/print/registry.ts';
-import { SAMPLE_CODE, sampleContent } from '@/passkit/print/sample-content.ts';
+import { SAMPLE_CODE, SAMPLE_QUAD, sampleContent } from '@/passkit/print/sample-content.ts';
 import type { PrintDesign, PrintMotif } from '@/passkit/print/schema.ts';
 import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
@@ -48,6 +48,7 @@ export function layoutPrint(
       mode: 'live',
       code: {
         value: SAMPLE_CODE,
+        quad: SAMPLE_QUAD,
         draw: (sym) => {
           const d = drawPaperCode(toSvg, sym, SAMPLE_CODE);
           if (!d) throw new Error('The sample code could not be drawn.');

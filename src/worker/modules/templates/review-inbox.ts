@@ -7,6 +7,7 @@ import { type AuthContext, assertOrgAccess } from '../../platform/auth.ts';
 import { ForbiddenError, UnauthenticatedError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf, tenantKeyScopeOf } from '../passes/http.ts';
 import { keyActor } from './repo-key-creator.ts';
 import { userNames } from './repo-release-names.ts';
@@ -34,7 +35,9 @@ export async function listTemplateReviews(
     assertOrgAccess(auth, query.orgId);
     if (tenantKeyScopeOf(auth) !== 'templates:read') throw new ForbiddenError();
   } else if (
-    !(await getOrgAccess(ctx, auth.userId, query.orgId))?.capabilities.includes('templates:read')
+    !(await getOrgAccess(ctx, orgActorOf(auth), query.orgId))?.capabilities.includes(
+      'templates:read',
+    )
   )
     throw new ForbiddenError();
   await tenantAuthorityOf(ctx, auth, query.orgId, 'templates:read');

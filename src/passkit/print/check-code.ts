@@ -102,20 +102,20 @@ export function checkSecondCode(
     add('PRINT_SECOND_CLASH', `a second ${slot.symbology} beside the door code`);
 }
 
-/** The typed box holds the label and two rows at the stock's floor; the code never sets smaller. */
+/** The typed box holds the label and the QuadCode, side by side or stacked, at the stock's floor; the code never sets smaller. */
 export function checkTyped(face: PlacedFace, p: Placed, issues: PrintIssue[]): void {
   const slot = p.slot as SlotOf<'typed'>;
   const add = (detail: string) =>
     issues.push({ code: 'PRINT_TYPED', at: at(face, slot.id), detail });
   const floor = TYPED_PT[face.stock];
   if (slot.size < floor) add(`${slot.size} pt, floor ${floor} pt`);
-  const wide = typedNeed(face.stock, 4);
-  const narrow = typedNeed(face.stock, 2);
+  const wide = typedNeed(face.stock, 2);
+  const narrow = typedNeed(face.stock, 1);
   const fits = (n: { w: number; h: number }) => p.rect.w >= n.w - 1e-6 && p.rect.h >= n.h - 1e-6;
   if (fits(wide) || fits(narrow)) return;
   if (p.rect.w < wide.w - 1e-6 && p.rect.w < narrow.w - 1e-6)
-    add(`${p.rect.w} mm wide, two groups at ${floor} pt need ${narrow.w.toFixed(1)} mm`);
+    add(`${p.rect.w} mm wide, one group at ${floor} pt needs ${narrow.w.toFixed(1)} mm`);
   else if (p.rect.w >= wide.w - 1e-6)
-    add(`${p.rect.h} mm tall, two rows at ${floor} pt need ${wide.h.toFixed(1)} mm`);
-  else add(`${p.rect.h} mm tall, four rows at ${floor} pt need ${narrow.h.toFixed(1)} mm`);
+    add(`${p.rect.h} mm tall, one row at ${floor} pt needs ${wide.h.toFixed(1)} mm`);
+  else add(`${p.rect.h} mm tall, two rows at ${floor} pt need ${narrow.h.toFixed(1)} mm`);
 }

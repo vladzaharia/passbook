@@ -309,6 +309,21 @@ describe('/p renders the portal HolderPassView', () => {
   });
 });
 
+describe('/p QuadCode block', () => {
+  it('renders the code as two groups of four, two-tone', () => {
+    const html = page({ quadCode: { code: 'K3M7 R2PX', live: false } });
+    expect(html).toContain('class="wl-quad-card"');
+    expect(html).toContain('data-tone="two-tone"');
+    expect(html.match(/class="wl-quad-group"/g)).toHaveLength(2);
+    expect(html.match(/data-kind="digit"/g)).toHaveLength(3);
+    expect(html.match(/data-kind="letter"/g)).toHaveLength(5);
+  });
+
+  it('omits the block without a code', () => {
+    expect(page()).not.toContain('wl-quad-card"');
+  });
+});
+
 describe('dead links', () => {
   it('names the pass or the bundle and never claims an expiry', () => {
     const pass = renderNotFoundPage('n');

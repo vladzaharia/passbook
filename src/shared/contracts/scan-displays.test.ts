@@ -67,9 +67,10 @@ describe('display arrangement contract', () => {
     });
   });
 
-  it('keeps display out of session settings and takes no device arrangement write', () => {
-    const parsed = ScanningSessionSettingsSchema.partial().parse({ display: { arrangement: 'x' } });
-    expect('display' in parsed).toBe(false);
+  it('takes only the Screen group in session display and no device arrangement write', () => {
+    const session = ScanningSessionSettingsSchema.partial();
+    expect(session.safeParse({ display: { arrangement: 'x' } }).success).toBe(false);
+    expect(session.safeParse({ display: { customer: {} } }).success).toBe(true);
     expect('display' in ScanningDeviceSchema.shape.settings.shape).toBe(false);
     expect(UpdateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);
     expect(CreateScanningDeviceSchema.safeParse({ arrangement: 'inside' }).success).toBe(false);

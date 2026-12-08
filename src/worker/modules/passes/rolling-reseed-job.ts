@@ -42,7 +42,7 @@ export async function handleRollingReseed(
   const rows = await rowsOnMaster(ctx.env.DB, job.fromVersion, job.orgId, job.after, PAGE);
   let moved = 0;
   for (const row of rows) {
-    const plan = await prepareRollingSeed(ctx, ring, row.orgId, row.passId);
+    const plan = await prepareRollingSeed(ctx, ring, row.orgId, row.passId, row.mode);
     const applied = await reseedRolling(ctx.env.DB, plan, {
       orgId: row.orgId,
       mode: row.mode,

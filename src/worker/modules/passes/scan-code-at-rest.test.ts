@@ -5,11 +5,13 @@ import { sha256Hex } from '../../platform/ids.ts';
 import {
   canonicalScanCode,
   openPassJson,
+  QUAD_CODE_SENTINEL,
   rosterHashOfColumn,
   SCAN_CODE_SENTINEL,
   scanCodeDigest,
   stripScanCode,
   toStoredPassJson,
+  toStoredQuadJson,
 } from './scan-code-at-rest.ts';
 
 const CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -65,5 +67,31 @@ describe('scan code at rest, switches on', () => {
     expect(() => toStoredPassJson(planted, CODE)).toThrowError(
       expect.objectContaining({ code: 'SCAN_CODE_RESERVED' }),
     );
+  });
+});
+
+describe('toStoredQuadJson', () => {
+  const Q = 'K3M7 R2PX';
+  const field = (value: string) =>
+    ({ generic: { primaryFields: [{ key: 'q', label: 'Q', value }] } }) as unknown as PassJson;
+  const scope = { keys: new Set(['q']) };
+
+  it('replaces the spaced and unspaced forms', () => {
+    const stored = toStoredQuadJson(field(`${Q} / K3M7R2PX`), Q, scope);
+    expect(JSON.stringify(stored)).not.toMatch(/K3M7|R2PX/i);
+    expect(JSON.stringify(stored)).toContain(QUAD_CODE_SENTINEL);
+  });
+
+  it('fails closed when a half survives in a bound field in another form', () => {
+    expect(() => toStoredQuadJson(field('K3M7%20R2PX'), Q, scope)).toThrowError(
+      expect.objectContaining({ code: 'SCAN_CODE_RESERVED' }),
+    );
+  });
+
+  it('leaves a half outside the bound fields alone', () => {
+    const other = {
+      generic: { auxiliaryFields: [{ key: 'x', label: 'X', value: 'id-K3M7' }] },
+    } as unknown as PassJson;
+    expect(() => toStoredQuadJson(other, Q, scope)).not.toThrow();
   });
 });

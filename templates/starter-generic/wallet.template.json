@@ -450,6 +450,16 @@
         "pointer": "/voided"
       },
       "value": "{{lookups.void[status].void}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code-poster",
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

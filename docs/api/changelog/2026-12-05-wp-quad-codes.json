@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/{id} 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/prints 200.prints[].quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdPrints",
+      "op": "GET /api/v1/passes/{id}/prints",
+      "change": "200.prints[].quadCode: field added",
+      "note": "A print's 8-character code, derived on read."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "POST /api/v1/passes 201.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/print/drawn 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrintDrawn",
+      "op": "POST /api/v1/passes/{id}/print/drawn",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrints",
+      "op": "POST /api/v1/passes/{id}/prints",
+      "change": "200.quadCode: field added",
+      "note": "A print's 8-character code, derived on read."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+      "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+      "change": "200.quadCode: field added",
+      "note": "A print's 8-character code, derived on read."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.quadCode: field added",
+      "class": "additive",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.quadCode: field added",
+      "note": "An 8-character code, derived on read; null until the pass has one."
+    }
+  ]
+}

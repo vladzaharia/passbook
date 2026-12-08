@@ -67,8 +67,9 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
   const kind = slot === 'value' || slot === 'partial' ? 'in' : slot;
   const glyph = GLYPHS[style][kind];
   if (kind === 'hold') {
-    const kicker = w.hold.startsWith(CUSTOMER_HOLD_KICKER) ? undefined : CUSTOMER_HOLD_KICKER;
-    return { slot, word: w.hold, glyph, kicker };
+    const word = x.words?.hold ?? w.hold;
+    const kicker = word.startsWith(CUSTOMER_HOLD_KICKER) ? undefined : CUSTOMER_HOLD_KICKER;
+    return { slot, word, glyph, kicker };
   }
   // V3 routes in the guest's frame. One side decides the arrow, the rail and the words.
   const rail = style === 'v3' && x.routeStyle === 'rail';
@@ -77,13 +78,20 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
       return { slot, word: CUSTOMER_COPY.calmDesk, glyph: style === 'v3' ? 'hand' : glyph };
     }
     const side = style === 'v3' ? x.deskRoute : undefined;
-    if (!side) return { slot, word: style === 'v3' ? CUSTOMER_COPY.refusedLine : w.desk, glyph };
+    const deskWord = x.words?.desk ?? w.desk;
+    if (!side)
+      return {
+        slot,
+        word: x.words?.desk ?? (style === 'v3' ? CUSTOMER_COPY.refusedLine : w.desk),
+        glyph,
+      };
     if (rail) return { slot, word: CUSTOMER_COPY.refusedLine, glyph, rail: side };
-    return { slot, word: fill(w.desk, 'side', SIDE_WORD[side]), glyph: 'go', route: side };
+    return { slot, word: fill(deskWord, 'side', SIDE_WORD[side]), glyph: 'go', route: side };
   }
-  if (kind === 'out') return { slot, word: w.out, glyph };
-  let word: string = w.in;
-  if (style === 'v5') {
+  if (kind === 'out') return { slot, word: x.words?.out ?? w.out, glyph };
+  const said = slot === 'value' ? undefined : x.words?.in;
+  let word: string = said ?? w.in;
+  if (style === 'v5' && !said) {
     const n = firstName(x.person);
     word = n ? fill(CUSTOMER_VERDICT_COPY.v5.in, 'name', n) : CUSTOMER_VERDICT_COPY.v5.inAnon;
   }
@@ -96,6 +104,6 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
   if (rail) {
     return { slot, word, glyph: 'check', sub, rail: route === 'a' ? undefined : route };
   }
-  if (route !== 'a') word = CUSTOMER_VERDICT_COPY.v3[route === 'l' ? 'left' : 'right'];
+  if (route !== 'a' && !said) word = CUSTOMER_VERDICT_COPY.v3[route === 'l' ? 'left' : 'right'];
   return { slot, word, glyph, route, sub };
 }

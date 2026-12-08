@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/sso new operation",
+      "class": "additive",
+      "operationId": "orgs.getOrgSso",
+      "op": "GET /api/v1/orgs/{id}/sso",
+      "change": "new operation",
+      "note": "Read the org sign-on config and the DNS record each domain publishes; the secret is never returned."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"org:sso\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"org:sso\" added",
+      "class": "notable",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"org:sso\" added",
+      "note": "Key scope org:sso added: manages org sign-on config; minted from a step-up session."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/check new operation",
+      "class": "additive",
+      "operationId": "orgs.checkOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/check",
+      "change": "new operation",
+      "note": "Check the proof record of each org sign-on domain now."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{id}/sso new operation",
+      "class": "additive",
+      "operationId": "orgs.putOrgSso",
+      "op": "PUT /api/v1/orgs/{id}/sso",
+      "change": "new operation",
+      "note": "Set the org sign-on config; any change returns it to draft and mails org admins."
+    }
+  ]
+}

@@ -14,7 +14,8 @@ import {
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
-import { approveScanReleases, grantScanMembership } from './test-kit.ts';
+import { grantScanMembership } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 setupPairingAuthorityFixture();
 

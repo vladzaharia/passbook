@@ -33,6 +33,11 @@
         "value": "Until midnight on the day of the first visit."
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Good for one day, any number of entries. It's for you only."
@@ -79,6 +84,11 @@
         "key": "hours-poster",
         "label": "Hours",
         "value": "Until midnight on the day of the first visit."
+      },
+      {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
       },
       {
         "key": "terms-poster",

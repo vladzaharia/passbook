@@ -1,5 +1,5 @@
 import type { PassSetupPatch, PassSetupResult } from '../../../shared/contracts/pass-setup.ts';
-import { OrgSettingsSchema } from '../../../shared/contracts/settings.ts';
+import { OrgSettingsReadSchema } from '../../../shared/contracts/settings.ts';
 import type { WalletProvider } from '../../../shared/contracts/wallet-providers.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -10,6 +10,7 @@ import { checkValues } from '../settings/service.ts';
 import { planEnable } from '../wallet-providers/enrolment-service.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
 import { getOrgAccess } from './access.ts';
+import { orgActorOf } from './org-actor.ts';
 import { getPassSetup } from './pass-setup.ts';
 import { afterCommit, type Builder, commit, lacks } from './pass-setup-commit.ts';
 import { impactOf } from './pass-setup-impact.ts';
@@ -29,8 +30,9 @@ async function holdsWalletWrite(
 ): Promise<boolean> {
   if (auth.kind === 'session')
     return (
-      (await getOrgAccess(ctx, auth.userId, orgId))?.capabilities.includes('integrations:manage') ??
-      false
+      (await getOrgAccess(ctx, orgActorOf(auth), orgId))?.capabilities.includes(
+        'integrations:manage',
+      ) ?? false
     );
   return auth.kind === 'api_key' && auth.scopes.includes('wallet:write');
 }
@@ -155,7 +157,7 @@ export async function patchPassSetup(
     const after = await getPassSetup(ctx, auth, orgId, {
       ...(plan.name === null ? {} : { name: plan.name }),
       ...(plan.branding ? { branding: JSON.stringify(plan.branding) } : {}),
-      settings: OrgSettingsSchema.parse(next),
+      settings: OrgSettingsReadSchema.parse(next),
       enable: plan.enable,
     });
     return { dryRun: true, view: after.view, diff, impact };

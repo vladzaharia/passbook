@@ -8452,6 +8452,114 @@
   }
  },
  {
+  "id": "orgs.getOrgSso",
+  "call": "orgs.sso.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/sso",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "state": "draft",
+   "issuer": "x",
+   "clientId": "x",
+   "secretSet": true,
+   "version": 0,
+   "testedAt": 0,
+   "domains": [
+    {
+     "domain": "x",
+     "recordName": "x",
+     "recordValue": "x",
+     "verifiedAt": 0,
+     "lastCheckedAt": 0,
+     "state": "pending"
+    }
+   ],
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "orgs.putOrgSso",
+  "call": "orgs.sso.update",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{id}/sso",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "issuer": "x",
+   "clientId": "x",
+   "domains": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "state": "draft",
+   "issuer": "x",
+   "clientId": "x",
+   "secretSet": true,
+   "version": 0,
+   "testedAt": 0,
+   "domains": [
+    {
+     "domain": "x",
+     "recordName": "x",
+     "recordValue": "x",
+     "verifiedAt": 0,
+     "lastCheckedAt": 0,
+     "state": "pending"
+    }
+   ],
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "orgs.checkOrgSso",
+  "call": "orgs.sso.check",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/check",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "checked": 0,
+   "current": 0
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,
@@ -9602,6 +9710,66 @@
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}
+  }
+ },
+ {
+  "id": "quad-codes.getQuadCodesReset",
+  "call": "quad_codes.retrieve_reset",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/quad-codes/reset",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "reset": {
+    "id": "x",
+    "mode": "live",
+    "total": 0,
+    "done": 0,
+    "failed": 0,
+    "startedAt": 0,
+    "finishedAt": 0,
+    "state": "running"
+   }
+  }
+ },
+ {
+  "id": "quad-codes.resetQuadCodes",
+  "call": "quad_codes.reset",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/quad-codes/reset",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "startedAt": 0,
+   "finishedAt": 0,
+   "state": "running"
   }
  },
  {
@@ -22563,6 +22731,49 @@
      "semantics": "live"
     }
    ]
+  }
+ },
+ {
+  "id": "scanners.postScreenPreview",
+  "call": "scanning_sessions.screen_preview",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/screen-preview",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "scope": {
+    "orgId": "x",
+    "timeZone": "x"
+   },
+   "kind": "scanner",
+   "at": {
+    "level": "org"
+   },
+   "draft": {
+    "groups": {}
+   },
+   "sample": {
+    "state": "ready"
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "scanner",
+   "view": null,
+   "marks": [
+    "x"
+   ],
+   "resolution": {
+    "viewport": {
+     "width": 0,
+     "height": 0
+    },
+    "orientation": "landscape"
+   }
   }
  },
  {

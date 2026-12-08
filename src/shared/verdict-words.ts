@@ -10,6 +10,8 @@ export const VERDICT_WORD_SLOTS = ['in', 'out', 'value', 'hold', 'desk'] as cons
 export type VerdictWordSlot = (typeof VERDICT_WORD_SLOTS)[number];
 
 export const VERDICT_WORD_MAX_CHARS = 20;
+/** A session line (welcome, refused) is longer than a slot word. */
+export const VERDICT_LINE_MAX_CHARS = 40;
 export const VERDICT_WORD_MAX_WORDS = 4;
 
 /**
