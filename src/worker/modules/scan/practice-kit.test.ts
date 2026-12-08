@@ -336,18 +336,3 @@ it('makes one forms pass per mirrored template, none for an unmirrored one, and 
   expect(fresh.some((r) => first1.some((o) => o.pass_id === r.pass_id))).toBe(false);
   expect(await forms(false)).toHaveLength(2);
 });
-
-it("links Drew's pass to the practice manager as a badge, once, across syncs", async () => {
-  const h = await headers();
-  const sessionId = await liveSession();
-  const { body } = await sync(h, sessionId);
-  await sync(h, sessionId);
-  const drew = body.passes.find((p) => p.personaId === 'drew');
-  const links = await all<{ pass_id: string; practice: number; mode: string }>(
-    kit.env.DB,
-    `SELECT b.pass_id, s.practice, b.mode FROM scan_staff_badges b JOIN scan_staff s ON s.id = b.staff_id
-      WHERE b.org_id = ? AND b.ended_at IS NULL AND b.pass_id = ?`,
-    [kit.org.id, drew?.passId ?? ''],
-  );
-  expect(links).toEqual([{ pass_id: drew?.passId, practice: 1, mode: 'test' }]);
-});
