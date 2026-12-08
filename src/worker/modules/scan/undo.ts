@@ -32,6 +32,7 @@ import { readOrgTimeZone } from './repo-org-clock.ts';
 import type { OverrideSpend } from './repo-override-grant.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
+import { getStaff } from './repo-staff.ts';
 import { commitUndo, UNDO_CODES } from './repo-undo.ts';
 import { guardMiss, undoApprovalGuard } from './repo-undo-approval-guard.ts';
 import { readOccupancyUndo } from './repo-undo-occupancy.ts';
@@ -136,7 +137,11 @@ async function run(
     // `requireRemoteUndoPin` verifies below raises the authority for this undo only.
     if (!req.approval || !('pin' in req.approval) || !req.approval.pin)
       requireFreshReach(ctx, actor, 'remote_undo');
-    else actor = { ...actor, role: 'manager' };
+    else if (
+      actor.staff &&
+      (await getStaff(ctx.env.DB, actor.orgId, actor.staff.id))?.role === 'manager'
+    )
+      actor = { ...actor, role: 'manager' };
   }
   let remote = false;
   let remoteDecision: PinDecision | null = null;

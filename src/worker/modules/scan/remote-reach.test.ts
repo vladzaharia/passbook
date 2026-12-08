@@ -111,6 +111,25 @@ describe('remoteUndo (D27)', () => {
     expect(res.status, await res.clone().text()).toBe(200);
   });
 
+  it('does not raise a door-staff PIN on the PIN-alone path', async () => {
+    const w = await world();
+    const door = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'door', pin: '482917' });
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = NULL,
+         staff_pin_kind = 'door', ownership = 'personal',
+         staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?`,
+      [door.id, now, now, door.id, w.s.first.id],
+    );
+    const res = await kit.post(w.s.first.headers, `/scans/${w.scanId}/undo`, {
+      idempotencyKey: key(),
+      approval: { staffId: door.id, pin: door.pin },
+    });
+    expect(res.status, await res.clone().text()).toBe(403);
+    expect(await audit('scan.undo.remote', w.scanId)).toHaveLength(0);
+  });
+
   it('refuses a Desk, with SCAN_UNDO_FORBIDDEN', async () => {
     const w = await world('desk');
     const res = await w.undo(w.s.first.headers);
