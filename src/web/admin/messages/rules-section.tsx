@@ -48,7 +48,7 @@ export function RulesSection({
         title="Automatic messages"
         actions={
           canManage ? (
-            <Button size="sm" variant="outline" onClick={() => onEdit({})}>
+            <Button data-tour="rule-new" size="sm" variant="outline" onClick={() => onEdit({})}>
               <Plus aria-hidden /> New
             </Button>
           ) : null

@@ -24019,6 +24019,7 @@ type ScanSetupsCreateResponse struct {
 	AdminSession    *bool           `json:"adminSession,omitempty"`
 	AdminUser       map[string]any  `json:"adminUser"`
 	Watch           map[string]any  `json:"watch"`
+	Revision        int64           `json:"revision"`
 	Pairing         map[string]any  `json:"pairing"`
 }
 
@@ -24061,6 +24062,7 @@ type ScanSetupsListItem struct {
 	AdminSession    *bool           `json:"adminSession,omitempty"`
 	AdminUser       map[string]any  `json:"adminUser"`
 	Watch           map[string]any  `json:"watch"`
+	Revision        int64           `json:"revision"`
 }
 
 type ScanSetupsListItemAccepts1 struct {
@@ -24115,6 +24117,7 @@ type ScanSetupsListResponseItemsItem struct {
 	AdminSession    *bool           `json:"adminSession,omitempty"`
 	AdminUser       map[string]any  `json:"adminUser"`
 	Watch           map[string]any  `json:"watch"`
+	Revision        int64           `json:"revision"`
 }
 
 type ScanSetupsListResponseItemsItemAccepts1 struct {
@@ -24156,6 +24159,7 @@ type ScanSetupsRetrieveResponse struct {
 	AdminSession    *bool           `json:"adminSession,omitempty"`
 	AdminUser       map[string]any  `json:"adminUser"`
 	Watch           map[string]any  `json:"watch"`
+	Revision        int64           `json:"revision"`
 }
 
 type ScanSetupsRetrieveResponseAccepts1 struct {
@@ -24179,6 +24183,7 @@ type ScanSetupsUpdateParams struct {
 	Accepts    any                             `json:"accepts,omitempty"`
 	Settings   *ScanSetupsUpdateParamsSettings `json:"settings,omitempty"`
 	Watch      map[string]any                  `json:"watch,omitempty"`
+	Revision   *int64                          `json:"revision,omitempty"`
 }
 
 type ScanSetupsUpdateParamsAccepts1 struct {
@@ -24473,6 +24478,7 @@ type ScanSetupsUpdateResponse struct {
 	AdminSession    *bool           `json:"adminSession,omitempty"`
 	AdminUser       map[string]any  `json:"adminUser"`
 	Watch           map[string]any  `json:"watch"`
+	Revision        int64           `json:"revision"`
 }
 
 type ScanSetupsUpdateResponseAccepts1 struct {
@@ -24507,6 +24513,7 @@ type ScanStaff struct {
 	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 	Identify          *bool          `json:"identify,omitempty"`
 	CameraDefault     *string        `json:"cameraDefault,omitempty"`
+	Practice          *bool          `json:"practice,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -24636,6 +24643,7 @@ type ScanStaffCreateParams struct {
 	Role          string  `json:"role"`
 	Identify      *bool   `json:"identify,omitempty"`
 	CameraDefault *string `json:"cameraDefault,omitempty"`
+	Practice      *bool   `json:"practice,omitempty"`
 }
 
 type ScanStaffCreateResponse struct {

@@ -62,8 +62,9 @@ final class SceneRoles: BridgeHandler {
                   let message = Self.json(["op": "customerStatus", "status": legacy.status.rawValue]) else { return }
             surface.relay(property: "status", value: value, message: message)
         case .branding:
-            guard let value = Self.json(legacy.branding.payload),
-                  let message = Self.json(["op": "customerBranding", "branding": legacy.branding.payload, "sound": legacy.sound]) else { return }
+            var op: [String: Any] = ["op": "customerBranding", "branding": legacy.branding.payload, "sound": legacy.sound]
+            if let timeZone = legacy.timeZone { op["timeZone"] = timeZone }
+            guard let value = Self.json(legacy.branding.payload), let message = Self.json(op) else { return }
             surface.relay(property: "branding", value: value, message: message)
         case .sound: break
         }

@@ -110,6 +110,7 @@ export function SessionDetail({
           {canManage ? (
             <Button
               variant="outline"
+              data-tour={s.status === 'paused' ? 'ss-resume' : undefined}
               loading={update.isPending}
               onClick={() => void update.mutateAsync({ status: 'active', revision: s.updatedAt })}
             >
@@ -155,7 +156,11 @@ export function SessionDetail({
             typeRef={typeButton}
           />
         ) : null}
-        <section className="grid gap-4" aria-labelledby="session-devices-title">
+        <section
+          className="grid gap-4"
+          aria-labelledby="session-devices-title"
+          data-tour="ss-devices"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="session-devices-title"

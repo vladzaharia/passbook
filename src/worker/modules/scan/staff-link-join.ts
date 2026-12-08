@@ -115,7 +115,7 @@ async function join(
   const db = ctx.env.DB;
   const session = await scanningSessionRow(db, null, input.sessionId);
   if (!session || session.deleted_at !== null || session.archived_at !== null) throw none();
-  const staff = await liveLinkStaff(db, who.userId, session.org_id);
+  const staff = await liveLinkStaff(db, who.userId, session.org_id, session.mode);
   if (!staff) throw none();
   seen.orgId = session.org_id;
   if (session.status !== 'active')
@@ -198,6 +198,7 @@ async function join(
             staff_step_seen_at: null,
             updated_at: maxNow(c.now),
           },
+          inc: ['setup_revision'],
           where: { id: target },
           require: 'one',
         });

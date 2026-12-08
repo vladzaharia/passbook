@@ -1,0 +1,21 @@
+/**
+ * The scanner's own test ids that outside lesson steps point at. The scanner is its own page, so
+ * these are not `data-tour` ids; `check-tours` accepts them, and the open-a-door test checks each
+ * one is still in the scanner's source.
+ */
+export const SCANNER_TARGETS = [
+  'bar-nfc',
+  'scan-value-input',
+  'scan-sheet',
+  'scan-result',
+  'scan-verdict',
+  'scan-strip-undo',
+  'dock-let-in',
+  'stage-inputs',
+  'stage-recent',
+  'scan-count',
+  'scan-call-manager',
+] as const;
+
+/** Ids named for work that has not landed: the LiveCode pill (CF6). */
+export const PENDING_SCANNER_TARGETS = ['live-code-pill'] as const;

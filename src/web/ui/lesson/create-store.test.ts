@@ -51,6 +51,32 @@ const def: LessonDefinition = {
   ],
 };
 
+/** The same lesson, with a step that marks two rows at once. */
+const multi: LessonDefinition = {
+  ...def,
+  chapters: [
+    {
+      ...(def.chapters[0] as LessonDefinition['chapters'][number]),
+      steps: [
+        ...(def.chapters[0]?.steps.slice(0, 2) ?? []),
+        {
+          kind: 'do',
+          title: 'Make two',
+          body: 'Make two.',
+          target: 'make',
+          check: {
+            all: [
+              { entity: 'template', where: { name: 'A' }, mark: 'a' },
+              { entity: 'template', where: { name: 'B' }, mark: 'b' },
+            ],
+          },
+        },
+      ],
+    },
+    ...def.chapters.slice(1),
+  ],
+};
+
 const html = (s: string) => {
   document.body.innerHTML = s;
 };
@@ -133,6 +159,46 @@ describe('start and the view', () => {
     store.stop();
   });
 
+  it('does not seek a control for an outside step, and holds it until its check passes', async () => {
+    const outsideDef: LessonDefinition = {
+      ...def,
+      chapters: [
+        {
+          title: 'Out',
+          result: 'r',
+          minutes: 1,
+          steps: [
+            {
+              kind: 'do',
+              in: 'outside',
+              title: 'Scan',
+              body: 'Scan.',
+              target: 'scan-pad',
+              check: { entity: 'template', where: { name: 'Scanned' } },
+            },
+            { kind: 'do', in: 'outside', title: 'Again', body: 'Again.', target: 'scan-pad' },
+            { kind: 'do', in: 'outside', title: 'Last', body: 'Last.', target: 'scan-pad' },
+          ],
+        },
+      ],
+    };
+    const store = createLessonStore(deps);
+    store.start(outsideDef);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    await tick(10_000);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    rows = [{ id: 't', name: 'Scanned' }];
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationFn: async () => 'ok' })
+      .execute(undefined);
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    store.stop();
+  });
+
   it('finds the control, shows its words, and writes started once per step', () => {
     html(visible('go', 'button', 'Create template'));
     const store = createLessonStore(deps);
@@ -143,7 +209,10 @@ describe('start and the view', () => {
     expect(store.getSnapshot()?.step?.control).toBe('Create template');
     expect(seen).toHaveBeenCalled();
     expect(saves).toEqual([
-      ['demo', { status: 'started', step: 0, chapter: 0, version: 2, context: null }],
+      [
+        'demo',
+        { status: 'started', step: 0, chapter: 0, version: 2, context: null, restart: true },
+      ],
     ]);
     store.stop();
   });
@@ -229,6 +298,198 @@ describe('entity checks', () => {
       { status: 'done', step: 5, chapter: 2, version: 2, context: null },
     ]);
     store.stop();
+  });
+
+  it('a refused mark does not pass the step; the next look tries again and passes', async () => {
+    html(visible('make'));
+    const failed: unknown[] = [];
+    let refuse = true;
+    deps.onMade = async (_id, mark) => {
+      made.push(mark);
+      if (refuse) throw new Error('refused');
+    };
+    deps.onMarkFailed = (_id, err) => void failed.push(err);
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+    rows = [{ id: 't1', name: 'Gym' }];
+    const mutate = () =>
+      qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+    await mutate();
+    await tick(130);
+    expect(failed).toHaveLength(1);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    refuse = false;
+    // The step tries again by itself after the wait.
+    await tick(1000);
+    expect(made).toHaveLength(2);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    store.stop();
+  });
+
+  describe('a refused mark', () => {
+    const refusing = (status: number) => {
+      html(visible('make'));
+      const failed: unknown[] = [];
+      deps.onMade = async (_id, mark) => {
+        made.push(mark);
+        throw Object.assign(new Error('refused'), { status });
+      };
+      deps.onMarkFailed = (_id, err) => void failed.push(err);
+      const store = createLessonStore(deps);
+      store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [{ id: 't1', name: 'Gym' }];
+      const mutate = () =>
+        qc
+          .getMutationCache()
+          .build(qc, { mutationFn: async () => 'ok' })
+          .execute(undefined);
+      return { store, failed, mutate };
+    };
+
+    it('a new valid row after a terminal refusal is sent and passes the step', async () => {
+      const { store, failed, mutate } = refusing(422);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      expect(store.getSnapshot()?.failed).toBe(true);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      rows = [{ id: 't2', name: 'Gym' }, ...rows];
+      await mutate();
+      await tick(130);
+      expect(made.map((m) => (m as { id: string }).id)).toEqual(['t1', 't2']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
+    it('tells the host when a later mark saves, so the error toast can go', async () => {
+      const { store, failed, mutate } = refusing(503);
+      const saved: string[] = [];
+      deps.onMarkSaved = (id) => void saved.push(id);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      await tick(1000);
+      expect(saved).toEqual(['demo']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      store.stop();
+    });
+
+    it('a terminal refusal POSTs once, even across page changes and later looks', async () => {
+      const { store, failed, mutate } = refusing(422);
+      await mutate();
+      await tick(130);
+      go({ id: '/admin/passes', params: {} });
+      await tick(130);
+      go({ id: '/admin/templates', params: {} });
+      await mutate();
+      await tick(20_000);
+      expect(made).toHaveLength(1);
+      expect(failed).toHaveLength(1);
+      expect(store.getSnapshot()?.phase).toBe('step');
+      expect(store.getSnapshot()?.failed).toBe(true);
+      store.stop();
+    });
+
+    it('stops after 3 tries on transient errors, with a wait between them', async () => {
+      const { store, failed, mutate } = refusing(503);
+      await mutate();
+      await tick(130);
+      expect(made).toHaveLength(1);
+      // A page change inside the wait does not send again.
+      go({ id: '/admin/passes', params: {} });
+      go({ id: '/admin/templates', params: {} });
+      await tick(130);
+      expect(made).toHaveLength(1);
+      await tick(20_000);
+      expect(made).toHaveLength(3);
+      expect(failed).toHaveLength(3);
+      go({ id: '/admin/passes', params: {} });
+      await mutate();
+      await tick(20_000);
+      expect(made).toHaveLength(3);
+      store.stop();
+    });
+
+    it('skipping the step takes the refusal and its toast away', async () => {
+      const { store, failed, mutate } = refusing(422);
+      const saved: string[] = [];
+      deps.onMarkSaved = (id) => void saved.push(id);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      store.actions.skip();
+      expect(saved).toEqual(['demo']);
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
+    it('skipping while a mark is saving leaves no toast when it then fails', async () => {
+      html(visible('make'));
+      const failed: unknown[] = [];
+      let reject: (e: unknown) => void = () => {};
+      deps.onMade = () =>
+        new Promise<void>((_, rej) => {
+          reject = rej;
+        });
+      deps.onMarkFailed = (_id, err) => void failed.push(err);
+      const store = createLessonStore(deps);
+      store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [{ id: 't1', name: 'Gym' }];
+      await qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+      await tick(130);
+      store.actions.skip();
+      reject(Object.assign(new Error('refused'), { status: 422 }));
+      await tick(130);
+      expect(failed).toHaveLength(0);
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
+    it('a mark that half saves keeps the saved row and sends only the refused one again', async () => {
+      html(visible('make'));
+      const sent: string[] = [];
+      let refuse = true;
+      deps.onMade = async (_id, mark) => {
+        sent.push(mark.id);
+        if (mark.id === 't2' && refuse) throw Object.assign(new Error('refused'), { status: 503 });
+      };
+      const store = createLessonStore(deps);
+      store.start(multi, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [
+        { id: 't1', name: 'A' },
+        { id: 't2', name: 'B' },
+      ];
+      await qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+      await tick(130);
+      expect(store.getSnapshot()?.phase).toBe('step');
+      refuse = false;
+      await tick(1000);
+      expect(sent).toEqual(['t1', 't2', 't2']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      store.stop();
+    });
+
+    it('a network error is retried, and a later success passes the step', async () => {
+      const { store, mutate } = refusing(0);
+      await mutate();
+      await tick(130);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      await tick(1000);
+      expect(made).toHaveLength(2);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      store.stop();
+    });
   });
 
   it('a kind with no adapter or no scope reads as no rows', () => {
@@ -406,6 +667,44 @@ describe('panel actions', () => {
 });
 
 describe('resume and end', () => {
+  it('restores the kept start stamp on resume, and drops it when the lesson ends', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def);
+    const kept = Number(localStorage.getItem('lesson-start:demo'));
+    expect(kept).toBeGreaterThan(0);
+    store.stop();
+    localStorage.setItem('lesson-start:demo', String(kept));
+    store.start(def, { resume: { step: 5, chapter: 2, version: 2, context: null } });
+    expect(localStorage.getItem('lesson-start:demo')).toBe(String(kept));
+    store.actions.end();
+    expect(localStorage.getItem('lesson-start:demo')).toBeNull();
+  });
+
+  it("takes the server's start stamp on resume with an empty browser cache", () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: 1_700_000_000_000 },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBe(1_700_000_000_000 - 15_000);
+    store.stop();
+  });
+
+  it('fails closed on resume with no stamp anywhere: the cut-off is the read time', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const before = Date.now();
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: null },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBeGreaterThanOrEqual(before);
+    store.stop();
+  });
+
   it('resumes at the stored step when the version matches, with the stored context', () => {
     html(visible('last'));
     const store = createLessonStore(deps);

@@ -187,7 +187,7 @@ async function signInWithBadgeRead(
     await auditBadgeRefusal(ctx, actor, 'scan.badge_sign_in_refused', resolved);
     throw badgeRefusal(resolved);
   }
-  const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId, actor.mode);
   if (!staff) throw notAccepted();
   await checkSignInFence(ctx, scanner, staff);
   const floor = kioskFloor(scanner);
