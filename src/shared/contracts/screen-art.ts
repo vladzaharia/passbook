@@ -70,6 +70,7 @@ export const SCREEN_ART_ERROR_CODES = [
   'SCREEN_ART_UNKNOWN',
   'SCREEN_ART_LIVE_ONLY',
   'SCREEN_ART_BLOCKED',
+  'LENGTH_REQUIRED',
 ] as const;
 /** Upload refusals; the names already exist in the image copy. */
 export const SCREEN_ART_IMAGE_CODES = [
