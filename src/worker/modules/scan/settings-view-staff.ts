@@ -9,16 +9,13 @@ import type {
   ScreenGallery,
   ScreenPresetList,
   SettingsGroupView,
-  SettingsPresetView,
   SettingsView,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { galleryIds } from '../../../shared/contracts/scan-settings-view.ts';
-import { arrangementKeyOrAuto } from '../../../shared/scan-arrangements.ts';
 import { staffPresetList } from '../../../shared/scan-device-presets.ts';
 import { type StaffScreenKind, scanSettingsGroups } from '../../../shared/scan-settings-groups.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
-import { AppError, ValidationError } from '../../platform/errors.ts';
+import { AppError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   getOrgSettings,
@@ -30,12 +27,15 @@ import { mergeAcceptedLayers } from './accepted.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { setupRevisionOf } from './repo-setups.ts';
 import { loadScanner } from './scanner-views.ts';
+import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import type {
   ScreenSettingsActor,
   ScreenSettingsHandler,
   ScreenSettingsRead,
 } from './settings-view-port.ts';
+import { defaultFor } from './settings-view-staff-defaults.ts';
+import { presetsFor } from './settings-view-staff-presets.ts';
 import {
   CHAIN,
   type LayerValues,
@@ -43,6 +43,8 @@ import {
   pick,
   valueAt,
 } from './settings-view-staff-resolve.ts';
+
+type DeviceRole = Parameters<typeof defaultFor>[1];
 
 const unreadable = (ctx: ServiceContext, orgId: string, level: Level): never => {
   ctx.log.error('scan.settings_view_invalid', {
@@ -79,10 +81,13 @@ interface Stored {
   session?: unknown;
   device?: unknown;
   revision: number;
+  role: DeviceRole;
   capabilities: ReturnType<typeof readStoredCapabilities>;
 }
 
-/** Reads the stored rows the level resolves over, and the level's revision. */
+const scannerNotFound = () => new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
+
+/** Reads the stored rows the level resolves over, and the level's revision (the one its own save checks). */
 async function storedFor(
   ctx: ServiceContext,
   actor: ScreenSettingsActor,
@@ -91,47 +96,58 @@ async function storedFor(
   const { orgId } = query;
   if (query.level === 'org') {
     const { configRevision } = await settingsRevision(ctx, `org:${orgId}`);
-    return { revision: configRevision ?? 0, capabilities: null };
+    return { revision: configRevision ?? 0, role: 'scan', capabilities: null };
   }
-  if (query.level === 'session' || query.level === 'device') {
-    const session = await loadScanningSession(ctx, query.sessionId ?? '', actor.mode, orgId);
-    const stored: Stored = {
-      session: objectOf(ctx, orgId, 'session', session.settings),
-      revision: session.updated_at,
+  if (query.level === 'setup') {
+    const scanner = await loadScanner(ctx, query.deviceId ?? '', actor.mode);
+    if (scanner.orgId !== orgId) throw scannerNotFound();
+    return {
+      setup: objectOf(ctx, orgId, 'setup', scanner.settings),
+      revision: (await setupRevisionOf(ctx.env.DB, orgId, scanner.id)) ?? 0,
+      role: 'scan',
       capabilities: null,
     };
-    if (query.level === 'session') return stored;
-    const deviceId = query.deviceId ?? '';
-    const [scanner, device, revision] = await Promise.all([
-      loadScanner(ctx, deviceId, actor.mode),
-      scanningDeviceRow(ctx.env.DB, orgId, deviceId),
-      setupRevisionOf(ctx.env.DB, orgId, deviceId),
-    ]);
-    return {
-      ...stored,
-      setup: objectOf(ctx, orgId, 'setup', scanner.settings),
-      device: objectOf(ctx, orgId, 'device', device?.overrides ?? '{}'),
-      revision: revision ?? 0,
-      capabilities: readStoredCapabilities(device?.capabilities ?? null),
-    };
   }
-  const scanner = await loadScanner(ctx, query.deviceId ?? '', actor.mode);
-  return {
-    setup: objectOf(ctx, orgId, 'setup', scanner.settings),
-    revision: (await setupRevisionOf(ctx.env.DB, orgId, scanner.id)) ?? 0,
+  const session = await loadScanningSession(ctx, query.sessionId ?? '', actor.mode, orgId);
+  const stored: Stored = {
+    session: objectOf(ctx, orgId, 'session', session.settings),
+    revision: session.updated_at,
+    role: 'scan',
     capabilities: null,
+  };
+  if (query.level === 'session') return stored;
+  const row = await scanningDeviceRow(ctx.env.DB, orgId, query.deviceId ?? '');
+  if (!row || row.mode !== actor.mode || row.session_id !== session.id || row.revoked_at !== null)
+    throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
+  return {
+    ...stored,
+    setup: objectOf(ctx, orgId, 'setup', row.settings),
+    device: objectOf(ctx, orgId, 'device', row.overrides),
+    revision: deviceConfigRevision(row),
+    role: row.device_role,
+    capabilities: readStoredCapabilities(row.capabilities),
   };
 }
 
 /** A device that reports it lacks what a group needs lists the group as "Not on this device". */
 function lacks(spec: GroupSpec, caps: Stored['capabilities']): boolean {
   if (!caps || !spec.needs) return false;
-  if (spec.needs === 'camera') return caps.camera === 'unavailable';
-  if (spec.needs === 'keyboard') return !caps.keyboard;
-  if (spec.needs === 'touch') return !caps.touch;
-  if (spec.needs === 'nfc')
-    return caps.native?.nfc.available === false && caps.nfcReader === undefined;
-  return false;
+  switch (spec.needs) {
+    case 'camera':
+      return caps.camera === 'unavailable';
+    case 'keyboard':
+      return !caps.keyboard;
+    case 'touch':
+      return !caps.touch;
+    case 'nfc':
+      return caps.native?.nfc.available === false && caps.nfcReader === undefined;
+    case 'reader':
+      return caps.nfcReader === undefined;
+    default: {
+      const unreachable: never = spec.needs;
+      return unreachable;
+    }
+  }
 }
 
 function acceptedLine(
@@ -167,22 +183,22 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
     const entitled = valuesInMode(entitlements, actor.mode);
     const chain = CHAIN[query.level];
     const groups: SettingsGroupView[] = [];
-    let preset: SettingsPresetView | null = null;
     for (const spec of specs) {
       if (!(spec.levels as readonly Level[]).includes(query.level)) continue;
       const orgKey = (spec.pathsAt?.org ?? spec.paths)[0] ?? '';
       const org = spec.levels.includes('org') ? orgEntry.get(orgKey) : undefined;
       if (org?.blockedByPlatform) continue;
+      if (spec.gate === 'nfc.tags' && !platform['nfc.tagsEnabled']) continue;
       const layers: LayerValues = {
         org: org?.source === 'org' ? org.value : undefined,
-        setup: valueAt(stored.setup, spec.paths),
-        session: valueAt(stored.session, spec.paths),
-        device: valueAt(stored.device, spec.paths),
+        setup: valueAt(stored.setup, spec.pathsAt?.setup ?? spec.paths),
+        session: valueAt(stored.session, spec.pathsAt?.session ?? spec.paths),
+        device: valueAt(stored.device, spec.pathsAt?.device ?? spec.paths),
       };
       const effectiveValue =
         (effective as Record<string, unknown>)[orgKey] ??
         (platform as Record<string, unknown>)[orgKey];
-      const baseline = org?.value ?? effectiveValue ?? (spec.key === 'arrangement' ? 'auto' : null);
+      const baseline = org?.value ?? effectiveValue ?? defaultFor(spec, stored.role);
       const own = pick(spec, chain, layers, baseline);
       const parent = pick(spec, parentChain(query.level), layers, baseline);
       const group: SettingsGroupView = {
@@ -215,18 +231,13 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
           ),
         ];
       }
-      if (spec.key === 'arrangement') {
-        const id = arrangementKeyOrAuto(own.value);
-        if (galleryIds(kind, 'arrangement')?.includes(id))
-          preset = { gallery: 'arrangement', id, source: own.source, edited: false };
-      }
       groups.push(group);
     }
     return {
       kind,
       level: query.level,
       revision: stored.revision,
-      presets: preset ? [preset] : [],
+      presets: presetsFor(kind, query.level, specs, groups),
       groups,
     };
   },

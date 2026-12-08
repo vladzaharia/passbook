@@ -6,7 +6,12 @@ import {
   type SettingsView,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
+import { ScanningSessionDetailSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import { ARRANGEMENT_KEYS } from '../../../shared/scan-arrangements.ts';
+import { scanSettingsGroups } from '../../../shared/scan-settings-groups.ts';
 import { first, run } from '../../platform/db.ts';
+import { scanningDeviceRow } from './repo-scanning-devices.ts';
+import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { operatorSettingsHandler, scannerSettingsHandler } from './settings-view-staff.ts';
 
@@ -160,10 +165,25 @@ describe('scanner and operator settings view', () => {
     expect(sessionRow.revision).not.toBe(stamp);
     await run(kit.env.DB, 'UPDATE scanners SET setup_revision = 7 WHERE id = ?', [device.id]);
     expect((await view(`kind=scanner&level=setup&deviceId=${device.id}`)).revision).toBe(7);
-    expect(
-      (await view(`kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`))
-        .revision,
-    ).toBe(7);
+    const atDevice = `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`;
+    const dev = await view(atDevice);
+    const row = await scanningDeviceRow(kit.env.DB, kit.org.id, device.id);
+    expect(dev.revision).toBe(row ? deviceConfigRevision(row) : -1);
+    const patch = (revision: number, appearance: string) =>
+      fixture.call('PATCH', `/scanning-sessions/${session.id}/devices/${device.id}`, {
+        overrides: { appearance },
+        revision,
+      });
+    expect((await patch(dev.revision, 'dark')).status).toBe(200);
+    const stale = await patch(dev.revision, 'light');
+    expect(stale.status).toBe(409);
+    expect((await stale.json()) as { code: string }).toMatchObject({
+      code: 'SCANNING_DEVICE_CHANGED',
+    });
+    const next = await view(atDevice);
+    expect(next.revision).not.toBe(dev.revision);
+    expect(group(next, 'appearance')).toMatchObject({ source: 'device', value: 'dark' });
+    expect((await patch(next.revision, 'light')).status).toBe(200);
   });
 
   it('shows a gated group as not included under a plan without it, and in test mode waives it', async () => {
@@ -174,15 +194,227 @@ describe('scanner and operator settings view', () => {
       key: 'scanning.approvals',
       included: true,
     });
-    await run(kit.env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [
-      kit.org.id,
+    const testHeaders = fixture.fake.admin({ mode: 'test' });
+    const created = await fixture.call(
+      'POST',
+      '/scanning-sessions',
+      { orgId: kit.org.id, name: 'Gate test', timeZone: 'UTC' },
+      testHeaders,
+    );
+    expect(created.status).toBe(201);
+    const testSession = ScanningSessionDetailSchema.parse(await created.json());
+    const testAt = async () =>
+      SettingsViewSchema.parse(
+        await (
+          await fixture.call(
+            'GET',
+            `/screen-settings?kind=scanner&level=session&sessionId=${testSession.id}`,
+            undefined,
+            testHeaders,
+          )
+        ).json(),
+      );
+    try {
+      await run(kit.env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [
+        kit.org.id,
+      ]);
+      const gated = group(await at(), 'approvals');
+      expect(gated.gate).toMatchObject({ key: 'scanning.approvals', included: false });
+      expect(gated.gate?.includedFrom).not.toBeNull();
+      expect(group(await testAt(), 'approvals').gate).toMatchObject({ included: true });
+    } finally {
+      await run(kit.env.DB, "UPDATE org_entitlements SET preset = 'legacy' WHERE org_id = ?", [
+        kit.org.id,
+      ]);
+    }
+  });
+
+  it('shows the built-in default of a group nothing stores, never null', async () => {
+    const { kit } = fixture;
+    const { session, device } = await setup('Defaults');
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      '{}',
+      session.id,
     ]);
-    const gated = group(await at(), 'approvals');
-    expect(gated.gate).toMatchObject({ key: 'scanning.approvals', included: false });
-    expect(gated.gate?.includedFrom).not.toBeNull();
-    await run(kit.env.DB, "UPDATE org_entitlements SET preset = 'legacy' WHERE org_id = ?", [
-      kit.org.id,
+    const sess = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect(group(sess, 'sound')).toMatchObject({ source: 'default', value: false });
+    expect(group(sess, 'identify')).toMatchObject({ source: 'default', value: 'off' });
+    expect(group(sess, 'camera')).toMatchObject({ source: 'default', value: 'on' });
+    expect(group(sess, 'approvals')).toMatchObject({ source: 'default', value: 'managers' });
+    expect(group(sess, 'photo')).toMatchObject({ source: 'default', value: false });
+    expect(group(sess, 'flow')).toMatchObject({ source: 'default', value: 'auto' });
+    expect(group(sess, 'monitorAudience')).toMatchObject({ source: 'default', value: 'public' });
+    const dev = await view(
+      `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`,
+    );
+    expect(group(dev, 'appearance')).toMatchObject({ source: 'default', value: 'system' });
+    expect(group(dev, 'arrangement')).toMatchObject({ source: 'default', value: 'auto' });
+    expect(group(dev, 'appearance').parentValue).toBe('system');
+    expect(kit.org.id).toBeTruthy();
+  });
+
+  it('lets a null result frame follow the org, and reads each level at its own path', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('Follow');
+    expect((await putOrg({ 'scan.resultFrame': false })).status).toBe(200);
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      JSON.stringify({ resultFrame: null }),
+      session.id,
     ]);
+    const sess = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect(group(sess, 'resultFrame')).toMatchObject({ source: 'org', value: false });
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      JSON.stringify({ resultFrame: true }),
+      session.id,
+    ]);
+    const own = await view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect(group(own, 'resultFrame')).toMatchObject({
+      source: 'session',
+      value: true,
+      parentSource: 'org',
+      parentValue: false,
+    });
+  });
+
+  it('overrides the arrangement at the device over its setup parent', async () => {
+    const { kit } = fixture;
+    const { session, device } = await setup('Arrange');
+    const [first, second] = ARRANGEMENT_KEYS.filter((k) => k !== 'auto');
+    await run(kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ display: { arrangement: first } }),
+      device.id,
+    ]);
+    await run(kit.env.DB, 'UPDATE scanning_devices SET overrides = ? WHERE scanner_id = ?', [
+      JSON.stringify({ display: { arrangement: second } }),
+      device.id,
+    ]);
+    const dev = await view(
+      `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`,
+    );
+    expect(group(dev, 'arrangement')).toMatchObject({
+      source: 'device',
+      value: second,
+      parentSource: 'setup',
+      parentValue: first,
+    });
+    expect(dev.presets).toEqual([
+      { gallery: 'arrangement', id: second, source: 'device', edited: false },
+    ]);
+  });
+
+  it('merges accepted codes at the setup level from the scanner row', async () => {
+    const { kit } = fixture;
+    const { device } = await setup('SetupCodes');
+    await run(kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ checkIn: { acceptedCodes: ['print'] } }),
+      device.id,
+    ]);
+    const orgGroup = group(
+      await view(`kind=scanner&level=org&orgId=${kit.org.id}`),
+      'acceptedCodes',
+    );
+    const v = await view(`kind=scanner&level=setup&deviceId=${device.id}`);
+    const line = group(v, 'acceptedCodes').effective?.[0];
+    expect(line?.sources).toEqual(['setup']);
+    expect(line?.value).toBe(
+      acceptedCodesFor({
+        ...(orgGroup.source === 'org' ? { org: orgGroup.value as never } : {}),
+        scanner: ['print'],
+      }).kinds.join(', '),
+    );
+  });
+
+  it('omits the tags group while the platform tag switch is off', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('Tags');
+    const at = () => view(`kind=scanner&level=session&sessionId=${session.id}`);
+    expect((await at()).groups.map((g) => g.key)).toContain('tags');
+    expect(
+      (
+        await fixture.call('PUT', '/settings', {
+          scope: 'platform',
+          values: { 'nfc.tagsEnabled': false },
+        })
+      ).status,
+    ).toBe(200);
+    try {
+      expect((await at()).groups.map((g) => g.key)).not.toContain('tags');
+    } finally {
+      await fixture.call('PUT', '/settings', {
+        scope: 'platform',
+        values: { 'nfc.tagsEnabled': true },
+      });
+    }
+    expect((await at()).groups.map((g) => g.key)).toContain('tags');
+    expect(kit.org.id).toBeTruthy();
+  });
+
+  it('refuses stored JSON it cannot read', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('Unreadable');
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      '5',
+      session.id,
+    ]);
+    const res = await get(`/screen-settings?kind=scanner&level=session&sessionId=${session.id}`);
+    expect(res.status).toBe(500);
+    expect((await res.json()) as { code: string }).toMatchObject({ code: 'SCREEN_VIEW_INVALID' });
+  });
+
+  it('refuses a revoked scanner at the device level', async () => {
+    const { kit } = fixture;
+    const { session, device } = await setup('RevokedDevice');
+    await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      device.id,
+    ]);
+    const res = await get(
+      `/screen-settings?kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`,
+    );
+    expect(res.status).toBe(404);
+  });
+
+  it('infers the look preset from the stored values and diffs edited against it', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('Presets');
+    const at = () => view(`kind=scanner&level=session&sessionId=${session.id}`);
+    const store = (settings: unknown) =>
+      run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+        JSON.stringify(settings),
+        session.id,
+      ]);
+    await store({});
+    expect((await at()).presets).toEqual([]);
+    await store({ checkIn: { mode: 'single' }, lookup: true });
+    expect((await at()).presets).toEqual([
+      { gallery: 'look', id: 'pickup', source: 'session', edited: false },
+    ]);
+    await store({ checkIn: { mode: 'unlimited' }, lookup: true });
+    const edited = (await at()).presets.find((p) => p.gallery === 'look');
+    expect(edited).toMatchObject({ source: 'session', edited: true });
+    await store({});
+    expect((await at()).presets).toEqual([]);
+  });
+
+  it('shows the operator the same groups under its own kind', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('OperatorKind');
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      '{}',
+      session.id,
+    ]);
+    const v = await view(`kind=operator&level=session&sessionId=${session.id}`);
+    expect(v.kind).toBe('operator');
+    expect(group(v, 'lookup')).toMatchObject({ source: 'default', value: true });
+  });
+
+  it('never shows a group stored at both setup and session at the device level', () => {
+    for (const kind of ['scanner', 'operator'] as const)
+      for (const spec of scanSettingsGroups(kind)) {
+        const levels = spec.levels as readonly string[];
+        if (levels.includes('device'))
+          expect(levels.includes('setup') && levels.includes('session'), spec.key).toBe(false);
+      }
   });
 
   it('marks a group the device lacks as not on this device', async () => {
