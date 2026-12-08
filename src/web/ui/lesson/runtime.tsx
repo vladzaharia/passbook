@@ -11,6 +11,7 @@ import {
   REHEARSAL_COPY,
 } from '../../../shared/copy/rehearsal.ts';
 import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
+import { useSession } from '../../lib/session.ts';
 import { toast } from '../toaster.tsx';
 import { Spotlight } from '../tour/engine/spotlight.tsx';
 import { type Box, unionBox } from '../tour/engine/targets.ts';
@@ -28,7 +29,14 @@ export interface LessonRequest {
   lessonId: string;
   context: LessonContext | null;
   /** Stored progress, when the lesson comes back after a reload. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
+  resume?: {
+    step: number;
+    chapter: number;
+    version: number;
+    context: LessonContext | null;
+    /** The server's start of this run, in ms. */
+    startedAt?: number | null;
+  };
   /** Tells a restart of the same lesson from the one before. */
   nonce: number;
 }
@@ -88,12 +96,13 @@ export function LessonRuntime({
   onEnd,
 }: LessonRuntimeProps) {
   const router = useRouter();
+  const userId = useSession().authed?.user.id ?? null;
   const qc = useQueryClient();
   const save = useSetLessonProgress();
   const [engine, setEngine] = useState<LessonEngine | null>(null);
   const [ring, setRing] = useState<Box | null>(null);
-  const latest = useRef({ save, startLesson, closeMenu, onEnd, where, orgId });
-  latest.current = { save, startLesson, closeMenu, onEnd, where, orgId };
+  const latest = useRef({ save, startLesson, closeMenu, onEnd, where, orgId, userId });
+  latest.current = { save, startLesson, closeMenu, onEnd, where, orgId, userId };
   const ringTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a lesson starts once per request; the rest is read from `latest`
@@ -152,6 +161,7 @@ export function LessonRuntime({
         // A dev build lists blocked lessons, so it runs them.
         isBlocked: (until) => (import.meta.env.DEV ? false : blockedNow(until)),
         kit: () => kit,
+        userId: () => latest.current.userId ?? undefined,
         save: (id: string, next: SetLessonProgress) => {
           latest.current.save(id, next);
           // The chapter just entered, and the one after it, so a step never waits for its pieces.
@@ -170,13 +180,13 @@ export function LessonRuntime({
         },
         onMade: (id, mark) => {
           const org = latest.current.orgId;
-          if (org)
-            markMade(org, id, mark.kind, mark.id).catch((err) => {
-              warn('lessons.mark_failed', err);
-              // Never go on with an item Discard cannot find.
-              fail(err, REHEARSAL_COPY.markFailed);
-            });
+          return org ? markMade(org, id, mark.kind, mark.id) : Promise.resolve();
         },
+        onMarkFailed: (_id, err) => {
+          warn('lessons.mark_failed', err);
+          if (alive) toast.error(err, REHEARSAL_COPY.markFailed, undefined, 'lesson-mark-failed');
+        },
+        onMarkSaved: () => toast.dismiss('lesson-mark-failed'),
         onKeep: (id) => {
           const org = latest.current.orgId;
           if (!org) return;

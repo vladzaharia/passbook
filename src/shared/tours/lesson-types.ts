@@ -19,7 +19,7 @@ export type KitPiece = string;
 export type BlockedUntil = `flag:${string}` | `marker:${string}`;
 
 /** A value read at run time: a kit piece, the launch context, or an item the lesson marked earlier. */
-export type Ref = { kit: string } | { context: string } | { made: string };
+export type Ref = { kit: string } | { context: string } | { made: string } | { me: 'userId' };
 
 /** The real state that ticks a step (plan 1.4). `next` is only for `point` steps. */
 export type Check =
@@ -33,9 +33,11 @@ export type Check =
   | { open: 'dialog' | 'sheet' | 'menu'; target?: TargetId; wizardStep?: number }
   | {
       entity: EntityKind;
-      where: Record<string, string | number | boolean | Ref>;
+      where: Record<string, string | number | boolean | null | Ref>;
       min?: number;
       mark?: string;
+      /** Only rows whose time field (ms) is not before the lesson's start; a resume starts from the saved stamp, else from now. */
+      since?: string;
     }
   | { all: Check[] }
   | { any: Check[] }

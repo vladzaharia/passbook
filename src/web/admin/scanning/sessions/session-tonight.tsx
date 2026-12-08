@@ -63,7 +63,7 @@ export function SessionTonight({ sessionId }: { sessionId: string }) {
     return null;
   const s = query.data;
   return (
-    <Card>
+    <Card data-tour="ss-tonight">
       <CardHeader title="Tonight" />
       <CardBody>
         {query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} /> : null}
