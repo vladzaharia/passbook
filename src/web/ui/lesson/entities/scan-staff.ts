@@ -1,12 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { COPY } from '../../../../shared/tours/lessons/staff-and-pins/copy.ts';
 import { StaffListSchema } from '../../../admin/scanning/badges/use-badge-person.ts';
 import { api } from '../../../lib/api.ts';
 import type { EntityAdapter } from '../adapter.ts';
 import { createAdapter } from '../adapter.ts';
 import type { Row } from '../evaluate.ts';
-import { firstValue, lessonStart } from '../start-stamp.ts';
 
-/** Scanning staff: the cached roster, and a fresh list. A PIN is never read, only when it was set. */
+/**
+ * The learner's practice staff row. The server flags `practice` (with `createdAt` and `createdBy`) only
+ * on the viewer's own row, in Test; the fresh read asks for that person by name, so the row cannot fall
+ * off a page. A PIN is never read, only when it was set.
+ */
 const base = createAdapter({
   kind: 'scan-staff',
   roots: [
@@ -15,24 +19,24 @@ const base = createAdapter({
   ],
   // The roster's own lists, not the options lists the pickers keep.
   accept: (key) => key[3] !== 'options',
-  rowOk: (row) => typeof row.pinSetAt === 'number' && !row.disabledAt,
+  rowOk: (row) => row.practice === true && !row.disabledAt,
   fetch: ({ orgId }, signal) =>
-    api.get('/api/v1/scan-staff', StaffListSchema, { query: { orgId, limit: 50 }, signal }),
+    api.get('/api/v1/scan-staff', StaffListSchema, {
+      query: { orgId, q: COPY.person, limit: 50 },
+      signal,
+    }),
 });
 
-/** Only staff whose PIN was set since the lesson started; `pinRenewed` once it is set again. */
-function own(_qc: QueryClient, rows: readonly Row[]): readonly Row[] {
-  const since = lessonStart();
-  return rows
-    .filter((r) => Number(r.pinSetAt) >= since)
-    .map((r) => ({
-      ...r,
-      pinRenewed: Number(r.pinSetAt) > firstValue(String(r.id), Number(r.pinSetAt)),
-    }));
+/** `pinRenewed` once the PIN is set again after the person was made (both start at the same instant). */
+function renewed(_qc: QueryClient, rows: readonly Row[]): readonly Row[] {
+  return rows.map((r) => ({
+    ...r,
+    pinRenewed: Number(r.pinSetAt) > Number(r.createdAt),
+  }));
 }
 
 export const adapter: EntityAdapter = {
   roots: base.roots,
-  read: (qc, scope) => own(qc, base.read(qc, scope)),
-  refresh: async (qc, scope) => own(qc, await base.refresh(qc, scope)),
+  read: (qc, scope) => renewed(qc, base.read(qc, scope)),
+  refresh: async (qc, scope) => renewed(qc, await base.refresh(qc, scope)),
 };

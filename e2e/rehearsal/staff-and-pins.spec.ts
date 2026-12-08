@@ -99,23 +99,31 @@ async function drive(page: Page, orgId: string) {
   await savePin(page);
 }
 
-async function active(api: Api, orgId: string) {
-  const res = await api.send('GET', `/api/v1/scan-staff?orgId=${orgId}&limit=50`, undefined, TEST);
-  return ((res.items ?? []) as { name: string; disabledAt: number | null }[]).filter(
-    (s) => s.name === person && !s.disabledAt,
+/** The learner's own rows by the person's name, practice or not; Discard hard-deletes, so none stay. */
+async function rows(api: Api, orgId: string) {
+  const res = await api.send(
+    'GET',
+    `/api/v1/scan-staff?orgId=${orgId}&q=${encodeURIComponent(person)}&limit=50`,
+    undefined,
+    TEST,
+  );
+  return ((res.items ?? []) as { name: string; practice?: boolean }[]).filter(
+    (s) => s.name === person,
   );
 }
 
-test('staff-and-pins: add, change role and reset, and Discard disables the practice person', async ({
+test('staff-and-pins: add a practice person, change role and reset, and Discard deletes them', async ({
   page,
 }) => {
   const { orgId, api } = await freshOrg(page);
   try {
     await drive(page, orgId);
     await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
-    expect(await active(api, orgId)).toHaveLength(1);
+    const made = await rows(api, orgId);
+    expect(made).toHaveLength(1);
+    expect(made[0]?.practice).toBe(true);
     await panel(page).getByRole('button', { name: 'Discard' }).click();
-    await expect.poll(async () => (await active(api, orgId)).length).toBe(0);
+    await expect.poll(async () => (await rows(api, orgId)).length).toBe(0);
   } finally {
     await api.send(
       'POST',

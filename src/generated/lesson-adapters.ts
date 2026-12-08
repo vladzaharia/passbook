@@ -7,6 +7,7 @@ export const ENTITY_ADAPTERS = {
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "quickstart": () => import('../web/ui/lesson/entities/quickstart.ts'),
   "scan-result": () => import('../web/ui/lesson/entities/scan-result.ts'),
+  "scan-staff": () => import('../web/ui/lesson/entities/scan-staff.ts'),
   "scanning-session": () => import('../web/ui/lesson/entities/scanning-session.ts'),
   "session-status": () => import('../web/ui/lesson/entities/session-status.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),

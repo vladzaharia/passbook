@@ -1,21 +1,25 @@
 /** Words of the staff-and-pins lesson. Control names are the Console's own. */
 export const COPY = {
+  id: 'staff-and-pins',
   title: 'Staff and PINs',
   area: 'Scanning',
   person: 'Riley Practice',
   add: {
     chapter: 'Add staff',
-    result: 'Riley Practice is on the roster with a PIN.',
+    result: 'Riley Practice is a practice person with a PIN.',
     tabTitle: 'Open Staff',
     tabBody: 'Press the Staff tab.',
     bannerTitle: 'Your roster',
-    bannerBody: 'Staff sign in at a scanner with a PIN, not an account.',
+    bannerBody:
+      'Staff sign in at a scanner with a PIN, not an account. Riley is a practice person: Test only.',
     addTitle: 'Add staff',
     addBody: 'Press Add staff.',
     nameTitle: 'Name them',
     nameBody: 'Type Riley Practice in Name.',
     roleTitle: 'Pick a role',
     roleBody: 'Choose Desk: they look people up and check them in.',
+    dialogNote: 'A practice person: Test only, yours alone.',
+    needsTest: 'Practice staff are made in Test. Switch to Test and add them again.',
     saveTitle: 'Save',
     saveBody: 'Press Add staff. The PIN is made and shown once.',
     savedTitle: 'Save the PIN',

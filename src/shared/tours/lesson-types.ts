@@ -101,6 +101,8 @@ export interface LessonDefinition {
   /** Console routes it teaches, for the page chip. */
   routes: readonly string[];
   needs: LessonNeeds;
+  /** The server refuses to start it outside Test mode (no kit piece to prove it, e.g. an invitation). */
+  testOnly?: true;
   /** Context keys the lesson cannot run without; it is not offered from the menu, only from its page. */
   requiresContext?: readonly string[];
   /** The whole lesson is hidden from paths and chips but still linted. */
@@ -133,6 +135,7 @@ export interface LessonMeta {
   paths: readonly string[];
   routes: readonly string[];
   needs: LessonNeeds;
+  testOnly?: true;
   requiresContext?: readonly string[];
   blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapterMeta[];

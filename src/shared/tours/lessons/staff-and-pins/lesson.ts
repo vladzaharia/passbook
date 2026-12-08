@@ -3,6 +3,11 @@ import { COPY } from './copy.ts';
 
 const { add, reset, person } = COPY;
 
+/**
+ * Riley is a practice person: Test only, listed to the learner who made them, and never a seat or a
+ * sign-in on Live. The Add staff dialog makes the row as a practice row while this lesson runs, and the
+ * server refuses it outside Test, so the lesson only runs in Test.
+ */
 export const lesson = defineLesson({
   id: 'staff-and-pins',
   version: 1,
@@ -13,6 +18,7 @@ export const lesson = defineLesson({
   paths: ['run-a-door'],
   routes: ['/admin/o/$orgId/scanning/'],
   needs: { caps: ['scanning:manage'] },
+  testOnly: true,
   chapters: [
     {
       title: add.chapter,
@@ -65,11 +71,16 @@ export const lesson = defineLesson({
           body: add.saveBody,
           target: 'st-name',
           in: 'dialog',
-          // The PIN panel shows only after this dialog made the person; the adapter lists staff whose PIN was set since the lesson began.
+          // The learner's own practice row, made since this run began; never matched by name, so a row kept from an earlier run neither ticks nor blocks.
           check: {
             all: [
               { open: 'dialog', target: 'st-pin' },
-              { entity: 'scan-staff', where: { name: person }, mark: 'staff' },
+              {
+                entity: 'scan-staff',
+                where: { practice: true, createdBy: { me: 'userId' } },
+                since: 'createdAt',
+                mark: 'staff',
+              },
             ],
           },
         },

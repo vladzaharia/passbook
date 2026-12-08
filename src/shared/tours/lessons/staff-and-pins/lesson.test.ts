@@ -32,18 +32,55 @@ describe('staff-and-pins', () => {
     expect(lesson.chapters.every((c) => !c.needs?.length)).toBe(true);
   });
 
-  it('marks the added person as practice, so Discard disables them', () => {
+  it('is Test only', () => {
+    expect(lesson.testOnly).toBe(true);
+  });
+
+  it('marks the added person, and the mark is the only way a row is claimed', () => {
     const marked = steps.filter((s) => JSON.stringify(s.check).includes('"mark":"staff"'));
     expect(marked).toHaveLength(1);
   });
 
-  it('ticks the add only once the PIN panel is open and the person is on the list', () => {
+  describe('the add check', () => {
     const check = find('"mark":"staff"');
-    const entities = { 'scan-staff': [{ id: 's1', name: 'Riley Practice' }] };
-    expect(evaluate(check, snap({ entities })).ok).toBe(false);
-    expect(evaluate(check, snap({ open: pinOpen })).ok).toBe(false);
-    const done = evaluate(check, snap({ entities, open: pinOpen }));
-    expect(done.marks).toEqual([{ name: 'staff', kind: 'scan-staff', id: 's1' }]);
+    const me = { kit: {}, context: {}, made: {}, me: { userId: 'u1' } };
+    const startedAt = 1000;
+    const row = (over: Record<string, unknown>) => ({
+      id: 's1',
+      practice: true,
+      createdBy: 'u1',
+      createdAt: 2000,
+      ...over,
+    });
+    const run = (rows: Record<string, unknown>[], over: Partial<Snapshot> = {}) =>
+      evaluate(
+        check,
+        snap({ entities: { 'scan-staff': rows }, open: pinOpen, refs: me, startedAt, ...over }),
+      );
+
+    it('ticks on the learner practice row made this run, with the PIN panel open', () => {
+      expect(run([row({})]).marks).toEqual([{ name: 'staff', kind: 'scan-staff', id: 's1' }]);
+      expect(run([row({})], { open: [] }).ok).toBe(false);
+      expect(run([]).ok).toBe(false);
+    });
+
+    it('ignores a row kept from an earlier run', () => {
+      expect(run([row({ createdAt: 500 })]).ok).toBe(false);
+    });
+
+    it('ignores another creator and a non-practice row', () => {
+      expect(run([row({ createdBy: 'u2' })]).ok).toBe(false);
+      expect(run([row({ practice: false })]).ok).toBe(false);
+    });
+
+    it('does not match on the name', () => {
+      expect(run([row({ name: 'Riley Practice', createdBy: 'u2' })]).ok).toBe(false);
+      expect(run([row({ name: 'Anyone' })]).ok).toBe(true);
+    });
+
+    it('fails closed when the learner is unknown', () => {
+      expect(run([row({})], { refs: { kit: {}, context: {}, made: {} } }).ok).toBe(false);
+    });
   });
 
   it('ticks the role change only for the person it made', () => {
