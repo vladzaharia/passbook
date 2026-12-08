@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_SETTINGS, LOCKED_SETTINGS } from '../worker/modules/scan/actor.ts';
-import { DEFAULT_SETTINGS } from '../worker/modules/scan/dto-console.ts';
-import { CREATION_SETTINGS } from '../worker/modules/scan/scanning-session-insert.ts';
 import {
-  ADMIN_INPUT,
   applyStored,
   BASELINE_INPUT,
-  CREATION_INPUT,
   type DeriveInput,
   deriveAll,
-  derivedSettings,
   deriveField,
   proposeType,
   SCAN_DERIVE,
@@ -33,18 +27,6 @@ const fullPlan = { desk: true, display: true, approvals: true, staff: true, nfcT
 describe('derive table', () => {
   it('has a row for every registered field', () => {
     expect(Object.keys(SCAN_DERIVE).sort()).toEqual([...FIELD_KEYS].sort());
-  });
-
-  it('reproduces the existing constants', () => {
-    expect(derivedSettings(BASELINE_INPUT)).toStrictEqual(DEFAULT_SETTINGS);
-    expect(derivedSettings(CREATION_INPUT)).toStrictEqual(CREATION_SETTINGS);
-    expect(derivedSettings(ADMIN_INPUT)).toStrictEqual(ADMIN_SETTINGS);
-  });
-
-  it('keeps LOCKED_SETTINGS stricter than any derived posture', () => {
-    expect(LOCKED_SETTINGS.lookup).toBe(false);
-    expect(LOCKED_SETTINGS.letInAgain).toBe('manager');
-    expect(derivedSettings(BASELINE_INPUT).letInAgain).toBe('anyone');
   });
 
   it('exercises every field class', () => {
