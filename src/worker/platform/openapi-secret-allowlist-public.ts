@@ -100,6 +100,15 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once(
+    'key',
+    [
+      'scanners.getScanningSessionsByIdTrainingSetup',
+      'scanners.putScanningSessionsByIdTrainingSetup',
+    ],
+    'entitlement name a module or role is locked behind; holds no secret',
+    { at: ['gate'], types: ['string'] },
+  ),
+  once(
     'setup',
     [
       'scanners.getScanningSessionsByIdTrainingSetup',

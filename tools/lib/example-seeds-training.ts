@@ -21,6 +21,28 @@ const CONTROLS = {
   motif: 'template_art',
 };
 
+const MODULES = [
+  {
+    id: 'ins_outs',
+    on: true,
+    recommended: true,
+    reasons: [{ signal: 'several_doors' }],
+    gate: null,
+  },
+  {
+    id: 'capacity',
+    on: false,
+    recommended: false,
+    reasons: [],
+    gate: { kind: 'plan', key: 'scanning.rules:capacity', plan: 'Backstage' },
+  },
+];
+
+const ROLES = [
+  { id: 'scanner', on: true, recommended: true, gate: null },
+  { id: 'desk', on: true, recommended: false, gate: null },
+];
+
 const RECORD = {
   ...SETUP,
   updatedAt: 1795399200000,
@@ -33,6 +55,8 @@ export const TRAINING_SEEDS: Record<string, unknown> = {
     setup: RECORD,
     controls: CONTROLS,
     currentEdition: 'k7q2m9x4',
+    modules: MODULES,
+    roles: ROLES,
   },
   'scanners.putScanningSessionsByIdTrainingSetup request': {
     setup: SETUP,
@@ -43,5 +67,7 @@ export const TRAINING_SEEDS: Record<string, unknown> = {
     setup: RECORD,
     controls: CONTROLS,
     currentEdition: 'k7q2m9x4',
+    modules: MODULES,
+    roles: ROLES,
   },
 };
