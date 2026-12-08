@@ -15,6 +15,8 @@ import {
 
 const display = CustomerDisplaySettingsSchema.shape;
 const DISPLAY_LEVELS = ['org', 'setup', 'device'] as const satisfies readonly Level[];
+/** The Screen group also sits at the session; look, routing and words do not. */
+const SCREEN_LEVELS = ['org', 'setup', 'session', 'device'] as const satisfies readonly Level[];
 
 /** A display group is stored at `display.customer.<key>`; the org keeps it at `screen.customer.<key>`. */
 const displayGroup = <K extends string>(
@@ -22,13 +24,14 @@ const displayGroup = <K extends string>(
   section: GroupSpec['section'],
   schema: z.ZodType,
   presetable: boolean,
+  levels: readonly Level[] = DISPLAY_LEVELS,
 ) =>
   ({
     key,
     section,
     paths: [`display.customer.${key}`],
     pathsAt: { org: [`screen.customer.${key}`] },
-    levels: DISPLAY_LEVELS,
+    levels,
     presetable,
     schema,
   }) as const satisfies GroupSpec<K>;
@@ -53,13 +56,13 @@ export const CUSTOMER_GROUPS = [
   displayGroup('dwell', 'timing', display.dwell, false),
   displayGroup('modules', 'modules', display.modules, true),
   displayGroup('verdict', 'verdict', display.verdict, true),
-  displayGroup('brightness', 'screen', display.brightness, false),
+  displayGroup('brightness', 'screen', display.brightness, false, SCREEN_LEVELS),
   {
     key: 'sound',
     section: 'screen',
     paths: ['sound'],
     pathsAt: { org: ['screen.customer.sound'] },
-    levels: DISPLAY_LEVELS,
+    levels: SCREEN_LEVELS,
     presetable: false,
     schema: z.boolean(),
   },
@@ -68,12 +71,12 @@ export const CUSTOMER_GROUPS = [
     section: 'screen',
     paths: ['appearance'],
     pathsAt: { org: ['screen.customer.appearance'] },
-    levels: DISPLAY_LEVELS,
+    levels: SCREEN_LEVELS,
     presetable: false,
     schema: z.enum(['system', 'light', 'dark']),
   },
-  { ...BUDDY_GROUP, levels: DISPLAY_LEVELS, pathsAt: { org: ['screen.customer.buddy'] } },
-  { ...SCENES_GROUP, levels: DISPLAY_LEVELS, pathsAt: { org: ['screen.customer.scenes'] } },
+  { ...BUDDY_GROUP, levels: SCREEN_LEVELS, pathsAt: { org: ['screen.customer.buddy'] } },
+  { ...SCENES_GROUP, levels: SCREEN_LEVELS, pathsAt: { org: ['screen.customer.scenes'] } },
   sessionField('welcome', 'welcome', session.welcome.unwrap()),
   sessionField('refusedLine', 'refusedLine', session.refusedLine.unwrap()),
   sessionField('verdictWords', 'verdict.words', SessionVerdictSchema.shape.words.unwrap()),

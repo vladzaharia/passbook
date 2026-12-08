@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { AppProviders } from '@/web/lib/providers.tsx';
 import { createQueryClient } from '@/web/lib/query-client.ts';
@@ -39,7 +39,15 @@ function renderFace(
 const polls = (m: ReturnType<typeof stubFetch>) =>
   m.mock.calls.filter(([u]) => String(u).endsWith('/s1/pairing')).length;
 
-afterEach(() => vi.restoreAllMocks());
+// Midday in the org zone: the 10-minute expiry stays on today and reads as a clock time.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(Date.UTC(2026, 11, 4, 20, 0, 0));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('pairing face', () => {
   it('shows the code, the steps and the expiry as a clock time', async () => {

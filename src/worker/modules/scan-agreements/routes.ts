@@ -21,6 +21,7 @@ import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { orgOf } from '../scan/key-credentials.ts';
 import { agreementById } from './repo.ts';
@@ -56,7 +57,7 @@ async function caller(c: C, orgId: string, capability: 'scanning:read' | 'scanni
   if (auth?.kind === 'api_key') {
     if (auth.orgId !== orgId) throw noOrg();
   } else if (auth?.kind === 'session') {
-    if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw noOrg();
+    if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw noOrg();
   } else throw new UnauthenticatedError();
   await tenantAuthorityOf(ctx, auth, orgId, capability);
   const actor: Actor =

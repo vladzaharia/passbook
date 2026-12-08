@@ -73,7 +73,7 @@ export function registerCountsCacheScopeCases() {
   );
 
   it.each([false, true])(
-    'counts unscoped admission counts without a cache write when accept-all is %s',
+    'counts event-less admission counts without a cache write when accept-all is %s',
     async (acceptAll) => {
       const s = await scenario({ admission: true, session: true });
       await run(kit.env.DB, 'DELETE FROM scanner_templates WHERE scanner_id=?', [s.scanner.id]);

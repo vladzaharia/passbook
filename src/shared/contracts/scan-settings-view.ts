@@ -14,9 +14,11 @@ import {
   SourceSchema,
   settingsAtShape,
 } from './scan-settings-base.ts';
+import { settingsExplainShape } from './scan-settings-because.ts';
 import { galleryHasAuto, galleryIds, ScreenGallerySchema } from './scan-settings-presets.ts';
 
 export * from './scan-settings-base.ts';
+export * from './scan-settings-because.ts';
 export * from './scan-settings-presets.ts';
 export * from './scan-settings-preview.ts';
 export * from './scan-settings-read.ts';
@@ -52,6 +54,7 @@ export const SettingsFieldViewSchema = z
     source: SourceSchema,
     value: PresentJsonSchema,
     template: z.strictObject({ name: PlainLineSchema(60) }).optional(),
+    ...settingsExplainShape,
   })
   .refine((field) => (field.source === 'template') === (field.template !== undefined), {
     message: 'A Template row names its template; no other row does.',
@@ -76,6 +79,8 @@ export const SettingsGroupViewSchema = z.strictObject({
   warning: z.strictObject({ code: z.literal('resolve_fallback'), from: SourceSchema }).optional(),
   /** Per-row sources, when rows differ; `value` stays the whole group's value. */
   fields: z.array(SettingsFieldViewSchema).max(16).optional(),
+  /** `value` may read `'auto'` where the field derives; `because` says why, `heldBy` who holds it. */
+  ...settingsExplainShape,
 });
 export type SettingsGroupView = z.infer<typeof SettingsGroupViewSchema>;
 

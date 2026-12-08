@@ -22,21 +22,35 @@
       // ---- big stage: when the screen hands over everything below its words (a 'words' keep), Buddy grows into that room
       // about 600 ms after the verdict has painted and plays the acts there. The next cue's blend brings it back to the seat.
       const SF = 16, wk = (L.keeps || []).find((q) => q.kind === 'words'), ak = (L.keeps || []).find((q) => q.kind === 'actions'), FL = ak ? ak.y : L.H - SF; // FL: the floor (the help card's Cancel row + 24 px is a keep)
-      let Z = 1;
+      let Z = 1, tall = false, uT = 0;
+      const top = wk ? wk.y + wk.h + 4 : 0;
+      // on a tall band the act floats clear of the floor, so only keeps that reach into the band's rows narrow it
+      const hotT = (L.keeps || []).reduce((m, q) => (q.kind !== 'words' && q.kind !== 'actions' && q.y < FL && q.y + q.h > top && q.x < L.W / 2 ? Math.max(m, q.x + q.w) : m), SF);
       if (wk && ctx.opt.stage !== 'seat' && !ctx.opt.reduced) {
-        const yF = FL - 2, top = wk.y + wk.h + 4;
+        const yF = FL - 2;
         const hot = (L.keeps || []).reduce((m, q) => (q.kind !== 'words' && q.kind !== 'actions' && q.y + q.h > yF - 40 * k && q.x < L.W / 2 ? Math.max(m, q.x + q.w) : m), SF);
         // height: the stretched, jumping Buddy (about 0.9 u above the feet) fits under the words; width: Buddy, its margins and a lane of 1.2 u.
-        // Portrait screens already give the seat a large u, so they grow less (width-bound).
-        Z = Math.min(3.4, (yF - top) / (0.92 * u + 6 * k), (L.W - SF - hot) / (72 * k + 1.2 * u));
+        const Zh = (yF - top) / (0.92 * u + 6 * k), Zw = (L.W - SF - hot) / (72 * k + 1.2 * u);
+        Z = Math.min(3.4, Zh, Zw);
+        // a tall band (portrait): width binds long before height. Buddy takes about a third of the band's height, the lane gives
+        // up to a quarter of its length for it, and the act is lifted off the floor to sit just below the band's middle.
+        if (Zh > 1.5 * Zw) {
+          const w = L.W - SF - hotT, zt = Math.min(3.4, Zh, Math.max(w / (72 * k + 1.2 * u), (0.31 * (FL - top)) / (72 * k)));
+          const lam = Math.max(0.9, Math.min(1.2, (w / zt - 72 * k) / u));
+          Z = Math.min(zt, w / (72 * k + lam * u)); tall = true;
+        }
         if (Z < 1.3) Z = 1;
       }
       const big = Z > 1;
       if (big) {
-        const kb = k * Z, yF = FL - 2 - 6 * kb, top = wk.y + wk.h + 4; // feet lifted a little: a tilted big Buddy keeps off the bottom safe area
-        const hot = (L.keeps || []).reduce((m, q) => (q.kind !== 'words' && q.kind !== 'actions' && q.y + q.h > yF - 40 * kb && q.x < L.W / 2 ? Math.max(m, q.x + q.w) : m), SF);
+        const kb = k * Z, F = FL - top;
+        // feet lifted a little: a tilted big Buddy keeps off the bottom safe area. Tall: the stretched, jumping Buddy
+        // (about 0.92 u above the feet) is centred in the band, a little low; the hum's notes rise into the room above.
+        const yF = tall ? Math.min(FL - 2 - 6 * kb, top + (F + 0.92 * u * Z) / 2 + 0.03 * F) : FL - 2 - 6 * kb;
+        const hot = tall ? hotT : (L.keeps || []).reduce((m, q) => (q.kind !== 'words' && q.kind !== 'actions' && q.y + q.h > yF - 40 * kb && q.x < L.W / 2 ? Math.max(m, q.x + q.w) : m), SF);
         const hx = Math.max(hot + 44 * kb, Math.min(L.W - SF - 50 * kb, home.x));
         k = kb; u = u * Z; line = yF - 9 * kb; ceil = top + 2 * kb;
+        if (tall) uT = u;
         home = Object.assign({}, home0, { x: hx, y: yF, s: Z });
       }
       let I = S.inner(L), O = S.outer(L);
@@ -55,13 +69,14 @@
         if (I.s > 0 && kp.x >= home.x) lim = Math.min(lim, kp.x - pad);
       }
       if (big) u = Math.min(u, Math.abs(lim - home.x) / 1.2); // the acts' offsets are in u: keep them inside the lane
+      const uv = uT || u; // heights on the body (waves, juggling, notes, dash lines) keep Buddy's own scale when a tall band shortens the lane
       const BB = big ? Object.assign({}, B, { k, u, home }) : B;
       const reach = (x) => { const e = home.x + I.s * Math.max(0, Math.abs(lim - home.x) - (big ? 62 : 14) * k); return I.s > 0 ? Math.max(home.x, Math.min(e, x)) : Math.min(home.x, Math.max(e, x)); };
       const far = home.x + I.s * Math.min(Math.abs(lim - home.x), 4 * u);
       const near = home.x + I.s * (big ? 58 * k : 0.62 * u); // the goal pin
       const lx = (f) => far + (near - far) * f; // 0: the far end, 1: the pin
       const ty = line - 2.6 * k; // the track on the counter's top
-      const yw = home.y - 0.4 * u; // radio waves fly at chest height
+      const yw = home.y - 0.4 * uv; // radio waves fly at chest height
       const hand = (ang, r, d) => { const Ln = 55 + (r || 0) + (d || 0), a = (ang * Math.PI) / 180; return { x: home.x + Ln * Math.sin(a) * k, y: home.y - (8 + Ln * Math.cos(a)) * k }; };
 
       // ---- props, all hidden until an act shows them
@@ -73,7 +88,7 @@
         const cx0 = Math.min(home.x - 44 * k, home.x + I.s * (Math.abs(lim - home.x) - 4 * k)), cx1 = Math.max(home.x + 44 * k, home.x + I.s * (Math.abs(lim - home.x) - 4 * k));
         const x0 = Math.max(SF + 2, cx0), x1 = Math.min(L.W - SF - 2, cx1);
         const bc = ctx.add(P.counter(x1 - x0, k), { x: x0, y: line, z: 8, o: 0 });
-        const G0 = 600, GD = 560;
+        const G0 = Math.max(600, +ctx.opt.grow || 0), GD = 560; // the host's grow time waits for the screen's handoff
         if (cnt) tl.seq(cnt, G0).to({ o: 0 }, 260, E.io);
         tl.seq(bc, G0 + 160).to({ o: 1 }, 320, E.io);
         tl.seq(grw, G0).to({ v: 1 }, GD, E.move);
@@ -287,7 +302,7 @@
 
       // JUGGLE: three tickets from under the counter, a cascade that speeds up; two fly off behind the counter, one is caught.
       // A glance at the guest, then the caught one is flicked up, spun and caught again: ta-da, a bow, a blush.
-      const jhy = home.y - 0.42 * u, jpk = Math.max(10 * k, Math.min(0.5 * u, jhy - ceil - 10 * k)), cx = (x) => Math.max(SF + 14 * k, Math.min(L.W - SF - 14 * k, x)), ji = cx(home.x + I.s * 0.4 * u), jo = cx(home.x - I.s * 0.4 * u);
+      const jhy = home.y - 0.42 * uv, jpk = Math.max(10 * k, Math.min(0.5 * uv, jhy - ceil - 10 * k)), cx = (x) => Math.max(SF + 14 * k, Math.min(L.W - SF - 14 * k, x)), ji = cx(home.x + I.s * 0.4 * u), jo = cx(home.x - I.s * 0.4 * u);
       const jpos = (i, v) => { const p = (((v + (i * 2) / 3) % 2) + 2) % 2, s = p % 1, a = p < 1 ? ji : jo, z = p < 1 ? jo : ji; return { x: a + (z - a) * s, y: jhy - jpk * 4 * s * (1 - s), r: p * 200 }; };
       const juggle = (t) => {
         const TP = idle ? 420 : 360, nT = idle ? 6 : 10;
@@ -320,8 +335,8 @@
           .to({ [A]: I.s * 46, sy: 0.95 }, 80, E.out).to({ sy: 1 }, 160, E.settle);
         const tc = tf + 760;
         t.call(tf, () => { carry = null; });
-        const top = Math.max(ceil + 8 * k, hp.y - 0.45 * u);
-        t.seq(tix[0], tf).to({ x: hp.x, y: top, r: 720 }, 380, E.qo).to({ y: hp.y + 2 * k, r: 1080 }, 380, E.qi);
+        const ft = Math.max(ceil + 8 * k, hp.y - 0.45 * uv);
+        t.seq(tix[0], tf).to({ x: hp.x, y: ft, r: 720 }, 380, E.qo).to({ y: hp.y + 2 * k, r: 1080 }, 380, E.qi);
         t.call(tc, () => { carry = { el: tix[0], n: I.n, d: 4 }; sparks(hp.x, hp.y - 4 * k, 7, C.gold, true); });
         q.to(pz('proud', g, POSE.up, { [A]: I.s * 30, sy: sq(1.1), sx: sq(0.93), y: home.y - 2 * k * amp }), 240, E.back).to({ sy: 1, sx: 1, y: home.y }, 220, E.settle).wait(260)
           .to(pz('happy', Object.assign({ eo: 0.15 }, g), { sy: sq(0.86), sx: sq(1.05), y: home.y + 3 * k * amp, a2: 0 }), 260, E.io).wait(260)
@@ -384,7 +399,7 @@
           q.to({ rot: s * 5.5 * ar, lean: s * 6 * amp, x: home.x + s * 3 * k * amp, [A]: I.s * (s > 0 ? 8 : 64), [AO]: O.s * (s > 0 ? 64 : 8), [Rr]: s > 0 ? -10 : 6, [RO]: s > 0 ? 6 : -10, y: home.y - (i % 2 ? 0 : 5) * k * amp, sy: i % 2 ? sq(0.9) : sq(1.08), sx: i % 2 ? sq(1.06) : sq(0.95) }, BT * 0.6, E.out)
             .to({ sy: 1, sx: 1, y: home.y - (i % 2 ? 0 : 1) * k * amp }, BT * 0.4, E.settle);
           if (i % 3 === 1 && i < beats - 1) {
-            const n = notes[(i / 3) | 0], x0 = home.x + I.s * 0.34 * u, y0 = home.y - 0.55 * u, t0 = 240 + i * BT, y1 = Math.max(ceil + 14 * k, y0 - 0.6 * u), x1 = Math.max(bx0 + pad, Math.min(bx1 - pad, x0 + I.s * 1.1 * u));
+            const n = notes[(i / 3) | 0], x0 = home.x + I.s * 0.34 * u, y0 = home.y - 0.55 * uv, t0 = 240 + i * BT, y1 = Math.max(ceil + 14 * k, y0 - 0.6 * uv), x1 = Math.max(bx0 + pad, Math.min(bx1 - pad, x0 + I.s * 1.1 * u));
             t.seq(n, t0).set({ o: 0, x: x0, y: y0, s: 0.5, r: -I.s * 10 }).to({ o: 1, s: 1 }, 220, E.out).par({ y: y1 }, 1700, E.out).par({ x: x1 }, 1700, E.io)
               .to({ r: I.s * 12 }, 300, E.io).to({ r: -I.s * 12 }, 300, E.io).to({ r: I.s * 10 }, 300, E.io).to({ r: 0, o: 0, s: 0.7 }, 560, E.io);
           }
@@ -435,7 +450,7 @@
             const e = dashes[i];
             if (w < 0.02) { e.p.o = 0; continue; }
             const d = dsh.p.d;
-            e.p.x = b.p.x - d * (0.36 * u + (6 + i * 7) * k); e.p.y = b.p.y - (0.22 + i * 0.14) * u; e.p.sx = -d; e.p.o = w * (0.9 - i * 0.2);
+            e.p.x = b.p.x - d * (0.36 * u + (6 + i * 7) * k); e.p.y = b.p.y - (0.22 + i * 0.14) * uv; e.p.sx = -d; e.p.o = w * (0.9 - i * 0.2);
           }
         },
       };

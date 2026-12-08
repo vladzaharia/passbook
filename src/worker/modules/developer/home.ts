@@ -14,6 +14,7 @@ import { parseJsonArray } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { parseScopes } from '../api-keys/service-dto.ts';
 import { listMyOrgMemberships } from '../orgs/access.ts';
+import { type OrgActor, orgActorOf } from '../orgs/org-actor.ts';
 import { quotasOf } from '../workbench/quotas.ts';
 import { testPreviewUrl } from './fence.ts';
 import { quickstartTemplateOf, sandboxKeyOf } from './repo.ts';
@@ -150,8 +151,8 @@ function endpointOf(r: HomeEndpointRow): DeveloperHomeEndpoint {
 }
 
 /** Where the person can get a Live key: their organizations that are not sandboxes. */
-async function liveOrgsOf(ctx: ServiceContext, userId: string): Promise<DeveloperLiveOrg[]> {
-  return (await listMyOrgMemberships(ctx, userId))
+async function liveOrgsOf(ctx: ServiceContext, actor: OrgActor): Promise<DeveloperLiveOrg[]> {
+  return (await listMyOrgMemberships(ctx, actor))
     .filter((m) => !m.testOnly)
     .map((m) => ({
       orgId: m.orgId,
@@ -175,7 +176,7 @@ export async function developerHome(
   const now = ctx.clock.now();
   const [row, liveOrgs] = await Promise.all([
     homeSandboxOf(db, session.userId),
-    liveOrgsOf(ctx, session.userId),
+    liveOrgsOf(ctx, orgActorOf(session)),
   ]);
   if (!row)
     return {

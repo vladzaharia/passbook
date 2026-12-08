@@ -4,6 +4,7 @@ import { NfcReaderStatusSchema } from './nfc-reader.ts';
 import { ScanRoleSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
 import { MARQUEE_PRESETS } from './scan-customer-display.ts';
+import { DeviceTypeSchema } from './scan-device-type.ts';
 import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
 import { ScreenWaySchema } from './scan-screen.ts';
@@ -164,3 +165,22 @@ export function staffDeviceFieldsValid(f: StaffDeviceFields): boolean {
   if (f.ownership === 'personal') return typeof f.personalStaffId === 'string';
   return f.personalStaffId === undefined || f.personalStaffId === null;
 }
+
+/** A door's join code (DIRECTION §7, D2): short-lived, shown once, stored hashed. */
+export const ScanJoinCodeValueSchema = z.string().min(8).max(32);
+/**
+ * `POST /scan/pair` and `/pair/preview` with a join code as well as today's pairing code: exactly
+ * one of the two. `ScanPairRequestSchema` stays the shape the routes take until the join route lands.
+ */
+export const ScanPairJoinRequestSchema = z
+  .object({
+    code: z.string().min(10).max(16).optional(),
+    joinCode: ScanJoinCodeValueSchema.optional(),
+  })
+  .refine((body) => (body.code === undefined) !== (body.joinCode === undefined), {
+    message: 'Send a pairing code or a join code.',
+  });
+export type ScanPairJoinRequest = z.infer<typeof ScanPairJoinRequestSchema>;
+/** The type a join proposes from the report and the code's family. Only the Console sets a type. */
+export const ProposedDeviceTypeSchema = DeviceTypeSchema.exclude(['monitor']);
+export type ProposedDeviceType = z.infer<typeof ProposedDeviceTypeSchema>;

@@ -31,11 +31,11 @@
     if (st.pool) st.pool.splice(0, st.pool.length, ...(on ? [] : st.full));
   }
 
-  function build(def, ctx) {
+  function build(def, ctx, slug) {
     let st = byRoot.get(ctx.root);
     if (!st) { st = boot; byRoot.set(ctx.root, st); }
     const o = st.opts, root = ctx.root, Lb = ctx.L;
-    const L = (o.layout || S.screenLayout)(root, o);
+    const L = (o.layout || (/^screen-lb-/.test(slug) && S.lbBox) || S.screenLayout)(root, o);
     const C = Object.assign({}, ctx.C, { acc: o.accent || ctx.C.rose });
     const sw = o.sw != null ? o.sw : Math.max(1.5 / (g.devicePixelRatio || 1), 1.25 * L.k);
     root.classList.add('scr', 'clear');
@@ -121,7 +121,7 @@
   }
 
   S.screen = (slug, def) => {
-    base(slug, Object.assign({}, def, { build: (ctx) => build(def, ctx) }));
+    base(slug, Object.assign({}, def, { build: (ctx) => build(def, ctx, slug) }));
     const entry = g.ErrorScenes[slug], mountBase = entry.mount;
     entry.mount = (el, o) => screenMount(mountBase, def, el, o);
   };
