@@ -3683,6 +3683,12 @@ GET /api/v1/screen-presets
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets orgSso:open
+ALL /api/v1/screen-preview/*
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview
+POST /api/v1/screen-preview orgSso:scoped
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*

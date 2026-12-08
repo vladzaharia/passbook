@@ -3684,6 +3684,39 @@ __all__ = [
     "ScanningSessionsScreenPresetsResponse",
     "ScanningSessionsScreenPresetsResponseItemsItem",
     "ScanningSessionsScreenPresetsResult",
+    "ScanningSessionsScreenPreviewBody",
+    "ScanningSessionsScreenPreviewParams",
+    "ScanningSessionsScreenPreviewParams1",
+    "ScanningSessionsScreenPreviewParams1At",
+    "ScanningSessionsScreenPreviewParams1Draft",
+    "ScanningSessionsScreenPreviewParams1Sample",
+    "ScanningSessionsScreenPreviewParams1Scope",
+    "ScanningSessionsScreenPreviewParams2",
+    "ScanningSessionsScreenPreviewParams2At",
+    "ScanningSessionsScreenPreviewParams2Draft",
+    "ScanningSessionsScreenPreviewParams2Sample",
+    "ScanningSessionsScreenPreviewParams2Scope",
+    "ScanningSessionsScreenPreviewParams3",
+    "ScanningSessionsScreenPreviewParams3At",
+    "ScanningSessionsScreenPreviewParams3Draft",
+    "ScanningSessionsScreenPreviewParams3Sample",
+    "ScanningSessionsScreenPreviewParams3Scope",
+    "ScanningSessionsScreenPreviewParams4",
+    "ScanningSessionsScreenPreviewParams4At",
+    "ScanningSessionsScreenPreviewParams4Draft",
+    "ScanningSessionsScreenPreviewParams4Sample",
+    "ScanningSessionsScreenPreviewParams4Scope",
+    "ScanningSessionsScreenPreviewResponse",
+    "ScanningSessionsScreenPreviewResponse1",
+    "ScanningSessionsScreenPreviewResponse2",
+    "ScanningSessionsScreenPreviewResponse3",
+    "ScanningSessionsScreenPreviewResponse3View",
+    "ScanningSessionsScreenPreviewResponse3ViewBand",
+    "ScanningSessionsScreenPreviewResponse3ViewChipsItem",
+    "ScanningSessionsScreenPreviewResponse3ViewLinesItem",
+    "ScanningSessionsScreenPreviewResponse3ViewProgress",
+    "ScanningSessionsScreenPreviewResponse4",
+    "ScanningSessionsScreenPreviewResult",
     "ScanningSessionsScreenSettingsResponse",
     "ScanningSessionsScreenSettingsResponseGroupsItem",
     "ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem",
@@ -27277,6 +27310,175 @@ class ScanningSessionsScreenPresetsResponseItemsItem(_Model):
     replaces: _List[str]
     semantics: _Literal["live", "stamped"] | str
 
+class ScanningSessionsScreenPreviewParams1(_Model):
+    scope: ScanningSessionsScreenPreviewParams1Scope
+    kind: _Literal["scanner"] | str
+    at: ScanningSessionsScreenPreviewParams1At
+    draft: ScanningSessionsScreenPreviewParams1Draft
+    sample: ScanningSessionsScreenPreviewParams1Sample
+
+class ScanningSessionsScreenPreviewParams1At(_Model):
+    level: _Literal["org", "setup", "session", "device"] | str
+    sessionId: str | None = None
+    deviceId: str | None = None
+
+class ScanningSessionsScreenPreviewParams1Draft(_Model):
+    groups: _Dict[str, _Any]
+
+class ScanningSessionsScreenPreviewParams1Sample(_Model):
+    state: _Literal["ready", "ok", "heads_up", "refused", "lookup"] | str
+
+class ScanningSessionsScreenPreviewParams1Scope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class ScanningSessionsScreenPreviewParams2(_Model):
+    scope: ScanningSessionsScreenPreviewParams2Scope
+    kind: _Literal["operator"] | str
+    at: ScanningSessionsScreenPreviewParams2At
+    draft: ScanningSessionsScreenPreviewParams2Draft
+    sample: ScanningSessionsScreenPreviewParams2Sample
+
+class ScanningSessionsScreenPreviewParams2At(_Model):
+    level: _Literal["org", "setup", "session", "device"] | str
+    sessionId: str | None = None
+    deviceId: str | None = None
+
+class ScanningSessionsScreenPreviewParams2Draft(_Model):
+    groups: _Dict[str, _Any]
+
+class ScanningSessionsScreenPreviewParams2Sample(_Model):
+    state: _Literal["ready", "ok", "heads_up", "refused", "lookup"] | str
+
+class ScanningSessionsScreenPreviewParams2Scope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class ScanningSessionsScreenPreviewParams3(_Model):
+    scope: ScanningSessionsScreenPreviewParams3Scope
+    kind: _Literal["customer"] | str
+    at: ScanningSessionsScreenPreviewParams3At
+    draft: ScanningSessionsScreenPreviewParams3Draft
+    sample: ScanningSessionsScreenPreviewParams3Sample
+
+class ScanningSessionsScreenPreviewParams3At(_Model):
+    level: _Literal["org", "setup", "session", "device"] | str
+    sessionId: str | None = None
+    deviceId: str | None = None
+
+class ScanningSessionsScreenPreviewParams3Draft(_Model):
+    groups: _Dict[str, _Any]
+
+class ScanningSessionsScreenPreviewParams3Sample(_Model):
+    state: _Literal["in", "out", "value", "hold", "desk", "ready", "review"] | str
+    rule: int | None = None
+    partial: _Literal[True] | None = None
+
+class ScanningSessionsScreenPreviewParams3Scope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class ScanningSessionsScreenPreviewParams4(_Model):
+    scope: ScanningSessionsScreenPreviewParams4Scope
+    kind: _Literal["kiosk"] | str
+    at: ScanningSessionsScreenPreviewParams4At
+    draft: ScanningSessionsScreenPreviewParams4Draft
+    sample: ScanningSessionsScreenPreviewParams4Sample
+
+class ScanningSessionsScreenPreviewParams4At(_Model):
+    level: _Literal["org", "setup", "session", "device"] | str
+    sessionId: str | None = None
+    deviceId: str | None = None
+
+class ScanningSessionsScreenPreviewParams4Draft(_Model):
+    groups: _Dict[str, _Any]
+
+class ScanningSessionsScreenPreviewParams4Sample(_Model):
+    state: _Literal["attract", "checking", "welcome", "see_desk", "find_me", "walk_in", "help", "paused", "closed", "locked", "offline"] | str
+
+class ScanningSessionsScreenPreviewParams4Scope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class ScanningSessionsScreenPreviewResponse1(_Model):
+    kind: _Literal["scanner"] | str
+    view: ScanOutcome | None
+    marks: _List[str]
+    resolution: _Dict[str, _Any] | None
+
+class ScanningSessionsScreenPreviewResponse2(_Model):
+    kind: _Literal["operator"] | str
+    view: ScanOutcome | None
+    marks: _List[str]
+    resolution: _Dict[str, _Any] | None
+
+class ScanningSessionsScreenPreviewResponse3(_Model):
+    kind: _Literal["customer"] | str
+    view: ScanningSessionsScreenPreviewResponse3View
+    marks: _List[str]
+    resolution: _Dict[str, _Any] | None
+
+class ScanningSessionsScreenPreviewResponse3View(_Model):
+    v: _Literal[1]
+    ref: str
+    at: int
+    where: str
+    band: ScanningSessionsScreenPreviewResponse3ViewBand
+    greet: str | None
+    chips: _List[ScanningSessionsScreenPreviewResponse3ViewChipsItem]
+    panel: _Dict[str, _Any] | None
+    lines: _List[ScanningSessionsScreenPreviewResponse3ViewLinesItem]
+    milestone: _Literal["count", "all_in", "reward", None] | str
+    test: bool
+    figure: str | None = None
+    welcome: str | None = None
+    screen: _Literal["ready", "review", "ok", "hold", "see_desk"] | str
+    liveCode: _Literal[True] | None = None
+    partial: _Literal[True] | None = None
+    direction: _Literal["in", "out"] | str | None = None
+    progress: ScanningSessionsScreenPreviewResponse3ViewProgress | None = None
+    until: str | None = None
+    glyph: _Literal["check", "check-circle", "arrow", "door-open", "walk", "ticket", "wave", "star", "sparkles", "gift", "none"] | str | _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | None = None
+    mark: str | None = None
+    route: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str | None = None
+    lane: str | None = None
+
+class ScanningSessionsScreenPreviewResponse3ViewBand(_Model):
+    headline: str
+    sub: str | None
+
+class ScanningSessionsScreenPreviewResponse3ViewChipsItem(_Model):
+    id: str
+    text: str
+    tone: _Literal["neutral", "teal", "violet", "gold"] | str
+    icon: _Literal["user", "users", "child", "accessible", "id-card", "crown", "star", "gem", "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin", "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine", "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card", "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar", "infinity", "clock", "plane", None] | str
+
+class ScanningSessionsScreenPreviewResponse3ViewLinesItem(_Model):
+    icon: _Literal["user", "users", "child", "accessible", "id-card", "crown", "star", "gem", "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin", "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine", "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card", "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar", "infinity", "clock", "plane"] | str
+    text: str
+
+class ScanningSessionsScreenPreviewResponse3ViewProgress(_Model):
+    n: int
+    goal: int
+
+class ScanningSessionsScreenPreviewResponse4(_Model):
+    kind: _Literal["kiosk"] | str
+    view: _Dict[str, _Any] | None
+    marks: _List[str]
+    resolution: _Dict[str, _Any] | None
+
 class ScanningSessionsScreenSettingsResponse(_Model):
     kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
     level: _Literal["org", "setup", "session", "device"] | str
@@ -31631,6 +31833,14 @@ ScanningSessionsRestoreResult = ScanningSessionDetail
 ScanningSessionsRetrieveResult = ScanningSessionDetail
 
 ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
+
+ScanningSessionsScreenPreviewParams = ScanningSessionsScreenPreviewParams1 | ScanningSessionsScreenPreviewParams2 | ScanningSessionsScreenPreviewParams3 | ScanningSessionsScreenPreviewParams4
+
+ScanningSessionsScreenPreviewBody = ScanningSessionsScreenPreviewParams
+
+ScanningSessionsScreenPreviewResponse = ScanningSessionsScreenPreviewResponse1 | ScanningSessionsScreenPreviewResponse2 | ScanningSessionsScreenPreviewResponse3 | ScanningSessionsScreenPreviewResponse4
+
+ScanningSessionsScreenPreviewResult = ScanningSessionsScreenPreviewResponse
 
 ScanningSessionsScreenSettingsResult = ScanningSessionsScreenSettingsResponse
 
