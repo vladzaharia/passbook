@@ -107,15 +107,17 @@ async function moveOne(
   const oldId = row.oldId;
   if (oldId === null) return 'gone';
   try {
-    return (await swapOnce(ctx, orgId, mode, row.passId, oldId, startedAt)) ? 'moved' : 'lost';
+    if (await swapOnce(ctx, orgId, mode, row.passId, oldId, startedAt)) return 'moved';
   } catch (retried) {
     ctx.log.info('quad.reset_pass_retry', { passId: row.passId, code: errorCode(retried) });
+    try {
+      if (await swapOnce(ctx, orgId, mode, row.passId, oldId, startedAt)) return 'moved';
+    } catch (error) {
+      ctx.log.warn('quad.reset_pass_failed', { orgId, passId: row.passId, code: errorCode(error) });
+    }
   }
-  try {
-    return (await swapOnce(ctx, orgId, mode, row.passId, oldId, startedAt)) ? 'moved' : 'lost';
-  } catch (error) {
-    ctx.log.warn('quad.reset_pass_failed', { orgId, passId: row.passId, code: errorCode(error) });
-  }
+  // No swap: retire the old row by id. A no-op when another change already replaced it; otherwise (its window moved
+  // under the swap, or the swap kept failing) it stops the old code, so a reset never leaves one live.
   try {
     const g = resetGrant(ctx, orgId, mode, row.passId);
     retireGuestRow(g, oldId, Math.max(ctx.clock.now(), startedAt + 1));
