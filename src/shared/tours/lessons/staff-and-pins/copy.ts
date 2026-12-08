@@ -19,7 +19,6 @@ export const COPY = {
     roleTitle: 'Pick a role',
     roleBody: 'Choose Desk: they look people up and check them in.',
     dialogNote: 'A practice person: Test only, yours alone.',
-    needsTest: 'Practice staff are made in Test. Switch to Test and add them again.',
     saveTitle: 'Save',
     saveBody: 'Press Add staff. The PIN is made and shown once.',
     savedTitle: 'Save the PIN',

@@ -9,7 +9,7 @@ import {
 } from '@/shared/contracts/scanners.ts';
 import { COPY as STAFF_LESSON } from '@/shared/tours/lessons/staff-and-pins/copy.ts';
 import { api } from '@/web/lib/api.ts';
-import { isApiError, UserMessageError } from '@/web/lib/errors.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import {
   ConfirmDialog,
@@ -68,9 +68,9 @@ export function StaffFormDialog({
   onUncertain: () => void;
 }) {
   const roleGroup = useId();
-  // While the Staff and PINs lesson runs, the new person is a practice row: Test only, never a Live sign-in.
-  const practice = useDockState().active === STAFF_LESSON.id;
+  // While the Staff and PINs lesson runs in Test, the new person is a practice row: never a Live sign-in.
   const mode = useMode();
+  const practice = useDockState().active === STAFF_LESSON.id && mode === 'test';
   const [name, setName] = useState(staff?.name ?? '');
   const [role, setRole] = useState<ScanRole>(staff?.role ?? 'door');
   const [camera, setCamera] = useState<CameraChoice>(staff?.cameraDefault ?? 'device');
@@ -102,7 +102,6 @@ export function StaffFormDialog({
         await api.patch(staffPath(staff.id), ScanStaffSchema, body, { query: { orgId } });
         onSaved();
       } else {
-        if (practice && mode !== 'test') throw new UserMessageError(STAFF_LESSON.add.needsTest);
         const created = await api.post('/api/v1/scan-staff', CreatedStaffSchema, {
           ...parsed.data,
           ...(practice ? { practice: true } : {}),
@@ -211,7 +210,7 @@ export function StaffFormDialog({
           title={`Change ${staff.name}'s role?`}
           description="Their scanner permissions change in both live and test."
           confirmLabel="Change role"
-          data-tour="st-confirm"
+          data-tour="st-confirm-role"
           onConfirm={save}
         />
       ) : null}

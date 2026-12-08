@@ -135,30 +135,19 @@ test('staff-and-pins: add a practice person, change role and reset, and Discard 
   }
 });
 
-test('staff-and-pins: a replay with the own practice row still there adds it as new', async ({
-  page,
-}) => {
+test('staff-and-pins: Keep, then a restart adds the person as new', async ({ page }) => {
   const { orgId, api } = await freshOrg(page);
   try {
-    const old = await api.send(
-      'POST',
-      '/api/v1/scan-staff',
-      { orgId, name: 'Earlier Practice', role: 'door', practice: true },
-      TEST,
-    );
-    expect(old.staff?.practice).toBe(true);
     await drive(page, orgId);
     await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
-    const all = await api.send(
-      'GET',
-      `/api/v1/scan-staff?orgId=${orgId}&limit=50`,
-      undefined,
-      TEST,
-    );
-    const own = ((all.items ?? []) as { name: string; practice?: boolean }[]).filter(
-      (s) => s.practice === true,
-    );
-    expect(own.map((s) => s.name)).toEqual([person]);
+    await panel(page).getByRole('button', { name: 'Keep' }).click();
+    expect(await rows(api, orgId)).toHaveLength(1);
+    // The restart clears the kept row, so the Add staff step works again instead of failing as a duplicate.
+    await drive(page, orgId);
+    await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
+    const made = await rows(api, orgId);
+    expect(made).toHaveLength(1);
+    expect(made[0]?.practice).toBe(true);
   } finally {
     await api.send(
       'POST',

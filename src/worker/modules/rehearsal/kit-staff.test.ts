@@ -15,6 +15,15 @@ async function addPractice(orgId: string, id: string, createdBy: string) {
   );
 }
 
+async function setTourRun(userId: string, status: string, startedAt: number | null) {
+  await run(
+    h.k.env.DB,
+    `INSERT OR REPLACE INTO user_tours (user_id, tour_id, status, step, version, updated_at, kind, chapter, started_at)
+     VALUES (?, 'staff-and-pins', ?, 0, 1, 1, 'lesson', 0, ?)`,
+    [userId, status, startedAt],
+  );
+}
+
 const present = async (orgId: string) =>
   (
     await h.k.env.DB.prepare('SELECT id FROM scan_staff WHERE org_id = ? ORDER BY id')
@@ -31,6 +40,36 @@ describe('staff:fresh kit piece', () => {
     expect(await present(org.id)).not.toContain('mine-1');
     // A second start with nothing left to discard still succeeds.
     await expect(kit(me, org.id)).resolves.toBeTruthy();
+  });
+
+  it('keeps the row this run made on a resume', async () => {
+    const { org } = await orgs();
+    const me = await person(org.id, 'org_admin');
+    await addPractice(org.id, 'mine-r', me.userId);
+    await setTourRun(me.userId, 'started', 1);
+    await kit(me, org.id);
+    expect(await present(org.id)).toContain('mine-r');
+  });
+
+  it('deletes the earlier run row and its registry row on a restart', async () => {
+    const { org } = await orgs();
+    const me = await person(org.id, 'org_admin');
+    await addPractice(org.id, 'mine-e', me.userId);
+    await run(
+      h.k.env.DB,
+      `INSERT INTO rehearsal_practice (org_id, user_id, lesson_id, piece, entity_kind, entity_id, created_at)
+       VALUES (?, ?, 'staff-and-pins', NULL, 'scan-staff', 'mine-e', 1)`,
+      [org.id, me.userId],
+    );
+    await setTourRun(me.userId, 'started', 500);
+    await kit(me, org.id);
+    expect(await present(org.id)).not.toContain('mine-e');
+    expect(await h.count('rehearsal_practice', org.id, "AND entity_id = 'mine-e'")).toBe(0);
+    // After a finished run the next start also clears the row.
+    await addPractice(org.id, 'mine-f', me.userId);
+    await setTourRun(me.userId, 'done', 1);
+    await kit(me, org.id);
+    expect(await present(org.id)).not.toContain('mine-f');
   });
 
   it('keeps another learner row and Sam', async () => {

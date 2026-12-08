@@ -151,6 +151,7 @@ const practiceFields = (own: { created_at: number; created_by: string }) => ({
 
 /** `practice: true` on the learner's own practice row, read only for the caller's own account. */
 async function practiceFlag(ctx: ServiceContext, authority: StaffAuthority, id: string) {
+  if (authority.mode !== 'test') return {};
   const own = await ownPracticeStaffId(ctx.env.DB, authority.orgId, authority.userId);
   return own?.id === id ? practiceFields(own) : {};
 }

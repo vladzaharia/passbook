@@ -29,7 +29,7 @@ export async function gate(
   if (!meta || blockedNow(meta.blockedUntil)) throw notFound();
   const caps = new Set<string>(['org:read', ...meta.needs.caps]);
   for (const cap of caps) await tenantAuthorityOf(ctx, auth, orgId, cap as OrgCapability);
-  return { ctx, auth, orgId };
+  return { ctx, auth, orgId, lessonId };
 }
 
 /** The mode and org checks of the routes that name no lesson (list all, discard all). */

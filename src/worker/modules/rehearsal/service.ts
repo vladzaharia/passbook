@@ -74,7 +74,7 @@ export async function makeKit(
     if (!builder)
       throw new ValidationError('Unknown practice piece.', [], 'PRACTICE_PIECE_UNKNOWN');
     const have = await practiceOfPiece(ctx.env.DB, orgId, auth.userId, piece);
-    if (have && (await stillThere(scope, registry, have))) {
+    if (have && !builder.destructive && (await stillThere(scope, registry, have))) {
       made[piece] = { kind: have.entityKind, id: have.entityId };
       continue;
     }

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
@@ -63,7 +63,7 @@ describe('Staff and PINs lesson anchors', () => {
     await user.click(within(reveal).getByRole('button', { name: 'Done' }));
     await openAction('Riley Practice', 'Reset PIN');
     await screen.findByRole('alertdialog');
-    expect(anchors(document.body)).toContain('st-confirm');
+    expect(anchors(document.body)).toContain('st-confirm-reset');
   });
 });
 
@@ -98,11 +98,11 @@ describe('Add staff while the lesson runs', () => {
     expect(run.body).toMatchObject({ orgId: 'o1', name: 'Riley Practice', practice: true });
   });
 
-  it('never makes an ordinary row outside Test', async () => {
+  it('adds an ordinary row in Live, with no practice note', async () => {
     const run = await create('live');
-    await waitFor(() =>
-      expect(within(run.form).getByText(/Practice staff are made in Test/)).toBeInTheDocument(),
-    );
-    expect(run.body).toBeUndefined();
+    await screen.findByRole('dialog', { name: "Riley Practice's PIN" });
+    expect(run.body).toMatchObject({ orgId: 'o1', name: 'Riley Practice' });
+    expect(run.body).not.toHaveProperty('practice');
+    expect(within(run.form).queryByText(/practice person/i)).toBeNull();
   });
 });
