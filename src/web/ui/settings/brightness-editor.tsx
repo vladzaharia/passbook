@@ -6,6 +6,7 @@ import {
   type SleepWindow,
 } from '../../../shared/contracts/screen-brightness.ts';
 import { BRIGHTNESS_COPY } from '../../../shared/copy/screen-brightness.ts';
+import { zoneLabel } from '../../lib/timezones.ts';
 import { Button } from '../button.tsx';
 import { CheckboxField } from '../checkbox.tsx';
 import { FormField } from '../field.tsx';
@@ -76,6 +77,7 @@ export function BrightnessEditor({
       ) : null}
       <SegmentedControl
         label={C.mode}
+        className="justify-self-start"
         options={BRIGHTNESS_MODES.map((m) => ({ value: m, label: C.modes[m] }))}
         value={value.mode}
         onValueChange={(mode) => set({ mode })}
@@ -96,7 +98,7 @@ export function BrightnessEditor({
       {value.mode !== 'system' ? (
         <div className="grid gap-3">
           <span className="text-sm font-medium">
-            {timeZone ? `${C.sleep} · ${timeZone}` : C.sleep}
+            {timeZone ? `${C.sleep} · ${zoneLabel(timeZone)}` : C.sleep}
           </span>
           {value.sleep.map((w, i) => (
             <div

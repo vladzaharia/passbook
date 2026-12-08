@@ -226,7 +226,7 @@ describe('BrightnessEditor', () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByText('Sleep hours · America/Los_Angeles')).toBeInTheDocument();
+    expect(screen.getByText(/^Sleep hours · Los Angeles/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mon' }));
     expect(onChange.mock.calls[0]?.[0].sleep[0].days).toEqual([1, 2, 7]);
   });
