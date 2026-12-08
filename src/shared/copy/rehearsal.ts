@@ -40,6 +40,7 @@ export const REHEARSAL_COPY = {
   menuTours: 'Tours',
   lessonButton: 'Rehearse',
   startFailed: 'Could not start the lesson',
+  testOnlyStopped: 'This lesson works in Test. Switch back to Test to restart it.',
   kitFailed: 'Could not set up the practice items',
   markFailed: 'Could not track the practice item. Remove it by hand.',
   keepFailed: 'Could not keep the items',

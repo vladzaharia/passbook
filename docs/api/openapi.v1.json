@@ -168706,6 +168706,10 @@
                               "null"
                             ],
                             "properties": {
+                              "orgId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
                               "deviceId": {
                                 "type": "string",
                                 "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -168736,6 +168740,12 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "startedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -168769,6 +168779,7 @@
                       "kind": "tour",
                       "chapter": 20,
                       "context": {
+                        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                         "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                         "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                         "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -168776,7 +168787,8 @@
                         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                         "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                      }
+                      },
+                      "startedAt": 1794362400000
                     }
                   ]
                 }
@@ -168882,6 +168894,10 @@
                       "null"
                     ],
                     "properties": {
+                      "orgId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
                       "deviceId": {
                         "type": "string",
                         "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -168912,6 +168928,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -168927,9 +168946,10 @@
                 "version": 3,
                 "chapter": 20,
                 "context": {
-                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
-                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
-                }
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012"
+                },
+                "restart": false
               }
             }
           }
@@ -168986,6 +169006,10 @@
                         "null"
                       ],
                       "properties": {
+                        "orgId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
                         "deviceId": {
                           "type": "string",
                           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -169016,6 +169040,12 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -169039,6 +169069,7 @@
                   "kind": "tour",
                   "chapter": 20,
                   "context": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                     "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                     "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                     "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -169046,7 +169077,8 @@
                     "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                     "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                     "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                  }
+                  },
+                  "startedAt": 1794362400000
                 }
               }
             }
@@ -169077,6 +169109,7 @@
           "LESSON_CONTEXT_NOT_FOUND",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "TOUR_NOT_FOUND",
@@ -187496,6 +187529,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "PRACTICE_ADDRESS_ONLY",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",

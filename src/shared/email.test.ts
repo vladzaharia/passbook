@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maskEmail, normalizeEmail, strictEmail } from './email.ts';
+import { isExampleAddress, maskEmail, normalizeEmail, strictEmail } from './email.ts';
 
 describe('normalizeEmail', () => {
   it('trims, lower-cases and applies NFC', () => {
@@ -50,5 +50,21 @@ describe('maskEmail', () => {
   it('masks everything when there is no address to split', () => {
     expect(maskEmail('nope')).toBe('•••');
     expect(maskEmail('@x.co')).toBe('•••');
+  });
+});
+
+describe('isExampleAddress', () => {
+  it('accepts only example.com itself', () => {
+    expect(isExampleAddress('Colleague@Example.com')).toBe(true);
+    for (const bad of [
+      'a@example.org',
+      'a@mail.example.com',
+      'a@example.com.evil.test',
+      'a@evilexample.com',
+      'a@example.com@evil.test',
+      'example.com',
+      '',
+    ])
+      expect(isExampleAddress(bad), bad).toBe(false);
   });
 });

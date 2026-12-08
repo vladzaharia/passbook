@@ -42,6 +42,8 @@ const ContextId = z
 /** The ids a lesson may be launched with. The service checks each belongs to the current org (RH2). */
 export const LessonContextSchema = z
   .strictObject({
+    /** Set by the server on a Test-only lesson: the org it runs in. */
+    orgId: ContextId.optional(),
     deviceId: ContextId.optional(),
     scannerId: ContextId.optional(),
     sessionId: ContextId.optional(),
@@ -63,6 +65,8 @@ export const LessonProgressSchema = TourProgressSchema.extend({
   kind: TourKindSchema,
   chapter: z.number().int().min(0).max(LESSON_CHAPTER_MAX),
   context: LessonContextSchema.nullable(),
+  /** When the current run of a lesson began, in ms; null when it is not running. */
+  startedAt: z.number().int().nullable().optional(),
 });
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
 
@@ -75,5 +79,7 @@ export const SetLessonProgressSchema = SetTourProgressSchema.extend({
   step: z.number().int().min(0).max(LESSON_STEP_MAX),
   chapter: z.number().int().min(0).max(LESSON_CHAPTER_MAX).default(0),
   context: LessonContextSchema.nullable().optional(),
+  /** A fresh start of a lesson: the server moves the run's start stamp to its own clock. A resume omits it. */
+  restart: z.boolean().optional(),
 });
 export type SetLessonProgress = z.infer<typeof SetLessonProgressSchema>;
