@@ -133,15 +133,17 @@ function ask(page: KitPage, g: Grid, d: DoorInput, y0: number, k: number, nameLi
     y += page.pen.lineHeight(cap);
   }
   y += pt(6);
-  if (d.greenlight && d.greenlight.length > 0)
-    y += page.para(callManagerLine(), g.x, y, g.w, body, 1) + pt(6);
   const bw = g.span(4);
+  const call = d.greenlight && d.greenlight.length > 0 ? callManagerLine() : null;
   // Names are printed when they are known; write-in lines only stand in for them when they are not.
   if (!d.approvers.some((a) => a.role === 'manager')) {
     blank(page, g.colX(0), y, KIT_COPY.managerTonight, bw, size);
     blank(page, g.colX(4), y, KIT_COPY.secondManager, bw, size);
     blank(page, g.colX(8), y, KIT_COPY.reachBy, bw, size);
+    if (call) y += page.pen.lineHeight(body) + pt(6);
   } else blank(page, g.colX(0), y, KIT_COPY.reachBy, bw, size);
+  // Beside "Reach by" when managers are named; on its own line under the write-in blanks.
+  if (call) page.text(call, g.colX(5), y, body, 'right', g.span(7));
   return y + page.pen.lineHeight(body) + pt(6);
 }
 

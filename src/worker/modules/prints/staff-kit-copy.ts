@@ -50,8 +50,11 @@ export const KIT_PRINT_COPY = {
   },
 } as const;
 
-export const fill = (s: string, n: number | string, key: 'n' | 'm' | 'org' | 'kinds' = 'n') =>
-  s.replace(`{${key}}`, String(n));
+export const fill = (
+  s: string,
+  n: number | string,
+  key: 'n' | 'm' | 'org' | 'kinds' | 'tier' | 'modes' = 'n',
+) => s.replace(`{${key}}`, String(n));
 
 export interface DoorRow {
   label: string;

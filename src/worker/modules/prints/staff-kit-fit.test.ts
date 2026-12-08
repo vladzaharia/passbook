@@ -118,16 +118,28 @@ describe('door guide fit at the worst case', () => {
 });
 
 describe('door guide with every module on', () => {
+  it.each(['standard', 'large'] as const)('%s size: fits both pages', async (size) => {
+    const pen = await penFor();
+    const g = gridOf('letter');
+    const { pages } = layoutDoorGuide(pen, 'letter', doorInput('all', size));
+    expect(pages).toHaveLength(2);
+    for (const p of pages)
+      for (const i of p.items) {
+        const b = extent(pen, i);
+        if (b && i.k !== 'rect') expect(b.y1).toBeLessThanOrEqual(g.y + g.h + 0.01);
+      }
+  });
+
   const titleOf = (m: TrainingModuleId) => MODULE_COPY[m].guide?.title;
 
   it('prints the code kinds, Greenlight modes, Call manager line and typed pass code', async () => {
     const pen = await penFor();
-    const input = doorInput('max', 'standard');
+    const input = doorInput('all', 'standard');
     expect(input.modules).toHaveLength(17);
     const text = layoutDoorGuide(pen, 'letter', input)
       .pages.flatMap((p) => p.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])))
       .join(' ');
-    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag and QuadCode');
+    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag, QuadCode and PassPrint code.');
     expect(text).toContain('BadgeIn, Remote or PIN');
     expect(text).toContain('Stuck? Tap Call manager.');
     expect(text).toContain('Then type the pass code');

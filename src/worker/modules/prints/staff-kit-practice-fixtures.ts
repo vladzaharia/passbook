@@ -105,3 +105,10 @@ export function practiceInput(
     lobby: load !== 'min',
   };
 }
+
+/** The 'max' pack with every module on, BadgeIn as the Greenlight mode and every code kind accepted. */
+export function practiceInputAll(paper: PracticeInput['paper'] = 'letter'): PracticeInput {
+  const base = practiceInput('max', paper);
+  const { modules, codes, greenlight } = doorInput('all');
+  return { ...base, door: { ...base.door, modules, codes, greenlight } };
+}

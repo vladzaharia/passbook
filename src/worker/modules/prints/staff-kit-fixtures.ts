@@ -1,4 +1,4 @@
-import { doorRows } from './staff-kit-copy.ts';
+import { doorRows, withGreenlight } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 
 const SETTINGS = {
@@ -19,10 +19,12 @@ export const worst = (seed: string, n: number) =>
 
 /** A Door guide input for tests: `load` 'max' fills every list to its cap with strings at each field's limit. */
 export function doorInput(
-  load: 'typical' | 'max' = 'typical',
+  load: 'typical' | 'max' | 'all' = 'typical',
   size: 'standard' | 'large' = 'standard',
 ): DoorInput {
-  const max = load === 'max';
+  /** 'all' is 'max' with every module and every code kind and Greenlight mode on. */
+  const all = load === 'all';
+  const max = load === 'max' || all;
   return {
     meta: {
       orgName: max ? worst('Northwind', 44) : 'Northwind Fitness',
@@ -55,7 +57,9 @@ export function doorInput(
       .map((t, i) => (max ? { ...t, name: worst(`${t.name} ${i}`, 40) } : t)),
     anyPass: false,
     forms: ['wallet', 'page', 'card', 'paper'],
-    doorRows: doorRows(SETTINGS, 15),
+    doorRows: all
+      ? withGreenlight(doorRows(SETTINGS, 15), ['badge', 'remote', 'pin'])
+      : doorRows(SETTINGS, 15),
     offline: 'decide',
     approvers: Array.from({ length: max ? 6 : 2 }, (_, i) => ({
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
@@ -75,15 +79,15 @@ export function doorInput(
           'visitors',
           'tags',
           'badges',
-          'livecode',
-          'marquee',
-          'counter',
-          'pickup',
-          'house_rules',
+          ...(all ? (['livecode', 'marquee', 'counter', 'pickup', 'house_rules'] as const) : []),
         ]
       : [],
-    codes: ['live', 'secure-nfc', 'basic-nfc', 'typed', 'print'],
-    greenlight: max ? ['badge', 'remote', 'pin'] : [],
+    ...(all
+      ? {
+          codes: ['live', 'secure-nfc', 'basic-nfc', 'typed', 'print'],
+          greenlight: ['badge', 'remote', 'pin'],
+        }
+      : {}),
     setup: {
       roles: ['scanner', 'desk', 'kiosk'],
       houseRules: max
