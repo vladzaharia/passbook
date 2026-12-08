@@ -1,0 +1,295 @@
+import './screen-stage.css';
+import {
+  CHECK_CAP_MS,
+  HELP_CAP_MS,
+  HOLD_BLEND_MS,
+  KEEP_GUARD_MS,
+  LOOP_GAGS,
+  OUT_MS,
+  REACTION_QUIET_MS,
+  REST_PLAY_MS,
+  REST_STILL_MS,
+} from './budget.ts';
+import { createFrameGuard } from './frame-guard.ts';
+import { cutsBack, helpGrowAt, helpStageFor } from './help-stage.ts';
+import { createStageClock, watchVisibility } from './stage-clock.ts';
+import { calmThen, countGags, createRewards, cullKeeps, prng, shuffle } from './stage-kit.ts';
+import type { Mounted, ScreenStage, ScreenStageOptions } from './stage-options.ts';
+import type * as T from './types.ts';
+
+export { guardKey, readCap } from './frame-guard.ts';
+export type { ScreenStage, ScreenStageOptions } from './stage-options.ts';
+
+/**
+ * The board's stage (stage.js), one scene mounted at a time: rest bouts on a duty cycle, reactions
+ * with a 4 s cut to the pose, the help story, busy, offline and sleep. Hidden pauses at once and
+ * destroys after 60 s; a slow screen steps down to stills. A scene that throws leaves stills and a code.
+ */
+export function mountScreenStage(el: HTMLElement, o: ScreenStageOptions): ScreenStage {
+  const vis = o.visibility ?? (typeof document === 'undefined' ? undefined : document);
+  const map = o.scenes;
+  const rng = prng((o.seed ?? 11) * 7919);
+  const order = shuffle(map.rest, rng);
+  const keeps = o.keeps ?? [];
+  const bare = !!o.bare;
+  let level: T.LiveLevel | 'off' = o.level;
+  let [gt, n, oi, nextBout] = [0, 0, 0, 0];
+  let [dead, still, paused, hidden, gone, cutNext] = [false, false, false, false, false, false];
+  let lastReact = -1e9;
+  const rewards = createRewards(rng);
+  let cur: Mounted | null = null;
+  let lastCue: [T.ScreenCue, T.CueOptions] | null = null;
+
+  const guard = o.guard
+    ? createFrameGuard({
+        surface: o.surface,
+        level: o.level,
+        key: o.guard.key,
+        storage: o.guard.storage,
+        onLevel: (lv) => stage.setLevel(lv),
+      })
+    : null;
+  const clock = createStageClock(
+    {
+      now: o.now ?? (() => performance.now()),
+      raf: o.raf ?? ((fn) => requestAnimationFrame(fn)),
+      caf: o.caf ?? ((id) => cancelAnimationFrame(id)),
+    },
+    (ts) => {
+      guard?.sample(ts);
+      return dead || still || paused || hidden;
+    },
+    (dt) => {
+      gt += dt;
+      if (gt < KEEP_GUARD_MS || !cur?.root) return;
+      gt = 0;
+      cullKeeps(cur.root, el, keeps);
+    },
+  );
+  const after = clock.after;
+  const run = () => {
+    if (dead || still || paused || hidden) return;
+    guard?.reset();
+    clock.run();
+  };
+  const lose = () => {
+    cur?.h.destroy();
+    cur = null;
+  };
+  const holdFrame = (mine: Mounted | null) => {
+    if (!mine || cur !== mine) return;
+    mine.held = true;
+    mine.h.pause(true);
+  };
+  const settled = (slug?: string) => (slug ? (o.apis[slug]?.def.rest ?? 0) : 0) + 20;
+  const gags = () => LOOP_GAGS[0] + Math.floor(rng() * (LOOP_GAGS[1] - LOOP_GAGS[0] + 1));
+
+  function toStills(code?: string, slug?: string) {
+    if (code) {
+      // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+      console.error(`screen_stage.${code}`, { surface: o.surface, slug });
+    }
+    still = true;
+    clock.clear();
+    clock.halt();
+    lose();
+    for (const root of el.querySelectorAll(':scope > .es')) root.remove();
+    o.onReport?.('still');
+  }
+
+  function mount(slug: string | undefined, mo: Partial<T.RigScreenMountOptions>): Mounted | null {
+    let carry = cur && !o.reduced ? (cur.h.pose?.() ?? null) : null;
+    if (carry && cur?.slug === map.help && carry.s > 1.15 && cutsBack(o.surface, cutNext))
+      carry = null;
+    lose();
+    const api = slug ? o.apis[slug] : undefined;
+    if (!slug || !api || level === 'off') return null;
+    try {
+      const h = api.mount(el, {
+        theme: o.theme,
+        reduced: o.reduced,
+        seed: (o.seed ?? 11) + n++,
+        level,
+        keeps,
+        carry,
+        ...(o.stroke ? { sw: o.stroke() } : {}),
+        ...(o.now ? { now: o.now } : {}),
+        ...(o.raf ? { raf: o.raf } : {}),
+        ...(o.caf ? { caf: o.caf } : {}),
+        ...mo,
+      });
+      const root = el.lastElementChild;
+      if (mo.enter) root?.classList.add('enter');
+      cur = { h, slug, root, held: false };
+      o.onReport?.('live');
+      return cur;
+    } catch {
+      toStills('mount_failed', slug);
+      return null;
+    }
+  }
+
+  function hold(
+    cue: NonNullable<T.RigScreenMountOptions['cue']>,
+    extra: Partial<T.RigScreenMountOptions> = {},
+  ) {
+    const mine = mount(map.react, { cue, at: settled(map.react), bare, ...extra });
+    if (mine && !o.reduced) after(HOLD_BLEND_MS, () => holdFrame(mine));
+  }
+
+  function rest(co: T.CueOptions) {
+    if (co.look) return hold('handoff', { look: co.look });
+    if (o.reduced) {
+      if (bare || !order.length) mount(map.react, { cue: 'rest', bare: true });
+      else mount(order[oi % order.length], {});
+      return;
+    }
+    hold('rest');
+    if (bare || !order.length) return;
+    after(Math.max(REACTION_QUIET_MS, nextBout - clock.time()), bout);
+  }
+
+  function bout() {
+    const mine = mount(order[oi++ % order.length], { at: 0, enter: true });
+    if (mine) after(REST_PLAY_MS, () => endBout(mine));
+  }
+
+  function endBout(mine: Mounted) {
+    if (cur !== mine) return;
+    mine.h.calm(true);
+    const wait = () => {
+      if (cur !== mine) return;
+      if (mine.h.busy()) return void after(100, wait);
+      mine.root?.classList.add('exit');
+      after(OUT_MS, () => {
+        if (cur !== mine) return;
+        nextBout = clock.time() + REST_STILL_MS;
+        rest({});
+      });
+    };
+    wait();
+  }
+
+  const alive = (mine: Mounted) => () => cur === mine;
+  const calmDown = (mine: Mounted | null) => {
+    if (mine && cur === mine) calmThen(mine.h, alive(mine), after, () => holdFrame(mine));
+  };
+  const loopFor = (mine: Mounted | null, count: number, from: number) => {
+    if (mine)
+      countGags(mine.h, alive(mine), after, clock.time, { count, from }, () => calmDown(mine));
+  };
+
+  function react(name: T.ScreenCue, co: T.CueOptions) {
+    const quiet = clock.time() - lastReact >= REACTION_QUIET_MS;
+    lastReact = clock.time();
+    const { flourish, gold } = rewards(clock.time(), quiet && level === 'lively' && !o.reduced);
+    const help = co.help ?? { phase: 'onway' as const };
+    if (name === 'desk' && !bare && map.help && o.apis[map.help] && help.phase !== 'nobody') {
+      const big = helpStageFor(help, o.reduced) === 'big';
+      const mine = mount(map.help, {
+        cue: 'desk',
+        at: 0,
+        story: 1,
+        ...(big ? { grow: helpGrowAt(help) } : { stage: 'seat' as const }),
+      });
+      if (!o.reduced) after(HELP_CAP_MS, () => calmDown(mine));
+      return;
+    }
+    const plain = bare || level !== 'lively';
+    if (!quiet || o.reduced)
+      return hold(name, { bare: plain, ...(co.tone ? { tone: co.tone } : {}) });
+    const mine = mount(map.react, {
+      cue: name,
+      at: 0,
+      bare: plain,
+      flourish: flourish ? 1 + Math.floor(rng() * 1000) : 0,
+      gold: gold ? 1 : 0,
+      ...(co.tone ? { tone: co.tone } : {}),
+    });
+    loopFor(mine, gags(), settled(map.react) - 20 + (flourish || gold ? 2400 : 200));
+  }
+
+  function cue(input: T.ScreenCue, co: T.CueOptions = {}) {
+    if (dead) return;
+    lastCue = [input, co];
+    if (still || hidden) return;
+    const name = input === 'partial' && (co.tone === 'warn' || co.tone === 'stop') ? 'desk' : input;
+    clock.clear();
+    cutNext = clock.time() - lastReact < REACTION_QUIET_MS;
+    if (name === 'busy') {
+      const mine = mount(map.react, {
+        cue: 'checking',
+        at: cutNext ? settled(map.react) : 0,
+        bare,
+      });
+      if (mine && !o.reduced) after(CHECK_CAP_MS, () => holdFrame(mine));
+    } else if (name === 'sleep' || name === 'offline') {
+      const live = !o.reduced;
+      const mine = mount(map.react, {
+        cue: name,
+        reduced: !live,
+        breathe: live && name === 'sleep' && o.surface === 'marquee',
+        ...(live ? { at: 0 } : {}),
+        bare,
+      });
+      if (live && name === 'offline') loopFor(mine, gags(), settled(map.react) + 180);
+    } else if (name === 'rest') rest(co);
+    else react(name, co);
+  }
+
+  const unwatch = watchVisibility(
+    vis,
+    {
+      setTimer: o.setTimer ?? ((fn, ms) => setTimeout(fn, ms)),
+      clearTimer: o.clearTimer ?? ((id) => clearTimeout(id as number)),
+    },
+    {
+      hide() {
+        hidden = true;
+        clock.halt();
+        cur?.h.pause(true);
+      },
+      expire() {
+        lose();
+        gone = true;
+      },
+      show() {
+        hidden = false;
+        if (gone && lastCue) {
+          gone = false;
+          lastReact = clock.time();
+          cue(...lastCue);
+        } else if (cur && !cur.held && !paused) cur.h.pause(false);
+        run();
+      },
+    },
+  );
+
+  const stage: ScreenStage = {
+    cue,
+    pause() {
+      paused = true;
+      clock.halt();
+      cur?.h.pause(true);
+    },
+    resume() {
+      paused = false;
+      if (cur && !cur.held && !hidden) cur.h.pause(false);
+      run();
+    },
+    setLevel(next) {
+      if (dead || still) return;
+      if (next === 'off') return toStills();
+      level = next;
+    },
+    destroy() {
+      dead = true;
+      clock.halt();
+      clock.clear();
+      unwatch();
+      lose();
+    },
+  };
+  run();
+  return stage;
+}
