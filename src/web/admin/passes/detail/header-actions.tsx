@@ -35,7 +35,9 @@ export function HeaderActionsView({
         return (
           <Button
             key={d.id}
-            data-tour={`pass-act-${d.id}`}
+            data-tour={
+              /* check-tours: 'pass-act-update' 'pass-act-rotate' 'pass-act-void' 'pass-act-unvoid' */ `pass-act-${d.id}`
+            }
             variant="outline"
             className={d.id === 'void' ? 'text-danger' : undefined}
             iconStart={<Icon aria-hidden />}
@@ -64,7 +66,9 @@ export function HeaderActionsView({
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem
-                  data-tour={`pass-act-${d.id}`}
+                  data-tour={
+                    /* check-tours: 'pass-act-update' 'pass-act-rotate' 'pass-act-void' 'pass-act-unvoid' */ `pass-act-${d.id}`
+                  }
                   destructive={d.destructive}
                   disabled={d.disabled}
                   title={d.reason}

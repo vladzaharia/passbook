@@ -307,7 +307,13 @@ export function LoadedPassDetail({
                 ['activity', 'Activity'],
               ] as const
             ).map(([value, label]) => (
-              <TabsTrigger key={value} value={value} data-tour={`pass-tab-${value}`}>
+              <TabsTrigger
+                key={value}
+                value={value}
+                data-tour={
+                  /* check-tours: 'pass-tab-fields' 'pass-tab-devices' 'pass-tab-sync' */ `pass-tab-${value}`
+                }
+              >
                 {label}
               </TabsTrigger>
             ))}
