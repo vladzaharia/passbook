@@ -159,7 +159,7 @@ export function LookupTray({
             {letters ? null : (
               <Keypad
                 disabled={seconds > 0}
-                corner={allowPeople ? mode : undefined}
+                corner={mode}
                 onDigit={(digit) => lookup.change(q + digit)}
                 onDelete={() => lookup.change(q.slice(0, -1))}
               />

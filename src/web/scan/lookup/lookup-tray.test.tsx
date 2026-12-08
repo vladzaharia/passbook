@@ -68,9 +68,9 @@ describe('Enter code tray', () => {
     expect(screen.getByTestId('scan-keypad')).toBeVisible();
   });
 
-  it('with lookup off it takes a code only: no ABC, Enter', () => {
+  it('with lookup off it takes a code only: ABC stays for the code letters, Enter', () => {
     setup(false);
-    expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Letters' })).toBeVisible();
     expect(screen.getByRole('textbox', { name: 'Code' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Enter' })).toBeVisible();
   });
