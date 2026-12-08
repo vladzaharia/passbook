@@ -3,6 +3,7 @@ import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import type { Binds } from '../../platform/authority-principal.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 /** The tables an override grant writes: its own row, and a Secure read's counter. */
 export const OVERRIDE_TABLES = ['scan_overrides', 'nfc_tag_sun'] as const;
@@ -23,6 +24,7 @@ export const confirmCheck = (o: {
       AND o.expires_at > ${b.bind(o.now)}
       AND (o.state <> 'pin' OR o.pin_expires_at > ${b.bind(o.now)})
       AND EXISTS (SELECT 1 FROM scan_staff r WHERE r.id = o.requester_staff_id AND r.org_id = o.org_id
+        AND ${staffUsableSql(o.mode, 'r')}
         AND r.disabled_at IS NULL AND r.auth_epoch = o.requester_auth_epoch))`,
 });
 
@@ -114,7 +116,9 @@ export const overrideCheck = (
       AND o.binding_hash = ${b.bind(s.bindingHash)} AND o.needs = ${b.bind(s.needs)}
       AND o.requester_staff_id = ${b.bind(s.requesterStaffId)}
       AND EXISTS (SELECT 1 FROM scan_staff r WHERE r.id = o.requester_staff_id AND r.org_id = o.org_id
+        AND ${staffUsableSql(mode, 'r')}
         AND r.disabled_at IS NULL AND r.auth_epoch = o.requester_auth_epoch)
+      AND ${staffUsableSql(mode, 'a')}
       AND a.disabled_at IS NULL AND a.auth_epoch = o.approver_auth_epoch
       AND (a.role = 'manager' OR (o.needs = 'desk' AND a.role = 'desk'))
       AND g.config_revision = o.config_revision

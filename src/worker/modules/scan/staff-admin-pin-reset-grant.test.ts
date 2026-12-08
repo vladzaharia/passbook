@@ -3,7 +3,7 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { namedDayKey } from './repo-pin-tag.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { commitPinReset } from './staff-admin-writes.ts';
 
@@ -44,7 +44,7 @@ describe('a PIN reset grant', () => {
     await run(env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, 0, 2)', [
       namedDayKey(person.id, 'live'),
     ]);
-    const stale = await getStaff(env.DB, orgId, person.id);
+    const stale = await getStaffAdmin(env.DB, orgId, person.id);
     if (!stale) throw new Error('Missing staff fixture.');
     await run(env.DB, 'UPDATE scan_staff SET auth_epoch = auth_epoch + 1 WHERE id = ?', [
       person.id,

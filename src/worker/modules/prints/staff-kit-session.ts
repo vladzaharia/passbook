@@ -1,9 +1,11 @@
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
+import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
 import { offlineModeOf } from '../../../shared/scan-offline.ts';
+import type { SetupSignal } from '../../../shared/staff-training/module-types.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -13,13 +15,14 @@ import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readValidEventScopes } from '../scan/repo-scope-events.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
-import { dataSignals } from './repo-staff-kit-signals.ts';
+import { dataFacts } from './repo-staff-kit-signals.ts';
 import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { doorEdition } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
 import { accentOf } from './staff-kit-furniture.ts';
 import { kitLogoOf } from './staff-kit-image-load.ts';
+import { orgFacts, withOrgSignals } from './staff-kit-org-facts.ts';
 import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
 
 const hex = (c: Rgb) => `#${[c.r, c.g, c.b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
@@ -65,6 +68,22 @@ export function hoursToday(raw: string | null, now: number, zone: string): strin
 const fmt = (ms: number, zone: string, o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-US', { ...o, timeZone: zone }).format(ms);
 
+/** What the door admits: the session's templates plus its events' own, null for any pass. */
+export async function acceptedTemplates(
+  ctx: ServiceContext,
+  row: ScanningSessionRow,
+  settings: { acceptAllTemplates?: boolean | undefined },
+  admits: Admits | null,
+): Promise<string[] | null> {
+  // An unusable event makes the whole scope invalid (scanning-session-dto.ts), so nothing is admitted.
+  const scopes = admits
+    ? await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)
+    : [];
+  if (admits === null) return settings.acceptAllTemplates === true ? null : [];
+  if (scopes === null) return [];
+  return [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
+}
+
 /** Everything the Door guide prints for a session, from the session row, the org and the request. Dates are in the session's zone. */
 export async function loadDoorInput(
   ctx: ServiceContext,
@@ -77,28 +96,17 @@ export async function loadDoorInput(
   if (admits === undefined) throw new ValidationError('The session accepts cannot be read.');
   const zone = row.time_zone;
   const now = ctx.clock.now();
-  // What the door admits: the session's templates plus its events' own templates.
-  // An unusable event makes the whole scope invalid (scanning-session-dto.ts), so nothing is admitted.
-  const scopes = admits
-    ? await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)
-    : [];
-  const accepted =
-    admits === null
-      ? settings.data.acceptAllTemplates === true
-        ? null
-        : []
-      : scopes === null
-        ? []
-        : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
-  const [brand, undo, tpl, events, approvers, fromData, forms, logo] = await Promise.all([
+  const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
+  const [brand, undo, tpl, events, approvers, fromData, forms, logo, org] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
     templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
     eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
-    dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
+    dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted, now),
     acceptedForms(ctx, row.org_id, row.mode, accepted),
     kitLogoOf(ctx, row.org_id),
+    orgFacts(ctx, row.org_id, row.mode),
   ]);
   const body = {
     templates: [
@@ -112,16 +120,21 @@ export async function loadDoorInput(
     offline: offlineModeOf(settings.data),
     modules: effectiveModules(
       req.setup,
-      new Set([
-        ...setupSignals({
-          settings: settings.data,
-          hours: row.hours,
-          eventIds: admits?.eventIds ?? [],
-        }),
-        ...fromData,
-        ...(forms.printDesign ? (['print_design_template'] as const) : []),
-        ...(forms.pickup ? (['pickup_template'] as const) : []),
-      ]),
+      withOrgSignals(
+        new Set<SetupSignal>([
+          ...setupSignals({
+            settings: settings.data,
+            hours: row.hours,
+            eventIds: admits?.eventIds ?? [],
+          }),
+          ...fromData.signals,
+          ...(forms.printDesign ? (['print_design_template'] as const) : []),
+          ...(forms.pickup ? (['pickup_template'] as const) : []),
+        ]),
+        org,
+        settings.data.checkIn?.acceptedCodes,
+      ),
+      { ...org.gates, counts: fromData.counts },
     ),
     setup: {
       roles: req.setup.roles,

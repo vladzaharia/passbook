@@ -15,7 +15,7 @@ export { declineRequestConfirm, deleteRequestConfirm } from './confirms-access-r
 export { unvoidConfirm, voidConfirm } from './confirms-passes.ts';
 export { resetQuadCodesConfirm } from './confirms-quad.ts';
 export { discardPracticeConfirm } from './confirms-rehearsal.ts';
-export { resetPracticeConfirm, undoSignOffConfirm } from './confirms-training.ts';
+export { leaveKitConfirm, resetPracticeConfirm, undoSignOffConfirm } from './confirms-training.ts';
 
 export interface ConfirmCopy {
   title: string;

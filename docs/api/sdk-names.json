@@ -1267,6 +1267,12 @@
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
   },
+  "rehearsal.getPracticeObserved": {
+    "resource": "rehearsal.practice",
+    "method": "observed",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "rehearsal.postPracticeDiscard": {
     "resource": "rehearsal.practice",
     "method": "discard",
@@ -4316,6 +4322,14 @@
     "method": "consume",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "scanners.getScanningSessionsByIdTrainingSetup": {
+    "resource": "scanningSessions",
+    "method": "inspectTrainingSetup"
+  },
+  "scanners.putScanningSessionsByIdTrainingSetup": {
+    "resource": "scanningSessions",
+    "method": "saveTrainingSetup"
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
     "resource": "scanningSessions",

@@ -3209,6 +3209,18 @@
     "fix": "Send staffId with the PIN.",
     "retryable": false
   },
+  "STAFF_PRACTICE_EXISTS": {
+    "title": "Practice staff member exists",
+    "when": "You already have a practice staff member.",
+    "fix": "Use the one you have.",
+    "retryable": false
+  },
+  "STAFF_PRACTICE_TEST_ONLY": {
+    "title": "Practice staff are Test only",
+    "when": "Practice staff work in Test only.",
+    "fix": "Switch to Test mode and retry.",
+    "retryable": false
+  },
   "STAFF_NAME_TAKEN": {
     "title": "Staff name taken",
     "when": "Another active staff member already has this name.",
@@ -5913,6 +5925,12 @@
     "title": "Practice settings not mirrorable",
     "when": "The Live session's settings cannot be copied to a Test session.",
     "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_ADDRESS_ONLY": {
+    "title": "Practice address only",
+    "when": "An invitation was sent to another address while the invite lesson is running.",
+    "fix": "Invite colleague@example.com, or finish or leave the lesson first.",
     "retryable": false
   },
   "PRACTICE_TEST_MODE": {

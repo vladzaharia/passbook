@@ -27,7 +27,7 @@ export async function fenceOfBadge(
   if (!link) return null;
   const [facts, staff] = await Promise.all([
     badgePassById(db, scope.orgId, scope.mode, link.pass_id),
-    staffFacts(db, scope.orgId, link.staff_id),
+    staffFacts(db, scope.orgId, link.staff_id, scope.mode),
   ]);
   if (!facts || !staff || !passActive(ctx, scope.orgId, facts)) return null;
   if (facts.printStatus !== undefined && facts.printStatus !== 'active') return null;

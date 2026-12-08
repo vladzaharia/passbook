@@ -1,5 +1,6 @@
 import type { TrainingPresetId } from '../../../shared/contracts/scan-practice.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
+import type { ApprovalMode } from '../../../shared/staff-training/rounds-b.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import type { KitForm } from './staff-kit-model.ts';
 import type { PracticeFacts } from './staff-kit-practice-facts.ts';
@@ -43,6 +44,8 @@ export interface PracticeInput {
   paper: 'letter' | 'legal' | 'ledger' | 'tabloid';
   templates: PracticeTemplate[];
   codes: PracticeCodes;
+  /** How a manager approves here; the approval round swaps its step to match. Absent: PIN. */
+  approvalMode?: ApprovalMode;
   /** The Lobby round needs a kiosk station in the roles. */
   lobby: boolean;
   /** Show-rule signals the session knows beyond its roles and modules. */

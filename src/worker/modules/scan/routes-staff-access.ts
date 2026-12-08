@@ -34,8 +34,14 @@ export async function authorizedStaff(
   auth: AuthContext,
   orgId: string,
   id: string,
+  practice = false,
 ) {
-  const staff = await staffTarget(ctx, orgId, id);
+  const staff = await staffTarget(
+    ctx,
+    orgId,
+    id,
+    practice && auth.kind === 'session' ? auth.userId : undefined,
+  );
   if (!staff || !(await membershipFor(ctx, auth, staff.orgId)))
     throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   const authority = await staffAuthority(ctx, auth, staff.orgId, 'scanning:manage');
