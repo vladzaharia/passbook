@@ -189,7 +189,7 @@ describe('customer live screen, level 2', () => {
     } as unknown as ScanSession;
     const { socket, container } = mount(session);
     act(() => socket?.publish(row('ok', view('ok', { liveCode: true }))));
-    expect(!!container.querySelector('[data-testid="marquee-seal"]')).toBe(shown);
+    expect(!!container.querySelector('[data-testid="marquee-livecode"]')).toBe(shown);
   });
 
   it('draws the seal on a ready row with no draft', () => {
@@ -199,7 +199,7 @@ describe('customer live screen, level 2', () => {
     } as unknown as ScanSession;
     const { socket, container } = mount(session);
     act(() => socket?.publish(row('ready', view('ok', { liveCode: true }))));
-    expect(container.querySelectorAll('[data-testid="marquee-seal"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="marquee-livecode"]')).toHaveLength(1);
   });
 
   it('formats a bare instant in the org zone', () => {

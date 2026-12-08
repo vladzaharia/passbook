@@ -58,6 +58,12 @@
   font-size: var(--lw);
 }
 @media (max-aspect-ratio: 1 / 1) {
+  .cstage .p6 {
+    --lw: clamp(44px, 14vw, 220px);
+  }
+  .cstage .p6 .word {
+    max-width: 100%;
+  }
   .cstage .p6 .lane {
     flex-direction: column;
     gap: var(--s6);

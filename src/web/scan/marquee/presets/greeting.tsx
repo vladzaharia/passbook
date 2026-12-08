@@ -3,7 +3,6 @@ import { Draft } from '../draft.tsx';
 import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
-import { Seal } from '../seal.tsx';
 import { slotWords } from '../words.ts';
 import './greeting.css';
 import { PartialMark } from './glyph-mark.tsx';
@@ -40,13 +39,9 @@ function Body({ c }: { c: LayerContent }) {
         {w.greet ? <p className="gw">{w.greet}</p> : null}
         <Draft draft={c.draft} leaving={c.leaving} />
         {w.line ? <p className="sb">{w.line}</p> : null}
-        {c.seal ? <Seal i={3} /> : null}
       </div>
     ) : (
-      <>
-        <h1 className="hl late">{w.words}</h1>
-        {c.seal ? <Seal i={3} /> : null}
-      </>
+      <h1 className="hl late">{w.words}</h1>
     );
   else
     text = (
@@ -69,7 +64,6 @@ function Body({ c }: { c: LayerContent }) {
         ) : null}
         {kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
         {kind === 'in' ? <Extras c={c} shown={w.line} from={c.receipt ? 6 : 3} /> : null}
-        {kind === 'out' && c.seal ? <Seal i={3} /> : null}
       </>
     );
   return (

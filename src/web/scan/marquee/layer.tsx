@@ -5,6 +5,7 @@ import type { LayerContent } from './content.ts';
 import { Cue } from './cue.tsx';
 import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
 import { PausedBody } from './idle.tsx';
+import { LiveCodeDock } from './livecode-dock.tsx';
 import { layerHooks, PRESETS } from './presets/index.ts';
 import { ValidatorBody } from './validator.tsx';
 import { slotOf } from './words.ts';
@@ -91,6 +92,7 @@ export function Layer({
           }
         : {})}
       data-preset={c.preset}
+      data-pill={content.seal ? '' : undefined}
       data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
@@ -114,6 +116,7 @@ export function Layer({
           </Copy>
         </>
       )}
+      {content.seal && c.preset !== 'frame' ? <LiveCodeDock /> : null}
       {seat && live ? <BuddySeat c={content} /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (

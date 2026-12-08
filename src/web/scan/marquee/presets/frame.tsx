@@ -3,8 +3,8 @@ import { ResultSheet } from '../../result/result-sheet.tsx';
 import { SCREEN } from '../../result/screen-look.ts';
 import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { LiveCodeDock } from '../livecode-dock.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
-import { Seal } from '../seal.tsx';
 import { SLOT } from '../slots.ts';
 import { verdictGreet, verdictLine } from '../styles/verdict-body.tsx';
 import { VerdictGlyph } from '../styles/verdict-glyphs.tsx';
@@ -98,13 +98,10 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
                   </p>
                 ) : null}
                 {showValue && r ? <ValueLines r={r} from={3} /> : null}
-                {v?.slot === 'in' ? (
-                  <Extras c={c} shown={[greet, line]} />
-                ) : c.seal ? (
-                  <Seal i={3} />
-                ) : null}
+                {v?.slot === 'in' ? <Extras c={c} shown={[greet, line]} /> : null}
               </div>
             </div>
+            {c.seal ? <LiveCodeDock inline /> : null}
           </div>
         </ResultSheet>
       </div>

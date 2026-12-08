@@ -5,7 +5,6 @@ import { ClockIcon, Glyph } from './glyphs.tsx';
 import { PartialMark } from './presets/glyph-mark.tsx';
 import { CueSlot } from './presets/slots.tsx';
 import { ReadingTicket } from './reading-ticket.tsx';
-import { Seal } from './seal.tsx';
 import { slotWords } from './words.ts';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -39,13 +38,11 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
               {greet ? <p className="gw">{greet}</p> : null}
               <Draft draft={c.draft} leaving={c.leaving} />
               {line ? <p className="sb">{line}</p> : null}
-              {c.seal ? <Seal i={3} /> : null}
             </div>
           ) : (
             <>
               <div className="ld" aria-hidden="true" />
               <p className="eb late">{words}</p>
-              {c.seal ? <Seal i={3} /> : null}
             </>
           )}
         </div>
@@ -75,7 +72,6 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
             ) : null}
             {slot.kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
             {slot.kind === 'in' ? <Extras c={c} shown={line} from={c.receipt ? 6 : 3} /> : null}
-            {slot.kind === 'out' && c.seal ? <Seal i={3} /> : null}
           </div>
         </div>
       );

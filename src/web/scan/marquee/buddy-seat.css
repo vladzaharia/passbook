@@ -176,7 +176,7 @@
 .cstage .layer[data-seat][data-preset="desk"] .dk-vd {
   padding-bottom: calc(var(--bd-h) + var(--s2));
 }
-/* Split on a phone: a tighter stack keeps the seal above the seat. */
+/* Split on a phone: a tighter stack keeps the LiveCode pill above the seat. */
 @media (max-aspect-ratio: 1 / 1) and (max-width: 47.99rem) {
   .cstage .layer[data-seat][data-preset="split"] .bdy {
     gap: var(--s2);

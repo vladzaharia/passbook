@@ -1,0 +1,16 @@
+/* The LiveCode pill's unfold timing, for every surface that draws it. */
+:root {
+  --lc-expand-delay: 0ms;
+  --lc-expand-verified: 720ms;
+  --lc-expand-dur: 200ms;
+  --lc-expand-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+/* The status line outside the scanner shell (the Marquee stage): out of sight, still read. */
+.cstage .scan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

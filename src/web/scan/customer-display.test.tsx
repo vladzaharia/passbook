@@ -177,7 +177,7 @@ describe('customer display level 2', () => {
   it('draws the seal on a verified entry when the door shows the mark', async () => {
     const { container, send } = setup();
     await send({ status: 'accepted', revision: 1, view: okView, screenInfo: info, display });
-    expect(container.querySelector('[data-testid="marquee-seal"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="marquee-livecode"]')).not.toBeNull();
   });
 
   it('seats Buddy for an org with its own logo too (no org is white-label, #1547)', async () => {
@@ -203,14 +203,14 @@ describe('customer display level 2', () => {
       view: okView,
       screenInfo: { ...info, liveCodeMark: false },
     });
-    expect(container.querySelector('[data-testid="marquee-seal"]')).toBeNull();
+    expect(container.querySelector('[data-testid="marquee-livecode"]')).toBeNull();
     await send({
       status: 'rejected',
       revision: 2,
       view: deskView,
       screenInfo: info,
     });
-    expect(container.querySelector('[data-testid="marquee-seal"]')).toBeNull();
+    expect(container.querySelector('[data-testid="marquee-livecode"]')).toBeNull();
   });
 
   it('keeps showing after a message with unknown keys, and shows the idle modules from settings', async () => {

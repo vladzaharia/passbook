@@ -131,3 +131,17 @@
     gap: var(--s2);
   }
 }
+/* On a portrait phone the icon shrinks so the headline keeps one line. */
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1 / 1) {
+  .cstage [data-preset="desk"] .dk-vrow {
+    gap: var(--s3);
+  }
+  .cstage [data-preset="desk"] .dk-vrow .gl,
+  .cstage [data-preset="desk"] .dk-vrow .ld {
+    width: var(--mq-verdict);
+    height: var(--mq-verdict);
+  }
+  .cstage [data-preset="desk"] .dk-vrow > .hl {
+    font-size: calc(var(--mq-verdict) * 0.82);
+  }
+}

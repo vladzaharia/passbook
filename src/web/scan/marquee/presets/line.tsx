@@ -1,6 +1,5 @@
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
-import { Seal } from '../seal.tsx';
 import { slotWords } from '../words.ts';
 import { SlotMark } from './glyph-mark.tsx';
 import { CueSlot } from './slots.tsx';
@@ -24,7 +23,6 @@ function Body({ c }: { c: LayerContent }) {
           {w.slot.kind === 'reading' || w.slot.kind === 'review' ? word(' late') : word()}
         </>
       )}
-      {c.seal ? <Seal i={3} inline /> : null}
       {w.slot.kind === 'idle' ? <CueSlot c={c} /> : null}
     </div>
   );
