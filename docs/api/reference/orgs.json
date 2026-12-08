@@ -361,9 +361,7 @@
           "label": "Northwind Climbing",
           "summary": "Everything, including members.",
           "rank": 4,
-          "capabilities": [
-            "org:read"
-          ],
+          "capabilities": ["org:read"],
           "requiresAdvanced": false,
           "available": false,
           "includedFrom": {
@@ -378,9 +376,7 @@
           "label": "Northwind Climbing",
           "summary": "Create and edit templates.",
           "rank": 4,
-          "capabilities": [
-            "org:read"
-          ],
+          "capabilities": ["org:read"],
           "requiresAdvanced": false,
           "available": false,
           "includedFrom": {
@@ -434,9 +430,7 @@
       "issuer": "https://id.example.com",
       "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
       "clientSecret": "idp-client-secret-value",
-      "domains": [
-        "example.com"
-      ]
+      "domains": ["example.com"]
     },
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",

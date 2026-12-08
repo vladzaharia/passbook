@@ -10,6 +10,7 @@ import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { checkDomain, txtName, txtValue } from './dns.ts';
 import { mailOrgSsoChange } from './notice.ts';
 import * as repo from './repo.ts';
@@ -65,6 +66,7 @@ export async function putOrgSso(
   input: z.infer<typeof PutOrgSsoSchema>,
 ): Promise<Config> {
   const db = ctx.env.DB;
+  await assertNotPreviewOnly(db, orgId);
   const existing = await repo.getConfig(db, orgId);
   if (!existing && !input.clientSecret)
     throw new ValidationError(
