@@ -195,7 +195,8 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
         ended.add(p.session);
         deps.send({ op: 'tagSessionEnd', session: p.session });
       }
-      p.done(null);
+      // A tap wait ended by reset was cancelled by us: no tag was seen and the page timer did not fire.
+      p.done(p.session ? null : { event: 'cancelled' });
     }
   };
 
