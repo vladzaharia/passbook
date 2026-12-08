@@ -12,7 +12,7 @@ const OPS: Record<'ios-builtin' | 'android-builtin' | 'usb', string[]> = {
 };
 
 for (const transport of ['ios-builtin', 'android-builtin', 'usb'] as const) {
-  test(`a key job on ${transport} reaches the shell in order and ends as not genuine`, async ({
+  test(`a key job on ${transport} reaches the shell in order and is refused as not genuine`, async ({
     page,
   }) => {
     const api = await recentAdminApi();
@@ -28,6 +28,7 @@ for (const transport of ['ios-builtin', 'android-builtin', 'usb'] as const) {
           ),
         )
         .toBe(true);
+      const keyings = page.waitForResponse(/tag-jobs\/[^/]+\/keyings/);
       const job = await api.send('POST', `/api/v1/nfc/tag-jobs?orgId=${orgId}`, {
         deviceId: scanner.id,
         kind: 'key',
@@ -38,15 +39,16 @@ for (const transport of ['ios-builtin', 'android-builtin', 'usb'] as const) {
       if (transport === 'usb')
         await expect(async () => {
           await shell.present();
-          expect((await shell.ops()).some((o) => o.op === 'readerApdu')).toBe(true);
+          // The scan loop's own reader read answers `q*` ids; the key bridge's frames are `ukey-*`.
+          expect(
+            (await shell.ops()).some((o) => o.op === 'readerApdu' && o.id?.startsWith('ukey-')),
+          ).toBe(true);
         }).toPass();
       const overlay = page.getByTestId('scan-key-overlay');
       await expect(overlay).toContainText("This tag can't be checked");
-      await expect
-        .poll(async () => (await api.get(`/api/v1/nfc/tag-jobs/${job.id}?orgId=${orgId}`)).state)
-        .toBe('failed');
-      const ended = await api.get(`/api/v1/nfc/tag-jobs/${job.id}?orgId=${orgId}`);
-      expect(ended).toMatchObject({ errorCode: 'TAG_NOT_GENUINE', doneCount: 0, hints: [] });
+      const refused = await keyings;
+      expect(refused.status()).toBe(422);
+      expect(await refused.json()).toMatchObject({ code: 'TAG_NOT_GENUINE' });
       const ops = (await shell.ops()).map((o) => o.op);
       const wanted = OPS[transport].filter((o) => o !== 'readerApdu' || ops.includes(o));
       expect(ops.filter((o) => o !== 'hello' && o !== 'stop' && o !== 'readerArm')).toEqual(

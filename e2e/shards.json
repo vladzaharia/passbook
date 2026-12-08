@@ -124,6 +124,7 @@
     "e2e/bl20-livecode.spec.ts": 10.7,
     "e2e/connections-file.spec.ts": 16.3,
     "e2e/connections-rest-explorer.spec.ts": 9,
+    "e2e/nfc-key-jobs.spec.ts": 10.7,
     "e2e/rehearsal-api-key.spec.ts": 10.7,
     "e2e/rehearsal-design-a-pass.spec.ts": 10.7,
     "e2e/rehearsal-open-the-lobby.spec.ts": 10.7,
@@ -264,7 +265,8 @@
       "e2e/66-console-nav.spec.ts",
       "e2e/99-kiosk-walkin.spec.ts",
       "e2e/bl20-call-manager.spec.ts",
-      "e2e/rehearsal-design-a-pass.spec.ts"
+      "e2e/rehearsal-design-a-pass.spec.ts",
+      "e2e/nfc-key-jobs.spec.ts"
     ]
   ]
 }

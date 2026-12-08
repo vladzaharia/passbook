@@ -81,7 +81,12 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
               event: 'tagSession',
               id: m.id,
               session: 'tag-session-1',
-              tag: { uid, tech: 'isodep', ndef: { type: 'U', value: 'https://example.com/' } },
+              tag: {
+                uid,
+                tech: 'isodep',
+                source: 'native',
+                ndef: { type: 'U', value: 'https://example.com/' },
+              },
             });
           } else if (m.op === 'tagSessionHold') {
             reply({
@@ -140,7 +145,8 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
     ops: (page2: Page = page) =>
       page2.evaluate(
         () =>
-          (window as unknown as { PassBookNative: { sent: { op: string }[] } }).PassBookNative.sent,
+          (window as unknown as { PassBookNative: { sent: { op: string; id?: string }[] } })
+            .PassBookNative.sent,
       ),
     present: () =>
       page.evaluate(() => (window as unknown as { __presentCard(): void }).__presentCard()),
