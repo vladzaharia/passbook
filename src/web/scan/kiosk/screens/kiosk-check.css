@@ -1,28 +1,28 @@
 /* The checking ticket takes the scan target's box: the title and the actions never move. */
 .kstage-check {
-	--chk-m: 1.2;
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	overflow: hidden;
-	border-radius: 12%;
-	background: var(--pk-surface-raised);
-	box-shadow: 0 0 0 1px var(--pk-border-subtle);
-	text-align: center;
+  --chk-m: 1.2;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12%;
+  background: var(--pk-surface-raised);
+  box-shadow: 0 0 0 1px var(--pk-border-subtle);
+  text-align: center;
 }
 @container (min-width: 300px) and (min-height: 300px) {
-	.kstage-check {
-		--chk-m: 1.9;
-	}
+  .kstage-check {
+    --chk-m: 1.9;
+  }
 }
 @container (min-width: 420px) and (min-height: 420px) {
-	.kstage-check {
-		--chk-m: 3;
-	}
+  .kstage-check {
+    --chk-m: 3;
+  }
 }
 @container (min-width: 600px) and (min-height: 600px) {
-	.kstage-check {
-		--chk-m: 4.4;
-	}
+  .kstage-check {
+    --chk-m: 4.4;
+  }
 }
