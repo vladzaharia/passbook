@@ -39,7 +39,9 @@ const PRACTICE = /\bpractice\s*(=|<>|!=|<|>|IS\b)\s*[01]|\bNOT\s+practice\b/i;
 
 // Counts, seats and Console lists: they grant no authority, so their own practice filter is not a guard.
 const PRACTICE_ALLOWED: Record<string, string> = {
-  'modules/scan/staff-usable.ts': 'the guard itself',
+  'modules/scan/staff-usable.ts::staffUsableSql': 'the guard itself',
+  'modules/scan/staff-usable.ts::staffUsableAs': 'the guard itself',
+  'modules/scan/staff-usable.ts::staffRosterSql': 'roster display: own practice row only',
   'modules/scan/repo-staff.ts::staffSlot': 'a seat count',
   'modules/billing/repo-plan-change.ts::OBJECTS': 'a seat count',
   'modules/idp/invitations/repo-provision-staff.ts::STAFF_SLOT': 'a seat count',
@@ -50,8 +52,9 @@ const PRACTICE_ALLOWED: Record<string, string> = {
   'modules/scan/repo-training.ts::trainingStaffPage': 'Console training list',
   'modules/rehearsal/repo.ts::passCreator': 'comment text only, no SQL predicate',
   'modules/rehearsal/service.ts::markPractice': 'string text only, no SQL predicate',
-  'modules/scan/repo-practice-staff.ts::*':
-    'practice staff admin: owner lookups and the idle sweep, grant no authority',
+  'modules/scan/repo-practice-staff.ts::practiceOwnerOf': 'owner lookup for practice admin',
+  'modules/scan/repo-practice-staff.ts::ownPracticeStaffId': 'owner lookup for practice admin',
+  'modules/scan/repo-practice-staff.ts::idlePracticeStaff': 'idle sweep, deletes only',
   'modules/scan/repo-practice-sam.ts::practiceManagerRow':
     'finds the practice manager row, not authority',
   'modules/scan/repo-practice-sam.ts::isPracticeStaff':
@@ -60,8 +63,9 @@ const PRACTICE_ALLOWED: Record<string, string> = {
 
 // Reads of the staff table on an authority path that carry no guard of their own, one entry per declaration.
 const UNGUARDED_ALLOWED: Record<string, string> = {
-  'modules/scan/repo-practice-staff.ts::*':
-    'owner-scoped practice reads for practice staff admin and retention: grant no authority',
+  'modules/scan/repo-practice-staff.ts::practiceOwnerOf': 'owner lookup for practice admin',
+  'modules/scan/repo-practice-staff.ts::ownPracticeStaffId': 'owner lookup for practice admin',
+  'modules/scan/repo-practice-staff.ts::idlePracticeStaff': 'idle sweep, deletes only',
   'modules/scan/repo-staff.ts::getStaffAdmin': 'admin read: Console only',
   'modules/scan/repo-staff.ts::staffSlot': 'a seat count',
   'modules/scan/repo-staff.ts::adminStaffStatement': 'admin read by id: Console only',
@@ -180,7 +184,7 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
 };
 
 const allowed = (table: Record<string, string>, rel: string, name: string) =>
-  `${rel}::${name}` in table || `${rel}::*` in table || rel in table;
+  `${rel}::${name}` in table;
 
 describe('no authority path keeps its own practice filter', () => {
   it('has no hand-written practice predicate outside the allowlist, anywhere in the Worker', () => {

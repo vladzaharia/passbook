@@ -320,7 +320,6 @@ export const humanize = (code: string) =>
     .replace(/[._]+/g, ' ')
     .trim()
     .replace(/^./, (c) => c.toUpperCase());
-
 /** Sentence for an audit action code; unknown codes are humanized. */
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? humanize(action);
