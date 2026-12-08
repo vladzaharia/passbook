@@ -49,18 +49,15 @@ export function assertCredentialKey(
   now: number,
 ): void {
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
-  if (kind === 'platform' || mode !== 'live')
+  if (kind === 'platform' || mode !== 'live') {
+    const message =
+      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials, org:sso) are for live keys of one organization.';
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials, org:sso) are for live keys of one organization.',
-      [
-        {
-          path: 'scopes',
-          message:
-            'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials, org:sso) are for live keys of one organization.',
-        },
-      ],
+      message,
+      [{ path: 'scopes', message }],
       'API_KEY_CREDENTIAL_LIVE_ORG',
     );
+  }
   if (expiresAt == null)
     throw new ValidationError(
       'A key with a credential scope needs an expiry.',

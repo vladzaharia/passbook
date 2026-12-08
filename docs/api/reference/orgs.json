@@ -361,7 +361,9 @@
           "label": "Northwind Climbing",
           "summary": "Everything, including members.",
           "rank": 4,
-          "capabilities": ["org:read"],
+          "capabilities": [
+            "org:read"
+          ],
           "requiresAdvanced": false,
           "available": false,
           "includedFrom": {
@@ -376,7 +378,9 @@
           "label": "Northwind Climbing",
           "summary": "Create and edit templates.",
           "rank": 4,
-          "capabilities": ["org:read"],
+          "capabilities": [
+            "org:read"
+          ],
           "requiresAdvanced": false,
           "available": false,
           "includedFrom": {
@@ -402,6 +406,7 @@
     }
   },
   "orgs.getOrgSso": {
+    "description": "Returns the organization's Polaris ID-style sign-on config: issuer, client id, state, and for each claimed domain the TXT record to publish. The client secret is never returned. Needs `org:manage` or an `org:sso` key.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "state": "tested",
@@ -424,11 +429,14 @@
     }
   },
   "orgs.putOrgSso": {
+    "description": "Creates or changes the sign-on config. Any change returns it to draft, ends the organization's sign-on sessions and mails the org admins. The client secret is write-only; leave it out to keep the stored one. Needs a recent step-up, Live mode, and `org:manage` or an `org:sso` key.",
     "request": {
       "issuer": "https://id.example.com",
       "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
       "clientSecret": "idp-client-secret-value",
-      "domains": ["example.com"]
+      "domains": [
+        "example.com"
+      ]
     },
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -452,6 +460,7 @@
     }
   },
   "orgs.checkOrgSso": {
+    "description": "Looks up each domain's `_passbook-verify` TXT record now and updates which domains are current. Needs a recent step-up and `org:manage` or an `org:sso` key.",
     "response": {
       "checked": 4,
       "current": 16

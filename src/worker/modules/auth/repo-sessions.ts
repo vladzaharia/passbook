@@ -306,3 +306,25 @@ export async function revokeOrgScopeSessions(
     [now, orgId, orgId],
   );
 }
+
+/** Org sign-on sessions, for a batch: of one org, or of one email domain in it. */
+export const revokeOrgSsoSessionsStmt = (db: Db, orgId: string, now: number) =>
+  stmt(
+    db,
+    "UPDATE sessions SET revoked_at = ? WHERE amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL",
+    [now, orgId],
+  );
+
+export const revokeOrgSsoDomainSessionsStmt = (
+  db: Db,
+  orgId: string,
+  domain: string,
+  now: number,
+) =>
+  stmt(
+    db,
+    `UPDATE sessions SET revoked_at = ?
+     WHERE amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL
+       AND user_id IN (SELECT id FROM users WHERE lower(primary_email) LIKE ?)`,
+    [now, orgId, `%@${domain}`],
+  );

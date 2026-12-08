@@ -3,6 +3,7 @@ import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { revokeOrgSsoDomainSessionsStmt, revokeOrgSsoSessionsStmt } from '../auth/repo-sessions.ts';
 
 export interface ConfigRow {
   id: string;
@@ -41,9 +42,6 @@ export async function orgName(db: D1Database, orgId: string): Promise<string | n
   return row?.name ?? null;
 }
 
-export const REVOKE_ORG_SESSIONS = `UPDATE sessions SET revoked_at = ?
-  WHERE amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL`;
-
 export interface ConfigWrite {
   id: string;
   orgId: string;
@@ -73,18 +71,13 @@ export async function writeConfig(
     ? stmt(
         db,
         `UPDATE org_sso_configs SET issuer = ?, client_id = ?, state = 'draft', tested_at = NULL, tested_by = NULL,
-           version = version + 1, updated_at = ?,
-           kek_version = COALESCE(?, kek_version), iv = COALESCE(?, iv),
-           wrapped_dek = COALESCE(?, wrapped_dek), ciphertext = COALESCE(?, ciphertext)
+           version = version + 1, updated_at = ?${env ? ', kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?' : ''}
          WHERE id = ?`,
         [
           w.issuer,
           w.clientId,
           w.now,
-          env?.kekVersion ?? null,
-          env?.iv ?? null,
-          env?.wrappedDek ?? null,
-          env?.ciphertext ?? null,
+          ...(env ? [env.kekVersion, env.iv, env.wrappedDek, env.ciphertext] : []),
           w.id,
         ],
       )
@@ -121,7 +114,7 @@ export async function writeConfig(
         [d.id, w.orgId, w.id, d.domain, d.token, w.now],
       ),
     ),
-    stmt(db, REVOKE_ORG_SESSIONS, [w.now, w.orgId]),
+    revokeOrgSsoSessionsStmt(db, w.orgId, w.now),
     auditStmt(db, ctx, audit),
   ]);
 }
@@ -176,13 +169,7 @@ export async function suspendDomain(
       'UPDATE org_sso_domains SET suspended_at = ?, last_checked_at = ? WHERE id = ? AND suspended_at IS NULL',
       [now, now, d.id],
     ),
-    stmt(
-      db,
-      `UPDATE sessions SET revoked_at = ?
-       WHERE amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL
-         AND user_id IN (SELECT id FROM users WHERE lower(primary_email) LIKE ?)`,
-      [now, d.org_id, `%@${d.domain}`],
-    ),
+    revokeOrgSsoDomainSessionsStmt(db, d.org_id, d.domain, now),
     auditStmtWhere(
       db,
       ctx,
@@ -217,7 +204,7 @@ export async function syncState(
         now,
         config.id,
       ]),
-      stmt(db, REVOKE_ORG_SESSIONS, [now, orgId]),
+      revokeOrgSsoSessionsStmt(db, orgId, now),
       auditStmt(db, ctx, {
         actorType: 'system',
         actorId: null,

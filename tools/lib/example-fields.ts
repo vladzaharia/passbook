@@ -214,7 +214,7 @@ const RULES: Rule[] = [
   [
     /^orgs\.(get|put)OrgSso$/,
     /(^|\.)domains(\[\d+\])?$/,
-    (p) => (/\[\d+\]$/.test(p) ? 'example.com' : ['example.com']),
+    (p: string) => (/\[\d+\]$/.test(p) ? 'example.com' : ['example.com']),
   ],
   [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.domain$/, 'example.com'],
   [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.recordValue$/, 'passbook-verify=k3v9q2x7m1'],

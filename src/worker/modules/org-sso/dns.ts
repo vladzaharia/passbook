@@ -1,5 +1,5 @@
 import { ORG_SSO_TXT_LABEL, ORG_SSO_TXT_PREFIX } from '../../../shared/contracts/org-sso.ts';
-import { dohResolver, type TxtResolver } from '../../platform/safe-fetch.ts';
+import { dohTxtResolver, type TxtResolver } from '../../platform/doh-txt.ts';
 
 /** Tests set `resolver`; production uses DNS over HTTPS. */
 export const dnsSeam: { resolver?: TxtResolver } = {};
@@ -14,7 +14,7 @@ export type DomainCheck = 'ok' | 'absent' | 'error';
  * (no name, no records or other values). `error`: the resolver could not answer; says nothing about the domain.
  */
 export async function checkDomain(domain: string, token: string): Promise<DomainCheck> {
-  const resolver = dnsSeam.resolver ?? dohResolver();
+  const resolver = dnsSeam.resolver ?? dohTxtResolver();
   let records: string[];
   try {
     records = await resolver.txt(txtName(domain), AbortSignal.timeout(5000));
