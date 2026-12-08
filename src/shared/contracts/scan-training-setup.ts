@@ -54,9 +54,9 @@ export const TrainingFactsSchema = z.object({
   /** A Lobby is paired to the session. */
   lobby: z.boolean(),
   /** Counts behind the signals that carry one, capped at 100. */
-  counts: z.record(z.string().max(64), z.number().int().min(0).max(100)),
+  counts: z.record(z.string().max(64), z.number().int().min(0).max(100)).optional(),
   /** `nfc.enabled`: off drops the phone-tap line from the kit. */
-  phoneTap: z.boolean(),
+  phoneTap: z.boolean().optional(),
 });
 export type TrainingFacts = z.infer<typeof TrainingFactsSchema>;
 
