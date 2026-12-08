@@ -146,8 +146,9 @@ export function useSetLessonProgress(): (lessonId: string, next: SetLessonProgre
   return useCallback(
     (lessonId, next) => {
       const map = qc.getQueryData<LessonProgressMap>(LESSONS_KEY) ?? readLocal();
-      // A replay of a finished lesson must not downgrade it: only its next finish is written.
-      if (!mayWriteProgress(map[lessonId], next)) return;
+      // A replay of a finished lesson must not downgrade it: only its next finish is written. A fresh start (`restart`) is
+      // the person's own choice to run it again, and the server's start stamp, which practice marks need, rides on it.
+      if (next.restart !== true && !mayWriteProgress(map[lessonId], next)) return;
       const row: LessonProgress = {
         tourId: lessonId,
         kind: 'lesson',

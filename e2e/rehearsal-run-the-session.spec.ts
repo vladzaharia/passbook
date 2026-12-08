@@ -73,6 +73,8 @@ test('run-the-session: read the page, pause and resume, then a typed check-in as
     await start(page, orgId);
 
     await step(page, read.openTitle);
+    // The kit's session must be listed before the click: leaving while the first step still seeks its list drops the chapter.
+    await expect(page.locator('[data-tour="ss-list"]')).toBeVisible();
     await page
       .getByRole('link', { name: /Front desk/ })
       .first()

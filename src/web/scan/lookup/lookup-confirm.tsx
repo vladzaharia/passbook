@@ -10,6 +10,11 @@ const PassPreview = lazy(() =>
   import('../result/pass-preview.tsx').then((m) => ({ default: m.PassPreview })),
 );
 
+/** A check-in, or a stamp that adds a fixed amount (a stamp card has no check-in). */
+function isLookupAction(a: ScanCard['actions'][number]) {
+  return a.kind === 'check_in' || (a.kind === 'add' && a.amount !== null && 'fixed' in a.amount);
+}
+
 /** The pass a lookup picked: who, its state, and the one action that checks it in. */
 export function LookupConfirm({
   picked,
@@ -32,7 +37,7 @@ export function LookupConfirm({
   const card = picked.card;
   const action =
     picked.kind === 'ready'
-      ? card?.actions.find((a) => a.kind === 'check_in' && a.available && !a.lock)
+      ? card?.actions.find((a) => isLookupAction(a) && a.available && !a.lock)
       : undefined;
   return (
     <div className="scan-lookup-confirm">

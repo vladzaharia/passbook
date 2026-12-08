@@ -178,6 +178,17 @@ describe('useSetLessonProgress', () => {
     window.history.pushState({}, '', '/');
   });
 
+  it('does not write a replay over a finished lesson, but writes a fresh start', async () => {
+    writeLocal({ 'first-pass': row({ status: 'done' }) });
+    qc.setQueryData(LESSONS_KEY, { 'first-pass': row({ status: 'done' }) });
+    const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
+    act(() => result.current('first-pass', next));
+    expect(put).not.toHaveBeenCalled();
+    act(() => result.current('first-pass', { ...next, restart: true }));
+    await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    expect(put.mock.calls[0]?.[2]).toMatchObject({ status: 'started', restart: true });
+  });
+
   it('sends no context as null on the row', () => {
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
     act(() => result.current('first-pass', { status: 'started', step: 0, version: 1, chapter: 0 }));

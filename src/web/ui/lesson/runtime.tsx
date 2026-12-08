@@ -142,9 +142,17 @@ export function LessonRuntime({
         if (!org || miss.length === 0) return;
         Object.assign(kit, await makeKit(org, def.id, miss));
         // A list the person already has open was read before the kit existed.
-        for (const piece of miss)
-          for (const queryKey of adapters[piece.split(':')[0] ?? '']?.roots ?? [])
-            void qc.invalidateQueries({ queryKey });
+        // A piece is named by its short kind (`session`); its adapter may carry a longer one (`scanning-session`).
+        // The refetch is awaited: the first step looks for a control for only 1.5 s, so the list must be fresh by then.
+        const refetches: Promise<void>[] = [];
+        for (const piece of miss) {
+          const short = piece.split(':')[0] ?? '';
+          for (const [kind, adapter] of Object.entries(adapters))
+            if (kind === short || kind.endsWith(`-${short}`))
+              for (const queryKey of adapter.roots)
+                refetches.push(qc.invalidateQueries({ queryKey }));
+        }
+        await Promise.all(refetches);
       };
       try {
         await need(request.resume?.chapter ?? 0);
