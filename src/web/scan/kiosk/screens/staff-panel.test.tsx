@@ -118,6 +118,16 @@ describe('staff menu', () => {
     expect(STAFF_SHEET_COPY.resume).toBe('Resume');
   });
 
+  it('shows the Brightness setting in the device line, not as a control', () => {
+    show();
+    expect(screen.queryByTestId('kiosk-staff-brightness')).toBeNull();
+    expect(document.body.textContent).toContain('Brightness Auto');
+    cleanup();
+    const config = { ...fresh().config, brightness: { mode: 'fixed', fixed: 55 } };
+    show({ config: config as unknown as KioskState['config'] });
+    expect(document.body.textContent).toContain('Brightness 55%');
+  });
+
   it('hides the Sound row unless the station setting is on', () => {
     show();
     expect(screen.queryByTestId('kiosk-staff-sound')).toBeNull();

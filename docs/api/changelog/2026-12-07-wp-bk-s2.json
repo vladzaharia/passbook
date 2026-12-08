@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/tags/retire new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsRetire",
+      "op": "POST /api/v1/nfc/tags/retire",
+      "change": "new operation",
+      "note": "Retires tags in bulk by keying device or by ids; an unknown id refuses the whole request with 404 TAG_NOT_FOUND."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pairing 200.keyedTags: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairing",
+      "op": "POST /api/v1/scanners/{id}/pairing",
+      "change": "200.keyedTags: field added",
+      "note": "A replacing pairing code reports how many tags the replaced device keyed."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.keyedTags: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.keyedTags: field added",
+      "note": "Revoking a device reports how many tags it keyed."
+    }
+  ]
+}

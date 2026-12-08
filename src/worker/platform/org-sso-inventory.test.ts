@@ -55,7 +55,7 @@ it('declares a route that an org sign-on session may reach', () => {
       .filter((s) => s.status === 'open')
       .map((s) => s.key)
       .sort(),
-  ).toEqual(['GET /api/v1/orgs/memberships/me']);
+  ).toEqual(['GET /api/v1/orgs/memberships/me', 'GET /api/v1/screen-presets']);
   expect(declared.length).toBeGreaterThan(100);
 });
 

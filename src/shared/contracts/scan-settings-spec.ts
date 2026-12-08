@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { EntitlementKey } from './entitlements.ts';
 import type { Level, ScreenCapability, ScreenKind, ScreenSection } from './scan-settings-base.ts';
+import { BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
  * Server-side merges for security groups, strictest per field. `role_max`: the lowest role ceiling
@@ -81,6 +82,18 @@ export const SCENES_GROUP = {
   shownWhen: (draft: SettingsDraft) => draft[BUDDY_GROUP.key] !== false,
   schema: ScreenScenesSchema,
 } as const satisfies GroupSpec<'scenes'>;
+
+/** Kinds that carry the brightness row: the handhelds leave the backlight to the OS. */
+export const BRIGHTNESS_KINDS = ['customer', 'kiosk'] as const satisfies readonly ScreenKind[];
+/** Screen brightness (G15 section 5): one object per level, replaced whole; never filled by a preset. */
+export const BRIGHTNESS_GROUP = {
+  key: 'brightness',
+  section: 'screen',
+  paths: ['screen.brightness'],
+  levels: ['org', 'session', 'device'],
+  presetable: false,
+  schema: BrightnessSettingsSchema,
+} as const satisfies GroupSpec<'brightness'>;
 
 /** The groups shown for a draft: drops those whose `shownWhen` fails. */
 export const shownGroups = <S extends GroupSpec>(specs: readonly S[], draft: SettingsDraft) =>
