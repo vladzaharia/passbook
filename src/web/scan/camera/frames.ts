@@ -85,6 +85,7 @@ export function createFrames(
   let epoch = 0;
   let interval = 125;
   let announced = false;
+  let count = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const tick = async () => {
     if (!active) return;
@@ -118,6 +119,7 @@ export function createFrames(
       canvas.height = r.height;
       try {
         ctx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, r.width, r.height);
+        count++;
         const image = ctx.getImageData(0, 0, r.width, r.height);
         const hit = await decoder.read(image, formats());
         if (
@@ -151,6 +153,10 @@ export function createFrames(
   };
   return {
     pause,
+    /** Frames drawn so far: a revive that sees no growth knows the stream is silent. */
+    frameCount: () => count,
+    /** Whether the loop is running: a paused loop draws no frames, so silence means nothing. */
+    active: () => active,
     resume() {
       if (!active) {
         active = true;

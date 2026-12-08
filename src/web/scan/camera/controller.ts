@@ -3,6 +3,9 @@ import type { CameraStatus } from '../machine/types.ts';
 import { createDecoder } from './decoder.ts';
 import { createFrames } from './frames.ts';
 
+/** After a system sheet closes, a live track that has decoded no frame in this long is restarted. */
+export const REVIVE_FRAME_MS = 500;
+
 export function createCamera(
   video: () => HTMLVideoElement | null,
   formats: () => CodeFormat[],
@@ -21,7 +24,13 @@ export function createCamera(
   let useWide = false;
   /** The page asked for the camera and has not closed it: a system sheet that took it may be undone. */
   let wanted = false;
+  let reviveTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelRevive = () => {
+    if (reviveTimer) clearTimeout(reviveTimer);
+    reviveTimer = null;
+  };
   const release = () => {
+    cancelRevive();
     generation++;
     frames?.pause();
     frames = null;
@@ -131,7 +140,8 @@ export function createCamera(
         formats,
         emit,
         () => {
-          if (token === generation) fail('unavailable');
+          // A stall or capture error may only be the system sheet: revive stays allowed.
+          if (token === generation) fail('unavailable', true);
         },
         () => {
           if (token === generation) {
@@ -160,10 +170,29 @@ export function createCamera(
     refresh: () => {
       if (stream) void start();
     },
-    /** After a system sheet (the tag sheet) that may have taken the camera: restart it only if it was lost. */
+    /** After a system sheet (the tag sheet): restart if the track ended or stayed muted, or no frame decodes soon. */
     revive: () => {
-      if (wanted && !starting && !stream?.getVideoTracks().some((t) => t.readyState === 'live'))
+      if (!wanted || starting) return;
+      const track = stream?.getVideoTracks().find((t) => t.readyState === 'live');
+      if (!track || track.muted) {
         void start();
+        return;
+      }
+      cancelRevive();
+      if (!frames?.active()) return;
+      const token = generation;
+      const seen = frames?.frameCount() ?? 0;
+      reviveTimer = setTimeout(() => {
+        reviveTimer = null;
+        if (
+          token === generation &&
+          wanted &&
+          !starting &&
+          frames?.active() &&
+          frames.frameCount() <= seen
+        )
+          void start();
+      }, REVIVE_FRAME_MS);
     },
     pause: () => frames?.pause(),
     resume: () => {
