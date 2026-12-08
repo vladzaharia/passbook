@@ -72,11 +72,14 @@ export async function upsertTour(
   // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it, an explicit
   // restart resets it even over a running row. The stamp is per user (the row is), not per org.
   const restart = status === 'started';
-  const set = `SET ${restart ? "started_at = CASE WHEN status <> 'started' OR ? = 1 THEN ? ELSE started_at END," : ''}
+  const stamp = restarted
+    ? 'started_at = ?,'
+    : "started_at = CASE WHEN status <> 'started' THEN ? ELSE started_at END,";
+  const set = `SET ${restart ? stamp : ''}
     status = ?, step = ?, version = ?, updated_at = ?, chapter = ?, context = ?
     WHERE user_id = ? AND tour_id = ? AND version <= ?`;
   const args = [
-    ...(restart ? [restarted ? 1 : 0, updatedAt] : []),
+    ...(restart ? [updatedAt] : []),
     status,
     step,
     version,
