@@ -14,6 +14,7 @@ import {
   type SheetLevel,
   VERDICT_STYLE_GALLERY,
 } from '../../../shared/contracts/scan-settings-view.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { effectiveScenes } from '../../../shared/screen-scenes.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -132,13 +133,15 @@ async function view(
   const needsDevice = query.level === 'setup' || query.level === 'device';
   const scanner =
     needsDevice && query.deviceId ? await customerScreenRow(db, orgId, query.deviceId) : null;
-  if (
-    needsDevice &&
-    !(scanner && isCustomerScreen(scanner.device_role, parseSettings(scanner.settings)))
-  )
+  // A screen is a customer screen by role or arrangement; any other non-scanner device a session lists (monitor, kiosk) is served at device level because the Console sheet opens it.
+  const device = scanner ? await scanningDeviceRow(db, orgId, scanner.id) : null;
+  const served =
+    scanner &&
+    (isCustomerScreen(scanner.device_role, parseSettings(scanner.settings)) ||
+      (device !== null && !isStaffDeviceRole(scanner.device_role)));
+  if (needsDevice && !served)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   // A standalone screen has no session device row; it reads its own scanner row as the setup.
-  const device = scanner ? await scanningDeviceRow(db, orgId, scanner.id) : null;
   const sessionId = device ? device.session_id : query.sessionId;
   const standalone = needsDevice && !device;
   // The Console saves a standalone screen through the setup route; the device write needs a session device row.

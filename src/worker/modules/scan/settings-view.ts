@@ -8,7 +8,12 @@ import {
   type SettingsView,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { isCustomerRole, isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import {
+  isCustomerRole,
+  isKioskRole,
+  isMonitorRole,
+  isStaffDeviceRole,
+} from '../../../shared/scan-roles.ts';
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
 import {
   AppError,
@@ -65,7 +70,8 @@ const scannerNotFound = () => new NotFoundError('Scanner not found.', 'SCANNER_N
 const ROLE_OF_KIND: Record<ScreenKind, (role: unknown) => boolean> = {
   scanner: isStaffDeviceRole,
   operator: isStaffDeviceRole,
-  customer: isCustomerRole,
+  // The Console customer sheet also opens monitor and kiosk devices a session lists.
+  customer: (role) => isCustomerRole(role) || isMonitorRole(role) || isKioskRole(role),
   kiosk: isKioskRole,
 };
 
