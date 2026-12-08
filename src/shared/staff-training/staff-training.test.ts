@@ -97,6 +97,11 @@ describe('personas and rounds', () => {
     for (const id of PERSONA_IDS) checkVerdict(PERSONAS[id].verdict, id);
   });
 
+  it('has no manager badge persona, and Drew is not in approval', () => {
+    expect(Object.keys(PERSONAS)).not.toContain('mgr_badge');
+    expect(PERSONAS.drew.usedIn).not.toContain('approval');
+  });
+
   it('only scans practice passes from the persona bible', () => {
     for (const s of ALL_STEPS) {
       for (const p of s.passes) expect(PERSONAS[p], `${s.id}: ${p}`).toBeDefined();

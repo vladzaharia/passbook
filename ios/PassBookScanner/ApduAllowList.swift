@@ -16,6 +16,8 @@ enum ApduAllowList {
         var type4: Type4Gate?
         /// The last answer was `91AF` to `90 60` or `90 AF`: the continuation is allowed (read only).
         var versionPending = false
+        /// A `program` hold with purpose `blank` and no bind yet: only part 1, `90 AF` and the keyless reads pass.
+        var blankUnbound = false
     }
 
     /// The keyless NTAG 424 reads `read` allows (G-8): GetVersion, its continuation while pending, Read_Sig address 00.
@@ -26,6 +28,8 @@ enum ApduAllowList {
 
     /// NTAG 424 native commands the `program` list wraps (`90 xx 00 00`).
     static let programNativeIns: Set<UInt8> = [0x71, 0xAF, 0x60, 0x64, 0xF5, 0x5F, 0xC4, 0x8D, 0x3C]
+    /// What a blank `program` hold admits before it carries a bind: no WriteData, ChangeFileSettings or ChangeKey.
+    static let blankUnboundNativeIns: Set<UInt8> = [0x71, 0xAF, 0x60, 0x64, 0xF5, 0x3C]
     /// Native commands the `FF 00 00 00 Lc` pass-through may carry, with the exact Lc each takes.
     static let passThroughLc: [UInt8: Int] = [48: 2, 58: 3, 96: 1, 60: 2]
 
@@ -90,7 +94,8 @@ enum ApduAllowList {
         }
         if intent == .read, cla == 0x90 { return keylessReadOk(hex, versionPending: options.versionPending) }
         if intent == .program, cla == 0x90, p1 == 0, p2 == 0 {
-            return programNativeIns.contains(ins) && bodyWellFormed(b)
+            let allowed = options.blankUnbound ? blankUnboundNativeIns : programNativeIns
+            return allowed.contains(ins) && bodyWellFormed(b)
         }
         return false
     }

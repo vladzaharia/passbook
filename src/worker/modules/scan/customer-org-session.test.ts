@@ -81,6 +81,19 @@ describe('GET /scan/session for a customer screen', () => {
     });
   });
 
+  it("another isolate's write is served on the next session read, not after the cache expires", async () => {
+    await setOrg(ORG_VALUES);
+    const device = await screen('customer', []);
+    expect(customerOf(await sessionSettings(device.id))?.preset).toBe('split');
+    // The write lands from another isolate: this one's cache is not cleared.
+    await run(kit.env.DB, 'UPDATE settings SET value = ? WHERE scope = ? AND key = ?', [
+      JSON.stringify('line'),
+      `org:${kit.org.id}`,
+      'screen.customer.preset',
+    ]);
+    expect(customerOf(await sessionSettings(device.id))?.preset).toBe('line');
+  });
+
   it('SCREEN_SCENES_ENABLED "0" turns scenes off, unset or "1" leaves them', async () => {
     await setOrg(ORG_VALUES);
     const device = await screen('customer', []);
@@ -121,6 +134,29 @@ describe('the same screen by every path', () => {
       expect(settings.appearance).toBe(session.appearance);
     }
     expect(customerOf(session)).toMatchObject({ dwell: { okMs: 4000 }, preset: 'split' });
+  });
+
+  it("another isolate's write reaches a live customer recipient, alone or in a publish", async () => {
+    await setOrg(ORG_VALUES);
+    const device = await screen('customer', []);
+    expect(
+      customerOf((await liveRecipient(kit.ctx, device.attachment))?.actor.settings)?.preset,
+    ).toBe('split');
+    // The write lands from another isolate: this hub isolate's cache is not cleared.
+    await run(kit.env.DB, 'UPDATE settings SET value = ? WHERE scope = ? AND key = ?', [
+      JSON.stringify('line'),
+      `org:${kit.org.id}`,
+      'screen.customer.preset',
+    ]);
+    const alone = await liveRecipient(kit.ctx, device.attachment);
+    expect(customerOf(alone?.actor.settings)?.preset).toBe('line');
+    await run(kit.env.DB, 'UPDATE settings SET value = ? WHERE scope = ? AND key = ?', [
+      JSON.stringify('strip'),
+      `org:${kit.org.id}`,
+      'screen.customer.preset',
+    ]);
+    const published = await liveRecipient(kit.ctx, device.attachment, orgLayerReader(kit.ctx));
+    expect(customerOf(published?.actor.settings)?.preset).toBe('strip');
   });
 
   it('with the kill switch on, all three read scenes off', async () => {

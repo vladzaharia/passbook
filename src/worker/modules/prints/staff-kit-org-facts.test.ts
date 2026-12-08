@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { approvalRoundSteps } from '../../../shared/staff-training/rounds-b.ts';
 import { approvalModeOf, withOrgSignals } from './staff-kit-org-facts.ts';
 
 const org = (o: Partial<Parameters<typeof approvalModeOf>[0]> = {}) => ({
@@ -19,6 +20,20 @@ describe('approvalModeOf', () => {
     expect(approvalModeOf(org({ badges: true }), false)).toBe('badge'));
   it('prefers badge over remote and PIN never', () =>
     expect(approvalModeOf(org({ badges: true, approvalPin: 'never' }), true)).toBe('badge'));
+});
+
+describe('the badge approval round', () => {
+  const ids = (badges: boolean, remote: boolean) =>
+    approvalRoundSteps(approvalModeOf(org({ badges }), remote)).map((s) => s.id);
+  it('is only given to an org with badge sign-in', () => {
+    expect(ids(false, false)).not.toContain('approval.badge');
+    expect(ids(false, true)).not.toContain('approval.badge');
+    expect(ids(true, false)).toContain('approval.badge');
+  });
+  it('scans Casey only', () => {
+    const step = approvalRoundSteps('badge').find((s) => s.id === 'approval.badge');
+    expect(step?.passes).toEqual(['p6']);
+  });
 });
 
 describe('withOrgSignals LiveCode', () => {
