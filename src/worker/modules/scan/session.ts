@@ -18,6 +18,7 @@ import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../sett
 import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { isCustomerScreen, shownForScreen } from './customer-screen-settings.ts';
 import type { ScanActor } from './guard.ts';
 import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
 import { mayReadNotes } from './history-scope.ts';
@@ -132,7 +133,11 @@ async function sessionFor(
       : null;
   const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
-  const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
+  // A customer screen always reads them in the batch (no extra trip): a refetch after another isolate's write must not see cached defaults.
+  const customerScreen =
+    actor.scanner !== null && isCustomerScreen(actor.scanner.deviceRole, actor.settings);
+  const wantsOrg = mayReadNotes(actor, now) || customerScreen;
+  const suggestStmt = wantsOrg ? orgSettingsStmtIfCold(ctx, actor.orgId, customerScreen) : null;
   // One batch; each optional statement's result index is taken as it is added, never counted by hand.
   const statements = [
     scanAuthorizedStmt(db, countAuthority.at(now)),
@@ -175,6 +180,7 @@ async function sessionFor(
   const countResults = results.slice(countsAt, countsAt + (counts?.stmts.length ?? 0));
   const suggestResult = suggestStmt ? results[suggestAt] : undefined;
   if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
+  const shown = await shownForScreen(ctx, actor);
   const notices = wantsNotices ? scannerNoticesOf(ctx.log, actor.orgId, results[noticesAt]) : [];
   const noteSuggestions = mayReadNotes(actor, now)
     ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
@@ -252,7 +258,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: shownSettings(screen ? omitRoutingSettings(actor.settings) : actor.settings),
+          settings: shownSettings(screen ? omitRoutingSettings(shown) : shown),
         }
       : null,
     admin:
