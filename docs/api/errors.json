@@ -6433,6 +6433,7 @@
         "connections",
         "delivery",
         "holders",
+        "kiosk",
         "passes",
         "scan"
       ]

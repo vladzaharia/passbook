@@ -1,4 +1,5 @@
 import type { Personalization } from '../../../passkit/types.ts';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -18,6 +19,7 @@ import {
   type VersionTexts,
   versionTexts,
 } from './repo-guest-legacy.ts';
+import { retireUnreadableGuest } from './repo-guest-retire.ts';
 
 /** System setting: set once the job has swept every pass (unreadable ones reported by id). */
 export const GUEST_LEGACY_DONE = 'passes.guestQuadLegacyDone';
@@ -30,8 +32,6 @@ const MAX_MS = 20_000;
 /** Blanking by value (removing it from other text) applies only to values with at least this many letters and digits. */
 const MIN_BY_VALUE = 6;
 const SAFE_FIELD = /^[^"\\]+$/;
-/** Most unreadable passes the sweep remembers by id; more than this and it starts over rather than finish. */
-const MAX_SKIPPED = 200;
 /** Keys of the stored pass JSON that identify the pass or encode its scan code: never rewritten. */
 const STRUCTURAL = new Set([
   'barcode',
@@ -122,8 +122,16 @@ function scrubInput(
 const scrubText = (text: string, found: Found[]) =>
   found.reduce((t, f) => inText(t, f.value, f.to), text);
 
+/** A pass whose texts cannot be rewritten. */
+interface Unreadable {
+  unreadable: true;
+  passId: string;
+  orgId: string;
+  mode: Mode;
+}
+
 /**
- * The rewrite of one pass, undefined when it holds nothing, null when its texts cannot be rewritten. Every
+ * The rewrite of one pass, undefined when it holds nothing, `unreadable` when its texts cannot be rewritten. Every
  * guest field any template version of the pass used is scrubbed (a renamed field leaves text under its old
  * key). A pass with a live guest row keeps the mark in its current field in place of that field's code; every
  * other text is emptied.
@@ -131,7 +139,7 @@ const scrubText = (text: string, found: Found[]) =>
 async function planOf(
   ctx: ServiceContext,
   id: string,
-): Promise<GuestConversionPlan | null | undefined> {
+): Promise<GuestConversionPlan | Unreadable | 'retry' | undefined> {
   const db = ctx.env.DB;
   const row = await readGuestPass(db, id);
   if (!row) return undefined;
@@ -172,8 +180,11 @@ async function planOf(
     };
   } catch (error) {
     // Only a missing template or text that does not parse can never be read; anything else retries.
-    if (!isNotFound(error) && !(error instanceof SyntaxError)) throw error;
-    return null;
+    if (!isNotFound(error) && !(error instanceof SyntaxError)) {
+      logFailed(ctx, row.orgId, id, error);
+      return 'retry';
+    }
+    return { unreadable: true, passId: id, orgId: row.orgId, mode: row.mode };
   }
 }
 
@@ -240,14 +251,22 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
     for (const id of ids) {
       try {
         const plan = await planOf(ctx, id);
-        if (plan) plans.push(plan);
-        else if (plan === null) {
+        if (plan === 'retry') retry++;
+        else if (plan && 'unreadable' in plan) {
           ctx.log.warn('passes.guest_legacy_unreadable_pass', {
             code: 'GUEST_LEGACY_UNREADABLE',
+            orgId: plan.orgId,
             passId: id,
           });
           if (!skipped.includes(id)) skipped.push(id);
-        }
+          // Its code can no longer be scrubbed, so it stops working instead.
+          try {
+            await retireUnreadableGuest(ctx, plan);
+          } catch (error) {
+            logFailed(ctx, plan.orgId, id, error);
+            retry++;
+          }
+        } else if (plan) plans.push(plan);
       } catch (error) {
         logFailed(ctx, null, id, error);
         retry++;
@@ -262,10 +281,7 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
   }
   if (converted > 0) ctx.log.info('passes.guest_legacy', { converted, exhausted });
   if (!exhausted) return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, skipped, retry });
-  const finished =
-    retry === 0 &&
-    skipped.length <= MAX_SKIPPED &&
-    (await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, skipped));
+  const finished = retry === 0 && (await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, skipped));
   if (finished && skipped.length > 0)
     ctx.log.warn('passes.guest_legacy_unreadable', {
       code: 'GUEST_LEGACY_UNREADABLE',
