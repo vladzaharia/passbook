@@ -1,6 +1,5 @@
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
-import { PRESETS } from '../../../shared/scan-arrangements.ts';
-import { isCustomerRole } from '../../../shared/scan-roles.ts';
+import { isCustomerScreenOf } from '../../../shared/customer-screen.ts';
 import { usableVerdictWord, VERDICT_WORD_SLOTS } from '../../../shared/verdict-words.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgLayer } from './customer-settings-layers.ts';
@@ -11,16 +10,7 @@ import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /** A device is a customer screen by its role, or by an arrangement it was set to that has a customer region. */
 export function isCustomerScreen(deviceRole: string, settings: ScannerSettings): boolean {
-  if (isCustomerRole(deviceRole)) return true;
-  const key = settings.display?.arrangement;
-  const preset = key === undefined ? undefined : PRESETS.find((p) => p.key === key);
-  if (!preset) return false;
-  const regions = [
-    ...('role' in preset.main ? [preset.main.role] : preset.main.panes),
-    preset.outer.role,
-    preset.external.role,
-  ];
-  return regions.includes('customer');
+  return isCustomerScreenOf(deviceRole, settings.display?.arrangement);
 }
 
 /**

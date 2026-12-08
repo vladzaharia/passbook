@@ -153,6 +153,7 @@ export function LiveScreen({
           preset={drawn}
           vstyle={look.vstyle}
           edge={look.edge}
+          words={look.words}
           {...viewExtras(view, zone)}
           timeZone={zone}
           tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
