@@ -23810,6 +23810,8 @@ class ScanSetupsCreateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanSetupsCreateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScanSetupsCreateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -24201,6 +24203,8 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -25264,6 +25268,8 @@ class ScannersCreateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScannersCreateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScannersCreateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -25566,6 +25572,8 @@ class ScannersUpdateParamsSettingsDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScannersUpdateParamsSettingsDisplayCustomerVerdict | None = None
     brightness: ScannersUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -26434,6 +26442,8 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict | None = None
     brightness: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None
@@ -26914,6 +26924,8 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer(_Model):
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict | None = None
     brightness: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness | None = None
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness(_Model):
     mode: _Literal["auto", "fixed", "system"] | str | None = None

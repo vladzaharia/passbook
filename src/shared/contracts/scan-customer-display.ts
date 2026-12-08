@@ -10,6 +10,7 @@ import {
 import { lintSubLines, lintVerdictWords } from './scan-customer-display-lint.ts';
 import { asRecord, isRetiredV4, migrateRetiredV4 } from './scan-customer-display-migrate.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
+import { ScreenScenesSchema } from './scan-settings-spec.ts';
 import { BrightnessSettingsReadSchema, BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
@@ -259,6 +260,10 @@ export const CustomerDisplaySettingsSchema = z
     verdict: VerdictSettingsSchema,
     /** Backlight levels and sleep hours (G15). Console only; the shell never reads it. */
     brightness: BrightnessSettingsSchema,
+    /** Buddy on the screen; absent follows the look (off on Queue and Compact). */
+    buddy: z.boolean(),
+    /** Buddy's opt-in scenes; `SCREEN_SCENES_ENABLED` = "0" turns them off for every screen. */
+    scenes: ScreenScenesSchema,
   })
   .partial();
 export type CustomerDisplaySettings = z.infer<typeof CustomerDisplaySettingsSchema>;
@@ -280,6 +285,8 @@ export const CustomerDisplaySettingsReadSchema = z
       .catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
     brightness: BrightnessSettingsReadSchema.optional().catch(undefined),
+    buddy: z.boolean().optional().catch(undefined),
+    scenes: ScreenScenesSchema.optional().catch(undefined),
   })
   .meta({
     // The OpenAPI generator cannot describe `.catch`; the write schema documents each field.

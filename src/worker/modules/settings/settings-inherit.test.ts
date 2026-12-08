@@ -280,6 +280,20 @@ describe('settings and the plan', () => {
     expect((await put(scope, { 'branding.liveCode': null })).status).toBe(200);
   });
 
+  it('refuses customer screen defaults without scanning.display, and allows a reset', async () => {
+    const scope = await orgScope();
+    await plan(scope, 'trial');
+    const res = await put(scope, { 'screen.customer.preset': 'split' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      code: 'FEATURE_NOT_INCLUDED',
+      feature: 'scanning.display',
+    });
+    expect((await put(scope, { 'screen.customer.preset': null })).status).toBe(200);
+    await plan(scope, 'standard');
+    expect((await put(scope, { 'screen.customer.preset': 'split' })).status).toBe(200);
+  });
+
   it('allows the write again once the plan includes nfc', async () => {
     const scope = await orgScope();
     await plan(scope, 'trial');
