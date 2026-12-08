@@ -4,14 +4,12 @@ import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
 import { watch } from '../type-switch/state.ts';
 import type { KioskApi } from './api.ts';
-import { type KioskDeps, unreachable } from './controller-deps.ts';
+import type { KioskDeps } from './controller-deps.ts';
+import { createKioskLoops } from './controller-loops.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
-import { heartbeatBody } from './heartbeat.ts';
-import { heartbeatHalt } from './heartbeat-halt.ts';
-import { createBeatTrigger } from './heartbeat-trigger.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
-import { cleanupOf, heartbeatScreen, initialState, nextDeadline } from './reduce.ts';
+import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
@@ -36,24 +34,24 @@ export function createKioskController(deps: KioskDeps) {
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
   let listFresh = false;
-  let cursor: string | null = null;
   let stopped = false;
   let abort = new AbortController();
   let lastScanId: string | null = null;
   let deadline: unknown = null;
-  let beat: unknown = null;
-  let poll: unknown = null;
   let configLoad: Promise<KioskConfig | null> | null = null;
   /** Counts pause and resume actions: a heartbeat answer older than the latest one is stale. */
   let haltSeq = 0;
-  let beatFails = 0;
-  let pollFails = 0;
-  const beatTrigger = createBeatTrigger(
-    clock,
-    () => heartbeatScreen(state),
-    () => !stopped && beatFails === 0 && state.net.online,
-    () => void heartbeat(),
-  );
+  const loops = createKioskLoops({
+    deps,
+    api,
+    state: () => state,
+    dispatch: (e) => dispatch(e),
+    setOnline: (o) => setOnline(o),
+    loadConfig: () => loadConfig(),
+    lapsed: (e) => lapsed(e),
+    stopped: () => stopped,
+    haltSeq: () => haltSeq,
+  });
   const listeners = new Set<() => void>();
   const pending = new Map<string, number>();
 
@@ -123,7 +121,7 @@ export function createKioskController(deps: KioskDeps) {
     arm();
     if (changed) for (const l of listeners) l();
     for (const fx of step.effects) void runEffect(fx, env);
-    beatTrigger.check();
+    loops.check();
   }
 
   const setOnline = (online: boolean) => {
@@ -158,63 +156,6 @@ export function createKioskController(deps: KioskDeps) {
       dispatch({ type: 'halt', halt: 'suspended' });
   };
 
-  /** Doubles the wait per failure, up to `cap`. */
-  const backoff = (base: number, fails: number, cap: number) => Math.min(base * 2 ** fails, cap);
-  /** Only a dead connection or a 5xx says the server is struggling; a 4xx answer is not load. */
-  const struggling = (error: unknown) =>
-    !(error instanceof ScanApiError) || error.status === 0 || error.status >= 500;
-
-  async function heartbeat() {
-    if (beat !== null) clock.clearTimeout(beat);
-    beatTrigger.begin(heartbeatScreen(state));
-    try {
-      const body = heartbeatBody(state, deps.camera?.() ?? 'unknown', await deps.battery?.());
-      const seq = haltSeq;
-      const res = await api.heartbeat(body);
-      setOnline(true);
-      beatFails = 0;
-      if (seq === haltSeq)
-        dispatch({
-          type: 'halt',
-          halt: heartbeatHalt(res, state.halt),
-        });
-      if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
-    } catch (error) {
-      beatFails = struggling(error) ? beatFails + 1 : 0;
-      deps.report?.('kiosk.heartbeat_failed', error);
-      lapsed(error);
-      if (unreachable(error)) setOnline(false);
-    }
-    const wait = backoff(T.HEARTBEAT, beatFails, 4 * T.HEARTBEAT);
-    if (!stopped) beat = clock.setTimeout(() => void heartbeat(), wait);
-    beatTrigger.end();
-  }
-
-  async function pollOnce() {
-    try {
-      const snap = await api.live(cursor);
-      cursor = snap.cursor ?? cursor;
-      setOnline(true);
-      pollFails = 0;
-      for (const ev of snap.events) {
-        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened', id: ev.id });
-        else if (ev.kind === 'paused') dispatch({ type: 'halt', halt: 'paused' });
-        else if (ev.kind === 'resumed') dispatch({ type: 'halt', halt: null });
-        else if (ev.kind === 'config_changed') await loadConfig();
-      }
-      const sc = state.screen;
-      if (sc.s === 'help' && sc.requestId)
-        dispatch({ type: 'helpView', epoch: state.epoch, view: await api.help(sc.requestId) });
-    } catch (error) {
-      pollFails = struggling(error) ? pollFails + 1 : 0;
-      deps.report?.('kiosk.poll_failed', error);
-      lapsed(error);
-      if (unreachable(error)) setOnline(false);
-    }
-    if (!stopped)
-      poll = clock.setTimeout(() => void pollOnce(), backoff(T.POLL, pollFails, 12 * T.POLL));
-  }
-
   /** Runs a staff-menu call: every call keeps the menu awake. */
   async function staffCall<R>(call: () => Promise<R>): Promise<R> {
     dispatch({ type: 'touch' });
@@ -245,8 +186,7 @@ export function createKioskController(deps: KioskDeps) {
         if ((await offline.queueRows()).length > 0) await offline.syncNow();
       };
       watch.pending = async () => (await offline.queueRows()).length;
-      void heartbeat();
-      poll = clock.setTimeout(() => void pollOnce(), T.POLL);
+      loops.start();
     },
     /** Raises the last refused pass scan to staff; false when there is none. */
     askAdmit() {
@@ -319,7 +259,8 @@ export function createKioskController(deps: KioskDeps) {
     // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
     for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
     abort.abort();
-    for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
+    if (deadline !== null) clock.clearTimeout(deadline);
+    loops.clear();
     watch.flush = undefined;
     watch.pending = undefined;
     offline.dispose();
