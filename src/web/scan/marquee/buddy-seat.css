@@ -32,6 +32,16 @@
   .mq-slot-cue:not([data-empty]) {
   left: var(--bd-lane);
 }
+/* A phone has no room beside the seat: the bottom-edge cue rides above it instead. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 47.99rem) {
+  .cstage.mq
+    .layer[data-seat][data-edge="bottom"]:not([data-preset="split"], [data-preset="desk"])
+    .mq-slot-cue:not([data-empty]) {
+    right: 0;
+    left: 0;
+    bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+  }
+}
 .bd-seat {
   position: absolute;
   z-index: 5;
@@ -160,6 +170,13 @@
   .cstage .layer[data-seat][data-preset="split"] .bdy {
     gap: var(--s2);
   }
+  /* Two-line verdicts ("Checked out") need the room the poster would take. */
+  .cstage .layer[data-seat][data-preset="split"] {
+    grid-template-rows: auto minmax(0, 27fr) minmax(0, 73fr);
+  }
+  .cstage .layer[data-seat][data-preset="split"] .bdy .hl {
+    font-size: calc(var(--mq-verdict) * 1.05);
+  }
 }
 /* The staff sheet stops short of the lane: in portrait it sits above the seat, in landscape the column
    ends at the lane when the seat is in the corner beside it; Split and Desk seat mid-screen, so the
@@ -192,4 +209,9 @@
     .mq-slot-modules:not([data-empty]) {
     left: var(--bd-lane);
   }
+}
+/* In the foot the cue's arrow is a smaller mark, so the stacked ways fit the room left of the lane. */
+.cstage .layer[data-seat]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot .cue-ar svg {
+  width: calc(var(--mq-verdict) * 0.8);
+  height: calc(var(--mq-verdict) * 0.8);
 }
