@@ -27,9 +27,9 @@ describe('staff-and-pins', () => {
     expect(lesson.paths).toEqual(['run-a-door']);
   });
 
-  it('needs a capability and no kit piece', () => {
+  it('needs a capability and only the replay clean-up piece', () => {
     expect(lesson.needs.caps).toEqual(['scanning:manage']);
-    expect(lesson.chapters.every((c) => !c.needs?.length)).toBe(true);
+    expect(lesson.chapters.map((c) => c.needs ?? [])).toEqual([['staff:fresh'], []]);
   });
 
   it('is Test only', () => {

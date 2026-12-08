@@ -50,11 +50,7 @@ describe('staff:fresh kit piece', () => {
     const { org } = await orgs();
     const me = await person(org.id, 'org_admin');
     await addPractice(org.id, 'mine-3', me.userId);
-    const live = await person(org.id, 'org_admin', 'live');
-    await run(h.k.env.DB, 'UPDATE scan_staff SET created_by = ? WHERE id = ?', [
-      live.userId,
-      'mine-3',
-    ]);
+    const live = { ...me, mode: 'live' as const };
     await expect(kit(live, org.id, ['staff:fresh'])).rejects.toMatchObject({
       code: 'PRACTICE_TEST_ONLY',
     });
