@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
-import { setup } from './reset-guest-test-fixtures.ts';
 import { resetGuestPage } from './reset-guest.ts';
+import { setup } from './reset-guest-test-fixtures.ts';
 
 const state = vi.hoisted(() => ({
   armed: false,
@@ -75,7 +75,9 @@ describe('QuadCode reset and guest codes: resume and failure', () => {
     expect((await t.row(started.id))?.finished_at).not.toBeNull();
     for (const { pass } of issued) {
       expect(await t.live(pass.id)).toEqual([{ gen: 2 }]);
+      // One new row, never a third generation: the pass's own first row, the minted one, the run's.
       expect(await orgRows(t.kit.env.DB, pass.id)).toEqual([
+        { gen: 0, retired: 1 },
         { gen: 1, retired: 1 },
         { gen: 2, retired: 0 },
       ]);
