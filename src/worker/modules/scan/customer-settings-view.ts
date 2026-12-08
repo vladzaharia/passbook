@@ -152,8 +152,8 @@ async function view(
   }
   if (scanner) {
     layers.setup = setupLayer(ctx, orgId, scanner.settings);
-    // The setup write checks `scanners.updated_at`; the sheet hands back the number it will check.
-    revision = scanner.updated_at;
+    // The setup write checks `scanners.setup_revision`, which only setup writes move; the sheet hands back the number it will check.
+    revision = scanner.setup_revision;
   }
   if (device) {
     layers.device = deviceLayer(ctx, orgId, device.overrides);

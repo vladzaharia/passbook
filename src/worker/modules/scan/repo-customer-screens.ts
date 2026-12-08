@@ -16,7 +16,7 @@ export interface CustomerScreenRow {
   id: string;
   device_role: string;
   settings: string;
-  updated_at: number;
+  setup_revision: number;
 }
 
 /** A scanner row as the settings view reads it: its own (setup) settings and revision. */
@@ -27,7 +27,7 @@ export function customerScreenRow(
 ): Promise<CustomerScreenRow | null> {
   return first<CustomerScreenRow>(
     db,
-    'SELECT id, device_role, settings, updated_at FROM scanners WHERE org_id = ? AND id = ? AND revoked_at IS NULL',
+    'SELECT id, device_role, settings, setup_revision FROM scanners WHERE org_id = ? AND id = ? AND revoked_at IS NULL',
     [orgId, id],
   );
 }

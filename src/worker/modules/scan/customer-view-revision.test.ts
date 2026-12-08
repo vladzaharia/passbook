@@ -38,14 +38,14 @@ describe('customer settings view revision', () => {
       if (!row) throw new Error('Missing device.');
       return row;
     };
-    const scannerUpdatedAt = async () =>
+    const scannerSetupRevision = async () =>
       (
-        await first<{ updated_at: number }>(
+        await first<{ setup_revision: number }>(
           kit.env.DB,
-          'SELECT updated_at FROM scanners WHERE id=?',
+          'SELECT setup_revision FROM scanners WHERE id=?',
           [device.id],
         )
-      )?.updated_at;
+      )?.setup_revision;
 
     const at = {
       session: () => revisionAt({ level: 'session', sessionId: session.id }),
@@ -54,7 +54,7 @@ describe('customer settings view revision', () => {
     };
 
     expect(await at.session()).toBe((await sessionRow()).updated_at);
-    expect(await at.setup()).toBe(await scannerUpdatedAt());
+    expect(await at.setup()).toBe(await scannerSetupRevision());
     expect(await at.device()).toBe(deviceConfigRevision(await deviceRow()));
 
     const before = {
@@ -65,7 +65,9 @@ describe('customer settings view revision', () => {
     await run(kit.env.DB, 'UPDATE scanning_sessions SET updated_at=updated_at+7 WHERE id=?', [
       session.id,
     ]);
-    await run(kit.env.DB, 'UPDATE scanners SET updated_at=updated_at+7 WHERE id=?', [device.id]);
+    await run(kit.env.DB, 'UPDATE scanners SET setup_revision=setup_revision+7 WHERE id=?', [
+      device.id,
+    ]);
     await run(kit.env.DB, 'UPDATE scanning_devices SET overrides=? WHERE scanner_id=?', [
       JSON.stringify({ display: { customer: { preset: 'split' } } }),
       device.id,

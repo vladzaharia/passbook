@@ -1,7 +1,7 @@
 // What a customer screen runs on, by every path that serves it: GET /scan/session, the live
 // socket and the console list all fill the org's default in from the same resolver.
 import { describe, expect, it, vi } from 'vitest';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { scannerActor, withRole } from './actor.ts';
 import { orgLayerReader } from './customer-settings-layers.ts';
@@ -162,7 +162,7 @@ describe('Buddy and scenes live in one place', () => {
 });
 
 describe('the setup revision', () => {
-  it('is the scanner row updated_at, and moves with a setup write', async () => {
+  it('is the scanner row setup_revision, and moves with a setup write', async () => {
     const device = await kit.scanner({ deviceRole: 'customer', kind: 'display' });
     const revision = async () =>
       (
@@ -172,10 +172,17 @@ describe('the setup revision', () => {
           { orgId: kit.org.id, kind: 'customer', level: 'setup', deviceId: device.id },
         )
       ).revision;
-    const stamp = async () => (await getScanner(kit.env.DB, device.id))?.updatedAt;
+    const stamp = async () =>
+      (
+        await first<{ setup_revision: number }>(
+          kit.env.DB,
+          'SELECT setup_revision FROM scanners WHERE id = ?',
+          [device.id],
+        )
+      )?.setup_revision;
     const before = await revision();
     expect(before).toBe(await stamp());
-    await run(kit.env.DB, 'UPDATE scanners SET updated_at = ? WHERE id = ?', [
+    await run(kit.env.DB, 'UPDATE scanners SET setup_revision = ? WHERE id = ?', [
       before + 5000,
       device.id,
     ]);
