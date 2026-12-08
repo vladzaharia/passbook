@@ -23978,6 +23978,7 @@ class ScanSetupsCreateResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
     pairing: _Dict[str, _Any] | None
 
 class ScanSetupsCreateResponseAccepts1(_Model):
@@ -24016,6 +24017,7 @@ class ScanSetupsListItem(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsListItemAccepts1(_Model):
     templateIds: _List[str]
@@ -24057,6 +24059,7 @@ class ScanSetupsListResponseItemsItem(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsListResponseItemsItemAccepts1(_Model):
     templateIds: _List[str]
@@ -24094,6 +24097,7 @@ class ScanSetupsRetrieveResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsRetrieveResponseAccepts1(_Model):
     templateIds: _List[str]
@@ -24111,6 +24115,7 @@ class ScanSetupsUpdateParams(_Model):
     accepts: ScanSetupsUpdateParamsAccepts1 | ScanSetupsUpdateParamsAccepts2 | None = None
     settings: ScanSetupsUpdateParamsSettings | None = None
     watch: _Dict[str, _Any] | None = None
+    revision: int | None = None
 
 class ScanSetupsUpdateParamsAccepts1(_Model):
     eventId: str
@@ -24364,6 +24369,7 @@ class ScanSetupsUpdateResponse(_Model):
     adminSession: bool | None = None
     adminUser: _Dict[str, _Any] | None
     watch: _Dict[str, _Any] | None
+    revision: int
 
 class ScanSetupsUpdateResponseAccepts1(_Model):
     templateIds: _List[str]
