@@ -141,9 +141,9 @@ export const ERROR_RIG_MARKER = 'ErrorStageHost';
 /** The install: the chunk must write the host, or the rig finds it missing. Dropped when the module is treated as side-effect free. */
 export const ERROR_RIG_INSTALL = /\.ErrorStageHost\s*=[^=]/;
 /** Error scenes only: `screen-` slugs are the screen stage's (SCREEN_SCENE_PATTERN). */
-export const ERROR_SCENE_PATTERN = /\.scene\(["'`]((?!screen-)[a-z-]+)["'`]/g;
+export const ERROR_SCENE_PATTERN = /\.scene\(["'`]((?!screen-)[a-z0-9-]+)["'`]/g;
 /** A screen scene (assets/screen-scenes/<slug>.js) registers through the same call, with a `screen-` slug. */
-export const SCREEN_SCENE_PATTERN = /\.scene\(["'`](screen-[a-z-]+)["'`]/g;
+export const SCREEN_SCENE_PATTERN = /\.scene\(["'`](screen-[a-z0-9-]+)["'`]/g;
 /** The frame guard's log code: only the lazy screen stage (mount-screen.ts) carries it; the slot in the page chunk does not. */
 export const SCREEN_STAGE_MARKER = 'screen_stage.downgraded';
 /** `screenLayout` is set by props-screen.js, which only the screen rig chunk (scene-rig/screen-rig.ts) loads. */
@@ -267,6 +267,10 @@ export function screenStageAssets(
     ];
     for (const slug of slugs) scenes[slug] = url;
     if (slugs.length > 1) errors.push(`${url} carries screen scenes ${slugs.join('+')}`);
+    if (slugs.length > 0 && (stage.includes(url) || rig.includes(url)))
+      errors.push(
+        `${url} carries a screen scene with the stage or the rig: each scene is its own chunk`,
+      );
   }
   const carries = (url: string) =>
     stage.includes(url) || rig.includes(url) || Object.values(scenes).includes(url);

@@ -52,6 +52,15 @@ describe('check-bundle: screen stage', () => {
     }
   });
 
+  it('fails a scene in the stage or rig chunk', () => {
+    const out = run({
+      '/assets/stage.js': `log("${SCREEN_STAGE_MARKER}");${scene('screen-mq-react')}`,
+      '/assets/rig.js': `S.${SCREEN_RIG_MARKER}=1;${scene('screen-lb-2up')}`,
+    });
+    expect(out.errors).toHaveLength(2);
+    expect(Object.keys(out.scenes).sort()).toEqual(['screen-lb-2up', 'screen-mq-react']);
+  });
+
   it('fails two scenes in one chunk', () => {
     const out = run({ '/assets/two.js': scene('screen-a') + scene('screen-b') });
     expect(out.errors).toEqual(['/assets/two.js carries screen scenes screen-a+screen-b']);
