@@ -4,6 +4,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { makeHelpSession } from '../scan/help-raise-test-fixtures.ts';
 import { codeOf } from '../scan/test-kit.ts';
+import { mintGuest } from './guest-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let tpl: string;
@@ -64,7 +65,7 @@ describe('a kiosk in a session that requires staff sign-in', () => {
     const k = await signInKiosk();
     const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
     const view = (await (
-      await kit.post(k.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+      await kit.post(k.headers, '/kiosk/code', { code: await mintGuest(kit, pass) })
     ).json()) as { rows?: { handle: string }[] };
     const handle = view.rows?.[0]?.handle ?? '';
     expect(handle).not.toBe('');

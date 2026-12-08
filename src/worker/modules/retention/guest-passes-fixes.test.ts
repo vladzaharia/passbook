@@ -4,7 +4,7 @@ import { deletePass } from '../passes/service.ts';
 import { ACCESS, accessTemplate } from '../scan/access-test-fixtures.ts';
 import { kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { stageVersion } from '../scan/action-template-read-race-test-fixtures.ts';
-import { approveScanReleases } from '../scan/test-kit.ts';
+import { approveScanReleases } from '../scan/test-kit-release-fixtures.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import { dailyGuestPasses } from './guest-passes.ts';
 import { ctx, DAY, gone, hold, pass, raced, receipts, row } from './guest-passes-test-fixtures.ts';

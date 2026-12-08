@@ -7,6 +7,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { insertQuadRow, type QuadPlan, retireQuadRows } from '../quad-codes/repo.ts';
 
 /** Who writes: an admin with passes:operate (or a passes:write key), or the bearer link of the pass. */
 export interface PrintWriter {
@@ -79,7 +80,7 @@ const newGrant = (ctx: ServiceContext, w: PrintWriter, passId: string, extra: Ch
     purpose: w.purpose,
     principal: w.principal,
     target: passId,
-    tables: ['pass_prints'],
+    tables: ['pass_prints', 'pass_quad_codes'],
     checks: [...w.checks, ...extra],
   });
 
@@ -99,6 +100,8 @@ export interface NewPrint {
   templateVersion: string;
   /** Hash of the drawing the print is made from; null when the ticket could not be drawn. */
   paperHash: string | null;
+  /** The print's QuadCode row. */
+  quad?: QuadPlan;
 }
 
 /**
@@ -128,6 +131,7 @@ export async function writeMint(
         returning: ['id'],
       })
     : null;
+  if (replace) retireQuadRows(g, passId, 'print', now);
   g.insertSelect(
     'pass_prints',
     [
@@ -163,6 +167,7 @@ export async function writeMint(
       now,
     ],
   );
+  if (print.quad) insertQuadRow(g, print.quad, now);
   g.audit(
     auditRow(ctx, w, passId, 'pass.print', { printId: print.id, generation: print.generation }),
   );
@@ -190,6 +195,7 @@ export async function writeVoid(
     where: { pass_id: passId, status: 'active', ...(printId ? { id: printId } : {}) },
     returning: ['id'],
   });
+  retireQuadRows(g, passId, 'print', ctx.clock.now(), printId);
   g.audit(auditRow(ctx, w, passId, 'pass.print_void', { printId: printId ?? null, cause }));
   const results = await g.commit();
   return results[g.indexOf(voided)]?.results?.length ?? 0;

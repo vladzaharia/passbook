@@ -38,7 +38,7 @@ const PAIRED = `FROM scanning_devices d JOIN scanners s ON s.id = d.scanner_id A
        WHERE d.session_id = ? AND d.org_id = ? AND d.mode = ? AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL`;
 
 /** Live guest codes (not expired) and active hosts: one source for the signal and its count. */
-const GUEST_ROWS = `SELECT 1 FROM pass_guest_codes WHERE org_id = ? AND mode = ? AND expires_at > ?
+const GUEST_ROWS = `SELECT 1 FROM pass_quad_codes WHERE org_id = ? AND mode = ? AND source = 'guest' AND retired_at IS NULL AND (expires_at IS NULL OR expires_at > ?)
        UNION ALL SELECT 1 FROM scan_hosts WHERE org_id = ? AND mode = ? AND active = 1`;
 
 /** Printed passes still in play, on the templates the session accepts. */

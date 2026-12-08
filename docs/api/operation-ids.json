@@ -562,6 +562,8 @@
   "public.getWIByFile",
   "public.postHByToken",
   "public.postPublicPrintClaims",
+  "quad-codes.getQuadCodesReset",
+  "quad-codes.resetQuadCodes",
   "rehearsal.getPractice",
   "rehearsal.getPracticeObserved",
   "rehearsal.postPracticeDiscard",

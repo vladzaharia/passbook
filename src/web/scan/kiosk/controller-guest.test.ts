@@ -41,7 +41,7 @@ const gate = () => {
 describe('guest requests in flight', () => {
   const cases = [
     ['lookup', '/scan/kiosk/lookup', () => ({ kind: 'name_phone' as const, value: 'Robles 4417' })],
-    ['code', '/scan/kiosk/code', () => ({ code: 'K7Q4XR' })],
+    ['code', '/scan/kiosk/code', () => ({ code: 'H6K34V5J' })],
   ] as const;
 
   for (const [name, path] of cases) {
@@ -55,7 +55,7 @@ describe('guest requests in flight', () => {
         controller.dispatch({ type: 'lookupGo' });
       } else {
         controller.dispatch({ type: 'open', to: 'code' });
-        controller.dispatch({ type: 'edit', value: 'K7Q4XR' });
+        controller.dispatch({ type: 'edit', value: 'H6K34V5J' });
         controller.dispatch({ type: 'codeGo' });
       }
       await Promise.resolve();
@@ -96,7 +96,7 @@ describe('guest requests in flight', () => {
     const { controller, server } = setup({ 'POST /scan/kiosk/code': () => g.wait });
     await controller.start();
     controller.dispatch({ type: 'open', to: 'code' });
-    controller.dispatch({ type: 'edit', value: 'K7Q4XR' });
+    controller.dispatch({ type: 'edit', value: 'H6K34V5J' });
     controller.dispatch({ type: 'codeGo' });
     await Promise.resolve();
     controller.stop();

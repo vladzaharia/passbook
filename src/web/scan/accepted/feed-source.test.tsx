@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcceptedPasses } from '../../../shared/contracts/scan-accepted.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { acceptedPassesOf, feedSource } from './feed-source.ts';
 import fixture from './forms-fixture.json' with { type: 'json' };
@@ -47,7 +48,7 @@ describe('accepted passes feed source', () => {
     expect(a?.data.now.toISOString()).toBe('2026-12-05T18:00:00.000Z');
     expect(a?.data.org).toEqual({ name: 'Org', color: '#123456' });
     expect(a?.data.template).toBe('Day pass');
-    expect(a?.data.card?.code).toBe('ABCD');
+    expect(a?.data.card?.quad).toBe(DEMO_QUAD_CODE);
   });
 
   it('loads through the api with the abort signal', async () => {

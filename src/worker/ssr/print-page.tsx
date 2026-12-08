@@ -115,7 +115,7 @@ function sheetHtml(props: PrintPageProps, model: Ready) {
           under(artBase),
         )}
         label={PRINT_COPY.title}
-        code={model.code}
+        quad={model.quad ?? ''}
       />,
     );
   }
@@ -123,7 +123,7 @@ function sheetHtml(props: PrintPageProps, model: Ready) {
     <PaperTicket
       content={model.content}
       design={model.design}
-      code={model.code}
+      quad={model.quad ?? ''}
       drawing={drawPaperCode(toSvg, model.design.barcode, model.code)}
       mode={model.mode}
       mark={model.mark}

@@ -38,7 +38,7 @@ export const SCAN_IN_PROGRESS_MS = 15_000;
 export const staleScanAuthority = () => new StaleScanAuthority();
 
 /** Give a claim back unused: quarantine its gate and release the key. */
-async function releaseStaleClaim(
+export async function releaseStaleClaim(
   ctx: ServiceContext,
   actor: ScanActor,
   req: ActRequest,

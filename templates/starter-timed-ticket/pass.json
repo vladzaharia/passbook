@@ -80,6 +80,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Arrive within your slot. Show the code at the entrance."

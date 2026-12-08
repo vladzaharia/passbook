@@ -14,13 +14,13 @@ import { foundOf } from './resolve.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 import {
-  approveScanReleases,
   key,
   makeLegacyScanPass,
   proofedScanActor,
   type ScanKit,
   setupScanKit,
 } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 let kit: ScanKit;
 beforeEach(async () => {

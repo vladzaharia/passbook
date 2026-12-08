@@ -1,5 +1,6 @@
 import { groupPrintCode } from '../../../shared/copy/print.ts';
 import { PRINT_CODE_LENGTH } from '../../../shared/print-code.ts';
+import { QUAD_GROUP, QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import { CODE_CHARS, squeeze } from '../input/typed-print-code.ts';
 
 /** The text without spaces and hyphens when it looks like a print code in progress, else null. */
@@ -10,11 +11,21 @@ function entering(raw: string): string | null {
   return CODE_CHARS.test(u) && /[0-9]/.test(u) && /[A-Z]/.test(u) ? s : null;
 }
 
+/** A QuadCode in progress (5 to 8 code characters with a letter: digits alone stay as typed), as 4 + 4. */
+function quadShown(raw: string): string | null {
+  const u = squeeze(raw).toUpperCase();
+  if (u.length <= QUAD_GROUP || u.length > QUAD_LENGTH || !CODE_CHARS.test(u) || !/[A-Z]/.test(u))
+    return null;
+  return `${u.slice(0, QUAD_GROUP)} ${u.slice(QUAD_GROUP)}`;
+}
+
 /**
  * What the field shows, a pure function of the kept text: a code in progress (no spaces or hyphens) in upper-case
  * groups of four; text with separators as typed, unless it is a complete pasted 32-character code; anything else as typed.
  */
 export function shownCode(raw: string): string {
+  const quad = quadShown(raw);
+  if (quad) return quad;
   if (/[\s-]/.test(raw)) {
     const u = squeeze(raw).toUpperCase();
     return u.length === PRINT_CODE_LENGTH && CODE_CHARS.test(u) ? groupPrintCode(u) : raw;

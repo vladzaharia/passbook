@@ -10,13 +10,8 @@ import { scannerActor, withRole } from './actor.ts';
 import { getScanner } from './repo-device.ts';
 import { insertRetiredLookupRef, setPhotoGroup } from './repo-lookup-output-test-fixtures.ts';
 import { readScannerScope } from './repo-scope.ts';
-import {
-  approveScanReleases,
-  key,
-  proofedScanActor,
-  type ScanKit,
-  setupScanKit,
-} from './test-kit.ts';
+import { key, proofedScanActor, type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 export let kit: ScanKit;
 export let templateId: string;

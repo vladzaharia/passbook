@@ -179,7 +179,13 @@ async function signInWithBadgeRead(
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
+    {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      actorKey: `scanner:${scanner.id}`,
+      burnAs: actor,
+      deviceRole: scanner.deviceRole,
+    },
     read,
     policyRead,
   );

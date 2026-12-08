@@ -26,7 +26,7 @@ describe('the kiosk client resends nothing that spends a guess or a handle', () 
     it(`a ${code} on lookup, code and confirm is sent once`, async () => {
       const { api, fetchFn } = setup(code);
       await expect(api.lookup({ kind: 'email', value: 'a@b.co' })).rejects.toThrow();
-      await expect(api.code({ code: 'K7Q4XR' })).rejects.toThrow();
+      await expect(api.code({ code: 'H6K34V5J' })).rejects.toThrow();
       await expect(api.confirm({ handles: ['h1'] })).rejects.toThrow();
       expect(fetchFn).toHaveBeenCalledTimes(3);
     });

@@ -20,6 +20,8 @@ export interface DecideInput {
   listAt: number | null;
   counts: Counts | null;
   now: number;
+  /** The read is a typed QuadCode matched on the list: listed, never verified. */
+  quad?: boolean;
   /** How the code was read; a kind the entry refuses is refused here too (LC2 pulls this forward from LC4). */
   method: ScanMethod;
 }
@@ -60,6 +62,21 @@ const refuse = (
   markIn: false,
 });
 
+/** A typed QuadCode on the list: staff look at the pass, and the read is saved as unverified. Never a plain green. */
+function quadListed(i: DecideInput): Decision {
+  if (!i.unverified)
+    return {
+      outcome: localOutcome('heads_up', 'quad_listed', i.counts, { action: LET_IN }),
+      door: null,
+      markIn: false,
+    };
+  return {
+    outcome: localOutcome('queued', 'saved_offline', i.counts, { at: i.now, action: CHECK_IN }),
+    door: 'unverified',
+    markIn: true,
+  };
+}
+
 export function decide(i: DecideInput): Decision {
   if (i.mode === 'decide') {
     if (!i.unverified)
@@ -80,6 +97,7 @@ export function decide(i: DecideInput): Decision {
   if (i.entry.status !== 'active')
     return refuse(i.entry.status === 'voided' ? 'voided' : 'removed', i);
   if (refusedOffline(i.entry.refuse, i.method)) return refuse('code_not_accepted', i);
+  if (i.quad && i.entry.state !== 'in') return quadListed(i);
   if (i.entry.state === 'in')
     return {
       outcome: localOutcome('heads_up', 'already_done', i.counts, { action: CHECK_IN }),

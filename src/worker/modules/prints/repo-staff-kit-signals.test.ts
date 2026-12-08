@@ -120,9 +120,9 @@ describe('dataSignals', () => {
     expect((await facts()).signals.has('guest_codes')).toBe(false);
     await run(
       kit.env.DB,
-      `INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at)
-       VALUES (?, 'live', 'old', 'p-old', ?, 1)`,
-      [org, NOW - 1],
+      `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, expires_at, created_at)
+       VALUES (?, ?, 'live', 'guest', ?, 'old', 1, ?, 1)`,
+      [kit.fx.ids.id(), org, (await kit.pass()).id, NOW - 1],
     );
     await run(
       kit.env.DB,
@@ -142,9 +142,9 @@ describe('dataSignals', () => {
     expect(hostOnly.counts.guest_codes).toBe(1);
     await run(
       kit.env.DB,
-      `INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at)
-       VALUES (?, 'live', 'new', 'p-new', ?, 1)`,
-      [org, NOW + 1000],
+      `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, expires_at, created_at)
+       VALUES (?, ?, 'live', 'guest', ?, 'new', 1, ?, 1)`,
+      [kit.fx.ids.id(), org, (await kit.pass()).id, NOW + 1000],
     );
     expect((await facts()).counts.guest_codes).toBe(2);
   });

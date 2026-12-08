@@ -1,6 +1,7 @@
 import type { Scene } from '../../passkit/print/scene.ts';
 import { printArtSlot } from '../../passkit/template/paper-assets.ts';
-import { PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
+import { QUAD_COPY } from '../../shared/copy/quad.ts';
+import { spellQuadCode } from '../../shared/quad-code.ts';
 import { SceneSvg } from '../../web/paper/scene-svg.tsx';
 import type { SceneDrawing } from '../modules/prints/pdf-scene-code.ts';
 
@@ -39,12 +40,12 @@ export function SceneSheet({
   scene,
   images,
   label,
-  code,
+  quad,
 }: {
   scene: Scene<SceneDrawing>;
   images: Record<string, string>;
   label: string;
-  code?: string | undefined;
+  quad?: string | undefined;
 }) {
   return (
     <div className="pp-scene-sheet" data-scene>
@@ -53,9 +54,9 @@ export function SceneSheet({
           <SceneSvg scene={scene} page={i} images={images} label={label} />
         </div>
       ))}
-      {code ? (
+      {quad ? (
         <p className="pp-sr" data-reading>
-          {PRINT_COPY.codeReading} {spellPrintCode(code)}
+          {QUAD_COPY.reading} {spellQuadCode(quad).join(' ')}
         </p>
       ) : null}
     </div>
