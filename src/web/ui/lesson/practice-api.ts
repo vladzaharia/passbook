@@ -49,7 +49,7 @@ export function makeKit(
 ): Promise<Record<string, string>> {
   const key = `${orgId}|${lessonId}|${pieces.join(',')}`;
   const running = inFlight.get(key);
-  if (running) return running;
+  if (running !== undefined) return running;
   // A concurrent build may not have written its row yet; one retry then finds it.
   const once = () =>
     postKit(orgId, lessonId, pieces).catch((error: unknown) =>
