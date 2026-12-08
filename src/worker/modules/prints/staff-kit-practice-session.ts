@@ -10,7 +10,7 @@ import { passTemplates } from './repo-staff-kit-practice.ts';
 import { formTemplates } from './repo-staff-kit-signals.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
-import { orgFacts } from './staff-kit-org-facts.ts';
+import { approvalModeOf, orgFacts } from './staff-kit-org-facts.ts';
 import { passArtOf } from './staff-kit-practice-art-load.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import { factsOfSettings } from './staff-kit-practice-facts.ts';
@@ -136,7 +136,7 @@ export async function loadPracticeInput(
     paper: req.paper,
     templates,
     codes,
-    approvalMode: org.approvalMode,
+    approvalMode: approvalModeOf(org, row.remote_approvals === 1),
     lobby: req.setup.roles.includes('kiosk'),
     facts: factsOfSettings(row.settings),
   };

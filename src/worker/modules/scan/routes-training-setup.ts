@@ -42,7 +42,8 @@ export function registerTrainingSetupRoutes(router: Router): void {
       if (auth.kind === 'api_key') {
         if (auth.orgId !== row.org_id)
           throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
-        await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:read');
+        const authority = await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:read');
+        if (authority.kind !== 'api_key') throw new ForbiddenError();
       } else await sessionAuthority(ctx, auth, row.org_id, 'scanning:read');
       const state = await trainingSetupState(ctx, row);
       return c.json(

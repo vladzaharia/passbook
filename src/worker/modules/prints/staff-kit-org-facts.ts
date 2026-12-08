@@ -1,8 +1,10 @@
+import { type AcceptedLayer, acceptedCodesFor } from '../../../shared/accepted-codes.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ENTITLEMENT_PRESETS } from '../../../shared/contracts/entitlements/presets.ts';
 import { entitledValue, entitlementDef } from '../../../shared/contracts/entitlements/registry.ts';
 import { valuesInMode } from '../../../shared/contracts/entitlements/test-waivable.ts';
 import type { EntitlementKey } from '../../../shared/contracts/entitlements.ts';
+import type { ScanApprovalPinMode } from '../../../shared/contracts/scan-help.ts';
 import type { TrainingModuleId, TrainingRole } from '../../../shared/contracts/scan-practice.ts';
 import { PRESET_LABEL } from '../../../shared/copy/entitlements/text.ts';
 import { MODULE_PLAN_KEY, type SetupSignal } from '../../../shared/staff-training/module-types.ts';
@@ -24,16 +26,35 @@ export interface OrgFacts {
   roleGates: Partial<Record<TrainingRole, { key: string; plan?: string }>>;
   /** `nfc.enabled`: off drops the phone-tap line from the kit; it hides no module. */
   phoneTap: boolean;
-  approvalMode: ApprovalMode;
+  /** `scan.approvalPin`: `never` means a manager approves without a PIN. */
+  approvalPin: ScanApprovalPinMode;
   /** `scan.badges.enabled`. */
   badges: boolean;
+  /** `scan.acceptedCodes`: the org default set, unset when none. */
+  acceptedCodes: AcceptedLayer;
 }
 
-/** The org-wide widening of two session signals: badges on count as badge sign-in; a Lobby that asks a manager produces approvals. */
+/**
+ * How a Greenlight is given: badge sign-in first, else remote (the session allows remote approvals, or the
+ * org asks for no PIN), else the PIN at the device.
+ */
+export function approvalModeOf(
+  org: Pick<OrgFacts, 'badges' | 'approvalPin'>,
+  remoteApprovals: boolean,
+): ApprovalMode {
+  if (org.badges) return 'badge';
+  return remoteApprovals || org.approvalPin === 'never' ? 'remote' : 'pin';
+}
+
+/** The org-wide widening of two session signals, and the LiveCode narrowing: badges on count as badge sign-in; a Lobby that asks a manager produces approvals. */
 export function withOrgSignals(
   signals: Set<SetupSignal>,
-  org: Pick<OrgFacts, 'badges'>,
+  org: Pick<OrgFacts, 'badges' | 'acceptedCodes'>,
+  sessionCodes?: AcceptedLayer,
 ): Set<SetupSignal> {
+  // LiveCode counts only where the session reads it (org default, then the session's own set; template sets are not read).
+  if (!acceptedCodesFor({ org: org.acceptedCodes, scanner: sessionCodes }).kinds.includes('live'))
+    signals.delete('livecode_in_use');
   if (org.badges) signals.add('badge_signin');
   if (signals.has('lobby_paired')) signals.add('produces_needs_approval');
   return signals;
@@ -91,7 +112,8 @@ export async function orgFacts(ctx: ServiceContext, orgId: string, mode: Mode): 
     gates: { planOff, planFor, hidden },
     roleGates,
     phoneTap: platform['nfc.enabled'] === true,
-    approvalMode: org['scan.badges.enabled'] === true ? 'badge' : 'pin',
+    approvalPin: org['scan.approvalPin'],
     badges: org['scan.badges.enabled'] === true,
+    acceptedCodes: org['scan.acceptedCodes'],
   };
 }

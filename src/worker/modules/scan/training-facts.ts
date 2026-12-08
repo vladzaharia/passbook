@@ -38,7 +38,7 @@ export async function loadFacts(
     throw new ValidationError('The session settings cannot be read.');
   const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
   const [fromData, forms, org] = await Promise.all([
-    dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
+    dataFacts(ctx.env.DB, row.org_id, row.mode, row.id, accepted, ctx.clock.now()),
     acceptedForms(ctx, row.org_id, row.mode, accepted),
     orgFacts(ctx, row.org_id, row.mode),
   ]);
@@ -54,6 +54,7 @@ export async function loadFacts(
       ...(forms.pickup ? (['pickup_template'] as const) : []),
     ]),
     org,
+    settings.data.checkIn?.acceptedCodes,
   );
   return { signals, counts: fromData.counts, org };
 }

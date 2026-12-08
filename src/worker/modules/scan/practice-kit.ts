@@ -26,6 +26,7 @@ import {
   staffExists,
   updateKit,
 } from './repo-practice.ts';
+import { linkPracticeBadge } from './repo-practice-badge.ts';
 import { printPasses } from './repo-practice-print.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 
@@ -197,6 +198,7 @@ export async function syncPracticeKit(
   if (templateId && release) {
     const place = { orgId: live.org_id, liveSessionId: live.id, templateId };
     await stockPasses(ctx, actor, place, release);
+    await linkPracticeBadge(db, { ...place, id: ctx.ids.id(), now });
     for (const [id, rel] of released)
       await stockFormsPass(ctx, actor, { ...place, templateId: id }, rel);
     if (staffId) await claimOwnPasses(ctx, place, staffId);

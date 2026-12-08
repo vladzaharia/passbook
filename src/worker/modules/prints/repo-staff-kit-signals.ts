@@ -37,6 +37,14 @@ export interface DataFacts {
 const PAIRED = `FROM scanning_devices d JOIN scanners s ON s.id = d.scanner_id AND s.org_id = d.org_id AND s.mode = d.mode
        WHERE d.session_id = ? AND d.org_id = ? AND d.mode = ? AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL`;
 
+/** Live guest codes (not expired) and active hosts: one source for the signal and its count. */
+const GUEST_ROWS = `SELECT 1 FROM pass_guest_codes WHERE org_id = ? AND mode = ? AND expires_at > ?
+       UNION ALL SELECT 1 FROM scan_hosts WHERE org_id = ? AND mode = ? AND active = 1`;
+
+/** Printed passes still in play, on the templates the session accepts. */
+const PRINT_ROWS = `SELECT 1 FROM pass_prints pp JOIN passes p ON p.id = pp.pass_id
+       WHERE pp.org_id = ? AND pp.mode = ? AND pp.status <> 'voided' AND p.template_id IN (SELECT id FROM tpl)`;
+
 /** The accepted templates: `null` is every active non-blueprint template of the org. */
 function acceptedWhere(orgId: string, ids: readonly string[] | null): [string, string[]] {
   if (ids === null) return ['t.org_id = ? AND t.blueprint = 0', [orgId]];
@@ -84,8 +92,9 @@ export async function dataSignals(
   mode: Mode,
   sessionId: string,
   templateIds: readonly string[] | null,
+  now: number,
 ): Promise<Set<DataSignal>> {
-  return (await dataFacts(db, orgId, mode, sessionId, templateIds)).signals;
+  return (await dataFacts(db, orgId, mode, sessionId, templateIds, now)).signals;
 }
 
 /** `dataSignals` with the counts the Console shows beside a reason. */
@@ -95,6 +104,7 @@ export async function dataFacts(
   mode: Mode,
   sessionId: string,
   templateIds: readonly string[] | null,
+  now: number,
 ): Promise<DataFacts> {
   const [tplWhere, tplArgs] = acceptedWhere(orgId, templateIds);
   const row = await first<Row>(
@@ -132,7 +142,8 @@ export async function dataFacts(
        EXISTS (SELECT 1 FROM tpl JOIN passes p ON p.template_id = tpl.id AND p.org_id = ? AND p.mode = ?
                  JOIN scan_staff_badges s ON s.pass_id = p.id AND s.ended_at IS NULL)
          AS badge_template,
-       (EXISTS (SELECT 1 FROM pass_rolling WHERE org_id = ? AND mode = ?)
+       (EXISTS (SELECT 1 FROM pass_rolling r JOIN passes p ON p.id = r.pass_id
+                 WHERE r.org_id = ? AND r.mode = ? AND p.template_id IN (SELECT id FROM tpl))
         OR EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.scan.rolling') IS NOT NULL)) AS livecode_in_use,
        EXISTS (SELECT 1 ${PAIRED} AND s.device_role = 'customer') AS marquee_paired,
        EXISTS (SELECT 1 ${PAIRED} AND s.device_role = 'kiosk') AS lobby_paired,
@@ -146,14 +157,10 @@ export async function dataFacts(
        (SELECT count(*) FROM (SELECT 1 FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id
          AND b.ended_at IS NULL WHERE t.org_id = ? AND t.mode = ? AND t.status = 'active'
          LIMIT ${COUNT_CAP})) AS n_tags_linked,
-       (EXISTS (SELECT 1 FROM pass_guest_codes WHERE org_id = ? AND mode = ?)
-        OR EXISTS (SELECT 1 FROM scan_hosts WHERE org_id = ? AND mode = ?)) AS guest_codes,
-       (SELECT count(*) FROM (SELECT 1 FROM pass_guest_codes WHERE org_id = ? AND mode = ?
-         LIMIT ${COUNT_CAP})) AS n_guest_codes,
-       EXISTS (SELECT 1 FROM pass_prints WHERE org_id = ? AND mode = ? AND status <> 'voided')
-         AS prints_issued,
-       (SELECT count(*) FROM (SELECT 1 FROM pass_prints WHERE org_id = ? AND mode = ?
-         AND status <> 'voided' LIMIT ${COUNT_CAP})) AS n_prints_issued`,
+       EXISTS (${GUEST_ROWS}) AS guest_codes,
+       (SELECT count(*) FROM (${GUEST_ROWS} LIMIT ${COUNT_CAP})) AS n_guest_codes,
+       EXISTS (${PRINT_ROWS}) AS prints_issued,
+       (SELECT count(*) FROM (${PRINT_ROWS} LIMIT ${COUNT_CAP})) AS n_prints_issued`,
     [
       ...tplArgs,
       orgId,
@@ -184,8 +191,12 @@ export async function dataFacts(
       mode,
       orgId,
       mode,
+      now,
       orgId,
       mode,
+      orgId,
+      mode,
+      now,
       orgId,
       mode,
       orgId,
