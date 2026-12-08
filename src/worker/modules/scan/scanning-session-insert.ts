@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { refuseDoorSignInOff } from './door-sign-in-write.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { savedOfflineSettings } from './offline-policy.ts';
 import {
@@ -61,6 +62,7 @@ export async function planSession(
   setupTemplateId?: string,
 ): Promise<SessionPlan> {
   const { orgId, mode } = capture;
+  refuseDoorSignInOff(input.settings);
   if (!(await orgIsActive(ctx.env.DB, input.orgId)))
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
   const accepts = input.accepts

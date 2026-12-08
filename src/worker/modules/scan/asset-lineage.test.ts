@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   type ScannerFixture,
   setOrgBranding,
@@ -29,6 +29,14 @@ beforeAll(async () => {
   template = await kit.scanTemplate('Asset lineage', {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
   });
+});
+
+// Active staff derive sign-in on for the whole org (D13): a test that needs none clears them.
+afterEach(async () => {
+  await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = ? WHERE org_id = ?', [
+    kit.clock.now(),
+    kit.org.id,
+  ]);
 });
 
 async function photoPass(scanner?: ScannerFixture) {

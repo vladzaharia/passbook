@@ -81,6 +81,8 @@ export const sessionBody = (d: SessionDraft) => ({
     d.accepts === 'all' ? null : admitsWire({ templateIds: d.templateIds, eventIds: d.eventIds }),
   settings: {
     ...settingsOf(d),
+    // A door never stores sign-in off (D13): off is the absence, the derived default decides.
+    staffSignIn: d.staffSignIn ? true : undefined,
     whenOffline: d.whenOffline,
     offline: d.whenOffline === 'list',
     ...(d.customer === undefined ? {} : { customer: cleanCustomer(d.customer) }),

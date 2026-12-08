@@ -2825,6 +2825,12 @@
     "fix": "Create the preview again and use its new id.",
     "retryable": false
   },
+  "SCAN_DOOR_SIGN_IN_ORG_ONLY": {
+    "title": "Staff sign-in set by the org",
+    "when": "A door's settings turned staff sign-in off; only the org's scanning settings can.",
+    "fix": "Leave staffSignIn as true or auto on the door, or turn it off in the org's settings.",
+    "retryable": false
+  },
   "SCAN_DRAFT_INVALID": {
     "title": "Draft not allowed",
     "when": "A draft shows only a money take or add that this desk may run, within the action's limit.",

@@ -129,6 +129,21 @@ describe('resolve', () => {
     expect(door.resultFrame).toEqual({ value: true, source: 'session' });
   });
 
+  it("reads a door's resultFrame null as unset, so the org's value stands", () => {
+    const r = resolve(
+      {
+        org: { 'scan.resultFrame': false },
+        session: { resultFrame: null },
+        device: { resultFrame: null },
+      },
+      STORED_ONLY,
+    );
+    expect(r.resultFrame).toEqual({ value: false, source: 'org' });
+    expect(
+      resolve({ session: { resultFrame: null } }, STORED_ONLY).resultFrame.value,
+    ).toBeUndefined();
+  });
+
   it("maps every group's org key the settings view reads", () => {
     const groups = Object.values(SCAN_SETTINGS_GROUPS).flat();
     for (const g of groups) {

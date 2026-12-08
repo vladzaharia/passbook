@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const after = vi.hoisted(() => ({
   hook: null as null | (() => Promise<void>),
@@ -45,6 +45,13 @@ beforeAll(async () => {
   loaner = await addType(f, { use: 'visitor', scopes: 'pass' });
 });
 afterAll(() => clearTypes(f));
+// Active staff derive sign-in on for the whole org (D13): a test that needs none clears them.
+afterEach(async () => {
+  await run(f.kit.env.DB, 'UPDATE scan_staff SET disabled_at = ? WHERE org_id = ?', [
+    f.kit.clock.now(),
+    f.kit.org.id,
+  ]);
+});
 
 /** A guest inside a zone, holding a loaner, and a desk that checks the zone. */
 async function lent(typeId = loaner) {

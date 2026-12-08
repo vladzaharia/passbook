@@ -15,6 +15,7 @@ import { admitsJson } from './admits.ts';
 import { deriveContextFor } from './derive-input.ts';
 import { ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import { sessionDeviceViews } from './device-view.ts';
+import { refuseDoorSignInOff } from './door-sign-in-write.ts';
 import { kickScreen } from './live.ts';
 import { savedOfflineSettings } from './offline-policy.ts';
 import {
@@ -176,6 +177,7 @@ export async function applyScanningSessionUpdate(
       : input.accepts === null
         ? null
         : await checkAccepts(ctx, row.org_id, row.mode, input.accepts, attached);
+  refuseDoorSignInOff(input.settings);
   const settingsChanged = input.settings !== undefined || input.accepts !== undefined;
   const previousSettings = settingsChanged
     ? effectiveSessionSettings(row, null, await deriveContextFor(ctx, row.org_id, row.mode))
@@ -287,6 +289,7 @@ export async function applyScanningSessionUpdate(
     },
     now,
     ctx.log,
+    await deriveContextFor(ctx, next.org_id, next.mode),
   );
   g.add(
     audited(g, ctx, {

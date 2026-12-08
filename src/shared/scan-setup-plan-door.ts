@@ -142,7 +142,8 @@ export function planDoor(door: SetupDoor, i: number, env: DoorPlanEnv): PlannedS
   const settings: PlannedSession['settings'] = {
     ...more,
     ...(direction ? { direction } : {}),
-    staffSignIn: scanners.by === 'staff',
+    // A door never stores sign-in off (D13): only staff sets it, anyone leaves it to the derived default.
+    ...(scanners.by === 'staff' ? { staffSignIn: true } : {}),
     ...(scanners.by === 'anyone' ? { roleWithoutSignIn: scanners.as } : {}),
   };
   const sessionReader = settings.reader ?? 'none';

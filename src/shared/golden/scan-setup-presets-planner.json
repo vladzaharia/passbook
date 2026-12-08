@@ -523,7 +523,6 @@
             "settings": {
               "lookup": true,
               "showPhoto": true,
-              "staffSignIn": false,
               "roleWithoutSignIn": "desk"
             },
             "devices": [

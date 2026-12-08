@@ -98,6 +98,9 @@ export const ORG_PATHS: Partial<Record<FieldKey, string>> = {
   resultFrame: 'scan.resultFrame',
 };
 
+/** Fields whose stored `null` means "follow the level above", so it reads as unset. */
+const NULL_IS_UNSET: ReadonlySet<FieldKey> = new Set(['resultFrame']);
+
 type Level = 'org' | 'event' | 'session' | 'device' | 'template';
 const SOURCE: Record<Level, Source> = {
   org: 'org',
@@ -127,7 +130,7 @@ function levelsOf(key: FieldKey, field: FieldEntry, layers: ResolveLayers): Stor
   // An unreadable list fails closed: it admits nothing.
   if (field.intersect)
     for (const s of out) if (s.value !== undefined && !Array.isArray(s.value)) s.value = [];
-  return out.filter((s) => s.value !== undefined);
+  return out.filter((s) => s.value !== undefined && !(s.value === null && NULL_IS_UNSET.has(key)));
 }
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
