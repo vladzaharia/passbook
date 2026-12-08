@@ -70,13 +70,13 @@ describe('ScreenStageSlot', () => {
       line: budget.LINE_UNITS,
       floor: budget.LINE_FLOOR_DEVICE_PX,
     });
-    for (const [h, dpr] of [
+    const cases: [number, number][] = [
       [72, 1],
       [72, 2],
       [400, 3],
       [10, 1],
-    ])
-      expect(slotStroke(h, dpr)).toBe(budget.sceneStroke(h, dpr));
+    ];
+    for (const [h, dpr] of cases) expect(slotStroke(h, dpr)).toBe(budget.sceneStroke(h, dpr));
   });
 
   it('loads nothing when off or under reduced motion, and reports why', () => {
