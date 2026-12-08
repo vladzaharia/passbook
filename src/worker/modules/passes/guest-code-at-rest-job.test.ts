@@ -132,6 +132,109 @@ describe('convertGuestCodesAtRest', () => {
     expect(await flag()).not.toBeNull();
   });
 
+  /** A copy of the template's version under `version`, its guest role renamed to `field`. */
+  async function renamedTemplateVersion(version: string, field: string) {
+    await run(
+      db(),
+      `INSERT INTO template_versions (template_id, version, manifest, pass_json, assets, report, created_at)
+       SELECT template_id, ?, json_set(manifest, '$.scan.roles.guestCode', ?), pass_json, assets, report, created_at
+       FROM template_versions WHERE template_id = ? LIMIT 1`,
+      [version, field, tpl],
+    );
+  }
+
+  /** An extra history row of the pass on `templateVersion` holding `value` in `field`. */
+  async function oldVersion(
+    passId: string,
+    templateVersion: string | null,
+    field: string,
+    value: string,
+  ) {
+    await run(
+      db(),
+      `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+       SELECT pass_id, version + 100, COALESCE(?, template_version), json_set('{}', '$."' || ? || '"', ?),
+         json_set(pass_json, '$.note', 'seen ' || ? || ' here'), cause, created_at
+       FROM pass_versions WHERE pass_id = ? LIMIT 1`,
+      [templateVersion, field, value, value, passId],
+    );
+  }
+
+  const oldRow = (passId: string) =>
+    first<{ personalization: string; pass_json: string }>(
+      db(),
+      'SELECT personalization, pass_json FROM pass_versions WHERE pass_id = ? AND version >= 100',
+      [passId],
+    );
+  const resetFlag = () =>
+    run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [GUEST_AT_REST_DONE]);
+
+  it('scrubs an older version by the field its own template version named', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await renamedTemplateVersion('renamed-field', 'oldNo');
+    await oldVersion(pass.id, 'renamed-field', 'oldNo', 'RENAMED1');
+    await convertGuestCodesAtRest(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    expect(JSON.stringify(await oldRow(pass.id))).not.toContain('RENAMED1');
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('scrubs an older version whose template version had a role the template dropped later', async () => {
+    await resetFlag();
+    const bare = await kit.scanTemplate('Bare card', { actions: [CHECK_IN], access: ACCESS });
+    const pass = await kit.scanPass(bare, { plan: 'guest' });
+    await run(
+      db(),
+      `INSERT INTO template_versions (template_id, version, manifest, pass_json, assets, report, created_at)
+       SELECT template_id, 'had-role', json_set(manifest, '$.scan.roles.guestCode', 'memberNo'), pass_json,
+         assets, report, created_at FROM template_versions WHERE template_id = ? LIMIT 1`,
+      [bare],
+    );
+    await oldVersion(pass.id, 'had-role', 'memberNo', 'DROPPED1');
+    await convertGuestCodesAtRest(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    expect(JSON.stringify(await oldRow(pass.id))).not.toContain('DROPPED1');
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('blanks a short value in its field alone, leaving other text', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await oldVersion(pass.id, null, 'memberNo', 'ab1');
+    await convertGuestCodesAtRest(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    const old = await oldRow(pass.id);
+    expect(JSON.parse(old?.personalization ?? '{}').memberNo).toBe('');
+    expect(old?.pass_json).toContain('seen ab1 here');
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('puts the mark in the field of a pass that holds both plaintext and a seal', async () => {
+    await resetFlag();
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const owner = { id: pass.id, orgId: kit.org.id };
+    const code = await guestCodeOf(kit.env, owner);
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', ?) WHERE id = ?",
+      [code, pass.id],
+    );
+    await run(
+      db(),
+      "UPDATE pass_versions SET personalization = json_set(personalization, '$.memberNo', ?) WHERE pass_id = ?",
+      [code, pass.id],
+    );
+    await convertGuestCodesAtRest(createJobContext(kit.env, 'test', { clock: kit.clock }));
+    const row = await first<{ personalization: string }>(
+      db(),
+      'SELECT personalization FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(JSON.parse(row?.personalization ?? '{}').memberNo).toBe(GUEST_CODE_SENTINEL);
+    expect(await texts(pass.id)).not.toContain(code);
+    expect(await sealRows(pass.id)).toHaveLength(1);
+    expect(await guestCodeOf(kit.env, owner)).toBe(code);
+    expect(await flag()).not.toBeNull();
+  });
+
   it('is a no-op on a rerun', async () => {
     await run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [
       GUEST_AT_REST_DONE,

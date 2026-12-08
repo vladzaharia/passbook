@@ -12,18 +12,23 @@ import type { PreparedConversion } from './repo-scan-code-at-rest.ts';
 
 type Db = D1Database;
 
-/** The template's guest field, from the manifest of the pass's template version. */
-const FIELD = "json_extract(tv.manifest, '$.scan.roles.guestCode')";
-const PATH = `'$."' || ${FIELD} || '"'`;
-/** True when the input in `column` holds plaintext in the guest field: a text that is neither empty nor the mark. */
-const plain = (column: string) =>
-  `(json_type(${column}, ${PATH}) = 'text' AND json_extract(${column}, ${PATH}) NOT IN ('', '${GUEST_CODE_SENTINEL}'))`;
+const FIELD_OF = (manifest: string) => `json_extract(${manifest}, '$.scan.roles.guestCode')`;
+/** True when the input in `column` holds plaintext in the guest field `field`: a text that is neither empty nor the mark. */
+const plain = (column: string, field: string) =>
+  `(json_type(${column}, '$."' || ${field} || '"') = 'text' AND json_extract(${column}, '$."' || ${field} || '"') NOT IN ('', '${GUEST_CODE_SENTINEL}'))`;
 
-/** A pass whose input, or an unpurged version's input, still holds plaintext in its template's guest field. */
-const DIRTY = `passes q JOIN template_versions tv ON tv.template_id = q.template_id
-  AND tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
-  WHERE ${FIELD} IS NOT NULL AND (${plain('q.personalization')} OR EXISTS (
-    SELECT 1 FROM pass_versions pv WHERE pv.pass_id = q.id AND pv.purged_at IS NULL AND ${plain('pv.personalization')}))`;
+/**
+ * A pass whose input holds plaintext in its template's guest field, or one of whose unpurged versions holds
+ * plaintext in the guest field of that version's own template version.
+ */
+const DIRTY = `passes q WHERE (EXISTS (
+    SELECT 1 FROM template_versions tv WHERE tv.template_id = q.template_id
+      AND tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
+      AND ${FIELD_OF('tv.manifest')} IS NOT NULL AND ${plain('q.personalization', FIELD_OF('tv.manifest'))})
+  OR EXISTS (
+    SELECT 1 FROM pass_versions pv JOIN template_versions vt ON vt.template_id = q.template_id AND vt.version = pv.template_version
+    WHERE pv.pass_id = q.id AND pv.purged_at IS NULL
+      AND ${FIELD_OF('vt.manifest')} IS NOT NULL AND ${plain('pv.personalization', FIELD_OF('vt.manifest'))}))`;
 
 /** The next page of passes still holding a plaintext guest code, after `after` in id order. */
 export async function unsealedGuestPage(db: Db, after: string, limit: number): Promise<string[]> {
@@ -105,20 +110,31 @@ export const pendingJsonSet = (json: string | null): { pending_pass_json?: strin
 
 export interface VersionTexts {
   version: number;
+  /** The guest field of this version's own template version, null when it has none. */
+  field: string | null;
   personalization: string;
   json: string | null;
 }
 
-/** Every unpurged version's input and JSON. */
+/** Every unpurged version's input and JSON, with the guest field of its own template version. */
 export async function versionTexts(db: Db, passId: string): Promise<VersionTexts[]> {
-  const rows = await all<{ version: number; personalization: string; pass_json: string | null }>(
+  const rows = await all<{
+    version: number;
+    personalization: string;
+    pass_json: string | null;
+    field: string | null;
+  }>(
     db,
-    `SELECT version, personalization, pass_json FROM pass_versions
-     WHERE pass_id = ? AND purged_at IS NULL ORDER BY version`,
+    `SELECT pv.version, pv.personalization, pv.pass_json, ${FIELD_OF('vt.manifest')} AS field
+     FROM pass_versions pv
+     JOIN passes q ON q.id = pv.pass_id
+     LEFT JOIN template_versions vt ON vt.template_id = q.template_id AND vt.version = pv.template_version
+     WHERE pv.pass_id = ? AND pv.purged_at IS NULL ORDER BY pv.version`,
     [passId],
   );
   return rows.map((r) => ({
     version: r.version,
+    field: r.field,
     personalization: r.personalization,
     json: r.pass_json,
   }));

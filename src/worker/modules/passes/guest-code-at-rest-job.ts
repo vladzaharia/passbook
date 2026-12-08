@@ -57,6 +57,11 @@ const replaced = (text: string, code: string, to: string): string => {
   return JSON.stringify(mapStrings(JSON.parse(text), (s) => s.replace(pattern, () => to)));
 };
 
+/** Blanking by value (removing it from other text) applies only to values at least this long. */
+const MIN_BY_VALUE = 6;
+const inText = (text: string, value: string, to: string) =>
+  value.length >= MIN_BY_VALUE ? replaced(text, value, to) : text;
+
 /** The plaintext in a stored input's guest field, or null when it is empty, the mark or not text. */
 function plainOf(input: Personalization, field: string): string | null {
   const value = input[field];
@@ -64,21 +69,20 @@ function plainOf(input: Personalization, field: string): string | null {
 }
 
 /**
- * One stored version rewritten: its guest field is emptied, field by field, and its JSON loses that value
- * (the pass's own code, when sealed, becomes the mark). Null when it holds no plaintext.
+ * One stored version rewritten: the guest field of its own template version is emptied, field by field, and
+ * its JSON loses that value when it is long enough to tell apart (the pass's own code, when sealed, becomes the mark). Null when it holds no plaintext.
  */
-function scrubVersion(
-  v: VersionTexts,
-  field: string,
-  to: (value: string) => string,
-): VersionTexts | null {
+function scrubVersion(v: VersionTexts, to: (value: string) => string): VersionTexts | null {
+  const field = v.field;
+  if (field === null) return null;
   const input = JSON.parse(v.personalization) as Personalization;
   const value = plainOf(input, field);
   if (value === null) return null;
   return {
     version: v.version,
+    field,
     personalization: JSON.stringify({ ...input, [field]: to(value) }),
-    json: v.json === null ? null : replaced(v.json, value, to(value)),
+    json: v.json === null ? null : inText(v.json, value, to(value)),
   };
 }
 
@@ -96,19 +100,18 @@ async function planOf(
   if (!row) return undefined;
   const template = await resolveTemplate(ctx, row.orgId, row.templateId, row.templateVersion);
   const field = template.manifest.scan?.roles?.guestCode;
-  if (!field) return undefined;
   try {
-    const code = plainOf(row.personalization, field);
+    const code = field ? plainOf(row.personalization, field) : null;
     const digest = code ? await guestCodeDigest(ctx.env, row.orgId, row.mode, code) : '';
     const sealed = code !== null && (await hasGuestSealRow(db, id));
     const live =
       code !== null &&
       !sealed &&
       (await hasGuestDigestRow(db, { id, orgId: row.orgId, mode: row.mode }, digest));
-    // The pass's own code becomes the mark when it is sealed here; every other plaintext is emptied.
-    const to = (value: string) => (live && value === code ? GUEST_CODE_SENTINEL : '');
+    // The pass's own code becomes the mark when it has a seal; every other plaintext is emptied.
+    const to = (value: string) => ((live || sealed) && value === code ? GUEST_CODE_SENTINEL : '');
     const versions = (await versionTexts(db, id))
-      .map((v) => scrubVersion(v, field, to))
+      .map((v) => scrubVersion(v, to))
       .filter((v): v is VersionTexts => v !== null);
     if (code === null && versions.length === 0) return undefined;
     return {
@@ -119,12 +122,12 @@ async function planOf(
       version: row.version,
       personalization: JSON.stringify({
         ...row.personalization,
-        ...(code === null ? {} : { [field]: to(code) }),
+        ...(code === null || !field ? {} : { [field]: to(code) }),
       }),
       pendingPassJson:
         row.pendingPassJson === null || code === null
           ? null
-          : replaced(row.pendingPassJson, code, to(code)),
+          : inText(row.pendingPassJson, code, to(code)),
       versions,
       seal: live
         ? await sealGuestCode(ctx.env, code as string, { passId: id, orgId: row.orgId, digest })
