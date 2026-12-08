@@ -15,6 +15,8 @@ export const CHILD_NEVER: readonly ApiScope[] = [
   'api-keys:write',
   'scans:write',
   ...CREDENTIAL_SCOPES,
+  // Ticked on purpose on one key: a child never inherits it.
+  'screen-art:write',
   // Bound to one connection when minted: a child cannot be.
   'zapier:hooks',
   // These act as the key's creator, and a child has none.
