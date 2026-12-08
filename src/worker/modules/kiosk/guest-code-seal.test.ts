@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { createApp } from '../../app.ts';
 import { all, first } from '../../platform/db.ts';
 import { GUEST_CODE_PREFIX, GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
@@ -8,7 +9,6 @@ import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 
 /** The migration that adds the seal table: named once so a renumber touches one line. */
 const SEAL_MIGRATION = '0598_kiosk_guest_code_seals';

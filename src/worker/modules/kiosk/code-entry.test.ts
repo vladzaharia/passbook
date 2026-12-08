@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { makeOrg, makeScanner, setLimit } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
@@ -6,7 +7,6 @@ import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { ORG_CODE_MISSES_PER_DAY, ORG_CODE_MISSES_PER_HOUR } from './code-caps.ts';
 import { LOCK_MS } from './device-lock.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { RESPONSE_FLOOR_MS } from './lookup-floor.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 

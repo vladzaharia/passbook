@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;

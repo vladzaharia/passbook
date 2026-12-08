@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const boom = vi.hoisted(() => ({ on: false }));

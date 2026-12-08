@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
@@ -9,7 +10,6 @@ import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
 import { ACTOR_ROTATES } from './guest-code-limits.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;

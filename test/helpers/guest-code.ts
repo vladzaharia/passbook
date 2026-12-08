@@ -1,5 +1,5 @@
-import { revealGuestCode } from '../passes/guest-code-seal.ts';
-import { readGuestCodeSeal } from '../passes/repo-guest-code-seal.ts';
+import { revealGuestCode } from '../../src/worker/modules/passes/guest-code-seal.ts';
+import { readGuestCodeSeal } from '../../src/worker/modules/passes/repo-guest-code-seal.ts';
 
 /** The code a guest pass was issued or rotated with: the plaintext lives only in its seal. */
 export async function guestCodeOf(

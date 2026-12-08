@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import { bump } from '../../platform/counters.ts';
@@ -6,7 +7,6 @@ import type { AppEnv } from '../../platform/env.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { ENQUEUE_MS, handleKioskHostNotice, notifyHost } from './host-notice.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { insertHost } from './repo-hosts.ts';

@@ -1,10 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { codeOf } from '../scan/test-kit.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let tpl: string;

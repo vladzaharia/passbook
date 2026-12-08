@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
@@ -13,7 +14,6 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
 import { sweepGuestCodes } from './guest-code-jobs.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
