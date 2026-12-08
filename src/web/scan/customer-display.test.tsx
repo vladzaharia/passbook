@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DisplayPageHelloSchema } from '../../shared/contracts/customer-display-bridge.ts';
 import { CustomerDisplayPage, DISPLAY_PAGE_HELLO } from './customer-display.tsx';
+import { registerPageShell, resetPageShell } from './platform/page-shell.ts';
 import { sound } from './sound/player.ts';
 
 afterEach(() => {
@@ -111,6 +112,67 @@ describe('customer display level 2', () => {
       });
     return { ...view, send };
   };
+
+  it('dims through the overlay only: a role page never offers the shell', async () => {
+    const sent: unknown[] = [];
+    registerPageShell(
+      {
+        has: () => true,
+        brightness: (...args) => {
+          sent.push(args);
+          return Promise.resolve({ ok: true });
+        },
+      },
+      () => undefined,
+    );
+    const { send } = setup();
+    await send({ status: 'ready', revision: 1, view: null, screenInfo: info });
+    expect(sent).toEqual([]);
+    expect(document.querySelector<HTMLElement>('[data-screen-dim]')?.style.opacity).toBe('0.2');
+    resetPageShell();
+  });
+
+  it('reads sleep hours on the message zone', async () => {
+    vi.useFakeTimers({
+      now: Date.parse('2026-12-08T16:00:00Z'),
+      toFake: ['setTimeout', 'clearTimeout', 'Date'],
+    });
+    const brightness = {
+      modules: [],
+      brightness: {
+        idleAfterMin: 1,
+        sleep: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' }],
+      },
+    };
+    const { container, send } = setup();
+    await send({
+      status: 'ready',
+      revision: 1,
+      view: null,
+      screenInfo: info,
+      display: brightness,
+      timeZone: 'Asia/Tokyo',
+    });
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(container.querySelector('[data-testid="mq-sleep"]')).not.toBeNull();
+    vi.useRealTimers();
+    cleanup();
+    const other = setup();
+    vi.useFakeTimers({
+      now: Date.parse('2026-12-08T16:00:00Z'),
+      toFake: ['setTimeout', 'clearTimeout', 'Date'],
+    });
+    await other.send({
+      status: 'ready',
+      revision: 1,
+      view: null,
+      screenInfo: info,
+      display: brightness,
+    });
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(other.container.querySelector('[data-testid="mq-sleep"]')).toBeNull();
+    vi.useRealTimers();
+  });
 
   it('draws the seal on a verified entry when the door shows the mark', async () => {
     const { container, send } = setup();

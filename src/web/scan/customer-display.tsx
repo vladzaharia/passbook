@@ -26,6 +26,7 @@ interface CustomerDisplayBridge {
   view?: DisplayMessage['view'];
   screenInfo?: DisplayMessage['screenInfo'];
   display?: DisplayMessage['display'];
+  timeZone?: DisplayMessage['timeZone'];
   onmessage: ((event: { data: string }) => void) | null;
   /** The shell's hello channel; absent on older shells. */
   hello?: (value: unknown) => void;
@@ -51,6 +52,7 @@ interface DisplayState {
   view: DisplayMessage['view'];
   screenInfo: DisplayMessage['screenInfo'];
   display: DisplayMessage['display'];
+  timeZone: DisplayMessage['timeZone'];
 }
 
 const fromMessage = (m: DisplayMessage, current: DisplayState | null): DisplayState => ({
@@ -61,6 +63,7 @@ const fromMessage = (m: DisplayMessage, current: DisplayState | null): DisplaySt
   view: m.view ?? null,
   screenInfo: m.screenInfo === undefined ? current?.screenInfo : m.screenInfo,
   display: m.display === undefined ? current?.display : m.display,
+  timeZone: m.timeZone ?? current?.timeZone,
 });
 
 export function CustomerDisplayPage() {
@@ -72,6 +75,7 @@ export function CustomerDisplayPage() {
     view: null,
     screenInfo: undefined,
     display: undefined,
+    timeZone: undefined,
   });
   useEffect(() => {
     const bridge = window.PassBookCustomerDisplay;
@@ -98,6 +102,7 @@ export function CustomerDisplayPage() {
       view: bridge.view,
       screenInfo: bridge.screenInfo,
       display: bridge.display,
+      timeZone: bridge.timeZone,
     });
     if (initial.success) setDisplay((current) => fromMessage(initial.data, current));
     return () => {
@@ -117,12 +122,14 @@ export function CustomerDisplayPage() {
     : { preset: undefined, vstyle: undefined, edge: undefined };
   const drawn = usePreset(look.preset, !look.vstyle);
   const view = display.view;
+  const zone = display.timeZone ?? DEFAULT_TIME_ZONE;
   return (
     <MarqueeScreen
       preset={drawn}
       vstyle={look.vstyle}
       edge={look.edge}
-      {...viewExtras(view, DEFAULT_TIME_ZONE)}
+      {...viewExtras(view, zone)}
+      timeZone={zone}
       tone={toneOfStatus(display.status)}
       replay={display.revision}
       brandName={brandName}

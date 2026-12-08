@@ -144,13 +144,15 @@ export function LiveScreen({
     return () => resolvedPreset.set(null);
   }, [customer, drawn]);
 
+  const zone = session.scanner?.timeZone ?? DEFAULT_TIME_ZONE;
   if (customer)
     return (
       <MarqueeScreen
         preset={drawn}
         vstyle={look.vstyle}
         edge={look.edge}
-        {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
+        {...viewExtras(view, zone)}
+        timeZone={zone}
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         readId={latestId}
