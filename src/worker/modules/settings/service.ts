@@ -1,5 +1,9 @@
 import type { z } from 'zod';
-import { OrgSettingsSchema, PlatformSettingsSchema } from '../../../shared/contracts/settings.ts';
+import {
+  OrgSettingsReadSchema,
+  type OrgSettingsSchema,
+  PlatformSettingsSchema,
+} from '../../../shared/contracts/settings.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { ORG_WEBSITE_INVALID } from '../../../shared/copy/org-website.ts';
 import { checkFromName } from '../../../shared/email-from-name.ts';
@@ -41,7 +45,7 @@ export type OrgSettings = z.infer<typeof OrgSettingsSchema>;
 const CACHE_TTL_MS = 5000;
 const cache = new WeakMap<
   D1Database,
-  Map<string, { at: number; values: Record<string, unknown> }>
+  Map<string, { at: number; values: Record<string, unknown>; rows: SettingRow[] }>
 >();
 
 /** Drops cached settings for this isolate (tests, and after every write). */
@@ -49,22 +53,46 @@ export function clearSettingsCache(db?: D1Database): void {
   if (db) cache.delete(db);
 }
 
-async function readScope(ctx: ServiceContext, scope: string): Promise<Record<string, unknown>> {
+async function readScopeEntry(ctx: ServiceContext, scope: string) {
   const now = ctx.clock.now();
   const byScope = cache.get(ctx.env.DB) ?? new Map();
   cache.set(ctx.env.DB, byScope);
   const hit = byScope.get(scope);
-  if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return hit.values;
-  const values = validStored(ctx, scope, await readScopeRows(ctx.env.DB, scope));
-  byScope.set(scope, { at: now, values });
-  return values;
+  if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return hit;
+  const rows = await readScopeRows(ctx.env.DB, scope);
+  const entry = { at: now, values: validStored(ctx, scope, rows), rows };
+  byScope.set(scope, entry);
+  return entry;
 }
 
-/** The org's settings read as a batch statement, or null while a fresh cached value exists. */
+async function readScope(ctx: ServiceContext, scope: string): Promise<Record<string, unknown>> {
+  return (await readScopeEntry(ctx, scope)).values;
+}
+
+/** The org's stored rows as written (cached like its settings), for a reader that must see an unreadable value. */
+export async function getOrgScopeRows(ctx: ServiceContext, orgId: string): Promise<SettingRow[]> {
+  return (await readScopeEntry(ctx, `org:${orgId}`)).rows;
+}
+
+/** The org's stored rows read from D1 now, and cached: for a reader that cannot trust another isolate's write has cleared its entry. */
+export async function getOrgScopeRowsFresh(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<SettingRow[]> {
+  cache.get(ctx.env.DB)?.delete(`org:${orgId}`);
+  return getOrgScopeRows(ctx, orgId);
+}
+
+/**
+ * The org's settings read as a batch statement, or null while a fresh cached value exists. `always`
+ * skips the cache check: another isolate's write is not seen here until the entry expires.
+ */
 export function orgSettingsStmtIfCold(
   ctx: ServiceContext,
   orgId: string,
+  always = false,
 ): D1PreparedStatement | null {
+  if (always) return orgSettingsStmt(ctx.env.DB, orgId);
   const hit = cache.get(ctx.env.DB)?.get(`org:${orgId}`);
   const now = ctx.clock.now();
   if (hit && now >= hit.at && now - hit.at < CACHE_TTL_MS) return null;
@@ -76,10 +104,8 @@ export function primeOrgSettings(ctx: ServiceContext, orgId: string, result: D1R
   const scope = `org:${orgId}`;
   const byScope = cache.get(ctx.env.DB) ?? new Map();
   cache.set(ctx.env.DB, byScope);
-  byScope.set(scope, {
-    at: ctx.clock.now(),
-    values: validStored(ctx, scope, result.results as SettingRow[]),
-  });
+  const rows = result.results as SettingRow[];
+  byScope.set(scope, { at: ctx.clock.now(), values: validStored(ctx, scope, rows), rows });
 }
 
 /** Stored values that still pass their schema; unknown or invalid ones fall back to the default. */
@@ -92,7 +118,7 @@ function validStored(
   const values: Record<string, unknown> = {};
   for (const row of rows) {
     const def = registry.get(row.key);
-    const parsed = def?.schema.safeParse(JSON.parse(row.value));
+    const parsed = def?.read.safeParse(JSON.parse(row.value));
     if (parsed?.success) values[row.key] = parsed.data;
     else if (ctx)
       ctx.log.warn('settings.invalid_stored_value', {
@@ -117,7 +143,7 @@ export async function getPlatformSettings(ctx: ServiceContext): Promise<Platform
 }
 
 export async function getOrgSettings(ctx: ServiceContext, orgId: string): Promise<OrgSettings> {
-  return OrgSettingsSchema.parse(await readScope(ctx, `org:${orgId}`));
+  return OrgSettingsReadSchema.parse(await readScope(ctx, `org:${orgId}`)) as OrgSettings;
 }
 
 async function assertScope(ctx: ServiceContext, scope: string): Promise<void> {

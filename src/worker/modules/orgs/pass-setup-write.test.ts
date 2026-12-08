@@ -288,6 +288,22 @@ describe('PATCH pass-setup: dry run and apply', () => {
     expect(await count()).toEqual(before);
   });
 
+  it('a dry run still answers when a stored customer word was banned later', async () => {
+    await run(
+      api.rig.db,
+      'INSERT INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, ?, ?, NULL, 1)',
+      [
+        `org:${orgId}`,
+        'screen.customer.verdict',
+        JSON.stringify({ slots: { in: { word: 'Denied' } } }),
+      ],
+    );
+    clearSettingsCache(api.rig.db);
+    const res = await patch({ channels: { mobile: 'allowed' } }, { dryRun: true });
+    expect(res.status).toBe(200);
+    expect(res.json.dryRun).toBe(true);
+  });
+
   it('a change that does nothing writes nothing', async () => {
     const res = await patch({ channels: { mobile: 'allowed' }, brand: { accent: null } });
     expect(res.status).toBe(200);

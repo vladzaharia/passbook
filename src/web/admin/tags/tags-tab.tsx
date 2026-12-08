@@ -158,7 +158,14 @@ function Inventory({
     {
       id: 'keyedOn',
       header: KEY_UI_COPY.keyedOn,
-      cell: ({ row }) => keyedOnText(row.original),
+      cell: ({ row }) => {
+        const text = keyedOnText(row.original);
+        return text ? (
+          <span title={text} className="line-clamp-2 whitespace-normal break-words">
+            {text}
+          </span>
+        ) : null;
+      },
     },
     {
       id: 'used',

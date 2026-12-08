@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { cn } from '../../lib/cn.ts';
 import { formatCount } from '../../lib/format.ts';
 import { BELOW_LG, useMediaQuery } from '../../lib/media.ts';
 import { Banner } from '../banner.tsx';
@@ -47,6 +48,8 @@ export interface SettingsSheetProps {
   onDiscard: () => void;
   /** A 409: "Changed elsewhere · Reload". */
   conflict?: { onReload: () => void };
+  /** Drawn inside a Sheet: one column with the preview on top, and the save bar sticks to the sheet. */
+  contained?: boolean;
 }
 
 /**
@@ -76,8 +79,10 @@ export function SettingsSheet({
   onSave,
   onDiscard,
   conflict,
+  contained,
 }: SettingsSheetProps) {
-  const compact = useMediaQuery(BELOW_LG);
+  const below = useMediaQuery(BELOW_LG);
+  const compact = below && !contained;
   const [open, setOpen] = useState(false);
   const guard = useUnsavedChangesGuard(dirty);
   // A security group is the SecurityCard's: it is never overridden, reset or counted here.
@@ -86,7 +91,10 @@ export function SettingsSheet({
   const anyOwned = shown.some((g) => g.source === view.level);
   return (
     // The bottom padding is the SaveBar's height, always reserved, so the bar never covers a row.
-    <div className="flex min-w-0 flex-col gap-4 pb-24" data-settings-sheet={view.kind}>
+    <div
+      className={cn('flex min-w-0 flex-col gap-4', !contained && 'pb-24')}
+      data-settings-sheet={view.kind}
+    >
       <UnsavedChangesDialog blocker={guard} />
       {conflict ? (
         <Banner
@@ -118,7 +126,8 @@ export function SettingsSheet({
           </Sheet>
         </>
       ) : null}
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      {contained && preview ? <div className="min-w-0">{preview}</div> : null}
+      <div className={cn('grid min-w-0 gap-6', !contained && 'lg:grid-cols-[minmax(0,1fr)_24rem]')}>
         <div className="flex min-w-0 flex-col divide-y divide-border">
           {look ? <div className="py-4">{look}</div> : null}
           {shown.map((group) => {
@@ -155,13 +164,14 @@ export function SettingsSheet({
           ) : null}
           {security ? <div className="py-4">{security}</div> : null}
         </div>
-        {!compact && preview ? (
+        {!compact && !contained && preview ? (
           <aside className="hidden min-w-0 lg:block">
             <div className="sticky top-20">{preview}</div>
           </aside>
         ) : null}
       </div>
       <SaveBar
+        contained={contained}
         dirty={dirty}
         saving={saving}
         onSave={onSave}
