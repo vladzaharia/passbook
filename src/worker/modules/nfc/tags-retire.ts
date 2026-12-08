@@ -39,7 +39,10 @@ export async function retireTags(
   const sel: RetireSelection =
     'keyedBy' in input ? { keyedBy: input.keyedBy } : { tagIds: [...new Set(input.tagIds)] };
   // All or nothing: an id that is not this org's tag in this mode refuses the whole request.
-  if ('tagIds' in sel && (await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds)) !== sel.tagIds.length)
+  if (
+    'tagIds' in sel &&
+    (await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds)) !== sel.tagIds.length
+  )
     throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
   const ids = await activeToRetire(ctx.env.DB, orgId, mode, sel, RETIRE_CHUNK);
   if (ids.length > 0) {

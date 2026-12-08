@@ -103,11 +103,12 @@ export function useKeyedCount(orgId: string, deviceId: string | undefined) {
 
 /** A retire loop that stopped: how many tags it had already retired, and why. */
 export class RetireStoppedError extends UserMessageError {
-  constructor(
-    readonly done: number,
-    readonly reason: unknown,
-  ) {
+  readonly done: number;
+  readonly reason: unknown;
+  constructor(done: number, reason: unknown) {
     super(reason instanceof Error ? reason.message : KEY_UI_COPY.retireStopped);
+    this.done = done;
+    this.reason = reason;
   }
 }
 
