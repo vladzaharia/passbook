@@ -80,7 +80,7 @@ export async function deleteExpiredGuestCodes(
   return result.changes;
 }
 
-/** The pass a live code opens, or null: an expired row is as good as none. */
+/** The pass a live code opens, or null: an expired row, or one the pass's seal no longer names, is as good as none. */
 export async function passIdOfGuestCode(
   db: D1Database,
   orgId: string,
@@ -90,8 +90,10 @@ export async function passIdOfGuestCode(
 ): Promise<string | null> {
   const row = await first<{ pass_id: string }>(
     db,
-    `SELECT pass_id FROM pass_guest_codes
-     WHERE org_id = ? AND mode = ? AND code_digest = ? AND expires_at > ?`,
+    `SELECT c.pass_id FROM pass_guest_codes c
+     WHERE c.org_id = ? AND c.mode = ? AND c.code_digest = ? AND c.expires_at > ?
+       AND EXISTS (SELECT 1 FROM pass_guest_code_seals s
+                   WHERE s.pass_id = c.pass_id AND s.org_id = c.org_id AND s.code_digest = c.code_digest)`,
     [orgId, mode, digest, now],
   );
   return row?.pass_id ?? null;
