@@ -72,7 +72,8 @@ describe('save bodies', () => {
   it('setup: a first word is {word}, a stored bare string is normalised, and it parses', () => {
     const stored = { customer: { verdict: { slots: { out: 'Bye' } } } };
     const owned = viewOf('setup', [group('words', 'setup', { out: 'Bye' })]);
-    const body = setupBody(SETUP, owned, edit(['words', { in: 'Hello', out: 'Bye' }]), stored);
+    const body = setupBody(SETUP, owned, edit(['words', { in: 'Hello', out: 'Bye' }]), stored, 5);
+    expect(body.revision).toBe(5);
     const slots = ((body.settings?.display ?? {}) as { customer: { verdict: { slots: unknown } } })
       .customer.verdict.slots;
     expect(slots).toEqual({ in: { word: 'Hello' }, out: { word: 'Bye' } });

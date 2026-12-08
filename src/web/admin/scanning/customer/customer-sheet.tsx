@@ -24,13 +24,7 @@ import { Skeleton } from '@/web/ui/skeleton.tsx';
 import { scanningKeys } from '../queries.ts';
 import { useUpdateScanner } from '../scanner-api.ts';
 import { useUpdateSession, useUpdateSessionDevice } from '../sessions/api.ts';
-import {
-  type CustomerAt,
-  customerKeys,
-  getCustomerView,
-  useCustomerPresets,
-  useCustomerView,
-} from './api.ts';
+import { type CustomerAt, customerKeys, useCustomerPresets, useCustomerView } from './api.ts';
 import { ModulesFields, VerdictFields } from './customer-editors.tsx';
 import { RoutesFields, TimingFields, WordsFields } from './customer-editors-text.tsx';
 import {
@@ -124,10 +118,7 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
     if (rowRevision !== base.revision) return stale();
     try {
       if (at.level === 'setup') {
-        // The scanner PATCH carries no revision, so a changed level is caught by reading it again.
-        const fresh = await getCustomerView(at);
-        if (fresh.revision !== base.revision) return stale();
-        await updateScanner.mutateAsync(setupBody(at, base, draft, stored));
+        await updateScanner.mutateAsync(setupBody(at, base, draft, stored, rowRevision));
       } else if (at.level === 'device')
         await updateDevice.mutateAsync(deviceBody(at, base, draft, stored, rowRevision));
       else await updateSession.mutateAsync(sessionBody(at, base, draft, stored, rowRevision));

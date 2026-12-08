@@ -205,9 +205,10 @@ export function setupBody(
   base: SettingsView,
   draft: CustomerDraft,
   stored: unknown,
+  revision: number,
 ): SetupBody {
   const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
-  return { settings: { display: { ...asRecord(stored), customer } } } as SetupBody;
+  return { settings: { display: { ...asRecord(stored), customer } }, revision } as SetupBody;
 }
 
 export function deviceBody(

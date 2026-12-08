@@ -160,6 +160,7 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
                   at={{ level: 'setup', deviceId: s.id }}
                   name={s.name}
                   stored={s.settings.display}
+                  revision={s.revision}
                 />
               ) : null}
               {revoked || !movable ? null : pair}

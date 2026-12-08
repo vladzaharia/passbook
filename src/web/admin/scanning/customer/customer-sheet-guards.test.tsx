@@ -3,11 +3,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MARQUEE_PRESETS } from '@/shared/contracts/scan-customer-display.ts';
 import type { SettingsViewRead } from '@/shared/contracts/scan-settings-view.ts';
+import { ApiError } from '@/web/lib/errors.ts';
 import { renderInRouter } from '@/web/ui/settings/kit-test-utils.tsx';
 
 const state = vi.hoisted(() => ({
   view: undefined as unknown,
-  fresh: undefined as unknown,
+  getView: vi.fn(),
   items: [] as unknown[],
   presetsFail: false,
   updateScanner: vi.fn(),
@@ -30,7 +31,7 @@ vi.mock('./api.ts', async (orig) => ({
     error: new Error('down'),
     refetch: vi.fn(),
   }),
-  getCustomerView: () => Promise.resolve(state.fresh),
+  getCustomerView: state.getView,
 }));
 vi.mock('../scanner-api.ts', () => ({
   useUpdateScanner: () => ({ isPending: false, mutateAsync: state.updateScanner }),
@@ -110,23 +111,26 @@ describe('CustomerSheet stale saves', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^save/i }));
   };
 
-  it('does not write a setup level that changed since it was read', async () => {
+  it('sends the setup revision it was read with and does not read the view again', async () => {
     state.view = view('setup', 3, [timing]);
-    state.fresh = view('setup', 4, [timing]);
-    await mount(SETUP);
-    await edit();
-    expect(await screen.findByText(/changed elsewhere/i)).toBeTruthy();
-    expect(state.updateScanner).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
-    expect(state.refetch).toHaveBeenCalled();
-  });
-
-  it('writes a setup level that is unchanged', async () => {
-    state.view = view('setup', 3, [timing]);
-    state.fresh = view('setup', 3, [timing]);
+    state.getView.mockClear();
     await mount(SETUP);
     await edit();
     await waitFor(() => expect(state.updateScanner).toHaveBeenCalled());
+    expect(state.updateScanner.mock.calls[0]?.[0].revision).toBe(3);
+    expect(state.getView).not.toHaveBeenCalled();
+  });
+
+  it('shows the changed-elsewhere state when the setup save is refused with 409', async () => {
+    state.view = view('setup', 3, [timing]);
+    state.updateScanner.mockRejectedValue(
+      new ApiError({ status: 409, code: 'SCANNER_CHANGED', title: 'Changed' }),
+    );
+    await mount(SETUP);
+    await edit();
+    expect(await screen.findByText(/changed elsewhere/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+    expect(state.refetch).toHaveBeenCalled();
   });
 
   it('sends the read revision on a session save', async () => {
