@@ -47,12 +47,20 @@ for (const transport of ['ios-builtin', 'android-builtin', 'usb'] as const) {
       expect(job.state).toBe('pending');
       const overlay = page.getByTestId('scan-key-overlay');
       if (transport === 'usb') {
-        // The bridge arms nothing before the card (it arms `program` only after keyings), so the working
-        // overlay is the signal that it is waiting for one: this card is its own, not the scan loop's.
-        await expect(overlay).toBeVisible();
-        await shell.present();
+        // The overlay shows on claim, possibly before the bridge waits for a card, so one present can be
+        // lost: present again until the keyings response has settled.
+        let settled = false;
+        void keyings.then(
+          () => {
+            settled = true;
+          },
+          () => {
+            settled = true;
+          },
+        );
         await expect(async () => {
-          expect((await shell.ops()).some((o) => o.op === 'readerApdu')).toBe(true);
+          await shell.present();
+          expect(settled).toBe(true);
         }).toPass();
       }
       await expect(overlay).toContainText("This tag can't be checked");
