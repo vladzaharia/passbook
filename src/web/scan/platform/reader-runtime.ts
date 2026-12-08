@@ -79,3 +79,12 @@ export function createReaderRuntime(deps: {
     }),
   };
 }
+
+/** The device's keyboard-mode reader. `use` stays true: a switched-off reader is dropped by `readAllowed`, not read as a barcode. */
+export function keyboardReaderOf(session: {
+  workspace?: { device: { nfcReader?: { connection?: string } } } | null;
+}): Pick<NfcReaderSettings, 'use' | 'connection'> | null {
+  return session.workspace?.device.nfcReader?.connection === 'keyboard'
+    ? { use: true, connection: 'keyboard' }
+    : null;
+}

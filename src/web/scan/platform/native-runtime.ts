@@ -171,8 +171,8 @@ export function createNativeRuntime(d: Deps) {
   );
   return {
     native,
-    /** Reflect the machine on the app: customer display status, the verdict, stop on block. */
     syncInputs,
+    /** Reflect the machine on the app: customer display status, the verdict, stop on block. */
     sync(s: ScanState) {
       if (!native) return;
       settle(s);

@@ -11,7 +11,14 @@ import { clearNativeCapabilities, setNativeCapabilities } from './native-capabil
 import { createRuntime, type ScanRuntime } from './runtime.ts';
 
 const ports = vi.hoisted(() => ({
-  camera: { start: vi.fn(), stop: vi.fn(), pause: vi.fn(), resume: vi.fn(), slow: vi.fn() },
+  camera: {
+    start: vi.fn(),
+    stop: vi.fn(),
+    revive: vi.fn(),
+    pause: vi.fn(),
+    resume: vi.fn(),
+    slow: vi.fn(),
+  },
   native: {
     start: vi.fn(),
     shell: { inputs: vi.fn(() => true) },
@@ -271,5 +278,57 @@ describe('live scanner runtime configuration', () => {
     runtime.start();
     expect(runtime.store.getSnapshot().state.camera).not.toBe('disabled');
     expect(ports.camera.start).toHaveBeenCalled();
+  });
+  it('sends its input switches when it attaches to a bridge that is already ready', async () => {
+    await start('operator');
+    expect(ports.native.shell.inputs).toHaveBeenCalledWith(
+      expect.objectContaining({ barcode: 'auto', nfc: 'auto', nfcExternal: 'auto' }),
+    );
+  });
+  it('drops a keyboard reader read when external readers are switched off', async () => {
+    const base = session('operator');
+    const withReader = (nfcExternal: 'auto' | 'off'): ScanSession => ({
+      ...base,
+      scanner: {
+        ...base.scanner!,
+        settings: { ...base.scanner!.settings, inputs: { nfcExternal } },
+      },
+      workspace: {
+        ...base.workspace!,
+        device: {
+          ...base.workspace!.device,
+          nfcReader: { use: true, connection: 'keyboard' },
+        } as never,
+      },
+    });
+    const api = {
+      stats: vi.fn().mockResolvedValue(fixtureCounts()),
+      act: vi.fn(() => new Promise(() => undefined)),
+      resolve: vi.fn(() => new Promise(() => undefined)),
+    } as unknown as ScanApi;
+    const tag = { uid: '04a2b3c4d5e6f7', tech: 'unknown', source: 'keyboard' } as const;
+    runtime = await createRuntime(withReader('off'), api, () => null, vi.fn());
+    runtime.start();
+    expect(runtime.emit({ method: 'nfc', tag })).toBeNull();
+    runtime.dispose();
+    runtime = await createRuntime(withReader('auto'), api, () => null, vi.fn());
+    runtime.start();
+    expect(runtime.emit({ method: 'nfc', tag })).toBeTruthy();
+  });
+  it('brings the camera back when a native tag read arrives', async () => {
+    const api = {
+      stats: vi.fn().mockResolvedValue(fixtureCounts()),
+      act: vi.fn(() => new Promise(() => undefined)),
+      resolve: vi.fn(() => new Promise(() => undefined)),
+    } as unknown as ScanApi;
+    runtime = await createRuntime(session('phone'), api, () => null, vi.fn());
+    const rt = runtime;
+    rt.start();
+    ports.native.read?.({
+      method: 'nfc',
+      tag: { uid: '04a2b3c4d5e6f7', tech: 'unknown', source: 'native' },
+    });
+    expect(ports.camera.revive).toHaveBeenCalled();
+    rt.hold(false);
   });
 });

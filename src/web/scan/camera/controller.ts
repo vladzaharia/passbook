@@ -40,9 +40,13 @@ export function createCamera(
     wanted = false;
     release();
   };
-  const fail = (s: CameraStatus) => {
+  /** A start is waiting on the camera or the decoder: revive leaves it alone. */
+  let starting = false;
+  /** Only a track the system took (`lost`) leaves the camera wanted; any other failure is not retried by revive. */
+  const fail = (s: CameraStatus, lost = false) => {
     release();
-    if (s === 'blocked') wanted = false;
+    starting = false;
+    if (!lost) wanted = false;
     status(s);
   };
   const discover = async (token: number) => {
@@ -78,9 +82,10 @@ export function createCamera(
   const start = async () => {
     release();
     wanted = true;
+    starting = true;
     const token = generation;
     if (!navigator.mediaDevices?.getUserMedia) {
-      status('unavailable');
+      fail('unavailable');
       return;
     }
     status('starting');
@@ -94,7 +99,7 @@ export function createCamera(
       stream = next;
       for (const track of next.getVideoTracks())
         track.onended = () => {
-          if (token === generation) fail('unavailable');
+          if (token === generation) fail('unavailable', true);
         };
       void discover(token);
       const v = video();
@@ -129,7 +134,10 @@ export function createCamera(
           if (token === generation) fail('unavailable');
         },
         () => {
-          if (token === generation) status('live');
+          if (token === generation) {
+            starting = false;
+            status('live');
+          }
         },
       );
       frames.resume();
@@ -144,14 +152,18 @@ export function createCamera(
   };
   return {
     start: () => void start(),
-    stop,
+    stop: () => {
+      starting = false;
+      stop();
+    },
     /** Start again from the devices there are now, only while a stream is open. */
     refresh: () => {
       if (stream) void start();
     },
     /** After a system sheet (the tag sheet) that may have taken the camera: restart it only if it was lost. */
     revive: () => {
-      if (wanted && !stream?.getVideoTracks().some((t) => t.readyState === 'live')) void start();
+      if (wanted && !starting && !stream?.getVideoTracks().some((t) => t.readyState === 'live'))
+        void start();
     },
     pause: () => frames?.pause(),
     resume: () => {

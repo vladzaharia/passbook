@@ -8,13 +8,12 @@ import {
   transportAllows,
 } from '../../../shared/contracts/reader-bridge.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
+import { type Armed, cardLink, type Open } from './native-reader-link.ts';
 import { GONE, parseReaderEvent, READER_EVENTS, SESSION_EVENTS } from './native-readers-events.ts';
-import { type CardSession, type RelayRefusal, toBytes, toHex } from './reader/card-link.ts';
-import { ReaderError } from './reader/reader-error.ts';
+import { type CardSession, toBytes } from './reader/card-link.ts';
 import type { ReaderSlot } from './reader/reader-source.ts';
 
-/** Per-APDU wait: the Android `IsoDep` value (design 3.2). */
-export const READER_APDU_MS = 2_500;
+export { READER_APDU_MS } from './native-reader-link.ts';
 
 export interface NativeReadersDeps {
   /** Posts one op at the negotiated version. */
@@ -34,21 +33,6 @@ export interface NativeReadersDeps {
   onPaired?(e: { id: string; reader: ReaderState }): void;
   setTimeout?(fn: () => void, ms: number): unknown;
   clearTimeout?(handle: unknown): void;
-}
-
-interface Open {
-  reader: string;
-  epoch: number;
-  gone: boolean;
-  finished: boolean;
-  guard?: unknown;
-  pending: Map<string, { resolve(v: PendingResult): void; timer: unknown }>;
-}
-type PendingResult = { responses: Uint8Array[]; refused?: RelayRefusal } | { lost: true };
-interface Armed {
-  reader: string;
-  intent: 'write' | 'program';
-  timer: unknown;
 }
 
 /**
@@ -91,26 +75,6 @@ export function createNativeReaders(deps: NativeReadersDeps) {
     sessions.delete(session);
     if (power && o.epoch === epoch && on) deps.send({ op: 'readerCardDone', session });
   };
-
-  const link = (session: string, o: Open, atr: Uint8Array, passThrough: boolean): CardSession => ({
-    atr,
-    passThrough,
-    async exchange(apdus) {
-      if (o.finished || o.gone || o.epoch !== epoch) throw new ReaderError('CARD_LOST');
-      const id = `q${++seq}`;
-      const result = await new Promise<PendingResult>((resolve) => {
-        const timer = setT(() => {
-          o.pending.delete(id);
-          resolve({ lost: true });
-        }, READER_APDU_MS);
-        o.pending.set(id, { resolve, timer });
-        deps.send({ op: 'readerApdu', id, session, apdus: apdus.map(toHex) });
-      });
-      if ('lost' in result) throw new ReaderError('CARD_LOST');
-      return result;
-    },
-    done: () => endSession(session, o, true),
-  });
 
   const disarm = (power = true) => {
     if (!armed) return;
@@ -199,7 +163,13 @@ export function createNativeReaders(deps: NativeReadersDeps) {
     const o: Open = { reader: e.reader, epoch, gone: false, finished: false, pending: new Map() };
     sessions.set(e.session, o);
     o.guard = setT(() => endSession(e.session, o, true), READER_SESSION_MS);
-    const card = link(e.session, o, toBytes(e.atr), r.passThrough);
+    const card = cardLink(
+      { send: deps.send, setT, epoch: () => epoch, id: () => `q${++seq}`, end: endSession },
+      e.session,
+      o,
+      toBytes(e.atr),
+      r.passThrough,
+    );
     if (armed?.reader === e.reader && deps.armedCard) {
       // The write or program flow owns the card; it ends the session with `done`.
       const intent = armed.intent;

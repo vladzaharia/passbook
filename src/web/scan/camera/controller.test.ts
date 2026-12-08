@@ -170,6 +170,42 @@ describe('camera lifecycle', () => {
     await flush();
     expect(t.getUserMedia).toHaveBeenCalledTimes(2);
   });
+  it('revive does not retry after an unavailable camera or a failed decoder', async () => {
+    const t = setup();
+    t.getUserMedia.mockRejectedValueOnce(new Error('busy'));
+    t.camera.start();
+    await flush();
+    expect(t.status).toHaveBeenLastCalledWith('unavailable');
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+    mocks.createDecoder.mockImplementationOnce(() => {
+      throw new Error('Worker unavailable');
+    });
+    t.camera.start();
+    await flush();
+    expect(t.status).toHaveBeenLastCalledWith('decoder_failed');
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+  });
+  it('revive skips a start that is still in flight', async () => {
+    const t = setup();
+    let grant: ((s: MediaStream) => void) | undefined;
+    t.getUserMedia.mockImplementation(
+      () =>
+        new Promise((r) => {
+          grant = r;
+        }),
+    );
+    t.camera.start();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+    grant?.(t.stream);
+    await flush();
+    expect(t.status).toHaveBeenLastCalledWith('live');
+  });
   it('revive does not retry a camera the person blocked', async () => {
     const t = setup();
     t.getUserMedia.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'));
