@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Printer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KitPiece, RequirePractice } from '@/shared/contracts/scan-practice.ts';
+import { REHEARSAL_DEFAULT_TITLE } from '@/shared/copy/scan-practice.ts';
 import { useSettings } from '@/web/admin/settings/queries.ts';
 import { leaveKitConfirm } from '@/web/lib/confirms.ts';
 import { saveBlob } from '@/web/lib/save-file.ts';
@@ -36,14 +37,12 @@ import {
   useTrainingSetup,
 } from './training-api.ts';
 
-export const DEFAULT_REHEARSAL_TITLE = 'Rehearsal Guide';
-
 /** The org's white-label title for the practice pack. */
 export function useRehearsalTitle(orgId: string): string {
   const value = useSettings(`org:${orgId}`).data?.items.find(
     (i) => i.key === 'rehearsal.title',
   )?.value;
-  return typeof value === 'string' && value.trim() ? value.trim() : DEFAULT_REHEARSAL_TITLE;
+  return typeof value === 'string' && value.trim() ? value.trim() : REHEARSAL_DEFAULT_TITLE;
 }
 
 type Made = { piece: KitPiece; url: string }[];
