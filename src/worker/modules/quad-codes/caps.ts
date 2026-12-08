@@ -1,11 +1,10 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { normaliseQuadCode } from '../../../shared/quad-code.ts';
 import type { GrantPart } from '../../platform/authority-include.ts';
-import { stmt } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadRefsOf } from './derive.ts';
-import { bumpMissCounter, missGrantParts } from './repo-caps.ts';
+import { bumpMissCounter, missCountersStmt, missGrantParts } from './repo-caps.ts';
 
 /** Misses of typed QuadCode entry for a whole org and mode, every staff device together. */
 export const QUAD_ORG_MISSES_PER_HOUR = 600;
@@ -46,11 +45,10 @@ export function quadCapStmt(
   mode: Mode,
   now: number,
 ): D1PreparedStatement {
-  return stmt(
-    db,
-    'SELECT key, count FROM counters WHERE (key = ? AND window_start = ?) OR (key = ? AND window_start = ?)',
-    [hourKey(orgId, mode), now - (now % HOUR_MS), dayKey(orgId, mode), now - (now % DAY_MS)],
-  );
+  return missCountersStmt(db, [
+    { key: hourKey(orgId, mode), at: now - (now % HOUR_MS) },
+    { key: dayKey(orgId, mode), at: now - (now % DAY_MS) },
+  ]);
 }
 
 /** Typed quad entry is closed for the org: a 429 to refuse with while scans and name lookup keep working; null when open. */

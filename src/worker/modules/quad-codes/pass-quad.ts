@@ -1,7 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { scanCodeOf, scanCodesOf } from '../passes/stored-pass-json.ts';
+import { scanCodesOf } from '../passes/stored-pass-json.ts';
 import { quadOf } from './derive.ts';
 
 type PassRow = { gen: number; salt: number; keyVersion: number };
@@ -38,26 +38,8 @@ async function quadOfKey(
 }
 
 /**
- * The canonical Q of a pass from its row, with the full key opened through the seam; null when the pass has
- * no code. A row under a retired key root, or a seal gone missing, costs that pass its code: it logs and answers null.
- */
-export async function quadOfPassRow(
-  ctx: ServiceContext,
-  pass: { id: string; orgId: string; mode: Mode; scanCodeDigest: string | null },
-  row: PassRow,
-): Promise<string | null> {
-  let fullKey: string | null;
-  try {
-    fullKey = await scanCodeOf(ctx, pass);
-  } catch (error) {
-    return unavailable(ctx, pass.orgId, error);
-  }
-  return quadOfKey(ctx, pass, row, fullKey);
-}
-
-/**
- * `quadOfPassRow` for many passes of one org and mode, the seals read in chunks rather than one by one.
- * Each pass answers as the single form does; a pass with no entry in `rows` is left out.
+ * The canonical Q of many passes of one org and mode, the seals read in chunks rather than one by one.
+ * A pass with no entry in `rows` is left out.
  */
 export async function quadsOfPassRows(
   ctx: ServiceContext,

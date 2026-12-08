@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
-import { run } from '../../platform/db.ts';
 import { seedNote } from '../status/incident-test-fixtures.ts';
 import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';

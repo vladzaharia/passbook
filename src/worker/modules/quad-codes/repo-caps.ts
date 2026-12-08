@@ -1,6 +1,6 @@
 import { type GrantPart, writePart } from '../../platform/authority-include.ts';
 import { bumpIfSql } from '../../platform/counters.ts';
-import { first } from '../../platform/db.ts';
+import { first, stmt } from '../../platform/db.ts';
 
 export interface MissBudget {
   key: string;
@@ -25,5 +25,17 @@ export function missGrantParts(budgets: readonly MissBudget[]): GrantPart[] {
     ON CONFLICT (key, window_start) DO UPDATE SET count=MIN(count+1, ?) RETURNING count`,
       [key, at, cap],
     ),
+  );
+}
+
+/** The counters of two windows, read in one statement. */
+export function missCountersStmt(
+  db: D1Database,
+  windows: readonly [{ key: string; at: number }, { key: string; at: number }],
+): D1PreparedStatement {
+  return stmt(
+    db,
+    'SELECT key, count FROM counters WHERE (key = ? AND window_start = ?) OR (key = ? AND window_start = ?)',
+    windows.flatMap(({ key, at }) => [key, at]),
   );
 }

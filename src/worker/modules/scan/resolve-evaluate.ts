@@ -33,7 +33,13 @@ import {
 import { channelVerdict } from './resolve-channels.ts';
 import type { EvaluationOptions } from './resolve-evaluate-types.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
-import { admissionStop, liveQuadCandidates, stop, type Waive, windowStop } from './resolve-policy.ts';
+import {
+  admissionStop,
+  liveQuadCandidates,
+  stop,
+  type Waive,
+  windowStop,
+} from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { candidateTakesTagAt } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
