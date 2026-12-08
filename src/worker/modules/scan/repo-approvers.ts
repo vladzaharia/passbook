@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { all, first } from '../../platform/db.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 /** The requester's own live request for this action: the floor Approve as is allowed at. */
 export function liveRequestFor(
@@ -52,7 +53,7 @@ export function onShiftStaff(
        JOIN scan_staff s ON s.id=d.staff_id AND s.org_id=d.org_id
       WHERE d.org_id=? AND d.mode=? AND g.session_id=? AND d.device_role='scan' AND d.id<>?
         AND d.kind='device' AND d.revoked_at IS NULL
-        AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager')
+        AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager') AND ${staffUsableSql(p.mode, 's')}
         ${p.staffId ? 'AND s.id=?' : ''}
         AND ${live.sql}
       ORDER BY s.name, s.id LIMIT 100`,

@@ -40,6 +40,7 @@ registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
+/** Declares `orgSso: 'scoped'` itself, so it sits before the session guard like the setup above. */
 registerTrainingSetupRoutes(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
 register(

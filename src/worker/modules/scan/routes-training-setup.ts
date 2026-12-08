@@ -17,8 +17,8 @@ import { saveTrainingSetup, trainingSetupState } from './training-setup.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-const READ = { scope: 'scan-setup:read' } as const;
-const WRITE = { scope: 'scanning:write', capability: 'scanning:manage' } as const;
+const READ = { scope: 'scan-setup:read', orgSso: 'scoped' } as const;
+const WRITE = { scope: 'scanning:write', capability: 'scanning:manage', orgSso: 'scoped' } as const;
 
 /** A session's saved Print staff kit choices. A person in the Console, or an org-bound key; only a person marks the kit printed. */
 export function registerTrainingSetupRoutes(router: Router): void {

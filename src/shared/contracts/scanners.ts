@@ -13,9 +13,6 @@ import {
   ScannerSettingsSchema,
   ScannerSettingsWriteSchema,
   ScanReasonSchema,
-  ScanRecordKindSchema,
-  ScanRecordMethodSchema,
-  ScanRecordOutcomeSchema,
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
@@ -88,6 +85,11 @@ export const ScannerSchema = z.object({
   createdAt: TimestampSchema,
 });
 export type ScannerDto = z.infer<typeof ScannerSchema>;
+/** A revoke also says how many active tags the device keyed: they stay readable by whoever holds its keys. */
+const KeyedTagsSchema = z.number().int().nonnegative();
+export const RevokedScannerSchema = ScannerSchema.extend({
+  keyedTags: KeyedTagsSchema,
+});
 /** The mode comes from the console's current mode, never from the body. */
 export const CreateScannerSchema = z.object({
   orgId: IdSchema,
@@ -128,6 +130,7 @@ export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   expiresAt: TimestampSchema,
+  keyedTags: KeyedTagsSchema.optional().describe('Replacing code only: tags the old device keyed.'),
 });
 export const ScannerPairingStateSchema = z.object({
   state: z.enum(['waiting', 'paired', 'expired']),
@@ -207,7 +210,12 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   status: z.enum(['upcoming', 'live', 'ended', 'archived']).optional(),
   q: z.string().trim().max(80).optional(),
 });
-export { type ScanRecordDto, ScanRecordSchema } from './scanners-records.ts';
+export {
+  ScanFeedRowSchema,
+  ScanFeedSchema,
+  type ScanRecordDto,
+  ScanRecordSchema,
+} from './scanners-records.ts';
 export const ScanEventLiveSchema = z.object({
   arrived: z.number().int(),
   inside: z.number().int().nullable(),
@@ -259,6 +267,8 @@ export const ScanStaffSchema = z.object({
   identify: z.boolean().optional(),
   /** The camera this person starts with; null or absent follows the device. */
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** A practice person: Test only, listed to the learner who made them. */
+  practice: z.boolean().optional(),
 });
 /** Links a staff row to the PassBook user who has this email. */
 export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
@@ -268,6 +278,8 @@ export const CreateScanStaffSchema = z.object({
   role: ScanRoleSchema,
   identify: z.boolean().optional(),
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** Makes a practice person: Test only, one per learner, never counted against seats. */
+  practice: z.boolean().optional(),
 });
 export const UpdateScanStaffSchema = z.object({
   name: PlainLineSchema(40).optional(),
@@ -300,24 +312,3 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
-/** For API keys with `scans:read`: no pass titles, no staff names. */
-export const ScanFeedRowSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  passId: IdSchema.nullable(),
-  externalId: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  eventId: IdSchema.nullable(),
-  actionId: z.string().nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  method: ScanRecordMethodSchema,
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  undoneAt: TimestampSchema.nullable(),
-});
-export const ScanFeedSchema = pageOf(ScanFeedRowSchema);

@@ -1259,6 +1259,12 @@
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
   },
+  "rehearsal.getPracticeObserved": {
+    "resource": "rehearsal.practice",
+    "method": "observed",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "rehearsal.postPracticeDiscard": {
     "resource": "rehearsal.practice",
     "method": "discard",
@@ -1426,6 +1432,10 @@
   "nfc-tags.postNfcTagsByIdRetire": {
     "resource": "nfc.tags",
     "method": "retire"
+  },
+  "nfc-tags.postNfcTagsRetire": {
+    "resource": "nfc.tags",
+    "method": "retireMany"
   },
   "nfc.getTBySlug": {
     "resource": "public.tags",
@@ -4058,6 +4068,14 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "scanners.getScreenSettings": {
+    "resource": "scanningSessions",
+    "method": "screenSettings"
+  },
+  "scanners.getScreenPresets": {
+    "resource": "scanningSessions",
+    "method": "screenPresets"
   },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",

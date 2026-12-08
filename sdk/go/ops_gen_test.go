@@ -1366,6 +1366,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"nfc.tags.retireMany", "POST", "/api/v1/nfc/tags/retire", false,
+		`{"keyedBy":"x"}`, `{"retired":0,"remaining":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagsRetireManyBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.Tags.RetireMany(ctx, &b)
+		},
+	},
+	{
 		"nfc.tags.retrieve", "GET", "/api/v1/nfc/tags/id1", false,
 		"", `{"id":"x","mode":"live","kind":"uid","assurance":"basic","hint":"x","label":"x","pool":false,"status":"active","state":"assigned","createdAt":0,"lastSeenAt":0,"keysetId":"x","binding":{"id":"x","tagId":"x","scope":"pass","passId":"x","passTitle":"x","userId":"x","holderName":"x","source":"scanner","boundAt":0,"boundByName":"x","scannerName":"x","endedAt":0,"endCause":"admin"}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3534,14 +3545,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanSetups.list", "GET", "/api/v1/scan-setups", false,
-		"", `{"items":[{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{},"revision":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanSetups.List(ctx, nil).All(ctx)
 		},
 	},
 	{
 		"scanSetups.retrieve", "GET", "/api/v1/scan-setups/id1", false,
-		"", `{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{}}`,
+		"", `{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{},"revision":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanSetups.Retrieve(ctx, "id1")
 		},
@@ -3754,7 +3765,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.revoke", "POST", "/api/v1/scanners/id1/revoke", false,
-		"", `{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0}`,
+		"", `{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"keyedTags":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scanners.Revoke(ctx, "id1")
 		},
@@ -3972,6 +3983,20 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Scans.Notes.Create(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanningSessions.screenPresets", "GET", "/api/v1/screen-presets", false,
+		"", `{"kind":"scanner","gallery":"look","items":[{"id":"x","kind":"scanner","gallery":"look","replaces":["x"],"semantics":"live"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.ScreenPresets(ctx, nil)
+		},
+	},
+	{
+		"scanningSessions.screenSettings", "GET", "/api/v1/screen-settings", false,
+		"", `{"kind":"scanner","level":"org","revision":0,"presets":[{"gallery":"look","id":"x","source":"org","edited":false}],"groups":[{"key":"x","source":"org","value":null,"parentValue":null,"parentSource":"org","levels":["org"]}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.ScreenSettings(ctx, nil)
 		},
 	},
 	{

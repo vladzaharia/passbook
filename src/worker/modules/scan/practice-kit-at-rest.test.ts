@@ -5,11 +5,7 @@ import { run } from '../../platform/db.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { getPracticeKit, practicePrintCodes } from './practice-kit.ts';
 import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
-import {
-  kit,
-  setupPairingAuthorityFixture,
-  templateId,
-} from './repo-pairing-authority-split-test-fixtures.ts';
+import { kit, setupPairingAuthorityFixture } from './repo-pairing-authority-split-test-fixtures.ts';
 import { printPasses } from './repo-practice-print.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 
@@ -36,15 +32,17 @@ describe.each(STATES)('the practice kit with %s', (_name, state) => {
     }
     const view = await getPracticeKit(kit.ctx, await liveRow(sessionId), staffId);
     expect(view.passes.map((p) => p.codeDigest)).toEqual(body.passes.map((p) => p.codeDigest));
+    // The kit also lists the paper's print passes; a person's printed codes are their own passes only.
+    const templateId = view.passes[0]?.templateId;
+    if (!templateId) throw new Error('the kit lists no passes');
+    const printed = await printPasses(kit.ctx.env.DB, kit.org.id, sessionId, templateId);
+    const paper = new Set(printed.map((r) => r.pass_id));
+    expect(paper.size).toBeGreaterThan(0);
     const codes = await practicePrintCodes(kit.ctx, kit.org.id, sessionId, staffId);
-    // A person-scoped read carries their own passes, never the shared print passes the kit view lists.
-    const prints = new Set(
-      (await printPasses(kit.env.DB, kit.org.id, sessionId, templateId)).map((r) => r.pass_id),
-    );
     expect(codes.map((c) => c.passId).sort()).toEqual(
       body.passes
+        .filter((p) => !paper.has(p.passId))
         .map((p) => p.passId)
-        .filter((id) => !prints.has(id))
         .sort(),
     );
     for (const c of codes) {

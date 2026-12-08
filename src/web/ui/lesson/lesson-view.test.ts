@@ -37,6 +37,7 @@ const extras = {
   collapsed: false,
   control: 'Create',
   made: [{ id: 'a', kind: 'Template', label: 'Gym' }],
+  failed: false,
   upNext: { id: 'next', title: 'Next' },
 };
 const start = (): LessonState =>
@@ -71,6 +72,7 @@ describe('toView', () => {
           },
         ],
         "collapsed": false,
+        "failed": false,
         "hintOpen": true,
         "lessonId": "demo",
         "made": [

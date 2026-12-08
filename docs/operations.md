@@ -13,7 +13,7 @@ Procedures are Ledge runbooks in [`docs/runbooks/`](runbooks/): runnable notes, 
 | Polaris binding | [Polaris Binding Turn On](runbooks/polaris-binding-turn-on.md), [Polaris Binding Go Live](runbooks/polaris-binding-go-live.md), [Polaris Binding Key Rotation](runbooks/polaris-binding-key-rotation.md), [Polaris Binding Thaw](runbooks/polaris-binding-thaw.md), [Polaris Binding Compromise](runbooks/polaris-binding-compromise.md) |
 | Apple provisioner | [Apple Provisioner Setup](runbooks/apple-provisioner-setup.md), [Apple Provisioner Key Rotation](runbooks/apple-provisioner-key-rotation.md) |
 | Apps | [Release Android Reader](runbooks/release-android-reader.md), [Release iOS AltStore](runbooks/release-ios-altstore.md), [Release iOS TestFlight](runbooks/release-ios-testflight.md), [Refresh App Feeds](runbooks/refresh-app-feeds.md), [Play Console Setup](runbooks/play-console-setup.md), [TestFlight Setup](runbooks/testflight-setup.md), [Pull App Build](runbooks/pull-app-build.md) |
-| Incident | [Tenant Incident](runbooks/tenant-incident.md) |
+| Incident | [Tenant Incident](runbooks/tenant-incident.md), [NFC Device Keyed Tags](runbooks/nfc-device-keyed-tags.md) |
 | Other | [Domain Verify](runbooks/domain-verify.md), [SDK Release Checks](runbooks/sdk-release-checks.md) |
 
 ## Local dev

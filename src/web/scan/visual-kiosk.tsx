@@ -243,6 +243,10 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
   reward: () =>
     view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' }, reward: { ready: true } }),
   goodbye: () => view({ screen: 'goodbye', greet: 'Maya', card: { band: 'out' } }),
+  'goodbye-livecode': () => {
+    const g = KIOSK_CASES.goodbye?.() as KioskState;
+    return { ...g, config: { ...CONFIG, screen: { ...SCREEN_INFO, liveCodeMark: true } } };
+  },
   'see-desk': () => view({ screen: 'see_desk' }),
   locked: () => view({ screen: 'locked' }),
   closed: () => ({

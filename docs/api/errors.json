@@ -444,6 +444,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_PAGE_KEYING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_KEYSET_REQUIRED",
       "statuses": [
         422
@@ -6851,12 +6860,30 @@
       ]
     },
     {
+      "code": "PRACTICE_ADDRESS_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "PRACTICE_CODES_NOT_FOUND",
       "statuses": [
         404
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6899,6 +6926,15 @@
       "code": "PRACTICE_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_NOT_OBSERVED",
+      "statuses": [
+        422
       ],
       "modules": [
         "rehearsal"
@@ -6955,7 +6991,8 @@
         409
       ],
       "modules": [
-        "rehearsal"
+        "rehearsal",
+        "tours"
       ]
     },
     {
@@ -9017,6 +9054,15 @@
       ]
     },
     {
+      "code": "SCREEN_KIND_NOT_SERVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
@@ -9048,6 +9094,15 @@
       "code": "SCREEN_SETTINGS_INVALID",
       "statuses": [
         422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_VIEW_INVALID",
+      "statuses": [
+        500
       ],
       "modules": [
         "scan"
@@ -9334,6 +9389,24 @@
       "code": "STAFF_PIN_TAKEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_PRACTICE_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_PRACTICE_TEST_ONLY",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"

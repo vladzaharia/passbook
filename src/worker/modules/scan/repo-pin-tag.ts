@@ -17,7 +17,7 @@ type Db = D1Database;
 export const pinTagStateStatement = (db: Db, orgId: string, id: string) =>
   stmt(
     db,
-    `SELECT pin_tag, pin_reset_required, pin_issued_at, pin_issued_binding, pin_issue_repeats
+    `SELECT practice, pin_tag, pin_reset_required, pin_issued_at, pin_issued_binding, pin_issue_repeats
      FROM scan_staff WHERE id = ? AND org_id = ?`,
     [id, orgId],
   );

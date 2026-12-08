@@ -61,6 +61,7 @@ describe('Test inbox', () => {
     const headers = (listCall?.[1]?.headers ?? {}) as Record<string, string>;
     expect(headers['x-passbook-mode']).toBe('test');
     expect(screen.getByText(/To holder@example.com/)).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-tour="ti-row"]').length).toBeGreaterThan(0);
     expect((await axe(container)).violations).toEqual([]);
     await userEvent.setup().click(screen.getByRole('link', { name: 'Open Your Gym pass' }));
     const frame = await screen.findByTitle('Email preview');

@@ -11,3 +11,4 @@ CREATE TABLE scan_training_setups (
   FOREIGN KEY (session_id, org_id) REFERENCES scanning_sessions (id, org_id) ON DELETE CASCADE
 );
 CREATE INDEX scan_training_setups_org ON scan_training_setups (org_id, updated_at);
+CREATE INDEX scan_training_setups_session_org ON scan_training_setups (session_id, org_id);

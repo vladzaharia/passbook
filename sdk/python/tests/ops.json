@@ -6512,6 +6512,26 @@
   }
  },
  {
+  "id": "nfc-tags.postNfcTagsRetire",
+  "call": "nfc.tags.retire_many",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tags/retire",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "keyedBy": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "retired": 0,
+   "remaining": 0
+  }
+ },
+ {
   "id": "nfc-tags.getNfcTagsById",
   "call": "nfc.tags.retrieve",
   "published": true,
@@ -19508,7 +19528,8 @@
       "id": "x",
       "name": "x"
      },
-     "watch": {}
+     "watch": {},
+     "revision": 0
     }
    ],
    "nextCursor": null
@@ -19575,7 +19596,8 @@
     "id": "x",
     "name": "x"
    },
-   "watch": {}
+   "watch": {},
+   "revision": 0
   }
  },
  {
@@ -21119,7 +21141,8 @@
     "name": "x"
    },
    "today": 0,
-   "createdAt": 0
+   "createdAt": 0,
+   "keyedTags": 0
   }
  },
  {
@@ -22699,6 +22722,94 @@
    "by": "x",
    "own": false,
    "edited": false
+  }
+ },
+ {
+  "id": "scanners.getScreenPresets",
+  "call": "scanning_sessions.screen_presets",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/screen-presets",
+  "pathParams": [],
+  "query": [
+   {
+    "name": "kind",
+    "py": "kind",
+    "value": "scanner"
+   },
+   {
+    "name": "gallery",
+    "py": "gallery",
+    "value": "look"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "scanner",
+   "gallery": "look",
+   "items": [
+    {
+     "id": "x",
+     "kind": "scanner",
+     "gallery": "look",
+     "replaces": [
+      "x"
+     ],
+     "semantics": "live"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.getScreenSettings",
+  "call": "scanning_sessions.screen_settings",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/screen-settings",
+  "pathParams": [],
+  "query": [
+   {
+    "name": "kind",
+    "py": "kind",
+    "value": "scanner"
+   },
+   {
+    "name": "level",
+    "py": "level",
+    "value": "org"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "scanner",
+   "level": "org",
+   "revision": 0,
+   "presets": [
+    {
+     "gallery": "look",
+     "id": "x",
+     "source": "org",
+     "edited": false
+    }
+   ],
+   "groups": [
+    {
+     "key": "x",
+     "source": "org",
+     "value": null,
+     "parentValue": null,
+     "parentSource": "org",
+     "levels": [
+      "org"
+     ]
+    }
+   ]
   }
  },
  {
