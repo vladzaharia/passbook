@@ -22566,6 +22566,49 @@
   }
  },
  {
+  "id": "scanners.postScreenPreview",
+  "call": "scanning_sessions.screen_preview",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/screen-preview",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "scope": {
+    "orgId": "x",
+    "timeZone": "x"
+   },
+   "kind": "scanner",
+   "at": {
+    "level": "org"
+   },
+   "draft": {
+    "groups": {}
+   },
+   "sample": {
+    "state": "ready"
+   }
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "scanner",
+   "view": null,
+   "marks": [
+    "x"
+   ],
+   "resolution": {
+    "viewport": {
+     "width": 0,
+     "height": 0
+    },
+    "orientation": "landscape"
+   }
+  }
+ },
+ {
   "id": "scanners.getScreenSettings",
   "call": "scanning_sessions.screen_settings",
   "published": true,

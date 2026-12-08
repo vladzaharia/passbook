@@ -3074,6 +3074,13 @@ func (r *ScanningSessionsResource) ScreenPresets(ctx context.Context, query *Sca
 	return &out, nil
 }
 
+// ScreenPreview Screen preview `POST /api/v1/screen-preview`
+func (r *ScanningSessionsResource) ScreenPreview(ctx context.Context, body *ScanningSessionsScreenPreviewBody, opts ...RequestOption) (ScanningSessionsScreenPreviewResult, error) {
+	var out ScanningSessionsScreenPreviewResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/screen-preview", body: body}, &out, opts)
+	return out, err
+}
+
 // ScreenSettings Screen settings `GET /api/v1/screen-settings`
 func (r *ScanningSessionsResource) ScreenSettings(ctx context.Context, query *ScanningSessionsScreenSettingsQuery, opts ...RequestOption) (*ScanningSessionsScreenSettingsResult, error) {
 	var out ScanningSessionsScreenSettingsResult
