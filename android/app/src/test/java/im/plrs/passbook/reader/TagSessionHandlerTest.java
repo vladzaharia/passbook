@@ -159,10 +159,11 @@ public final class TagSessionHandlerTest {
         when(nfc.hold(any())).thenReturn(false);
         TagSessionHandler tags = new TagSessionHandler(ctx, nfc);
         tags.handle(new JSONObject().put("op", "tagSession").put("id", "t1").put("timeoutMs", 5_000), ctx);
-        JSONObject failed = sent.stream().filter(m -> m.optString("event").equals("tagHoldFailed")).findFirst().orElse(null);
-        assertTrue("page is told", failed != null);
-        assertEquals("t1", failed.getString("session"));
-        assertEquals("NFC_UNAVAILABLE", failed.getString("code"));
+        JSONObject lost = sent.stream().filter(m -> m.optString("event").equals("tagLost")).findFirst().orElse(null);
+        assertTrue("page is told the session ended", lost != null);
+        assertEquals("t1", lost.getString("session"));
+        assertTrue("no tagHoldFailed code outside the contract",
+            sent.stream().noneMatch(m -> m.optString("event").equals("tagHoldFailed")));
         tags.onDestroy();
     }
 }

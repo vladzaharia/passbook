@@ -290,9 +290,6 @@ public final class TagSession {
     public synchronized void end(String forSession) { if (state != State.IDLE && forSession.equals(session)) finish(false); }
 
     /** The activity paused, the page went away, or the app is closing. Tells the page nothing: it is gone. */
-    /** The id of the open session, or null when idle. */
-    public synchronized String sessionId() { return state == State.IDLE ? null : session; }
-
     public synchronized void cancel() { if (state != State.IDLE) finish(false); }
 
     /** The activity paused: ends the session and tells the page, as iOS does when the app backgrounds. */
