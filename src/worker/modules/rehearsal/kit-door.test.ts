@@ -76,7 +76,7 @@ describe('door kit pieces', () => {
     const b = second.status === 'fulfilled' ? second.value : await kit(auth, org.id);
     expect(b.pieces).toEqual(a.pieces);
     await kit(auth, org.id);
-    expect(await count('templates', org.id, "AND status != 'archived'")).toBe(1);
+    expect(await count('templates', org.id, "AND status NOT IN ('archived', 'deleted')")).toBe(1);
     expect(await count('passes', org.id, 'AND deleted_at IS NULL')).toBe(3);
     expect(await count('scanning_sessions', org.id, 'AND archived_at IS NULL')).toBe(1);
   });
