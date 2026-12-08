@@ -1,19 +1,57 @@
-/* The scan page has no utility classes, so the stage slot is placed here. */
+/* The scan page has no utility classes, so the stage slot is placed here. These rules go when the stage ships its own slot CSS (SS1c's screen-stage/slot.css). */
 .kiosk-shift {
   position: relative;
 }
 .kiosk [data-screen-stage] {
   position: absolute;
-  inset: 0;
+  inset: 0 24px var(--stage-bottom, 16px);
   overflow: hidden;
   pointer-events: none;
+  border-radius: 28px;
 }
-/* While a scene is live the screens let it show through; their gradient image stays. */
-.kiosk[data-scenes-live] .kstage,
-.kiosk[data-scenes-live] .kview {
-  background-color: transparent;
+/* While a scene is live the screen's own wash moves beneath the stage (same colours), so the scene is not painted over. */
+.kiosk[data-scenes-live] .kstage.kstage,
+.kiosk[data-scenes-live] .kview.kview {
+  background: none;
+  animation-fill-mode: backwards;
 }
-/* The seat keeps the CSS Buddy's room; the scene's Buddy sits there. */
-.kview-buddy-seat {
-  aspect-ratio: 1;
+.kiosk[data-scenes-live] .kstage::before,
+.kiosk[data-scenes-live] .kview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 70% 40%,
+      color-mix(in oklab, var(--signal) 18%, transparent),
+      transparent 60%
+    ),
+    color-mix(in oklab, var(--signal) 6%, var(--pk-surface-page));
+}
+.kiosk[data-scenes-live] .kstage::before {
+  background:
+    radial-gradient(
+      ellipse at 70% 40%,
+      color-mix(in oklab, var(--signal) 14%, transparent),
+      transparent 60%
+    ),
+    color-mix(in oklab, var(--signal) 6%, var(--pk-surface-page));
+}
+.kiosk[data-scenes-live] .kview.kiosk-slate::before {
+  background: color-mix(in oklab, var(--pk-slate-bg) 92%, var(--pk-surface-page));
+}
+.kiosk[data-scenes-live] .kview.kiosk-slate[data-signal="neutral"]::before {
+  background:
+    radial-gradient(ellipse at 70% 40%, var(--w-neu-wash), transparent 60%), var(--w-neu-sheet);
+}
+/* The scene's Buddy and set replace the kiosk Buddy and the accepted-here art: never a second one. */
+.kiosk[data-scenes-live] .kview-buddy,
+.kiosk[data-scenes-live] .kstage-modules {
+  display: none;
+}
+/* The help scene grows into the room under the words, so they sit at the top. */
+.kiosk[data-scenes-live] .kiosk-slate[data-kiosk-screen="help"] .kview-stage {
+  align-content: start;
 }

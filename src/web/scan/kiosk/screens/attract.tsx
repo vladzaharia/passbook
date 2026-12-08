@@ -178,7 +178,7 @@ export function Attract({
         <Checkpoint status={checking ? 'checking' : 'ready'} />
       ) : null}
       {anyAction ? (
-        <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
+        <nav className="kstage-actions" data-keep="actions" aria-label={KIOSK_COPY.home.eyebrow}>
           {act.findMe && kind ? (
             <Action
               id="findMe"

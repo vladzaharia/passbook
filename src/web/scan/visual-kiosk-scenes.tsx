@@ -17,8 +17,6 @@ const mark = (el: HTMLElement, css: Record<string, string>, text = '') => {
 
 function seatBox(el: HTMLElement) {
   const o = el.getBoundingClientRect();
-  const seat = document.querySelector('.kview-buddy-seat')?.getBoundingClientRect();
-  if (seat) return { x: seat.left - o.left, y: seat.top - o.top, w: seat.width, h: seat.height };
   const s = Math.min(o.width, o.height) * 0.2;
   return { x: o.width - s * 1.4, y: o.height - s * 1.4, w: s, h: s };
 }

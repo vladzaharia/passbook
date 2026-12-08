@@ -6,6 +6,8 @@ import type { ScreenKeep } from '../stage-types.ts';
 /** The top edge no animated prop crosses (status bars, bezels). */
 export const HEAD_KEEP_PX = 64;
 const HOTSPOT = 96;
+/** The stage element's side inset in kiosk-scene.css; keeps are measured from its box. */
+const STAGE_INSET_X = 24;
 
 export interface SceneKeeps {
   keeps: ScreenKeep[];
@@ -15,13 +17,14 @@ export interface SceneKeeps {
 
 const NONE: SceneKeeps = { keeps: [], qr: null };
 
-function box(el: Element, origin: DOMRect): Omit<ScreenKeep, 'kind'> {
+function box(el: Element, origin: { left: number; top: number }): Omit<ScreenKeep, 'kind'> {
   const r = el.getBoundingClientRect();
   return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
 }
 
 function measure(shift: HTMLElement): SceneKeeps {
-  const o = shift.getBoundingClientRect();
+  const r = shift.getBoundingClientRect();
+  const o = { left: r.left + STAGE_INSET_X, top: r.top, width: r.width - 2 * STAGE_INSET_X };
   const keeps: ScreenKeep[] = [{ kind: 'head', x: 0, y: 0, w: o.width, h: HEAD_KEEP_PX }];
   const hot = shift.closest('.kiosk')?.querySelector('[data-testid="kiosk-staff-hotspot"]');
   keeps.push({
@@ -31,8 +34,18 @@ function measure(shift: HTMLElement): SceneKeeps {
   // The words: the help scene's big stage grows into the room under them.
   const words = shift.querySelector('[data-keep="words"]');
   if (words) keeps.push({ kind: 'words', ...box(words, o) });
-  for (const el of shift.querySelectorAll('[data-keep="actions"]'))
-    keeps.push(padKeep('actions', box(el, o), QR_MARGIN));
+  // Help: the stage box ends 24 px above Cancel, so the scene's floor, its size and the big stage fit the room between.
+  const help = shift.querySelector(
+    '[data-kiosk-screen="help"] [data-keep="actions"], [data-kiosk-screen="help"][data-keep="actions"]',
+  );
+  if (help) {
+    const top = help.getBoundingClientRect().top - QR_MARGIN;
+    shift.style.setProperty('--stage-bottom', `${Math.max(16, Math.round(r.bottom - top))}px`);
+  } else {
+    shift.style.removeProperty('--stage-bottom');
+    for (const el of shift.querySelectorAll('[data-keep="actions"]'))
+      keeps.push(padKeep('actions', box(el, o), QR_MARGIN));
+  }
   const code = shift.querySelector('[data-keep="code"]');
   const qr = code ? padKeep('code', box(code, o), QR_MARGIN) : null;
   if (qr) keeps.push(qr);

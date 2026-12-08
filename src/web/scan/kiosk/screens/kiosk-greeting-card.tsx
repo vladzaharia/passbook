@@ -47,7 +47,7 @@ export function ResultCard({
       data-signal={out ? 'info' : 'success'}
     >
       <KioskBrand brand={brand} />
-      <div className="kview-head">
+      <div className="kview-head" data-keep="words">
         <p className="cstage-eyebrow kview-eyebrow" aria-hidden>
           &nbsp;
         </p>
@@ -85,7 +85,7 @@ export function ResultCard({
           </small>
         </aside>
       ) : null}
-      <div className="kview-actions">
+      <div className="kview-actions" data-keep="actions">
         {view.maskedEmail ? (
           <p className="kview-note" data-testid="kiosk-emailed">
             <span aria-hidden className="kview-note-icon">

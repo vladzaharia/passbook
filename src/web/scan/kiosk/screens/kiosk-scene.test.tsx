@@ -62,7 +62,8 @@ describe('Lobby scenes', () => {
         sceneImporters={FAKE_STAGE}
       />,
     );
-    expect(container.querySelector('.kview-buddy-seat')).not.toBeNull();
+    expect(container.querySelector('.kview-buddy')).toBeNull();
+    expect(container.querySelector('[data-keep="words"]')).not.toBeNull();
     expect(container.querySelector('[data-keep="actions"]')).not.toBeNull();
   });
 });

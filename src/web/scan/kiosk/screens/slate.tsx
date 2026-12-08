@@ -92,7 +92,11 @@ export function SlateCard({
       data-calm={refused ? undefined : ''}
     >
       <KioskBrand brand={brand} />
-      {refused ? <div className="kview-head">{heading}</div> : null}
+      {refused ? (
+        <div className="kview-head" data-keep="words">
+          {heading}
+        </div>
+      ) : null}
       <section aria-live="polite" className="kview-stage">
         {refused ? (
           <div className="kview-carry">
@@ -109,11 +113,15 @@ export function SlateCard({
             <KioskBuddy status={buddy} />
           </>
         )}
-        {refused ? null : <div className="kview-head">{heading}</div>}
+        {refused ? null : (
+          <div className="kview-head" data-keep="words">
+            {heading}
+          </div>
+        )}
       </section>
       {kind === 'refused' ? <IdCard className="kview-corner" aria-hidden /> : null}
       {refused && (help || ask || kind !== 'offline') ? (
-        <div className="kview-actions" data-pair>
+        <div className="kview-actions" data-pair data-keep="actions">
           {ask}
           {help}
           {kind === 'offline' ? null : (

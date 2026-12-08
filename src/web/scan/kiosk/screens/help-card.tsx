@@ -55,11 +55,7 @@ export function HelpCard({
         <span className="kview-badge" aria-hidden>
           <LifeBuoy strokeWidth={2.5} />
         </span>
-        {sceneBuddy ? (
-          <div className="kview-buddy kview-buddy-seat" aria-hidden />
-        ) : (
-          <KioskBuddy status="review" />
-        )}
+        {sceneBuddy ? null : <KioskBuddy status="review" />}
         <div className="kview-head" data-keep="words">
           <h1 className="kview-title">{title}</h1>
           {note ? <p className="kview-sub">{note}</p> : null}
