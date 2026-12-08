@@ -24,6 +24,8 @@ export const lesson = defineLesson({
       title: add.chapter,
       result: add.result,
       minutes: 3,
+      // A replay starts clean: the learner's own earlier practice row is discarded first (Test only).
+      needs: ['staff:fresh'],
       steps: [
         {
           kind: 'do',

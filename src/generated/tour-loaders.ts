@@ -16,5 +16,6 @@ export const LESSON_LOADERS = {
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
   "run-the-session": () => import('../shared/tours/lessons/run-the-session/lesson.ts'),
   "send-messages": () => import('../shared/tours/lessons/send-messages/lesson.ts'),
+  "staff-and-pins": () => import('../shared/tours/lessons/staff-and-pins/lesson.ts'),
   "start-from-blueprint": () => import('../shared/tours/lessons/start-from-blueprint/lesson.ts'),
 } as const;

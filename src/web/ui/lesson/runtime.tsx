@@ -142,9 +142,12 @@ export function LessonRuntime({
         if (!org || miss.length === 0) return;
         Object.assign(kit, await makeKit(org, def.id, miss));
         // A list the person already has open was read before the kit existed.
-        for (const piece of miss)
-          for (const queryKey of adapters[piece.split(':')[0] ?? '']?.roots ?? [])
+        for (const piece of miss) {
+          const family = piece.split(':')[0] ?? '';
+          // `staff:*` pieces are read by the `scan-staff` adapter, so the Staff tab refetches after a discard.
+          for (const queryKey of adapters[family === 'staff' ? 'scan-staff' : family]?.roots ?? [])
             void qc.invalidateQueries({ queryKey });
+        }
       };
       try {
         await need(request.resume?.chapter ?? 0);

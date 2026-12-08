@@ -134,3 +134,38 @@ test('staff-and-pins: add a practice person, change role and reset, and Discard 
     await api.dispose();
   }
 });
+
+test('staff-and-pins: a replay with the own practice row still there adds it as new', async ({
+  page,
+}) => {
+  const { orgId, api } = await freshOrg(page);
+  try {
+    const old = await api.send(
+      'POST',
+      '/api/v1/scan-staff',
+      { orgId, name: 'Earlier Practice', role: 'door', practice: true },
+      TEST,
+    );
+    expect(old.staff?.practice).toBe(true);
+    await drive(page, orgId);
+    await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
+    const all = await api.send(
+      'GET',
+      `/api/v1/scan-staff?orgId=${orgId}&limit=50`,
+      undefined,
+      TEST,
+    );
+    const own = ((all.items ?? []) as { name: string; practice?: boolean }[]).filter(
+      (s) => s.practice === true,
+    );
+    expect(own.map((s) => s.name)).toEqual([person]);
+  } finally {
+    await api.send(
+      'POST',
+      `/api/v1/practice/discard?orgId=${orgId}`,
+      { lessonId: 'staff-and-pins' },
+      TEST,
+    );
+    await api.dispose();
+  }
+});
