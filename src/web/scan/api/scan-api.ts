@@ -41,6 +41,7 @@ import {
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { modeHeaders } from '../../lib/mode.ts';
 import { InsideListSchema, type InsideQuery } from '../inside/inside-types.ts';
+import { tagJobCalls } from '../tag-job/api.ts';
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { resendSealed } from './resend.ts';
@@ -266,6 +267,7 @@ export function createScanApi(deps: ScanApiDeps) {
       ),
     /** The one request function, for device-role clients that add their own endpoints (the kiosk's). */
     request,
+    tagJobs: tagJobCalls(request),
     ...personCalls(request),
     ...helpCalls(request),
     ...identifyCalls(request),

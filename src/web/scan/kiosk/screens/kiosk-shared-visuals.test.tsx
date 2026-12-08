@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SCAN_CHECKING_COPY } from '../../../../shared/copy/scan-checking.ts';
 import { fresh } from '../fixtures.test-support.ts';
@@ -27,14 +27,19 @@ describe('the Lobby uses the shared visuals', () => {
     );
     expect(container.querySelector('.kstage-check .chk')).not.toBeNull();
     expect(container.querySelector('.chk')?.getAttribute('data-glyph')).toBe('pass');
-    expect(container.querySelector('h1')).toBeNull();
+    expect(container.querySelector('h1')?.textContent).toBe(SCAN_CHECKING_COPY.offline.customer);
+    expect(container.querySelector('.chk-label')).toBeNull();
     const offline: KioskState = { ...state, net: { ...state.net, online: false } };
     cleanup();
     const again = render(<KioskStage state={offline} controller={controller} brand={brand} />);
     expect(again.container.querySelector('.chk')?.getAttribute('data-phase')).toBe('offline');
-    expect(
-      screen.getByText(SCAN_CHECKING_COPY.offline.customer, { selector: '.chk-label' }),
-    ).toBeTruthy();
+    expect(again.container.querySelector('h1')?.textContent).toBe(
+      SCAN_CHECKING_COPY.offline.customer,
+    );
+    cleanup();
+    const fresh1 = { ...state, screen: { ...state.screen, since: Date.now() - 800 } } as KioskState;
+    const brief = render(<KioskStage state={fresh1} controller={controller} brand={brand} />);
+    expect(brief.container.querySelector('h1')?.textContent).toBe(SCAN_CHECKING_COPY.checking);
   });
 
   it('Back soon shows the sleeping Buddy', () => {

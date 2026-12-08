@@ -144,8 +144,16 @@
   margin-bottom: 0;
 }
 .hero-stage.even.lifted .h-hero {
-  margin-bottom: -0.13em;
+  /* The four lines sit at line-height 0.94, so the last line's descenders (the "p") hang below the
+     box. A negative margin here pulled the ticket band over them; from 761 px the padding keeps
+     them clear. Phones keep the 760 px reset above (the scene sits between headline and band). */
+  margin-bottom: 0;
   padding-bottom: 0;
+}
+@media (min-width: 761px) {
+  .hero-stage.even.lifted .h-hero {
+    padding-bottom: 0.2em;
+  }
 }
 .stops.named .h-card {
   font-size: clamp(28px, 2.9vw, 40px);

@@ -158,6 +158,7 @@ export function KioskView({
           sessionId={session.id}
           device={device}
           settings={settings}
+          timeZone={session.timeZone}
           open={editing}
           onOpenChange={setEditing}
         />
