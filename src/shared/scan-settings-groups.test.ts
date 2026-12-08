@@ -8,6 +8,7 @@ import {
   arrangementPresets,
   devicePresets,
   groupOfSetting,
+  OTHER_KIND,
   presetReplaces,
   staffPresetList,
 } from './scan-device-presets.ts';
@@ -84,9 +85,9 @@ describe('presetReplaces', () => {
     ).toThrow();
   });
 
-  it('maps every session setting key to a group, or the guest block', () => {
+  it("maps every session setting key to a group, or to another kind's screen", () => {
     for (const key of Object.keys(ScanningSessionSettingsWriteSchema.partial().shape)) {
-      if (key === 'customer') continue;
+      if (OTHER_KIND.has(key)) continue;
       const leaves = key === 'checkIn' ? CHECK_IN_LEAVES.map((l) => `checkIn.${l}`) : [key];
       for (const path of leaves) expect(groupOfSetting(path), path).toBeTruthy();
     }
