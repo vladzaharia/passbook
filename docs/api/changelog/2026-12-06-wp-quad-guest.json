@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/passes/{id}/guest-code 200.code: format changed",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdGuestCode",
+      "op": "POST /api/v1/passes/{id}/guest-code",
+      "change": "200.code: format changed",
+      "note": "A guest code is now 8 characters in two groups of four."
+    }
+  ]
+}

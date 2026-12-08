@@ -1,10 +1,5 @@
 import { seedEntitlements } from '../../platform/entitlements.ts';
-import {
-  AppError,
-  ConflictError,
-  UnavailableError,
-  ValidationError,
-} from '../../platform/errors.ts';
+import { AppError, ValidationError } from '../../platform/errors.ts';
 import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { decodePlatformSettings } from '../settings/service.ts';
@@ -24,16 +19,18 @@ import {
 } from './act-claim-grant.ts';
 import {
   executeClaimedAction,
+  releaseStaleClaim,
   replayOrReopenClaim,
   settingsMissing,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
-import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
+import { settleActFailure } from './act-failure.ts';
+import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
 import { readInitial } from './act-initial-reads.ts';
 import { boundOrigin, readOrigin } from './act-origin.ts';
-import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
+import { overrideEvidenceStmt } from './act-override.ts';
 import { planSpecReads } from './act-spec-reads.ts';
-import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
+import { staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
 import { narrowForCandidates } from './admits.ts';
 import {
@@ -44,17 +41,17 @@ import {
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
-import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
-import { isOverrideOnceViolation } from './override-scope.ts';
+import { missCounterRead, refuseOverCap } from './misses.ts';
+import { unknownOutcome } from './outcome.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { planClaimSettings } from './repo-claim-settings.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
+import { readRollingQuad, spendRollingQuad } from './rolling-quad-verify.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
-import { scannerRefusal } from './scanner-credential-lost.ts';
-import { type TagAct, tagRefusal } from './tag-scan.ts';
+import type { TagAct } from './tag-scan.ts';
 
 /**
  * `POST /actions` (SA 8.4): claim the key, evaluate, decide, gate, finalize, answer. A tag read brings
@@ -179,6 +176,8 @@ async function actOnce(
       () => ({ sql: '1', params: [] }),
       true,
     );
+    // The plan drops it once the org's typed quad cap is seen closed; the batch layout is fixed before that.
+    const quadPlanned = !!plan.rollingQuad;
     const claim = {
       ...claimBase,
       now: plan.now,
@@ -218,6 +217,7 @@ async function actOnce(
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
           ...(fast ? [settingsRead.stmt, entitlementRowsStmt(ctx.env.DB, actor.orgId)] : []),
           ...(spec?.stmts ?? []),
+          ...(quadPlanned ? [missCounterRead(ctx.env.DB, actor, plan.now)] : []),
         ]),
       );
     } catch (error) {
@@ -242,10 +242,29 @@ async function actOnce(
       | { id?: unknown; at?: unknown }
       | undefined;
     const found = plan.finish(results.slice(0, plan.stmts.length));
+    // A typed QuadCode is read only below the actor's miss cap; its step is spent once the claim is held.
+    const capRow = quadPlanned ? results[results.length - 1]?.results?.[0] : undefined;
+    const quadResults = quadPlanned ? results.slice(0, -1) : results;
+    let capped: AppError | null = null;
+    if (quadPlanned) {
+      try {
+        refuseOverCap(capRow, plan.now);
+      } catch (error) {
+        if (!(error instanceof AppError)) throw error;
+        capped = error;
+      }
+    }
+    const quad =
+      found && plan.rollingQuad && !capped
+        ? await readRollingQuad(ctx, actor, plan.rollingQuad, quadResults)
+        : null;
     const door = plan.rolling
       ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
-      : { candidates: found, live: undefined };
-    const { candidates } = door;
+      : {
+          candidates: found && quad ? [...found, ...quad.candidates] : found,
+          live: undefined,
+        };
+    let { candidates } = door;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
@@ -259,7 +278,19 @@ async function actOnce(
         (results[collisionIndex + 2]?.results ?? []) as { key: string; value: string }[],
       );
     }
-    spec?.load(results.slice(collisionIndex + 3));
+    spec?.load(quadResults.slice(collisionIndex + 3));
+    if (capped) {
+      if (acquired)
+        await releaseStaleClaim(
+          ctx,
+          actor,
+          req,
+          acquired.id as string,
+          acquired.at as number,
+          hash,
+        );
+      throw capped;
+    }
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
@@ -273,6 +304,8 @@ async function actOnce(
       !Number.isSafeInteger(acquired.at)
     )
       throw staleScanAuthority();
+    if (quad?.spend && !(await spendRollingQuad(ctx, actor, quad.spend)) && candidates)
+      candidates = candidates.filter((c) => c.matchedBy !== 'quad');
     return await executeClaimedAction(
       ctx,
       actor,
@@ -290,36 +323,6 @@ async function actOnce(
     );
   } catch (error) {
     if (error instanceof FastClaimDenied) throw error;
-    // A scanner whose scope accepts nothing (an invalid or empty event-bound session) is told so.
-    const accepts =
-      actor.principal !== 'scanner' ||
-      actor.templateIds.length > 0 ||
-      actor.settings.acceptAllTemplates;
-    // Authority lost mid-request is the actor's drift (401 only for a lost credential). A claimed
-    // attempt that raced the pass is retried with the same key; a replay or claim that cannot be
-    // proven stays masked.
-    // A SUN read used in between: the claim's counter check refused it, so no scan was opened.
-    if (error instanceof AppError && error.code === 'TAG_SUN_REPLAY') {
-      ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_SUN_REPLAY' });
-      return {
-        outcome: tagRefusal('tag_invalid'),
-        evaluatedSnapshot: null,
-        credentialContext: credentials,
-      };
-    }
-    if (error instanceof StaleScanAuthority) {
-      const raced = error instanceof ScanAttemptRaced;
-      const refusal = await staleActorRefusal(ctx, actor, raced);
-      if (refusal) throw finalRefusal(refusal, held);
-      if (!accepts) return notAcceptedOutcome(credentials);
-      if (raced) throw passRaced();
-      return unknownOutcome(credentials);
-    }
-    if (error instanceof UnavailableError && error.code === 'CREDENTIAL_REF_KEYSET_UNAVAILABLE')
-      return accepts ? unknownOutcome(credentials) : notAcceptedOutcome(credentials);
-    // Another override holds this heads-up (pending or won): `scans_override_once` at the claim.
-    if (isOverrideOnceViolation(error))
-      throw new ConflictError('Someone else already let them in.', 'SCAN_OVERRIDE_TAKEN');
-    throw finalRefusal(await scannerRefusal(ctx, actor, error), held);
+    return await settleActFailure(ctx, actor, error, credentials, held);
   }
 }

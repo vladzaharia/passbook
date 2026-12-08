@@ -5,6 +5,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { modeOf } from '../../platform/auth.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from './access.ts';
+import { orgActorOf } from './org-actor.ts';
 import {
   type LoadedSetup,
   loadSetupFacts,
@@ -19,7 +20,7 @@ export async function setupCan(
   orgId: string,
 ): Promise<SetupCan> {
   if (auth.kind === 'session') {
-    const caps = (await getOrgAccess(ctx, auth.userId, orgId))?.capabilities ?? [];
+    const caps = (await getOrgAccess(ctx, orgActorOf(auth), orgId))?.capabilities ?? [];
     const has = (c: OrgCapability) => caps.includes(c);
     return {
       platform: auth.roles.includes('admin'),

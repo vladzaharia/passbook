@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { RosterRefuseSchema } from './accepted-codes.ts';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
@@ -20,9 +19,11 @@ import { ScanTypeCountSchema } from './scan-admit.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
+import { ProposedDeviceTypeSchema } from './scan-device.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
+import { ScanRosterEntrySchema } from './scan-session-roster.ts';
 
 export {
   ScanDevicePauseSchema,
@@ -266,29 +267,14 @@ export const ScanSummaryScopeSchema = z.enum(['device', 'session']);
 
 // v2: offline roster and batch sync.
 export const ScanRosterSchema = z.object({
-  entries: z.array(
-    z.object({
-      h: z.string().regex(/^[0-9a-f]{32}$/),
-      status: z.enum(['active', 'voided', 'removed']),
-      state: z.enum(['in', 'out']).nullable(),
-      /** `in` counts for one venue day (a daily check-in), not for good. */
-      day: z.boolean().optional(),
-      /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
-      gone: z.boolean().optional(),
-      /** The kinds this entry refuses on this device (`accepted-codes.ts`); absent: all accepted. */
-      refuse: RosterRefuseSchema.optional(),
-      /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
-      g: z
-        .string()
-        .regex(/^[0-9]{1,6}$/)
-        .optional(),
-    }),
-  ),
+  entries: z.array(ScanRosterEntrySchema),
   cursor: z.string().nullable(),
   asOf: TimestampSchema,
   validUntil: TimestampSchema,
   /** Keyed MAC of the window, session and scope. The device echoes it on `batch`. */
   sig: z.string().max(64).optional(),
+  /** This device's key for `q` (base64url, 32 bytes). One per roster epoch; never sent to a kiosk. */
+  quadKey: z.string().max(64).optional(),
   ...ScanRosterTagShape,
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */
@@ -312,3 +298,9 @@ export const ScanBatchResultSchema = z.object({
     }),
   ),
 });
+
+/** `/scan/pair` response once join codes ship (P2-a): the type a join code proposed. */
+export const ScanPairResponseSchema = ScanSessionSchema.extend({
+  proposedType: ProposedDeviceTypeSchema.optional(),
+});
+export type ScanPairResponse = z.infer<typeof ScanPairResponseSchema>;

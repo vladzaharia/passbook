@@ -85,6 +85,11 @@
         "value": ""
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "Display as the operator requires. Cameras read plates, not this code."
@@ -169,6 +174,11 @@
       {
         "key": "site",
         "label": "Website",
+        "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
         "value": ""
       },
       {

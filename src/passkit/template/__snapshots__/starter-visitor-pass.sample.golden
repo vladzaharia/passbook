@@ -37,6 +37,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Good for one day. Wear it where staff can see it."
@@ -109,6 +114,11 @@
         "key": "message-poster",
         "label": "Message",
         "value": ""
+      },
+      {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
       },
       {
         "key": "terms-poster",

@@ -12,7 +12,7 @@ import { holdVerbs } from '../../machine/access-view.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
 import { canAddPhoto } from '../../result/add-photo.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
-import { barOthers, canNote, nextStepOf } from './record-facts.ts';
+import { barOthers, canNote, nextStepOf, STAFF_CHECKS } from './record-facts.ts';
 
 const R = OPERATOR_COPY.record;
 
@@ -218,7 +218,7 @@ export function actionsOf(o: ScanOutcome, f: ActionFacts): Actions {
       primary = { id: 'ask', label: R.askManager, icon: 'shield', run: { t: 'ask' } };
     } else {
       const verb = holdVerbs(o)[0];
-      const check = (o.reason === 'check_required' || o.reason === 'offline_decide') && o.action;
+      const check = STAFF_CHECKS.has(o.reason ?? '') && o.action;
       if (verb?.kind === 'turn')
         primary = {
           id: 'turn',

@@ -47,6 +47,8 @@ export interface SunWho {
   mode: Mode;
   actorKey: string;
   scanner?: { id: string } | null;
+  /** The reading device's role: a public kiosk's wedge read is never looked up as a typed QuadCode. Consumes nothing. */
+  deviceRole: string | null;
   /** The actor a relayed read's counter is used up as; a read without one is refused but not burned. */
   burnAs?: ScanActor;
 }
@@ -54,6 +56,12 @@ export interface SunWho {
 const FAILED_WINDOW_MS = 600_000;
 /** Failed SUN reads a device may make per window; the next is refused until the window turns over. */
 export const SUN_FAILURES_PER_WINDOW = 10;
+
+/** A scan actor as the device a tag call came from; no scanner means the role is unproven. */
+export const sunWhoOf = (actor: ScanActor): SunWho => ({
+  ...actor,
+  deviceRole: actor.scanner?.deviceRole ?? null,
+});
 
 const failKey = (who: SunWho) => `scan:tag:sunfail:${who.scanner?.id ?? who.actorKey}`;
 
@@ -160,11 +168,11 @@ export async function verifiedSunId(
   actor: ScanActor,
   read: TagRead,
 ): Promise<{ id: TagId } | { refused: ScanReason }> {
-  await refuseSunOverLimit(ctx, actor);
+  await refuseSunOverLimit(ctx, sunWhoOf(actor));
   const verified = await verifySunTap(ctx, actor.orgId, actor.mode, read);
   if (verified.ok) return { id: { sun: verified.proof } };
   ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: verified.code });
-  await noteSunFailure(ctx, actor, verified.code);
+  await noteSunFailure(ctx, sunWhoOf(actor), verified.code);
   if (verified.burn) await burnRelayedRead(ctx, actor, verified.burn);
   return { refused: verified.reason };
 }

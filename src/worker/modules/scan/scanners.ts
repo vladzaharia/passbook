@@ -42,6 +42,7 @@ import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
 import { assertWritable } from './scanning-session-fence.ts';
+import { applySettingsPatch } from './settings-patch.ts';
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
 export const SCANNER_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
@@ -182,16 +183,14 @@ export async function updateScanner(
   const settings =
     input.settings !== undefined || accepts
       ? ScannerSettingsSchema.parse({
-          ...requireScannerSettings(row.settings),
-          ...input.settings,
+          ...applySettingsPatch(requireScannerSettings(row.settings), input.settings),
           ...(accepts ? { acceptAllTemplates: false } : {}),
         })
       : null;
   const parentSettings =
     parent && settings
       ? ScannerSettingsSchema.parse({
-          ...requireScannerSettings(parent.settings),
-          ...input.settings,
+          ...applySettingsPatch(requireScannerSettings(parent.settings), input.settings),
           ...(accepts ? { acceptAllTemplates: false } : {}),
         })
       : null;

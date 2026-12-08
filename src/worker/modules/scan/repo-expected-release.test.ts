@@ -4,7 +4,8 @@ import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import { countExpected, expectedCount } from './repo-counts.ts';
 import { getCommittedConsoleEvent } from './repo-events.ts';
-import { approveScanReleases, type ScanKit, setupScanKit } from './test-kit.ts';
+import { type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
 let kit: ScanKit;

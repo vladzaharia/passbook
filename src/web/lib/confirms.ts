@@ -13,6 +13,7 @@ import { PRINT_COPY } from '@/shared/copy/print.ts';
 
 export { declineRequestConfirm, deleteRequestConfirm } from './confirms-access-requests.ts';
 export { unvoidConfirm, voidConfirm } from './confirms-passes.ts';
+export { resetQuadCodesConfirm } from './confirms-quad.ts';
 export { discardPracticeConfirm } from './confirms-rehearsal.ts';
 export { resetPracticeConfirm, undoSignOffConfirm } from './confirms-training.ts';
 

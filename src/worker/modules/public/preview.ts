@@ -7,7 +7,11 @@ import { compileWallets } from '../../../web/channel-previews/wallet-kit.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { PREVIEW_SAMPLE_CODE, type PreviewPageProps } from '../../ssr/preview-page.tsx';
+import {
+  PREVIEW_SAMPLE_CODE,
+  PREVIEW_SAMPLE_QUAD,
+  type PreviewPageProps,
+} from '../../ssr/preview-page.tsx';
 import { sceneImages } from '../../ssr/scene-sheet.tsx';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { checkPreviewLink, type PreviewTarget } from '../developer/preview-link.ts';
@@ -113,6 +117,7 @@ export async function previewFor(
         design: ticket.design,
         content: ticket.content,
         code: PREVIEW_SAMPLE_CODE,
+        quad: PREVIEW_SAMPLE_QUAD,
         mode: 'test',
         mark,
         preview: true,

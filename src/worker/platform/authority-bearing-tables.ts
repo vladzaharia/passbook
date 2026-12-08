@@ -67,6 +67,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'join_link_seals',
   'org_scim_tokens',
   'org_scim_links',
+  'org_sso_configs',
+  'org_sso_domains',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
   // guarded in authority-tables.ts, so it is not listed here.
@@ -122,9 +124,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_lookup_keys',
   'scan_kiosk_handoffs',
   'scan_kiosk_handles',
-  // Kiosk status (0303), guest codes and scan hosts (0305): per org and mode, written by the kiosk module.
+  // Kiosk status (0303) and scan hosts (0305): per org and mode, written by the kiosk module.
   'scan_kiosk_status',
-  'pass_guest_codes',
   'scan_hosts',
   // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
   'kiosk_walk_in_checks',
@@ -189,7 +190,6 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_handoffs',
   'scan_kiosk_handles',
   'scan_kiosk_status',
-  'pass_guest_codes',
   'scan_hosts',
   'kiosk_walk_in_checks',
   'scan_kiosk_pauses',
@@ -237,8 +237,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_lookup_keys',
   'scan_kiosk_handoffs',
   'scan_kiosk_handles',
-  // Guest codes follow their pass by id with no foreign key.
-  'pass_guest_codes',
   // A walk-in check names the pass it issued; the pass going clears the link.
   'kiosk_walk_in_checks',
   // A practice pass is registered by its pass id; archived, not deleted, on a reset.

@@ -11,6 +11,7 @@ import { handleConnectionWebhook, handlePassRefresh } from '../modules/connectio
 import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
+import { handleGuestWindow } from '../modules/kiosk/guest-code-jobs.ts';
 import { handleKioskHostNotice } from '../modules/kiosk/host-notice.ts';
 import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
@@ -21,6 +22,7 @@ import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
+import { handleQuadBackfill, handleQuadReset } from '../modules/quad-codes/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
 import { handleScanRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
@@ -36,7 +38,7 @@ import {
 import { handleGoogleReconcile } from '../modules/wallet-providers/google-reconcile-job.ts';
 import { handleUncertainRecheck } from '../modules/wallet-providers/health-job.ts';
 import { handleProjectionSystem } from '../modules/wallet-providers/projection-system-job.ts';
-import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue.ts';
+import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue-job.ts';
 import { handleWebhookDeliver } from '../modules/webhooks/jobs.ts';
 import { handleZapierPlan } from '../modules/zapier/jobs.ts';
 import type { ServiceContext } from '../platform/service-context.ts';
@@ -56,10 +58,13 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
+  'kiosk.guest_window': handleGuestWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
   'scan.retention_audit': handleScanRetentionAudit,
   'kiosk.host_notice': handleKioskHostNotice,
   'passes.rolling_reseed': handleRollingReseed,
+  'quad.backfill': handleQuadBackfill,
+  'quad.reset': handleQuadReset,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'badge.notice_test': handleBadgeNoticeTest,
@@ -104,7 +109,13 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.guest_window':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'passes.rolling_reseed':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'quad.backfill':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'quad.reset':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
       return JOB_HANDLERS[job.kind](job, ctx);

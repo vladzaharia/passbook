@@ -1,8 +1,8 @@
 /** The door code and the typed print code (01 2.7, 02 1.4). */
 
-import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
-import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { PRINT_LABELS, quadCodeRows } from '../../shared/copy/print.ts';
 import { PRINT_CODE_GAP, pickCodePerRow } from '../../shared/print-code-layout.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { centred, type Rect } from './box.ts';
 import {
   C128_DOTS,
@@ -138,7 +138,7 @@ function typedFit(
         (_, i) => max - i * TYPED_PAPER_STEP,
       )
     : (STEPS as readonly number[]).filter((s) => s <= max && s >= floor).reverse();
-  const rows = printCodeRows(code, perRow);
+  const rows = quadCodeRows(code, perRow);
   for (const pt of steps) {
     const mm = pt * PT;
     const blockH = (rows.length - 1) * PITCH * mm + mm;
@@ -147,13 +147,13 @@ function typedFit(
   return undefined;
 }
 
-const SAMPLE = DEMO_PRINT_CODE;
+const SAMPLE = DEMO_QUAD_CODE;
 
-/** The smallest box that holds the label and `8 / perRow` rows of `perRow` groups at the floor. */
-export function typedNeed(stock: StockClass, perRow: 4 | 2 = 4): { w: number; h: number } {
+/** The smallest box that holds the label and `2 / perRow` rows of `perRow` groups at the floor. */
+export function typedNeed(stock: StockClass, perRow: 2 | 1 = 2): { w: number; h: number } {
   const mm = TYPED_PT[stock] * PT;
-  const [row = ''] = printCodeRows(SAMPLE, perRow);
-  const rows = 8 / perRow;
+  const [row = ''] = quadCodeRows(SAMPLE, perRow);
+  const rows = 2 / perRow;
   return {
     w: rowWidth(row, mm),
     h: LABEL_PT[stock] * PT + LABEL_GAP[stock] + (rows - 1) * PITCH * mm + mm,
@@ -161,19 +161,19 @@ export function typedNeed(stock: StockClass, perRow: 4 | 2 = 4): { w: number; h:
 }
 
 /**
- * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): two rows
- * of four groups, four rows of two when that does not fit at the floor, one row of eight only when
- * the box cannot take two rows (shared chooser). Groups never wrap greedily; when nothing fits the
- * 4 x 2 block is kept at the floor and the design check reports it.
+ * The typed QuadCode under its label `Pass code`, never under the stock's size (02 1.1): two groups
+ * of four side by side, stacked when that does not fit at the floor (shared chooser). Never one run
+ * of eight, and never the full key; when nothing fits the side by side block is kept at the floor
+ * and the design check reports it.
  */
 export const drawTyped: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'typed'>;
-  const value = guard(ctx.input.code.value, ctx.input.credentials, 'typed');
+  const value = guard(ctx.input.code.quad, ctx.input.credentials, 'typed');
   if (!value) {
     ctx.blank(s.id);
     return undefined;
   }
-  const code = value.replace(/\s+/g, '');
+  const code = value;
   // Locked (01 4.2): one word for the code on every print, so no override applies.
   // The rows share one left edge and the label sits on it: never a centred label over a left-set code.
   const label = setLabel(ctx, PRINT_LABELS['pass-code'] ?? '', p.rect, 'left');
@@ -186,9 +186,9 @@ export const drawTyped: Draw = (ctx, p) => {
   );
   const fit = typedFit(code, perRow, p.rect.w, room, size, floor, !ctx.card) ?? {
     pt: floor,
-    rows: printCodeRows(code, perRow),
+    rows: quadCodeRows(code, perRow),
   };
-  if (!ctx.card && perRow !== 4)
+  if (!ctx.card && perRow !== 2)
     ctx.fit({
       slot: s.id,
       block: 'typed',

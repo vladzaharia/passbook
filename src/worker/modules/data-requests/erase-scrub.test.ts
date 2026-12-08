@@ -70,8 +70,8 @@ describe('scrub phase', () => {
       for (const p of [pid, survivor.id]) {
         await run(
           db(),
-          'INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, ?, ?, 9, 1)',
-          [org(), 'live', `d-${p}`, p],
+          "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, expires_at, created_at) VALUES (?, ?, 'live', 'guest', ?, ?, 1, 9, 1)",
+          [`q-${p}`, org(), p, `d-${p}`],
         );
         await run(db(), 'INSERT INTO revisions (pass_id, at) VALUES (?, 1)', [p]);
         await run(
@@ -88,15 +88,15 @@ describe('scrub phase', () => {
     }, who());
     const mine = (t: string, col = 'pass_id') =>
       count(`SELECT count(*) AS n FROM ${t} WHERE ${col} = ?`, pass.id);
-    expect(await mine('pass_guest_codes')).toBe(0);
+    expect(await mine('pass_quad_codes')).toBe(0);
     expect(await mine('revisions')).toBe(0);
     expect(await mine('pass_event_pass')).toBe(0);
     expect(await mine('pass_transfer_asset_recoveries')).toBe(0);
     expect(await kit.env.BUCKET.head(key)).toBeNull();
-    expect(await mine('pass_guest_codes', 'code_digest')).toBe(0);
+    expect(await mine('pass_quad_codes', 'quad_ref')).toBe(0);
     expect(
-      await count('SELECT count(*) AS n FROM pass_guest_codes WHERE pass_id = ?', survivor.id),
-    ).toBe(1);
+      await count('SELECT count(*) AS n FROM pass_quad_codes WHERE pass_id = ?', survivor.id),
+    ).toBeGreaterThan(0);
     expect(
       await count('SELECT count(*) AS n FROM revisions WHERE pass_id = ?', survivor.id),
     ).toBeGreaterThan(0);

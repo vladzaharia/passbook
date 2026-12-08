@@ -30,7 +30,8 @@ export function barcodesOf(pass: PassJson): ViewBarcode[] {
     kind: barcodeKind(b.format),
     message: b.message,
     encoding: b.messageEncoding,
-    ...(b.altText ? { altText: b.altText } : {}),
+    // The full key is never shown as text: alt text equal to the message is left out.
+    ...(b.altText && b.altText !== b.message ? { altText: b.altText } : {}),
   }));
 }
 

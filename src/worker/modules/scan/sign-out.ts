@@ -27,6 +27,7 @@ import {
   identifyRead,
   type ReadIdentity,
   sunUsedMeanwhile,
+  sunWhoOf,
 } from './tags-sun.ts';
 
 type SignOutRequest = z.infer<typeof SignOutRequestSchema>;
@@ -50,7 +51,7 @@ async function lentBindingOf(
 }> {
   const db = ctx.env.DB;
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, read, actor);
+  const identity = await identifyRead(ctx, sunWhoOf(actor), read, actor);
   const tag = await tagByRef(db, actor.orgId, actor.mode, identity.ref);
   await assertReadMatches(ctx, actor, identity, tag);
   if (!tag) throw notFound();

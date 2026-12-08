@@ -1,6 +1,8 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
+import type { Candidate } from './repo-lookup.ts';
 import type { Found, Stop } from './resolve.ts';
 import { ROLE_RANK } from './rules.ts';
 
@@ -110,4 +112,17 @@ export function windowStop(actor: ScanActor, found: Found, now: number, waive: W
       return stop('gate', 'heads_up', 'ended', { ...withFound, at: event.closesAt });
   }
   return null;
+}
+
+/** The candidates without retired QuadCode rows; null when every one was retired, which only says the code was replaced. */
+export function liveQuadCandidates(
+  ctx: ServiceContext,
+  orgId: string,
+  all: Candidate[],
+): Candidate[] | null {
+  if (all.length > 0 && all.every((candidate) => candidate.quadRetired)) {
+    ctx.log.info('quad.replaced', { orgId, code: 'QUAD_CODE_REPLACED' });
+    return null;
+  }
+  return all.filter((candidate) => !candidate.quadRetired);
 }

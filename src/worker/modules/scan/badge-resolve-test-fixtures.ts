@@ -31,6 +31,7 @@ export async function resolveKit() {
     orgId: kit.org.id,
     mode: 'live',
     actorKey: 'device-1',
+    deviceRole: 'scan',
     ...over,
   });
   const resolve = (read: unknown, over: Partial<BadgeScope> = {}, policy = ON) =>

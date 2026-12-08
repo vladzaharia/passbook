@@ -13,6 +13,8 @@ export interface ExprScope {
 
 export interface PassScope {
   scanCode?: string;
+  /** The typed QuadCode as `XXXX XXXX`, opened at emit. Never stored: the stored JSON holds a sentinel. */
+  quadCode?: string;
   stamps?: StampScope;
   counters?: Record<string, CounterScope>;
 }
@@ -89,7 +91,10 @@ function parse(expr: string): Part[] {
         `Unknown filter "${filter}" (use ${Object.keys(FILTERS).join(', ')})`,
         expr,
       );
-    tokenize(path, expr);
+    const tokens = tokenize(path, expr).map((t) => (t.startsWith('[') ? t.slice(1, -1).trim() : t));
+    // The QuadCode is fixed text: a filter would re-encode it (`XXXX%20XXXX`) past the at-rest redaction.
+    if (filter !== undefined && tokens[0] === 'pass' && tokens[1] === 'quadCode')
+      throw new ExprError('pass.quadCode takes no filter', expr);
     parts.push(filter ? { path, filter } : { path });
     index = close + 2;
   }

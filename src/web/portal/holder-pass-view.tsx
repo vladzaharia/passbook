@@ -18,6 +18,7 @@ import { type AddAreaProps, addMode } from './add/area.ts';
 import type { RenderBuddy } from './add/scan.tsx';
 import { EndedCard, type EndedSignIn } from './ended-card.tsx';
 import { Help, type HolderSupport, SendAgain } from './holder-parts.tsx';
+import { HolderQuad } from './holder-quad.tsx';
 import { doorPathOf, SaveMount, SaveSheet } from './save-phone.tsx';
 import { OtherWays, WalletLead } from './wallet-choice.tsx';
 import './holder-pass.css';
@@ -75,6 +76,8 @@ export interface HolderPassViewProps {
   signin?: EndedSignIn;
   /** The app's Buddy (its scene in view, click replay); /p's plays once on load. */
   buddy?: RenderBuddy;
+  /** The pass's typed QuadCode; `live` when it rolls with the pass. Hidden when null. */
+  quadCode?: { code: string; live: boolean } | null;
   /** /p: the server cannot tell a Mac from an iPad (MAC_REVEAL_SCRIPT shows the Mac's parts). */
   macUnsure?: boolean;
 }
@@ -168,6 +171,9 @@ export function HolderPassView(props: HolderPassViewProps) {
               <strong>{CHANNEL_COPY.codesReplacedTitle}.</strong> {props.notice}
             </Callout>
           </div>
+        ) : null}
+        {state === 'active' && props.quadCode ? (
+          <HolderQuad code={props.quadCode.code} live={props.quadCode.live} />
         ) : null}
         {state === 'active' ? null : (
           // A pass that cannot be added: the ended state, with the way on.

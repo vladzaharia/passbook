@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: field added",
+      "class": "additive",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: field added",
+      "note": "Reserved: why a value is what it is; not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: field added",
+      "class": "additive",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: field added",
+      "note": "Reserved: why a value is what it is; not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].heldBy: field added",
+      "class": "additive",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].heldBy: field added",
+      "note": "Reserved: the level holding a security value; not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].heldBy: field added",
+      "class": "additive",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].heldBy: field added",
+      "note": "Reserved: the level holding a security value; not sent yet."
+    }
+  ]
+}

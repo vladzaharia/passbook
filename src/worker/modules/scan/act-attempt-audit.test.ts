@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { stoppedAuditPass } from './act-attempt-audit.ts';
 import { StaleScanAuthority } from './act-override.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import { candidateById } from './repo-lookup.ts';
 import type { Stop } from './resolve.ts';
-import { candidateAudit } from './resolve-candidates.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
 
 let kit: ScanKit;

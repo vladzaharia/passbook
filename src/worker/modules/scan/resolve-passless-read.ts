@@ -1,6 +1,7 @@
 import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { printCodeRefs } from '../prints/codes.ts';
+import { countOrgQuadMiss, typedQuadRefs } from '../quad-codes/caps.ts';
 import { type CredentialTombstoneSnapshot, scanCredentialKeys } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { grantReadMiss } from './misses.ts';
@@ -40,6 +41,8 @@ export async function inputMatch(
         lookupHash: keys.lookupHash,
         serial: input.method === 'manual' ? keys.clean : null,
         printRefs: await printCodeRefs(ctx.env, actor.orgId, actor.mode, keys.clean),
+        quadRefs: await typedQuadRefs(ctx.env, actor.orgId, actor.mode, input),
+        quadNow: ctx.clock.now(),
       }
     : null;
 }
@@ -115,8 +118,10 @@ export async function countNotFound(
   refs: readonly string[] | undefined,
 ): Promise<boolean> {
   if (!Array.isArray(refs)) return false;
-  return (
+  const counted =
     (await grantReadMiss(ctx, actor, { refs, unchanged: notFoundWindow(actor, match) })) ===
-    'counted'
-  );
+    'counted';
+  if (counted && match && 'quadRefs' in match && match.quadRefs?.length)
+    await countOrgQuadMiss(ctx, actor.orgId, actor.mode);
+  return counted;
 }

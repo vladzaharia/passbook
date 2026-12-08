@@ -421,6 +421,15 @@
         "pointer": "/semantics/admissionLevel"
       },
       "value": "{{ticketType}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {
@@ -439,7 +448,7 @@
       "3-day"
     ],
     "title": "{{eventName}}",
-    "subtitle": "{{name}} \u00b7 {{ticketType}}",
+    "subtitle": "{{name}} · {{ticketType}}",
     "status": "{{ticketType}}",
     "search": [
       "eventName",
