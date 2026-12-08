@@ -201,6 +201,7 @@ export const PASS_KEYS: { key: string; role: ScanRole }[] = [
 /** Pass keys that are secrets: `pass.<key>` is `SCAN_DISPLAY_SECRET`. */
 export const SECRET_PASS_KEYS = new Set([
   'scanCode',
+  'quadCode',
   'authenticationToken',
   'webServiceURL',
   'serial',

@@ -290,6 +290,16 @@
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code-poster",
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

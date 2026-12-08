@@ -59,6 +59,19 @@ describe('Code card', () => {
     expect(calls(fetchMock, 'GET', '/prints')).toHaveLength(0);
   });
 
+  it('shows the QuadCode of a static pass in two groups', async () => {
+    const { container } = renderTags(
+      <CodeCard pass={{ ...pass(), quadCode: 'H6K3 4V5J' }} manifest={{ scan: {} }} />,
+      prints,
+    );
+    await waitFor(() =>
+      expect([...container.querySelectorAll('.wl-quad-group')].map((g) => g.textContent)).toEqual([
+        'H6K3',
+        '4V5J',
+      ]),
+    );
+  });
+
   it('states the cadence per wallet and that the print stays static', async () => {
     renderTags(<CodeCard pass={pass()} manifest={rolling(300)} />, prints);
     await screen.findByRole('heading', { name: 'Code' });

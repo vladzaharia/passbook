@@ -14,7 +14,7 @@ import { resolveTemplate } from '../passes/builder.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { currentPassJson } from '../passes/repo-read-pass.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
-import { openStored } from '../passes/stored-pass-json.ts';
+import { guestInputOf, openStored } from '../passes/stored-pass-json.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { walletArtExists } from './assets.ts';
@@ -97,14 +97,8 @@ export async function compileGooglePass(
   passJson = await openStored(ctx, pass, passJson as StoredPassJson);
   const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);
   // The card shows the event running now, as Apple's timed render does.
-  passJson = timedOrBuilt(
-    ctx,
-    pass.id,
-    passJson as PassJson,
-    pass.personalization,
-    template,
-    ctx.clock.now(),
-  );
+  const input = await guestInputOf(ctx, pass);
+  passJson = timedOrBuilt(ctx, pass.id, passJson as PassJson, input, template, ctx.clock.now());
   const previewOnly = new Set(template.manifest.previewOnlyAssets ?? []);
   const shipped: ShippedAsset[] = template.assets
     .filter((asset) => !previewOnly.has(asset.name))
@@ -134,7 +128,7 @@ export async function compileGooglePass(
       now,
       timeZone: await readOrgTimeZone(ctx.env.DB, pass.orgId),
       locales: [],
-      input: pass.personalization,
+      input,
       assets: template.assets.map((asset) => {
         const size = art.sizes.get(asset.name);
         return size ? { ...asset, ...size } : asset;

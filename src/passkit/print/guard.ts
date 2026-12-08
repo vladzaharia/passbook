@@ -14,7 +14,7 @@ export interface Credentials {
   barcodeMessages?: readonly (string | null | undefined)[];
   /** The non-public lookup value. */
   lookup?: string | null;
-  /** The print code: allowed only in `code`, `typed` and the claim link. */
+  /** The print code: allowed only in `code` and the claim link; `typed` carries the QuadCode instead. */
   printCode?: string | null;
   /** Holder links, bundle links, the print link, join links, the wallet web-service URL. */
   capabilityUrls?: readonly (string | null | undefined)[];
@@ -94,11 +94,14 @@ export function guard(
     ...list(creds.capabilityUrls),
     ...list(creds.tokens),
   ];
-  // The code and the typed code carry the print code: only a value that is a credential is refused,
-  // since a short one could occur by chance inside a random print code.
+  // The code carries the print code: only a value that is a credential is refused, since a short
+  // one could occur by chance inside a random print code.
   if (place === 'code' || place === 'typed') {
     const v = normalise(value);
-    return secrets.some((s) => normalise(s) === v) ? undefined : value;
+    if (secrets.some((s) => normalise(s) === v)) return undefined;
+    // The typed text is the QuadCode; the full key stays in the symbol and never prints as text.
+    const key = creds.printCode ? normalise(creds.printCode) : '';
+    return place === 'typed' && key !== '' && v.includes(key) ? undefined : value;
   }
   if (secrets.some((s) => hits(value, s))) return undefined;
   const code = creds.printCode;

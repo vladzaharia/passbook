@@ -75,7 +75,7 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
   const foot: TextStyle = { ...META, size: FOOT_TEXT };
   const lh = pen.lineHeight(foot);
   const footH = 0.2 + 1 + lh;
-  const rows = 8 / codePerRowIn({ size: code.size, width: n.w, tracking: code.ls ?? 0 });
+  const rows = 2 / codePerRowIn({ size: code.size, width: n.w, tracking: code.ls ?? 0 });
   const typedH = pen.lineHeight(label) + 0.8 + rows * pen.lineHeight(code);
   const gap = 1.4;
   const paras = (sentence.length + helpLines.length) * pen.lineHeight(p);

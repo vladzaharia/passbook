@@ -1,10 +1,18 @@
 import { Camera, Search, X } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import {
+  type ChangeEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { SCAN_TRAY_COPY as TRAY } from '../../../../shared/copy/scan-tray.ts';
 import { Kbd as KitKbd } from '../../../ui/kbd.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
+import { useCodeField } from '../../lookup/use-code-field.ts';
 import { ariaKeys, detectPlatform } from '../keys.ts';
 import { RESULT_LIST_ID, resultId } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
@@ -53,6 +61,8 @@ export function CommandField({
   onPad,
   camera = null,
   above = null,
+  onEdit,
+  fieldRef,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -65,6 +75,9 @@ export function CommandField({
   onPad?: (next: boolean) => void;
   /** Compact tier: the camera opens from the field, not from a dock. */
   camera?: CameraControl | null;
+  /** An edit made in the grouped display (a QuadCode in progress): the caret stays on its character. */
+  onEdit?: (e: ChangeEvent<HTMLInputElement>) => void;
+  fieldRef?: RefObject<HTMLInputElement | null>;
   /** The inputs that are present, as cards over the Search card. */
   above?: ReactNode;
 }) {
@@ -87,6 +100,7 @@ export function CommandField({
         <div className="op-field" data-filled={value ? '' : undefined}>
           <Search aria-hidden />
           <ScanTextField
+            ref={fieldRef}
             data-scan-code
             data-operator-search
             {...(touch
@@ -122,7 +136,7 @@ export function CommandField({
               offline ? C.field.offline : allowPeople ? C.field.placeholder : C.field.code
             }
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => (onEdit ? onEdit(e) : onChange(e.target.value))}
             onValueRestore={onChange}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -205,9 +219,16 @@ export function OperatorField({
 }) {
   const { ui, results } = op;
   const open = searching(ui);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const onEdit = useCodeField(
+    { q: op.lookup.q, shown: op.lookup.shown, change: op.setQuery },
+    fieldRef,
+  );
   return (
     <CommandField
-      value={op.lookup.q}
+      value={op.lookup.shown}
+      onEdit={onEdit}
+      fieldRef={fieldRef}
       onChange={op.setQuery}
       readiness={readiness}
       allowPeople={op.allowPeople}

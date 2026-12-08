@@ -57,8 +57,8 @@ export interface LayoutInput<D = unknown> {
   artFocus?: readonly [number, number];
   /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
   images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
-  /** The print code and its drawing per symbology. */
-  code: { value: string; draw: (symbology: 'qr' | 'code128') => CodeDrawing<D> };
+  /** The print code and its drawing per symbology; `quad` is the QuadCode the page types, never the full key. */
+  code: { value: string; quad?: string; draw: (symbology: 'qr' | 'code128') => CodeDrawing<D> };
   issued?: { n: number; at: string; zone?: string };
   /** The plan's credit: the words before the mark (`Powered by`), or the whole line when no mark is drawn. */
   credit?: string;

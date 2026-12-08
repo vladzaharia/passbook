@@ -590,6 +590,15 @@ GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale orgSso:scoped
 ALL /api/v1/orgs/*
+POST /api/v1/orgs/:orgId/quad-codes/reset
+POST /api/v1/orgs/:orgId/quad-codes/reset
+POST /api/v1/orgs/:orgId/quad-codes/reset
+POST /api/v1/orgs/:orgId/quad-codes/reset orgSso:scoped
+GET /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset orgSso:scoped
+ALL /api/v1/orgs/*
 POST /api/v1/orgs/:id/scim-token
 POST /api/v1/orgs/:id/scim-token
 POST /api/v1/orgs/:id/scim-token

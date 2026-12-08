@@ -4,6 +4,7 @@ import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { pageRule } from '../../web/paper/css.ts';
 import type { PrintPageModel } from '../modules/prints/page.ts';
 import { PRINT_HEADERS, renderPrintPage } from './print-page.tsx';
@@ -26,6 +27,7 @@ const ready = (d: PaperDesign, mark: BrandMark = 'full'): PrintPageModel => ({
   design: d,
   content: content(d),
   code: CODE,
+  quad: DEMO_QUAD_CODE,
   generation: 1,
   mark,
   printedAt: Date.UTC(2026, 10, 19, 1, 2),

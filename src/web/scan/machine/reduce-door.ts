@@ -79,7 +79,7 @@ export function override(s: MachineState, ev: Of<'override'>, env: Env): Out {
   // A Manager's PIN is the way past needs_approval, never a bare override.
   if (l.s !== 'verdict' || l.outcome.kind !== 'heads_up' || l.outcome.reason === 'needs_approval')
     return same(s);
-  if (l.outcome.reason === 'offline_decide') {
+  if (l.outcome.reason === 'offline_decide' || l.outcome.reason === 'quad_listed') {
     // Staff decide: save the read as unverified. The server checks it when the door is back online.
     const key = env.id();
     return out(

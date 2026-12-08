@@ -2,7 +2,7 @@ import type { TemplateManifest, ValidationIssue } from '../types.ts';
 import { unknownCounterRefs } from './counters.ts';
 
 /** Server values a template may read as `{{pass.<name>}}`. */
-export const PASS_VALUES: readonly string[] = ['scanCode'];
+export const PASS_VALUES: readonly string[] = ['scanCode', 'quadCode'];
 
 /** Values that exist only when the manifest has the matching block. */
 const BLOCK_VALUES = ['stamps', 'counters'] as const;

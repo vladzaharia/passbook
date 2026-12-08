@@ -4212,6 +4212,34 @@ func (r *PrintDesignsResource) Retrieve(ctx context.Context, orgId string, id st
 	return &out, nil
 }
 
+type QuadCodesResource struct {
+	c *core
+}
+
+func newQuadCodesResource(c *core) *QuadCodesResource {
+	return &QuadCodesResource{
+		c: c,
+	}
+}
+
+// Reset Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay `POST /api/v1/orgs/{orgId}/quad-codes/reset`
+func (r *QuadCodesResource) Reset(ctx context.Context, orgId string, opts ...RequestOption) (*QuadCodesResetResult, error) {
+	var out QuadCodesResetResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/quad-codes/reset"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveReset The newest QuadCode reset of the mode, with its progress `GET /api/v1/orgs/{orgId}/quad-codes/reset`
+func (r *QuadCodesResource) RetrieveReset(ctx context.Context, orgId string, opts ...RequestOption) (*QuadCodesRetrieveResetResult, error) {
+	var out QuadCodesRetrieveResetResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/quad-codes/reset"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type WalletAccountsGoogleManagedResource struct {
 	c *core
 }
@@ -6412,6 +6440,7 @@ type Resources struct {
 	Brands               *BrandsResource
 	IdentityRuns         *IdentityRunsResource
 	PrintDesigns         *PrintDesignsResource
+	QuadCodes            *QuadCodesResource
 	WalletAccounts       *WalletAccountsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
@@ -6471,6 +6500,7 @@ func newResources(c *core) Resources {
 		Brands:               newBrandsResource(c),
 		IdentityRuns:         newIdentityRunsResource(c),
 		PrintDesigns:         newPrintDesignsResource(c),
+		QuadCodes:            newQuadCodesResource(c),
 		WalletAccounts:       newWalletAccountsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),

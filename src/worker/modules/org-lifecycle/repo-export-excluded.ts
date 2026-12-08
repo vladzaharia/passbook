@@ -122,6 +122,9 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   device_pass_devices: 'phone push tokens of a device pass',
   device_pass_blocks: 'a platform control on a developer, not org content',
   pass_simulated_devices: 'Test devices made by Simulate: no real device, no org content',
+  pass_quad_codes: 'hashed references of short codes; each is derived from its pass and rebuilt',
+  quad_resets: BOOKKEEPING,
+  pass_rolling_quad_marks: BOOKKEEPING,
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,
@@ -156,8 +159,6 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
   scan_help_notes:
     'staff notes on short-lived help requests, removed with them: the decision is in the audit log',
-  pass_guest_codes:
-    'digests of short-lived guest codes: the pass and its expiry are in the archive',
   scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   kiosk_walk_in_checks:
     'kiosk walk-in check bookkeeping: ids, counts and a close reason; the scans are in the archive',

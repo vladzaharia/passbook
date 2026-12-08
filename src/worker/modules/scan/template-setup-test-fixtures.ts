@@ -1,7 +1,8 @@
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import type { ScanManifest, TemplateManifest } from '../../../passkit/types.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
-import { approveScanReleases, type ScanKit } from './test-kit.ts';
+import type { ScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const text = { type: 'string' } as const;
 const when = { type: 'string', format: 'date-time' } as const;

@@ -87,6 +87,8 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'POST', path: `${o}/wallet-accounts/google/managed`, body: { mode: 'live' } },
     { method: 'GET', path: `${o}/wallet-health` },
     { method: 'POST', path: `${o}/wallet-health/google/recheck` },
+    { method: 'GET', path: `${o}/quad-codes/reset` },
+    { method: 'POST', path: `${o}/quad-codes/reset` },
     { method: 'GET', path: `${o}/notices` },
     {
       method: 'PUT',

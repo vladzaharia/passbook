@@ -12,7 +12,13 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { openStored, readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
+import { stripQuadJson } from '../passes/scan-code-at-rest.ts';
+import {
+  guestInputOf,
+  openStored,
+  readStoredPassJson,
+  scanCodeOf,
+} from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { getOrgSettings } from '../settings/service.ts';
@@ -103,8 +109,14 @@ export async function paperTicket(
   ]);
   if (!raw) return null;
   // The words and the denied code are the opened ones, so the guard sees what a pre-seal print saw.
+  // The pass's own QuadCode stays out: a print shows its own, and voiding it must revoke what it shows.
   const scanCode = await scanCodeOf(ctx, pass);
-  const passJson: PassJson = await openStored(ctx, pass, readStoredPassJson(raw), scanCode);
+  const passJson: PassJson = await openStored(
+    ctx,
+    pass,
+    stripQuadJson(readStoredPassJson(raw)),
+    scanCode,
+  );
   // A holder prints at home (the region's sheet); staff print the exact page.
   const base = forAudience(resolvePaper(manifest?.paper), audience, zone);
   const images = imageSlots(template.assets);
@@ -114,7 +126,7 @@ export async function paperTicket(
       TemplateManifest,
       'wallets' | 'behaviors' | 'inputs' | 'lookups' | 'scan' | 'display' | 'name' | 'bindings'
     >,
-    personalization: pass.personalization,
+    personalization: await guestInputOf(ctx, pass),
     scanCode,
     design: base,
     images,

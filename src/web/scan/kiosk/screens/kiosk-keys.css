@@ -12,7 +12,7 @@
   gap: 0.4em;
 }
 .kkeys-grid {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 .kkey,
 .kkeys .scan-key {
@@ -43,13 +43,21 @@
   }
 }
 
-/* The six code cells: two groups of three over one real input. */
+/* The eight code cells: two groups of four over one real input, stacked 2x1 when narrow. */
 .kcode {
   position: relative;
   display: flex;
   min-width: 0;
   justify-content: center;
-  gap: 1.2em;
+  gap: 1.6em;
+  container-type: inline-size;
+}
+@container (max-width: 359px) {
+  .kcode {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+  }
 }
 .kcode-group {
   display: flex;
