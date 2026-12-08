@@ -45,6 +45,10 @@ export const APP_DENIED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide',
   'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards',
   'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card',
+  // A join code lets a device into the door: a stolen staff phone must not mint, list or revoke one.
+  'POST /api/v1/scanning-sessions/:id/join-codes',
+  'GET /api/v1/scanning-sessions/:id/join-codes',
+  'DELETE /api/v1/scanning-sessions/:id/join-codes/:codeId',
   // Linking staff to a person decides who may sign in as them: Console only.
   'PUT /api/v1/scan-staff/:id/link',
   'DELETE /api/v1/scan-staff/:id/link',
