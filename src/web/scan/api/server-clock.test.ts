@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { noteServerDate, resetServerClock, serverNow } from './server-clock.ts';
 
 const res = (date?: string, extra: Record<string, string> = {}) => ({
@@ -6,7 +6,15 @@ const res = (date?: string, extra: Record<string, string> = {}) => ({
 });
 
 describe('server clock', () => {
-  afterEach(resetServerClock);
+  // Date.now() would otherwise tick between serverNow() and the comparison.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.UTC(2026, 11, 4, 12, 0, 0));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    resetServerClock();
+  });
 
   it('shifts the device clock by the Date header', () => {
     const at = Date.UTC(2026, 11, 4, 12, 0, 0);
