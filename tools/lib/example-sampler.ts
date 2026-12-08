@@ -570,7 +570,8 @@ const FIELD: Record<string, Maker> = {
   host: t('passbook.mobile'),
   overrideOf: id12,
   replaces: id12,
-  keyedBy: id12,
+  // The device that keyed the tags: the world's scanner, as in a tag's keyedBy.scannerId.
+  keyedBy: t(IDS.scanner as string),
   skipped: t('no_email'),
   place: t('zone:main-hall'),
   door: t('in'),
