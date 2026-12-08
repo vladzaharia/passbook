@@ -101,7 +101,8 @@ async function rotateOne(
     target: row.passId,
     tables: ['pass_quad_codes'],
   });
-  if (rotation.plan) rotateGuestRow(g, row.passId, rotation.plan, row.digest, row.version, now);
+  if (rotation.plan)
+    rotateGuestRow(g, row.passId, rotation.plan, row.digest, row.version, now, rotation.from);
   else retireGuestRow(g, row.id, now);
   const results = await g.commit();
   return (results[0]?.meta.changes ?? 0) > 0;

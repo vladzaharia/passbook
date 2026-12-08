@@ -8,33 +8,38 @@ import {
   commitConversions,
   dirtyGuestPage,
   type GuestConversionPlan,
+  type GuestLegacyCursor,
+  guestFieldsOf,
   markGuestLegacyDone,
   prepareGuestConversion,
   readGuestPass,
+  saveGuestLegacyCursor,
   type VersionTexts,
   versionTexts,
 } from './repo-guest-legacy.ts';
 
-/** System setting: set once no pass holds text in a guest field. */
+/** System setting: set once the job has swept every pass (unreadable ones counted and reported). */
 export const GUEST_LEGACY_DONE = 'passes.guestQuadLegacyDone';
+/** System setting: where the sweep stopped and what it has counted, so a run resumes there. */
+export const GUEST_LEGACY_CURSOR = 'passes.guestQuadLegacyCursor';
 const PAGE = 100;
 const CHUNK = 25;
 const MAX_ROWS = 2000;
 const MAX_MS = 20_000;
-/** Blanking by value (removing it from other text) applies only to values at least this long. */
+/** Blanking by value (removing it from other text) applies only to values with at least this many letters and digits. */
 const MIN_BY_VALUE = 6;
+const SAFE_FIELD = /^[A-Za-z0-9_]+$/;
+const START: GuestLegacyCursor = { after: '', unreadable: 0, retry: 0 };
+
+const codeOf = (error: unknown) =>
+  typeof error === 'string'
+    ? error
+    : error instanceof AppError
+      ? error.code
+      : 'GUEST_LEGACY_FAILED';
 
 function logFailed(ctx: ServiceContext, orgId: string | null, passId: string, error: unknown) {
-  ctx.log.error('passes.guest_legacy_failed', {
-    code:
-      typeof error === 'string'
-        ? error
-        : error instanceof AppError
-          ? error.code
-          : 'GUEST_LEGACY_FAILED',
-    orgId,
-    passId,
-  });
+  ctx.log.error('passes.guest_legacy_failed', { code: codeOf(error), orgId, passId });
 }
 
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -49,36 +54,59 @@ function mapStrings(value: unknown, fn: (s: string) => string): unknown {
   return value;
 }
 
-/** A stored JSON with `value` replaced by `to` in its strings, when it is long enough to tell apart. */
+/**
+ * Matches a code however it was written: any case, with spaces, hyphens or nothing between its letters and
+ * digits. Null when it has fewer than MIN_BY_VALUE of them (too short to tell apart from other text).
+ */
+function patternOf(value: string): RegExp | null {
+  const significant = [...value].filter((c) => /[\p{L}\p{N}]/u.test(c));
+  if (significant.length < MIN_BY_VALUE) return null;
+  return new RegExp(significant.map(escaped).join('[\\s\\-\\u2010-\\u2015]*'), 'giu');
+}
+
+/** A stored JSON with `value` replaced by `to` in its strings. */
 function inText(text: string, value: string, to: string): string {
-  if (value.length < MIN_BY_VALUE) return text;
-  const pattern = new RegExp(escaped(value), 'gi');
+  const pattern = patternOf(value);
+  if (!pattern) return text;
   return JSON.stringify(mapStrings(JSON.parse(text), (s) => s.replace(pattern, () => to)));
 }
 
-/** The text in a stored input's guest field, or null when it is empty, the mark or not text. */
+/** The text in a stored input's field, or null when it is empty, the mark or not text. */
 function plainOf(input: Personalization, field: string): string | null {
   const value = input[field];
   return typeof value === 'string' && value !== '' && value !== GUEST_CODE_SENTINEL ? value : null;
 }
 
-/** One stored version rewritten with its own template version's guest field. Null when it holds nothing. */
-function scrubVersion(v: VersionTexts, to: (value: string) => string): VersionTexts | null {
-  if (v.field === null) return null;
-  const input = JSON.parse(v.personalization) as Personalization;
-  const value = plainOf(input, v.field);
-  if (value === null) return null;
-  return {
-    version: v.version,
-    field: v.field,
-    personalization: JSON.stringify({ ...input, [v.field]: to(value) }),
-    json: v.json === null ? null : inText(v.json, value, to(value)),
-  };
+interface Found {
+  value: string;
+  to: string;
 }
 
+/** The input with every guest field's text replaced by `to(field, text)`; what it replaced goes to `found`. */
+function scrubInput(
+  input: Personalization,
+  fields: string[],
+  to: (field: string, value: string) => string,
+  found: Found[],
+): Personalization {
+  const out = { ...input };
+  for (const field of fields) {
+    const value = plainOf(out, field);
+    if (value === null) continue;
+    out[field] = to(field, value);
+    found.push({ value, to: out[field] as string });
+  }
+  return out;
+}
+
+const scrubText = (text: string, found: Found[]) =>
+  found.reduce((t, f) => inText(t, f.value, f.to), text);
+
 /**
- * The rewrite of one pass, undefined when it holds nothing, null when its texts cannot be rewritten. A pass
- * with a live guest row keeps the mark in its own code's place; every other text is emptied.
+ * The rewrite of one pass, undefined when it holds nothing, null when its texts cannot be rewritten. Every
+ * guest field any template version of the pass used is scrubbed (a renamed field leaves text under its old
+ * key). A pass with a live guest row keeps the mark in its current field in place of that field's code; every
+ * other text is emptied.
  */
 async function planOf(
   ctx: ServiceContext,
@@ -89,30 +117,40 @@ async function planOf(
   if (!row) return undefined;
   try {
     const template = await resolveTemplate(ctx, row.orgId, row.templateId, row.templateVersion);
-    const field = template.manifest.scan?.roles?.guestCode;
-    const code = field ? plainOf(row.personalization, field) : null;
-    const to = (value: string) => (row.live && value === code ? GUEST_CODE_SENTINEL : '');
-    const versions = (await versionTexts(db, id))
-      .map((v) => scrubVersion(v, to))
-      .filter((v): v is VersionTexts => v !== null);
-    if (code === null && versions.length === 0) return undefined;
+    const named = template.manifest.scan?.roles?.guestCode;
+    const current = typeof named === 'string' && SAFE_FIELD.test(named) ? named : null;
+    const fields = [
+      ...new Set([...(current ? [current] : []), ...(await guestFieldsOf(db, row.orgId, id))]),
+    ];
+    const code = current ? plainOf(row.personalization, current) : null;
+    const to = (field: string, value: string) =>
+      row.live && field === current && value === code ? GUEST_CODE_SENTINEL : '';
+    const found: Found[] = [];
+    const personalization = scrubInput(row.personalization, fields, to, found);
+    const versions: VersionTexts[] = [];
+    for (const v of await versionTexts(db, row.orgId, id)) {
+      const own: Found[] = [];
+      const input = scrubInput(JSON.parse(v.personalization) as Personalization, fields, to, own);
+      if (own.length === 0) continue;
+      found.push(...own);
+      versions.push({
+        version: v.version,
+        personalization: JSON.stringify(input),
+        json: v.json === null ? null : scrubText(v.json, own),
+      });
+    }
+    if (found.length === 0) return undefined;
     return {
       passId: id,
       orgId: row.orgId,
       mode: row.mode,
       rowVersion: row.rowVersion,
-      personalization: JSON.stringify({
-        ...row.personalization,
-        ...(code === null || !field ? {} : { [field]: to(code) }),
-      }),
-      pendingPassJson:
-        row.pendingPassJson === null || code === null
-          ? null
-          : inText(row.pendingPassJson, code, to(code)),
+      live: row.live,
+      personalization: JSON.stringify(personalization),
+      pendingPassJson: row.pendingPassJson === null ? null : scrubText(row.pendingPassJson, found),
       versions,
     };
   } catch {
-    logFailed(ctx, row.orgId, id, 'GUEST_LEGACY_UNREADABLE');
     return null;
   }
 }
@@ -126,8 +164,9 @@ async function commitChunk(ctx: ServiceContext, plans: GuestConversionPlan[]): P
       plans.map((p) => prepareGuestConversion(ctx, db, p)),
     );
     return plans.length;
-  } catch {
+  } catch (error) {
     // Retried one at a time below, so one pass cannot hold the others.
+    ctx.log.warn('passes.guest_legacy_chunk_failed', { code: codeOf(error), count: plans.length });
   }
   let converted = 0;
   for (const plan of plans) {
@@ -141,19 +180,30 @@ async function commitChunk(ctx: ServiceContext, plans: GuestConversionPlan[]): P
   return converted;
 }
 
+const cursorOf = (value: unknown): GuestLegacyCursor => {
+  const c = (value ?? {}) as Partial<GuestLegacyCursor>;
+  return {
+    after: typeof c.after === 'string' ? c.after : '',
+    unreadable: Number(c.unreadable) || 0,
+    retry: Number(c.retry) || 0,
+  };
+};
+
 /**
  * Minute: moves a guest code still held in a pass's input and stored JSON out of them. A pass with a live
- * guest code row gets the mark; the rest are emptied. Sets `passes.guestQuadLegacyDone` only after a full
- * pass that skipped nothing, and the grant's check refuses it while any text remains.
+ * guest code row gets the mark; the rest are emptied. A run resumes where the last stopped. After a sweep
+ * with nothing to retry it sets `passes.guestQuadLegacyDone` and reports how many passes could not be read
+ * (they stay as they are, visible to ops); a sweep with a failed commit starts over instead.
  */
 export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
   const db = ctx.env.DB;
+  // Not re-checked once set: the field is server-owned (GUEST_CODE_RESERVED) and builds write only the mark.
   if ((await readSystemValue(db, GUEST_LEGACY_DONE)) === true) return;
   const started = ctx.clock.now();
-  let after = '';
+  const state = cursorOf(await readSystemValue(db, GUEST_LEGACY_CURSOR));
+  let { after, unreadable, retry } = state;
   let seen = 0;
   let converted = 0;
-  let skipped = 0;
   let exhausted = false;
   while (seen < MAX_ROWS && ctx.clock.now() - started < MAX_MS) {
     const ids = await dirtyGuestPage(db, after, PAGE);
@@ -168,20 +218,27 @@ export async function convertGuestLegacy(ctx: ServiceContext): Promise<void> {
       try {
         const plan = await planOf(ctx, id);
         if (plan) plans.push(plan);
-        else if (plan === null) skipped++;
+        else if (plan === null) unreadable++;
       } catch (error) {
         logFailed(ctx, null, id, error);
-        skipped++;
+        retry++;
       }
     }
     for (let at = 0; at < plans.length; at += CHUNK) {
       const chunk = plans.slice(at, at + CHUNK);
       const done = await commitChunk(ctx, chunk);
       converted += done;
-      skipped += chunk.length - done;
+      retry += chunk.length - done;
     }
   }
-  if (converted + skipped > 0)
-    ctx.log.info('passes.guest_legacy', { converted, skipped, exhausted });
-  if (exhausted && skipped === 0) await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE);
+  if (converted > 0) ctx.log.info('passes.guest_legacy', { converted, exhausted });
+  if (!exhausted)
+    return saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, { after, unreadable, retry });
+  if (unreadable > 0 && retry === 0)
+    ctx.log.warn('passes.guest_legacy_unreadable', {
+      code: 'GUEST_LEGACY_UNREADABLE',
+      count: unreadable,
+    });
+  if (retry > 0 || !(await markGuestLegacyDone(ctx, GUEST_LEGACY_DONE, unreadable > 0)))
+    await saveGuestLegacyCursor(ctx, GUEST_LEGACY_CURSOR, START);
 }

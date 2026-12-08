@@ -150,6 +150,7 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
       w.scanCodeDigest,
       w.expectedVersion + 1,
       ctx.clock.now(),
+      w.quad.guest.from,
     );
   try {
     if (w.commit) {

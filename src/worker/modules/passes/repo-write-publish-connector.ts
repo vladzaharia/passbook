@@ -204,6 +204,7 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
       w.scanCodeDigest,
       w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
       ctx.clock.now(),
+      w.quad.guest.from,
     );
   try {
     const result = (await g.commit())[g.indexOf(update)];
