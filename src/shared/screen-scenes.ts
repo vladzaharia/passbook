@@ -1,4 +1,8 @@
-import type { ScreenScenes } from './contracts/scan-settings-spec.ts';
+import { SCREEN_SCENES, type ScreenScenes } from './contracts/scan-settings-spec.ts';
+
+/** The levels a guest screen can be set to, quietest first. Every preset is `off`. */
+export const SCENE_LEVELS = SCREEN_SCENES;
+export type SceneLevel = ScreenScenes;
 
 export interface ScenesInput {
   /** What the guest screen was set to. */

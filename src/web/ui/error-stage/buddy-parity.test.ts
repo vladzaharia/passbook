@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '../../../..');
-const rig = readFileSync(resolve(root, 'assets/error-scenes/buddy-rig.js'), 'utf8');
+const rig = readFileSync(resolve(root, 'assets/scene-rig/buddy-rig.js'), 'utf8');
 const art = readFileSync(resolve(root, 'src/web/ui/art/wallet.tsx'), 'utf8');
 
 const constant = (src: string, name: string) =>
