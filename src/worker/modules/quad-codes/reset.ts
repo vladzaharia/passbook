@@ -18,7 +18,7 @@ import {
   type QuadReset,
   touchReset,
 } from './repo-reset.ts';
-import { countResetGuests } from './reset-guest.ts';
+import { countResetGuests } from './repo-reset-guest.ts';
 
 /** An open run no page has touched for this long is taken for stopped, and a start resumes it. */
 export const RESET_STALE_MS = 15 * 60 * 1000;

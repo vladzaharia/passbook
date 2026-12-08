@@ -6,7 +6,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { setupScanKit } from '../scan/test-kit.ts';
 import { handleQuadReset } from './jobs.ts';
-import { countResetGuests } from './reset-guest.ts';
+import { countResetGuests } from './repo-reset-guest.ts';
 
 /** A scan kit with a kiosk, a guest-code template and the helpers a reset test needs. */
 export async function setup() {
