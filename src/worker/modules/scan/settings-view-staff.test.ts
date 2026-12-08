@@ -64,7 +64,11 @@ describe('scanner and operator settings view', () => {
         `kind=${kind}&level=device&sessionId=${session.id}&deviceId=${device.id}`,
       );
       expect(dev.groups.map((g) => g.key)).toContain('arrangement');
-      expect(dev.groups.every((g) => g.levels.includes('device'))).toBe(true);
+      expect(
+        dev.groups
+          .filter((g) => g.key !== 'acceptedCodes')
+          .every((g) => g.levels.includes('device')),
+      ).toBe(true);
       expect(dev.kind).toBe(kind);
     }
   });
@@ -137,6 +141,33 @@ describe('scanner and operator settings view', () => {
     const line = group(sess, 'acceptedCodes').effective?.[0];
     expect(line?.value).toBe(acceptedCodesFor({ scanner: ['print', 'live'] }).kinds.join(', '));
     expect(line?.sources).toEqual(['session']);
+  });
+
+  it('shows accepted codes read-only at the device from the door-side merge', async () => {
+    const { kit } = fixture;
+    const { session, device } = await setup('DeviceCodes');
+    const at = `kind=scanner&level=device&sessionId=${session.id}&deviceId=${device.id}`;
+    await run(kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ checkIn: { acceptedCodes: ['live'] } }),
+      device.id,
+    ]);
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      '{}',
+      session.id,
+    ]);
+    const fromSetup = group(await view(at), 'acceptedCodes');
+    expect(fromSetup.levels).not.toContain('device');
+    expect(fromSetup.source).toBe('setup');
+    expect(fromSetup.effective?.[0]?.value).toBe(
+      acceptedCodesFor({ scanner: ['live'] }).kinds.join(', '),
+    );
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      JSON.stringify({ checkIn: { acceptedCodes: ['print', 'live'] } }),
+      session.id,
+    ]);
+    const fromSession = group(await view(at), 'acceptedCodes');
+    expect(fromSession.source).toBe('session');
+    expect(fromSession.effective?.[0]).toMatchObject({ sources: ['session'] });
   });
 
   it('sources each revision from its level', async () => {

@@ -184,7 +184,8 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
     const chain = CHAIN[query.level];
     const groups: SettingsGroupView[] = [];
     for (const spec of specs) {
-      if (!(spec.levels as readonly Level[]).includes(query.level)) continue;
+      const readOnlyHere = spec.key === 'acceptedCodes' && query.level === 'device';
+      if (!readOnlyHere && !(spec.levels as readonly Level[]).includes(query.level)) continue;
       const orgKey = (spec.pathsAt?.org ?? spec.paths)[0] ?? '';
       const org = spec.levels.includes('org') ? orgEntry.get(orgKey) : undefined;
       if (org?.blockedByPlatform) continue;
