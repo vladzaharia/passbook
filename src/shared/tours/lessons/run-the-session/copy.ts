@@ -35,6 +35,7 @@ export const COPY = {
     lookBody: 'No camera needed: type alex in Name, email or code.',
     checkTitle: 'Check Alex in',
     checkBody: 'Pick Alex Morgan and press Check in.',
-    checkHint: 'Use Scan as Admin on a Test session; a scan from a Live session does not count.',
+    checkHint:
+      'Use Scan as Admin on a Test session; a Live session or a paired device does not count.',
   },
 } as const;

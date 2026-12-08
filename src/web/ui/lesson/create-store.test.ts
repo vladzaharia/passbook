@@ -428,6 +428,31 @@ describe('entity checks', () => {
       store.stop();
     });
 
+    it('skipping while a mark is saving leaves no toast when it then fails', async () => {
+      html(visible('make'));
+      const failed: unknown[] = [];
+      let reject: (e: unknown) => void = () => {};
+      deps.onMade = () =>
+        new Promise<void>((_, rej) => {
+          reject = rej;
+        });
+      deps.onMarkFailed = (_id, err) => void failed.push(err);
+      const store = createLessonStore(deps);
+      store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [{ id: 't1', name: 'Gym' }];
+      await qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+      await tick(130);
+      store.actions.skip();
+      reject(Object.assign(new Error('refused'), { status: 422 }));
+      await tick(130);
+      expect(failed).toHaveLength(0);
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
     it('a mark that half saves keeps the saved row and sends only the refused one again', async () => {
       html(visible('make'));
       const sent: string[] = [];
