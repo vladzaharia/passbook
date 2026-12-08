@@ -3191,6 +3191,18 @@
     "fix": "Send staffId with the PIN.",
     "retryable": false
   },
+  "STAFF_PRACTICE_EXISTS": {
+    "title": "Practice staff member exists",
+    "when": "You already have a practice staff member.",
+    "fix": "Use the one you have.",
+    "retryable": false
+  },
+  "STAFF_PRACTICE_TEST_ONLY": {
+    "title": "Practice staff are Test only",
+    "when": "Practice staff work in Test only.",
+    "fix": "Switch to Test mode and retry.",
+    "retryable": false
+  },
   "STAFF_NAME_TAKEN": {
     "title": "Staff name taken",
     "when": "Another active staff member already has this name.",
