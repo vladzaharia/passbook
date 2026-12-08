@@ -20,7 +20,8 @@ import { fill } from './words.ts';
 /** The pass a Key and link job binds its one tag to. */
 export interface KeyTarget {
   passId: string;
-  passTitle: string;
+  /** The holder's name; none reads as "this pass". */
+  passTitle?: string | undefined;
 }
 
 const why = (d: TagDevice): string | null => {
@@ -121,7 +122,7 @@ export function KeyTagsDialog({
           {pass ? (
             <p className="text-sm">
               <span className="text-fg-muted">{C.link}</span>{' '}
-              <span className="text-fg-strong">{pass.passTitle}</span>
+              <span className="text-fg-strong">{pass.passTitle ?? C.linkThisPass}</span>
             </p>
           ) : (
             <FormField label={C.count}>

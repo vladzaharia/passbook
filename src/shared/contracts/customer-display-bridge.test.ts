@@ -75,6 +75,24 @@ describe('DisplayMessageSchema', () => {
   });
 });
 
+describe('DisplayMessageSchema timeZone', () => {
+  it('reads an old message without one, a new message with one, and an invalid zone as absent', () => {
+    expect(DisplayMessageSchema.parse(old).timeZone).toBeUndefined();
+    expect(DisplayMessageSchema.parse({ ...old, timeZone: 'Asia/Tokyo' }).timeZone).toBe(
+      'Asia/Tokyo',
+    );
+    const bad = DisplayMessageSchema.safeParse({ ...old, timeZone: 'Mars/Base' });
+    expect(bad.success && bad.data.timeZone).toBeUndefined();
+    const num = DisplayMessageSchema.safeParse({ ...old, timeZone: 5 });
+    expect(num.success && num.data.timeZone).toBeUndefined();
+  });
+  it('is left in by the downgrade at every level', () => {
+    const raw = JSON.stringify({ ...old, timeZone: 'Asia/Tokyo' });
+    expect(downgradeDisplayMessage(raw, 1)).toMatchObject({ timeZone: 'Asia/Tokyo' });
+    expect(downgradeDisplayMessage(raw, 2)).toMatchObject({ timeZone: 'Asia/Tokyo' });
+  });
+});
+
 describe('parseDisplayMessage', () => {
   it('parses a message under 16 KB', () => {
     expect(parseDisplayMessage(JSON.stringify(old)).success).toBe(true);
