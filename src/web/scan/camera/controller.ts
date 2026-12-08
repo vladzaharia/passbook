@@ -19,7 +19,9 @@ export function createCamera(
   let torch = false;
   let wideId: string | undefined;
   let useWide = false;
-  const stop = () => {
+  /** The page asked for the camera and has not closed it: a system sheet that took it may be undone. */
+  let wanted = false;
+  const release = () => {
     generation++;
     frames?.pause();
     frames = null;
@@ -34,8 +36,13 @@ export function createCamera(
     const v = video();
     if (v) v.srcObject = null;
   };
+  const stop = () => {
+    wanted = false;
+    release();
+  };
   const fail = (s: CameraStatus) => {
-    stop();
+    release();
+    if (s === 'blocked') wanted = false;
     status(s);
   };
   const discover = async (token: number) => {
@@ -69,7 +76,8 @@ export function createCamera(
     }
   };
   const start = async () => {
-    stop();
+    release();
+    wanted = true;
     const token = generation;
     if (!navigator.mediaDevices?.getUserMedia) {
       status('unavailable');
@@ -140,6 +148,10 @@ export function createCamera(
     /** Start again from the devices there are now, only while a stream is open. */
     refresh: () => {
       if (stream) void start();
+    },
+    /** After a system sheet (the tag sheet) that may have taken the camera: restart it only if it was lost. */
+    revive: () => {
+      if (wanted && !stream?.getVideoTracks().some((t) => t.readyState === 'live')) void start();
     },
     pause: () => frames?.pause(),
     resume: () => {

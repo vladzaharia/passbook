@@ -151,6 +151,34 @@ describe('camera lifecycle', () => {
     expect(t.track.stop).toHaveBeenCalledOnce();
     expect(mocks.createDecoder).not.toHaveBeenCalled();
   });
+  it('revive restarts a lost camera, but never a live or a closed one', async () => {
+    const t = setup();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).not.toHaveBeenCalled();
+    t.camera.start();
+    await flush();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+    t.track.onended?.();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    t.camera.stop();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+  });
+  it('revive does not retry a camera the person blocked', async () => {
+    const t = setup();
+    t.getUserMedia.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'));
+    t.camera.start();
+    await flush();
+    t.camera.revive();
+    await flush();
+    expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+  });
   it('releases a disconnected camera and can select the front camera to recover', async () => {
     const t = setup();
     t.camera.start();
