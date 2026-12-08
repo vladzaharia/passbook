@@ -42,7 +42,8 @@ export interface FinishTransferInput {
   /** The column value for the new code (its digest), and its sealed copy. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
-  guestSeal?: GuestCodeSeal | undefined;
+  /** A new guest code's seal; null deletes the old one with the same batch. */
+  guestSeal?: GuestCodeSeal | null | undefined;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];
@@ -195,6 +196,7 @@ export async function finishTransferBatch(
   // After the pass update: the first statement's result decides whether the transfer wrote.
   upsertScanCodeSeal(g, p.id, i.scanCodeDigest, p.version + 1, i.scanCodeSeal);
   if (i.guestSeal) upsertGuestCodeSeal(g, p.id, p.version + 1, i.guestSeal);
+  else if (i.guestSeal === null) g.delete('pass_guest_code_seals', { where: { pass_id: p.id } });
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

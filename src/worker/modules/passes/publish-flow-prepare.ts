@@ -80,6 +80,7 @@ export async function preparePublishAttempt(
     buildCtx,
     current,
     mutation.personalization ?? current.personalization,
+    options.guestRotation !== undefined,
   );
   const next = {
     personalization: kept.personalization,

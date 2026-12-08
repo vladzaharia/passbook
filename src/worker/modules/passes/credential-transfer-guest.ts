@@ -1,16 +1,15 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { guestCodeSlot, reserveGuestCode } from '../kiosk/guest-code.ts';
+import { deleteOtherGuestCodes } from '../kiosk/repo-guest-codes.ts';
 import { settleGuestCode } from '../kiosk/rotate-guest-code.ts';
 import { buildTransfer, type TransferBuild } from './credential-transfer-build.ts';
 import {
   GUEST_CODE_KIND,
   GUEST_CODE_SENTINEL,
   type GuestCodeSeal,
-  revealGuestCode,
   sealGuestCode,
 } from './guest-code-seal.ts';
 import type { ConnectionTransferContent, TransferPass } from './repo-credential-transfer-read.ts';
-import { readGuestCodeSeal } from './repo-guest-code-seal.ts';
 import { resolveTemplate } from './template-resolve.ts';
 
 /**
@@ -45,12 +44,17 @@ export async function buildFinishedTransfer(
     createdAt: p.createdAt,
   });
   if (!slot) {
-    const code = await revealGuestCode(
-      ctx.env,
-      p,
-      await readGuestCodeSeal(ctx.env.DB, p.orgId, p.id),
-    );
-    return { build: await buildTransfer(ctx, source, release, content, { code }), ...none };
+    // No code can be issued: the old one is revoked with the batch and the new holder gets none.
+    const bare = field
+      ? { ...content, personalization: { ...content.personalization, [field]: '' } }
+      : content;
+    const built = await buildTransfer(ctx, source, release, bare);
+    return {
+      build: { ...built, credentials: { ...built.credentials, guestSeal: null } },
+      settle: async () => {
+        await deleteOtherGuestCodes(ctx.env.DB, p, '');
+      },
+    };
   }
   const reserved = await reserveGuestCode(ctx, {
     orgId: p.orgId,

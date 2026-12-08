@@ -164,8 +164,8 @@ interface NewCredentials {
   /** What the column stores for it. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
-  /** A rotated guest code's sealed copy, when the pass has one. */
-  guestSeal?: GuestCodeSeal;
+  /** A rotated guest code's sealed copy, when the pass has one; null revokes it. */
+  guestSeal?: GuestCodeSeal | null;
 }
 export interface TransferBuild {
   credentials: NewCredentials;
