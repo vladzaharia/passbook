@@ -53,12 +53,12 @@ export const lesson = defineLesson({
           check: { clicked: 'ss-devices' },
         },
         {
-          kind: 'point',
+          kind: 'do',
           title: read.activityTitle,
           body: read.activityBody,
           target: 'ss-activity',
           in: 'page',
-          check: { next: true },
+          check: { clicked: 'ss-activity' },
         },
         {
           kind: 'do',

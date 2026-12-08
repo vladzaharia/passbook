@@ -12,7 +12,7 @@ export const COPY = {
     devicesTitle: 'Devices',
     devicesBody: 'Click the Devices section: the scanners paired to this session.',
     activityTitle: 'Activity',
-    activityBody: 'Activity lists what happened here, newest first.',
+    activityBody: 'Click the Activity section: what happened here, newest first.',
     tonightTitle: 'Tonight',
     tonightBody: 'Click the Tonight card: the live count of people in.',
   },
