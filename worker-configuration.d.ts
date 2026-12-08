@@ -57,6 +57,7 @@ interface __BaseEnv_Env {
 	RL_AI_RUN: RateLimit;
 	RL_PRINT_CLAIM: RateLimit;
 	RL_IDP_OPS: RateLimit;
+	RL_SCREEN_ART_UPLOAD: RateLimit;
 	RL_HOLDER_CODE: RateLimit;
 	ANALYTICS_SQL: AnalyticsSQLBinding;
 	IMAGES: ImagesBinding;
