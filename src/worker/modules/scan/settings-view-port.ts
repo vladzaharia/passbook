@@ -44,6 +44,8 @@ export interface ScreenSettingsHandler {
    * Whether this device is a screen of the kind. Optional: when absent the dispatcher requires the device role
    * to be the kind's own (staff roles for scanner and operator, customer, kiosk). A kind that a device can be
    * by arrangement alone, such as a Duo's outside region, implements it. `false` is a 404.
+   * It replaces the role check, so it must accept the kind's own role too. It must be pure and cheap; one that throws
+   * counts as `false` and is logged as `scan.settings_view_serves_failed`.
    */
   serves?(device: ScreenDevice): boolean;
   /** One gallery of the kind, every id once (ids only; names come from copy). */

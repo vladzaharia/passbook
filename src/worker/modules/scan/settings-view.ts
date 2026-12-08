@@ -73,10 +73,26 @@ const ROLE_OF_KIND: Record<ScreenKind, (role: unknown) => boolean> = {
   kiosk: isKioskRole,
 };
 
-/** The handler's own `serves` when it has one, else the kind's role. */
-function servesDevice(kind: ScreenKind, device: ScreenDevice): boolean {
+/** The handler's own `serves` when it has one, else the kind's role. A `serves` that throws is false. */
+function servesDevice(
+  ctx: ServiceContext,
+  orgId: string,
+  kind: ScreenKind,
+  device: ScreenDevice,
+): boolean {
   const handler = SCREEN_SETTINGS_HANDLERS[kind];
-  return handler?.serves ? handler.serves(device) : ROLE_OF_KIND[kind](device.deviceRole);
+  if (!handler?.serves) return ROLE_OF_KIND[kind](device.deviceRole);
+  try {
+    return handler.serves(device);
+  } catch (error) {
+    ctx.log.error('scan.settings_view_serves_failed', {
+      orgId,
+      kind,
+      code: 'SCREEN_SERVES_FAILED',
+      error,
+    });
+    return false;
+  }
 }
 
 /**
@@ -102,7 +118,10 @@ async function readerOf(
         device.session_id !== session.id ||
         device.mode !== mode ||
         device.revoked_at !== null ||
-        !servesDevice(query.kind, { deviceRole: device.device_role, settings: device.settings })
+        !servesDevice(ctx, session.org_id, query.kind, {
+          deviceRole: device.device_role,
+          settings: device.settings,
+        })
       )
         throw deviceNotFound();
     }
@@ -114,7 +133,10 @@ async function readerOf(
     if (
       otherOrg ||
       scanner.revokedAt !== null ||
-      !servesDevice(query.kind, { deviceRole: scanner.deviceRole, settings: scanner.settings })
+      !servesDevice(ctx, scanner.orgId, query.kind, {
+        deviceRole: scanner.deviceRole,
+        settings: scanner.settings,
+      })
     )
       throw scannerNotFound();
     return scannerAuthority(ctx, auth, scanner.orgId, 'scanning:read');
