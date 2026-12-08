@@ -33,7 +33,7 @@
 }
 .bd-seat {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   bottom: var(--pad);
   right: var(--pad);
   width: var(--bd-w);
@@ -71,6 +71,27 @@
   .bd-seat[data-beat] > .cstage-buddy-art {
     animation: bd-hop 480ms var(--e-out, ease-out) both;
   }
+  /* Idle only: a glance every 12 s. The seat's box never moves; the figure inside tilts and settles. */
+  .bd-seat[data-glance] > .cstage-buddy-art {
+    animation: bd-glance 12s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes bd-glance {
+  0%,
+  90%,
+  100% {
+    transform: rotate(0) translateY(0);
+    opacity: 1;
+  }
+  93% {
+    transform: rotate(-5deg) translateY(-3%);
+    opacity: 0.88;
+  }
+  97% {
+    transform: rotate(3deg) translateY(0);
+    opacity: 1;
+  }
 }
 @keyframes bd-hop {
   0% {
@@ -107,4 +128,28 @@
 /* The welcome chip's cue wraps inside the room the seat leaves. */
 .cstage .layer[data-seat] .fp-chip .cue-way {
   white-space: normal;
+}
+/* Frame verdicts: the card stops short of the lane; in portrait it sits above the seat. */
+@media (orientation: landscape) {
+  .cstage .layer[data-seat][data-side="r"] .fsh {
+    padding-inline-end: calc(var(--fw) * 2 + var(--bd-lane));
+  }
+  .cstage .layer[data-seat][data-side="l"] .fsh {
+    padding-inline-start: calc(var(--fw) * 2 + var(--bd-lane));
+  }
+}
+@media (orientation: portrait) {
+  .cstage .layer[data-seat] .fsh {
+    bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+  }
+}
+/* Desk keeps its verdict words and details above the seat. */
+.cstage .layer[data-seat][data-preset="desk"] .dk-vd {
+  padding-bottom: calc(var(--bd-h) + var(--s2));
+}
+/* Split on a phone: a tighter stack keeps the seal above the seat. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 47.99rem) {
+  .cstage .layer[data-seat][data-preset="split"] .bdy {
+    gap: var(--s2);
+  }
 }

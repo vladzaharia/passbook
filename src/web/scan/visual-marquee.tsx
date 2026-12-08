@@ -271,6 +271,10 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
           : params.get('modules') === 'both' || params.get('modules') === 'howto'
       }
       seal={params.get('seal') === '1'}
+      {...(params.get('buddy') ? { buddy: params.get('buddy') === '1' } : {})}
+      {...(params.get('duo') === 'inside' || params.get('duo') === 'outside'
+        ? { duo: params.get('duo') as 'inside' | 'outside' }
+        : {})}
       style={scanBrandStyle({ accent: '#0b7a6f', logo: null })}
     />
   );

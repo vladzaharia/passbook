@@ -103,6 +103,7 @@ export function BuddySeat({ c }: { c: LayerContent }) {
       className="bd-seat"
       data-side={left ? 'l' : 'r'}
       data-beat={beat ? '' : undefined}
+      data-glance={slot.kind === 'idle' && !asleep ? '' : undefined}
       data-testid="mq-seat"
     >
       {asleep ? (

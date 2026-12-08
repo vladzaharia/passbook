@@ -158,6 +158,45 @@ describe('idle sleep', () => {
   });
 });
 
+describe('idle glance', () => {
+  const seat = () => screen.getAllByTestId('mq-seat').at(-1) as HTMLElement;
+  it('marks the seat on awake idle only, never on a verdict or asleep', () => {
+    const props = { ...base, clock: fakeClock() };
+    const { rerender } = render(<MarqueeScreen {...props} tone="ready" />);
+    expect(seat().hasAttribute('data-glance')).toBe(true);
+    rerender(<MarqueeScreen {...props} tone="accepted" replay={1} />);
+    expect(seat().hasAttribute('data-glance')).toBe(false);
+    rerender(<MarqueeScreen {...props} tone="rejected" />);
+    expect(seat().hasAttribute('data-glance')).toBe(false);
+    rerender(<MarqueeScreen {...props} tone="ready" />);
+    act(() => props.clock.advance(ATTRACT_MS));
+    expect(seat().hasAttribute('data-glance')).toBe(false);
+  });
+  it('is CSS only: 12 s, transform and opacity, inside no-preference', () => {
+    expect(css).toMatch(
+      /prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*\.bd-seat\[data-glance\] > \.cstage-buddy-art \{\s*animation: bd-glance 12s/,
+    );
+    const frames = /@keyframes bd-glance \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    const props = [...frames.matchAll(/([a-z-]+):/g)].map((m) => m[1]);
+    expect(new Set(props.filter((p) => p !== undefined))).toEqual(
+      new Set(['transform', 'opacity']),
+    );
+  });
+  it('plays nothing under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const outside = css.replace(
+      /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/,
+      '',
+    );
+    expect(outside).not.toMatch(/animation:\s*bd-glance/);
+  });
+});
+
 describe('defects', () => {
   const read = (f: string) => readFileSync(`src/web/scan/marquee/${f}`, 'utf8');
   it('(a) the idle Validator keeps Buddy out of the words: the seat is out of flow', () => {
