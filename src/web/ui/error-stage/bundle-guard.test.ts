@@ -98,6 +98,16 @@ describe('bundle guard', () => {
     expect([...graph].some((f) => f.endsWith('error-stage/load.ts'))).toBe(true);
   });
 
+  it('error pages never reach the screen-only rig, lazily or not', () => {
+    const repo = resolve(web, '../..');
+    const graph = [...importGraph(join(web, 'ui/error-card/error-card.tsx'))].map((f) =>
+      f.slice(repo.length),
+    );
+    expect(graph.some((f) => f.endsWith('scene-rig/rig.ts'))).toBe(true);
+    const screenOnly = /screen-rig\.ts$|screen-ext\.(js|css)$|props-screen\.js$|screen-stage\//;
+    expect(graph.filter((f) => screenOnly.test(f))).toEqual([]);
+  });
+
   it('only the error card imports the stage', () => {
     const hits = sources(web)
       .filter((f) => /from '[^']*error-stage\//.test(readFileSync(f, 'utf8')))

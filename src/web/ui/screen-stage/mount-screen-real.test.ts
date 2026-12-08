@@ -137,6 +137,24 @@ describe('mountScreenStage on the real rig', () => {
     expect(h.busy()).toBe(false);
   });
 
+  it('lets a running gag play on through new keeps, then lays out again', () => {
+    const h = handles[1] as RigScreenHandle;
+    let busy = false;
+    for (let i = 0; i < 200 && !busy; i++) {
+      advance(16);
+      busy = h.busy();
+    }
+    expect(busy).toBe(true);
+    const n = builds.length;
+    const keeps: ScreenKeep[] = [{ kind: 'words', x: 0, y: 0, w: 20, h: 20 }];
+    stage.setKeeps(keeps);
+    expect(builds.length).toBe(n);
+    expect(h.busy()).toBe(true);
+    for (let i = 0; i < 100 && builds.length === n; i++) advance(16);
+    expect(builds.at(-1)?.keeps).toEqual(keeps);
+    expect(h.busy()).toBe(false);
+  });
+
   it('starts no gag once calm, and lays out again around new keeps', () => {
     const h = handles[1] as RigScreenHandle;
     h.calm(true);

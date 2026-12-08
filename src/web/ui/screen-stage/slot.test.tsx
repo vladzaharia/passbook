@@ -167,7 +167,37 @@ describe('ScreenStageSlot', () => {
     const moved = [{ ...keeps[0], y: 40 }] as typeof keeps;
     rerender(slot(2, moved));
     expect(f.calls).toEqual([]);
+    act(flushFrames);
+    act(flushFrames);
     expect(f.stage.setKeeps).toHaveBeenLastCalledWith(moved);
+  });
+
+  it('does no rig work in the verdict commit: cue and keeps land two frames on', async () => {
+    const f = fakes();
+    const keeps = [{ kind: 'words' as const, x: 0, y: 0, w: 10, h: 10 }];
+    const { rerender } = render(<ScreenStageSlot {...base} cue="rest" importers={f.importers} />);
+    await waitFor(() => expect(f.mountScreenStage).toHaveBeenCalled());
+    act(flushFrames);
+    act(flushFrames);
+    f.calls.length = 0;
+    f.stage.setKeeps.mockClear();
+    // rerender commits in act, which flushes effects before returning, as a discrete keydown does.
+    rerender(
+      <ScreenStageSlot
+        {...base}
+        cue="welcome"
+        cueOptions={{ id: 7 }}
+        keeps={keeps}
+        importers={f.importers}
+      />,
+    );
+    expect(f.calls).toEqual(['pause']);
+    expect(f.stage.setKeeps).not.toHaveBeenCalled();
+    act(flushFrames);
+    expect(f.stage.setKeeps).not.toHaveBeenCalled();
+    act(flushFrames);
+    expect(f.calls).toEqual(['pause', 'cue:welcome', 'resume']);
+    expect(f.stage.setKeeps).toHaveBeenLastCalledWith(keeps);
   });
 
   it('fetches no chunk while the screen is busy', async () => {
