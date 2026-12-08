@@ -7,8 +7,13 @@ import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { rollingQuadKeys } from './rolling-keys.ts';
 import { liveQuad, quadLocator } from './rolling-quad.ts';
-import { SCAN_CODE_SENTINEL, type StoredPassJson, stripQuadJson } from './scan-code-at-rest.ts';
-import { assertCodeForSentinel, openStored, scanCodeOf } from './stored-pass-json.ts';
+import {
+  SCAN_CODE_SENTINEL,
+  type StoredPassJson,
+  stripGuestJson,
+  stripQuadJson,
+} from './scan-code-at-rest.ts';
+import { assertCodeForSentinel, openGuest, openStored, scanCodeOf } from './stored-pass-json.ts';
 
 type Db = D1Database;
 
@@ -97,13 +102,16 @@ export async function holderViewJson(
   stored: StoredPassJson,
   rolling: boolean,
   code?: string | null,
-  /** The barcode is withheld: Q is never opened, its place is left empty. */
+  /** The barcode is withheld: neither Q nor a guest code is opened, their places are left empty. */
   withholdQuad = false,
 ): Promise<PassJson> {
-  const base = withholdQuad ? stripQuadJson(stored) : stored;
+  const base = withholdQuad ? stripGuestJson(stripQuadJson(stored)) : stored;
   if (!rolling) return openStored(ctx, pass, base, code);
   const revealed = code === undefined ? await scanCodeOf(ctx, pass) : code;
-  return holderProjection<PassJson>(base, revealed, true, { log: ctx.log, orgId: pass.orgId });
+  return holderProjection<PassJson>(await openGuest(ctx, pass, base), revealed, true, {
+    log: ctx.log,
+    orgId: pass.orgId,
+  });
 }
 
 /**

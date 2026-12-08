@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { inList, lte } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
+import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
 import {
   insertQuadRow,
   type QuadPlan,
@@ -44,6 +45,52 @@ export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now
   // A guest pass has no static code: its live one goes with the guest row's arrival.
   retireQuadRows(g, plan.passId, 'pass', now);
   insertQuadRow(g, plan, now);
+}
+
+/**
+ * A transfer's new code takes the pass's guest code with it: the live guest row goes and the planned one
+ * (the next generation) takes its place, or none does (`plan` null: no code was free, the guest code is
+ * revoked). In the batch of the pass update; both land only while the pass carries this digest at `version`.
+ */
+export function rotateGuestRow(
+  g: Grant,
+  passId: string,
+  plan: QuadPlan | null,
+  digest: string,
+  version: number,
+  now: number,
+): void {
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { pass_id: passId, source: 'guest', retired_at: null },
+    when: [passCarriesDigest(passId, digest, version)],
+  });
+  if (plan) insertQuadRow(g, plan, now, digest);
+}
+
+/** Revokes one live guest row (the reference stays reserved). */
+export const retireGuestRow = (g: Grant, id: string, now: number): GrantedStatement =>
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { id, source: 'guest', retired_at: null },
+  });
+
+/** Up to `limit` live guest rows of an org and mode, by id after `after`. */
+export async function liveGuestRows(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  limit: number,
+  after = '',
+): Promise<(GuestRow & { passId: string })[]> {
+  const rows = await all<QuadRowRaw & { mode: Mode; pass_id: string }>(
+    db,
+    `SELECT id, mode, pass_id, gen, salt, key_version, expires_at FROM pass_quad_codes
+     WHERE org_id = ? AND mode = ? AND source = 'guest' AND retired_at IS NULL AND id > ?
+     ORDER BY id LIMIT ?`,
+    [orgId, mode, after, limit],
+  );
+  return rows.map((r) => ({ ...toRow(r), mode: r.mode, passId: r.pass_id }));
 }
 
 /** Moves a pass's live guest row from the end of window the caller read (`from`) to a new one; a row that moved meanwhile stays. */
