@@ -104,35 +104,47 @@ describe('screen scenes', () => {
     '$slug mounts, plays its cues and leaves nothing behind',
     ({ surface, slug, react, help }) => {
       const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const added = vi.spyOn(window, 'addEventListener');
+      const removed = vi.spyOn(window, 'removeEventListener');
       const api = G.ErrorScenes[slug] as RigScreenSceneApi;
       expect(api.def.rest).toBeGreaterThan(0);
       const cues = react ? REACT_CUES : help ? (['desk'] as const) : ([undefined] as const);
+      // The help story plays on the big stage (grows at once here) and on the seat.
+      const stages = help ? (['big', 'seat'] as const) : (['big'] as const);
       for (const cue of cues) {
-        for (const reduced of [false, true]) {
-          const el = document.createElement('div');
-          document.body.appendChild(el);
-          const h: RigScreenHandle = api.mount(
-            el,
-            opts(surface, { cue, reduced, at: 0, story: help ? 1 : undefined }),
-          );
-          advance(reduced ? 200 : 9000);
-          if (!reduced && cue === cues[0] && !counts.some((c) => c.startsWith(`${slug} `))) {
-            counts.push(`${slug} ${nodes(el)}`);
+        for (const stage of stages)
+          for (const reduced of [false, true]) {
+            const el = document.createElement('div');
+            document.body.appendChild(el);
+            const h: RigScreenHandle = api.mount(
+              el,
+              opts(surface, {
+                cue,
+                reduced,
+                at: 0,
+                story: help ? 1 : undefined,
+                ...(help && stage === 'seat' ? { stage: 'seat' } : help ? { grow: 0 } : {}),
+              }),
+            );
+            advance(reduced ? 200 : 9000);
+            if (!reduced && cue === cues[0] && !counts.some((c) => c.startsWith(`${slug} `))) {
+              counts.push(`${slug} ${nodes(el)}`);
+            }
+            h.setKeeps([{ kind: 'words', x: 20, y: 40, w: 300, h: 100 }]);
+            advance(300);
+            h.pause(true);
+            h.pause(false);
+            h.calm(true);
+            h.blink(false);
+            advance(600);
+            h.destroy();
+            expect(frames.size).toBe(0);
+            expect(el.querySelectorAll('*').length).toBe(0);
+            el.remove();
           }
-          h.setKeeps([{ kind: 'words', x: 20, y: 40, w: 300, h: 100 }]);
-          advance(300);
-          h.pause(true);
-          h.pause(false);
-          h.calm(true);
-          h.blink(false);
-          advance(600);
-          h.destroy();
-          expect(frames.size).toBe(0);
-          expect(el.querySelectorAll('*').length).toBe(0);
-          el.remove();
-        }
       }
       expect(errors).not.toHaveBeenCalled();
+      expect(removed.mock.calls.length).toBe(added.mock.calls.length);
     },
   );
 
