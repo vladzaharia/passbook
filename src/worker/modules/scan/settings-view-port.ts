@@ -17,6 +17,12 @@ export type ScreenSettingsActor = TenantPassWrite;
 /** The query a handler receives: the org is always named, already checked against the actor. */
 export type ScreenSettingsRead = ScreenSettingsQuery & { orgId: string };
 
+/** The device a query names, as the dispatcher proves it live: its role and its stored settings JSON. */
+export interface ScreenDevice {
+  deviceRole: string;
+  settings: string;
+}
+
 /**
  * One screen kind's settings reads (unified settings §2.2). The surface that owns the kind owns its
  * handler. A handler returns server-computed effective values only; the Console never merges.
@@ -26,7 +32,7 @@ export interface ScreenSettingsHandler {
   kind: ScreenKind;
   /**
    * The sheet at `query.level`. The dispatcher has proven every id belongs to `actor.orgId` and its mode,
-   * and that a `deviceId` is live and its device role matches `kind`. Feature gates stay with the
+   * and that a `deviceId` is live and serves `kind` (see `serves`). Feature gates stay with the
    * handler: the kiosk handler (Lobby, L2) checks `scanning.selfCheckIn` itself.
    */
   view(
@@ -34,6 +40,12 @@ export interface ScreenSettingsHandler {
     actor: ScreenSettingsActor,
     query: ScreenSettingsRead,
   ): Promise<SettingsView>;
+  /**
+   * Whether this device is a screen of the kind. Optional: when absent the dispatcher requires the device role
+   * to be the kind's own (staff roles for scanner and operator, customer, kiosk). A kind that a device can be
+   * by arrangement alone, such as a Duo's outside region, implements it. `false` is a 404.
+   */
+  serves?(device: ScreenDevice): boolean;
   /** One gallery of the kind, every id once (ids only; names come from copy). */
   presets(gallery: ScreenGallery): ScreenPresetList;
 }
