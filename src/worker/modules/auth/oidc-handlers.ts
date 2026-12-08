@@ -185,10 +185,7 @@ async function runCallback(c: Context<AppBindings>) {
   if (!rp) throw new UnavailableError('Sign-in is not configured.', 'OIDC_UNCONFIGURED');
 
   const flow = await takeOidcFlow(ctx, await sha256Hex(state), await sha256Hex(binding));
-  if (!flow)
-    return nativeState
-      ? nativeFail()
-      : ((await replayLanding(c, ctx)) ?? oidcErrorPage(c, 'expired', 400, null));
+  if (!flow) return nativeState ? nativeFail() : oidcErrorPage(c, 'expired', 400, null);
   // The prefix and the stored kind must agree; the stored kind wins the page, the flow is spent either way.
   if (nativeState !== Boolean(flow.native_id))
     return flow.native_id ? nativeFail() : oidcErrorPage(c, 'expired', 400, null);

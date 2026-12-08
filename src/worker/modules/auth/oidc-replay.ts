@@ -2,21 +2,22 @@ import type { Context } from 'hono';
 import type { OidcFailure } from '../../../shared/copy/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
+import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { requestTheme } from '../../ssr/head.ts';
-import { readCookie } from './cookies.ts';
+import { OIDC_COOKIE, readCookie } from './cookies.ts';
 import { landingFor } from './landing.ts';
 import { oidcFailurePage } from './pages.ts';
 
-/** Link-preview and crawler user agents; a person's browser never sends these. */
+/** Named link-preview fetchers, as whole tokens; a person's browser never sends these. */
 const PREVIEW_AGENT =
-  /facebookexternalhit|facebot|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|skypeuripreview|bot\b|crawler|spider/i;
+  /(?<![A-Za-z0-9])(?:facebookexternalhit|facebot|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|whatsapp|applebot|googlebot|bingbot|skypeuripreview)(?![A-Za-z0-9])/i;
 
 /**
  * A request that only looks at the callback URL (a link-preview fetch, a prefetch or prerender) must not
- * spend the one-time flow before the real navigation arrives.
+ * spend the one-time flow before the real navigation arrives. A prerender that gets the 204 is discarded
+ * and the browser then navigates for real.
  */
-function isPreviewFetch(c: Context<AppBindings>): boolean {
+export function isPreviewFetch(c: Context<AppBindings>): boolean {
   const purpose = `${c.req.header('sec-purpose') ?? ''} ${c.req.header('purpose') ?? ''}`;
   return (
     /prefetch|prerender|preview/i.test(purpose) ||
@@ -25,11 +26,12 @@ function isPreviewFetch(c: Context<AppBindings>): boolean {
 }
 
 /**
- * A callback whose flow is gone (a second request with the same state) from a browser that already holds
+ * A callback with no binding cookie (the first request cleared it) from a browser that already holds
  * a live session goes to the default landing page. It mints nothing and honours no return path: the
  * stored one went with the flow. Null without a live session, so the caller shows its usual page.
  */
 export async function replayLanding(c: Context<AppBindings>, ctx: ServiceContext) {
+  if (readCookie(c, OIDC_COOKIE)) return null; // a binding still present means a genuine expiry
   const held = readCookie(c, SESSION_COOKIE);
   const session = held ? await c.var.stores.sessions.resolve(held) : null;
   if (!session) return null;
@@ -40,6 +42,7 @@ export async function replayLanding(c: Context<AppBindings>, ctx: ServiceContext
 /** The empty answer for a preview fetch, or null for a real navigation. */
 export function previewResponse(c: Context<AppBindings>) {
   if (!isPreviewFetch(c)) return null;
+  serviceContext(c).log.info('auth.oidc_preview', { code: 'OIDC_PREVIEW' });
   c.header('Cache-Control', 'no-store');
   return c.body(null, 204);
 }
