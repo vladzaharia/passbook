@@ -2829,6 +2829,14 @@ class ScanningSessionsResource:
         """Screen presets `GET /api/v1/screen-presets`"""
         return self._core.request("GET", "/api/v1/screen-presets", query={"kind": kind, "gallery": gallery}, result=m.ScanningSessionsScreenPresetsResult, **opts)
 
+    def screen_preview(
+        self,
+        body: m.ScanningSessionsScreenPreviewBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenPreviewResult:
+        """Screen preview `POST /api/v1/screen-preview`"""
+        return self._core.request("POST", "/api/v1/screen-preview", body=body, result=m.ScanningSessionsScreenPreviewResult, **opts)
+
     def screen_settings(
         self,
         *,

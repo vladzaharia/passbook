@@ -4014,6 +4014,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.screenPreview", "POST", "/api/v1/screen-preview", false,
+		`{"scope":{"orgId":"x","timeZone":"x"},"kind":"scanner","at":{"level":"org"},"draft":{"groups":{}},"sample":{"state":"ready"}}`, `{"kind":"scanner","view":null,"marks":["x"],"resolution":{"viewport":{"width":0,"height":0},"orientation":"landscape"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsScreenPreviewBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.ScreenPreview(ctx, &b)
+		},
+	},
+	{
 		"scanningSessions.screenSettings", "GET", "/api/v1/screen-settings", false,
 		"", `{"kind":"scanner","level":"org","revision":0,"presets":[{"gallery":"look","id":"x","source":"org","edited":false}],"groups":[{"key":"x","source":"org","value":null,"parentValue":null,"parentSource":"org","levels":["org"]}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -200,7 +200,7 @@ export const PUBLIC: readonly Allowed[] = [
   { ...typed('code', ['boolean', 'integer'], 'kiosk count named code'), at: ['entries', 'today'] },
   {
     ...typed('code', ['enum'], 'kind of code a scan read, never the code'),
-    at: ['', 'outcome', 'passes'],
+    at: ['', 'outcome', 'passes', 'view'],
   },
   typed('liveCode', ['enum'], 'whether a LiveCode was verified, never the code'),
   meta('acceptedCodes', 'kinds of code a door or pass accepts, never a code', { types: ['array'] }),

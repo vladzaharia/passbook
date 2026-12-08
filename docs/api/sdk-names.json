@@ -4091,6 +4091,10 @@
     "resource": "scanningSessions",
     "method": "screenPresets"
   },
+  "scanners.postScreenPreview": {
+    "resource": "scanningSessions",
+    "method": "screenPreview"
+  },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",
     "method": "preview"

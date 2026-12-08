@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { TEMPLATE_ACT_AS_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
+import { ORG_ONLY_SCOPES } from '../../../shared/developers-keys.ts';
 import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
@@ -72,16 +72,9 @@ export function assertCredentialKey(
     );
 }
 
-/** Setup, template and audit scopes belong to one organization (a template scope acts as a member of it): a platform key never holds them. */
+/** Scopes in `ORG_ONLY_SCOPES` belong to one organization: a platform key never holds them. */
 export function assertOrgBoundScopes(scopes: readonly string[], kind: ApiKeyKind): void {
-  const orgOnly =
-    'org:write wallet:write audit:read logs:read nfc:read nfc:write members:read'.split(' ');
-  if (
-    kind === 'platform' &&
-    scopes.some(
-      (s) => orgOnly.includes(s) || (TEMPLATE_ACT_AS_SCOPES as readonly string[]).includes(s),
-    )
-  )
+  if (kind === 'platform' && scopes.some((s) => ORG_ONLY_SCOPES.includes(s)))
     throw invalid('These scopes are for keys of one organization.', 'API_KEY_ORG_SCOPE_ORG_ONLY');
 }
 

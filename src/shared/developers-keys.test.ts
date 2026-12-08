@@ -12,6 +12,7 @@ import {
   fullAccess,
   holdableScopes,
   KEY_PRESETS,
+  ORG_ONLY_SCOPES,
   presetsWithin,
   selectedPreset,
 } from './developers-keys.ts';
@@ -113,5 +114,11 @@ describe('billing scopes and the sandbox', () => {
     expect(SANDBOX_KEY_SCOPES).not.toContain('billing:write');
     expect(holdableScopes('service', null, 'test')).not.toContain('billing:write');
     expect(holdableScopes('service', null, 'live')).toContain('billing:write');
+  });
+});
+
+describe('ORG_ONLY_SCOPES', () => {
+  it('names only mintable scopes', () => {
+    for (const s of ORG_ONLY_SCOPES) expect(MINTABLE_SCOPES as readonly string[]).toContain(s);
   });
 });

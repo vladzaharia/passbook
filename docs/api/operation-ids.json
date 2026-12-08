@@ -819,6 +819,7 @@
   "scanners.postScanningSessionsJoin",
   "scanners.postScanningSessionsJoinStaff",
   "scanners.postScanningSessionsSetup",
+  "scanners.postScreenPreview",
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",
   "scanners.putScanningSessionsByIdRequirePractice",
   "scans.getScans",
