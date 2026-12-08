@@ -33,6 +33,11 @@ final class Hardware {
         }
     }
 
+    /** A broadcast-intent scanner counts as a barcode input: the Reader settings action is set, or a vendor engine is present. */
+    static boolean barcodePresent(String barcodeAction, List<Vendor> vendorsPresent) {
+        return (barcodeAction != null && !barcodeAction.isEmpty()) || !vendorsPresent.isEmpty();
+    }
+
     static final List<Vendor> VENDORS = List.of(
         // Zebra: the action is chosen in the DataWedge profile; the app creates one that uses this action.
         new Vendor("zebra", List.of("com.symbol.datawedge"), "im.plrs.passbook.reader.action.SCAN",

@@ -171,4 +171,12 @@ public class HardwareTest {
         String cut = entries.get(0).name();
         assertFalse(Character.isHighSurrogate(cut.charAt(cut.length() - 1)));
     }
+
+    @Test public void broadcastScannerCountsAsBarcode() {
+        Hardware.Vendor zebra = Hardware.VENDORS.get(0);
+        assertTrue(Hardware.barcodePresent("com.example.SCAN", List.of()));
+        assertTrue(Hardware.barcodePresent("", List.of(zebra)));
+        assertFalse(Hardware.barcodePresent("", List.of()));
+        assertFalse(Hardware.barcodePresent(null, List.of()));
+    }
 }

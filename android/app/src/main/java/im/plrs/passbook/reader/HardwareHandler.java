@@ -79,6 +79,11 @@ final class HardwareHandler implements BridgeHandler {
         hardwareChanged();
     }
 
+    /** True when a broadcast-intent scanner is set up or a vendor engine is present (N7); Phase B reports it as the barcode input. */
+    boolean barcodePresent() {
+        return ctx.config != null && Hardware.barcodePresent(ctx.config.barcodeAction(), vendorsPresent());
+    }
+
     void hardwareChanged() {
         ctx.handler.removeCallbacks(hardwareReport);
         ctx.handler.postDelayed(hardwareReport, 200);
