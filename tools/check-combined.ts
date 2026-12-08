@@ -19,6 +19,16 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: ['tools/check-dom-sinks.test.ts'],
   },
   {
+    reason:
+      'The screen stage, its rig extension and the screen scenes stay out of every entry and the error pages',
+    paths: [
+      'src/web/ui/screen-stage/bundle-guard.test.ts',
+      'src/web/ui/error-stage/bundle-guard.test.ts',
+      'tools/check-bundle-screen-stage.test.ts',
+      'tools/check-bundle-error-stage.test.ts',
+    ],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',

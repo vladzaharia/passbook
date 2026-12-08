@@ -32,7 +32,10 @@ const isScene = (f: string) =>
 
 /** Every file that reaches the stage or a scene: parse each file's edges once, then walk back from the scene files. */
 const edgeCache = new Map<string, string[]>();
+const slotFile = join(web, 'ui/screen-stage/slot.tsx');
 const edges = (file: string) => {
+  // The screen slot ships in page chunks and only type-imports the lazy stage: its edges are not followed (screen-stage/bundle-guard.test.ts holds that line).
+  if (file === slotFile) return [];
   const cached = edgeCache.get(file);
   if (cached) return cached;
   const found = importEdges(file);
@@ -90,6 +93,15 @@ describe('bundle guard', () => {
       ),
     );
     expect(() => importGraph(file)).toThrow(/dyn\.ts:2: import\(\) with a non-literal/);
+  });
+
+  it('a method named import is not an import()', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'graph-')), 'method.ts');
+    writeFileSync(
+      file,
+      'export const go = (keys: Record<string, (n: number) => string>) => keys.import(1);\n',
+    );
+    expect([...importGraph(file)]).toEqual([file]);
   });
 
   it('the walker follows a transitive path', () => {

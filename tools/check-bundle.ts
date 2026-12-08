@@ -141,7 +141,14 @@ export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the post
 export const ERROR_RIG_MARKER = 'ErrorStageHost';
 /** The install: the chunk must write the host, or the rig finds it missing. Dropped when the module is treated as side-effect free. */
 export const ERROR_RIG_INSTALL = /\.ErrorStageHost\s*=[^=]/;
-export const ERROR_SCENE_PATTERN = /\.scene\(["'`]([a-z-]+)["'`]/g;
+/** Error scenes only: `screen-` slugs are the screen stage's (SCREEN_SCENE_PATTERN). */
+export const ERROR_SCENE_PATTERN = /\.scene\(["'`]((?!screen-)[a-z0-9-]+)["'`]/g;
+/** A screen scene (assets/screen-scenes/<slug>.js) registers through the same call, with a `screen-` slug. */
+export const SCREEN_SCENE_PATTERN = /\.scene\(["'`](screen-[a-z0-9-]+)["'`]/g;
+/** The frame guard's log code: only the lazy screen stage (mount-screen.ts) carries it; the slot in the page chunk does not. */
+export const SCREEN_STAGE_MARKER = 'screen_stage.downgraded';
+/** `screenLayout` is set by props-screen.js, which only the screen rig chunk (scene-rig/screen-rig.ts) loads. */
+export const SCREEN_RIG_MARKER = 'screenLayout';
 /** The shared rig chunk (rig, props, base styles), in gzip bytes. Measured 18,283 B; budget about 10 % over. */
 export const ERROR_RIG_BUDGET_BYTES = 20_100;
 /** Each scene's own chunk, in gzip bytes. Measured 7,481 B for the largest (bad-gateway); budget about 10 % over. */
@@ -192,6 +199,8 @@ export const FORBIDDEN = [
   PRINT_DESIGNS_MARKER,
   PRINT_DESIGN_MARKER,
   BRAND_MOTION_MARKER,
+  SCREEN_STAGE_MARKER,
+  SCREEN_RIG_MARKER,
 ] as const;
 
 /** The chunks carrying the print engine and their gzip total, and each design's chunk against its own budget. */
@@ -237,6 +246,49 @@ export function toolPrintRegistry(
     .filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER))
     .map((f) => `${f} carries the print registry`);
 }
+/**
+ * The screen stage, its rig extension and the screen scenes are lazy chunks behind screen-stage/slot.tsx. There is no byte
+ * budget (owner decision): placement is what is checked. None is in an entry (the console, /scan), none shares a chunk with
+ * an error scene or the error rig, and each screen scene has a chunk of its own. A build without them (no scene yet,
+ * or nothing renders the slot) passes.
+ */
+export function screenStageAssets(
+  read: (url: string) => string,
+  files: readonly string[],
+  entry: readonly string[],
+): { stage: string[]; rig: string[]; scenes: Record<string, string>; errors: string[] } {
+  const js = files.filter((f) => f.endsWith('.js'));
+  const errors: string[] = [];
+  const stage = js.filter((f) => read(f).includes(SCREEN_STAGE_MARKER));
+  const rig = js.filter((f) => read(f).includes(SCREEN_RIG_MARKER));
+  const scenes: Record<string, string> = {};
+  for (const url of js) {
+    const slugs = [
+      ...new Set([...read(url).matchAll(SCREEN_SCENE_PATTERN)].map((m) => m[1] as string)),
+    ];
+    for (const slug of slugs) scenes[slug] = url;
+    if (slugs.length > 1) errors.push(`${url} carries screen scenes ${slugs.join('+')}`);
+    if (slugs.length > 0 && (stage.includes(url) || rig.includes(url)))
+      errors.push(
+        `${url} carries a screen scene with the stage or the rig: each scene is its own chunk`,
+      );
+  }
+  const carries = (url: string) =>
+    stage.includes(url) || rig.includes(url) || Object.values(scenes).includes(url);
+  for (const url of entry)
+    if (carries(url)) errors.push(`${url} is in the entry and carries the screen stage`);
+  for (const url of js) {
+    const text = read(url);
+    const isError =
+      text.includes(ERROR_RIG_MARKER) || text.matchAll(ERROR_SCENE_PATTERN).next().done === false;
+    if (isError && carries(url))
+      errors.push(
+        `${url} carries the error stage and the screen stage: error pages load the base rig only`,
+      );
+  }
+  return { stage, rig, scenes, errors };
+}
+
 /** The scan entry also never pulls the SPA router tree or the e2e hook. */
 export const SCAN_FORBIDDEN = [
   ...FORBIDDEN,
@@ -586,6 +638,14 @@ if (import.meta.main) {
     process.stdout.write(`error scene ${slug} gzip: ${size} B\n`);
   if (stage.errors.length > 0) {
     process.stderr.write(`${stage.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const screen = screenStageAssets(read, assets, [...entry, ...scanInitial]);
+  process.stdout.write(
+    `screen stage: ${screen.stage.length} stage, ${screen.rig.length} rig, ${Object.keys(screen.scenes).length} scenes (no byte budget)\n`,
+  );
+  if (screen.errors.length > 0) {
+    process.stderr.write(`${screen.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).
