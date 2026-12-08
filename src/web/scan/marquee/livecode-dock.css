@@ -100,6 +100,33 @@
     --mq-dock-start: calc(var(--pad) + var(--bd-lane));
   }
 }
+/* Split, wide, with a detail card: the pill is the card pane's, centred on its axis under the ticket at the
+   same bottom inset as every other preset, whichever side the reader is on. The card keeps one pill of room.
+   Without details the poster has no axis to keep, so the words' axis above stands. */
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-pill][data-preset="split"] {
+    --mq-split-gap: var(--s4);
+    --mq-split-words: calc((100% - 2 * var(--pad) - var(--mq-split-gap)) * 5 / 12);
+  }
+  .cstage .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail]) {
+    --mq-dock-start: calc(var(--pad) + var(--mq-split-words) + var(--mq-split-gap));
+    --mq-dock-end: var(--pad);
+  }
+  .cstage
+    .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail])
+    .mq-lcdock[data-placed] {
+    justify-content: center;
+  }
+  .cstage
+    .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail])
+    .mq-lcdock[data-placed]
+    .lcr {
+    margin-inline-start: 0;
+  }
+  .cstage .layer[data-pill][data-preset="split"] > .sp-card[data-detail] {
+    padding-bottom: var(--mq-pill-room);
+  }
+}
 /* Mid-size wide screens: the open pill is wider than the pane's room beside the seat, so it steps down a little. */
 @media (min-aspect-ratio: 1 / 1) and (max-width: 1399px) {
   .cstage .layer[data-pill][data-seat]:is([data-preset="split"], [data-preset="desk"]) {

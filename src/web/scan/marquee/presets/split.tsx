@@ -20,7 +20,7 @@ export const split: PresetDef = {
     return (
       <>
         <Brand c={c} />
-        <div className="sp-card">
+        <div className="sp-card" data-detail={showRows ? '' : undefined}>
           {showRows && c.rows ? <DetailRows rows={c.rows} /> : <PosterPane art={c.poster} />}
         </div>
         <Copy live={live} className="sp-v">
