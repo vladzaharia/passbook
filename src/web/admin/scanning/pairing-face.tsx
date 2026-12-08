@@ -217,7 +217,7 @@ export function PairingFace(props: PairingFaceProps) {
             : `Waiting for the ${kiosk ? 'kiosk' : 'device'}…`}
       </p>
       {embedded && !f.spent ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
+        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-5 max-sm:-mb-4 max-sm:flex-col-reverse max-sm:items-stretch max-sm:border-t max-sm:border-border max-sm:bg-surface-overlay max-sm:px-5 max-sm:py-3">
           {embedded ? <span /> : <ModePill mode={scanner.mode} />}
           <div className="flex gap-2 max-sm:flex-col-reverse">
             {embedded ? null : (
