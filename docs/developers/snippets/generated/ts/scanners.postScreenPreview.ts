@@ -12,8 +12,6 @@ const result = await pb.scanningSessions.screenPreview({
   kind: 'scanner',
   at: {
     level: 'org',
-    sessionId: '0193a1b2-7c00-7000-8000-000000000091',
-    deviceId: '0193a1b2-7c00-7000-8000-000000000012',
   },
   draft: {
     groups: {
