@@ -51,6 +51,32 @@ const def: LessonDefinition = {
   ],
 };
 
+/** The same lesson, with a step that marks two rows at once. */
+const multi: LessonDefinition = {
+  ...def,
+  chapters: [
+    {
+      ...(def.chapters[0] as LessonDefinition['chapters'][number]),
+      steps: [
+        ...(def.chapters[0]?.steps.slice(0, 2) ?? []),
+        {
+          kind: 'do',
+          title: 'Make two',
+          body: 'Make two.',
+          target: 'make',
+          check: {
+            all: [
+              { entity: 'template', where: { name: 'A' }, mark: 'a' },
+              { entity: 'template', where: { name: 'B' }, mark: 'b' },
+            ],
+          },
+        },
+      ],
+    },
+    ...def.chapters.slice(1),
+  ],
+};
+
 const html = (s: string) => {
   document.body.innerHTML = s;
 };
@@ -386,6 +412,46 @@ describe('entity checks', () => {
       await mutate();
       await tick(20_000);
       expect(made).toHaveLength(3);
+      store.stop();
+    });
+
+    it('skipping the step takes the refusal and its toast away', async () => {
+      const { store, failed, mutate } = refusing(422);
+      const saved: string[] = [];
+      deps.onMarkSaved = (id) => void saved.push(id);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      store.actions.skip();
+      expect(saved).toEqual(['demo']);
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
+    it('a mark that half saves keeps the saved row and sends only the refused one again', async () => {
+      html(visible('make'));
+      const sent: string[] = [];
+      let refuse = true;
+      deps.onMade = async (_id, mark) => {
+        sent.push(mark.id);
+        if (mark.id === 't2' && refuse) throw Object.assign(new Error('refused'), { status: 503 });
+      };
+      const store = createLessonStore(deps);
+      store.start(multi, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [
+        { id: 't1', name: 'A' },
+        { id: 't2', name: 'B' },
+      ];
+      await qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+      await tick(130);
+      expect(store.getSnapshot()?.phase).toBe('step');
+      refuse = false;
+      await tick(1000);
+      expect(sent).toEqual(['t1', 't2', 't2']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
       store.stop();
     });
 

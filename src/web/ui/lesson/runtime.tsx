@@ -11,6 +11,7 @@ import {
   REHEARSAL_COPY,
 } from '../../../shared/copy/rehearsal.ts';
 import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
+import { useSession } from '../../lib/session.ts';
 import { toast } from '../toaster.tsx';
 import { Spotlight } from '../tour/engine/spotlight.tsx';
 import { type Box, unionBox } from '../tour/engine/targets.ts';
@@ -95,12 +96,13 @@ export function LessonRuntime({
   onEnd,
 }: LessonRuntimeProps) {
   const router = useRouter();
+  const userId = useSession().authed?.user.id ?? null;
   const qc = useQueryClient();
   const save = useSetLessonProgress();
   const [engine, setEngine] = useState<LessonEngine | null>(null);
   const [ring, setRing] = useState<Box | null>(null);
-  const latest = useRef({ save, startLesson, closeMenu, onEnd, where, orgId });
-  latest.current = { save, startLesson, closeMenu, onEnd, where, orgId };
+  const latest = useRef({ save, startLesson, closeMenu, onEnd, where, orgId, userId });
+  latest.current = { save, startLesson, closeMenu, onEnd, where, orgId, userId };
   const ringTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a lesson starts once per request; the rest is read from `latest`
@@ -159,6 +161,7 @@ export function LessonRuntime({
         // A dev build lists blocked lessons, so it runs them.
         isBlocked: (until) => (import.meta.env.DEV ? false : blockedNow(until)),
         kit: () => kit,
+        userId: () => latest.current.userId ?? undefined,
         save: (id: string, next: SetLessonProgress) => {
           latest.current.save(id, next);
           // The chapter just entered, and the one after it, so a step never waits for its pieces.

@@ -137,10 +137,16 @@ export const lesson = defineLesson({
           body: scan.checkBody,
           hint: scan.checkHint,
           target: 'ss-scan-admin',
-          // A live check-in on the kit pass since the lesson began: not an undo, not an undone check-in.
+          // The learner's own Test check-in on the kit pass since the lesson began: not an undo, not an undone check-in.
           check: {
             entity: 'scan-result',
-            where: { passId: alex, kind: 'check_in', outcome: 'ok', undoneAt: null },
+            where: {
+              passId: alex,
+              kind: 'check_in',
+              outcome: 'ok',
+              undoneAt: null,
+              actorUserId: { me: 'userId' },
+            },
             since: 'at',
           },
         }),

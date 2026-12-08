@@ -97,6 +97,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     if (prev.phase === 'idle' || prev.chapter !== state.chapter || prev.step !== state.step) {
       clicked = new Set();
       reanchor = null;
+      if (def) marker.leave(stepKey(), def.id);
       pressedNext = false;
       hintOpen = false;
     }

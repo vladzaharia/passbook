@@ -46,6 +46,7 @@ vi.mock('../../../generated/tour-loaders.ts', () => ({
 vi.mock('../../../generated/lesson-adapters.ts', () => ({ ENTITY_ADAPTERS: {} }));
 vi.mock('./practice-api.ts', () => h.api);
 vi.mock('../toaster.tsx', () => ({ toast: h.toast }));
+vi.mock('../../lib/session.ts', () => ({ useSession: () => ({ authed: { user: { id: 'u1' } } }) }));
 vi.mock('./progress.ts', () => ({ useSetLessonProgress: () => h.save }));
 vi.mock('./panel.tsx', () => ({ LessonPanel: () => <div>panel</div> }));
 vi.mock('../tour/engine/spotlight.tsx', () => ({ Spotlight: () => null }));

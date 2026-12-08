@@ -9,7 +9,12 @@ const snap = (over: Partial<Snapshot>): Snapshot => ({
   fields: {},
   open: [],
   entities: {},
-  refs: { kit: { 'session:front-desk': 'sess1', 'pass:alex': 'p1' }, context: {}, made: {} },
+  refs: {
+    kit: { 'session:front-desk': 'sess1', 'pass:alex': 'p1' },
+    context: {},
+    made: {},
+    me: { userId: 'u1' },
+  },
   next: false,
   ...over,
 });
@@ -61,7 +66,7 @@ describe('run-the-session', () => {
     expect(evaluate(paused, snap({ startedAt: 5000, entities: row(9000) })).ok).toBe(true);
   });
 
-  it('ticks the check-in only for a live check-in on the kit pass since the start', () => {
+  it("ticks the check-in only for the learner's own check-in on the kit pass since the start", () => {
     const check = find('"entity":"scan-result"');
     const row = (over: Record<string, unknown> = {}) => ({
       'scan-result': [
@@ -71,6 +76,7 @@ describe('run-the-session', () => {
           kind: 'check_in',
           outcome: 'ok',
           undoneAt: null,
+          actorUserId: 'u1',
           at: 9000,
           ...over,
         },
@@ -82,6 +88,9 @@ describe('run-the-session', () => {
     expect(at(row({ kind: 'undo' }))).toBe(false);
     expect(at(row({ undoneAt: 9100 }))).toBe(false);
     expect(at(row({ at: 1000 }))).toBe(false);
+    // Another admin's check-in, or a scanner's, is not the learner's.
+    expect(at(row({ actorUserId: 'u2' }))).toBe(false);
+    expect(at(row({ actorUserId: null }))).toBe(false);
     expect(at(row())).toBe(true);
   });
 

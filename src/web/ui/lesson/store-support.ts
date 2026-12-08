@@ -24,6 +24,8 @@ export interface StoreDeps {
   isBlocked(until: BlockedUntil | undefined): boolean;
   /** The kit pieces made so far, by key, for `{ kit }` refs. */
   kit(): Readonly<Record<string, string>>;
+  /** The signed-in person's id, for `{ me }` refs. */
+  userId?(): string | undefined;
   /** Progress sink: `useSetLessonProgress`. */
   save(lessonId: string, next: SetLessonProgress): void;
   upNext?(lessonId: string): { id: string; title: string } | null;
@@ -111,6 +113,7 @@ export function buildSnapshot(
       kit: deps.kit(),
       context: (from.context ?? {}) as Record<string, string>,
       made: Object.fromEntries(from.made.map((m) => [m.name, m.id])),
+      me: deps.userId?.() ? { userId: deps.userId() as string } : {},
     },
     next: from.next,
     startedAt: from.startedAt,
