@@ -94,6 +94,7 @@ const isLiveOnly = (s: string) => (LIVE_ONLY_SCOPES as readonly string[]).includ
 const isTestOnly = (s: string) => (TEST_ONLY_SCOPES as readonly string[]).includes(s);
 const ORG_ONLY: readonly string[] = [
   'org:write',
+  'org:sso',
   'wallet:write',
   'audit:read',
   'logs:read',
@@ -131,6 +132,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'identities:write': 'org:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
+  'org:sso': 'org:manage',
   'wallet:write': 'integrations:manage',
   'scanning:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',

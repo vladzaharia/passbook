@@ -46,6 +46,7 @@ import { expireBindings } from '../modules/nfc/expiry.ts';
 import { sweepStalledOperations } from '../modules/operations/stalls.ts';
 import { sweepOperations } from '../modules/operations/sweep.ts';
 import { dailyOrgLifecycle } from '../modules/org-lifecycle/jobs.ts';
+import { checkOrgSsoDomains } from '../modules/org-sso/jobs.ts';
 import { sweepBrandingGc } from '../modules/orgs/branding-gc.ts';
 import { expireEntitlementOverrides } from '../modules/orgs/entitlement-expiry.ts';
 import { sweepBulkRuns } from '../modules/passes/bulk-run.ts';
@@ -180,6 +181,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
     { name: 'alerts.recipients', run: hourlyAlertSync },
+    { name: 'org_sso.domains', run: checkOrgSsoDomains },
   ],
   [DAILY_CRON]: [
     // First, so the query budget never skips the alert that the door-count audit stopped.

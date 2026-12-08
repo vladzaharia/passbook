@@ -45,6 +45,7 @@ export * from './org-membership.ts';
 export * from './org-plan.ts';
 export * from './org-roles.ts';
 export * from './org-scim.ts';
+export * from './org-sso.ts';
 export * from './orgs.ts';
 export * from './passes.ts';
 export * from './platform-invitations.ts';

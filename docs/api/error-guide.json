@@ -6167,6 +6167,42 @@
     "fix": "Resolve the pending request first.",
     "retryable": false
   },
+  "ORG_SSO_LIVE_ONLY": {
+    "title": "Org sign-on is Live only",
+    "when": "The org sign-on config was changed with a test-mode key or session.",
+    "fix": "Make the change in Live mode.",
+    "retryable": false
+  },
+  "ORG_SSO_NOT_CONFIGURED": {
+    "title": "No org sign-on config",
+    "when": "The organization has no sign-on config yet.",
+    "fix": "Set it with PUT /api/v1/orgs/{id}/sso.",
+    "retryable": false
+  },
+  "ORG_SSO_PERSONAL_ORG": {
+    "title": "No org sign-on on a personal organization",
+    "when": "Org sign-on was set for a personal organization.",
+    "fix": "Use a shared organization.",
+    "retryable": false
+  },
+  "ORG_SSO_SCOPE": {
+    "title": "Sign in with Polaris ID",
+    "when": "An org sign-on session tried to manage the config or mint an org:sso key.",
+    "fix": "Sign in with Polaris ID and try again.",
+    "retryable": false
+  },
+  "ORG_SSO_DOMAIN_TAKEN": {
+    "title": "Domain already verified",
+    "when": "Another org has already verified this domain.",
+    "fix": "Remove the domain or have the other org release it.",
+    "retryable": false
+  },
+  "ORG_SSO_SECRET_REQUIRED": {
+    "title": "Client secret needed",
+    "when": "The first save of the org sign-on config, or a change of issuer or client id, had no client secret.",
+    "fix": "Send clientSecret.",
+    "retryable": false
+  },
   "SCIM_PERSONAL_ORG": {
     "title": "No team sync on a personal organization",
     "when": "A team sync token was requested for a personal organization.",

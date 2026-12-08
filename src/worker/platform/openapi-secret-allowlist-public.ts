@@ -269,6 +269,7 @@ export const PUBLIC: readonly Allowed[] = [
   typed('personalKeys', ['integer'], 'count'),
   typed('badgePinSet', ['boolean', 'enum'], 'whether a personal badge PIN exists'),
   typed('pinSet', ['boolean'], 'whether a personal PIN exists'),
+  typed('secretSet', ['enum'], 'whether an org sign-on client secret exists, never the secret'),
   typed('needsPin', ['enum'], 'whether the approval waits for a PIN, never the PIN'),
   typed('pinLocked', ['boolean'], 'lock state'),
   typed('pinLockedToday', ['boolean'], 'lock state'),
