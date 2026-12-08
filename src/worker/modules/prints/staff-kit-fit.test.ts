@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
 import { GUIDE_SITUATION_COPY } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
-import { GUIDE_SITUATION_IDS } from '../../../shared/staff-training/situations.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { layoutDoorGuide } from './staff-kit-door.ts';
@@ -139,22 +138,41 @@ describe('door guide with every module on', () => {
     const text = layoutDoorGuide(pen, 'letter', input)
       .pages.flatMap((p) => p.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])))
       .join(' ');
-    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag, QuadCode and PassPrint code.');
+    expect(text).toContain('Codes: LiveCode, TrueTag, Basic tag, pass code and PassPrint code.');
     expect(text).toContain('BadgeIn, Remote or PIN');
     expect(text).toContain('Stuck? Tap Call manager.');
     expect(text).toContain('Then type the pass code');
   });
 
-  it('ranks the Other group below every other module row', () => {
+  it('ranks the core four, then the modules, then the generic rows, then the Other group', () => {
     const all = situationRows(['house_rules', 'pickup', 'counter', 'livecode', 'marquee']);
-    const mods = all.filter((r) => !r.core).map((r) => r.title);
+    const titles = all.map((r) => r.title);
+    const core = (['no_phone', 'wont_scan', 'email_no_code', 'voided'] as const).map(
+      (id) => GUIDE_SITUATION_COPY[id].title,
+    );
+    expect(titles.slice(0, 4)).toEqual(core);
+    expect(titles.slice(4, 6)).toEqual([titleOf('livecode'), titleOf('marquee')]);
     const other = (['counter', 'pickup', 'house_rules'] as const).map(titleOf);
-    const last = mods.slice(-other.filter(Boolean).length);
-    for (const t of other) if (t) expect(last).toContain(t);
-    expect(mods.slice(0, 2)).toEqual([titleOf('livecode'), titleOf('marquee')]);
+    expect(titles.slice(-3)).toEqual(other);
+    expect(titles.indexOf(GUIDE_SITUATION_COPY.child.title)).toBeLessThan(
+      titles.indexOf(other[0] as string),
+    );
   });
 
-  it('keeps the typed variant off when QuadCode is not accepted', () => {
+  it('prints every enabled module situation on page 2 at typical text lengths', async () => {
+    const pen = await penFor();
+    const input = doorInput('all-typical', 'standard');
+    const text = layoutDoorGuide(pen, 'letter', input)
+      .pages[1]?.items.flatMap((i) => (i.k === 'text' ? [i.text] : []))
+      .join(' ');
+    const printed = text?.split('more:')[0] ?? '';
+    for (const m of input.modules) {
+      const t = titleOf(m);
+      if (t) expect(printed, `${m}: ${t}`).toContain(t);
+    }
+  });
+
+  it('keeps the typed variant off when the pass code is not accepted', () => {
     const rows = situationRows([], ['live']);
     expect(rows.map((r) => r.body).join(' ')).not.toContain('type the pass code');
   });
@@ -188,20 +206,20 @@ describe('org name on the accepted-pass cards', () => {
 });
 
 describe('situation cut', () => {
-  it('drops module rows before core ones and names what it drops', () => {
+  it('drops from the end and names what it drops', () => {
     const all = situationRows(['ins_outs', 'wrong_door', 'groups', 'capacity']);
-    const { rows, dropped } = pickSituations(all, GUIDE_SITUATION_IDS.length);
-    const core = GUIDE_SITUATION_IDS.map((id) => GUIDE_SITUATION_COPY[id].title);
-    expect(rows.map((r) => r.title).sort()).toEqual([...new Set(core)].sort());
-    expect(dropped.length).toBe(all.length - rows.length);
+    const { rows, dropped } = pickSituations(all, 6);
+    expect(rows.map((r) => r.title)).toEqual(all.slice(0, 6).map((r) => r.title));
+    expect(dropped).toEqual(all.slice(6).map((r) => r.title));
     expect(dropped.length).toBeGreaterThan(0);
   });
 
-  it('prints module rows before core rows', () => {
+  it('keeps the core four ahead of every module row', () => {
     const all = situationRows(['ins_outs', 'capacity']);
-    const { rows } = pickSituations(all, all.length);
-    const firstCore = rows.findIndex((r) => r.core);
-    expect(rows.slice(firstCore).every((r) => r.core)).toBe(true);
-    expect(firstCore).toBeGreaterThan(0);
+    const { rows } = pickSituations(all, 4);
+    const core = (['no_phone', 'wont_scan', 'email_no_code', 'voided'] as const).map(
+      (id) => GUIDE_SITUATION_COPY[id].title,
+    );
+    expect(rows.map((r) => r.title)).toEqual(core);
   });
 });

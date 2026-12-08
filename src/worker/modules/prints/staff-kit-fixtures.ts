@@ -19,12 +19,12 @@ export const worst = (seed: string, n: number) =>
 
 /** A Door guide input for tests: `load` 'max' fills every list to its cap with strings at each field's limit. */
 export function doorInput(
-  load: 'typical' | 'max' | 'all' = 'typical',
+  load: 'typical' | 'max' | 'all' | 'all-typical' = 'typical',
   size: 'standard' | 'large' = 'standard',
 ): DoorInput {
-  /** 'all' is 'max' with every module and every code kind and Greenlight mode on. */
-  const all = load === 'all';
-  const max = load === 'max' || all;
+  /** 'all' is 'max' with every module and every code kind and Greenlight mode on; 'all-typical' is the same on typical text. */
+  const all = load === 'all' || load === 'all-typical';
+  const max = load === 'max' || load === 'all';
   return {
     meta: {
       orgName: max ? worst('Northwind', 44) : 'Northwind Fitness',
@@ -65,7 +65,7 @@ export function doorInput(
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
       role: i < 4 ? ('manager' as const) : ('desk' as const),
     })),
-    modules: max
+    modules: max || all
       ? [
           'ins_outs',
           'wrong_door',

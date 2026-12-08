@@ -36,44 +36,43 @@ interface Situation {
   icon: string;
 }
 
-interface Ranked extends Situation {
-  core: boolean;
-}
+/** The four situations every door prints first, whatever its modules. */
+const CORE_SITUATIONS = ['no_phone', 'wont_scan', 'email_no_code', 'voided'] as const;
 
-/** Every situation once by title: the core rows, then the modules'. Printed modules first; a cut drops module rows before core ones. */
+/** Every situation once by title, in rank: the core four, the modules' (module order, the Other group apart), the other generic ones, then the Other group. A cut drops from the end. */
 export function situationRows(
   modules: readonly TrainingModuleId[],
   codes?: DoorInput['codes'],
-): Ranked[] {
-  const rows: Ranked[] = [];
-  for (const id of GUIDE_SITUATION_IDS) {
+): Situation[] {
+  const generic = (id: (typeof GUIDE_SITUATION_IDS)[number]): Situation => {
     const typed = id === 'wont_scan' && codes?.includes('typed');
     const body = typed ? KIT_PRINT_COPY.wontScanTyped : GUIDE_SITUATION_COPY[id].body;
-    rows.push({ ...GUIDE_SITUATION_COPY[id], body, icon: GUIDE_SITUATION_ICONS[id], core: true });
-  }
-  // The Other group ranks last, so a cut drops counter, pickup and house rules first.
-  const ranked = [...modules].sort(
-    (a, b) => Number(MODULE_GROUP[a] === 'other') - Number(MODULE_GROUP[b] === 'other'),
-  );
-  for (const m of ranked) {
-    const guide = MODULE_COPY[m].guide;
-    const icon = MODULE_BY_ID[m].guideIcon;
-    if (guide && icon) rows.push({ ...guide, icon, core: false });
-  }
+    return { ...GUIDE_SITUATION_COPY[id], body, icon: GUIDE_SITUATION_ICONS[id] };
+  };
+  const ofModules = (other: boolean): Situation[] =>
+    modules.flatMap((m) => {
+      const guide = MODULE_COPY[m].guide;
+      const icon = MODULE_BY_ID[m].guideIcon;
+      return guide && icon && (MODULE_GROUP[m] === 'other') === other ? [{ ...guide, icon }] : [];
+    });
+  const rows = [
+    ...CORE_SITUATIONS.map(generic),
+    ...ofModules(false),
+    ...GUIDE_SITUATION_IDS.filter((id) => !(CORE_SITUATIONS as readonly string[]).includes(id)).map(
+      generic,
+    ),
+    ...ofModules(true),
+  ];
   const seen = new Set<string>();
   return rows.filter((r) => !seen.has(r.title) && seen.add(r.title));
 }
 
-/** The first `n` by rank (core first), in print order (modules first), and the titles left out. */
-export function pickSituations(all: Ranked[], n: number): { rows: Ranked[]; dropped: string[] } {
-  const kept = new Set(all.slice(0, n));
-  return {
-    rows: [
-      ...all.filter((r) => !r.core && kept.has(r)),
-      ...all.filter((r) => r.core && kept.has(r)),
-    ],
-    dropped: all.filter((r) => !kept.has(r)).map((r) => r.title),
-  };
+/** The first `n` by rank, in rank order, and the titles left out. */
+export function pickSituations(
+  all: Situation[],
+  n: number,
+): { rows: Situation[]; dropped: string[] } {
+  return { rows: all.slice(0, n), dropped: all.slice(n).map((r) => r.title) };
 }
 
 function situationBlock(

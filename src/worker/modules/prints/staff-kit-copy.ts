@@ -100,14 +100,20 @@ export function withGreenlight(rows: DoorRow[], modes: readonly GreenlightMode[]
   return [...rows.slice(0, -1), row, ...rows.slice(-1)];
 }
 
-/** "LiveCode, TrueTag and QuadCode": the code kinds the door accepts, in contract order. */
+/** Prints say "pass code" for the typed code; its product name is still open. */
+const PRINT_CODE_LABEL: Record<AcceptedCodeKind, string> = {
+  ...ACCEPTED_CODE_LABEL,
+  typed: 'pass code',
+};
+
+/** "LiveCode, TrueTag and pass code": the code kinds the door accepts, in contract order. */
 export const codeWords = (kinds: readonly AcceptedCodeKind[]): string =>
   kinds.length < 2
-    ? (ACCEPTED_CODE_LABEL[kinds[0] as AcceptedCodeKind] ?? '')
+    ? (PRINT_CODE_LABEL[kinds[0] as AcceptedCodeKind] ?? '')
     : `${kinds
         .slice(0, -1)
-        .map((k) => ACCEPTED_CODE_LABEL[k])
-        .join(', ')} and ${ACCEPTED_CODE_LABEL[kinds[kinds.length - 1] as AcceptedCodeKind]}`;
+        .map((k) => PRINT_CODE_LABEL[k])
+        .join(', ')} and ${PRINT_CODE_LABEL[kinds[kinds.length - 1] as AcceptedCodeKind]}`;
 
 export const callManagerLine = (): string =>
   KIT_PRINT_COPY.callManager.replace('{button}', SCAN_HELP_COPY.requester.callManager);
