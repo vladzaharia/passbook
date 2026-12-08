@@ -8,7 +8,7 @@ import { helpNotesFor } from './help-notes.ts';
 import { maskedName, summaryOf } from './override-start.ts';
 import { type HelpRow, requesterDeviceName } from './repo-help.ts';
 import { candidateById } from './repo-lookup.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { tagCardPhoto } from './tags-card.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 
@@ -25,7 +25,7 @@ export async function helpDetail(
   const db = ctx.env.DB;
   const [device, staff, candidate] = await Promise.all([
     requesterDeviceName(db, row),
-    row.requester_staff_id ? getStaff(db, row.org_id, row.requester_staff_id) : null,
+    row.requester_staff_id ? getStaffAdmin(db, row.org_id, row.requester_staff_id) : null,
     row.pass_id ? candidateById(db, row.org_id, row.pass_id, row.mode) : null,
   ]);
   const deviceName = device ?? null;

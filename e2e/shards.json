@@ -126,7 +126,14 @@
     "e2e/connections-rest-explorer.spec.ts": 9,
     "e2e/rehearsal-api-key.spec.ts": 10.7,
     "e2e/rehearsal-design-a-pass.spec.ts": 10.7,
+    "e2e/rehearsal-import-a-spreadsheet.spec.ts": 10.7,
+    "e2e/rehearsal-invite-a-member.spec.ts": 10.7,
+    "e2e/rehearsal-launch-a-pass.spec.ts": 10.7,
+    "e2e/rehearsal-manage-a-pass.spec.ts": 10.7,
+    "e2e/rehearsal-open-a-door.spec.ts": 10.7,
     "e2e/rehearsal-open-the-lobby.spec.ts": 10.7,
+    "e2e/rehearsal-run-the-session.spec.ts": 10.7,
+    "e2e/rehearsal-send-messages.spec.ts": 10.7,
     "e2e/step-up.spec.ts": 16.9
   },
   "shards": [
@@ -161,7 +168,9 @@
       "e2e/99-kiosk-checkin.spec.ts",
       "e2e/badge-onboarding.spec.ts",
       "e2e/rehearsal-api-key.spec.ts",
-      "e2e/99-kiosk-screen.spec.ts"
+      "e2e/99-kiosk-screen.spec.ts",
+      "e2e/rehearsal-launch-a-pass.spec.ts",
+      "e2e/rehearsal-send-messages.spec.ts"
     ],
     [
       "e2e/06-user-magic-link.spec.ts",
@@ -195,7 +204,9 @@
       "e2e/99-device-type-switch.spec.ts",
       "e2e/badge-onboarding-test-mode.spec.ts",
       "e2e/bl20-livecode.spec.ts",
-      "e2e/99-kiosk-badge.spec.ts"
+      "e2e/99-kiosk-badge.spec.ts",
+      "e2e/rehearsal-invite-a-member.spec.ts",
+      "e2e/rehearsal-run-the-session.spec.ts"
     ],
     [
       "e2e/02-create-pass.spec.ts",
@@ -229,7 +240,8 @@
       "e2e/99-kiosk-staff.spec.ts",
       "e2e/bl20-badge-door.spec.ts",
       "e2e/rehearsal-open-the-lobby.spec.ts",
-      "e2e/37-production-csp.spec.ts"
+      "e2e/37-production-csp.spec.ts",
+      "e2e/rehearsal-manage-a-pass.spec.ts"
     ],
     [
       "e2e/03-edit-conflict.spec.ts",
@@ -264,7 +276,9 @@
       "e2e/66-console-nav.spec.ts",
       "e2e/99-kiosk-walkin.spec.ts",
       "e2e/bl20-call-manager.spec.ts",
-      "e2e/rehearsal-design-a-pass.spec.ts"
+      "e2e/rehearsal-design-a-pass.spec.ts",
+      "e2e/rehearsal-import-a-spreadsheet.spec.ts",
+      "e2e/rehearsal-open-a-door.spec.ts"
     ]
   ]
 }

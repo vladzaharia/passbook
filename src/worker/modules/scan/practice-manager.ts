@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { kitByMirror } from './repo-practice.ts';
 import { isPracticePass, practiceManagerRow } from './repo-practice-sam.ts';
+import { staffUsableIn } from './staff-usable.ts';
 
 /** Sam Practice as the commit fences read a manager: the id, and the epoch the row stands at. */
 export interface PracticeManager {
@@ -57,7 +58,7 @@ export async function practicePinApprover(
   scope: { orgId: string; mode: string; sessionId: string | null; passId?: string },
   pin: string,
 ): Promise<PracticeManager | null> {
-  if (scope.mode !== 'test' || !scope.sessionId) return null;
+  if (staffUsableIn(scope.mode) !== 'test' || !scope.sessionId) return null;
   if (!(await safeEqual(digitsOf(pin), PRACTICE_PIN_DIGITS))) return null;
   const kit = await kitByMirror(ctx.env.DB, scope.orgId, scope.sessionId);
   if (!kit) return null;

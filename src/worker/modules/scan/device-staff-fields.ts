@@ -61,7 +61,7 @@ export async function staffFieldPatch(
       ]);
     if (row.kind !== 'device')
       throw new ValidationError('Only a Staff device can be Personal.', [], 'DEVICE_KIND_FIXED');
-    const staff = await getStaff(db, row.org_id, personal);
+    const staff = await getStaff(db, row.org_id, personal, row.mode);
     if (!staff || staff.disabledAt !== null)
       throw new ValidationError('Pick an active staff member.', [
         { path: 'personalStaffId', message: 'Not an active staff member.' },

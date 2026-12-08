@@ -118,6 +118,7 @@ export function UndoCard({
           <>
             <Button
               variant="outline"
+              data-tour="im-undo"
               loading={working}
               iconStart={<Undo2 aria-hidden />}
               onClick={() => setConfirm(true)}

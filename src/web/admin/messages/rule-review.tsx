@@ -177,10 +177,12 @@ export function RuleReview({
     },
   ];
   return (
-    <WizardReview
-      sections={sections}
-      onEdit={(id) => id !== 'due' && onEdit(id)}
-      consequences={consequencesOf(state, preview, editing)}
-    />
+    <div data-tour="rule-review">
+      <WizardReview
+        sections={sections}
+        onEdit={(id) => id !== 'due' && onEdit(id)}
+        consequences={consequencesOf(state, preview, editing)}
+      />
+    </div>
   );
 }

@@ -20999,6 +20999,7 @@ export type ScanStaff = {
   overridesThisHour?: number;
   identify?: boolean;
   cameraDefault?: "on" | "off" | null;
+  practice?: boolean;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -21102,6 +21103,7 @@ export type ScanStaffCreateParams = {
   role: "door" | "desk" | "manager";
   identify?: boolean;
   cameraDefault?: "on" | "off" | null;
+  practice?: boolean;
 };
 
 export type ScanStaffCreateResponse = {
