@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../scene-rig/rig.ts';
 import '../scene-rig/screen-rig.ts';
 import { loadSurface, screenImporters } from './load.ts';
@@ -89,6 +89,11 @@ const cases = surfaces.flatMap(([surface, scenes]) =>
 
 beforeAll(async () => {
   for (const [surface] of surfaces) await loadSurface(surface, screenImporters);
+});
+// jsdom has no canvas: a 2d context that accepts every call.
+const context2d = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true });
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context2d as never);
 });
 afterEach(() => {
   vi.restoreAllMocks();
