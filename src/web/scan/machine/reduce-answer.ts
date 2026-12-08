@@ -7,6 +7,7 @@ import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
 import { announcementFor } from './present.ts';
 import { begin, doorDraft } from './reduce-read.ts';
+import { dropRepeat } from './same-pass-drop.ts';
 import type { Cmd, Draft, FailCode, ScanEvent, ScanOutcome, Unsure } from './types.ts';
 import { enterVerdict, raiseCard, recentRow, tuckCard, withRow } from './verdict.ts';
 
@@ -103,6 +104,11 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
         ...(s.camera === 'live' && !s.pausedReason ? [{ c: 'camera', op: 'resume' } as Cmd] : []),
       ],
     );
+  const repeat = l.s === 'checking' ? dropRepeat(base, l.input, ev.outcome, env) : null;
+  if (repeat) {
+    const next = l.next ? begin(repeat.state, l.next, env) : null;
+    return out(next?.state ?? repeat.state, [...drop, ...repeat.cmds, ...(next?.cmds ?? [])]);
+  }
   const v = enterVerdict(
     base,
     {

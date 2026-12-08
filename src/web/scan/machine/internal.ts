@@ -2,6 +2,7 @@
 import type { ScanInput } from '../input/types.ts';
 import type { AssignState, AssignStrip, PendingRequest } from './assign-state.ts';
 import type { IdentifyState } from './identify-state.ts';
+import type { PassIdent } from './same-pass.ts';
 import type { Cmd, Draft, ScanEvent, ScanMachineDeps, ScanOutcome, ScanState } from './types.ts';
 
 /** A pipelined request (speed C2): in flight beside the loop's own, answered or failed out of order. */
@@ -42,6 +43,8 @@ export interface MachineState extends ScanState {
   identify?: IdentifyState;
   /** A single-read Code 128 the server did not know: red waits for a confirming read (speed C1). */
   unknownWait?: { input: ScanInput; outcome: ScanOutcome; key: string; at: number } | null;
+  /** Which signatures resolved to which pass, and when each pass was last read (INPUTS 3.2). */
+  ident?: PassIdent;
 }
 
 export interface Out {

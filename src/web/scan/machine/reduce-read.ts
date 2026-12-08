@@ -8,6 +8,7 @@ import { findIgnore, settleShown } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { same } from './internal.ts';
 import { headlineOf, localOutcome } from './outcome.ts';
+import { noteBegin, samePassRepeat } from './same-pass.ts';
 import type { Cmd, Draft, Ignore, Loop } from './types.ts';
 import { cardBehind, enterVerdict } from './verdict.ts';
 import { verdictLine } from './verdict-lines.ts';
@@ -35,7 +36,7 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
   const { now } = env;
   const from = s.loop;
   const base: MachineState = {
-    ...s,
+    ...noteBegin(s, input),
     overlay: s.overlay === 'lookup' || s.overlay === 'camera' ? null : s.overlay,
     reader:
       input.method === 'wedge' || input.method === 'nfc' ? { ...s.reader, lastAt: now } : s.reader,
@@ -104,6 +105,7 @@ export function readFate(s: MachineState, input: ScanInput, now: number): ReadFa
   if (s.block) return 'duplicate';
   if (s.assign) return 'assign';
   if (s.pipe?.input.sig === input.sig) return 'duplicate';
+  if (samePassRepeat(s, input)) return 'duplicate';
   const l = s.loop;
   const hit = findIgnore(s.ignore, input.sig, now);
   const isSame = inputOf(l)?.sig === input.sig;
@@ -141,6 +143,8 @@ export function read(s: MachineState, input: ScanInput, env: Env): Out {
       );
     return read(cleared, input, env);
   }
+  // Another input read this pass a moment ago: dropped with no chip, no tone, no request.
+  if (samePassRepeat(s, input)) return same(s);
   const l = s.loop;
   const fate = readFate(s, input, now);
   const hit = findIgnore(s.ignore, input.sig, now);

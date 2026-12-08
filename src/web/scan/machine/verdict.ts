@@ -5,6 +5,7 @@ import { acceptedIgnore, addIgnore, refusedIgnore, settleShown, shownIgnore } fr
 import type { Env, MachineState, Out } from './internal.ts';
 import { headlineOf } from './outcome.ts';
 import { presentOutcome } from './present.ts';
+import { learnPass } from './same-pass.ts';
 import type { Card, CardLayer, Cmd, Draft, PinNote, Recent, ScanOutcome } from './types.ts';
 
 /** Raises a card, or swaps it in over the one that is up. */
@@ -158,6 +159,7 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
       ...(o.pin ? { pin: o.pin } : {}),
     },
     ignore,
+    ...(card && !outcome.local ? { ident: learnPass(s, input, card.passId).ident } : {}),
     recent: withRow(s.recent, row, o.replaceRecentAt),
     counts:
       !outcome.local && outcome.counts.asOf >= (s.counts?.asOf ?? 0) ? outcome.counts : s.counts,
