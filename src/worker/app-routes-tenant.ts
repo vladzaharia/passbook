@@ -68,6 +68,7 @@ import { scanPracticeRoutes } from './modules/scan/routes-practice.ts';
 import { scannersRoutes } from './modules/scan/routes-scanners.ts';
 import { scanningSessionsRoutes } from './modules/scan/routes-scanning-sessions.ts';
 import { scansRoutes } from './modules/scan/routes-scans.ts';
+import { screenPresetsRoutes, screenSettingsRoutes } from './modules/scan/routes-settings-view.ts';
 import { scanSetupsRoutes } from './modules/scan/routes-setups.ts';
 import { scanStaffRoutes } from './modules/scan/routes-staff.ts';
 import { scanStaffAccessRoutes } from './modules/scan/routes-staff-join.ts';
@@ -207,6 +208,8 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/scan-zones', scanZonesRoutes],
     ['/api/v1/scan-agreements', scanAgreementsRoutes],
     ['/api/v1/kiosk-presets', kioskPresetsRoutes],
+    ['/api/v1/screen-settings', screenSettingsRoutes],
+    ['/api/v1/screen-presets', screenPresetsRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],

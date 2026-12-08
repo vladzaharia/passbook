@@ -32,6 +32,12 @@ export const nfcRows: readonly FenceRow[] = [
     body: { id: '04AABBCCDDEEFF', binding: 'pass' },
     watch: ['passes', 'pass'],
   },
+  {
+    method: 'POST',
+    path: '/nfc/tags/retire?orgId={org}',
+    body: { tagIds: ['{tag}'] },
+    watch: ['nfc_tags', 'tag'],
+  },
   { method: 'POST', path: '/nfc/tags/{tag}/lost', body: {}, watch: ['nfc_tags', 'tag'] },
   { method: 'POST', path: '/nfc/tags/{tag}/restore', body: {}, watch: ['nfc_tags', 'tag'] },
   { method: 'GET', path: '/nfc/tag-types?orgId={org}' },

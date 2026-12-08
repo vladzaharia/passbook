@@ -17,6 +17,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { claimedStaffOf } from './batch-claimed-staff.ts';
 import { loadPauseWindow, recordedReason } from './batch-pause-window.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
@@ -26,33 +27,15 @@ import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
 import { bare, unknownOutcome } from './outcome.ts';
+import { practicePrintAliasOf } from './practice-print-alias.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { codesChangedAfter, codesChangedAt } from './repo-batch-codes.ts';
 import { contactFloorOf } from './repo-device.ts';
 import { offlineReadOf, recordOfflineRead, rosterAtOf, sessionChanges } from './repo-roster.ts';
 import { scanByKey } from './repo-scans.ts';
-import { getStaff } from './repo-staff.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
-
-/** The staff id a door claims, kept only when it names staff of this org; anything else is stored as no claim. */
-async function claimedStaffOf(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  id: string | undefined,
-  seen: Map<string, boolean>,
-): Promise<string | null> {
-  if (!id) return null;
-  let known = seen.get(id);
-  if (known === undefined) {
-    known = (await getStaff(ctx.env.DB, actor.orgId, id)) !== null;
-    seen.set(id, known);
-    if (!known)
-      ctx.log.info('scan.batch.claim_unknown', { orgId: actor.orgId, code: 'CLAIM_UNKNOWN' });
-  }
-  return known ? id : null;
-}
 
 type Request = z.infer<typeof ScanBatchRequestSchema>;
 type Item = Request['items'][number];
@@ -250,13 +233,17 @@ export async function syncBatch(
           orgId: actor.orgId,
           code: 'CODES_CHANGED_AFTER_READ',
         });
+      // A queued paper print code maps to the person's own pass, as a live scan does.
+      const asRead = { code, method: item.method };
+      const aliased = await practicePrintAliasOf(ctx, actor, asRead);
       // The daily gate is the day the door read the code, not the day it synced.
       const done = await act(
         ctx,
         deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
-          input: { code, method: item.method },
+          input: aliased ?? asRead,
+          ...(aliased ? { hashCode: code } : {}),
           clientTs,
           ...(door === 'unverified' ? { unverified: true } : {}),
           actionId: 'auto',

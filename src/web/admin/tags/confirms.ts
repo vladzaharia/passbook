@@ -1,3 +1,4 @@
+import { KEY_UI_COPY } from '@/shared/copy/tag-keying-ui.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import type { ConfirmCopy } from '@/web/lib/confirms.ts';
 import { fill } from './words.ts';
@@ -38,5 +39,12 @@ export const restoreTagConfirm = (tag: string, target: string): ConfirmCopy => (
   title: fill(TAG_COPY.restoreConfirm.title, { tag }),
   confirmLabel: TAG_COPY.menu.restore,
   description: fill(TAG_COPY.restoreConfirm.body, { target }),
+  typed: false,
+});
+
+export const retireKeyedConfirm = (device: string, n: string): ConfirmCopy => ({
+  title: fill(KEY_UI_COPY.retireTitle, { name: device }),
+  confirmLabel: KEY_UI_COPY.retire,
+  description: fill(KEY_UI_COPY.retireBody, { n }),
   typed: false,
 });

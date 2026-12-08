@@ -3,12 +3,14 @@ import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { CheckingTicket } from '../../ui/checking/checking-ticket.tsx';
+import { useCheckingLabel } from '../../ui/checking/use-checking-label.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Checkpoint } from './checkpoint.tsx';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
 import { KioskPictogram } from './kiosk-pictogram.tsx';
+import { LiveCodeIdle } from './live-code-seal.tsx';
 import { LobbyAccepted, LobbyHowTo, lobbyScreen } from './lobby-modules.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
 import './kiosk-check.css';
@@ -54,6 +56,21 @@ const watch = (cb: () => void) => {
 /** Accepted here: L in the panel beside the finder in landscape, S under it in portrait. */
 const useModuleSize = (): 'S' | 'L' =>
   useSyncExternalStore(watch, () => query()?.matches ?? false) ? 'L' : 'S';
+
+/** The headline: the welcome line, or the check's own words while a pass is being read. */
+function Headline({
+  title,
+  since,
+  offline,
+}: {
+  title: string;
+  since: number | undefined;
+  offline: boolean;
+}) {
+  const now = Date.now();
+  const { label, labelShown } = useCheckingLabel(since ?? now, offline, 'customer');
+  return <h1>{since !== undefined && labelShown ? label : title}</h1>;
+}
 
 const offlineWalkIn = (state: KioskState, panels: KioskPanels): boolean =>
   panels.walkin &&
@@ -115,6 +132,7 @@ export function Attract({
     >
       <div className="kstage-top">
         <KioskBrand brand={brand} />
+        <LiveCodeIdle on={Boolean(cfg?.screen?.liveCodeMark)} />
         {offline ? (
           <p className="kiosk-chip" role="status" title={KIOSK_COPY.failure.reconnecting}>
             <WifiOff aria-hidden />
@@ -124,13 +142,11 @@ export function Attract({
       </div>
       <section className="kstage-copy">
         <p className="cstage-eyebrow">{KIOSK_COPY.home.eyebrow}</p>
-        {checking && since !== undefined ? (
-          <div className="kstage-check">
-            <CheckingTicket since={since} glyph="pass" surface="customer" offline={offline} stack />
-          </div>
-        ) : (
-          <h1>{nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}</h1>
-        )}
+        <Headline
+          title={nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}
+          since={checking ? since : undefined}
+          offline={offline}
+        />
       </section>
       {entries.pass ? (
         <div className="kstage-finder" data-howto={info.ways.length > 0 ? '' : undefined}>
@@ -142,6 +158,17 @@ export function Attract({
                 <KioskPictogram name="hold-up" />
               </div>
             )}
+            {checking && since !== undefined ? (
+              <div className="kstage-check">
+                <CheckingTicket
+                  since={since}
+                  glyph="pass"
+                  surface="customer"
+                  offline={offline}
+                  bare
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

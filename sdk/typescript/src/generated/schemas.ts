@@ -6758,6 +6758,17 @@ export type NfcTagsRestoreResponse = {
   } | null;
 };
 
+export type NfcTagsRetireManyParams = {
+  keyedBy: string;
+} | {
+  tagIds: Array<string>;
+};
+
+export type NfcTagsRetireManyResponse = {
+  retired: number;
+  remaining: number;
+};
+
 export type NfcTagsRetireResponse = {
   id: string;
   mode: "live" | "test";
@@ -22104,6 +22115,7 @@ export type ScannersPairingCreateResponse = {
   code: string | null;
   url: string | null;
   expiresAt: number;
+  keyedTags?: number;
 };
 
 export type ScannersPairingRetrieveResponse = {
@@ -22112,6 +22124,41 @@ export type ScannersPairingRetrieveResponse = {
     label: string;
     at: number;
   } | null;
+};
+
+export type ScannersRevokeResponse = {
+  id: string;
+  orgId: string;
+  mode: "live" | "test";
+  kind: "device" | "terminal" | "display";
+  deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
+  name: string;
+  accepts: {
+    templateIds: Array<string>;
+    eventIds: Array<string>;
+  } | {
+    eventId: string;
+  } | {
+    templateIds: Array<string>;
+  } | null;
+  settings: ScannerSettings;
+  settingsInvalid?: boolean;
+  timeZone: string;
+  status: "not_paired" | "paired" | "revoked";
+  online: boolean;
+  pairedAt: number | null;
+  pairedLabel: string | null;
+  lastSeenAt: number | null;
+  expiresAt: number | null;
+  staff: {
+    id: string;
+    name: string | null;
+  } | null;
+  today: number;
+  createdAt: number;
+  keyedTags: number;
 };
 
 export type ScannersRotateTokenResponse = {
@@ -22813,6 +22860,18 @@ export type ScanningSessionsDevicesBulkSetTypeParams = {
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
     sound?: boolean;
+    brightness?: {
+      mode?: "auto" | "fixed" | "system";
+      ready?: number;
+      idle?: number;
+      fixed?: number;
+      idleAfterMin?: number;
+      sleep?: Array<{
+        days: Array<number>;
+        from: string;
+        to: string;
+      }>;
+    };
   };
   dryRun?: boolean;
 };
@@ -23171,6 +23230,18 @@ export type ScanningSessionsDevicesCreateParams = {
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
     sound?: boolean;
+    brightness?: {
+      mode?: "auto" | "fixed" | "system";
+      ready?: number;
+      idle?: number;
+      fixed?: number;
+      idleAfterMin?: number;
+      sleep?: Array<{
+        days: Array<number>;
+        from: string;
+        to: string;
+      }>;
+    };
   };
 };
 
@@ -23290,6 +23361,18 @@ export type ScanningSessionsDevicesSetTypeParams = {
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
     sound?: boolean;
+    brightness?: {
+      mode?: "auto" | "fixed" | "system";
+      ready?: number;
+      idle?: number;
+      fixed?: number;
+      idleAfterMin?: number;
+      sleep?: Array<{
+        days: Array<number>;
+        from: string;
+        to: string;
+      }>;
+    };
   };
   revision: number;
   dryRun?: boolean;
@@ -23638,6 +23721,18 @@ export type ScanningSessionsDevicesUpdateParams = {
     };
     signatureRetentionDays?: number | null;
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    brightness?: {
+      mode?: "auto" | "fixed" | "system";
+      ready?: number;
+      idle?: number;
+      fixed?: number;
+      idleAfterMin?: number;
+      sleep?: Array<{
+        days: Array<number>;
+        from: string;
+        to: string;
+      }>;
+    };
     nfcReader?: NfcReaderSettings;
     sound?: boolean;
   };
@@ -23800,6 +23895,18 @@ export type ScanningSessionsKioskPresetsResponse = {
       signatureRetentionDays: number | null;
       nfcReader?: NfcReaderSettings;
       sound?: boolean;
+      brightness?: {
+        mode?: "auto" | "fixed" | "system";
+        ready?: number;
+        idle?: number;
+        fixed?: number;
+        idleAfterMin?: number;
+        sleep?: Array<{
+          days: Array<number>;
+          from: string;
+          to: string;
+        }>;
+      };
       walkIn: {
         fields: Array<{
           key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
@@ -23827,6 +23934,71 @@ export type ScanningSessionsOverrideHoursParams = {
 } | {
   action: "clear";
   revision?: number;
+};
+
+export type ScanningSessionsScreenPresetsResponse = {
+  kind: "scanner" | "operator" | "customer" | "kiosk";
+  gallery: "look" | "arrangement" | "verdict_style";
+  items: Array<{
+    id: string;
+    kind: "scanner" | "operator" | "customer" | "kiosk";
+    gallery: "look" | "arrangement" | "verdict_style";
+    replaces: Array<string>;
+    semantics: "live" | "stamped";
+  }>;
+};
+
+export type ScanningSessionsScreenSettingsResponse = {
+  kind: "scanner" | "operator" | "customer" | "kiosk";
+  level: "org" | "setup" | "session" | "device";
+  revision: number;
+  presets: Array<{
+    gallery: "look" | "arrangement" | "verdict_style";
+    id: string;
+    source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    edited: boolean;
+    auto?: {
+      viewport: {
+        width: number;
+        height: number;
+      };
+      orientation: "landscape" | "portrait";
+      resolved: string;
+    };
+  }>;
+  groups: Array<{
+    key: string;
+    source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    value: unknown;
+    parentValue: unknown;
+    parentSource: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    levels: Array<"org" | "setup" | "session" | "device" | "template">;
+    gate?: {
+      key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+      included: boolean;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      addonId?: string;
+    };
+    hidden?: "capability";
+    effective?: Array<{
+      label: string;
+      value: string;
+      sources: Array<"org" | "setup" | "session" | "device" | "template" | "default" | "preset">;
+      rule: "intersect" | "strictest" | "most_specific" | "replace" | "deny";
+    }>;
+    warning?: {
+      code: "resolve_fallback";
+      from: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    };
+    fields?: Array<{
+      key: string;
+      source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+      value: unknown;
+      template?: {
+        name: string;
+      };
+    }>;
+  }>;
 };
 
 export type ScanningSessionsSetupParams = {

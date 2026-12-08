@@ -8007,6 +8007,25 @@ type NfcTagsRestoreResponse struct {
 
 type NfcTagsRestoreResult = NfcTagsRestoreResponse
 
+type NfcTagsRetireManyBody = NfcTagsRetireManyParams
+
+type NfcTagsRetireManyParams = any
+
+type NfcTagsRetireManyParams1 struct {
+	KeyedBy string `json:"keyedBy"`
+}
+
+type NfcTagsRetireManyParams2 struct {
+	TagIds []string `json:"tagIds"`
+}
+
+type NfcTagsRetireManyResponse struct {
+	Retired   int64 `json:"retired"`
+	Remaining int64 `json:"remaining"`
+}
+
+type NfcTagsRetireManyResult = NfcTagsRetireManyResponse
+
 type NfcTagsRetireResponse struct {
 	ID         string         `json:"id"`
 	Mode       string         `json:"mode"`
@@ -25770,6 +25789,7 @@ type ScannersPairingCreateResponse struct {
 	Code      *string `json:"code"`
 	URL       *string `json:"url"`
 	ExpiresAt int64   `json:"expiresAt"`
+	KeyedTags *int64  `json:"keyedTags,omitempty"`
 }
 
 type ScannersPairingCreateResult = ScannersPairingCreateResponse
@@ -25781,7 +25801,45 @@ type ScannersPairingRetrieveResponse struct {
 
 type ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
-type ScannersRevokeResult = Scanner
+type ScannersRevokeResponse struct {
+	ID              string          `json:"id"`
+	OrgID           string          `json:"orgId"`
+	Mode            string          `json:"mode"`
+	Kind            string          `json:"kind"`
+	DeviceRole      string          `json:"deviceRole"`
+	Ownership       *string         `json:"ownership,omitempty"`
+	PersonalStaffID *string         `json:"personalStaffId,omitempty"`
+	Name            string          `json:"name"`
+	Accepts         any             `json:"accepts"`
+	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
+	TimeZone        string          `json:"timeZone"`
+	Status          string          `json:"status"`
+	Online          bool            `json:"online"`
+	PairedAt        *int64          `json:"pairedAt"`
+	PairedLabel     *string         `json:"pairedLabel"`
+	LastSeenAt      *int64          `json:"lastSeenAt"`
+	ExpiresAt       *int64          `json:"expiresAt"`
+	Staff           map[string]any  `json:"staff"`
+	Today           int64           `json:"today"`
+	CreatedAt       int64           `json:"createdAt"`
+	KeyedTags       int64           `json:"keyedTags"`
+}
+
+type ScannersRevokeResponseAccepts1 struct {
+	TemplateIds []string `json:"templateIds"`
+	EventIds    []string `json:"eventIds"`
+}
+
+type ScannersRevokeResponseAccepts2 struct {
+	EventID string `json:"eventId"`
+}
+
+type ScannersRevokeResponseAccepts3 struct {
+	TemplateIds []string `json:"templateIds"`
+}
+
+type ScannersRevokeResult = ScannersRevokeResponse
 
 type ScannersRotateTokenQuery struct {
 	Restore *string `json:"restore,omitempty"`
@@ -26564,21 +26622,37 @@ type ScanningSessionsDevicesBulkSetTypeParams struct {
 }
 
 type ScanningSessionsDevicesBulkSetTypeParamsKiosk struct {
-	Entries                ScanningSessionsDevicesBulkSetTypeParamsKioskEntries `json:"entries"`
-	FindMeKinds            []string                                             `json:"findMeKinds"`
-	Direction              string                                               `json:"direction"`
-	Hours                  map[string]any                                       `json:"hours"`
-	StaffedHours           map[string]any                                       `json:"staffedHours"`
-	Idle                   ScanningSessionsDevicesBulkSetTypeParamsKioskIdle    `json:"idle"`
-	Help                   ScanningSessionsDevicesBulkSetTypeParamsKioskHelp    `json:"help"`
-	WalkIn                 map[string]any                                       `json:"walkIn"`
-	KioskExitRole          string                                               `json:"kioskExitRole"`
-	KioskOverrideRole      string                                               `json:"kioskOverrideRole"`
-	Network                ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork `json:"network"`
-	SignatureRetentionDays *int64                                               `json:"signatureRetentionDays"`
-	PresetID               *string                                              `json:"presetId"`
-	NFCReader              *NfcReaderSettings                                   `json:"nfcReader,omitempty"`
-	Sound                  *bool                                                `json:"sound,omitempty"`
+	Entries                ScanningSessionsDevicesBulkSetTypeParamsKioskEntries     `json:"entries"`
+	FindMeKinds            []string                                                 `json:"findMeKinds"`
+	Direction              string                                                   `json:"direction"`
+	Hours                  map[string]any                                           `json:"hours"`
+	StaffedHours           map[string]any                                           `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesBulkSetTypeParamsKioskIdle        `json:"idle"`
+	Help                   ScanningSessionsDevicesBulkSetTypeParamsKioskHelp        `json:"help"`
+	WalkIn                 map[string]any                                           `json:"walkIn"`
+	KioskExitRole          string                                                   `json:"kioskExitRole"`
+	KioskOverrideRole      string                                                   `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork     `json:"network"`
+	SignatureRetentionDays *int64                                                   `json:"signatureRetentionDays"`
+	PresetID               *string                                                  `json:"presetId"`
+	NFCReader              *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
+	Sound                  *bool                                                    `json:"sound,omitempty"`
+	Brightness             *ScanningSessionsDevicesBulkSetTypeParamsKioskBrightness `json:"brightness,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskBrightness struct {
+	Mode         *string                                                            `json:"mode,omitempty"`
+	Ready        *int64                                                             `json:"ready,omitempty"`
+	Idle         *int64                                                             `json:"idle,omitempty"`
+	Fixed        *int64                                                             `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                             `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesBulkSetTypeParamsKioskBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeParamsKioskEntries struct {
@@ -26771,21 +26845,37 @@ type ScanningSessionsDevicesCreateParams struct {
 }
 
 type ScanningSessionsDevicesCreateParamsKiosk struct {
-	Entries                ScanningSessionsDevicesCreateParamsKioskEntries `json:"entries"`
-	FindMeKinds            []string                                        `json:"findMeKinds"`
-	Direction              string                                          `json:"direction"`
-	Hours                  map[string]any                                  `json:"hours"`
-	StaffedHours           map[string]any                                  `json:"staffedHours"`
-	Idle                   ScanningSessionsDevicesCreateParamsKioskIdle    `json:"idle"`
-	Help                   ScanningSessionsDevicesCreateParamsKioskHelp    `json:"help"`
-	WalkIn                 map[string]any                                  `json:"walkIn"`
-	KioskExitRole          string                                          `json:"kioskExitRole"`
-	KioskOverrideRole      string                                          `json:"kioskOverrideRole"`
-	Network                ScanningSessionsDevicesCreateParamsKioskNetwork `json:"network"`
-	SignatureRetentionDays *int64                                          `json:"signatureRetentionDays"`
-	PresetID               *string                                         `json:"presetId"`
-	NFCReader              *NfcReaderSettings                              `json:"nfcReader,omitempty"`
-	Sound                  *bool                                           `json:"sound,omitempty"`
+	Entries                ScanningSessionsDevicesCreateParamsKioskEntries     `json:"entries"`
+	FindMeKinds            []string                                            `json:"findMeKinds"`
+	Direction              string                                              `json:"direction"`
+	Hours                  map[string]any                                      `json:"hours"`
+	StaffedHours           map[string]any                                      `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesCreateParamsKioskIdle        `json:"idle"`
+	Help                   ScanningSessionsDevicesCreateParamsKioskHelp        `json:"help"`
+	WalkIn                 map[string]any                                      `json:"walkIn"`
+	KioskExitRole          string                                              `json:"kioskExitRole"`
+	KioskOverrideRole      string                                              `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesCreateParamsKioskNetwork     `json:"network"`
+	SignatureRetentionDays *int64                                              `json:"signatureRetentionDays"`
+	PresetID               *string                                             `json:"presetId"`
+	NFCReader              *NfcReaderSettings                                  `json:"nfcReader,omitempty"`
+	Sound                  *bool                                               `json:"sound,omitempty"`
+	Brightness             *ScanningSessionsDevicesCreateParamsKioskBrightness `json:"brightness,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskBrightness struct {
+	Mode         *string                                                       `json:"mode,omitempty"`
+	Ready        *int64                                                        `json:"ready,omitempty"`
+	Idle         *int64                                                        `json:"idle,omitempty"`
+	Fixed        *int64                                                        `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                        `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesCreateParamsKioskBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesCreateParamsKioskEntries struct {
@@ -27117,21 +27207,37 @@ type ScanningSessionsDevicesSetTypeParams struct {
 }
 
 type ScanningSessionsDevicesSetTypeParamsKiosk struct {
-	Entries                ScanningSessionsDevicesSetTypeParamsKioskEntries `json:"entries"`
-	FindMeKinds            []string                                         `json:"findMeKinds"`
-	Direction              string                                           `json:"direction"`
-	Hours                  map[string]any                                   `json:"hours"`
-	StaffedHours           map[string]any                                   `json:"staffedHours"`
-	Idle                   ScanningSessionsDevicesSetTypeParamsKioskIdle    `json:"idle"`
-	Help                   ScanningSessionsDevicesSetTypeParamsKioskHelp    `json:"help"`
-	WalkIn                 map[string]any                                   `json:"walkIn"`
-	KioskExitRole          string                                           `json:"kioskExitRole"`
-	KioskOverrideRole      string                                           `json:"kioskOverrideRole"`
-	Network                ScanningSessionsDevicesSetTypeParamsKioskNetwork `json:"network"`
-	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays"`
-	PresetID               *string                                          `json:"presetId"`
-	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
-	Sound                  *bool                                            `json:"sound,omitempty"`
+	Entries                ScanningSessionsDevicesSetTypeParamsKioskEntries     `json:"entries"`
+	FindMeKinds            []string                                             `json:"findMeKinds"`
+	Direction              string                                               `json:"direction"`
+	Hours                  map[string]any                                       `json:"hours"`
+	StaffedHours           map[string]any                                       `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesSetTypeParamsKioskIdle        `json:"idle"`
+	Help                   ScanningSessionsDevicesSetTypeParamsKioskHelp        `json:"help"`
+	WalkIn                 map[string]any                                       `json:"walkIn"`
+	KioskExitRole          string                                               `json:"kioskExitRole"`
+	KioskOverrideRole      string                                               `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesSetTypeParamsKioskNetwork     `json:"network"`
+	SignatureRetentionDays *int64                                               `json:"signatureRetentionDays"`
+	PresetID               *string                                              `json:"presetId"`
+	NFCReader              *NfcReaderSettings                                   `json:"nfcReader,omitempty"`
+	Sound                  *bool                                                `json:"sound,omitempty"`
+	Brightness             *ScanningSessionsDevicesSetTypeParamsKioskBrightness `json:"brightness,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskBrightness struct {
+	Mode         *string                                                        `json:"mode,omitempty"`
+	Ready        *int64                                                         `json:"ready,omitempty"`
+	Idle         *int64                                                         `json:"idle,omitempty"`
+	Fixed        *int64                                                         `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                         `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesSetTypeParamsKioskBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesSetTypeParamsKioskEntries struct {
@@ -27311,21 +27417,37 @@ type ScanningSessionsDevicesUpdateParams struct {
 }
 
 type ScanningSessionsDevicesUpdateParamsKiosk struct {
-	Entries                *ScanningSessionsDevicesUpdateParamsKioskEntries `json:"entries,omitempty"`
-	FindMeKinds            []string                                         `json:"findMeKinds,omitempty"`
-	Direction              *string                                          `json:"direction,omitempty"`
-	Hours                  map[string]any                                   `json:"hours,omitempty"`
-	StaffedHours           map[string]any                                   `json:"staffedHours,omitempty"`
-	Idle                   *ScanningSessionsDevicesUpdateParamsKioskIdle    `json:"idle,omitempty"`
-	Help                   *ScanningSessionsDevicesUpdateParamsKioskHelp    `json:"help,omitempty"`
-	WalkIn                 map[string]any                                   `json:"walkIn,omitempty"`
-	KioskExitRole          *string                                          `json:"kioskExitRole,omitempty"`
-	KioskOverrideRole      *string                                          `json:"kioskOverrideRole,omitempty"`
-	Network                *ScanningSessionsDevicesUpdateParamsKioskNetwork `json:"network,omitempty"`
-	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays,omitempty"`
-	PresetID               *string                                          `json:"presetId,omitempty"`
-	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
-	Sound                  *bool                                            `json:"sound,omitempty"`
+	Entries                *ScanningSessionsDevicesUpdateParamsKioskEntries    `json:"entries,omitempty"`
+	FindMeKinds            []string                                            `json:"findMeKinds,omitempty"`
+	Direction              *string                                             `json:"direction,omitempty"`
+	Hours                  map[string]any                                      `json:"hours,omitempty"`
+	StaffedHours           map[string]any                                      `json:"staffedHours,omitempty"`
+	Idle                   *ScanningSessionsDevicesUpdateParamsKioskIdle       `json:"idle,omitempty"`
+	Help                   *ScanningSessionsDevicesUpdateParamsKioskHelp       `json:"help,omitempty"`
+	WalkIn                 map[string]any                                      `json:"walkIn,omitempty"`
+	KioskExitRole          *string                                             `json:"kioskExitRole,omitempty"`
+	KioskOverrideRole      *string                                             `json:"kioskOverrideRole,omitempty"`
+	Network                *ScanningSessionsDevicesUpdateParamsKioskNetwork    `json:"network,omitempty"`
+	SignatureRetentionDays *int64                                              `json:"signatureRetentionDays,omitempty"`
+	PresetID               *string                                             `json:"presetId,omitempty"`
+	Brightness             *ScanningSessionsDevicesUpdateParamsKioskBrightness `json:"brightness,omitempty"`
+	NFCReader              *NfcReaderSettings                                  `json:"nfcReader,omitempty"`
+	Sound                  *bool                                               `json:"sound,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskBrightness struct {
+	Mode         *string                                                       `json:"mode,omitempty"`
+	Ready        *int64                                                        `json:"ready,omitempty"`
+	Idle         *int64                                                        `json:"idle,omitempty"`
+	Fixed        *int64                                                        `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                        `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesUpdateParamsKioskBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesUpdateParamsKioskEntries struct {
@@ -27717,20 +27839,36 @@ type ScanningSessionsKioskPresetsResponseItemsItem struct {
 }
 
 type ScanningSessionsKioskPresetsResponseItemsItemSettings struct {
-	Entries                ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries `json:"entries"`
-	FindMeKinds            []string                                                     `json:"findMeKinds"`
-	Direction              string                                                       `json:"direction"`
-	Hours                  map[string]any                                               `json:"hours"`
-	StaffedHours           map[string]any                                               `json:"staffedHours"`
-	Idle                   ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle    `json:"idle"`
-	Help                   ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp    `json:"help"`
-	KioskExitRole          string                                                       `json:"kioskExitRole"`
-	KioskOverrideRole      string                                                       `json:"kioskOverrideRole"`
-	Network                ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork `json:"network"`
-	SignatureRetentionDays *int64                                                       `json:"signatureRetentionDays"`
-	NFCReader              *NfcReaderSettings                                           `json:"nfcReader,omitempty"`
-	Sound                  *bool                                                        `json:"sound,omitempty"`
-	WalkIn                 map[string]any                                               `json:"walkIn"`
+	Entries                ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries     `json:"entries"`
+	FindMeKinds            []string                                                         `json:"findMeKinds"`
+	Direction              string                                                           `json:"direction"`
+	Hours                  map[string]any                                                   `json:"hours"`
+	StaffedHours           map[string]any                                                   `json:"staffedHours"`
+	Idle                   ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle        `json:"idle"`
+	Help                   ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp        `json:"help"`
+	KioskExitRole          string                                                           `json:"kioskExitRole"`
+	KioskOverrideRole      string                                                           `json:"kioskOverrideRole"`
+	Network                ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork     `json:"network"`
+	SignatureRetentionDays *int64                                                           `json:"signatureRetentionDays"`
+	NFCReader              *NfcReaderSettings                                               `json:"nfcReader,omitempty"`
+	Sound                  *bool                                                            `json:"sound,omitempty"`
+	Brightness             *ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightness `json:"brightness,omitempty"`
+	WalkIn                 map[string]any                                                   `json:"walkIn"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightness struct {
+	Mode         *string                                                                    `json:"mode,omitempty"`
+	Ready        *int64                                                                     `json:"ready,omitempty"`
+	Idle         *int64                                                                     `json:"idle,omitempty"`
+	Fixed        *int64                                                                     `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                                     `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries struct {
@@ -27793,6 +27931,107 @@ type ScanningSessionsOverrideHoursResult = ScanningSessionDetail
 type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
+
+type ScanningSessionsScreenPresetsQuery struct {
+	Kind    string `json:"kind"`
+	Gallery string `json:"gallery"`
+}
+
+type ScanningSessionsScreenPresetsResponse struct {
+	Kind    string                                           `json:"kind"`
+	Gallery string                                           `json:"gallery"`
+	Items   []ScanningSessionsScreenPresetsResponseItemsItem `json:"items"`
+}
+
+type ScanningSessionsScreenPresetsResponseItemsItem struct {
+	ID        string   `json:"id"`
+	Kind      string   `json:"kind"`
+	Gallery   string   `json:"gallery"`
+	Replaces  []string `json:"replaces"`
+	Semantics string   `json:"semantics"`
+}
+
+type ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
+
+type ScanningSessionsScreenSettingsQuery struct {
+	Kind      string  `json:"kind"`
+	Level     string  `json:"level"`
+	SessionID *string `json:"sessionId,omitempty"`
+	DeviceID  *string `json:"deviceId,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponse struct {
+	Kind     string                                              `json:"kind"`
+	Level    string                                              `json:"level"`
+	Revision int64                                               `json:"revision"`
+	Presets  []ScanningSessionsScreenSettingsResponsePresetsItem `json:"presets"`
+	Groups   []ScanningSessionsScreenSettingsResponseGroupsItem  `json:"groups"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItem struct {
+	Key          string                                                          `json:"key"`
+	Source       string                                                          `json:"source"`
+	Value        any                                                             `json:"value"`
+	ParentValue  any                                                             `json:"parentValue"`
+	ParentSource string                                                          `json:"parentSource"`
+	Levels       []string                                                        `json:"levels"`
+	Gate         *ScanningSessionsScreenSettingsResponseGroupsItemGate           `json:"gate,omitempty"`
+	Hidden       *string                                                         `json:"hidden,omitempty"`
+	Effective    []ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem `json:"effective,omitempty"`
+	Warning      *ScanningSessionsScreenSettingsResponseGroupsItemWarning        `json:"warning,omitempty"`
+	Fields       []ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem    `json:"fields,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem struct {
+	Label   string   `json:"label"`
+	Value   string   `json:"value"`
+	Sources []string `json:"sources"`
+	Rule    string   `json:"rule"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem struct {
+	Key      string                                                              `json:"key"`
+	Source   string                                                              `json:"source"`
+	Value    any                                                                 `json:"value"`
+	Template *ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate `json:"template,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate struct {
+	Name string `json:"name"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemGate struct {
+	Key          string  `json:"key"`
+	Included     bool    `json:"included"`
+	IncludedFrom *string `json:"includedFrom"`
+	AddonID      *string `json:"addonId,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponseGroupsItemWarning struct {
+	Code string `json:"code"`
+	From string `json:"from"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItem struct {
+	Gallery string                                                 `json:"gallery"`
+	ID      string                                                 `json:"id"`
+	Source  string                                                 `json:"source"`
+	Edited  bool                                                   `json:"edited"`
+	Auto    *ScanningSessionsScreenSettingsResponsePresetsItemAuto `json:"auto,omitempty"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItemAuto struct {
+	Viewport    ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport `json:"viewport"`
+	Orientation string                                                        `json:"orientation"`
+	Resolved    string                                                        `json:"resolved"`
+}
+
+type ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport struct {
+	Width  int64 `json:"width"`
+	Height int64 `json:"height"`
+}
+
+type ScanningSessionsScreenSettingsResult = ScanningSessionsScreenSettingsResponse
 
 type ScanningSessionsSetupBody = ScanningSessionsSetupParams
 

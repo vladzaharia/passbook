@@ -88,6 +88,11 @@ export const ScannerSchema = z.object({
   createdAt: TimestampSchema,
 });
 export type ScannerDto = z.infer<typeof ScannerSchema>;
+/** A revoke also says how many active tags the device keyed: they stay readable by whoever holds its keys. */
+const KeyedTagsSchema = z.number().int().nonnegative();
+export const RevokedScannerSchema = ScannerSchema.extend({
+  keyedTags: KeyedTagsSchema,
+});
 /** The mode comes from the console's current mode, never from the body. */
 export const CreateScannerSchema = z.object({
   orgId: IdSchema,
@@ -128,6 +133,7 @@ export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   expiresAt: TimestampSchema,
+  keyedTags: KeyedTagsSchema.optional().describe('Replacing code only: tags the old device keyed.'),
 });
 export const ScannerPairingStateSchema = z.object({
   state: z.enum(['waiting', 'paired', 'expired']),
