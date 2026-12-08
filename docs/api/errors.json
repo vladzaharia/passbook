@@ -7333,6 +7333,24 @@
       ]
     },
     {
+      "code": "QUAD_RESET_COOLDOWN",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
+      "code": "QUAD_RESET_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
       "code": "QUOTE_BELOW_FLOOR",
       "statuses": [
         422

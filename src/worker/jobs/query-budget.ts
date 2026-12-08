@@ -51,6 +51,9 @@ export function estimateQueries(job: Job): number {
     // A page of passes: the seal read, the taken-reference read and the guarded insert for each.
     case 'quad.backfill':
       return 105;
+    // A page of passes: a guarded batch and a publish each (`RESET_PAGE` in the quad-codes jobs.ts): one invocation.
+    case 'quad.reset':
+      return QUEUE_QUERY_BUDGET;
     // A chunk of seals (seals, purges, proofs): 3 reads; the last message adds the closing reads and a write.
     case 'scan.retention_audit':
       return 20;

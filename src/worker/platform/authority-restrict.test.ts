@@ -602,6 +602,7 @@ describe('the corpus: every table with a template column is covered', () => {
       'the seal rides with a pass create or a new scan code, never a limited key by itself; the pass write checks the template',
     pass_quad_codes:
       'a QuadCode row rides with a pass create, a new scan code or a print; the pass write checks the template',
+    quad_resets: 'a reset is org-wide; the route needs the org manage capability',
     pass_rolling_quad_marks: 'checked through its seed row (an org-less child)',
     pass_rolling_marks: 'checked through its seed row (an org-less child)',
     pass_rolling_state:

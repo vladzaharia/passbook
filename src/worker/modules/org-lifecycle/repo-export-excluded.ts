@@ -123,6 +123,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   device_pass_blocks: 'a platform control on a developer, not org content',
   pass_simulated_devices: 'Test devices made by Simulate: no real device, no org content',
   pass_quad_codes: 'hashed references of short codes; each is derived from its pass and rebuilt',
+  quad_resets: BOOKKEEPING,
   pass_rolling_quad_marks: BOOKKEEPING,
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,

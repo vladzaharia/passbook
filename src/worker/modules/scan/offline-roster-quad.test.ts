@@ -117,4 +117,47 @@ describe('the offline roster quad tags', () => {
     expect(text).not.toContain('quadKey');
     expect(text).not.toContain('"q"');
   });
+
+  it('derives a different quadKey after a QuadCode reset', async () => {
+    const tpl = await ticketTemplate();
+    const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const before = ((await rosterOf(door.headers)) as Body).quadKey;
+    await run(
+      kit.env.DB,
+      "INSERT INTO quad_resets (id, org_id, mode, started_at, finished_at, total, done, updated_at) VALUES (?, ?, 'live', 1, 2, 0, 0, 2)",
+      [`reset-${kit.org.id}`, kit.org.id],
+    );
+    const after = ((await rosterOf(door.headers)) as Body).quadKey;
+    expect(before).toBeTruthy();
+    expect(after).toBeTruthy();
+    expect(after).not.toBe(before);
+  });
+
+  it('sends a pass whose QuadCode changed in a delta, with its new tag', async () => {
+    const tpl = await ticketTemplate();
+    const pass = await kit.scanPass(tpl);
+    const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const first = (await rosterOf(door.headers)) as Body;
+    const scanHash = await hashOf(pass.scanCode ?? '');
+    const oldTag = (first.entries.find((e) => e.h === scanHash) as Entry).q;
+    kit.clock.advance(60_000);
+    const since = kit.clock.now();
+    kit.clock.advance(1000);
+    // A reset page bumps the code and leaves the pass row's modified_at alone.
+    await run(
+      kit.env.DB,
+      "UPDATE pass_quad_codes SET retired_at = ? WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [kit.clock.now(), pass.id],
+    );
+    await run(
+      kit.env.DB,
+      "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, gen, key_version, created_at) VALUES (?, ?, 'live', 'pass', ?, ?, 1, 1, ?)",
+      [`next-${pass.id}`, kit.org.id, pass.id, `next-ref-${pass.id}`, kit.clock.now()],
+    );
+    const delta = (await (await kit.get(door.headers, `/roster?since=${since}`)).json()) as Body;
+    const mine = delta.entries.find((e) => e.h === scanHash) as Entry | undefined;
+    expect(mine).toBeDefined();
+    expect(mine?.q).toMatch(/^[0-9a-f]{6}$/);
+    expect(mine?.q).not.toBe(oldTag);
+  });
 });

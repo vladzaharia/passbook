@@ -37,6 +37,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scanner_type_changes'),
   inOrg('scan_kiosk_lookup_keys'),
   inOrg('pass_quad_codes'),
+  inOrg('quad_resets'),
   inOrg('scan_hosts'),
   inOrg('scan_agreement_acceptances'),
   inOrg('scan_agreement_versions'),

@@ -9033,6 +9033,26 @@
   "public post /{token}": [
     "TOKEN_SEAL_MISMATCH"
   ],
+  "quad-codes get /{orgId}/quad-codes/reset": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "quad-codes post /{orgId}/quad-codes/reset": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "QUAD_RESET_COOLDOWN",
+    "QUAD_RESET_RUNNING",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "rehearsal get /": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

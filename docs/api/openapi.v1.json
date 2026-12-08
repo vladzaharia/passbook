@@ -45911,6 +45911,129 @@
           "revision"
         ]
       },
+      "QuadCodesResetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedAt": {
+            "type": "integer"
+          },
+          "finishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "finished_with_failures"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "total",
+          "done",
+          "failed",
+          "startedAt",
+          "finishedAt",
+          "state"
+        ]
+      },
+      "QuadCodesRetrieveResetResponse": {
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "test"
+                ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "startedAt": {
+                "type": "integer"
+              },
+              "finishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "done",
+                  "finished_with_failures"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "mode",
+              "total",
+              "done",
+              "failed",
+              "startedAt",
+              "finishedAt",
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "reset"
+        ]
+      },
       "OrgsScimTokenCreateResponse": {
         "type": "object",
         "properties": {
@@ -187395,6 +187518,176 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/quad-codes/reset": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Give every pass of the mode a new QuadCode and every device a new offline key; wallet passes update. Print and guest codes stay",
+        "operationId": "quad-codes.resetQuadCodes",
+        "tags": [
+          "quad-codes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadCodesResetResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-80110c707926",
+                  "mode": "live",
+                  "total": 67,
+                  "done": 39,
+                  "failed": 28,
+                  "startedAt": 1794362400000,
+                  "finishedAt": 1795570500000,
+                  "state": "done"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "quadCodes",
+          "method": "reset"
+        },
+        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open and 429 QUAD_RESET_COOLDOWN, with Retry-After, within an hour of the last start; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "QUAD_RESET_COOLDOWN",
+          "QUAD_RESET_RUNNING",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The newest QuadCode reset of the mode, with its progress",
+        "operationId": "quad-codes.getQuadCodesReset",
+        "tags": [
+          "quad-codes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadCodesRetrieveResetResponse"
+                },
+                "example": {
+                  "reset": {
+                    "id": "0193a1b2-7c00-7000-8000-1b47e60ba560",
+                    "mode": "live",
+                    "total": 67,
+                    "done": 39,
+                    "failed": 28,
+                    "startedAt": 1794362400000,
+                    "finishedAt": 1795570500000,
+                    "state": "done"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "quadCodes",
+          "method": "retrieveReset"
+        },
+        "description": "The newest reset of the caller's mode with its progress, or null. state is running, done or finished_with_failures; failed counts passes that kept their old code. Needs org:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",

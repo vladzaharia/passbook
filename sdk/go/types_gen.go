@@ -21964,6 +21964,25 @@ type PushFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type QuadCodesResetResponse struct {
+	ID         string `json:"id"`
+	Mode       string `json:"mode"`
+	Total      int64  `json:"total"`
+	Done       int64  `json:"done"`
+	Failed     int64  `json:"failed"`
+	StartedAt  int64  `json:"startedAt"`
+	FinishedAt *int64 `json:"finishedAt"`
+	State      string `json:"state"`
+}
+
+type QuadCodesResetResult = QuadCodesResetResponse
+
+type QuadCodesRetrieveResetResponse struct {
+	Reset map[string]any `json:"reset"`
+}
+
+type QuadCodesRetrieveResetResult = QuadCodesRetrieveResetResponse
+
 type ReleaseResponse = any
 
 type ReleaseResponse1 struct {

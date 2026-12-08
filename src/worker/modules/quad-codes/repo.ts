@@ -1,6 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { notExists } from '../../platform/authority-cond.ts';
+import { type GrantCond, notExists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
 import type { QuadSource } from './derive.ts';
@@ -42,17 +42,18 @@ const COLUMNS = [
 ];
 
 /**
- * Inserts a planned row. With `digest` (a pass's scan-code column) it lands only while the pass row still
- * carries that digest, so a rotation that moved first leaves it out. A static `pass` row also lands only
- * while the pass neither rolls nor holds a guest code (see `staticQuadEligible`), whoever plans it.
+ * Inserts a planned row. With `digest` it lands only while the pass still carries it, as with the `also`
+ * conditions. A static `pass` row also needs a pass that neither rolls nor holds a guest code.
  */
 export function insertQuadRow(
   g: Grant,
   plan: QuadPlan,
   now: number,
   digest?: string,
+  also: GrantCond[] = [],
 ): GrantedStatement {
   const when = [
+    ...also,
     ...(digest ? [passCarriesDigest(plan.passId, digest)] : []),
     ...(plan.source === 'pass'
       ? [
