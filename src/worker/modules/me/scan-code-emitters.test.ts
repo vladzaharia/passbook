@@ -1,11 +1,10 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { type Kit, withoutTriggers } from '../passes/pass-test-fixtures.ts';
 import { startRolling } from '../passes/rolling-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
+import { codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
 import { getMyPass, listMyPasses } from './service.ts';
 
 let kit: Kit;
@@ -15,16 +14,14 @@ beforeAll(async () => {
   ({ kit, make } = await setupCodeKit({ inField: true }));
   tools = codeToolsOf(kit);
 });
-afterEach(() => setAtRest());
 
 const own = (id: string, userId: string) =>
   withoutTriggers(kit.env.DB, ['pass_credential_transfer_required'], async () => {
     await run(kit.env.DB, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [userId, id]);
   });
 
-describe.each(AT_REST_STATES)('the holder pass, $name', ({ redact }) => {
+describe('the holder pass', () => {
   const owned = async () => {
-    setAtRest({ redact });
     const user = await makeUser(kit.fx);
     const { id } = await make();
     await own(id, user.id);
@@ -34,7 +31,7 @@ describe.each(AT_REST_STATES)('the holder pass, $name', ({ redact }) => {
   it('shows the code on the pass and in the list, never the placeholder', async () => {
     const { id, userId, code } = await owned();
     const stored = await tools.storedJson(id);
-    expect(stored.includes(SCAN_CODE_SENTINEL)).toBe(redact);
+    expect(stored.includes(SCAN_CODE_SENTINEL)).toBe(true);
     const one = JSON.stringify((await getMyPass(kit.ctx, userId, id)).passJson);
     expect(one).toContain(`Code ${code}`);
     expect(one).not.toContain(SCAN_CODE_SENTINEL);
@@ -55,7 +52,6 @@ describe.each(AT_REST_STATES)('the holder pass, $name', ({ redact }) => {
 
 describe('a null column with the placeholder stored', () => {
   it('withholds that pass barcode only, and the list still answers', async () => {
-    setAtRest({ redact: true });
     const user = await makeUser(kit.fx);
     const bad = (await make()).id;
     const good = (await make()).id;

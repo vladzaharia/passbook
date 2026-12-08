@@ -9,23 +9,6 @@ import { cleanCode, codeKeyOf } from '../scan/codes.ts';
  * Nothing here reads or writes a database or a key.
  */
 
-/** `passes.scan_code` always holds the digest. JSON half: the stored pass JSON holds the sentinel; off, it holds the code itself. */
-export const SCAN_CODE_AT_REST_REDACT = true;
-
-const state = { redact: SCAN_CODE_AT_REST_REDACT };
-
-/** The switch in force, read-only. */
-export const atRest: Readonly<{ redact: boolean }> = Object.freeze({
-  get redact() {
-    return state.redact;
-  },
-});
-
-/** Tests only (the rule tool refuses any other caller): sets the switch; no argument restores the build value. */
-export function setAtRestForTests(next?: { redact?: boolean }): void {
-  state.redact = next?.redact ?? SCAN_CODE_AT_REST_REDACT;
-}
-
 /** A secret that is stored apart from the pass JSON, and the sentinel that stands for it there. */
 export interface SecretKind {
   readonly sentinel: string;
@@ -111,14 +94,14 @@ export async function scanCodeDigest(raw: string): Promise<string> {
   return sha256Hex(key);
 }
 
-/** The pass JSON as stored. While the redaction switch is off it is the JSON unchanged. */
+/** The pass JSON as stored: the code replaced by a sentinel. */
 export function toStoredPassJson(json: PassJson, code: string): StoredPassJson {
-  return (atRest.redact ? redactSecret(SCAN_CODE_KIND, json, code) : json) as StoredPassJson;
+  return redactSecret(SCAN_CODE_KIND, json, code) as StoredPassJson;
 }
 
 /** The inverse of `toStoredPassJson`. */
 export function openPassJson(stored: PassJson, code: string): OpenedPassJson {
-  return (atRest.redact ? openSecret(SCAN_CODE_KIND, stored, code) : stored) as OpenedPassJson;
+  return openSecret(SCAN_CODE_KIND, stored, code) as OpenedPassJson;
 }
 
 /** A stored pass JSON with the code position emptied, for comparing content without the code. */

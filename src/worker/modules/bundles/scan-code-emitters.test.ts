@@ -1,9 +1,8 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kit } from '../passes/pass-test-fixtures.ts';
 import { startRolling } from '../passes/rolling-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
+import { codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
 import { passDetails } from './email-detail.ts';
 
 let kit: Kit;
@@ -13,11 +12,9 @@ beforeAll(async () => {
   ({ kit, make } = await setupCodeKit({ inField: true }));
   tools = codeToolsOf(kit);
 });
-afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('the bundle mail details, $name', ({ redact }) => {
+describe('the bundle mail details', () => {
   const made = async () => {
-    setAtRest({ redact });
     const { id } = await make();
     return { id, code: await tools.realCode(id) };
   };
@@ -40,7 +37,6 @@ describe.each(AT_REST_STATES)('the bundle mail details, $name', ({ redact }) => 
 
 describe('a mismatched seal', () => {
   it('answers SCAN_CODE_SEAL_MISSING for a rolling pass, never the placeholder', async () => {
-    setAtRest({ redact: true });
     const { id } = await make();
     await startRolling(kit, await tools.passOf(id));
     const pass = await tools.passOf(id);

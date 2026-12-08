@@ -1,9 +1,8 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import type { Kit } from '../passes/pass-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
+import { codeToolsOf, setupCodeKit } from '../passes/scan-code-test-fixtures.ts';
 import { offerPassSnapshot } from './offers-snapshot.ts';
 import { readPassVersionRange } from './repo-google-messages.ts';
 
@@ -14,11 +13,9 @@ beforeAll(async () => {
   ({ kit, make } = await setupCodeKit({ inField: true }));
   tools = codeToolsOf(kit);
 });
-afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('change-message versions, $name', ({ redact }) => {
-  it('read without the placeholder, and as stored with redaction off', async () => {
-    setAtRest({ redact });
+describe('change-message versions', () => {
+  it('read without the placeholder', async () => {
     const { id } = await make();
     const code = await tools.realCode(id);
     const stored = await tools.storedJson(id);
@@ -32,14 +29,13 @@ describe.each(AT_REST_STATES)('change-message versions, $name', ({ redact }) => 
     const out = JSON.stringify(range);
     expect(range).toHaveLength(2);
     expect(out).not.toContain(SCAN_CODE_SENTINEL);
-    expect(out.includes(code)).toBe(!redact);
-    expect(stored.includes(SCAN_CODE_SENTINEL)).toBe(redact);
+    expect(out.includes(code)).toBe(false);
+    expect(stored.includes(SCAN_CODE_SENTINEL)).toBe(true);
   });
 });
 
-describe.each(AT_REST_STATES)('the offer snapshot, $name', ({ redact }) => {
+describe('the offer snapshot', () => {
   it('opens the card JSON with the code and keeps the stored text for the fences', async () => {
-    setAtRest({ redact });
     const { id } = await make();
     const code = await tools.realCode(id);
     const stored = await tools.storedJson(id);
@@ -49,6 +45,6 @@ describe.each(AT_REST_STATES)('the offer snapshot, $name', ({ redact }) => {
     expect(opened).toContain(`Code ${code}`);
     expect(opened).not.toContain(SCAN_CODE_SENTINEL);
     expect(snapshot.rawPassJson).toBe(stored);
-    expect(snapshot.rawPassJson.includes(SCAN_CODE_SENTINEL)).toBe(redact);
+    expect(snapshot.rawPassJson.includes(SCAN_CODE_SENTINEL)).toBe(true);
   });
 });

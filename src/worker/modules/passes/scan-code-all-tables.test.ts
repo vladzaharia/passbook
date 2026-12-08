@@ -1,5 +1,4 @@
-import { afterEach, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { expect, it } from 'vitest';
 import { all, first } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
@@ -9,8 +8,6 @@ import { getPass } from './repo-read-pass.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import { revealScanCode } from './scan-code-seal.ts';
 import { setupCodeKit } from './scan-code-test-fixtures.ts';
-
-afterEach(() => setAtRest());
 
 const system = { type: 'system', id: null } as const;
 

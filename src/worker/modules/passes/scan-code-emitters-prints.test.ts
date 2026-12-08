@@ -1,6 +1,5 @@
 import { unzipSync } from 'fflate';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { paperTicket } from '../prints/paper.ts';
 import { doorSecrets } from '../prints/pdf-spec-secrets.ts';
 import { presentationForPass } from '../public/presentation.ts';
@@ -10,7 +9,7 @@ import type { Kit } from './pass-test-fixtures.ts';
 import { mintRolling } from './rolling-emit.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf, setupCodeKit } from './scan-code-test-fixtures.ts';
+import { codeToolsOf, setupCodeKit } from './scan-code-test-fixtures.ts';
 import { currentPassBytes } from './timed-variant.ts';
 
 let kit: Kit;
@@ -24,7 +23,6 @@ beforeAll(async () => {
   plain = await setupCodeKit();
   plainTools = codeToolsOf(plain.kit);
 });
-afterEach(() => setAtRest());
 
 const text = (v: unknown) => JSON.stringify(v);
 const zipText = (bytes: Uint8Array): string =>
@@ -32,9 +30,8 @@ const zipText = (bytes: Uint8Array): string =>
     .map((b) => new TextDecoder().decode(b))
     .join('\n');
 
-describe.each(AT_REST_STATES)('prints, $name', ({ redact }) => {
+describe('prints', () => {
   it('deny the revealed code, and the ticket carries neither it nor the placeholder', async () => {
-    setAtRest({ redact });
     const { id } = await make();
     const code = await tools.realCode(id);
     const pass = await tools.passOf(id);
@@ -51,9 +48,8 @@ describe.each(AT_REST_STATES)('prints, $name', ({ redact }) => {
   });
 });
 
-describe.each(AT_REST_STATES)('the Apple package, $name', ({ redact }) => {
+describe('the Apple package', () => {
   it('carries the rolling code and the static code nowhere', async () => {
-    setAtRest({ redact });
     const { id } = await plain.make();
     const pass = await plainTools.passOf(id);
     const code = await plainTools.realCode(id);
@@ -70,7 +66,6 @@ describe.each(AT_REST_STATES)('the Apple package, $name', ({ redact }) => {
 
 describe('a seal that does not match the column', () => {
   it('stops every emitter with 503 SCAN_CODE_SEAL_MISSING and emits nothing', async () => {
-    setAtRest({ redact: true });
     const { id } = await make();
     const pass = await tools.passOf(id);
     await startRolling(kit, pass);

@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { rosterHash } from '../../../web/scan/offline/hash.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -8,23 +7,16 @@ import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
-const STATES = [
-  ['redact off', { redact: false }],
-  ['switches on', { redact: true }],
-] as const;
-
 beforeAll(setupActionFixture);
 afterEach(() => {
-  setAtRest();
   kit.clock.set(TEST_NOW);
 });
 
 const lookup = async (headers: Record<string, string>, q: string) =>
   JSON.stringify(await (await kit.post(headers, '/lookup', { q })).json());
 
-describe.each(STATES)('the door with %s', (_name, state) => {
+describe('the door', () => {
   it('resolves a pass by its own code, typed loosely, and by no stored form of it', async () => {
-    setAtRest(state);
     const tpl = await ticketTemplate();
     const pass = await kit.scanPass(tpl);
     const code = pass.scanCode ?? '';
@@ -59,7 +51,6 @@ describe.each(STATES)('the door with %s', (_name, state) => {
   });
 
   it('keeps roster entries equal to the code hash the door computes', async () => {
-    setAtRest(state);
     const tpl = await ticketTemplate();
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
@@ -68,7 +59,6 @@ describe.each(STATES)('the door with %s', (_name, state) => {
   });
 
   it('refuses an offline item that carries a hash in place of the code', async () => {
-    setAtRest(state);
     const tpl = await ticketTemplate();
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
@@ -87,7 +77,6 @@ describe.each(STATES)('the door with %s', (_name, state) => {
   });
 
   it('shows neither the code nor the sentinel in the display, history or projections', async () => {
-    setAtRest(state);
     const tpl = await ticketTemplate();
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl] });

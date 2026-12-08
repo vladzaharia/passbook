@@ -1,5 +1,4 @@
-import { afterEach, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -7,8 +6,6 @@ import { SCAN_CODE_SENTINEL, scanCodeDigest } from '../passes/scan-code-at-rest.
 import { scanCredentialKeys } from './credential-input.ts';
 import { backfillScanLookups } from './jobs.ts';
 import { key, makeLegacyScanPass, setupScanKit } from './test-kit.ts';
-
-afterEach(() => setAtRest());
 
 // Own file: the shared test database must hold no other unkeyed pass.
 it('keys a redacted pass by its code digest, so the placeholder presented finds nothing', async () => {
@@ -19,7 +16,6 @@ it('keys a redacted pass by its code digest, so the placeholder presented finds 
   const template = await kit.registry.resolve(templateId);
   const pass = await makeLegacyScanPass(kit.fx, { orgId: kit.org.id, template });
   const code = 'REDACTEDBACKFILLCODEAAAAAA';
-  setAtRest({ redact: true });
   const digest = await scanCodeDigest(code);
   await kit.env.DB.prepare(
     `UPDATE pass_versions SET pass_json = json_set(pass_json, '$.barcodes',

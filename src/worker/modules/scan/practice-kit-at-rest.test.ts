@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { describe, expect, it } from 'vitest';
 import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
 import { run } from '../../platform/db.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
@@ -10,18 +9,9 @@ import { printPasses } from './repo-practice-print.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 
 setupPairingAuthorityFixture();
-afterEach(() => setAtRest());
 
-const STATES = [
-  ['redact off', { redact: false }],
-  ['column on', { redact: false }],
-  ['redact on', { redact: true }],
-  ['both switches on', { redact: true }],
-] as const;
-
-describe.each(STATES)('the practice kit with %s', (_name, state) => {
+describe('the practice kit', () => {
   it('digests and returns each pass real code', async () => {
-    setAtRest(state);
     const sessionId = await liveSession();
     const staffId = await staffMember('Ola');
     const { body } = await sync(await headers(), sessionId, staffId);
@@ -54,7 +44,6 @@ describe.each(STATES)('the practice kit with %s', (_name, state) => {
 });
 
 it('lists a pass whose seal is gone without a digest and keeps the rest', async () => {
-  setAtRest({ redact: true });
   const sessionId = await liveSession();
   const staffId = await staffMember('Pia');
   const { body } = await sync(await headers(), sessionId, staffId);

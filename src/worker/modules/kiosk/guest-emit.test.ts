@@ -1,6 +1,5 @@
 import { unzipSync } from 'fflate';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
@@ -110,8 +109,6 @@ async function expectNotStored(codes: string[]) {
       expect(stored.filter((v) => v.includes(form)).map((v) => v.split(':')[0])).toEqual([]);
 }
 
-afterEach(() => setAtRest());
-
 async function pkpassJson(passId: string): Promise<string> {
   const pass = await getPass(kit.env.DB, passId);
   const object = await kit.env.BUCKET.get(pass?.objectKey ?? '');
@@ -154,7 +151,6 @@ describe('guest code at emit', () => {
 
 describe('guest code at emit: switches and publishes', () => {
   it('stores it nowhere with both at-rest switches on', async () => {
-    setAtRest({ redact: true });
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const text = (await guestTextOfPass(kit.ctx, pass)) as string;
     expect(await pkpassJson(pass.id)).toContain(text);

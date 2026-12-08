@@ -1,5 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { quadText } from '../../../shared/quad-code.ts';
 import { first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -19,12 +18,10 @@ beforeAll(async () => {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
   });
 });
-afterEach(() => setAtRest());
 
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 
 async function made() {
-  setAtRest({ redact: true });
   const pass = await kit.scanPass(tpl);
   const column = await first<{ scan_code: string }>(
     kit.env.DB,

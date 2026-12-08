@@ -1,13 +1,10 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { expect, it, vi } from 'vitest';
 import { stageLegacyScanCode } from '../../../../test/helpers/legacy-scan-code.ts';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { BACKFILL_DONE } from '../scan/jobs.ts';
 import { makeLegacyScanPass, setupScanKit } from '../scan/test-kit.ts';
 import { AT_REST_DONE, convertScanCodesAtRest } from './scan-code-at-rest-job.ts';
-
-afterEach(() => setAtRest());
 
 const codeOf = async (db: D1Database, id: string) =>
   (await first<{ scan_code: string | null }>(db, 'SELECT scan_code FROM passes WHERE id = ?', [id]))
@@ -47,7 +44,6 @@ it('logs a pass whose code or stored JSON cannot be read by id and org, counts i
     "INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('system', ?, 'true', 1)",
     [BACKFILL_DONE],
   );
-  setAtRest({ redact: true });
   const ctx = createJobContext(kit.env, 'test', { clock: kit.clock });
   const error = vi.spyOn(ctx.log, 'error');
   const info = vi.spyOn(ctx.log, 'info');
