@@ -84,7 +84,7 @@
     plug: `<rect class="o" x="43.5" y="-1" width="9" height="10" rx="2"/><path class="sk" d="M46 -1v-4.6M50 -1v-4.6"/>`,
   };
   g.ErrorStage.props = P;
-  // The colours the props need beyond the kit's (gradient stops, curtain folds) are in error-scenes.css.
+  // The colours the props need beyond the kit's (gradient stops, curtain folds) are in scene-rig.css.
 
   // ---- appended by director B (500 to 503): taps on props. The rig hit-tests only the Buddy, so a scene lists its own
   // targets: P.taps(ctx, [{ at: () => ({ x, y }) | null, r, fn(x, y) }]). One listener per stage root; it removes itself
@@ -125,7 +125,7 @@
   P.hook = (k) => mk(k, 8, 8, 4, 4, `<circle class="f3" cx="4" cy="4" r="2.6"/><path class="thin" d="M4 1.4v-1"/>`);
 
   // ---- appended by batch 2 (504, 429, offline, 410, stale-app)
-  // .t.ti (ink on a foil fill) and .t.td (a sign that is switched off) are in error-scenes.css.
+  // .t.ti (ink on a foil fill) and .t.td (a sign that is switched off) are in scene-rig.css.
   P.disc = (k, r, cls) => mk(k, r * 2, r * 2, r, r, `<circle class="${cls || 'f3'} n" cx="${r}" cy="${r}" r="${r}"/>`);
   P.star4 = (k, r, cls) => mk(k, r * 2, r * 2, r, r, `<path class="${cls || 'f3'} n" d="M${r} 0Q${r} ${r} ${r * 2} ${r}Q${r} ${r} ${r} ${r * 2}Q${r} ${r} 0 ${r}Q${r} ${r} ${r} 0Z"/>`);
   // A small card that stands or is held up from its foot (origin: middle of the bottom edge).

@@ -14,7 +14,7 @@
   const f3 = (v) => Math.round(v * 1000) / 1000;
   // The page's DOM writer: svg(el, markup) replaces el's children, css(el, 'a:b;c:d') replaces its inline style.
   // The app builds nodes and CSSOM writes (no HTML or style sinks, for Trusted Types and style-src 'self'); boards may use innerHTML.
-  // The rig's own stylesheet is error-scenes.css, loaded by the page.
+  // The rig's own stylesheet is scene-rig.css, loaded by the page.
   const dom = () => { const h = g.ErrorStageHost; if (!h) throw new Error('ErrorStageHost is missing: load it before the rig'); return h; };
 
   // ---------- easing (the repo's curves, plus two for acting)

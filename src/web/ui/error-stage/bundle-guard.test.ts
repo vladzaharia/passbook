@@ -14,6 +14,8 @@ import { importEdges, importGraph } from '../../../../test/helpers/import-graph.
 const web = resolve(import.meta.dirname, '../..');
 const stageDir = join(web, 'ui/error-stage');
 const assetsDir = resolve(web, '../../assets/error-scenes');
+// The rig moved out to be shared with the screen stage; it is still the error scenes' rig.
+const rigDirs = [join(web, 'ui/scene-rig'), resolve(web, '../../assets/scene-rig')];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -25,7 +27,8 @@ function sources(dir: string): string[] {
   });
 }
 
-const isScene = (f: string) => f.startsWith(stageDir) || f.startsWith(assetsDir);
+const isScene = (f: string) =>
+  f.startsWith(stageDir) || f.startsWith(assetsDir) || rigDirs.some((d) => f.startsWith(d));
 
 /** Every file that reaches the stage or a scene: parse each file's edges once, then walk back from the scene files. */
 const edgeCache = new Map<string, string[]>();

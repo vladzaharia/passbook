@@ -1,0 +1,3 @@
+// The rig sources are plain scripts that register on a global: modules with no exports.
+declare module '*/scene-rig/buddy-rig.js';
+declare module '*/scene-rig/props.js';
