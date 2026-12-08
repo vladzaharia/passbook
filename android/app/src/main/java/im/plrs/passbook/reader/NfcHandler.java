@@ -27,7 +27,11 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
         }
     };
 
-    NfcHandler(ReaderContext ctx) { this.ctx = ctx; controller = new NfcController(ctx.activity, this); }
+    NfcHandler(ReaderContext ctx) {
+        this.ctx = ctx;
+        controller = new NfcController(ctx.activity, this);
+        controller.stateChanged = () -> { if (scan != null) { scan.resumeReader(); ctx.report.run(); } };
+    }
 
     void bind(ScanHandler scan) { this.scan = scan; }
     void noteAvailability() { lastAvailable = controller.available(); }
@@ -78,7 +82,7 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
     }
 
     @Override public void error(String code) {
-        if (scan.busy()) return;
+        if (scan.busy() || !scan.noticesErrors()) return;
         ctx.notice(switch (code) {
             case "AUTHENTICATION_REQUIRED" -> "Open Wallet and authenticate, then tap again.";
             case "PASS_NOT_FOUND" -> "No matching pass. Check the configured Pass Type IDs.";
