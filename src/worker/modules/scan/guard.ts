@@ -42,6 +42,7 @@ import { screenGate } from './guard-screen.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
+import { renewLinkBinding } from './repo-device-staff-link.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
 import { readScannerScope } from './repo-scope.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
@@ -204,6 +205,9 @@ async function establish(
       const csrfSecret = terminal ? null : auth.csrfSecret;
       if (!terminal && !csrfSecret) throw unauthenticated();
       const scanner = { ...row, csrfSecret: null };
+      // A staff-link binding lasts as long as its link and device: the clock never ends it.
+      if (!terminal && bindingExpired(scanner, ctx.clock.now()))
+        await renewLinkBinding(ctx, scanner);
       const staffId =
         !terminal && scanner.staffId && !bindingExpired(scanner, ctx.clock.now())
           ? scanner.staffId
