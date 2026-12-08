@@ -34,18 +34,18 @@ function measure(shift: HTMLElement): SceneKeeps {
   // The words: the help scene's big stage grows into the room under them.
   const words = shift.querySelector('[data-keep="words"]');
   if (words) keeps.push({ kind: 'words', ...box(words, o) });
-  // Help: the stage box ends 24 px above Cancel, so the scene's floor, its size and the big stage fit the room between.
-  const help = shift.querySelector(
-    '[data-kiosk-screen="help"] [data-keep="actions"], [data-kiosk-screen="help"][data-keep="actions"]',
-  );
-  if (help) {
-    const top = help.getBoundingClientRect().top - QR_MARGIN;
-    shift.style.setProperty('--stage-bottom', `${Math.max(16, Math.round(r.bottom - top))}px`);
-  } else {
-    shift.style.removeProperty('--stage-bottom');
-    for (const el of shift.querySelectorAll('[data-keep="actions"]'))
-      keeps.push(padKeep('actions', box(el, o), QR_MARGIN));
+  // A bottom action row: the stage box ends 24 px above it, so the scene's floor, its size and help's big stage fit the room between.
+  // A side column (landscape attract) stays a keep.
+  let top = Number.POSITIVE_INFINITY;
+  for (const el of shift.querySelectorAll('[data-keep="actions"]')) {
+    const a = el.getBoundingClientRect();
+    if (a.top > r.top + r.height / 2 && a.height < r.height / 4)
+      top = Math.min(top, a.top - QR_MARGIN);
+    else keeps.push(padKeep('actions', box(el, o), QR_MARGIN));
   }
+  if (Number.isFinite(top))
+    shift.style.setProperty('--stage-bottom', `${Math.max(16, Math.round(r.bottom - top))}px`);
+  else shift.style.removeProperty('--stage-bottom');
   const code = shift.querySelector('[data-keep="code"]');
   const qr = code ? padKeep('code', box(code, o), QR_MARGIN) : null;
   if (qr) keeps.push(qr);
@@ -75,8 +75,18 @@ export function useSceneKeeps(
       id = requestAnimationFrame(run);
     });
     window.addEventListener('resize', run);
+    // The card settles after its first frames (fonts, the finder): measure again when a kept box changes size.
+    const watch =
+      typeof ResizeObserver === 'function'
+        ? new ResizeObserver(() => {
+            cancelAnimationFrame(id);
+            id = requestAnimationFrame(run);
+          })
+        : null;
+    for (const k of el.querySelectorAll('[data-keep]')) watch?.observe(k);
     return () => {
       cancelAnimationFrame(id);
+      watch?.disconnect();
       window.removeEventListener('resize', run);
     };
   }, [shift, on, key]);

@@ -1,12 +1,9 @@
-/* The scan page has no utility classes, so the stage slot is placed here. These rules go when the stage ships its own slot CSS (SS1c's screen-stage/slot.css). */
 .kiosk-shift {
   position: relative;
 }
+/* The stage sits inside the screen's margins and ends above the help Cancel. */
 .kiosk [data-screen-stage] {
-  position: absolute;
   inset: 0 24px var(--stage-bottom, 16px);
-  overflow: hidden;
-  pointer-events: none;
   border-radius: 28px;
 }
 /* While a scene is live the screen's own wash moves beneath the stage (same colours), so the scene is not painted over. */

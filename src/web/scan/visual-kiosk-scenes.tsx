@@ -63,6 +63,7 @@ export const FAKE_STAGE: SlotImporters = {
   stage: async () =>
     ({
       readCap: () => null,
+      stageGuardKey: (r: string | number) => `fake:${r}`,
       mountScreenStage: (
         el: HTMLElement,
         o: { keeps?: readonly ScreenKeep[]; onReport?: (r: 'live') => void },

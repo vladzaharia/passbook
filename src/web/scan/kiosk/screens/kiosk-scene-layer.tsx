@@ -40,6 +40,7 @@ export function KioskSceneLayer({
       cueOptions={options}
       theme={sceneTheme()}
       reduced={reduced}
+      {...(state.config ? { revision: state.config.configEpoch } : {})}
       keeps={keeps}
       onReport={onReport}
       {...(importers ? { importers } : {})}
