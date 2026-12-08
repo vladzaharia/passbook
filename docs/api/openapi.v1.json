@@ -144898,7 +144898,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -144924,7 +144924,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -145212,7 +145212,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -145238,7 +145238,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -145526,7 +145526,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "modulesOff": {
                 "type": "array",
@@ -145552,7 +145552,7 @@
                     "marquee"
                   ]
                 },
-                "maxItems": 15
+                "maxItems": 17
               },
               "houseRules": {
                 "type": "array",
@@ -172241,13 +172241,19 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
           "PRACTICE_NOT_OBSERVED",
+          "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -266547,6 +266553,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -267033,6 +267041,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -267440,6 +267450,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -268293,6 +268305,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -268707,6 +268721,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -286298,6 +286314,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -286664,6 +286682,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -293016,6 +293036,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -294299,6 +294320,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -294448,6 +294470,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -296076,6 +296099,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -298889,6 +298913,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -299298,6 +299323,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -299646,6 +299673,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -299994,6 +300023,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -300390,6 +300421,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_ADMIN_ROLE",
           "SCANNER_ADMIN_USER",
+          "SCANNER_CHANGED",
           "SCANNER_NAME_TAKEN",
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
@@ -300950,6 +300982,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301329,6 +301363,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301708,6 +301744,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301852,10 +301890,12 @@
                               "badges",
                               "counter",
                               "pickup",
-                              "house_rules"
+                              "house_rules",
+                              "livecode",
+                              "marquee"
                             ]
                           },
-                          "maxItems": 15
+                          "maxItems": 17
                         },
                         "modulesOff": {
                           "type": "array",
@@ -301876,10 +301916,12 @@
                               "badges",
                               "counter",
                               "pickup",
-                              "house_rules"
+                              "house_rules",
+                              "livecode",
+                              "marquee"
                             ]
                           },
-                          "maxItems": 15
+                          "maxItems": 17
                         },
                         "houseRules": {
                           "type": "array",
@@ -301922,7 +301964,8 @@
                                   "tag",
                                   "balance",
                                   "pickup",
-                                  "id_first"
+                                  "id_first",
+                                  "old_code"
                                 ]
                               },
                               "maxItems": 2
@@ -302161,10 +302204,18 @@
                               "badge_signin",
                               "badge_template",
                               "stamp_store_coupon_template",
-                              "pickup_template"
+                              "pickup_template",
+                              "livecode_in_use",
+                              "marquee_paired",
+                              "lobby_paired",
+                              "operator_paired",
+                              "managers_set",
+                              "tags_linked",
+                              "guest_codes",
+                              "prints_issued"
                             ]
                           },
-                          "maxItems": 18
+                          "maxItems": 26
                         },
                         "lobby": {
                           "type": "boolean"
@@ -302358,10 +302409,12 @@
                             "badges",
                             "counter",
                             "pickup",
-                            "house_rules"
+                            "house_rules",
+                            "livecode",
+                            "marquee"
                           ]
                         },
-                        "maxItems": 15
+                        "maxItems": 17
                       },
                       "modulesOff": {
                         "type": "array",
@@ -302382,10 +302435,12 @@
                             "badges",
                             "counter",
                             "pickup",
-                            "house_rules"
+                            "house_rules",
+                            "livecode",
+                            "marquee"
                           ]
                         },
-                        "maxItems": 15
+                        "maxItems": 17
                       },
                       "houseRules": {
                         "type": "array",
@@ -302428,7 +302483,8 @@
                                 "tag",
                                 "balance",
                                 "pickup",
-                                "id_first"
+                                "id_first",
+                                "old_code"
                               ]
                             },
                             "maxItems": 2
@@ -302740,10 +302796,12 @@
                               "badges",
                               "counter",
                               "pickup",
-                              "house_rules"
+                              "house_rules",
+                              "livecode",
+                              "marquee"
                             ]
                           },
-                          "maxItems": 15
+                          "maxItems": 17
                         },
                         "modulesOff": {
                           "type": "array",
@@ -302764,10 +302822,12 @@
                               "badges",
                               "counter",
                               "pickup",
-                              "house_rules"
+                              "house_rules",
+                              "livecode",
+                              "marquee"
                             ]
                           },
-                          "maxItems": 15
+                          "maxItems": 17
                         },
                         "houseRules": {
                           "type": "array",
@@ -302810,7 +302870,8 @@
                                   "tag",
                                   "balance",
                                   "pickup",
-                                  "id_first"
+                                  "id_first",
+                                  "old_code"
                                 ]
                               },
                               "maxItems": 2
@@ -303049,10 +303110,18 @@
                               "badge_signin",
                               "badge_template",
                               "stamp_store_coupon_template",
-                              "pickup_template"
+                              "pickup_template",
+                              "livecode_in_use",
+                              "marquee_paired",
+                              "lobby_paired",
+                              "operator_paired",
+                              "managers_set",
+                              "tags_linked",
+                              "guest_codes",
+                              "prints_issued"
                             ]
                           },
-                          "maxItems": 18
+                          "maxItems": 26
                         },
                         "lobby": {
                           "type": "boolean"
@@ -308307,6 +308376,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -308636,6 +308707,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -308913,6 +308986,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -309041,6 +309116,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -309248,6 +309325,7 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -311746,6 +311824,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -312143,6 +312223,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -312540,6 +312622,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -313802,6 +313886,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -314131,6 +314217,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -316193,7 +316281,6 @@
           "resource": "scanningSessions",
           "method": "screenSettings"
         },
-        "description": "Reads one screen kind at a level: org (no ids), session (`sessionId`), setup (`deviceId`) or device (both). Values are effective, computed by the server. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -316308,7 +316395,6 @@
           "resource": "scanningSessions",
           "method": "screenPresets"
         },
-        "description": "Lists one gallery of a screen kind, every preset id once. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
