@@ -176,6 +176,23 @@ describe('watchDom', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('reports a select trigger on pointer down, when its list will cover the click', () => {
+    html(
+      '<button role="combobox" data-tour="pick">Pick</button><button data-tour="plain">x</button>',
+    );
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    document
+      .querySelector('[data-tour="plain"]')
+      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(onClick).not.toHaveBeenCalled();
+    document
+      .querySelector('[data-tour="pick"]')
+      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(onClick).toHaveBeenCalledWith('pick');
+    stop();
+  });
+
   it('sees a data-state flip, and stops after the undo', async () => {
     html('<div id="d" data-state="closed"></div>');
     const onChange = vi.fn();

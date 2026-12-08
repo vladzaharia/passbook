@@ -142,8 +142,14 @@ export function watchDom(watch: DomWatch, root: Document = document): () => void
     if (hit) watch.onClick(tourId(hit));
     watch.onChange();
   };
+  // A select opens on pointer down and its list covers the trigger, so the click never lands on it.
+  const press = (e: Event) => {
+    const hit = e.target instanceof Element ? e.target.closest(`[role="combobox"]${TOUR}`) : null;
+    if (hit) click(e);
+  };
   const change = () => watch.onChange();
   root.addEventListener('click', click, true);
+  root.addEventListener('pointerdown', press, true);
   root.addEventListener('input', change, true);
   root.addEventListener('change', change, true);
   const seen = new MutationObserver(change);
@@ -155,6 +161,7 @@ export function watchDom(watch: DomWatch, root: Document = document): () => void
   });
   return () => {
     root.removeEventListener('click', click, true);
+    root.removeEventListener('pointerdown', press, true);
     root.removeEventListener('input', change, true);
     root.removeEventListener('change', change, true);
     seen.disconnect();
