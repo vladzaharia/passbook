@@ -461,6 +461,7 @@
     }
   },
   "orgs.testOrgSso": {
+    "description": "Starts a test sign-in through the org's identity provider. Open the returned link once, in a browser, within 10 minutes; a pass marks the config tested and signs no one in. Needs a recent step-up and `org:manage` or an `org:sso` key.",
     "response": {
       "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
     }

@@ -11,7 +11,7 @@ import {
   orgSignIn,
   orgSsoSessions,
   restoreIdps,
-} from './sign-in-kit.ts';
+} from './test-kit.ts';
 
 let mock: MockOidc;
 let slug: string;

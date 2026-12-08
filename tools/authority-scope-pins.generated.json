@@ -3,6 +3,9 @@
     "src/worker/modules/apple/repo-events.ts": [
       "pass_events:93fa910529e3"
     ],
+    "src/worker/modules/auth/repo-org-sso-session.ts": [
+      "sessions:ccd8c700ea24"
+    ],
     "src/worker/modules/auth/repo-sessions.ts": [
       "nfc_tag_jobs:1cd68369df7d",
       "nfc_tag_jobs:95c103dc03f9",

@@ -55,6 +55,11 @@ const EXEMPT: Record<string, Exempt> = {
       'mails an org its own admins that its sign-in setup changed; only a save that passed the fence, or a check of a saved setup, queues it',
     via: 'src/worker/modules/org-sso/service.ts',
   },
+  'src/worker/modules/org-sso/notice-linked.ts': {
+    reason:
+      "mails a person that their sign-in was linked to an org's identity provider; it runs only in the org sign-on callback, which needs a config that only a fenced save can make",
+    via: 'src/worker/modules/org-sso/service.ts',
+  },
   'src/worker/modules/access-requests/service.ts': {
     reason:
       'mails the person who asked for access when a platform admin declines the request; an access request belongs to no org, so a developer org has no such mail to send',

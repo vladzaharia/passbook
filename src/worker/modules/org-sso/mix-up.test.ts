@@ -10,7 +10,7 @@ import {
   orgSsoSessions,
   restoreIdps,
   startPath,
-} from './sign-in-kit.ts';
+} from './test-kit.ts';
 
 let a: MockOidc;
 let b: MockOidc;

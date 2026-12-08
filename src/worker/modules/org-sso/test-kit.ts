@@ -88,12 +88,12 @@ export const orgSsoSessions = (userId?: string) =>
   userId
     ? first<{ n: number }>(
         h.env.DB,
-        "SELECT COUNT(*) AS n FROM sessions WHERE amr = 'org_sso' AND scope_org_id = ? AND user_id = ?",
+        "SELECT COUNT(*) AS n FROM sessions WHERE scope_org_id = ? AND user_id = ?",
         [org.id, userId],
       )
     : first<{ n: number }>(
         h.env.DB,
-        "SELECT COUNT(*) AS n FROM sessions WHERE amr = 'org_sso' AND scope_org_id = ?",
+        "SELECT COUNT(*) AS n FROM sessions WHERE scope_org_id = ?",
         [org.id],
       );
 
