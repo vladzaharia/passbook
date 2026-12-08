@@ -14,6 +14,7 @@ import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf, customerZoneOf } from './customer-branding.ts';
 import { bindDeviceModeHint } from './device-mode-hint.ts';
+import { type EffectiveInputs, readAllowed, shellInputsOf } from './effective-inputs.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { builtinKeyReady, usbKeyReader } from './key-runtime.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
@@ -37,6 +38,10 @@ interface Deps {
   turnCamera(): void;
   /** Restart a running camera so it picks from the cameras the device has now. */
   refreshCamera(): void;
+  /** Back to scanning once the tag sheet is gone: the camera restarts if the sheet took it. */
+  reviveCamera?(): void;
+  /** The inputs that are on; absent: all of them. */
+  inputs?(): EffectiveInputs;
   /** `POST /scan/device/diagnostics`. */
   diagnostics(body: ScanAppDiagnostics): Promise<unknown>;
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
@@ -63,6 +68,9 @@ export function createNativeRuntime(d: Deps) {
   const emitNative = (read: RawRead): ReadResult | Promise<ReadResult> => {
     if (d.held()) return { error: true };
     if (d.claim?.(read)) return { drop: 'closed' };
+    // An app that does not know `inputs` still reads what the page turned off.
+    const inputs = d.inputs?.();
+    if (inputs && !readAllowed(inputs, read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
@@ -73,8 +81,18 @@ export function createNativeRuntime(d: Deps) {
       if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };
       return { drop: readFate(before, input, d.now()) === 'duplicate' ? 'duplicate' : 'closed' };
     };
+    // The tag sheet is over once a tag arrives: the camera comes back beside it.
+    if (read.tag) d.reviveCamera?.();
     const input = d.dispatch(read);
     return input instanceof Promise ? input.then(answer) : answer(input);
+  };
+  let sentInputs = '';
+  /** Tell the app which inputs to arm; sent when they change, and again when the app's features do. */
+  const syncInputs = (force = false) => {
+    if (!native || !d.inputs) return;
+    const switches = shellInputsOf(d.inputs());
+    const key = JSON.stringify(switches);
+    if ((force || key !== sentInputs) && native.shell.inputs(switches)) sentInputs = key;
   };
   let prev = d.snapshot().state;
   /** Answer the read on screen, then end tracked reads the machine let go of. */
@@ -98,6 +116,8 @@ export function createNativeRuntime(d: Deps) {
     unsupported: () =>
       d.notice('Wallet pass verification is unavailable. Scan the barcode.', false),
     tagEnded(why) {
+      // Any end is the sheet closing; iPhone NFC never reopens on its own, so the camera is the way back.
+      d.reviveCamera?.();
       for (const listener of d.tagEnded) listener(why);
     },
     settleReady(on, haptic) {
@@ -113,6 +133,7 @@ export function createNativeRuntime(d: Deps) {
     advertiseReaders: d.readers?.advertise,
     shell: {
       crashReports: (reports) => void forward(reports),
+      featuresChanged: () => syncInputs(true),
     },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
@@ -151,6 +172,7 @@ export function createNativeRuntime(d: Deps) {
   return {
     native,
     /** Reflect the machine on the app: customer display status, the verdict, stop on block. */
+    syncInputs,
     sync(s: ScanState) {
       if (!native) return;
       settle(s);

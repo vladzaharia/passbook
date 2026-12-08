@@ -36,6 +36,7 @@ describe('native shell', () => {
         'lockTask',
         'deviceMode',
         'brightness',
+        'inputs',
       ]),
     );
     expect(sent[0]?.features).not.toContain('insets');
@@ -156,6 +157,17 @@ describe('native shell', () => {
     expect(crashReports).toHaveBeenCalledWith([report]);
     client.shell.crashReportsAck(['c1']);
     expect(ops('crashReportsAck')[0]).toMatchObject({ ids: ['c1'] });
+  });
+
+  it('sends the inputs op only to an app that advertised it', () => {
+    const { client, ready, ops } = setup();
+    const switches = { barcode: 'auto', nfc: 'off', nfcExternal: 'auto' } as const;
+    ready(['shell']);
+    expect(client.shell.inputs(switches)).toBe(false);
+    expect(ops('inputs')).toHaveLength(0);
+    ready(['inputs']);
+    expect(client.shell.inputs(switches)).toBe(true);
+    expect(ops('inputs')[0]).toMatchObject({ op: 'inputs', ...switches });
   });
 
   it('hands device-mode, lock and power events to the deviceMode hook', () => {

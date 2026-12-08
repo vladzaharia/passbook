@@ -21,6 +21,7 @@ export const PAGE_SHELL_FEATURES: readonly NativeShellFeature[] = [
   'lockTask',
   'deviceMode',
   'brightness',
+  'inputs',
 ];
 
 export type ShellCode =
@@ -166,6 +167,16 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     deviceModeHint(): boolean {
       if (!features.has('deviceMode')) return false;
       send({ op: 'deviceMode', id: `${prefix}shell-${++seq}` });
+      return true;
+    },
+    /** Which inputs the app arms: fire and forget, and only to an app that advertised `inputs`. False when not sent. */
+    inputs(switches: {
+      barcode: 'auto' | 'off';
+      nfc: 'auto' | 'off';
+      nfcExternal: 'auto' | 'off';
+    }) {
+      if (!features.has('inputs')) return false;
+      send({ op: 'inputs', ...switches });
       return true;
     },
     crashReportsAck(ids: string[]) {

@@ -47,6 +47,7 @@ describe('native scanner adapter, bridge v2 tags', () => {
         'lockTask',
         'deviceMode',
         'brightness',
+        'inputs',
       ],
     });
     expect(s.sent[1]).toEqual({ version: 1, op: 'stop' });

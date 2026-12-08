@@ -11,7 +11,10 @@ const flush = async () => {
   for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-function runtime(diagnostics = vi.fn().mockResolvedValue(undefined)) {
+function runtime(
+  diagnostics = vi.fn().mockResolvedValue(undefined),
+  more: Partial<Parameters<typeof createNativeRuntime>[0]> = {},
+) {
   const refreshCamera = vi.fn();
   const rt = createNativeRuntime({
     session: () => ({ event: null, scanner: null }) as never,
@@ -28,6 +31,7 @@ function runtime(diagnostics = vi.fn().mockResolvedValue(undefined)) {
     diagnostics,
     tagEnded: new Set(),
     fail: vi.fn(),
+    ...more,
   });
   return { rt, refreshCamera, diagnostics };
 }
@@ -101,6 +105,44 @@ describe('native runtime shell', () => {
     });
     await flush();
     expect(posted.some((m) => m.op === 'crashReportsAck')).toBe(false);
+    rt.dispose();
+  });
+
+  it('tells the app which inputs are off, once per change, and again after a reset', async () => {
+    let nfc = true;
+    const all = { camera: true, barcode: true, nfc: true, nfcExternal: true, typed: true };
+    const { rt } = runtime(undefined, { inputs: () => ({ ...all, nfc }) });
+    const sent = () => posted.filter((m) => m.op === 'inputs');
+    emit({ event: 'ready', features: ['inputs'], capabilities: {} });
+    await flush();
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]).toMatchObject({ barcode: 'auto', nfc: 'auto', nfcExternal: 'auto' });
+    rt.syncInputs();
+    expect(sent()).toHaveLength(1);
+    nfc = false;
+    rt.syncInputs();
+    expect(sent()).toHaveLength(2);
+    expect(sent()[1]).toMatchObject({ nfc: 'off' });
+    emit({ event: 'ready', features: ['inputs'], capabilities: {} });
+    await flush();
+    expect(sent()).toHaveLength(3);
+    rt.dispose();
+  });
+
+  it('sends nothing to an app without the inputs feature, and brings the camera back when a tag sheet ends', async () => {
+    const reviveCamera = vi.fn();
+    const tagEnded = new Set<(why: 'cancelled' | 'timeout') => void>();
+    const { rt } = runtime(undefined, {
+      inputs: () => ({ camera: true, barcode: true, nfc: true, nfcExternal: true, typed: true }),
+      reviveCamera,
+      tagEnded,
+    });
+    emit({ event: 'ready', features: [], capabilities: {} });
+    await flush();
+    expect(posted.some((m) => m.op === 'inputs')).toBe(false);
+    rt.native?.tagRead('Tap');
+    emit({ event: 'cancelled', id: 'tag-1' });
+    expect(reviveCamera).toHaveBeenCalledTimes(1);
     rt.dispose();
   });
 });
