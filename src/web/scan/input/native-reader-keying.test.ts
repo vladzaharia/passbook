@@ -21,14 +21,16 @@ function native() {
 type Native = ReturnType<typeof native>;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-function reader(n: Native, keying = true) {
+function reader(n: Native, keying: boolean | { usbReader(): string | null } = true) {
   return connectNativeReader(
     {
       read: () => ({ track: 'input-1' }),
       cancelled: () => undefined,
       unsupported: () => undefined,
       shell: { setTimeout: () => undefined },
-      ...(keying ? { keying: { transportReady: () => true } } : {}),
+      ...(keying
+        ? { keying: { transportReady: () => true, ...(keying === true ? {} : keying) } }
+        : {}),
     },
     n.bridge,
   );
@@ -85,5 +87,71 @@ describe('native reader keying', () => {
     expect(ends(n)).toMatchObject([{ op: 'tagSessionEnd', session: 'key-1' }]);
     expect(cancels(n)).toEqual([]);
     await opened;
+  });
+
+  it('a held session ends synchronously on hello, before the owner resumed start', async () => {
+    const n = native();
+    const a = reader(n);
+    await flush();
+    n.emit({
+      event: 'ready',
+      features: [TAG_BLANK_LIFT_FEATURE, TAG_PROGRAM_FEATURE, TAG_HOLD_FEATURE],
+    });
+    const bridge = a?.keyBridge('builtin');
+    const opened = bridge?.open({ signal: new AbortController().signal } as never);
+    await flush();
+    n.emit({
+      id: 'key-1',
+      event: 'tagSession',
+      session: 'minted',
+      tag: { tech: 'isodep', uid: '04aa' },
+    });
+    await opened;
+    const held = bridge?.hold('minted', 'h', 1);
+    await flush();
+    a?.rehello();
+    const end = n.sent.findIndex((m) => m.op === 'tagSessionEnd' && m.session === 'minted');
+    const resume = n.sent.findLastIndex((m) => m.op === 'start' || m.op === 'stop');
+    expect(end).toBeGreaterThan(-1);
+    expect(end).toBeLessThan(resume);
+    await held;
+    await flush();
+    expect(n.sent.filter((m) => m.op === 'tagSessionEnd' && m.session === 'minted')).toHaveLength(
+      1,
+    );
+  });
+
+  it('a handover ends a built-in key sheet but leaves a USB keying job running', async () => {
+    const n = native();
+    const a = reader(n, { usbReader: () => 'r-00000001' });
+    await flush();
+    n.emit({
+      event: 'ready',
+      features: [
+        TAG_BLANK_LIFT_FEATURE,
+        TAG_PROGRAM_FEATURE,
+        TAG_HOLD_FEATURE,
+        'nfcReaders',
+        'readerHold',
+      ],
+    });
+    const usb = a?.keyBridge('usb');
+    expect(usb).not.toBeNull();
+    const usbOpen = usb?.open({ signal: new AbortController().signal } as never);
+    let usbDone = false;
+    void usbOpen?.then(() => {
+      usbDone = true;
+    });
+    const sheet = a?.keyBridge('builtin')?.open({ signal: new AbortController().signal } as never);
+    await flush();
+    reader(n, false);
+    await flush();
+    expect(ends(n)).toMatchObject([{ op: 'tagSessionEnd', session: 'key-1' }]);
+    await sheet;
+    expect(usbDone).toBe(false);
+    n.emit({ event: 'readerCard', reader: 'r-00000001', session: 'c1', atr: '3B8F' });
+    await flush();
+    const apdu = n.sent.findLast((m) => m.op === 'readerApdu');
+    expect(apdu).toMatchObject({ session: 'c1' });
   });
 });

@@ -213,7 +213,7 @@ export function connectNativeReader(
     },
     yieldTag() {
       // A key tap wait ends as `tagSessionEnd{op id}`: `tagCancel` closes only the `tagRead` one-shot.
-      keys?.reset();
+      keys?.resetBuiltin();
       if (!tagPending) return;
       endTag();
       options.tagEnded?.('cancelled');
