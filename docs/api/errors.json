@@ -8640,6 +8640,33 @@
       ]
     },
     {
+      "code": "SCAN_JOIN_CODE_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_JOIN_CODE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_JOIN_FAMILY_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_KEY_REUSED",
       "statuses": [
         409

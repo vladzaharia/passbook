@@ -3,6 +3,7 @@ import {
   Archive,
   ArchiveRestore,
   FileSignature,
+  KeyRound,
   Lock,
   MonitorPause,
   MonitorPlay,
@@ -37,4 +38,7 @@ export const KIOSK_ACTIONS = {
   'scan_agreement.signature.read': a('Agreement signature viewed', FileSignature, 'neutral'),
   'scan.device.pause': a('Device paused', MonitorPause, 'warning'),
   'scan.device.resume': a('Device resumed', MonitorPlay, 'success'),
+  'scan.device.join': a('Device joined with a code', MonitorSmartphone, 'success'),
+  'scan.join_code.create': a('Join code created', KeyRound, 'info'),
+  'scan.join_code.revoke': a('Join code revoked', KeyRound, 'warning'),
 };

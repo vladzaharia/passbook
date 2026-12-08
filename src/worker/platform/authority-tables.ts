@@ -125,6 +125,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     edges: [edge('session_id', 'scanning_sessions'), edge('zone_id', 'scan_zones')],
   },
   scanning_devices: { org: 'org_id', mode: 'mode' },
+  // A door's join codes (0610): minted and revoked by the console admin; the join principal reads, never writes, them.
+  scan_join_codes: { org: 'org_id', mode: 'mode' },
   // In now ordering: only raised (`inc`), in the batch that changes the place.
   scan_place_revs: { org: 'org_id', mode: 'mode', conflict: ['org_id', 'mode', 'place'] },
   pass_events: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

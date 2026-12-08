@@ -38,6 +38,9 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/join-codes': 'scanning.devices',
+  'get /api/v1/scanning-sessions/{id}/join-codes': 'scanning.devices',
+  'delete /api/v1/scanning-sessions/{id}/join-codes/{codeId}': 'scanning.devices',
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
   'post /api/v1/orgs/{orgId}/print-designs/fit': { key: 'print', testWaived: true },

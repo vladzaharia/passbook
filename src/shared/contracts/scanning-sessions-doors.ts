@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { ScannerSettingsSchema } from './scan.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
+import { ScanJoinCodeValueSchema } from './scan-device.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 import { ScanningSessionSettingsWriteSchema } from './scanning-sessions.ts';
 
@@ -70,13 +71,24 @@ export const ScanJoinCodeCreateSchema = z
   });
 export type ScanJoinCodeCreate = z.infer<typeof ScanJoinCodeCreateSchema>;
 
-/** Shown once; the server keeps only its hash. */
+/** Shown once; the server keeps only its hash. Both are null when an `Idempotency-Key` replays the mint. */
 export const ScanJoinCodeSchema = z.object({
-  code: z.string(),
-  url: z.string(),
+  id: IdSchema,
+  code: ScanJoinCodeValueSchema.nullable(),
+  url: z.url().nullable(),
   expiresAt: TimestampSchema,
 });
 export type ScanJoinCode = z.infer<typeof ScanJoinCodeSchema>;
+
+/** A live code in the list: never the code itself. */
+export const ScanJoinCodeListItemSchema = z.object({
+  id: IdSchema,
+  family: ScanJoinFamilySchema,
+  expiresAt: TimestampSchema,
+  createdAt: TimestampSchema,
+});
+export type ScanJoinCodeListItem = z.infer<typeof ScanJoinCodeListItemSchema>;
+export const ScanJoinCodeListSchema = z.object({ items: z.array(ScanJoinCodeListItemSchema) });
 
 /** `POST /scanners/{id}/move`: in place, Console only, no re-pair. */
 export const ScannerMoveSchema = z.strictObject({ sessionId: IdSchema });
