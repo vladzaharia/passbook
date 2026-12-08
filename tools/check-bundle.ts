@@ -24,8 +24,9 @@ export const BUDGET_BYTES = 254_000;
 /** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
  * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
  * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy).
- * 150_000 since 2026-12-04 (the scanner architecture's own figure): 135,628 B measured in sweep 29 (the device type switch and the kiosk walk-in boot). */
-export const SCAN_BUDGET_BYTES = 150_000;
+ * 150_000 since 2026-12-04 (the scanner architecture's own figure): 135,628 B measured in sweep 29 (the device type switch and the kiosk walk-in boot).
+ * 163_000 since 2026-12-08: headroom per the owner's rule (about 10% over measured); 148,212 B measured in sweep 119 (page bridge after first paint, Marquee brightness states). */
+export const SCAN_BUDGET_BYTES = 163_000;
 /**
  * The developer portal's initial load (developers.html), scripts and stylesheets, in gzip bytes.
  * The pages are prerendered, so this is only the enhancement script and the page CSS; the console,
@@ -141,9 +142,9 @@ export const ERROR_RIG_MARKER = 'ErrorStageHost';
 /** The install: the chunk must write the host, or the rig finds it missing. Dropped when the module is treated as side-effect free. */
 export const ERROR_RIG_INSTALL = /\.ErrorStageHost\s*=[^=]/;
 /** Error scenes only: `screen-` slugs are the screen stage's (SCREEN_SCENE_PATTERN). */
-export const ERROR_SCENE_PATTERN = /\.scene\(["'`]((?!screen-)[a-z-]+)["'`]/g;
+export const ERROR_SCENE_PATTERN = /\.scene\(["'`]((?!screen-)[a-z0-9-]+)["'`]/g;
 /** A screen scene (assets/screen-scenes/<slug>.js) registers through the same call, with a `screen-` slug. */
-export const SCREEN_SCENE_PATTERN = /\.scene\(["'`](screen-[a-z-]+)["'`]/g;
+export const SCREEN_SCENE_PATTERN = /\.scene\(["'`](screen-[a-z0-9-]+)["'`]/g;
 /** The frame guard's log code: only the lazy screen stage (mount-screen.ts) carries it; the slot in the page chunk does not. */
 export const SCREEN_STAGE_MARKER = 'screen_stage.downgraded';
 /** `screenLayout` is set by props-screen.js, which only the screen rig chunk (scene-rig/screen-rig.ts) loads. */
@@ -267,6 +268,10 @@ export function screenStageAssets(
     ];
     for (const slug of slugs) scenes[slug] = url;
     if (slugs.length > 1) errors.push(`${url} carries screen scenes ${slugs.join('+')}`);
+    if (slugs.length > 0 && (stage.includes(url) || rig.includes(url)))
+      errors.push(
+        `${url} carries a screen scene with the stage or the rig: each scene is its own chunk`,
+      );
   }
   const carries = (url: string) =>
     stage.includes(url) || rig.includes(url) || Object.values(scenes).includes(url);

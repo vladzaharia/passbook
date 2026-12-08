@@ -7,6 +7,7 @@ export const CUSTOMER_COPY = {
   holdCode: 'Hold your code up to the camera',
   welcomeTap: 'Tap or hold up your pass',
   backSoon: 'Back soon',
+  asleep: 'Asleep',
   cueScan: 'Hold your code up',
   cueTap: 'Tap your phone or card',
   eyebrowWelcome: 'Welcome',

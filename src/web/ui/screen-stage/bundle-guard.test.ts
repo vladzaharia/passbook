@@ -67,6 +67,8 @@ describe('screen stage bundle guard', () => {
       (m) => m[1],
     );
     expect(values).toEqual(['react']);
+    // Side-effect imports and re-exports are edges too.
+    expect(code.match(/^\s*import\s*['"]|^\s*export\s[^;]*?\sfrom\s/m)).toBeNull();
   });
 
   it('error pages reach no part of the screen stage, lazily or not', () => {

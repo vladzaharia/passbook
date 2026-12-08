@@ -21,6 +21,7 @@ export const addScannerMode = (
       pair_code_hash: null,
       pair_expires_at: null,
     },
+    inc: ['setup_revision'],
     where: { id },
     require: 'one',
   });

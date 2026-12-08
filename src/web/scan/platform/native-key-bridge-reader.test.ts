@@ -190,7 +190,7 @@ describe('usb key bridge', () => {
     );
     expect(r.reply({ event: 'tagLost', session: 'x' })).toBe(false);
     r.k.reset();
-    expect(await p).toEqual({ type: 'timeout' });
+    expect(await p).toEqual({ type: 'aborted' });
   });
 
   it('aborts before a card by dropping the arm, and ends a card that came after', async () => {

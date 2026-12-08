@@ -27,13 +27,16 @@ export function useIdlePhase(
   active: boolean,
   clock: IdleClock = realClock,
   dwellMs: number = ATTRACT_MS,
+  /** A tap on the sleep page: the dwell starts again from now. */
+  restart = 0,
 ): IdlePhase {
   const [dwelled, setDwelled] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `restart` only re-arms the dwell
   useEffect(() => {
     setDwelled(false);
     if (!active) return;
     const handle = clock.setTimeout(() => setDwelled(true), dwellMs);
     return () => clock.clearTimeout(handle);
-  }, [active, clock, dwellMs]);
+  }, [active, clock, dwellMs, restart]);
   return active && dwelled ? 'attract' : 'live';
 }

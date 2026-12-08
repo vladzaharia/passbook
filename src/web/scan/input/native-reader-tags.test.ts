@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetPageShell } from '../platform/page-shell.ts';
 import { connectNativeReader } from './native-reader.ts';
 import type { ReadResult } from './native-settle.ts';
+
+afterEach(resetPageShell);
 
 function setup() {
   const sent: Record<string, unknown>[] = [];

@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { CustomerBranding, CustomerDisplay } from './native-reader-schemas.ts';
+import { CustomerBranding, CustomerDisplay, CustomerZone } from './native-reader-schemas.ts';
 
 export type CustomerDisplayStatus =
   | 'ready'
@@ -8,43 +8,40 @@ export type CustomerDisplayStatus =
   | 'checkedOut'
   | 'rejected'
   | 'failed';
-const TERMINAL: readonly CustomerDisplayStatus[] = ['accepted', 'checkedOut', 'rejected', 'failed'];
+const READY = { status: 'ready' as CustomerDisplayStatus, inputId: null as string | null };
 
-/** The customer-facing display's state and the ops that keep it in step with the app's `capabilities`. */
-export function createCustomerDisplay(send: (message: object) => void) {
+/** What the page tells the app's customer display; sent only while the app reports it available. */
+export function createNativeCustomerDisplay(send: (message: object) => void) {
   let available = false;
-  let last: { status: CustomerDisplayStatus; inputId: string | null } = {
-    status: 'ready',
-    inputId: null,
-  };
+  let last = READY;
   let branding: z.infer<typeof CustomerBranding> | null = null;
   let sound = false;
+  let timeZone: string | undefined;
   let sentBranding: string | null = null;
   const syncBranding = () => {
     if (!available || !branding) return false;
-    const serialized = JSON.stringify([branding, sound]);
+    const serialized = JSON.stringify([branding, sound, timeZone]);
     if (serialized === sentBranding) return false;
-    send({ op: 'customerBranding', branding, sound });
+    send({ op: 'customerBranding', branding, sound, ...(timeZone ? { timeZone } : {}) });
     sentBranding = serialized;
     return true;
   };
   return {
-    /** Reads `capabilities.customerDisplay`; true when it was available before this update. */
-    update(value: unknown): boolean {
+    /** From `capabilities`; returns the step that tells a display that just appeared what it missed. */
+    capabilities(value: Record<string, unknown>) {
+      const display = CustomerDisplay.safeParse(value.customerDisplay);
       const was = available;
-      const display = CustomerDisplay.safeParse(value);
       available = display.success && display.data.supported && display.data.available;
       if (!was && available) sentBranding = null;
-      return was;
-    },
-    /** After `update`: a display that just appeared gets the status and branding it missed. */
-    announce(was: boolean) {
-      if (!was && available && last.status !== 'ready')
-        send({ op: 'customerStatus', status: last.status });
-      syncBranding();
+      return () => {
+        if (!was && available && last.status !== 'ready')
+          send({ op: 'customerStatus', status: last.status });
+        syncBranding();
+      };
     },
     status(status: CustomerDisplayStatus, inputId: string | null = null) {
-      if (status === 'ready' && TERMINAL.includes(last.status)) {
+      const terminal = ['accepted', 'checkedOut', 'rejected', 'failed'].includes(last.status);
+      if (status === 'ready' && terminal) {
         last = { status, inputId: null };
         return false;
       }
@@ -54,16 +51,18 @@ export function createCustomerDisplay(send: (message: object) => void) {
       send({ op: 'customerStatus', status });
       return true;
     },
-    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. */
-    branding(value: unknown, withSound = false) {
+    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. `zone` is the org's IANA zone, sent beside `sound`, never inside `branding`; a change resends. */
+    branding(value: unknown, withSound = false, zone?: string) {
       const parsed = CustomerBranding.safeParse(value);
       if (!parsed.success) return false;
       branding = parsed.data;
       sound = withSound;
+      const checked = CustomerZone.safeParse(zone);
+      timeZone = checked.success ? checked.data : undefined;
       return syncBranding();
     },
     reset() {
-      last = { status: 'ready', inputId: null };
+      last = READY;
     },
   };
 }

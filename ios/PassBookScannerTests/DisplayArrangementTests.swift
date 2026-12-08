@@ -422,6 +422,19 @@ final class DisplayArrangementTests: XCTestCase {
         XCTAssertTrue(surface.relays.last?.message.contains("\"sound\":true") == true)
     }
 
+    func testRelayedBrandingCarriesTimeZoneAtTheTopLevelAndBrandingKeepsThreeKeys() throws {
+        let surface = openExternal()
+        legacy.timeZone = "Europe/Paris"
+        legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
+        let message = try XCTUnwrap(surface.relays.last?.message)
+        let op = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(message.utf8)) as? [String: Any])
+        XCTAssertEqual(op["timeZone"] as? String, "Europe/Paris")
+        XCTAssertEqual(Set(try XCTUnwrap(op["branding"] as? [String: Any]).keys), ["name", "accent", "logoSha"])
+        legacy.timeZone = nil
+        legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
+        XCTAssertFalse(surface.relays.last?.message.contains("timeZone") == true)
+    }
+
     func testLegacyChangesAreNotSentToAClosedRegion() {
         let surface = openExternal()
         send("assignDisplays", ["id": "o", "assign": [:]])

@@ -3673,6 +3673,16 @@ ALL /api/v1/kiosk-presets/*
 GET /api/v1/kiosk-presets
 GET /api/v1/kiosk-presets
 GET /api/v1/kiosk-presets orgSso:undecided
+ALL /api/v1/screen-settings/*
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings orgSso:scoped
+ALL /api/v1/screen-presets/*
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets orgSso:open
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
@@ -3821,6 +3831,12 @@ GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags orgSso:undecided
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire orgSso:scoped
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
