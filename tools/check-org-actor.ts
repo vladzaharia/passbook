@@ -26,7 +26,7 @@ const FORBIDDEN = [
   /(?<![\w$])<\s*OrgActor\s*>/,
 ];
 /** A spread of an `…actor` value itself (not a member or call result); checked only in files that handle an `OrgActor` (other modules have unrelated actors). */
-const ACTOR_SPREAD = /\.\.\.\s*(?:\w+\.)*\w*[aA]ctor\b(?![.(\[?!])/;
+const ACTOR_SPREAD = /\.\.\.\s*(?:\w+\.)*\w*[aA]ctor\b(?![.([?!])/;
 const HANDLES_ORG_ACTOR = /\b(OrgActor|orgActorOf)\b/;
 
 /** Whether `text` (the source of repo-relative `path`) builds an unscoped actor where it may not. */

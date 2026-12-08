@@ -1,26 +1,10 @@
 import { QUEUE_QUERY_BUDGET } from '../../jobs/query-budget.ts';
-import type { JobOf } from '../../jobs/types.ts';
-import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
-import { rowById } from '../operations/repo.ts';
 import { tryStartOrgOperation } from '../operations/start-org.ts';
-import { OrgActor } from '../orgs/org-actor.ts';
-import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
-import { getWalletInstanceById } from './instance.ts';
 import type { WalletMode, WalletProvider } from './instance-types.ts';
-import { reconcileWalletInstance } from './lifecycle.ts';
-import {
-  claimReissueStep,
-  countReissueInstances,
-  listReissueInstanceIds,
-  markReissueStepSent,
-  purgeReissueSteps,
-  type ReissueScope,
-} from './repo-wallet-reissue.ts';
-import { reissueStarterStill } from './wallet-reissue-starter.ts';
+import { countReissueInstances, type ReissueScope } from './repo-wallet-reissue.ts';
 
 /**
  * Queries one copy's reconcile spends, measured in wallet-reissue.test.ts (which fails if it grows past this).
