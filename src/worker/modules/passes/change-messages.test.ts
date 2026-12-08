@@ -63,6 +63,16 @@ describe('applyChangeMessages', () => {
   });
 });
 
+describe('a rotated guest code', () => {
+  it('leaves the old value out of the message and out of the pass it writes', () => {
+    const previous = pass([field({ key: 'code', label: 'Guest code', value: 'K7M2QX' })]);
+    const next = pass([field({ key: 'code', label: 'Guest code', value: 'R4T9VW' })]);
+    expect(applyChangeMessages(next, previous, true)).toBe(true);
+    expect(messageOf(next)).toBe('Guest code is now %@');
+    expect(JSON.stringify(next)).not.toContain('K7M2QX');
+  });
+});
+
 describe('notifiesHolder', () => {
   it('counts only fields the previous version had', () => {
     const added = pass([field({ key: 'message', value: 'Hi', changeMessage: '%@' })]);
