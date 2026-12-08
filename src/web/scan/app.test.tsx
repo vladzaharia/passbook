@@ -105,6 +105,19 @@ describe('every boot state', () => {
     expect(logo).toHaveAttribute('src', logoUrl);
     expect(logo).toHaveAttribute('alt', 'Northwind logo');
   });
+  it('keeps the input bar in place but inert while keying, interactive afterwards', () => {
+    const cap = (state: 'keying' | 'scanning') => ({ name: 'Front door', state, chips: null });
+    const controls = <button type="button">Type</button>;
+    const { rerender } = render(
+      view({ s: 'loop' }, { capsule: cap('keying'), controls, card: <p>Keep holding</p> }),
+    );
+    const bar = () => screen.getByTestId('scan-input-bar');
+    expect(bar()).toHaveAttribute('inert');
+    expect(bar()).toContainElement(screen.getByRole('button', { name: 'Type', hidden: true }));
+    rerender(view({ s: 'loop' }, { capsule: cap('scanning'), controls }));
+    expect(bar()).not.toHaveAttribute('inert');
+    expect(screen.getByRole('button', { name: 'Type' })).toBeVisible();
+  });
   it('keeps the camera and operator pane clear of vertical and horizontal Duo hinges', () => {
     const duo = {
       surface: 'duo' as const,

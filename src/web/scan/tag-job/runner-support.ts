@@ -3,6 +3,7 @@ import { TagWriteErrorCodeSchema } from '../../../shared/contracts/nfc-tag-write
 import type { AbortReason, ItemSession, TagJobApi } from './api.ts';
 import {
   isJobOver,
+  isNoNext,
   isNoRetry,
   type PerformResult,
   type Phase,
@@ -43,14 +44,17 @@ export function failure(
   if (tag) starts.set(tag, count);
   if (result.type === 'unavailable')
     return { phase: 'failed', code: 'TAG_UNSUPPORTED', reason: 'failed', canRetry: false };
-  const code = result.type === 'failed' ? result.code : null;
+  const code = result.type === 'failed' || result.type === 'refused' ? result.code : null;
   if (isJobOver(code)) return { phase: 'cancelled', code, endedBy: 'system' };
   return {
     phase: 'failed',
     code,
     reason: result.type === 'tagLost' ? 'moved' : 'failed',
     canRetry: !threw && !isNoRetry(code) && count < TAG_JOB_STARTS_PER_TAG,
-    canNext: job.kind === 'spares' && isLive(job),
+    canNext:
+      (job.kind === 'spares' || (job.kind === 'key' && job.binding === null)) &&
+      isLive(job) &&
+      !isNoNext(code),
   };
 }
 

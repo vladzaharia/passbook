@@ -46,12 +46,12 @@ describe('ChannelPreviews', () => {
 
   it('names the paper tab from the size in context', () => {
     show({ paperSize: 'cr80' });
-    expect(screen.getByRole('radio', { name: 'Card' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'PassPrint · Card' })).toBeInTheDocument();
   });
 
-  it('names the paper tab Paper for a page size', () => {
+  it('names the paper tab PassPrint · Paper for a page size', () => {
     show({ paperSize: 'a4' });
-    expect(screen.getByRole('radio', { name: 'Paper' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'PassPrint · Paper' })).toBeInTheDocument();
   });
 
   const off = { on: false, source: 'template' as const, reason: 'template_off' as const };

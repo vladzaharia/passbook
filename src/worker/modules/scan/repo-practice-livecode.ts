@@ -9,16 +9,16 @@ const FROM = `FROM scan_practice_passes sp
     AND NOT EXISTS (SELECT 1 FROM pass_rolling rl WHERE rl.org_id=p.org_id AND rl.mode=p.mode AND rl.pass_id=p.id)
     AND sp.persona_id IN (${PERSONAS}) AND sp.voided_at IS NULL AND sp.archived_at IS NULL`;
 
-/** The LiveCode persona a Test-mirror pass is, by its scan code. Null for any other pass or session. */
+/** The LiveCode persona a Test-mirror pass is, by its stored scan code (the digest). Null for any other pass or session. */
 export const livecodePersonaByCode = (
   db: D1Database,
   orgId: string,
   testSessionId: string,
-  scanCode: string,
+  scanCodeDigest: string,
 ) =>
   first<{ persona_id: string }>(db, `SELECT sp.persona_id ${FROM} AND p.scan_code=?`, [
     orgId,
     testSessionId,
     ...LIVECODE_PERSONA_IDS,
-    scanCode,
+    scanCodeDigest,
   ]);

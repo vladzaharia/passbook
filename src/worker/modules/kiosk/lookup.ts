@@ -18,7 +18,7 @@ import {
 import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
-import { findMeOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
+import { findMeOffered, kioskSettingsOf, requireInOut, requireSelfCheckIn } from './lookup-gate.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
 import {
   guardianPassIds,
@@ -114,6 +114,7 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     await cancelAdmitOnAct(ctx, actor);
     if (!findMeOffered(kioskSettingsOf(actor), body.kind, body.direction === 'out'))
       return SEE_DESK;
+    if (body.direction === 'out') await requireInOut(ctx, actor);
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
     await countKioskLookup(ctx, actor);
     await spendHourly(ctx, actor);

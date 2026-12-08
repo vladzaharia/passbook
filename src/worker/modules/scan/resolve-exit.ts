@@ -11,23 +11,23 @@ import { stop } from './resolve-policy.ts';
 /** Why a pass cannot be scanned at all, from the candidate alone. */
 export function unavailable(ctx: ServiceContext, one: Candidate, exitAllowed = false): Stop {
   const json = candidateWallet(one);
-  if (!json) return stop('refused', 'not_found', { stale: true });
+  if (!json) return stop('gate', 'refused', 'not_found', { stale: true });
   const audit = candidateAudit(one);
   const more = exitAllowed ? { exitAllowed: true } : {};
   if (one.pass.removedAt !== null)
-    return stop('refused', 'removed', { ...audit, at: one.pass.removedAt });
+    return stop('gate', 'refused', 'removed', { ...audit, at: one.pass.removedAt });
   if (one.pass.status === 'voided')
-    return stop('refused', 'voided', { ...audit, ...more, at: one.pass.modifiedAt });
+    return stop('gate', 'refused', 'voided', { ...audit, ...more, at: one.pass.modifiedAt });
   const validity = validityOf(json, ctx.clock.now());
   if (validity.status === 'voided')
-    return stop('refused', 'voided', { ...audit, ...more, at: one.pass.modifiedAt });
+    return stop('gate', 'refused', 'voided', { ...audit, ...more, at: one.pass.modifiedAt });
   if (validity.status === 'expired')
-    return stop('refused', isGuestPass(one) ? 'guest_expired' : 'expired', {
+    return stop('gate', 'refused', isGuestPass(one) ? 'guest_expired' : 'expired', {
       ...audit,
       ...more,
       at: validity.validUntil,
     });
-  return stop('refused', 'not_accepted');
+  return stop('gate', 'refused', 'not_accepted');
 }
 
 /** Only a scanner that can tap out asks for a voided or ended pass back (OC4). */
@@ -54,7 +54,10 @@ export function exitGate(
   if (!at.exiting) return unavailable(ctx, one);
   if (!at.commits) return unavailable(ctx, one, at.inside);
   if (at.channel?.kind === 'off')
-    return stop('refused', 'channel_off', { ...candidateAudit(one), channel: at.channel.channel });
+    return stop('gate', 'refused', 'channel_off', {
+      ...candidateAudit(one),
+      channel: at.channel.channel,
+    });
   return null;
 }
 

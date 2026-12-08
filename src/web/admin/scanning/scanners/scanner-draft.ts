@@ -1,4 +1,5 @@
 import type { CheckInPolicy } from '@/shared/contracts/check-in.ts';
+import type { ScanIdentifySetting } from '@/shared/contracts/scan-base.ts';
 import type { ScannerSetup } from '@/shared/contracts/scan-setups.ts';
 import type { ScannerDto } from '@/shared/contracts/scanners.ts';
 import { cameraOf } from '@/shared/scan-defaults.ts';
@@ -53,6 +54,7 @@ export interface ScannerDraft {
   sound: boolean;
   /** Whether the camera starts on; staff and the person's own choice come first (`cameraOf`). */
   camera: 'on' | 'off';
+  identify: ScanIdentifySetting;
 }
 
 export const EMPTY_DRAFT: ScannerDraft = {
@@ -79,6 +81,7 @@ export const EMPTY_DRAFT: ScannerDraft = {
   showPhoto: true,
   sound: false,
   camera: 'on',
+  identify: 'off',
 };
 
 export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
@@ -109,6 +112,7 @@ export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
     showPhoto: s.settings.showPhoto ?? true,
     sound: s.settings.sound ?? false,
     camera: cameraOf(s.settings),
+    identify: s.settings.identify ?? 'off',
   };
 }
 
@@ -161,5 +165,6 @@ export const settingsOf = (d: ScannerDraft) => ({
   direction: d.direction === 'pass' ? undefined : d.direction,
   showPhoto: d.showPhoto,
   camera: d.camera,
+  ...(d.deviceRole === 'scan' ? { identify: d.identify } : {}),
   ...(d.deviceRole === 'customer' ? { sound: d.sound } : {}),
 });

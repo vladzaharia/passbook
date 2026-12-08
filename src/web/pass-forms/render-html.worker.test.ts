@@ -5,6 +5,12 @@ import { renderPassPage } from '../../worker/ssr/pass-page.tsx';
 import { formsFixture } from './fixtures.ts';
 import type { FormsData } from './types.ts';
 
+/** The frame's page would move its code with entrance motion after the markers measured it. */
+const STILL =
+  '<style>*,::before,::after{animation:none!important;transition:none!important}</style>';
+const still = (html: string) =>
+  html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace('</head>', `${STILL}</head>`);
+const OUT = '../../../public/forms-preview';
 const BASE = 'https://forms.example';
 
 function page(data: FormsData, theme: 'light' | 'dark' | undefined): string {
@@ -40,15 +46,24 @@ describe('the forms show the real renderers', () => {
       summary: passSummary(data.passJson, { now: data.now, timeZone: data.timeZone }),
       mode: 'test',
     });
-    await expect(html).toMatchFileSnapshot('./rendered/email.txt');
+    await expect(still(html)).toMatchFileSnapshot(`${OUT}/email.html`);
   });
 
   it.each([
-    ['page.txt', undefined],
-    ['page-light.txt', 'light'],
-    ['page-dark.txt', 'dark'],
+    ['page.html', undefined],
+    ['page-light.html', 'light'],
+    ['page-dark.html', 'dark'],
   ] as const)('page %s', async (file, theme) => {
     const data = await formsFixture();
-    await expect(page(data, theme)).toMatchFileSnapshot(`./rendered/${file}`);
+    await expect(still(page(data, theme))).toMatchFileSnapshot(`${OUT}/${file}`);
+  });
+
+  it('the written files carry the still block and no script', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['email', 'page', 'page-light', 'page-dark']) {
+      const html = readFileSync(new URL(`${OUT}/${f}.html`, import.meta.url), 'utf8');
+      expect(html, f).toContain(STILL);
+      expect(html, f).not.toMatch(/<script\b/i);
+    }
   });
 });

@@ -21,14 +21,14 @@ export const SANDBOX_CREATE_TABLES = [
 
 const TABLES = {
   'platform.job.developer_sandbox.create': SANDBOX_CREATE_TABLES,
-  'platform.job.developer_sandbox.close': ['orgs', 'api_keys', 'developer_sandboxes'],
+  'platform.job.developer_sandbox.close': ['orgs', 'api_keys', 'developer_sandboxes', 'sessions'],
   'platform.job.developer_sandbox.try_revoke': ['developer_sandboxes'],
   'platform.job.developer_sandbox.funnel': ['developer_sandboxes'],
   'platform.job.developer_sandbox.restart': ['developer_sandboxes', 'api_keys'],
   'platform.job.developer_sandbox.reset_rows': ['webhook_captures'],
   'platform.job.developer_sandbox.reset_key': ['developer_sandboxes'],
   'platform.job.developer_sandbox.reopen': ['orgs', 'developer_sandboxes'],
-  'platform.job.developer_sandbox.delete': ['orgs', 'api_keys', 'developer_sandboxes'],
+  'platform.job.developer_sandbox.delete': ['orgs', 'api_keys', 'developer_sandboxes', 'sessions'],
 } as const;
 
 const DEVELOPER_SANDBOX_PURPOSES = Object.keys(TABLES);

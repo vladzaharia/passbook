@@ -20,6 +20,7 @@ export const CONFIG: KioskConfig = {
   hostPicker: true,
   helpConnected: true,
   nfcReader: defaultNfcReaderSettings('kiosk'),
+  sound: false,
   readerEpoch: 0,
 };
 

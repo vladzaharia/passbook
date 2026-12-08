@@ -8,6 +8,9 @@
   align-items: flex-start;
   flex: 0 1 auto;
 }
+.cstage .p3 .bdy[data-kind="idle"] {
+  position: static;
+}
 .cstage .p3 .gt-seat {
   display: grid;
   flex: none;

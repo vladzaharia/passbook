@@ -61,7 +61,11 @@ export async function resolveSessionIfInScope(
   try {
     return await c.var.stores.sessions.resolve(cookieValue);
   } catch (error) {
-    if (error instanceof ForbiddenError && error.code === 'APP_SESSION_SCOPE') return null;
+    if (
+      error instanceof ForbiddenError &&
+      (error.code === 'APP_SESSION_SCOPE' || error.code === 'ORG_SSO_SCOPE')
+    )
+      return null;
     throw error;
   } finally {
     quiet.delete(c);

@@ -24,9 +24,11 @@ export type PlaceTable =
   | 'pass_token_seals'
   | 'pass_auth_seals'
   | 'pass_rolling'
+  | 'pass_scan_code_seals'
   | 'bundle_token_seals'
   | 'join_link_seals'
   | 'webhook_endpoint_secrets'
+  | 'org_scim_tokens'
   | 'scan_push_subscriptions'
   | 'wallet_credential_versions'
   | 'wallet_provider_accounts'
@@ -138,6 +140,7 @@ export const PLACES: readonly Place[] = [
   { table: 'pass_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-link') },
   { table: 'pass_auth_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'apple-auth') },
   { table: 'pass_rolling', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-rolling-seed.v1') },
+  { table: 'pass_scan_code_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'scan-code') },
   { table: 'bundle_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'bundle-link') },
   { table: 'join_link_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'join-link') },
   {
@@ -145,6 +148,7 @@ export const PLACES: readonly Place[] = [
     table: 'webhook_endpoint_secrets',
     aad: (r) => credentialAad(r.pk, text(r.x1), `webhook_endpoint:${r.x2}:${r.x3}`),
   },
+  { table: 'org_scim_tokens', aad: (r) => credentialAad(r.pk, text(r.x1), 'org-scim-token') },
   { table: 'scan_push_subscriptions', aad: (r) => credentialAad(r.pk, text(r.x1), 'scan_push') },
   {
     // x1 the credential's org (null for a platform credential), x2 its id, x3 scope, x4 `mode:provider`:

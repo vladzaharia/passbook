@@ -49,6 +49,7 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
  * reads them, and only a platform grant's part writes them.
  */
 export const PLATFORM_PART_TABLES: readonly string[] = [
+  'access_requests',
   'ai_budget_alerts',
   'apns_keys',
   'auth_identities',
@@ -78,8 +79,10 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'platform_role_grants',
   'retired_scanner_ids',
   'retired_session_ids',
+  'status_incident_updates',
   'scan_retention_checkpoints',
   'status_incidents',
+  'status_notice_dismissals',
   'user_emails',
   'user_tours',
   'wallet_logs',

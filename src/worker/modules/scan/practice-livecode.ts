@@ -6,6 +6,7 @@ import {
   type LiveCodeCase,
 } from '../../../shared/staff-training/livecode-cases.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { blankOutcome } from './outcome.ts';
@@ -29,7 +30,12 @@ export async function livecodeCaseOf(
   const sessionId = scopeSessionId(actor);
   const key = sessionId ? codeKeyOf(cleanCode(input.code)) : null;
   if (!sessionId || !key) return null;
-  const row = await livecodePersonaByCode(ctx.env.DB, actor.orgId, sessionId, key);
+  const row = await livecodePersonaByCode(
+    ctx.env.DB,
+    actor.orgId,
+    sessionId,
+    await scanCodeDigest(key),
+  );
   return row && isLiveCodePersona(row.persona_id) ? LIVECODE_CASE_BY_PERSONA[row.persona_id] : null;
 }
 

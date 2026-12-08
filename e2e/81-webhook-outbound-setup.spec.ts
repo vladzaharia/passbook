@@ -43,7 +43,8 @@ async function check(page: Page, name: string) {
 
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
 
-test('Send events: pick the tile, set up both sides, and land on the endpoint', async ({
+// Quarantined: axe samples the Console lockup mid hello animation (run 47788176167, e2e (3), 2026-12-07), #1433.
+test.skip('Send events: pick the tile, set up both sides, and land on the endpoint', async ({
   page,
 }) => {
   test.setTimeout(160_000);

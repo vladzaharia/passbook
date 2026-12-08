@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'reac
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
 import type { CameraStatus } from '../../machine/types.ts';
+import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import { STALE_CODE } from '../reduce-approve.ts';
@@ -14,17 +15,21 @@ import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
+import { sameLine } from './same-line.ts';
 import { SlateCard } from './slate.tsx';
 import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
+import { useKioskBrightness } from './use-kiosk-brightness.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import '../../marquee/shared.css';
 import './kiosk-screens.css';
 import './kiosk-home.css';
 import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
+import './kiosk-view-short.css';
 import './kiosk-idle.css';
+import './kiosk-controls.css';
 
 /** Closed and lapsed stand dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
 export const dimmed = (state: KioskState): boolean =>
@@ -45,10 +50,6 @@ function makeVideo(): HTMLVideoElement {
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
  * feeding `controller.read`, and a few pixels of drift every five minutes.
  */
-/** The unstaffed text is a note only when it says more than the title does. */
-const sameLine = (a: string | undefined, b: string): boolean =>
-  !a || a.replace(/[.!\s]+$/, '').toLowerCase() === b.replace(/[.!\s]+$/, '').toLowerCase();
-
 export function KioskStage({
   state,
   controller,
@@ -72,6 +73,7 @@ export function KioskStage({
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
   useKioskCue(state);
+  useKioskBrightness(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
@@ -156,7 +158,15 @@ export function KioskStage({
     if (scr.s === 'view') {
       const v = scr.view;
       if (v.screen === 'welcome' || v.screen === 'goodbye')
-        return <ResultCard view={v} brand={brand} dispatch={dispatch} now={state.now} />;
+        return (
+          <ResultCard
+            view={v}
+            brand={brand}
+            dispatch={dispatch}
+            now={state.now}
+            liveCode={Boolean(cfg?.screen?.liveCodeMark) && state.net.online}
+          />
+        );
       const title =
         v.screen === 'closed'
           ? KIOSK_COPY.state.closed
@@ -226,6 +236,7 @@ export function KioskStage({
         nfc={nfc}
         panels={panels}
         checking={scr.s === 'checking' && scr.visible}
+        since={scr.s === 'checking' ? scr.since : undefined}
       />
     );
   })();
@@ -239,6 +250,11 @@ export function KioskStage({
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >
+      <CheckingHandoff
+        active={scr.s === 'checking' && scr.visible}
+        from=".kstage-check .chk-mark"
+        to=".kview"
+      />
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>

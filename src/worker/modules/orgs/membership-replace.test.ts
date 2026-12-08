@@ -133,6 +133,29 @@ describe('change roles', () => {
     expect(sent).toEqual([]);
   });
 
+  it('records stepUp in the audit detail only when an administering role is added', async () => {
+    const t = await setup();
+    const admin = await t.join(t.org.id, ['org_admin']);
+    const member = await t.join(t.org.id, ['read_only']);
+    const detailOf = async (id: string) =>
+      JSON.parse(
+        (
+          await all<{ detail: string }>(
+            t.env.DB,
+            "SELECT detail FROM audit_log WHERE action = 'org_membership.roles' AND target_id = ?",
+            [id],
+          )
+        )[0]?.detail ?? '{}',
+      ) as { stepUp?: boolean };
+    const plain = await changeOrgMemberRoles(t.ctx, admin.auth, t.org.id, member.id, ['manager']);
+    expect((await detailOf(plain.id)).stepUp).toBeUndefined();
+    const billed = await changeOrgMemberRoles(t.ctx, admin.auth, t.org.id, plain.id, [
+      'manager',
+      'billing',
+    ]);
+    expect((await detailOf(billed.id)).stepUp).toBe(true);
+  });
+
   it('is a no-op for the same roles: nothing is written', async () => {
     const t = await setup();
     const admin = await t.join(t.org.id, ['org_admin']);

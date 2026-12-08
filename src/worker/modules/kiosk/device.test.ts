@@ -79,6 +79,24 @@ describe('GET /scan/kiosk/config', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('carries the Sound setting, off by default', async () => {
+    const off = await pairKiosk(kit, templateId);
+    const on = await pairKiosk(kit, templateId, { sound: true });
+    const get = async (h: Record<string, string>) =>
+      KioskConfigSchema.parse(await (await send('GET', '/kiosk/config', h)).json());
+    expect((await get(off.headers)).sound).toBe(false);
+    expect((await get(on.headers)).sound).toBe(true);
+  });
+
+  it('carries the Brightness setting only when the admin set one', async () => {
+    const none = await pairKiosk(kit, templateId);
+    const set = await pairKiosk(kit, templateId, { brightness: { mode: 'fixed', fixed: 50 } });
+    const get = async (h: Record<string, string>) =>
+      KioskConfigSchema.parse(await (await send('GET', '/kiosk/config', h)).json());
+    expect((await get(none.headers)).brightness).toBeUndefined();
+    expect((await get(set.headers)).brightness).toEqual({ mode: 'fixed', fixed: 50 });
+  });
+
   it('helpConnected follows scanning.approvals, and Test mode waives it', async () => {
     const live = await pairKiosk(kit, templateId);
     await setLimit(kit.env.DB, kit.org.id, 'scanning.approvals', 0);
@@ -99,9 +117,38 @@ describe('GET /scan/kiosk/config', () => {
     expect(waived).toMatchObject({ mode: 'test', helpConnected: true });
   });
 
+  it('hides walk-in while a configured agreement cannot be accepted', async () => {
+    const live = await insertAgreement(kit.env.DB, kit.org.id, 'live', null, 'published');
+    const draftOnly = await insertAgreement(kit.env.DB, kit.org.id, 'live', null, 'draft');
+    const walkIn = {
+      templateId,
+      fields: [
+        { key: 'firstName', required: true },
+        { key: 'visiting', required: false },
+      ],
+      emailHost: false,
+      handoff: 'qr',
+    } as const;
+    const entries = { pass: true, findMe: true, code: false, walkIn: true, leaving: true };
+    const config = async (agreementIds: string[]) => {
+      const k = await pairKiosk(kit, templateId, {
+        entries,
+        walkIn: { ...walkIn, fields: [...walkIn.fields], agreementIds },
+      });
+      const res = await send('GET', '/kiosk/config', k.headers);
+      expect(res.status, await res.clone().text()).toBe(200);
+      return KioskConfigSchema.parse(await res.json());
+    };
+    expect((await config([live])).walkIn).not.toBeNull();
+    const unpublished = await config([live, draftOnly]);
+    expect(unpublished.walkIn).toBeNull();
+    expect(unpublished.entries.walkIn).toBe(false);
+    await run(kit.env.DB, 'UPDATE scan_agreements SET archived_at = 5 WHERE id = ?', [live]);
+    expect((await config([live])).walkIn).toBeNull();
+  });
+
   it('carries walk-in and its current agreement text only on a plan that has it', async () => {
     const agreementId = await insertAgreement(kit.env.DB, kit.org.id, 'live');
-    const archived = await insertAgreement(kit.env.DB, kit.org.id, 'live', 1);
     const versionId = crypto.randomUUID();
     await run(
       kit.env.DB,
@@ -118,7 +165,7 @@ describe('GET /scan/kiosk/config', () => {
           { key: 'firstName', required: true },
           { key: 'visiting', required: false },
         ],
-        agreementIds: [agreementId, archived],
+        agreementIds: [agreementId],
         emailHost: false,
         handoff: 'qr',
       },

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AcceptedCodesSchema } from '../../../shared/contracts/accepted-codes.ts';
 import { AssuranceLevelSchema } from '../../../shared/contracts/assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
 import { ScanRoleSchema } from '../../../shared/contracts/scan.ts';
@@ -58,6 +59,7 @@ export const eventSnapshot = z.strictObject({
   capacity: z.number().nullable(),
   reentry: z.boolean(),
   hardLimit: z.boolean().optional(),
+  acceptedCodes: AcceptedCodesSchema.nullable().optional(),
   note: z.string().nullable(),
   updatedAt: TimestampSchema,
   archivedAt: TimestampSchema.nullable(),

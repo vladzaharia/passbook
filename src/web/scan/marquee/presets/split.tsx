@@ -1,5 +1,5 @@
-import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
+import { IdleBuddy } from '../idle.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf } from '../words.ts';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
@@ -13,6 +13,7 @@ import type { PresetDef } from './types.ts';
 export const split: PresetDef = {
   cls: 'p2',
   header: true,
+  modules: true,
   Body: ValidatorBody,
   Layout: ({ c, live }) => {
     const kind = slotOf(c).kind;
@@ -29,7 +30,7 @@ export const split: PresetDef = {
               c={c}
               buddy={
                 <div aria-hidden="true" className="cstage-buddy">
-                  <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+                  <IdleBuddy c={c} className="cstage-buddy-art" />
                 </div>
               }
             />

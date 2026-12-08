@@ -1,5 +1,6 @@
 import { chunk } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { eraseAccessRequests } from '../access-requests/retention.ts';
 import { recipientKey } from '../delivery/recipient-key.ts';
 import { suppressHolder } from '../holders/repo-suppressions.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
@@ -155,6 +156,13 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
           req.user_id,
         ),
       ),
+      waiting: false,
+    });
+  }
+  // Only a person's own erasure reaches platform rows; an org's holder erasure must not delete by naming an address.
+  if (req.user_id !== null) {
+    add({
+      rows: await eraseAccessRequests(ctx, await accountEmails(db, req.user_id)),
       waiting: false,
     });
   }

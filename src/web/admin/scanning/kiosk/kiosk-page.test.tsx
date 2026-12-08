@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
 import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
 import { kioskDevice, kioskSession, kioskStatus } from './test-fixtures.ts';
@@ -17,6 +18,7 @@ interface Setup {
   bodies?: unknown[];
   statusFails?: () => boolean;
   patchStatus?: number;
+  sessionMode?: 'test' | 'live';
   extra?: Record<string, (url: URL, init?: RequestInit) => Response>;
 }
 
@@ -38,7 +40,12 @@ function setup(opts: Setup) {
     selectedOrg: 'o1',
     handlers: {
       ...opts.extra,
-      [api]: () => json({ ...kioskSession(kioskDevice(opts.device)), timeZone: 'America/Chicago' }),
+      [api]: () =>
+        json({
+          ...kioskSession(kioskDevice(opts.device)),
+          mode: opts.sessionMode ?? 'live',
+          timeZone: 'America/Chicago',
+        }),
       [`${api}/devices/kiosk-1`]: (_u: URL, init?: RequestInit) => {
         calls.push(`${init?.method} device`);
         opts.bodies?.push(JSON.parse(String(init?.body)));
@@ -71,7 +78,10 @@ function setup(opts: Setup) {
   });
 }
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  resetModeForTests();
+});
 
 describe('kiosk page', () => {
   it('shows the chip, battery, counts and the mirror for an online kiosk', async () => {
@@ -155,6 +165,26 @@ describe('kiosk page', () => {
   });
 });
 
+describe('kiosk page lesson button', () => {
+  it('offers Rehearse on a Test Lobby', async () => {
+    setup({ sessionMode: 'test' });
+    expect(await screen.findByRole('button', { name: 'Rehearse' })).toBeEnabled();
+  });
+
+  it('hides Rehearse on a live Lobby', async () => {
+    setup({});
+    await screen.findByRole('button', { name: 'Pause' });
+    expect(screen.queryByRole('button', { name: 'Rehearse' })).toBeNull();
+  });
+
+  it('hides Rehearse on a live Lobby while the browser is in Test', async () => {
+    setMode('test');
+    setup({ sessionMode: 'live' });
+    await screen.findByRole('button', { name: 'Pause' });
+    expect(screen.queryByRole('button', { name: 'Rehearse' })).toBeNull();
+  });
+});
+
 describe('kiosk settings dialog', () => {
   it('opens on the stored values and shows walk-in read-only', async () => {
     await setup({});
@@ -173,6 +203,36 @@ describe('kiosk settings dialog', () => {
     const body = bodies[0] as { revision: number; kiosk: Record<string, unknown> };
     expect(Object.keys(body.kiosk)).toEqual(['entries']);
     expect(body.revision).toBe(kioskDevice().configRevision);
+  });
+
+  it('edits brightness: Auto fields, a sleep window, and sends the whole object', async () => {
+    const bodies: unknown[] = [];
+    await setup({ bodies });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(await screen.findByRole('radio', { name: 'Auto' })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Add hours' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    const body = bodies[0] as { kiosk: { brightness: { mode: string; sleep: unknown[] } } };
+    expect(Object.keys(body.kiosk)).toEqual(['brightness']);
+    expect(body.kiosk.brightness.mode).toBe('auto');
+    expect(body.kiosk.brightness.sleep).toEqual([
+      { days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' },
+    ]);
+  });
+
+  it('Fixed shows one level; an idle level above ready blocks Save', async () => {
+    await setup({});
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Fixed' }));
+    expect(screen.getByLabelText('Level')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Idle')).toBeNull();
+    await userEvent.click(screen.getByRole('radio', { name: 'Auto' }));
+    const idle = screen.getByLabelText('Idle');
+    await userEvent.clear(idle);
+    await userEvent.type(idle, '90');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Idle cannot be brighter than ready.')).toBeInTheDocument();
   });
 
   it('says so when the device changed elsewhere', async () => {

@@ -113,6 +113,10 @@
   background: none;
   border: 0;
 }
+/* The figure shares its half with the details: a smaller figure keeps it clear of them. */
+.cstage [data-preset="desk"] .dk-col .fg {
+  font-size: calc(var(--mq-figure) * 0.62);
+}
 /* A tall screen has no room for the poster: the words take it all. */
 @media (max-aspect-ratio: 1 / 1) {
   .cstage .layer[data-preset="desk"] {
@@ -121,6 +125,10 @@
   .cstage [data-preset="desk"] > .mq-poster {
     display: none;
   }
+  /* A figure needs the full width: the details go below the words, not beside them. */
+  .cstage [data-preset="desk"] .dk-cols.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
   margin: 0;
@@ -128,4 +136,18 @@
 .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy .wl-buddy {
   left: auto;
   right: 0;
+}
+/* On a portrait phone the art is out of flow: the cue goes under it instead of beneath its body.
+   --dk-art-h is the kit's xl-scan height below 48rem (ui/art/art.css); keep the two together. */
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1 / 1) {
+  .cstage [data-preset="desk"] .mq-bfoot {
+    --dk-art-h: 144px;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: var(--s2);
+  }
+  .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
+    margin-top: var(--dk-art-h);
+  }
 }

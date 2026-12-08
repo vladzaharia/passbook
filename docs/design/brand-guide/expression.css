@@ -5,9 +5,13 @@
   align-items: center;
   margin: 24px 0 16px;
 }
+.anatomy-art {
+  container-type: inline-size;
+}
 .anatomy-art .wl-art {
   width: 360px;
   height: 270px;
+  --art-h: 270px;
 }
 .anatomy-row {
   display: flex;
@@ -42,6 +46,7 @@
 .moods .wl-art {
   width: 128px;
   height: 96px;
+  --art-h: 96px;
   margin-bottom: 18px;
 }
 .moods b,
@@ -158,6 +163,9 @@ figure {
 .application-pair figure img {
   display: block;
   width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
   border: 1px solid var(--line);
   border-radius: 12px;
 }

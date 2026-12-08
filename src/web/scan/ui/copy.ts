@@ -55,6 +55,8 @@ export const UI_COPY = {
   resume: 'Resume',
   offline: 'Offline',
   waiting: 'Waiting for connection',
+  errorFallback: 'Something went wrong.',
+  retry: 'Try again',
 } as const;
 
 export const pausedLine = (role: keyof typeof PAUSED_COPY.roles | null | undefined): string =>

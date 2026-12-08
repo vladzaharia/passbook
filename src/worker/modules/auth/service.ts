@@ -165,7 +165,7 @@ export async function startSession(
   ctx: ServiceContext,
   userId: string,
   signedRoles: Role[],
-  amr: Amr,
+  amr: Exclude<Amr, 'org_sso'>,
   name: string | null,
   sign: SignInContext,
   pinned = false,

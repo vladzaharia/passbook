@@ -121,6 +121,15 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/passes/*-trips.test.ts',
     ],
   },
+  {
+    reason:
+      'A pass code sits in no table, every emitter shows it, and the conversion moves a legacy row',
+    paths: [
+      'src/worker/modules/passes/scan-code-all-tables.test.ts',
+      'src/worker/modules/passes/scan-code-emitters.test.ts',
+      'src/worker/modules/passes/scan-code-at-rest-job.test.ts',
+    ],
+  },
 ];
 
 /** The files each entry names, relative to the repo root; an entry that names none is returned in `missing`. */

@@ -239,7 +239,8 @@ async function answer(ready: Ready, passCode: ReturnType<typeof codeOf>, warm: b
     res = raced.result;
   }
   const json = (await res.json()) as { code?: string; kind?: string };
-  return `${res.status} ${json.code ?? json.kind}`;
+  // An answered scan names its kind; `code` there is how the door read the credential (LC1), not a refusal code.
+  return `${res.status} ${res.ok ? json.kind : json.code}`;
 }
 
 describe.each([false, true])(
