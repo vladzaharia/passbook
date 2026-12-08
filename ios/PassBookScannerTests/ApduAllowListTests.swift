@@ -145,4 +145,23 @@ final class ApduAllowListTests: XCTestCase {
         XCTAssertFalse(ApduAllowList.isAllowed("9071000000", intent: .write))
         XCTAssertTrue(ApduAllowList.isAllowed("9071000000", intent: .program))
     }
+
+    func testBlankUnboundProgramAdmitsOnlyPartOneContinuationAndKeylessReads() {
+        var options = ApduAllowList.Options()
+        options.blankUnbound = true
+        for hex in ["9071000002000000", "90AF000000", "9060000000", "9064000000", "90F5000000", "903C0000010000"] {
+            XCTAssertTrue(ApduAllowList.isAllowed(hex, intent: .program, options: options), hex)
+        }
+        for hex in ["908D0000010000", "905F0000010000", "90C40000010000"] {
+            XCTAssertFalse(ApduAllowList.isAllowed(hex, intent: .program, options: options), hex)
+            XCTAssertTrue(ApduAllowList.isAllowed(hex, intent: .program), "bound or other holds behave as before: " + hex)
+        }
+    }
+
+    func testIsoWritesStayOnTheWriteIntent() {
+        var options = ApduAllowList.Options()
+        options.type4 = Type4Gate()
+        XCTAssertFalse(ApduAllowList.isAllowed("00D600000100", intent: .program, options: options))
+        XCTAssertFalse(ApduAllowList.isAllowed("FFD600040401020304", intent: .program, options: options))
+    }
 }
