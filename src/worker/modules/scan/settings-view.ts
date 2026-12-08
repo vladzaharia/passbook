@@ -101,7 +101,8 @@ async function readerOf(
   if (query.deviceId !== undefined) {
     const scanner = await loadScanner(ctx, query.deviceId, mode);
     const otherOrg = query.orgId !== undefined && query.orgId !== scanner.orgId;
-    if (otherOrg || !ROLE_OF_KIND[query.kind](scanner.deviceRole)) throw scannerNotFound();
+    if (otherOrg || scanner.revokedAt !== null || !ROLE_OF_KIND[query.kind](scanner.deviceRole))
+      throw scannerNotFound();
     return scannerAuthority(ctx, auth, scanner.orgId, 'scanning:read');
   }
   const orgId = query.orgId ?? (auth.kind === 'api_key' ? auth.orgId : null);

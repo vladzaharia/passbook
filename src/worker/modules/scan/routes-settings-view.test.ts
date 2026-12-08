@@ -234,6 +234,9 @@ describe('GET /screen-settings and /screen-presets', () => {
       (await get(`/screen-settings?kind=scanner&level=org&orgId=${kit.org.id}`, sso)).status,
     ).toBe(200);
     expect((await get(at(theirs), sso)).status).toBe(404);
+    expect(
+      (await get(`/screen-settings?kind=scanner&level=org&orgId=${other.id}`, sso)).status,
+    ).toBe(404);
     expect((await get('/screen-presets?kind=scanner&gallery=look', sso)).status).toBe(200);
   });
 
