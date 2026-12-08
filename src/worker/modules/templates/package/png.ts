@@ -68,3 +68,16 @@ export function parsePng(
 export function isPngInfo(value: PngInfo | { error: string }): value is PngInfo {
   return !('error' in value);
 }
+
+/** True when the PNG carries an animation control chunk (APNG) before its image data. */
+export function isAnimatedPng(bytes: Uint8Array): boolean {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 8;
+  while (at + 12 <= bytes.length) {
+    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+    if (type === 'acTL') return true;
+    if (type === 'IDAT') return false;
+    at += 12 + view.getUint32(at);
+  }
+  return false;
+}

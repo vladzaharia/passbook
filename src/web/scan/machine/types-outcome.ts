@@ -15,6 +15,7 @@ export type ClientReason =
   | 'forbidden'
   | 'saved_offline'
   | 'offline_decide'
+  | 'quad_listed'
   | 'not_listed'
   | 'add_link';
 

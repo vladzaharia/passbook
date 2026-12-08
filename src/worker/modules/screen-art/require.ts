@@ -1,6 +1,6 @@
 import { SCREEN_ART_LIMITS, type ScreenArtKind } from '../../../shared/contracts/screen-art.ts';
+import { POSTER_MESSAGES } from '../../../shared/copy/screen-art.ts';
 import { ValidationError } from '../../platform/errors.ts';
-import { POSTER_MESSAGES } from './messages.ts';
 import type { ScreenArtStore } from './ports.ts';
 
 /** Most shas one reference write may name: the marks and the posters a screen can hold. */

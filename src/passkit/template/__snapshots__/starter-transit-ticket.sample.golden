@@ -38,6 +38,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Be at the quay by the board-by time. Show the code to board."

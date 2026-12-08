@@ -18,6 +18,7 @@ export const SCOPE_LABEL: Record<string, string> = {
   'brand:manage': 'Manage brand kit',
   'org:read': 'Read organization setup',
   'org:write': 'Change organization setup',
+  'org:sso': 'Change organization sign-on and its domains',
   'wallet:write': 'Turn on wallet accounts (channel already allowed)',
   'scanning:write': 'Set up scanning',
   'screen-art:write': 'Upload screen art (marks and posters)',

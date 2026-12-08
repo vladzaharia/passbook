@@ -13,7 +13,8 @@ import {
   record,
   workspace,
 } from './repo-session-activity-authority-test-fixtures.ts';
-import { approveScanReleases, grantScanMembership } from './test-kit.ts';
+import { grantScanMembership } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 describe('session activity authority', () => {
   it('returns proven activity to both authorized consumers, but never another session or tenant', async () => {

@@ -135,6 +135,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "No re-entry. Ticket is non-transferable."

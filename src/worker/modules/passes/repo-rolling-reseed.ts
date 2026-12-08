@@ -58,7 +58,7 @@ export async function reseedRolling(
     stmt(
       db,
       `UPDATE pass_rolling SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?, key_version = ?,
-         handle_ref = ?, rotated_at = ?
+         handle_ref = ?, quad_loc_ref = ?, quad_loc_version = ?, rotated_at = ?
        WHERE pass_id = ? AND org_id = ? AND mode = ? AND handle_ref = ? AND key_version = ?`,
       [
         p.envelope.kekVersion,
@@ -67,6 +67,8 @@ export async function reseedRolling(
         p.envelope.ciphertext,
         p.keyVersion,
         p.handleRef,
+        p.quadLocRef,
+        p.quadLocVersion,
         s.now,
         p.passId,
         s.orgId,

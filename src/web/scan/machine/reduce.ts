@@ -24,6 +24,7 @@ import {
   override,
   switchHeld,
   undo,
+  undoCancel,
   undone,
 } from './reduce-door.ts';
 import { openRequest } from './reduce-enroll.ts';
@@ -97,6 +98,8 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
       return disarm(s, env);
     case 'undo':
       return undo(s, event, env);
+    case 'undo.cancel':
+      return undoCancel(s);
     case 'undone':
       return undone(s, event, env);
     case 'switch':

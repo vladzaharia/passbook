@@ -67,7 +67,8 @@ export async function requireDecisionPin(
       });
       throw helpError('APPROVAL_PIN_REQUIRED', 'Enter your PIN to approve.');
     }
-    if (pinMode === 'shared') requireFreshReach(ctx, actor, action);
+    if (pinMode === 'shared' || device?.staffPinKind === 'door' || device?.staffVia === 'link')
+      requireFreshReach(ctx, actor, action);
     return { pinMode, pinEntered: false };
   }
   if (!device || !actor.staff) throw helpError('STAFF_NOT_BOUND', 'Sign in first.');

@@ -9,6 +9,7 @@ import { UnauthenticatedError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { authOf, orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import { orgNotFound } from './route-access.ts';
 import { retireAuthorityOf, retireTags } from './tags-retire.ts';
@@ -38,7 +39,7 @@ export function registerTagRetireRoutes(router: OpenAPIHono<AppBindings>): void 
       if (auth.kind === 'api_key') {
         if (auth.orgId !== orgId) throw orgNotFound();
       } else if (auth.kind !== 'session') throw new UnauthenticatedError();
-      else if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw orgNotFound();
+      else if (!(await getOrgAccess(ctx, orgActorOf(auth), orgId))) throw orgNotFound();
       const authority = retireAuthorityOf(
         await tenantAuthorityOf(
           ctx,

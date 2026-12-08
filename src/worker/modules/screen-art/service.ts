@@ -1,13 +1,17 @@
 import {
   SCREEN_ART_LIMITS,
   type ScreenArt,
+  type ScreenArtFocus,
+  type ScreenArtKind,
   type ScreenArtPosterUploadQuery,
 } from '../../../shared/contracts/screen-art.ts';
+import { MARK_MESSAGES, POSTER_MESSAGES } from '../../../shared/copy/screen-art.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { authorityDenied, ConflictError, UnavailableError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { POSTER_MESSAGES } from './messages.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
+import { processMark } from './mark.ts';
 import type {
   ScreenArtActor,
   ScreenArtImages,
@@ -22,6 +26,8 @@ export interface PosterUpload {
   actor: ScreenArtActor;
   query: ScreenArtPosterUploadQuery;
   bytes: Uint8Array;
+  /** The writer's proof, handed to the store's grant. */
+  authority?: TenantPassWrite;
 }
 
 /** `images` is undefined when the Images binding is absent: uploads are unavailable, never faked. */
@@ -32,12 +38,21 @@ export interface PosterDeps {
 }
 
 const POSTER_CAP = SCREEN_ART_LIMITS.poster.perOrg;
+const MARK_CAP = SCREEN_ART_LIMITS.mark.perOrg;
 
-/** Refuses before any work once the org holds its posters. */
-export async function assertPosterQuota(store: ScreenArtStore, orgId: string): Promise<void> {
-  if ((await store.countActive(orgId, 'poster')) >= POSTER_CAP)
-    throw new ConflictError(POSTER_MESSAGES.SCREEN_ART_QUOTA, 'SCREEN_ART_QUOTA');
+/** Refuses before any work once the org holds its art of this kind. */
+async function assertQuota(store: ScreenArtStore, orgId: string, kind: ScreenArtKind) {
+  const poster = kind === 'poster';
+  if ((await store.countActive(orgId, kind)) >= (poster ? POSTER_CAP : MARK_CAP))
+    throw new ConflictError(
+      (poster ? POSTER_MESSAGES : MARK_MESSAGES).SCREEN_ART_QUOTA,
+      'SCREEN_ART_QUOTA',
+    );
 }
+export const assertPosterQuota = (store: ScreenArtStore, orgId: string) =>
+  assertQuota(store, orgId, 'poster');
+export const assertMarkQuota = (store: ScreenArtStore, orgId: string) =>
+  assertQuota(store, orgId, 'mark');
 
 /** No binding: uploads are unavailable (503), before any store call. */
 export function assertImages(
@@ -49,26 +64,46 @@ export function assertImages(
 
 const blocked = () => new ConflictError(POSTER_MESSAGES.SCREEN_ART_BLOCKED, 'SCREEN_ART_BLOCKED');
 
+export interface MarkUpload {
+  orgId: string;
+  actor: ScreenArtActor;
+  name: string;
+  bytes: Uint8Array;
+  authority?: TenantPassWrite;
+}
+
+interface Stored {
+  kind: ScreenArtKind;
+  contentType: 'image/png' | 'image/webp';
+  name: string;
+  focus: ScreenArtFocus;
+}
+
 /**
- * Pipeline, reconcile marker, R2 put, capped insert (row and audit in one write). The same bytes again return the stored row
- * (`created: false`). A definite database failure removes the object; an unknown one is left to the
- * reconcile, since the insert may have committed.
+ * Quota, pipeline, reconcile marker, R2 put, capped insert (row and audit in one write). The same
+ * bytes again return the stored row (`created: false`). A definite database failure removes the
+ * object; an unknown one is left to the reconcile, since the insert may have committed.
  */
-export async function uploadPoster(
+async function storeArt(
   ctx: ServiceContext,
   deps: PosterDeps,
-  upload: PosterUpload,
+  upload: { orgId: string; actor: ScreenArtActor; bytes: Uint8Array; authority?: TenantPassWrite },
+  what: Stored,
+  process: (
+    images: ScreenArtImages,
+  ) => Promise<{ bytes: Uint8Array; width: number; height: number }>,
 ): Promise<{ art: ScreenArt; created: boolean }> {
   const { store, images, hooks } = deps;
   const { orgId } = upload;
+  const { kind } = what;
   assertImages(images);
-  await assertPosterQuota(store, orgId);
+  await assertQuota(store, orgId, kind);
 
-  const processed = await processPoster(upload.bytes, images, ctx.log);
+  const processed = await process(images);
   const sha = await sha256Hex(processed.bytes);
   const inputSha = await sha256Hex(upload.bytes);
   const shas = [sha, inputSha];
-  const existing = await store.findBySha(orgId, 'poster', shas);
+  const existing = await store.findBySha(orgId, kind, shas);
   if (existing) {
     if (existing.status !== 'active') throw blocked();
     return { art: existing, created: false };
@@ -76,13 +111,13 @@ export async function uploadPoster(
   if (await store.isBlocked(orgId, shas)) throw blocked();
 
   const id = ctx.ids.id();
-  const r2Key = store.artKey(orgId, id);
+  const r2Key = store.artKey(orgId, id, kind);
   await store.markReconcile(orgId);
-  await store.putObject(r2Key, processed.bytes, 'image/webp');
+  await store.putObject(r2Key, processed.bytes, what.contentType);
   const record: ScreenArtUploadRecord = {
     orgId,
     actor: upload.actor,
-    kind: 'poster',
+    kind,
     sha,
     inputSha,
     width: processed.width,
@@ -98,18 +133,19 @@ export async function uploadPoster(
         sha,
         inputSha,
         r2Key,
-        kind: 'poster',
-        contentType: 'image/webp',
+        kind,
+        contentType: what.contentType,
         width: processed.width,
         height: processed.height,
         bytes: processed.bytes.length,
-        name: upload.query.name,
-        focus: { x: upload.query.fx, y: upload.query.fy },
+        name: what.name,
+        focus: what.focus,
         createdBy: upload.actor,
         createdAt: ctx.clock.now(),
       },
-      POSTER_CAP,
+      kind === 'poster' ? POSTER_CAP : MARK_CAP,
       record,
+      upload.authority,
     );
   } catch (error) {
     if (classifyD1Error(error)) await removeObject(store, ctx, r2Key);
@@ -117,19 +153,52 @@ export async function uploadPoster(
   }
   if (result.status === 'exists') {
     await removeObject(store, ctx, r2Key);
-    const stored = await store.findBySha(orgId, 'poster', shas);
+    const stored = await store.findBySha(orgId, kind, shas);
     if (stored?.status !== 'active') throw blocked();
     return { art: stored, created: false };
   }
   if (result.status === 'lost') {
     await removeObject(store, ctx, r2Key);
     // A full org is a quota refusal; otherwise the grant changed under the upload.
-    await assertPosterQuota(store, orgId);
+    await assertQuota(store, orgId, kind);
     throw authorityDenied('actor');
   }
   // The row and its audit are stored together; only the mail follows.
   if (upload.actor.type === 'api_key') await noticeKeyUpload(hooks, ctx, record);
   return { art: result.art, created: true };
+}
+
+export function uploadPoster(
+  ctx: ServiceContext,
+  deps: PosterDeps,
+  upload: PosterUpload,
+): Promise<{ art: ScreenArt; created: boolean }> {
+  return storeArt(
+    ctx,
+    deps,
+    upload,
+    {
+      kind: 'poster',
+      contentType: 'image/webp',
+      name: upload.query.name,
+      focus: { x: upload.query.fx, y: upload.query.fy },
+    },
+    (images) => processPoster(upload.bytes, images, ctx.log),
+  );
+}
+
+export function uploadMark(
+  ctx: ServiceContext,
+  deps: PosterDeps,
+  upload: MarkUpload,
+): Promise<{ art: ScreenArt; created: boolean }> {
+  return storeArt(
+    ctx,
+    deps,
+    upload,
+    { kind: 'mark', contentType: 'image/png', name: upload.name, focus: { x: 50, y: 50 } },
+    (images) => processMark(upload.bytes, images, ctx.log),
+  );
 }
 
 /** Best effort: a failed delete is left to the reconcile and never replaces the original outcome. */

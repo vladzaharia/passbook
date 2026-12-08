@@ -6,7 +6,12 @@ import type { ClockPort } from '../machine/ports.ts';
 import type { ScanStore } from '../machine/store.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
 import { createQueueStore, type StoredRow } from '../offline/queue-store.ts';
-import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
+import {
+  createRosterStore,
+  type QuadPointer,
+  type RosterEntry,
+  type RosterMeta,
+} from '../offline/roster.ts';
 import type { Sealer } from '../offline/seal.ts';
 import { registerShell } from '../offline/sw-shell.ts';
 import { registerSync } from '../offline/sync-gate.ts';
@@ -37,8 +42,9 @@ export function connectOffline(a: {
     api: a.api,
     queue: createQueueStore(a.stores.queue as KeyValue<StoredRow>, a.sealer),
     roster: createRosterStore(
-      a.stores.roster as KeyValue<RosterEntry>,
+      a.stores.roster as KeyValue<RosterEntry | QuadPointer>,
       a.stores.meta as KeyValue<RosterMeta>,
+      a.stores.meta as KeyValue<CryptoKey>,
     ),
     meta: a.stores.meta as KeyValue<number>,
     clock: a.clock,

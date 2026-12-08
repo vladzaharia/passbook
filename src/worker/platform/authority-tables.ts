@@ -55,7 +55,10 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_scan_code_seals: { org: 'org_id', mode: 'mode', pass: 'pass_id', conflict: ['pass_id'] },
+  pass_quad_codes: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  quad_resets: { org: 'org_id', mode: 'mode' },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
+  pass_rolling_quad_marks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   badge_move_acks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
@@ -116,6 +119,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scanning_sessions: { org: 'org_id', mode: 'mode' },
   // Org data, not per mode: a test scanner opens the same pool.
   scan_zones: { org: 'org_id' },
+  // Org art (Marquee): marks and posters, live data; the sha is the public id, the row id keys the object.
+  org_screen_art: { org: 'org_id' },
   // Its triggers move scanning_sessions.config_epoch. Both parents must be in the grant's tenant.
   scanning_session_zones: {
     org: null,

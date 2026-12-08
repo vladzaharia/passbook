@@ -588,6 +588,7 @@ describe('the corpus: every table with a template column is covered', () => {
     data_request_passes: 'reached through a data request, which has no template',
     wallet_enrolment_events: 'no template column',
     scan_zones: 'no template column',
+    org_screen_art: 'org art has no template',
     scan_staff: 'no template column',
     captured_emails: 'the sandbox inbox is org-wide; pass_id is a link, not a template',
     connection_runs: 'reached through a connection, which has no template',
@@ -600,6 +601,10 @@ describe('the corpus: every table with a template column is covered', () => {
       'POST /passes/{id}/rolling is not templateScoped, so a limited key is refused at the route and again in the grant',
     pass_scan_code_seals:
       'the seal rides with a pass create or a new scan code, never a limited key by itself; the pass write checks the template',
+    pass_quad_codes:
+      'a QuadCode row rides with a pass create, a new scan code or a print; the pass write checks the template',
+    quad_resets: 'a reset is org-wide; the route needs the org manage capability',
+    pass_rolling_quad_marks: 'checked through its seed row (an org-less child)',
     pass_rolling_marks: 'checked through its seed row (an org-less child)',
     pass_rolling_state:
       'checked through its seed row (an org-less child); the refresh and reseed jobs write it on the platform side',

@@ -30,6 +30,7 @@ import { UsageResource } from './resources/usage.ts';
 import { BrandsResource } from './resources/brands.ts';
 import { IdentityRunsResource } from './resources/identity-runs.ts';
 import { PrintDesignsResource } from './resources/print-designs.ts';
+import { QuadCodesResource } from './resources/quad-codes.ts';
 import { WalletAccountsResource } from './resources/wallet-accounts.ts';
 import { WalletHealthResource } from './resources/wallet-health.ts';
 import { PassImportsResource } from './resources/pass-imports.ts';
@@ -88,6 +89,7 @@ export class Resources {
   readonly brands: BrandsResource;
   readonly identityRuns: IdentityRunsResource;
   readonly printDesigns: PrintDesignsResource;
+  readonly quadCodes: QuadCodesResource;
   readonly walletAccounts: WalletAccountsResource;
   readonly walletHealth: WalletHealthResource;
   readonly passImports: PassImportsResource;
@@ -144,6 +146,7 @@ export class Resources {
     this.brands = new BrandsResource(core);
     this.identityRuns = new IdentityRunsResource(core);
     this.printDesigns = new PrintDesignsResource(core);
+    this.quadCodes = new QuadCodesResource(core);
     this.walletAccounts = new WalletAccountsResource(core);
     this.walletHealth = new WalletHealthResource(core);
     this.passImports = new PassImportsResource(core);

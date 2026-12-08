@@ -4,6 +4,7 @@ import {
   ScreenArtPosterUploadQuerySchema,
   ScreenArtSchema,
 } from '../../../shared/contracts/screen-art.ts';
+import { POSTER_MESSAGES } from '../../../shared/copy/screen-art.ts';
 import {
   type AuthContext,
   assertOrgAccess,
@@ -24,8 +25,7 @@ import { register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { tenantAuthorityOf } from '../passes/http.ts';
-import { POSTER_MESSAGES } from './messages.ts';
+import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import type {
   ScreenArtActor,
   ScreenArtImages,
@@ -50,7 +50,7 @@ export interface PosterRouteDeps {
 }
 
 /** The mount cannot weaken the guard: the exact `screen-art:write` scope (it exercises no capability, so none is declared), gated by `scanning.display`. */
-function assertWriteGuard(auth: RouteAuth): void {
+export function assertWriteGuard(auth: RouteAuth): void {
   const feature = 'platform' in auth ? undefined : auth.feature;
   const gated = typeof feature === 'object' && feature.key === 'scanning.display';
   if (
@@ -74,20 +74,17 @@ const badFormat = () => new ValidationError(POSTER_MESSAGES.IMAGE_FORMAT, [], 'I
  * handler proves who may write: a key the guard verified for the scope, in its own org, or a session
  * holding `scanning:manage` there. Anyone else is refused.
  */
-async function proveWriter(
+export async function proveWriter(
   ctx: ServiceContext,
   auth: AuthContext | undefined,
   orgId: string,
-): Promise<void> {
-  if (auth?.kind === 'session') {
-    await tenantAuthorityOf(ctx, auth, orgId, 'scanning:manage');
-    return;
-  }
+): Promise<TenantPassWrite> {
+  if (auth?.kind === 'session') return tenantAuthorityOf(ctx, auth, orgId, 'scanning:manage');
   if (auth?.kind === 'api_key' && verifiedScopeOf(auth) === 'screen-art:write') {
     // Org art: only a key of this org writes it (assertOrgAccess admits a key with no org).
     if (auth.orgId === null || auth.orgId !== orgId) throw new ForbiddenError();
     assertOrgAccess(auth, orgId);
-    return;
+    return tenantAuthorityOf(ctx, auth, orgId, 'scanning:manage', { artKey: true });
   }
   throw new ForbiddenError();
 }
@@ -100,11 +97,14 @@ function declaredType(c: Context<AppBindings>): string {
 }
 
 /** A length is required and capped up front; the stream is then counted and cut off at the cap. */
-async function readBody(c: Context<AppBindings>): Promise<Uint8Array> {
+export async function readBody(
+  c: Context<AppBindings>,
+  cap: number = UPLOAD_CAP,
+): Promise<Uint8Array> {
   const header = c.req.header('content-length');
   if (!header || !/^\d+$/.test(header))
     throw new AppError('LENGTH_REQUIRED', 411, POSTER_MESSAGES.LENGTH_REQUIRED);
-  if (Number(header) > UPLOAD_CAP) throw tooLarge();
+  if (Number(header) > cap) throw tooLarge();
   const stream = c.req.raw.body;
   if (!stream) return new Uint8Array();
   const reader = stream.getReader();
@@ -114,7 +114,7 @@ async function readBody(c: Context<AppBindings>): Promise<Uint8Array> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > UPLOAD_CAP) {
+    if (total > cap) {
       await reader.cancel().catch(() => undefined);
       throw tooLarge();
     }
@@ -172,7 +172,7 @@ export function registerPosterUpload(
       const auth = c.get('auth');
       if (modeOf(auth) !== 'live')
         throw new ForbiddenError(POSTER_MESSAGES.SCREEN_ART_LIVE_ONLY, 'SCREEN_ART_LIVE_ONLY');
-      await proveWriter(ctx, auth, orgId);
+      const authority = await proveWriter(ctx, auth, orgId);
       await requireEntitled(ctx, orgId, 'scanning.display');
       await enforceRateLimit(c.env, 'RL_SCREEN_ART_UPLOAD', `screen-art:${orgId}`);
       const store = deps.store(c);
@@ -185,7 +185,7 @@ export function registerPosterUpload(
       const { art, created } = await uploadPoster(
         ctx,
         { store, images, hooks: deps.hooks(c) },
-        { orgId, actor, query: c.req.valid('query'), bytes },
+        { orgId, actor, query: c.req.valid('query'), bytes, authority },
       );
       return c.json(art, created ? 201 : 200);
     },

@@ -54,12 +54,16 @@ describe('GET /scan/session when the defaults cannot be read', () => {
       settings: { display: { customer: { buddy: true } } },
     });
     const spy = vi.spyOn(layers, 'orgLayer').mockRejectedValue(new Error('read failed'));
-    const error = vi.spyOn(kit.ctx.log, 'error');
+    const lines: string[] = [];
+    const error = vi.spyOn(console, 'error').mockImplementation((line: unknown) => {
+      lines.push(String(line));
+    });
     try {
       const response = await kit.get(device.headers, '/session');
       expect(response.status).toBe(200);
       const body = (await response.json()) as { scanner?: { settings?: Record<string, any> } };
       expect(body.scanner?.settings?.display?.customer).toMatchObject({ buddy: true });
+      expect(lines.join('\n')).toContain('SCAN_CUSTOMER_SESSION_SETTINGS_FAILED');
     } finally {
       spy.mockRestore();
       error.mockRestore();

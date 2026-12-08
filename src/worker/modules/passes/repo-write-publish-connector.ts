@@ -14,6 +14,8 @@ import type { SqlValue } from '../../platform/db.ts';
 import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
+import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { rotateGuestRow } from '../quad-codes/repo-guest.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
@@ -47,6 +49,8 @@ export interface ConnectorWrite {
   /** The sealed copy of a newly minted code and the column value it matches: written after the update. */
   scanCodeSeal?: ScanCodeSeal | null | undefined;
   scanCodeDigest?: string | undefined;
+  /** The QuadCode row of a newly minted code. */
+  quad?: PassQuadPlan | undefined;
 }
 
 /** What the connector's captured context pins on the pass row, beyond the publish snapshot. */
@@ -133,6 +137,7 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
       ...(w.rotation ? ['scan_code_rotations'] : []),
       ...(w.rotation?.rolling ? ['pass_rolling'] : []),
       ...(w.scanCodeSeal ? ['pass_scan_code_seals'] : []),
+      ...(w.quad ? ['pass_quad_codes'] : []),
     ],
   };
   const g = w.holder
@@ -182,6 +187,24 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
       w.scanCodeDigest,
       w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
       w.scanCodeSeal,
+    );
+  if (w.quad && w.scanCodeDigest)
+    rotateQuadRow(
+      g,
+      w.quad,
+      w.scanCodeDigest,
+      w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
+      ctx.clock.now(),
+    );
+  if (w.quad?.guest && w.scanCodeDigest)
+    rotateGuestRow(
+      g,
+      w.id,
+      w.quad.guest.plan,
+      w.scanCodeDigest,
+      w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
+      ctx.clock.now(),
+      w.quad.guest.from,
     );
   try {
     const result = (await g.commit())[g.indexOf(update)];

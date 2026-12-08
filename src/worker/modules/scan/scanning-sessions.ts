@@ -57,6 +57,7 @@ import {
   eventOnly,
   sessionZoneChecks,
 } from './session-zones.ts';
+import { applySettingsPatch } from './settings-patch.ts';
 
 export { startAdminSetup } from './scanning-session-admin-setup.ts';
 
@@ -188,9 +189,11 @@ export async function applyScanningSessionUpdate(
   const settings = settingsChanged
     ? savedOfflineSettings(
         ScanningSessionSettingsReadSchema.parse({
-          ...storedCustomer(row.settings),
-          ...previousSettings,
-          ...input.settings,
+          ...applySettingsPatch(
+            { ...storedCustomer(row.settings), ...previousSettings },
+            input.settings,
+            true,
+          ),
           acceptAllTemplates:
             input.accepts === undefined
               ? (previousSettings?.acceptAllTemplates ?? false)

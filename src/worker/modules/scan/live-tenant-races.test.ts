@@ -3,7 +3,8 @@ import { run } from '../../platform/db.ts';
 import { revokeSession } from '../auth/repo-sessions.ts';
 import { liveRecipient } from './live-auth.ts';
 import { liveTenantFixture } from './live-tenant-test-fixtures.ts';
-import { approveScanReleases, type ScanKit } from './test-kit.ts';
+import type { ScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 const fixture = liveTenantFixture();
 const { managedScreen, assertClosed } = fixture;

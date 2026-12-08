@@ -73,6 +73,19 @@ describe('secrets', () => {
     } as unknown as PassJson;
     expect([...hiddenFieldKeys(manifest, passJson)].sort()).toEqual(['code', 'contact', 'who']);
   });
+
+  it('hides the field bound to the pass QuadCode and offers no pass.quadCode', () => {
+    const quad = {
+      ...manifest,
+      bindings: [{ to: { field: 'quad-code' }, value: '{{pass.quadCode}}' }],
+    } as typeof manifest;
+    const passJson = {
+      generic: { auxiliaryFields: [{ key: 'quad-code', value: '[[pb-quad-code]]' }] },
+    } as unknown as PassJson;
+    expect([...hiddenFieldKeys(quad, passJson)]).toEqual(['quad-code']);
+    for (const role of ['door', 'desk', 'manager'] as const)
+      expect(scopeCatalog(manifest, role)).not.toContain('pass.quadCode');
+  });
 });
 
 describe('goals', () => {

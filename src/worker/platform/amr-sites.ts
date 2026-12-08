@@ -73,6 +73,14 @@ export const AMR_SITES: Record<string, { class: AmrSiteClass; why: string }> = {
   },
   'src/worker/modules/me/service-help.ts': { class: 'refuse', why: 'account recovery: personal' },
   'src/worker/modules/users/repo.ts': { class: 'refuse', why: 'primary email set by Polaris ID' },
+  'src/worker/modules/api-keys/service-create.ts': {
+    class: 'refuse',
+    why: 'an org:sso key is never made by an org sign-on session',
+  },
+  'src/worker/modules/api-keys/service-rotate.ts': {
+    class: 'refuse',
+    why: 'an org:sso key is never rotated by an org sign-on session',
+  },
   'src/worker/modules/api-keys/platform-key.ts': {
     class: 'refuse',
     why: 'platform keys: Polaris ID only',
@@ -84,6 +92,10 @@ export const AMR_SITES: Record<string, { class: AmrSiteClass; why: string }> = {
   'src/worker/modules/auth/repo-sessions.ts': {
     class: 'refuse',
     why: 'per-method revocation never touches org_sso; the org revoke names it with the scope',
+  },
+  'src/worker/modules/auth/repo-sessions-org-sso.ts': {
+    class: 'scoped-sql',
+    why: 'the org revoke selects org_sso sessions of one scope_org_id',
   },
   'src/worker/modules/auth/repo.ts': { class: 'refuse', why: 'primary email proof' },
   'src/worker/modules/auth/session-refusal.ts': { class: 'refuse', why: 'break-glass reason only' },

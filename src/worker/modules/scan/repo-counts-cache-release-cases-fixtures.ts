@@ -18,7 +18,8 @@ import { getScanner } from './repo-device.ts';
 import { readScannerScope } from './repo-scope.ts';
 import { bindScanningSession } from './scanning-workspace.ts';
 import { boundStaff } from './staff-binding.ts';
-import { approveScanReleases, grantScanMembership, proofedScanActor } from './test-kit.ts';
+import { grantScanMembership, proofedScanActor } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 export function registerCountsCacheReleaseCases() {
   it('does not cache after the captured admin session expires before batch assembly', async () => {

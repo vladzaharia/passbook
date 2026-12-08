@@ -92,6 +92,13 @@ export function barOthers<T extends { id: string }>(acts: T[]): T[] {
   return [...acts.filter((a) => a.id !== 'out').slice(0, 3 - out.length), ...out];
 }
 
+/** Refusals that staff settle by checking the pass themselves, then letting in. */
+export const STAFF_CHECKS: ReadonlySet<string> = new Set([
+  'check_required',
+  'offline_decide',
+  'quad_listed',
+]);
+
 /** "Check in needs a Greenlight": the held action named in the band's title; null when none is known. */
 export function approvalTitle(o: ScanOutcome): string | null {
   if (o.reason !== 'needs_approval' || !o.action?.label) return null;

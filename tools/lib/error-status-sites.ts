@@ -15,9 +15,13 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'IDEMPOTENCY_KEY_REUSED 409 modules/scan/routes-tags.ts',
   // A step that can never succeed is a 409 the workflow treats as permanent; the 502 steps retry.
   'IDENTITY_RUN_INCOMPLETE 409 modules/identities/provision-platform.ts',
+  // An upload over the byte cap is 413; a brand image the Images service cannot fit is a field error (422).
+  'IMAGE_BYTES 422 modules/orgs/branding.ts',
   // Polaris ID's own refusal is 403; PassBook's rules on a role or adopted group are conflicts (409).
   'IDP_REFUSED 403 modules/idp/errors.ts',
   'IDP_REFUSED 403 modules/idp/setup-run.ts',
+  // A screen art upload over the body cap is 413 at the route; a brand image slot over its size is a field error (422).
+  'IMAGE_BYTES 422 modules/orgs/branding.ts',
   // A run that is not in a retryable state is 409; a run id the server cannot parse is not found.
   'OPERATION_NOT_RETRYABLE 409 modules/operations/service-act.ts',
   // A missing org in the path is 404; an unknown org named in an incident's audience is a validation error (422).

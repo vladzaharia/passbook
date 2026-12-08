@@ -160,6 +160,25 @@ describe('scan store', () => {
     expect(unsure.rows.size).toBe(0);
   });
 
+  it('a PIN-request 401 keeps local scans and does not wipe', async () => {
+    const { store, api, deps, unsure } = boot();
+    unsure.rows.set('k', { entry: {} as never, scannerId: 's', input: { method: 'camera' } });
+    store.dispatch(read('AAAA1111', 0));
+    await flush();
+    api.undo.mockRejectedValueOnce(new ApiError({ status: 401, code: 'REACH_CONFIRM_REQUIRED' }));
+    deps.toFail = (e) => ({
+      error:
+        e instanceof ApiError && e.code === 'REACH_CONFIRM_REQUIRED' ? 'pin_required' : 'revoked',
+    });
+    store.dispatch({ type: 'undo', scanId: fixtureOutcome().scanId ?? '' });
+    await flush();
+    const { state } = store.getSnapshot();
+    expect(state.block).toBeNull();
+    expect(state.undo?.pin).toEqual({});
+    expect(deps.wipe).not.toHaveBeenCalled();
+    expect(unsure.rows.size).toBe(1);
+  });
+
   it('the Start tap runs the gesture ports synchronously', () => {
     const { store, calls } = boot(states.start());
     store.dispatch({ type: 'start' });

@@ -13,6 +13,7 @@ import { overlaps, paperBoxes, TICKET_SHAPE } from '../../passkit/template/paper
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { drawPaperCode } from './drawing.ts';
 import { PaperTicket } from './ticket.tsx';
 
@@ -50,7 +51,7 @@ async function sheet(
     <PaperTicket
       content={content}
       design={design}
-      code={CODE}
+      quad={DEMO_QUAD_CODE}
       mark={mark}
       drawing={drawPaperCode(toSvg, design.barcode, CODE)}
       mode={mode}
@@ -80,13 +81,13 @@ const COMBOS: [PaperKind, PaperSize][] = [
 describe('paper ticket per class and size', () => {
   it.each(COMBOS)('draws %s on %s with the print code and nothing private', async (kind, size) => {
     const { html } = await sheet(kind, size);
-    expect(html).toContain('H6K3 4V5J W3T8 34MM');
-    expect(html).toContain('494V M3W5 9W3W WK9J');
+    expect(html).toContain('H6K3 4V5J');
+    expect(html).not.toContain('W3T8');
     expect(html).not.toContain(SCAN_CODE);
     expect(html).toContain(`data-size="${size}"`);
     expect(html).toMatch(/aria-label="(Ticket|Pass|Booking|Badge|Card) for /);
     expect(html).toMatch(
-      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code H 6 K 3, 4 V 5 J, W 3 T 8, 3 4 M M, 4 9 4 V, M 3 W 5, 9 W 3 W, W K 9 J"/,
+      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code H 6 K 3 4 V 5 J"/,
     );
     // PassBook is named once in the footer, and never a second code.
     expect(html.match(/PassBook/g)).toHaveLength(1);

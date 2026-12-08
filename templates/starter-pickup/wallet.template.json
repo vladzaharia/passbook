@@ -224,6 +224,15 @@
         "prop": "altText"
       },
       "value": "{{orderNo}}"
+    },
+    {
+      "to": {
+        "field": [
+          "quad-code"
+        ]
+      },
+      "value": "{{pass.quadCode}}",
+      "omitIfEmpty": true
     }
   ],
   "display": {

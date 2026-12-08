@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "POST /api/v1/screen-art/posters new operation",
+      "class": "additive",
+      "operationId": "screen-art.postScreenArtPosters",
+      "op": "POST /api/v1/screen-art/posters",
+      "change": "new operation",
+      "note": "Uploads a poster image for the org's screens."
+    },
+    {
+      "key": "POST /api/v1/screen-art/marks new operation",
+      "class": "additive",
+      "operationId": "screen-art.postScreenArtMarks",
+      "op": "POST /api/v1/screen-art/marks",
+      "change": "new operation",
+      "note": "Uploads a mark image for the org's screens."
+    },
+    {
+      "key": "GET /api/v1/screen-art new operation",
+      "class": "additive",
+      "operationId": "screen-art.getScreenArt",
+      "op": "GET /api/v1/screen-art",
+      "change": "new operation",
+      "note": "Lists the org's stored screen art."
+    },
+    {
+      "key": "GET /api/v1/screen-art/{id}/image new operation",
+      "class": "additive",
+      "operationId": "screen-art.getScreenArtByIdImage",
+      "op": "GET /api/v1/screen-art/{id}/image",
+      "change": "new operation",
+      "note": "Returns the stored image of one screen art row."
+    },
+    {
+      "key": "PATCH /api/v1/screen-art/{id} new operation",
+      "class": "additive",
+      "operationId": "screen-art.patchScreenArtById",
+      "op": "PATCH /api/v1/screen-art/{id}",
+      "change": "new operation",
+      "note": "Renames a screen art row or moves a poster's focus."
+    },
+    {
+      "key": "DELETE /api/v1/screen-art/{id} new operation",
+      "class": "additive",
+      "operationId": "screen-art.deleteScreenArtById",
+      "op": "DELETE /api/v1/screen-art/{id}",
+      "change": "new operation",
+      "note": "Deletes a screen art row and its image."
+    }
+  ]
+}

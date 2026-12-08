@@ -122,7 +122,12 @@ export const ScreenArtMarkUploadFactsSchema = uploadFactsOf('mark');
 export const ScreenArtPosterUploadFactsSchema = uploadFactsOf('poster');
 
 /** Query of `POST /screen-art/marks`. */
-export const ScreenArtMarkUploadQuerySchema = z.strictObject({ name: ArtNameSchema });
+/** A session names the org it acts in; a key of an org uses its own. */
+const OrgQuerySchema = IdSchema.optional();
+export const ScreenArtMarkUploadQuerySchema = z.strictObject({
+  name: ArtNameSchema,
+  orgId: OrgQuerySchema,
+});
 /** An empty `fx` or `fy` is the default, not 0. */
 const FocusQuerySchema = z.preprocess(
   (value) => (value === '' || value === undefined ? FOCUS_DEFAULT : value),
@@ -131,6 +136,7 @@ const FocusQuerySchema = z.preprocess(
 /** Query of `POST /screen-art/posters`: `fx` and `fy` are the focus percent. */
 export const ScreenArtPosterUploadQuerySchema = z.strictObject({
   name: ArtNameSchema,
+  orgId: OrgQuerySchema,
   fx: FocusQuerySchema,
   fy: FocusQuerySchema,
 });
@@ -180,6 +186,7 @@ export const ScreenArtListItemSchema = ScreenArtSchema;
 export type ScreenArtListItem = ScreenArt;
 
 export const ScreenArtListQuerySchema = z.strictObject({
+  orgId: OrgQuerySchema,
   kind: ScreenArtKindSchema.optional(),
   cursor: z.string().min(1).max(200).optional(),
 });

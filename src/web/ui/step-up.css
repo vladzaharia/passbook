@@ -177,3 +177,10 @@
 .step-up-panel .body {
   gap: 1rem;
 }
+
+/* The card rides 1.5rem up under the security band, so only the lower 3rem of the 72 px band row is
+   visible. The kit centres the title in the whole row; padding its top by the overlap centres it in
+   the visible strip instead (the art keeps its seat on the row's lower edge). */
+.step-up-panel > .hosted .brand {
+  padding-top: 1.5rem;
+}

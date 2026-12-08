@@ -27,6 +27,11 @@
         "value": "One stamp per visit. A full card earns the reward."
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "One reward per full card. No cash value."

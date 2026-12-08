@@ -11,7 +11,9 @@ export type FailCode =
   | 'wrong_network'
   | 'staff_required'
   | 'pin_invalid'
-  | 'pin_locked';
+  | 'pin_locked'
+  /** A 401 that asks for the signed-in person's PIN: a step-up, never a revocation. */
+  | 'pin_required';
 
 /** Why a Manager's PIN was not taken: `triesLeft` is the lockout's own count. */
 export type PinNote =

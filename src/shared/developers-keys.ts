@@ -92,8 +92,10 @@ const isPlatformKeyScope = (s: string): s is (typeof PLATFORM_KEY_SCOPES)[number
   (PLATFORM_KEY_SCOPES as readonly string[]).includes(s);
 const isLiveOnly = (s: string) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s);
 const isTestOnly = (s: string) => (TEST_ONLY_SCOPES as readonly string[]).includes(s);
-const ORG_ONLY: readonly string[] = [
+/** Scopes that belong to one organization: the key dialog hides them for a platform key and the server refuses them. */
+export const ORG_ONLY_SCOPES: readonly string[] = [
   'org:write',
+  'org:sso',
   'wallet:write',
   'audit:read',
   'logs:read',
@@ -104,6 +106,7 @@ const ORG_ONLY: readonly string[] = [
   'data-requests:write',
   'nfc:read',
   'nfc:write',
+  'members:read',
   ...TEMPLATE_ACT_AS_SCOPES,
 ];
 
@@ -132,6 +135,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'identities:write': 'org:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
+  'org:sso': 'org:manage',
   'wallet:write': 'integrations:manage',
   'scanning:write': 'scanning:manage',
   'screen-art:write': 'scanning:manage',
@@ -171,7 +175,7 @@ export function holdableScopes(
       (kind === 'service' || s !== 'scans:write') &&
       // The Zapier key is minted by its connection's setup and bound to it, never chosen.
       s !== 'zapier:hooks' &&
-      (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
+      (kind !== 'platform' || !ORG_ONLY_SCOPES.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
       (mode === 'live' || !isLiveOnly(s)) &&
       (kind !== 'personal' || !isLiveOnly(s)) &&

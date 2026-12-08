@@ -143,7 +143,7 @@ export function applyFix(d: Draft, fix: ScanSetupFix): Draft {
         scanners: 'staff',
         staff: person
           ? d.staff.map((s) => (s === person ? { ...s, role: 'manager' } : s))
-          : [...d.staff, { id: uid('s'), name: 'Manager', role: 'manager' }],
+          : [...d.staff, { id: uid('s'), name: '', role: 'manager' }],
       };
     }
     case 'remove_place':

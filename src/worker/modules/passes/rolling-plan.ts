@@ -8,7 +8,8 @@ export async function rollingRotationPlan(
   ctx: ServiceContext,
   orgId: string,
   passId: string,
+  mode?: string,
 ): Promise<RollingSeedPlan | undefined> {
   if (!(await hasRolling(ctx.env.DB, orgId, passId))) return undefined;
-  return prepareRollingSeed(ctx, await loadKekRing(ctx.env), orgId, passId);
+  return prepareRollingSeed(ctx, await loadKekRing(ctx.env), orgId, passId, mode);
 }

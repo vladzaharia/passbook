@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdSchema, PageQuerySchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { TimeZoneSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
+import { sessionSettingsPatch } from './scan-settings-patch.ts';
 import { AdmitsSchema } from './scanners.ts';
 import {
   ScanningSessionSettingsWriteSchema,
@@ -23,7 +24,8 @@ export const UpdateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80).optional(),
   timeZone: TimeZoneSchema.optional(),
   accepts: AdmitsSchema.nullable().optional(),
-  settings: ScanningSessionSettingsWriteSchema.partial().optional(),
+  /** A key set to `null` is removed (Screen keys only): the session follows its parent for it again. */
+  settings: sessionSettingsPatch(ScanningSessionSettingsWriteSchema).optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
   status: ScanningSessionStatusSchema.optional(),

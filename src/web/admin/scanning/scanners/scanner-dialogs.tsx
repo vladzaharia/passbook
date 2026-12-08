@@ -26,9 +26,12 @@ export function PairDialog({ scanner, onClose }: Props) {
   const said = useRef(false);
   const [pairing, setPairing] = useState<Pairing>();
   const make = useNewPairing(scanner?.id ?? '');
+  // One mint per open: strict mode runs the effect twice, and a second concurrent mint loses to the first (409).
+  const minting = useRef(false);
   const ask = scanner?.status === 'paired' && !confirmed;
   useEffect(() => {
-    if (!scanner || ask || pairing || make.isPending || make.isError) return;
+    if (!scanner || ask || pairing || minting.current || make.isPending || make.isError) return;
+    minting.current = true;
     make.mutateAsync().then(setPairing, (cause: unknown) => {
       toast.error(cause, 'Could not make a code');
       onClose();
@@ -36,6 +39,7 @@ export function PairDialog({ scanner, onClose }: Props) {
   }, [scanner, ask, pairing, make, onClose]);
   const close = () => {
     said.current = false;
+    minting.current = false;
     setConfirmed(false);
     setPairing(undefined);
     make.reset();

@@ -1,5 +1,6 @@
 import { UserRound } from 'lucide-react';
 import { SCAN_STAFF_COPY as COPY } from '../../../shared/copy/scan-staff.ts';
+import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
@@ -65,6 +66,9 @@ export function StaffPinPad({
       <div className="min-h-[3.5rem]">
         {error ? <Callout tone="danger">{error}</Callout> : null}
       </div>
+      <Button type="button" variant="ghost" disabled={busy} onClick={onName}>
+        {COPY.byName}
+      </Button>
     </div>
   );
 }

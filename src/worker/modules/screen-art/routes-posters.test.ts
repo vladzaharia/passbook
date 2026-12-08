@@ -27,8 +27,8 @@ vi.mock('../../platform/auth.ts', async (original) => ({
     await next();
   },
 }));
-const authority = vi.fn(async (_c: unknown, auth: { roles?: string[] }) => {
-  if (!auth.roles?.includes('manager'))
+const authority = vi.fn(async (_c: unknown, auth: { roles?: string[]; kind?: string }) => {
+  if (auth.kind !== 'api_key' && !auth.roles?.includes('manager'))
     throw Object.assign(new Error('no'), { status: 403, code: 'FORBIDDEN' });
 });
 vi.mock('../passes/http.ts', async (original) => ({
