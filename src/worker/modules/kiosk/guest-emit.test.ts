@@ -6,8 +6,10 @@ import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { subjectExportKey, writeSubjectExport } from '../data-requests/export.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
+import { EXPORT_ENTITIES, exportPage } from '../org-lifecycle/repo-export.ts';
 import { createPassRow } from '../passes/create.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { startCredentialTransfer } from '../passes/credential-transfer.ts';
@@ -432,11 +434,56 @@ describe('guest code canary: transfer and conversion', () => {
          pass_json = replace(pass_json, ?, ?) WHERE pass_id = ?`,
       [code, GUEST_CODE_SENTINEL, code, pass.id],
     );
+    // The code also sits in a pending copy, spaced, and in the version history in lower case.
+    await run(kit.env.DB, 'UPDATE passes SET pending_pass_json = ? WHERE id = ?', [
+      JSON.stringify({ note: `code ${code.slice(0, 4)} ${code.slice(4)}` }),
+      pass.id,
+    ]);
     await run(
       kit.env.DB,
-      "DELETE FROM settings WHERE scope = 'system' AND key = 'passes.guestQuadLegacyDone'",
+      "UPDATE pass_versions SET pass_json = json_set(pass_json, '$.note', ?) WHERE pass_id = ?",
+      [code.toLowerCase(), pass.id],
+    );
+    await run(
+      kit.env.DB,
+      "DELETE FROM settings WHERE scope = 'system' AND key IN ('passes.guestQuadLegacyDone', 'passes.guestQuadLegacyCursor')",
     );
     await convertGuestLegacy(createJobContext(kit.env, 'test', { clock: kit.clock }));
     await expectNotStored([code]);
+  });
+});
+
+describe('guest code in exports', () => {
+  async function stored(passId: string) {
+    const row = await first<{ personalization: string }>(
+      kit.env.DB,
+      'SELECT personalization FROM passes WHERE id = ?',
+      [passId],
+    );
+    return JSON.parse(row?.personalization ?? '{}') as Record<string, unknown>;
+  }
+
+  it('writes an empty field, never the mark, in the organization export', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    expect((await stored(pass.id)).memberNo).toBe(GUEST_CODE_SENTINEL);
+    const entity = EXPORT_ENTITIES.find((e) => e.name === 'passes');
+    if (!entity) throw new Error('Missing passes entity');
+    const { rows } = await exportPage(kit.env.DB, entity, pass.orgId, 0, 1000);
+    const mine = rows.find((r) => r.id === pass.id);
+    expect(mine).toBeDefined();
+    expect(String(mine?.personalization)).not.toContain(GUEST_CODE_SENTINEL);
+    expect(JSON.parse(String(mine?.personalization)).memberNo).toBe('');
+  });
+
+  it('writes an empty field, never the mark, in a subject export', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    await writeSubjectExport(kit.ctx, pass.orgId, 'req-guest-export', [pass.id]);
+    const object = await kit.env.BUCKET.get(subjectExportKey(pass.orgId, 'req-guest-export'));
+    const text = await (object as R2ObjectBody).text();
+    expect(text).not.toContain(GUEST_CODE_SENTINEL);
+    const body = JSON.parse(text) as {
+      passes: Array<{ id: string; personalization: Record<string, unknown> }>;
+    };
+    expect(body.passes.find((p) => p.id === pass.id)?.personalization.memberNo).toBe('');
   });
 });

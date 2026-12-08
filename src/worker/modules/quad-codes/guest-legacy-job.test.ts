@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import type { Logger } from '../../platform/log.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { mintGuest } from '../kiosk/guest-test-fixtures.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { convertGuestLegacy, GUEST_LEGACY_DONE } from './guest-legacy-job.ts';
+import { convertGuestLegacy, GUEST_LEGACY_CURSOR, GUEST_LEGACY_DONE } from './guest-legacy-job.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -23,8 +24,59 @@ const db = () => kit.env.DB;
 const flag = () =>
   first(db(), "SELECT value FROM settings WHERE scope = 'system' AND key = ?", [GUEST_LEGACY_DONE]);
 const resetFlag = () =>
-  run(db(), "DELETE FROM settings WHERE scope = 'system' AND key = ?", [GUEST_LEGACY_DONE]);
-const jobCtx = (env = kit.env) => createJobContext(env, 'test', { clock: kit.clock });
+  run(db(), "DELETE FROM settings WHERE scope = 'system' AND key IN (?, ?)", [
+    GUEST_LEGACY_DONE,
+    GUEST_LEGACY_CURSOR,
+  ]);
+const logged: Array<{ level: string; event: string; data?: Record<string, unknown> }> = [];
+const logger = (): Logger => {
+  const at = (level: string) => (event: string, data?: Record<string, unknown>) => {
+    logged.push({ level, event, data });
+  };
+  const log: Logger = {
+    debug: at('debug'),
+    info: at('info'),
+    warn: at('warn'),
+    error: at('error'),
+    child: () => log,
+  };
+  return log;
+};
+const jobCtx = (env = kit.env) =>
+  createJobContext(env, 'test', { clock: kit.clock, log: logger() });
+
+/** An env whose first read of version JSON runs `after` once it has returned (a change between select and commit). */
+function racingEnv(after: () => Promise<unknown>) {
+  let fired = false;
+  const env = {
+    ...kit.env,
+    DB: new Proxy(kit.env.DB, {
+      get(target, key) {
+        const value = Reflect.get(target, key, target);
+        if (key !== 'prepare') return typeof value === 'function' ? value.bind(target) : value;
+        return (sql: string) => {
+          const statement = target.prepare(sql);
+          if (!sql.includes('FROM pass_versions') || !sql.includes('pass_json') || fired)
+            return statement;
+          const bind = statement.bind.bind(statement);
+          statement.bind = (...args: unknown[]) => {
+            const bound = bind(...args);
+            const all = bound.all.bind(bound);
+            bound.all = (async () => {
+              const result = await all();
+              fired = true;
+              await after();
+              return result;
+            }) as typeof bound.all;
+            return bound;
+          };
+          return statement;
+        };
+      },
+    }),
+  } as typeof kit.env;
+  return { env, fired: () => fired };
+}
 
 /** Puts `value` in the pass's input and its versions' input and JSON, as the earlier writers left it. */
 async function plant(passId: string, value: string) {
@@ -182,42 +234,125 @@ describe('convertGuestLegacy', () => {
   it('refuses a pass that changed between select and commit, then converts it', async () => {
     await resetFlag();
     const { pass, code } = await legacyGuestPass();
-    let bumped = false;
-    const racing = {
-      ...kit.env,
-      DB: new Proxy(kit.env.DB, {
-        get(target, key) {
-          const value = Reflect.get(target, key, target);
-          if (key !== 'prepare') return typeof value === 'function' ? value.bind(target) : value;
-          return (sql: string) => {
-            const statement = target.prepare(sql);
-            if (!sql.includes('FROM pass_versions') || !sql.includes('pass_json') || bumped)
-              return statement;
-            const bind = statement.bind.bind(statement);
-            statement.bind = (...args: unknown[]) => {
-              const bound = bind(...args);
-              const all = bound.all.bind(bound);
-              bound.all = (async () => {
-                const result = await all();
-                bumped = true;
-                await run(target, 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [
-                  pass.id,
-                ]);
-                return result;
-              }) as typeof bound.all;
-              return bound;
-            };
-            return statement;
-          };
-        },
-      }),
-    } as typeof kit.env;
-    await convertGuestLegacy(jobCtx(racing));
-    expect(bumped).toBe(true);
+    const race = racingEnv(() =>
+      run(db(), 'UPDATE passes SET row_version = row_version + 1 WHERE id = ?', [pass.id]),
+    );
+    await convertGuestLegacy(jobCtx(race.env));
+    expect(race.fired()).toBe(true);
     expect(await texts(pass.id)).toContain(code);
     expect(await flag()).toBeNull();
     await convertGuestLegacy(jobCtx());
     expect(await texts(pass.id)).not.toContain(code);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('refuses the mark when the live row was retired after the plan, then empties the code', async () => {
+    await resetFlag();
+    const { pass, code } = await legacyGuestPass();
+    const race = racingEnv(() =>
+      run(
+        db(),
+        "UPDATE pass_quad_codes SET retired_at = 1 WHERE pass_id = ? AND source = 'guest' AND retired_at IS NULL",
+        [pass.id],
+      ),
+    );
+    await convertGuestLegacy(jobCtx(race.env));
+    expect(race.fired()).toBe(true);
+    expect(await texts(pass.id)).toContain(code);
+    expect(await flag()).toBeNull();
+    await convertGuestLegacy(jobCtx());
+    expect(await texts(pass.id)).not.toContain(code);
+    expect(await texts(pass.id)).not.toContain(GUEST_CODE_SENTINEL);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('removes the code from stored text however it was written', async () => {
+    await resetFlag();
+    const { pass, code } = await legacyGuestPass();
+    const half = Math.floor(code.length / 2);
+    const forms = [
+      code.toLowerCase(),
+      `${code.slice(0, half)} ${code.slice(half)}`,
+      `${code.slice(0, half)}-${code.slice(half)}`.toLowerCase(),
+      `${code.slice(0, half)}\u2011${code.slice(half)}`,
+    ];
+    await run(db(), 'UPDATE passes SET pending_pass_json = ? WHERE id = ?', [
+      JSON.stringify({ note: `code ${forms[1]} here` }),
+      pass.id,
+    ]);
+    await run(
+      db(),
+      `UPDATE pass_versions SET pass_json = json_set(pass_json, '$.a', ?, '$.b', ?, '$.c', ?)
+       WHERE pass_id = ?`,
+      [forms[0], forms[2], forms[3], pass.id],
+    );
+    await convertGuestLegacy(jobCtx());
+    const after = await texts(pass.id);
+    for (const form of forms) expect(after.toLowerCase()).not.toContain(form.toLowerCase());
+    expect(after.replace(/[\s-]/g, '').toLowerCase()).not.toContain(code.toLowerCase());
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('scrubs text left under the key an earlier template version used', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await renamedTemplateVersion('renamed-current', 'prevNo');
+    await oldVersion(pass.id, 'renamed-current', 'prevNo', 'KEPTOLD1');
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.prevNo', 'KEPTCUR1') WHERE id = ?",
+      [pass.id],
+    );
+    await convertGuestLegacy(jobCtx());
+    expect(await texts(pass.id)).not.toContain('KEPTCUR1');
+    expect(await texts(pass.id)).not.toContain('KEPTOLD1');
+  });
+
+  it('skips a template version whose guest field is not a plain name, and still converts others', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await renamedTemplateVersion('quoted-field', 'bad"No');
+    await oldVersion(pass.id, 'quoted-field', 'memberNo', 'QUOTED12');
+    const other = await legacyGuestPass();
+    await convertGuestLegacy(jobCtx());
+    expect(await texts(other.pass.id)).not.toContain(other.code);
+    expect(await flag()).not.toBeNull();
+  });
+
+  it('counts an unreadable pass once, finishes and reports the count', async () => {
+    await resetFlag();
+    const { pass } = await legacyGuestPass();
+    await run(db(), "UPDATE pass_versions SET pass_json = 'not json' WHERE pass_id = ?", [pass.id]);
+    logged.length = 0;
+    const ctx = jobCtx();
+    await convertGuestLegacy(ctx);
+    expect(await flag()).not.toBeNull();
+    const reports = logged.filter((l) => l.event === 'passes.guest_legacy_unreadable');
+    expect(reports).toHaveLength(1);
+    expect(reports[0]?.data?.count).toBeGreaterThanOrEqual(1);
+    expect(JSON.stringify(logged)).not.toContain(pass.id);
+    await run(
+      db(),
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
+      [pass.id],
+    );
+  });
+
+  it('resumes from the saved position and keeps the count between runs', async () => {
+    await resetFlag();
+    const first = await legacyGuestPass();
+    const second = await legacyGuestPass();
+    const [low, high] = [first.pass.id, second.pass.id].sort() as [string, string];
+    await run(
+      db(),
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, 1)",
+      [GUEST_LEGACY_CURSOR, JSON.stringify({ after: low, unreadable: 3, retry: 0 })],
+    );
+    await convertGuestLegacy(jobCtx());
+    const converted = async (id: string) =>
+      !(await texts(id)).includes(id === first.pass.id ? first.code : second.code);
+    expect(await converted(high)).toBe(true);
+    expect(await converted(low)).toBe(false);
     expect(await flag()).not.toBeNull();
   });
 });

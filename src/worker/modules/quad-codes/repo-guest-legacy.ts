@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import { all, first, stmt } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -13,20 +14,40 @@ type Db = D1Database;
 
 export { commitConversions };
 
-const FIELD_OF = (manifest: string) => `json_extract(${manifest}, '$.scan.roles.guestCode')`;
+const RAW_FIELD = (manifest: string) => `json_extract(${manifest}, '$.scan.roles.guestCode')`;
+/** A template version's guest field: NULL when it has none or a name that is not a plain identifier (it would break the JSON path). */
+const FIELD_OF = (manifest: string) =>
+  `(CASE WHEN typeof(${RAW_FIELD(manifest)}) = 'text' AND ${RAW_FIELD(manifest)} GLOB '[A-Za-z0-9_]*'
+     AND ${RAW_FIELD(manifest)} NOT GLOB '*[^A-Za-z0-9_]*' THEN ${RAW_FIELD(manifest)} END)`;
+/** The template versions a pass has used: its current one and those of its unpurged history. */
+const USED_VERSION = `(tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
+    OR tv.version IN (SELECT pv2.template_version FROM pass_versions pv2 WHERE pv2.pass_id = q.id AND pv2.purged_at IS NULL))`;
 /** True when the input in `column` holds text in the guest field `field` that is neither empty nor the mark. */
 const plain = (column: string, field: string) =>
   `(json_type(${column}, '$."' || ${field} || '"') = 'text' AND json_extract(${column}, '$."' || ${field} || '"') NOT IN ('', '${GUEST_CODE_SENTINEL}'))`;
 
-/** A pass whose input, or an unpurged version's, holds text in the guest field of its own template version. */
-const DIRTY = `passes q WHERE (EXISTS (
-    SELECT 1 FROM template_versions tv WHERE tv.template_id = q.template_id
-      AND tv.version = COALESCE(q.template_version, (SELECT t.active_version FROM templates t WHERE t.id = q.template_id))
-      AND ${FIELD_OF('tv.manifest')} IS NOT NULL AND ${plain('q.personalization', FIELD_OF('tv.manifest'))})
-  OR EXISTS (
-    SELECT 1 FROM pass_versions pv JOIN template_versions vt ON vt.template_id = q.template_id AND vt.version = pv.template_version
-    WHERE pv.pass_id = q.id AND pv.purged_at IS NULL
-      AND ${FIELD_OF('vt.manifest')} IS NOT NULL AND ${plain('pv.personalization', FIELD_OF('vt.manifest'))}))`;
+/**
+ * A pass whose input, or an unpurged version's, holds text in the guest field of any template version the pass
+ * has used (a renamed field leaves text under its old key).
+ */
+const DIRTY = `passes q WHERE EXISTS (
+    SELECT 1 FROM template_versions tv
+    WHERE tv.template_id = q.template_id AND ${FIELD_OF('tv.manifest')} IS NOT NULL AND ${USED_VERSION}
+      AND (${plain('q.personalization', FIELD_OF('tv.manifest'))} OR EXISTS (
+        SELECT 1 FROM pass_versions pv WHERE pv.pass_id = q.id AND pv.purged_at IS NULL
+          AND ${plain('pv.personalization', FIELD_OF('tv.manifest'))})))`;
+
+/** The guest fields of the template versions a pass has used, plain identifiers only. */
+export async function guestFieldsOf(db: Db, orgId: string, passId: string): Promise<string[]> {
+  const rows = await all<{ field: string }>(
+    db,
+    `SELECT DISTINCT ${FIELD_OF('tv.manifest')} AS field FROM passes q
+     JOIN template_versions tv ON tv.template_id = q.template_id
+     WHERE q.id = ? AND q.org_id = ? AND ${FIELD_OF('tv.manifest')} IS NOT NULL AND ${USED_VERSION}`,
+    [passId, orgId],
+  );
+  return rows.map((r) => r.field);
+}
 
 export async function dirtyGuestPage(db: Db, after: string, limit: number): Promise<string[]> {
   const rows = await all<{ id: string }>(
@@ -81,30 +102,20 @@ export async function readGuestPass(db: Db, id: string): Promise<GuestPassRow | 
 
 export interface VersionTexts {
   version: number;
-  /** The guest field of this version's own template version, null when it has none. */
-  field: string | null;
   personalization: string;
   json: string | null;
 }
 
-export async function versionTexts(db: Db, passId: string): Promise<VersionTexts[]> {
-  const rows = await all<{
-    version: number;
-    personalization: string;
-    pass_json: string | null;
-    field: string | null;
-  }>(
+export async function versionTexts(db: Db, orgId: string, passId: string): Promise<VersionTexts[]> {
+  const rows = await all<{ version: number; personalization: string; pass_json: string | null }>(
     db,
-    `SELECT pv.version, pv.personalization, pv.pass_json, ${FIELD_OF('vt.manifest')} AS field
-     FROM pass_versions pv
-     JOIN passes q ON q.id = pv.pass_id
-     LEFT JOIN template_versions vt ON vt.template_id = q.template_id AND vt.version = pv.template_version
-     WHERE pv.pass_id = ? AND pv.purged_at IS NULL ORDER BY pv.version`,
-    [passId],
+    `SELECT pv.version, pv.personalization, pv.pass_json
+     FROM pass_versions pv JOIN passes q ON q.id = pv.pass_id
+     WHERE pv.pass_id = ? AND q.org_id = ? AND pv.purged_at IS NULL ORDER BY pv.version`,
+    [passId, orgId],
   );
   return rows.map((r) => ({
     version: r.version,
-    field: r.field,
     personalization: r.personalization,
     json: r.pass_json,
   }));
@@ -115,6 +126,8 @@ export interface GuestConversionPlan {
   orgId: string;
   mode: Mode;
   rowVersion: number;
+  /** Whether the pass had a live guest row when the mark-or-empty choice was made; the write refuses if that changed. */
+  live: boolean;
   personalization: string;
   pendingPassJson: string | null;
   versions: VersionTexts[];
@@ -122,7 +135,8 @@ export interface GuestConversionPlan {
 
 /**
  * The pass's input and texts rewritten in one transaction. The version rewrites run first and land only while
- * the pass is as read; the grant then refuses the whole batch when the row changed.
+ * the pass is as read (its row version, tenant and live guest row); the grant then refuses the whole batch
+ * when the row changed.
  */
 export function prepareGuestConversion(
   ctx: ServiceContext,
@@ -143,6 +157,13 @@ export function prepareGuestConversion(
       ...(plan.pendingPassJson === null ? {} : { pending_pass_json: plan.pendingPassJson }),
     },
     where: { id: plan.passId, row_version: plan.rowVersion },
+    when: [
+      (plan.live ? exists : notExists)('pass_quad_codes', {
+        pass_id: plan.passId,
+        source: 'guest',
+        retired_at: null,
+      }),
+    ],
     require: 'one',
   });
   const before = plan.versions.map((v) =>
@@ -150,8 +171,23 @@ export function prepareGuestConversion(
       db,
       `UPDATE pass_versions SET personalization = ?, pass_json = ?
        WHERE pass_id = ? AND version = ? AND purged_at IS NULL
-         AND EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.row_version = ?)`,
-      [v.personalization, v.json, plan.passId, v.version, plan.passId, plan.rowVersion],
+         AND EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.row_version = ? AND p.org_id = ? AND p.mode = ?)
+         AND (EXISTS (SELECT 1 FROM pass_quad_codes c WHERE c.pass_id = ? AND c.org_id = ? AND c.mode = ?
+           AND c.source = 'guest' AND c.retired_at IS NULL)) = ?`,
+      [
+        v.personalization,
+        v.json,
+        plan.passId,
+        v.version,
+        plan.passId,
+        plan.rowVersion,
+        plan.orgId,
+        plan.mode,
+        plan.passId,
+        plan.orgId,
+        plan.mode,
+        plan.live ? 1 : 0,
+      ],
     ),
   );
   return { grant: g, before };
@@ -162,18 +198,49 @@ const NONE_LEFT: Check = {
   ok: () => `NOT EXISTS (SELECT 1 FROM ${DIRTY})`,
 };
 
-/** Records the finish, only while no pass or version holds text in a guest field. False when the check refuses. */
-export async function markGuestLegacyDone(ctx: ServiceContext, doneKey: string): Promise<boolean> {
+/**
+ * Records the finish. Unless `leftover` (unreadable passes were counted and reported), only while no pass or
+ * version holds text in a guest field. False when the check refuses.
+ */
+export async function markGuestLegacyDone(
+  ctx: ServiceContext,
+  doneKey: string,
+  leftover = false,
+): Promise<boolean> {
+  return writeSystem(ctx, doneKey, true, leftover ? [] : [NONE_LEFT]);
+}
+
+/** Saves where the job stopped (`after`) and what it has counted, so the next run resumes there. */
+export async function saveGuestLegacyCursor(
+  ctx: ServiceContext,
+  key: string,
+  cursor: GuestLegacyCursor,
+): Promise<void> {
+  await writeSystem(ctx, key, cursor, []);
+}
+
+export interface GuestLegacyCursor {
+  after: string;
+  unreadable: number;
+  retry: number;
+}
+
+async function writeSystem(
+  ctx: ServiceContext,
+  key: string,
+  value: unknown,
+  checks: Check[],
+): Promise<boolean> {
   const g = jobGrant(ctx, {
     purpose: 'platform.job.passes.guest_legacy',
     job: 'passes.guest_legacy',
-    target: doneKey,
-    checks: [NONE_LEFT],
+    target: key,
+    checks,
   });
   g.upsert(
     'settings',
     ['scope', 'key', 'value', 'updated_at'],
-    ['system', doneKey, 'true', ctx.clock.now()],
+    ['system', key, JSON.stringify(value), ctx.clock.now()],
     { update: ['value', 'updated_at'] },
   );
   try {
