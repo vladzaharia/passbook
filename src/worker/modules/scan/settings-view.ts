@@ -89,7 +89,7 @@ function servesDevice(
       orgId,
       kind,
       code: 'SCREEN_SERVES_FAILED',
-      error,
+      errorName: error instanceof Error ? error.name : typeof error,
     });
     return false;
   }
