@@ -54,6 +54,7 @@ function ArtDrop({ slot }: { slot: (typeof ART_SLOTS)[number] }) {
       warning={soft}
       onFile={(f) => void take(f)}
       action={current ? 'Replace' : 'Add'}
+      /* the row's data-tour={'dz-stamp-art-slot'}, passed as tour */
       tour={slot.slot === 'filled' ? 'dz-stamp-art-slot' : undefined}
       trailing={
         current && slot.optional ? (
