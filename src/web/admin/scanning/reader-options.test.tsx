@@ -65,10 +65,7 @@ describe('Opening and saving keeps reader nfc', () => {
   });
 
   it('in a scanner', () => {
-    const d = draftOf({
-      ...(managedSession as never),
-      settings: { ...managedSession.settings, reader: 'nfc' },
-    } as never);
+    const d = draftOf(nfcSession as never);
     expect(d.reader).toBe('nfc');
     expect(settingsOf(d)).toMatchObject({ reader: 'nfc' });
   });
