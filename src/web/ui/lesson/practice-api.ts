@@ -13,6 +13,7 @@ const at = (path: string, orgId: string) => `${BASE}${path}?orgId=${encodeURICom
 
 /** One kit call at a time: two chapters, or a remounted panel, naming one piece must not build it twice. */
 let kitQueue: Promise<unknown> = Promise.resolve();
+const inFlight = new Map<string, Promise<Record<string, string>>>();
 
 async function postKit(
   orgId: string,
@@ -36,12 +37,19 @@ export const kitRetry = {
   sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
 };
 
-/** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
+/**
+ * The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts.
+ * The same ask made while one is running shares it: the dev build starts a lesson twice (StrictMode),
+ * and two builds of one template race on its name.
+ */
 export function makeKit(
   orgId: string,
   lessonId: string,
   pieces: readonly string[],
 ): Promise<Record<string, string>> {
+  const key = `${orgId}|${lessonId}|${pieces.join(',')}`;
+  const running = inFlight.get(key);
+  if (running) return running;
   // A concurrent build may not have written its row yet; one retry then finds it.
   const once = () =>
     postKit(orgId, lessonId, pieces).catch((error: unknown) =>
@@ -49,9 +57,10 @@ export function makeKit(
         ? kitRetry.sleep(kitRetry.delayMs).then(() => postKit(orgId, lessonId, pieces))
         : Promise.reject(error),
     );
-  const made = kitQueue.then(once);
+  const made = kitQueue.then(once).finally(() => inFlight.delete(key));
   // The caller sees this call's failure; the next call starts regardless.
   kitQueue = made.catch(() => undefined);
+  inFlight.set(key, made);
   return made;
 }
 
