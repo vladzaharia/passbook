@@ -1,3 +1,4 @@
+import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { GroupSpec } from '../../../shared/contracts/scan-settings-view.ts';
 import {
   appearanceOf,
@@ -28,8 +29,10 @@ export function defaultFor(spec: GroupSpec, role: Role): unknown {
       return resultFrameOf(null, undefined);
     case 'arrangement':
       return 'auto';
-    case 'sound':
     case 'photo':
+      // The door shows photos unless the setting is false.
+      return ScannerSettingsSchema.parse(DEFAULT_SETTINGS).showPhoto !== false;
+    case 'sound':
     case 'hardLimit':
     case 'acceptAllTemplates':
       return false;

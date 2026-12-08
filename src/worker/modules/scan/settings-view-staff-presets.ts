@@ -9,6 +9,7 @@ import { galleryIds } from '../../../shared/contracts/scan-settings-view.ts';
 import { arrangementKeyOrAuto } from '../../../shared/scan-arrangements.ts';
 import { presetReplaces } from '../../../shared/scan-device-presets.ts';
 import { PRESET_SPECS } from '../../../shared/scan-setup-presets.ts';
+import { CREATION_SETTINGS } from './scanning-session-insert.ts';
 import { valueAt } from './settings-view-staff-resolve.ts';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -33,9 +34,9 @@ function arrangementPreset(
 }
 
 /**
- * The look gallery stores no preset id, so the id is inferred from the values stored at this level:
- * the preset whose replaced groups all match, else the one matching the largest share, then the most groups (gallery order breaks a tie),
- * the latter marked edited. A preset that fills nothing, or matches no group, is never inferred.
+ * The look gallery stores no preset id until S5 stamps one, so a preset is inferred only when every group it
+ * replaces holds exactly its value at this level and at least one of those values is a real choice, not what
+ * creation stored. Anything else reads as no preset. An inferred preset is never `edited`; that needs the stamp.
  */
 function lookPreset(
   kind: ScreenKind,
@@ -43,31 +44,30 @@ function lookPreset(
   specs: readonly GroupSpec[],
   groups: readonly SettingsGroupView[],
 ): SettingsPresetView | null {
-  const ids = galleryIds(kind, 'look');
-  let best: { id: string; matched: number; total: number } | null = null;
-  for (const [id, spec] of Object.entries(PRESET_SPECS)) {
-    if (!spec.fills || !ids?.includes(id)) continue;
+  let best: { id: string; size: number } | null = null;
+  for (const id of galleryIds(kind, 'look') ?? []) {
+    const spec = PRESET_SPECS[id];
+    if (!spec?.fills) continue;
     const expected = presetReplaces(spec, level).flatMap((key) => {
       const paths = specs.find((s) => s.key === key)?.paths;
       const value = paths ? valueAt(spec.more, paths) : undefined;
-      return value === undefined ? [] : [[key, value] as const];
+      return paths && value !== undefined ? [{ key, paths, value }] : [];
     });
     if (expected.length === 0) continue;
-    const matched = expected.filter(([key, value]) => {
+    const exact = expected.every(({ key, value }) => {
       const group = groups.find((g) => g.key === key);
       return group?.source === level && same(group.value, value);
-    }).length;
-    const better =
-      !best ||
-      matched / expected.length > best.matched / best.total ||
-      (matched / expected.length === best.matched / best.total && matched > best.matched);
-    if (matched > 0 && better) best = { id, matched, total: expected.length };
+    });
+    const chosen = expected.some(
+      ({ paths, value }) => !same(valueAt(CREATION_SETTINGS, paths), value),
+    );
+    if (exact && chosen && (!best || expected.length > best.size))
+      best = { id, size: expected.length };
   }
-  if (!best) return null;
-  return { gallery: 'look', id: best.id, source: level, edited: best.matched < best.total };
+  return best ? { gallery: 'look', id: best.id, source: level, edited: false } : null;
 }
 
-/** The presets a sheet shows, one per gallery its level sets; `edited` is always a diff, never stored. */
+/** The presets a sheet shows, one per gallery its level sets; `edited` is a diff for arrangement; look presets are never edited. */
 export function presetsFor(
   kind: ScreenKind,
   level: Level,

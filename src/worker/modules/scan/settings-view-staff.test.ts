@@ -11,7 +11,9 @@ import { ARRANGEMENT_KEYS } from '../../../shared/scan-arrangements.ts';
 import { scanSettingsGroups } from '../../../shared/scan-settings-groups.ts';
 import { first, run } from '../../platform/db.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
+import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
+import { effectiveSessionSettings } from './scanning-session-dto.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { operatorSettingsHandler, scannerSettingsHandler } from './settings-view-staff.ts';
 
@@ -105,6 +107,24 @@ describe('scanner and operator settings view', () => {
       parentValue: 'dark',
     });
     expect(group(dev, 'direction')).toMatchObject({ source: 'session', value: 'out' });
+  });
+
+  it('defaults the photo to what the door applies', async () => {
+    const { kit } = fixture;
+    const { session } = await setup('Photo');
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET settings = ? WHERE id = ?', [
+      '{}',
+      session.id,
+    ]);
+    const row = await first<ScanningSessionRow>(
+      kit.env.DB,
+      'SELECT * FROM scanning_sessions WHERE id = ?',
+      [session.id],
+    );
+    const door = row ? effectiveSessionSettings(row) : null;
+    const photo = group(await view(`kind=scanner&level=session&sessionId=${session.id}`), 'photo');
+    expect(photo).toMatchObject({ source: 'default', value: door?.showPhoto !== false });
+    expect(photo.value).toBe(true);
   });
 
   it('shows the setup row as source setup and arrangement as the preset', async () => {
@@ -272,7 +292,7 @@ describe('scanner and operator settings view', () => {
     expect(group(sess, 'identify')).toMatchObject({ source: 'default', value: 'off' });
     expect(group(sess, 'camera')).toMatchObject({ source: 'default', value: 'on' });
     expect(group(sess, 'approvals')).toMatchObject({ source: 'default', value: 'managers' });
-    expect(group(sess, 'photo')).toMatchObject({ source: 'default', value: false });
+    expect(group(sess, 'photo')).toMatchObject({ source: 'default', value: true });
     expect(group(sess, 'flow')).toMatchObject({ source: 'default', value: 'auto' });
     expect(group(sess, 'monitorAudience')).toMatchObject({ source: 'default', value: 'public' });
     const dev = await view(
@@ -281,7 +301,6 @@ describe('scanner and operator settings view', () => {
     expect(group(dev, 'appearance')).toMatchObject({ source: 'default', value: 'system' });
     expect(group(dev, 'arrangement')).toMatchObject({ source: 'default', value: 'auto' });
     expect(group(dev, 'appearance').parentValue).toBe('system');
-    expect(kit.org.id).toBeTruthy();
   });
 
   it('lets a null result frame follow the org, and reads each level at its own path', async () => {
@@ -356,7 +375,6 @@ describe('scanner and operator settings view', () => {
   });
 
   it('omits the tags group while the platform tag switch is off', async () => {
-    const { kit } = fixture;
     const { session } = await setup('Tags');
     const at = () => view(`kind=scanner&level=session&sessionId=${session.id}`);
     expect((await at()).groups.map((g) => g.key)).toContain('tags');
@@ -377,7 +395,6 @@ describe('scanner and operator settings view', () => {
       });
     }
     expect((await at()).groups.map((g) => g.key)).toContain('tags');
-    expect(kit.org.id).toBeTruthy();
   });
 
   it('refuses stored JSON it cannot read', async () => {
@@ -405,7 +422,7 @@ describe('scanner and operator settings view', () => {
     expect(res.status).toBe(404);
   });
 
-  it('infers the look preset from the stored values and diffs edited against it', async () => {
+  it('infers a look preset only from an exact stored match, never from creation defaults', async () => {
     const { kit } = fixture;
     const { session } = await setup('Presets');
     const at = () => view(`kind=scanner&level=session&sessionId=${session.id}`);
@@ -414,17 +431,21 @@ describe('scanner and operator settings view', () => {
         JSON.stringify(settings),
         session.id,
       ]);
+    expect((await at()).presets.find((p) => p.gallery === 'look')).toBeUndefined();
     await store({});
     expect((await at()).presets).toEqual([]);
     await store({ checkIn: { mode: 'single' }, lookup: true });
     expect((await at()).presets).toEqual([
       { gallery: 'look', id: 'pickup', source: 'session', edited: false },
     ]);
-    await store({ checkIn: { mode: 'unlimited' }, lookup: true });
-    const edited = (await at()).presets.find((p) => p.gallery === 'look');
-    expect(edited).toMatchObject({ source: 'session', edited: true });
-    await store({});
+    await store({ checkIn: { mode: 'single' } });
+    expect((await at()).presets).toEqual([
+      { gallery: 'look', id: 'gates', source: 'session', edited: false },
+    ]);
+    await store({ checkIn: { mode: 'daily' }, lookup: true });
     expect((await at()).presets).toEqual([]);
+    await store({ checkIn: { mode: 'unlimited' }, lookup: true });
+    expect((await at()).presets.find((p) => p.gallery === 'look')).toBeUndefined();
   });
 
   it('shows the operator the same groups under its own kind', async () => {
