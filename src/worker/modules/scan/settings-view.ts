@@ -8,11 +8,7 @@ import {
   type SettingsView,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import {
-  isCustomerRole,
-  isKioskRole,
-  isStaffDeviceRole,
-} from '../../../shared/scan-roles.ts';
+import { isCustomerRole, isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
 import {
   AppError,
