@@ -133,7 +133,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Practice kit (0540): per org, written by the practice kit service only.
   'scan_practice_kits',
   'scan_practice_passes',
-  // Staff kit setup (0569): per org and session, written by the training setup service only.
+  // Staff kit setup (training_setup migration): per org and session, written by the training setup service only.
   'scan_training_setups',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
