@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { freshOrg, panel, startLesson, step, TEST } from './helpers.ts';
+import { freshOrg, panel, startLesson, step, TEST } from './rehearsal/helpers.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
 test.use({ trace: 'off' });

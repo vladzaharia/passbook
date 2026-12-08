@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
-import { COPY } from '../../src/shared/tours/lessons/run-the-session/copy.ts';
-import { type Api, apiAs, uid } from '../helpers/api.ts';
+import { COPY } from '../src/shared/tours/lessons/run-the-session/copy.ts';
+import { type Api, apiAs, uid } from './helpers/api.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json', reducedMotion: 'reduce' });
 test.use({ trace: 'off' });

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { lesson } from '../../src/shared/tours/lessons/open-a-door/lesson.ts';
-import { apiAs } from '../helpers/api.ts';
-import { readSeed } from '../helpers/seed.ts';
+import { lesson } from '../src/shared/tours/lessons/open-a-door/lesson.ts';
+import { apiAs } from './helpers/api.ts';
+import { readSeed } from './helpers/seed.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json', reducedMotion: 'reduce' });
 
