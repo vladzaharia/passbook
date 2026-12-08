@@ -126,4 +126,47 @@ public class KeyGateTest {
         int[] f38 = java.util.Arrays.copyOf(f, 38);
         assertTrue("38-byte frame, same range", lifted(ch, p2, 1000).spend(ch, f38, "04aabb", "usb", 0));
     }
+
+    private static final String[] WRITES = {"908D00000DABABABABABABABABABABABABAB00", "905F000007ABABABABABABAB00", "90C4000011ABABABABABABABABABABABABABABABABAB00"};
+
+    private static KeyGate blank(TagHold.Bind bind) {
+        KeyGate keys = new KeyGate();
+        keys.purpose("blank");
+        keys.lift("h1", "04aabb", bind, 1000);
+        return keys;
+    }
+
+    @Test public void blankHoldWithoutBindRefusesWritesAndKeyChanges() {
+        KeyGate keys = blank(null);
+        for (String apdu : WRITES) assertFalse(apdu, program(apdu, keys));
+    }
+
+    @Test public void blankHoldWithoutBindAllowsPart1AndKeylessReads() {
+        KeyGate keys = blank(null);
+        assertTrue(program(PRE, keys));
+        for (String apdu : new String[] {"9060000000", "90640000010100", "90F50000010200", "903C0000010000", "90AF000000"}) assertTrue(apdu, program(apdu, keys));
+    }
+
+    @Test public void blankHoldWithBindAllowsWritesAsBefore() {
+        KeyGate keys = blank(new TagHold.Bind("00".repeat(16), "11".repeat(32)));
+        for (String apdu : WRITES) assertTrue(apdu, program(apdu, keys));
+    }
+
+    @Test public void bindArrivingOnRefetchOpensWrites() {
+        KeyGate keys = blank(null);
+        assertFalse(program(WRITES[0], keys));
+        keys.lift("h1", "04aabb", new TagHold.Bind("00".repeat(16), "11".repeat(32)), 1000);
+        assertTrue(program(WRITES[0], keys));
+    }
+
+    @Test public void purposelessProgramHoldIsUnchanged() {
+        KeyGate keys = new KeyGate();
+        for (String apdu : WRITES) assertTrue(apdu, program(apdu, keys));
+    }
+
+    @Test public void isoWritesStayWriteOnly() {
+        Options o = new Options(true, "unknown", null, TagLock.NONE, null, false);
+        assertFalse(ApduAllowList.isApduAllowed("00D600000400000000", Intent.PROGRAM, o));
+        assertFalse(ApduAllowList.isApduAllowed("FFD600040400000000", Intent.PROGRAM, o));
+    }
 }

@@ -24,6 +24,7 @@ public final class KeyGate {
     private int n71;
     private boolean blank;
     private boolean lifted;
+    private boolean bound;
     private boolean spent;
     private String liftHold;
     private String liftUid;
@@ -33,13 +34,14 @@ public final class KeyGate {
     public synchronized boolean versionPending() { return versionPending; }
 
     /** The purpose of the verified program hold now in force, or null. The count is kept. */
-    public synchronized void purpose(String purpose) { blank = "blank".equals(purpose); if (!blank) lifted = false; }
+    public synchronized void purpose(String purpose) { blank = "blank".equals(purpose); if (!blank) { lifted = false; bound = false; } }
 
     /**
      * Sets the lift from a verdict the shell fetched itself: only a {@code blank} purpose with a bind makes one, any other clears it. {@code uid} is the
      * natively read UID the hold was verified for; {@code deadlineMs} is on the monotonic clock ({@code now + min(expiresAt - wall now, 5 min)}). The spent flag is kept.
      */
     public synchronized void lift(String holdId, String uid, TagHold.Bind bind, long deadlineMs) {
+        bound = blank && bind != null;
         lifted = blank && bind != null && holdId != null && uid != null;
         liftHold = lifted ? holdId : null; liftUid = lifted ? uid : null; liftBind = lifted ? bind : null; liftDeadline = deadlineMs;
     }
@@ -87,15 +89,20 @@ public final class KeyGate {
     }
 
     /** The hold left force (refused, expired, session ended): the purpose goes, the count stays. */
-    public synchronized void drop() { blank = false; versionPending = false; lifted = false; }
+    public synchronized void drop() { blank = false; versionPending = false; lifted = false; bound = false; }
 
     /** Back to a new session. */
-    public synchronized void reset() { versionPending = false; n71 = 0; blank = false; lifted = false; spent = false; liftHold = null; liftUid = null; liftBind = null; }
+    public synchronized void reset() { versionPending = false; n71 = 0; blank = false; lifted = false; bound = false; spent = false; liftHold = null; liftUid = null; liftBind = null; }
 
-    /** A frame the allow-list already passed under {@code program}: false when the blank-hold {@code 90 71} rule stops it. Counts the frame. */
+    /**
+     * A frame the allow-list already passed under {@code program}: false when the blank-hold {@code 90 71} rule stops it, or when a blank hold with no bind yet
+     * gets a write or key change ({@code 90 8D}, {@code 90 5F}, {@code 90 C4}). Counts the frame.
+     */
     public synchronized boolean admit(String apdu) {
         int[] b = ApduAllowList.toBytes(apdu);
-        if (!blank || b == null || b.length < 2 || b[0] != 0x90 || b[1] != 0x71) return true;
+        if (!blank || b == null || b.length < 2 || b[0] != 0x90) return true;
+        if (!bound && (b[1] == 0x8D || b[1] == 0x5F || b[1] == 0xC4)) return false;
+        if (b[1] != 0x71) return true;
         if (!apdu.toUpperCase(Locale.ROOT).equals(PRE_HOLD) || n71 >= (spent ? AFTER_LIFT : BEFORE_LIFT)) return false;
         n71++;
         return true;
