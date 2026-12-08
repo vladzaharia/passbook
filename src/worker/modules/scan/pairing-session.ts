@@ -35,7 +35,7 @@ export async function pairedSession(
   // The epochs are read in the row that verified the credential; capture them last, after derivation.
   const staff =
     withStaff && row.staffId && actor.settings.staffSignIn
-      ? await getStaff(ctx.env.DB, row.orgId, row.staffId)
+      ? await getStaff(ctx.env.DB, row.orgId, row.staffId, row.mode)
       : null;
   withRole(actor, staff ? await boundStaff(ctx, actor.scanner ?? row, staff) : null);
   await captureScanEpochs(ctx.env.DB, actor, scannerEpochsOf(row), staff?.pinHash);

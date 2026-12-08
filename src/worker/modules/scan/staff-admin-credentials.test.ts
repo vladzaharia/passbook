@@ -5,7 +5,7 @@ import { createServiceContext } from '../../platform/service-context.ts';
 import { staffPinsOnRoot } from '../status/repo.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { RACE_PIN_UNLOCK } from './race-tags.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { createStaff, resetStaffPin } from './staff-admin.ts';
 import { unlockStaffPin } from './staff-admin-pins.ts';
 import { IssuedPinSchema, setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
@@ -56,7 +56,7 @@ describe('staff PIN MAC root', () => {
     const draws = ['000042', '900007'];
     let used = 0;
     ctx.ids.code = () => draws[used++] ?? '900007';
-    const observed = await getStaff(env.DB, orgId, legacy.id);
+    const observed = await getStaffAdmin(env.DB, orgId, legacy.id);
     if (!observed) throw new Error('Staff fixture missing');
     const reset = await resetStaffPin(ctx, auth, authority, observed);
     // The old PIN still verifies under the previous root, so it is not issued again.
@@ -139,7 +139,7 @@ describe('staff records and credentials', () => {
     });
     expect(made.pin).toBe('000042');
     const scanner = await makeScanner(f, { orgId, staffId: made.staff.id });
-    const observed = await getStaff(env.DB, orgId, made.staff.id);
+    const observed = await getStaffAdmin(env.DB, orgId, made.staff.id);
     if (!observed) throw new Error('Staff fixture missing');
     const rotated = await resetStaffPin(ctx, auth, authority, observed);
     expect(rotated.pin).toBe('900007');
@@ -165,7 +165,7 @@ describe('staff records and credentials', () => {
     const bound = await binding(scanner.id);
     const ctx = createServiceContext(env, { clock });
     const { auth, authority } = await serviceAuthority(ctx);
-    const observed = await getStaff(env.DB, orgId, person.id);
+    const observed = await getStaffAdmin(env.DB, orgId, person.id);
     if (!observed) throw new Error('Staff fixture missing');
     let attempts = 0;
     ctx.ids.code = () => {
@@ -377,7 +377,7 @@ describe('staff daily PIN lock and untagged PINs', () => {
     await lock(person.id);
     const ctx = createServiceContext(env, { clock });
     const { authority } = await serviceAuthority(ctx);
-    const observed = await getStaff(env.DB, orgId, person.id);
+    const observed = await getStaffAdmin(env.DB, orgId, person.id);
     if (!observed) throw new Error('Staff fixture missing');
     const { fired } = await beforeBatch(
       env,

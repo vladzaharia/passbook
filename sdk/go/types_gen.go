@@ -24488,6 +24488,7 @@ type ScanStaff struct {
 	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 	Identify          *bool          `json:"identify,omitempty"`
 	CameraDefault     *string        `json:"cameraDefault,omitempty"`
+	Practice          *bool          `json:"practice,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -24617,6 +24618,7 @@ type ScanStaffCreateParams struct {
 	Role          string  `json:"role"`
 	Identify      *bool   `json:"identify,omitempty"`
 	CameraDefault *string `json:"cameraDefault,omitempty"`
+	Practice      *bool   `json:"practice,omitempty"`
 }
 
 type ScanStaffCreateResponse struct {
