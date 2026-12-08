@@ -20,8 +20,15 @@ export function createScreenDim(
     layer = doc.createElement('div');
     layer.setAttribute('data-screen-dim', '');
     layer.setAttribute('aria-hidden', 'true');
-    layer.style.cssText =
-      'position:fixed;inset:0;background:#000;pointer-events:none;z-index:15;opacity:0';
+    const rules = {
+      position: 'fixed',
+      inset: '0',
+      background: '#000',
+      'pointer-events': 'none',
+      'z-index': '15',
+      opacity: '0',
+    };
+    for (const [name, value] of Object.entries(rules)) layer.style.setProperty(name, value);
     host().append(layer);
     return layer;
   };
