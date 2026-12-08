@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { sessionHelpAvailable } from '../../../shared/contracts/scan-session-help.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
@@ -60,12 +60,17 @@ export function callLine(status: CallStatus, name: string | undefined, time?: st
   return time ? fill(C.callElapsed, { time }) : C.callWaiting;
 }
 
+/** How long "No manager online" shows before the bar gets its controls back. */
+export const NONE_HOLD_MS = 3000;
+
 /** The scanner's Call manager: reads the device's one help store, scanner_help request only. */
 export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle {
   const [busy, setBusy] = useState(false);
   const [off, setOff] = useState(false);
+  const [held, setHeld] = useState(false);
   const help = snapshot.scannerHelp;
-  const status = callStatusOf(help);
+  const live = callStatusOf(help);
+  const status = live === 'idle' && held ? 'none' : live;
   const run = useCallback(async (op: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
     try {
@@ -79,6 +84,19 @@ export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle 
       setBusy(false);
     }
   }, []);
+  // Nobody can answer: say so at once, release the request so it holds no slot, and fold after a moment.
+  const cancelNone = useRef(store.cancelScannerHelp);
+  cancelNone.current = store.cancelScannerHelp;
+  const isNone = live === 'none';
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    if (!isNone) return;
+    setHeld(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setHeld(false), NONE_HOLD_MS);
+    void run(() => cancelNone.current());
+  }, [isNone, run]);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
   const raisedAt =
     status === 'idle'
       ? null
