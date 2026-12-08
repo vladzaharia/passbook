@@ -183,7 +183,7 @@ describe('brightness in the policy', () => {
   });
 
   it('widens the locked allow-list by brightness and inputs and nothing else', () => {
-    // `inputs` only turns readers off, so a locked screen may take it.
+    // `inputs` masks the shell's own reader policy; `auto` never arms what the profile forbids.
     expect(LOCKED_PROFILE_ALLOWED_OPS.filter((e) => e !== 'brightness' && e !== 'inputs')).toEqual([
       'hello',
       'start',

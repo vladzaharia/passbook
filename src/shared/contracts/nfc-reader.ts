@@ -11,7 +11,7 @@ import type { ScanInputSwitch, ScanInputsSettings } from './scan-inputs.ts';
 
 /** An external NFC reader on a Staff device or a kiosk: the admin's setting, and what the device reports. */
 export const NfcReaderSettingsSchema = z.strictObject({
-  /** @deprecated Read for one deploy: `inputs.nfcExternal` replaces it (`nfcExternalOf`). `false` migrates to `'off'`. */
+  /** @deprecated `inputs.nfcExternal` replaces it; `nfcExternalOf` reads `false` as `'off'` until I2 migrates it. */
   use: z.boolean(),
   model: z.enum(['any', 'acr1555u', 'acr1552u']),
   connection: z.enum(['auto', 'usb', 'bluetooth', 'keyboard']),

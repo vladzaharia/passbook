@@ -109,8 +109,10 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
     rampMs: z.number().int().min(0).max(BRIGHTNESS_MAX_RAMP_MS).optional(),
   }),
   /**
-   * The session's resolved input switches (I1), sent on load and on every settings change. The
-   * shell stops its readers for an input that is `off` (Android reader mode for `nfc`). No reply.
+   * The session's resolved input switches (I1), sent on load and on every settings change. Sent only
+   * when the shell lists `inputs`. It masks the shell's own policy: `off` stops that input's readers
+   * (Android reader mode for `nfc`); `auto` lets the shell arm it, but never what the profile, a
+   * kiosk's reader pin or reader ownership forbids. No reply.
    */
   z.strictObject({
     version: Version,
