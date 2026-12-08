@@ -1,9 +1,6 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
-import { toFail } from '../api/to-fail.ts';
-import { tagsPortOf } from '../assign/tags-port.ts';
-import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
@@ -19,13 +16,9 @@ import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { cameraKey, setOwnCamera } from './camera-preference.ts';
-import { chipText } from './chip-text.ts';
 import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
-import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf, customerZoneOf } from './customer-branding.ts';
-import { draftPortOf } from './draft-port.ts';
 import { effectiveInputs, readAllowed } from './effective-inputs.ts';
-import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
 import { connectIdentify } from './identify-runtime.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
@@ -36,9 +29,11 @@ import { nativeControls } from './native-controls.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { watchPage } from './page-lifecycle.ts';
-import { createReaderRuntime } from './reader-runtime.ts';
+import { createReaderRuntime, keyboardReaderOf } from './reader-runtime.ts';
 import { createRescan } from './rescan.ts';
+import { createScanCamera } from './scan-camera.ts';
 import { sessionKey } from './session-key.ts';
+import { staticStorePorts } from './store-ports.ts';
 import { systemClock } from './system-clock.ts';
 import { createWakeLock } from './wake-lock.ts';
 
@@ -69,29 +64,19 @@ export async function createRuntime(
   const tagEnded = new Set<(why: 'cancelled' | 'timeout') => void>();
   const pin = createDirectionPin(clock);
   const wakeLock = createWakeLock(notice);
-  const tapOnly = consoleCamera(
-    createCamera(
-      video,
-      () => (session.formats.length ? session.formats : ['qr']),
-      (read) => emit(read),
-      (s) => store.dispatch({ type: 'camera', status: s }),
-    ),
-    {
-      session: () => session,
-      state: () => store.getSnapshot().state,
-      dispatch: (event) => store.dispatch(event),
-    },
-  );
+  const tapOnly = createScanCamera({
+    video,
+    session: () => session,
+    store: () => store,
+    emit: (read) => emit(read),
+  });
   const { camera } = tapOnly;
   const store = createScanStore(
     {
       api,
-      draft: draftPortOf(session, api),
-      tags: tagsPortOf(api),
-      toFail,
+      ...staticStorePorts(session, api, notice),
       camera,
       clock,
-      ids: { id: scanId },
       pin,
       unsure,
       offline: {
@@ -100,14 +85,7 @@ export async function createRuntime(
       },
       mode: { persist: (mode) => identify?.deps.mode.persist(mode) },
       scannerId: () => scanner?.id ?? null,
-      base: () => ({}),
-      audio: { unlock: sound.unlock },
-      sound,
       wake: wakeLock,
-      announce: notice,
-      focus: focusTarget,
-      chip: (chip) => notice(chipText(chip)),
-      celebrate: () => undefined,
       wipe: () => {
         void wipeAll().catch(() => notice('Could not clear stored scans.', false));
       },
@@ -133,11 +111,7 @@ export async function createRuntime(
     notice,
     role: () => scanner?.deviceRole,
     externalReady: () => native?.readers?.externalReady() ?? false,
-    // `use` stays true: a keyboard reader that is switched off is dropped by `readAllowed`, not read as a barcode.
-    keyboardReader: () =>
-      session.workspace?.device.nfcReader?.connection === 'keyboard'
-        ? { use: true, connection: 'keyboard' }
-        : null,
+    keyboardReader: () => keyboardReaderOf(session),
   });
   const bus = createBus({
     dispatch: store.dispatch,
@@ -191,6 +165,8 @@ export async function createRuntime(
     readers: readers.native,
   });
   const native = nativeRuntime.native;
+  // A runtime that attaches to a live bridge gets no `featuresChanged`; the shell sends only if it advertised `inputs`.
+  nativeRuntime.syncInputs();
   const stopWedge = createWedgeSource({
     clock,
     fields,
