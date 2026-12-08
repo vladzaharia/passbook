@@ -23,12 +23,12 @@ describe('applySettingsPatch', () => {
     expect(out).toEqual({ flow: 'in' });
   });
 
-  it('removes customer keys one by one and merges the rest', () => {
+  it('replaces the customer block, dropping null keys', () => {
     const out = applySettingsPatch(
       { display: { customer: { buddy: true, scenes: 'idle', brightness: 50 } } },
       { display: { customer: { buddy: null, brightness: 70 } } },
     );
-    expect(out.display).toEqual({ customer: { scenes: 'idle', brightness: 70 } });
+    expect(out.display).toEqual({ customer: { brightness: 70 } });
   });
 
   it('a session patch merges per key even without a null', () => {

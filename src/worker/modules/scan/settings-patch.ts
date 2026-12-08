@@ -7,9 +7,9 @@ type Doc = Record<string, unknown>;
 const isDoc = (v: unknown): v is Doc => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * `{...stored, ...patch}` where a Screen key set to `null` is deleted, not stored. A `display.customer`
- * that carries a `null` merges onto the stored customer block key by key; without one it replaces
- * it, as before; a session always merges (`mergeCustomer`). The schemas allow `null` on Screen keys only, so a door-security field is never removed.
+ * `{...stored, ...patch}` where a Screen key set to `null` is deleted, not stored. A setup or scanner
+ * `display.customer` replaces the stored block (null keys dropped); a session merges it per key
+ * (`mergeCustomer`). The schemas allow `null` on Screen keys only, so a door-security field is never removed.
  */
 export function applySettingsPatch(
   stored: Doc,
@@ -23,13 +23,16 @@ export function applySettingsPatch(
   const customer = isDoc(display) ? display.customer : undefined;
   if (isDoc(display) && isDoc(customer)) {
     const nulls = REMOVABLE_CUSTOMER_KEYS.filter((key) => customer[key] === null);
-    if (mergeCustomer || nulls.length > 0) {
-      const base =
-        isDoc(stored.display) && isDoc(stored.display.customer) ? stored.display.customer : {};
-      const merged: Doc = { ...base, ...customer };
-      for (const key of nulls) delete merged[key];
-      out.display = { ...display, customer: merged };
-    }
+    const base =
+      mergeCustomer && isDoc(stored.display) && isDoc(stored.display.customer)
+        ? stored.display.customer
+        : {};
+    // Setup and scanner replace the block (deletes applied first); a session merges per key.
+    const next: Doc = { ...base, ...customer };
+    for (const key of nulls) delete next[key];
+    out.display = { ...display, customer: next };
+  } else if (mergeCustomer && isDoc(display) && isDoc(stored.display)) {
+    out.display = { ...stored.display, ...display };
   }
   return out;
 }
