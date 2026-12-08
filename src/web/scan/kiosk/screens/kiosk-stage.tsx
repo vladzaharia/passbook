@@ -2,13 +2,13 @@ import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'reac
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
 import type { SlotImporters } from '../../../ui/screen-stage/slot.tsx';
-import type { StageReport } from '../../../ui/screen-stage/types.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import { STALE_CODE } from '../reduce-approve.ts';
 import { type SceneLevel, sceneLevelOf } from '../scene-cue.ts';
+import type { StageReport } from '../stage-types.ts';
 import type { KioskState } from '../types.ts';
 import { ApprovePanel } from './approve-panel.tsx';
 import { Attract } from './attract.tsx';

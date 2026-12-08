@@ -4,8 +4,8 @@ import type { CueOptions, ScreenCue, ScreenKeep } from '../ui/screen-stage/types
 import type { KioskState } from './kiosk/types.ts';
 
 /**
- * Gallery stand-in for the screen stage. SS2's scenes are not on this base (the scene map is empty),
- * so this paints markers where a scene would draw: the Buddy seat, the big help stage, the cue name
+ * Test stand-in for the screen stage (jsdom cannot run the real scenes; the gallery uses them).
+ * It paints markers where a scene would draw: the Buddy seat, the big help stage, the cue name
  * and each keep-out as a dashed box. It follows the real slot contract (cue, keeps, pause, resume).
  */
 const mark = (el: HTMLElement, css: Record<string, string>, text = '') => {

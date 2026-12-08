@@ -60,7 +60,7 @@ export function HelpCard({
         ) : (
           <KioskBuddy status="review" />
         )}
-        <div className="kview-head">
+        <div className="kview-head" data-keep="words">
           <h1 className="kview-title">{title}</h1>
           {note ? <p className="kview-sub">{note}</p> : null}
         </div>

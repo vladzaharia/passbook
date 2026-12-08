@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
 import { ScreenStageSlot, type SlotImporters } from '../../../ui/screen-stage/slot.tsx';
-import type { StageReport } from '../../../ui/screen-stage/types.ts';
 import { usePrefersReducedMotion } from '../../ui/checking/use-checking-label.ts';
 import { lobbyCue, type SceneLevel } from '../scene-cue.ts';
+import type { StageReport } from '../stage-types.ts';
 import type { KioskState } from '../types.ts';
 import './kiosk-scene.css';
 import { sceneTheme, useSceneKeeps } from './use-scene-keeps.ts';

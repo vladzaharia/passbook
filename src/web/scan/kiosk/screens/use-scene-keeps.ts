@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useState } from 'react';
 import type { StageTheme } from '../../../ui/scene-rig/types.ts';
-import type { ScreenKeep } from '../../../ui/screen-stage/types.ts';
 import { padKeep, QR_MARGIN } from '../scene-cue.ts';
+import type { ScreenKeep } from '../stage-types.ts';
 
 /** The top edge no animated prop crosses (status bars, bezels). */
 export const HEAD_KEEP_PX = 64;
@@ -28,6 +28,9 @@ function measure(shift: HTMLElement): SceneKeeps {
     kind: 'staff',
     ...(hot ? box(hot, o) : { x: -o.left, y: -o.top, w: HOTSPOT, h: HOTSPOT }),
   });
+  // The words: the help scene's big stage grows into the room under them.
+  const words = shift.querySelector('[data-keep="words"]');
+  if (words) keeps.push({ kind: 'words', ...box(words, o) });
   for (const el of shift.querySelectorAll('[data-keep="actions"]'))
     keeps.push(padKeep('actions', box(el, o), QR_MARGIN));
   const code = shift.querySelector('[data-keep="code"]');

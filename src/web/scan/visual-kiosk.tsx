@@ -13,7 +13,7 @@ import {
 import { emptyDraft } from './kiosk/reduce-walkin.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
-import { FAKE_STAGE, useSteps } from './visual-kiosk-scenes.tsx';
+import { useSteps } from './visual-kiosk-scenes.tsx';
 import { APPROVE_CASES, STAFF_CASES } from './visual-kiosk-staff.ts';
 
 const view = (v: KioskView): KioskState => ({
@@ -269,7 +269,7 @@ export function KioskVisual({ name }: { name: string }) {
       controller={controller}
       brand={{ name: 'Rain City Fit', logoUrl: null }}
       panels={(set && PANEL_SETS[set]) || ALL}
-      {...(scenes ? { scenes: 'lively' as const, sceneImporters: FAKE_STAGE } : {})}
+      {...(scenes ? { scenes: 'lively' as const } : {})}
     />
   );
 }

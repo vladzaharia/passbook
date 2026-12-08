@@ -1,6 +1,6 @@
 import type { KioskConfig } from '../../../shared/contracts/scan-kiosk.ts';
-import type { CueOptions, ScreenCue, ScreenKeep } from '../../ui/screen-stage/types.ts';
 import { offlineDesk } from './reduce.ts';
+import type { CueOptions, ScreenCue, ScreenKeep } from './stage-types.ts';
 import type { KioskState } from './types.ts';
 
 export type SceneLevel = 'off' | 'idle' | 'lively';
