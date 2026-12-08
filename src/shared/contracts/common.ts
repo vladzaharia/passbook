@@ -131,6 +131,8 @@ export const ApiScopeSchema = z.enum([
   'api-keys:write',
   'org:read',
   'org:write',
+  /** The org's sign-on config and domains. Named on a Live key at mint; only a fresh step-up session mints it. */
+  'org:sso',
   'members:read',
   'members:write',
   'audit:read',

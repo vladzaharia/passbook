@@ -21,6 +21,8 @@ export const PASS_JSON_READERS = new Set([
   // These two read template_versions.pass_json (colours, data signals): no code.
   'src/worker/modules/prints/repo-staff-kit-signals.ts',
   'src/worker/modules/prints/repo-staff-kit.ts',
+  // Moves legacy guest codes out of stored texts (the job's reader and writer): blanks or marks, never adds a code.
+  'src/worker/modules/quad-codes/repo-guest-legacy.ts',
   'src/worker/modules/public/repo.ts',
   'src/worker/modules/retention/repo-sweep.ts',
   'src/worker/modules/scan/act-value-result.ts',

@@ -4,6 +4,7 @@ import { ForbiddenError, NotFoundError, orgTestOnly } from '../../platform/error
 import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { tenantAuthorityOf } from './http.ts';
 import type { Pass } from './repo-map.ts';
 import { getPass, memberOfInactiveOrg } from './repo-read-pass.ts';
@@ -29,19 +30,22 @@ export async function requireTenantPassRead(
   if (auth.kind === 'session') {
     // A Workbench token reads its own org only; a sandbox has no Live to read.
     assertWorkbenchOrg(auth, orgId);
-    const membership = await requireOrgCapability(ctx, auth.userId, orgId, 'passes:read').catch(
-      async (error: unknown) => {
-        if (
-          error instanceof ForbiddenError &&
-          (await memberOfInactiveOrg(ctx.env.DB, auth.userId, orgId))
-        )
-          throw new ForbiddenError(
-            'Organization access changed. Reload and retry.',
-            'ORG_ACCESS_CHANGED',
-          );
-        throw error;
-      },
-    );
+    const membership = await requireOrgCapability(
+      ctx,
+      orgActorOf(auth),
+      orgId,
+      'passes:read',
+    ).catch(async (error: unknown) => {
+      if (
+        error instanceof ForbiddenError &&
+        (await memberOfInactiveOrg(ctx.env.DB, auth.userId, orgId))
+      )
+        throw new ForbiddenError(
+          'Organization access changed. Reload and retry.',
+          'ORG_ACCESS_CHANGED',
+        );
+      throw error;
+    });
     if (auth.mode === 'live' && membership.testOnly) throw orgTestOnly();
   } else if (auth.kind === 'api_key') {
     assertOrgAccess(auth, orgId);

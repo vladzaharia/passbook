@@ -75,6 +75,11 @@
         "value": "Any time, every day."
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "Show this card at the door. It's for you only."
@@ -150,6 +155,11 @@
         "key": "hours",
         "label": "Hours",
         "value": "Any time, every day."
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
       },
       {
         "key": "terms",

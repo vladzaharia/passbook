@@ -28,6 +28,7 @@ import { enforceFeatures } from '../../platform/feature-guard.ts';
 import { declareKeyAccess, keyAccessOf } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { loadUserAccessRevision } from './repo-access-revision.ts';
 import {
   isDeveloperOrg,
@@ -107,7 +108,7 @@ export async function tenantAuthorityOf(
   let authority: TenantPassWrite;
   if (auth.kind === 'session') {
     if (isMarkedOwnOnly(auth)) throw new ForbiddenError();
-    const membership = await requireOrgCapability(ctx, auth.userId, orgId, capability);
+    const membership = await requireOrgCapability(ctx, orgActorOf(auth), orgId, capability);
     authority = {
       kind: 'session',
       orgId,

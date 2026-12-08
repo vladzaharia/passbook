@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { CustomerDisplaySettingsReadSchema } from '../../../shared/contracts/scan-customer-display.ts';
 import { OrgSettingsSchema } from '../../../shared/contracts/settings.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { getOrgScopeRows } from '../settings/service.ts';
+import { getOrgScopeRows, getOrgScopeRowsFresh } from '../settings/service.ts';
 import { CUSTOMER_STRICTER } from './customer-settings-groups.ts';
 import { parseCustomer } from './live-customer-settings.ts';
 
@@ -45,8 +45,8 @@ const parseJson = (raw: string): unknown => {
 };
 
 /** The org's `screen.customer.*` rows, read raw: a value that no longer parses reads stricter, not as unset. */
-export async function orgLayer(ctx: ServiceContext, orgId: string): Promise<Layer> {
-  const rows = await getOrgScopeRows(ctx, orgId);
+export async function orgLayer(ctx: ServiceContext, orgId: string, fresh = false): Promise<Layer> {
+  const rows = await (fresh ? getOrgScopeRowsFresh(ctx, orgId) : getOrgScopeRows(ctx, orgId));
   const layer: Layer = {};
   for (const row of rows) {
     if (!row.key.startsWith(ORG_PREFIX)) continue;
@@ -63,14 +63,14 @@ export async function orgLayer(ctx: ServiceContext, orgId: string): Promise<Laye
   return layer;
 }
 
-/** Reads an org's layer; one reader serves one publish, so a fan-out to many screens reads each org once. */
+/** Reads an org's layer from D1, not the cache (a screen's live settings must not lag another isolate's write); one reader serves one publish, so a fan-out reads each org once. */
 export type OrgLayerReader = (orgId: string) => Promise<Layer>;
 export function orgLayerReader(ctx: ServiceContext): OrgLayerReader {
   const seen = new Map<string, Promise<Layer>>();
   return (orgId) => {
     let read = seen.get(orgId);
     if (!read) {
-      read = orgLayer(ctx, orgId);
+      read = orgLayer(ctx, orgId, true);
       seen.set(orgId, read);
     }
     return read;
@@ -101,7 +101,7 @@ function screenFields(ctx: ServiceContext, orgId: string, level: string, raw: st
   return layer;
 }
 
-/** The session's own `display.customer` Buddy and scenes: the one place the wire carries them. */
+/** The session's own `display.customer` Buddy, scenes and brightness: the one place the wire carries them. */
 function sessionLook(doc: unknown): Layer {
   const layer: Layer = {};
   const customer = (doc as { display?: { customer?: unknown } }).display?.customer;
@@ -109,6 +109,7 @@ function sessionLook(doc: unknown): Layer {
   if (!parsed.success) return layer;
   if (parsed.data.buddy !== undefined) layer.buddy = parsed.data.buddy;
   if (parsed.data.scenes !== undefined) layer.scenes = parsed.data.scenes;
+  if (parsed.data.brightness !== undefined) layer.brightness = parsed.data.brightness;
   return layer;
 }
 

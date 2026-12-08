@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { publishPass } from '../passes/publish.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeDigest } from './guest-code.ts';
+import { mintGuest } from './guest-test-fixtures.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -25,17 +25,17 @@ const stored = async (passId: string) => {
     [passId],
   );
   const code = JSON.parse(row?.personalization ?? '{}').memberNo as string | undefined;
-  const rows = await all<{ code_digest: string }>(
+  const rows = await all<{ id: string }>(
     kit.env.DB,
-    'SELECT code_digest FROM pass_guest_codes WHERE pass_id = ?',
+    "SELECT id FROM pass_quad_codes WHERE pass_id = ? AND source = 'guest' AND retired_at IS NULL",
     [passId],
   );
-  return { code, digests: rows.map((r) => r.code_digest) };
+  return { code, digests: rows.map((r) => r.id) };
 };
-const agree = async (passId: string, was: string | undefined) => {
+const agree = async (passId: string, was: { code: string | undefined; digests: string[] }) => {
   const now = await stored(passId);
-  expect(now.code).toBe(was);
-  expect(now.digests).toEqual([await guestCodeDigest(kit.env, kit.org.id, 'live', was ?? '')]);
+  expect(now.code).toBe(was.code);
+  expect(now.digests).toEqual(was.digests);
 };
 
 // Import, import undo, bulk change and connection sync all write through publishPass with a `mutate` that
@@ -51,27 +51,35 @@ describe('a write from any caller keeps the guest code', () => {
       ...(mutate ? { mutate } : {}),
     });
 
-  it('when a file or feed row carries another value (import, sync)', async () => {
+  it('refuses a file or feed row that carries a value over a stored code (import, sync)', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const was = (await stored(pass.id)).code;
-    await write(pass.id, (c) => ({
-      personalization: { ...c.personalization, memberNo: 'FROMCSV', memberName: 'Renamed' },
-    }));
+    await mintGuest(kit, pass);
+    const was = await stored(pass.id);
+    await expect(
+      write(pass.id, (c) => ({
+        personalization: { ...c.personalization, memberNo: 'FROMCSV', memberName: 'Renamed' },
+      })),
+    ).rejects.toMatchObject({ code: 'GUEST_CODE_RESERVED' });
     await agree(pass.id, was);
-    expect(
-      (
-        await first<{ personalization: string }>(
-          kit.env.DB,
-          'SELECT personalization FROM passes WHERE id = ?',
-          [pass.id],
-        )
-      )?.personalization,
-    ).toContain('Renamed');
+  });
+
+  it('refuses a value for the field when none is stored yet', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    await run(
+      kit.env.DB,
+      "UPDATE passes SET personalization = json_set(personalization, '$.memberNo', '') WHERE id = ?",
+      [pass.id],
+    );
+    await expect(
+      write(pass.id, (c) => ({ personalization: { ...c.personalization, memberNo: 'FROMCSV' } })),
+    ).rejects.toMatchObject({ code: 'GUEST_CODE_RESERVED' });
+    expect((await stored(pass.id)).code).toBe('');
   });
 
   it('when the field is cleared or the whole input replaced (feed, bulk change)', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const was = (await stored(pass.id)).code;
+    await mintGuest(kit, pass);
+    const was = await stored(pass.id);
     await write(pass.id, (c) => {
       const { memberNo: _gone, ...rest } = c.personalization;
       return { personalization: rest };
@@ -79,12 +87,16 @@ describe('a write from any caller keeps the guest code', () => {
     await agree(pass.id, was);
     await write(pass.id, () => ({ personalization: { memberName: 'Only', plan: 'guest' } }));
     await agree(pass.id, was);
+    await write(pass.id, (c) => ({ personalization: { ...c.personalization, memberNo: '' } }));
+    await agree(pass.id, was);
   });
 
   it('when an undo restores the values the import replaced', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const earlier = { ...(await kit.scanPass(tpl, { plan: 'guest' })).personalization };
-    const was = (await stored(pass.id)).code;
+    const { memberNo: _other, ...earlier } = (await kit.scanPass(tpl, { plan: 'guest' }))
+      .personalization;
+    await mintGuest(kit, pass);
+    const was = await stored(pass.id);
     await write(pass.id, () => ({ personalization: { ...earlier, memberName: 'Restored' } }));
     await agree(pass.id, was);
   });

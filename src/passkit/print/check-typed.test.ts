@@ -26,27 +26,27 @@ const codes = (d: PrintDesign) =>
     .filter((c) => !c.startsWith('PRINT_REGION_'));
 
 describe('the typed code box', () => {
-  it('holds two rows at the card floor of 8 pt', () => {
+  it('holds the QuadCode at the card floor of 8 pt', () => {
     expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 12 } }))).toEqual([]);
   });
 
-  it('is refused under the stock floor or too narrow for four groups at it', () => {
+  it('is refused under the stock floor or too narrow for one group at it', () => {
     expect(codes(solo({ lines: 2, size: 7, box: { r: 4, w: 36, b: 4, h: 12 } }))).toContain(
       'PRINT_TYPED',
     );
-    expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 32, b: 4, h: 12 } }))).toContain(
+    expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 6, b: 4, h: 12 } }))).toContain(
       'PRINT_TYPED',
     );
-    expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 7 } }))).toContain(
+    expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 4 } }))).toContain(
       'PRINT_TYPED',
     );
   });
 });
 
 describe('the narrow typed box', () => {
-  it('passes as four rows of two groups when it is tall enough, and is refused when it is not', () => {
-    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 26 } }))).toEqual([]);
-    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 12 } }))).toContain(
+  it('passes stacked as two rows of one group when it is tall enough, and is refused when it is not', () => {
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 10, b: 4, h: 26 } }))).toEqual([]);
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 10, b: 4, h: 9 } }))).toContain(
       'PRINT_TYPED',
     );
   });

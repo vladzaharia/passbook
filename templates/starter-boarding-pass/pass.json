@@ -112,6 +112,11 @@
         "value": ""
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Be at the gate 30 minutes before departure."

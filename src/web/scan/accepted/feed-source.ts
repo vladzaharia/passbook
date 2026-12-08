@@ -1,4 +1,5 @@
 import type { AcceptedPasses, AcceptedTicket } from '../../../shared/contracts/scan-accepted.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import type { TicketProps } from '../../paper/ticket-parts.tsx';
 import type { FormsData } from '../../pass-forms/types.ts';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -9,8 +10,9 @@ import type { AcceptedSource } from './source.ts';
 export const hasAcceptedFeed = (type: string | undefined): boolean =>
   type === 'scanner' || type === 'operator';
 
-const ticketOf = (t: AcceptedTicket): TicketProps => ({
+const ticketOf = ({ code: _symbol, ...t }: AcceptedTicket): TicketProps => ({
   ...t,
+  quad: DEMO_QUAD_CODE,
   drawing: t.drawing as unknown as TicketProps['drawing'],
 });
 

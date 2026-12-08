@@ -210,6 +210,7 @@ describe('API key scopes', () => {
       'api-keys:write',
       'org:read',
       'org:write',
+      'org:sso',
       'members:read',
       'members:write',
       'audit:read',

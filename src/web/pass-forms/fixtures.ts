@@ -4,6 +4,7 @@ import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { normalize } from '../../shared/pass-view/index.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { drawPaperCode } from '../paper/drawing.ts';
 import type { TicketProps } from '../paper/ticket.tsx';
 import type { FormsData } from './types.ts';
@@ -44,7 +45,7 @@ export async function formsFixture(): Promise<FormsData> {
     return {
       content: paperContent({ passJson, manifest, personalization, design, scanCode: SCAN_CODE }),
       design,
-      code: DEMO_PRINT_CODE,
+      quad: DEMO_QUAD_CODE,
       drawing: drawPaperCode(toSvg, 'qr', DEMO_PRINT_CODE),
       mark: 'full',
     };

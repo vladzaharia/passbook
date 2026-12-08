@@ -34,7 +34,10 @@ export function pickBarcode(pass: PassJson, target: PassTarget): BarcodeView | u
       bcid: f.bcid,
       message: b.message,
       square: f.square,
-      ...(typeof b.altText === 'string' && b.altText ? { altText: b.altText } : {}),
+      // The full key is never shown as text: alt text equal to the message is left out.
+      ...(typeof b.altText === 'string' && b.altText && b.altText !== b.message
+        ? { altText: b.altText }
+        : {}),
     };
   }
   return undefined;

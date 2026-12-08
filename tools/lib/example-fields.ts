@@ -209,6 +209,16 @@ const RULES: Rule[] = [
   [ANY, /\.walletOffers$/, []],
   // Google and Samsung issuance is gated until the platform releases them (contracts/wallet-providers.ts).
   [ANY, /\.(walletIssuance\.\w+|issuance)$/, { state: 'disabled', reason: 'not_released' }],
+  // Org sign-on config (modules/org-sso): the email domains it claims, the proof record each publishes, and the
+  // write-only client secret a request carries.
+  [
+    /^orgs\.(get|put)OrgSso$/,
+    /(^|\.)domains(\[\d+\])?$/,
+    (p: string) => (/\[\d+\]$/.test(p) ? 'example.com' : ['example.com']),
+  ],
+  [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.domain$/, 'example.com'],
+  [/^orgs\.(get|put)OrgSso$/, /(^|\.)domains\[\d+\]\.recordValue$/, 'passbook-verify=k3v9q2x7m1'],
+  [/^orgs\.putOrgSso/, /(^|\.)clientSecret$/, 'idp-client-secret-value'],
   // A Google Wallet issuer id is a long number (wallet-providers); a finished provisioning run is on its last step.
   [ANY, /\.issuerId$/, '3388000000022843210'],
   [
@@ -403,6 +413,8 @@ const RULES: Rule[] = [
       },
     ],
   ],
+  // `heldBy` names the level that holds a security value; other fields leave it out.
+  [/^scanners\./, /(^|\.)groups\[\d+\](\.fields\[\d+\])?\.heldBy$/, OMIT],
   // Only a sample event carries `sample` (webhooks/payload.ts); a real one leaves it out.
   [/^(events|webhooks)\./, /(^|\.items\[\d+\]|\.payload)\.sample$/, OMIT],
   // A capture holds the body exactly as it would have been signed and sent (webhooks/payload.ts).

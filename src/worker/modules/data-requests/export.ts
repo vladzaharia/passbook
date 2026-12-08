@@ -1,5 +1,6 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { type ExportRow, expiredExports, exportRows } from './repo.ts';
 import { exportNotes } from './repo-export-notes.ts';
 import { clearExports } from './repo-scrub-grants.ts';
@@ -21,7 +22,9 @@ export async function writeSubjectExport(
   const key = subjectExportKey(orgId, id);
   const passes = (await exportRows(ctx.env.DB, orgId, passIds)).map((p) => ({
     ...p,
-    personalization: JSON.parse(String(p.personalization ?? '{}')) as unknown,
+    personalization: JSON.parse(
+      String(p.personalization ?? '{}').replaceAll(GUEST_CODE_SENTINEL, ''),
+    ) as unknown,
   }));
   const notes = await exportNotes(ctx.env.DB, orgId, passIds);
   await ctx.env.BUCKET.put(key, JSON.stringify({ requestId: id, passes, notes }), {

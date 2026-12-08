@@ -11,6 +11,7 @@ import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { type ConsoleTarget, consoleInside, consoleMarkOut } from './occupancy/console-inside.ts';
 import { getConsoleEventTarget } from './repo-events.ts';
@@ -30,7 +31,7 @@ async function authorize(c: C, t: ConsoleTarget, capability: 'scanning:read' | '
       t.kind === 'zone' ? 'Zone not found.' : 'Event not found.',
       t.kind === 'zone' ? 'ZONE_NOT_FOUND' : 'EVENT_NOT_FOUND',
     );
-  if (!found || !(await getOrgAccess(ctx, auth.userId, found.orgId))) throw missing();
+  if (!found || !(await getOrgAccess(ctx, orgActorOf(auth), found.orgId))) throw missing();
   if ('mode' in found && found.mode !== modeOf(auth)) throw missing();
   const authority = await tenantAuthorityOf(ctx, auth, found.orgId, capability);
   if (authority.kind !== 'session') throw new UnauthenticatedError();

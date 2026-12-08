@@ -20,6 +20,7 @@ import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { closeHelpOnDevice } from './override-close-help.ts';
 import { bindingHashOf } from './override-start.ts';
+import { requireFreshReach } from './reach-fresh.ts';
 import {
   inActorSession,
   isRemoteUndo,
@@ -31,6 +32,7 @@ import { readOrgTimeZone } from './repo-org-clock.ts';
 import type { OverrideSpend } from './repo-override-grant.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
+import { getStaff } from './repo-staff.ts';
 import { commitUndo, UNDO_CODES } from './repo-undo.ts';
 import { guardMiss, undoApprovalGuard } from './repo-undo-approval-guard.ts';
 import { readOccupancyUndo } from './repo-undo-occupancy.ts';
@@ -125,6 +127,22 @@ async function run(
               localDay(target.at, actor.timeZone) === localDay(now, actor.timeZone),
           },
         });
+  if (
+    !verdict.allow &&
+    actor.role === 'door' &&
+    actor.scanner?.staffPinKind === 'door' &&
+    isRemoteUndo(actor, target)
+  ) {
+    // A Manager signed in by PIN alone acts as door staff: the PIN is asked for, and a PIN that
+    // `requireRemoteUndoPin` verifies below raises the authority for this undo only.
+    if (!req.approval || !('pin' in req.approval) || !req.approval.pin)
+      requireFreshReach(ctx, actor, 'remote_undo');
+    else if (
+      actor.staff &&
+      (await getStaff(ctx.env.DB, actor.orgId, actor.staff.id))?.role === 'manager'
+    )
+      actor = { ...actor, role: 'manager' };
+  }
   let remote = false;
   let remoteDecision: PinDecision | null = null;
   if (!verdict.allow && isRemoteUndo(actor, target) && actor.role === 'manager') {

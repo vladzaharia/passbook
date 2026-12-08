@@ -59,6 +59,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'api-keys:write': 'integrations:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
+  'org:sso': 'org:manage',
   'members:read': 'members:read',
   'members:write': 'members:manage',
   'audit:read': 'audit:read',

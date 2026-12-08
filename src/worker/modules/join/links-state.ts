@@ -11,6 +11,7 @@ import { baseUrl } from '../../platform/env.ts';
 import { AppError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
+import { orgActorOf } from '../orgs/org-actor.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { getCreateTemplate } from '../passes/repo-read-issuance.ts';
 import { assertNotBlueprint } from '../templates/blueprint-guard.ts';
@@ -52,7 +53,7 @@ export async function scopeOf(
       { path: 'orgId', message: 'Choose an organization.' },
     ]);
   if (template.orgId !== null && template.orgId !== orgId) throw notFound();
-  const access = await getOrgAccess(ctx, auth.userId, orgId);
+  const access = await getOrgAccess(ctx, orgActorOf(auth), orgId);
   if (!access?.capabilities.includes('passes:read')) throw notFound();
   // The grant repeats this in SQL (the same offer, so an un-offer racing a create is refused too).
   const offer = template.orgId === null ? await platformOffer(db, templateId, orgId) : false;

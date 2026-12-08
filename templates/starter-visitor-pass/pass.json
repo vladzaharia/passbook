@@ -72,6 +72,11 @@
         "value": ""
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "Good for one day. Wear it where staff can see it."
@@ -143,6 +148,11 @@
       {
         "key": "note",
         "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
         "value": ""
       },
       {

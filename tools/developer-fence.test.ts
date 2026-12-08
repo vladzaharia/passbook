@@ -50,6 +50,11 @@ const EXEMPT: Record<string, Exempt> = {
       'mails an org its own admins that the team sync token changed; only a mint or revoke that passed the fence queues it',
     via: 'src/worker/modules/org-scim/token-service.ts',
   },
+  'src/worker/modules/org-sso/notice.ts': {
+    reason:
+      'mails an org its own admins that its sign-in setup changed; only a save that passed the fence, or a check of a saved setup, queues it',
+    via: 'src/worker/modules/org-sso/service.ts',
+  },
   'src/worker/modules/access-requests/service.ts': {
     reason:
       'mails the person who asked for access when a platform admin declines the request; an access request belongs to no org, so a developer org has no such mail to send',

@@ -3,6 +3,7 @@ import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound, resolveTemplate } from './builder.ts';
 import { boundarySource } from './repo-boundaries.ts';
+import { guestInputOf } from './stored-pass-json.ts';
 import { timedPassJson } from './timed-pass.ts';
 
 /** A pass's latest artifact pass.json, its input, and its template when its events can move. */
@@ -26,7 +27,12 @@ export async function readTimedSource(
     ctx.log.warn('pass.timed_source_unreadable', { passId, code: 'PASS_JSON_INVALID', error });
     return null;
   }
-  const personalization = JSON.parse(source.personalization) as Personalization;
+  // The guest code is derived at emit: the stored input holds only its sentinel.
+  const personalization = await guestInputOf(ctx, {
+    id: passId,
+    orgId: source.orgId,
+    personalization: JSON.parse(source.personalization) as Personalization,
+  });
   if (!source.passJson.includes('"upcomingPassInformation"'))
     return { built, personalization, template: null };
   try {

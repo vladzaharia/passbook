@@ -4,7 +4,8 @@ import type { PassJson } from '../../../passkit/types.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import { generatedSource } from '../templates/sync.ts';
 import { HOUR, out } from './act-test-fixtures.ts';
-import { approveScanReleases, codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
+import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 let kit: ScanKit;
 let templateId: string;

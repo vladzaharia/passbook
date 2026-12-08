@@ -40,6 +40,7 @@ import type { EventScope, ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
+import { withOverrides } from './settings-patch.ts';
 
 /**
  * What a session read is authorized by: the org and mode, the session a device is bound to, and
@@ -197,10 +198,9 @@ export function effectiveSessionSettings(
       device ? JSON.parse(device.overrides) : {},
     );
     if (!overrides.success) return null;
-    const settings = ScannerSettingsSchema.safeParse({
-      ...JSON.parse(session.settings),
-      ...overrides.data,
-    });
+    const settings = ScannerSettingsSchema.safeParse(
+      withOverrides(JSON.parse(session.settings), overrides.data),
+    );
     return settings.success ? settings.data : null;
   } catch {
     return null;

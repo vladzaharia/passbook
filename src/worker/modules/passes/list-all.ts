@@ -5,6 +5,7 @@ import { workbenchPinOf } from '../../platform/auth-workbench.ts';
 import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { listMyOrgMemberships } from '../orgs/access.ts';
+import { type OrgActor, orgActorOf } from '../orgs/org-actor.ts';
 import { viewerOrgName } from '../orgs/personal-names.ts';
 import { toSummary } from './detail.ts';
 import { listFilterOf } from './find.ts';
@@ -16,18 +17,18 @@ import type { Pass } from './repo-map.ts';
 export const PASS_LIST_ORG_CAP = 50;
 
 /** The organizations a person can read passes in: active, not a developer sandbox, with `passes:read`. */
-export async function readablePassOrgs(ctx: ServiceContext, userId: string): Promise<string[]> {
-  return (await listMyOrgMemberships(ctx, userId))
+export async function readablePassOrgs(ctx: ServiceContext, actor: OrgActor): Promise<string[]> {
+  return (await listMyOrgMemberships(ctx, actor))
     .filter((m) => !m.testOnly && m.capabilities.includes('passes:read'))
     .map((m) => m.orgId);
 }
 
 async function sessionOrgs(
   ctx: ServiceContext,
-  userId: string,
+  actor: OrgActor,
   requested: string[] | undefined,
 ): Promise<string[]> {
-  const readable = await readablePassOrgs(ctx, userId);
+  const readable = await readablePassOrgs(ctx, actor);
   if (requested) {
     const allowed = new Set(readable);
     // One answer for an organization you cannot read and one that does not exist.
@@ -59,7 +60,7 @@ export async function listPassesAcross(
   if (auth.kind === 'session') {
     if (workbenchPinOf(auth))
       throw new ForbiddenError('A Workbench token reads one organization.', 'ORG_FORBIDDEN');
-    orgIds = await sessionOrgs(ctx, auth.userId, scope.orgIds);
+    orgIds = await sessionOrgs(ctx, orgActorOf(auth), scope.orgIds);
     viewerId = auth.userId;
   } else if (auth.kind === 'api_key' && auth.orgId === null) {
     orgIds = scope.orgIds;

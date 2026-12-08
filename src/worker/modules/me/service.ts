@@ -11,14 +11,16 @@ import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { orgLiveCodePaint } from '../orgs/live-code-paint.ts';
 import { assetNamesOf } from '../passes/detail.ts';
+import { barcodeShown } from '../passes/holder-code.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
-import { holderViewJson } from '../passes/rolling-holder.ts';
+import { holderQuadCode, holderViewJson } from '../passes/rolling-holder.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
 import { stripStored } from '../passes/stored-pass-json.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { bundleSnapshot } from './bundle.ts';
@@ -106,13 +108,30 @@ async function toPass(
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
   const stored = parsePassJson(ctx, row) as StoredPassJson;
+  const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
+  const presentationEligible =
+    row.org_status === 'active' &&
+    canPresent(
+      {
+        status: row.status,
+        removedAt: row.removed_at,
+        deletedAt: row.deleted_at,
+        testDataQuarantined: row.test_data_quarantined !== 0,
+      },
+      { voided: stored.voided, expirationDate: stored.expirationDate },
+      ctx.clock.now(),
+    );
+  // One decision for the barcode, Q in the JSON and the top-level quadCode: decided before Q is opened.
+  const shown = barcodeShown(presentationEligible, channels.mobile.on);
+  // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
   const passJson = (await holderViewJson(
     ctx,
     { id: row.id, orgId: row.org_id, scanCodeDigest: row.scan_code },
     stored,
     row.rolling === 1,
+    undefined,
+    !shown,
   ).catch((error: unknown) => {
     if (!(error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING')) throw error;
     // One pass without its sealed code lists without a barcode; the other passes still answer.
@@ -126,20 +145,7 @@ async function toPass(
     { id: row.id, linkGeneration: row.link_generation },
     'withhold',
   );
-  const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
-  const presentationEligible =
-    row.org_status === 'active' &&
-    canPresent(
-      {
-        status: row.status,
-        removedAt: row.removed_at,
-        deletedAt: row.deleted_at,
-        testDataQuarantined: row.test_data_quarantined !== 0,
-      },
-      { voided: passJson.voided, expirationDate: passJson.expirationDate },
-      ctx.clock.now(),
-    );
-  if (!presentationEligible || !channels.mobile.on) {
+  if (!shown) {
     delete passJson.barcode;
     delete passJson.barcodes;
   }
@@ -293,12 +299,17 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
     if (sameSnapshot(row, current)) {
       const rolling = await rollingWalletState(ctx, { id: row.id, orgId: row.org_id });
-      return {
-        ...pass,
-        support,
-        rolling,
-        ...(rolling ? { livePaint: await orgLiveCodePaint(ctx, row.org_id, row.brand_id) } : {}),
-      };
+      const holder = { id: row.id, orgId: row.org_id, mode: row.mode };
+      const quadCode = !barcodeShown(
+        pass.presentationEligible === true,
+        pass.channels?.mobile.on === true,
+      )
+        ? null
+        : rolling
+          ? await holderQuadCode(ctx, holder)
+          : await quadCodeOfPass(ctx, { ...holder, scanCodeDigest: row.scan_code });
+      const livePaint = rolling ? await orgLiveCodePaint(ctx, row.org_id, row.brand_id) : null;
+      return { ...pass, support, rolling, quadCode, ...(livePaint ? { livePaint } : {}) };
     }
     if (attempt >= DETAIL_READS) {
       throw new ConflictError('This pass is changing. Reload in a moment.', 'PASS_CHANGING');

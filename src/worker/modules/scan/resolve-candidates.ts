@@ -3,10 +3,12 @@ import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { type SqlValue, stmt } from '../../platform/db.ts';
+import type { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeRefs } from '../prints/codes.ts';
+import { quadCapErrorOf, quadCapStmt, typedQuadRefs } from '../quad-codes/caps.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -30,9 +32,11 @@ import {
   candidatesOf,
 } from './repo-lookup.ts';
 import { byScanCodeStmt } from './repo-lookup-code.ts';
+import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
 import { rollingRowStmt } from './repo-rolling-marks.ts';
+import { peekRollingQuad, type RollingQuadRead, rollingQuadStmt } from './rolling-quad-verify.ts';
 import { type RollingParsed, rollingRefs } from './rolling-verify.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { walletIdentityMatches } from './wallet-snapshot.ts';
@@ -58,6 +62,8 @@ export interface CandidateReadPlan {
   /** Where the tombstone clear sits among `stmts`: a keyset write or its placeholder may precede it. */
   clearIndex: number;
   rolling?: RollingDoorRead;
+  /** A typed rolling QuadCode: its sealed rows are the last statement, verified after the batch. */
+  rollingQuad?: RollingQuadRead;
   finish(results: readonly D1Result[]): Candidate[] | null;
 }
 
@@ -99,6 +105,11 @@ export async function planCandidateReads(
   ];
   const matchKinds: NonNullable<Candidate['matchedBy']>[] = [];
   let rollingRead: RollingParsed | null = null;
+  let rowStmt: D1PreparedStatement | null = null;
+  let quadStmt: D1PreparedStatement | null = null;
+  let quadCap: D1PreparedStatement | null = null;
+  let quadLoc: Pick<RollingQuadRead, 'locator' | 'live' | 'refs'> | null = null;
+  let capError: AppError | null = null;
   let capacityInput: CandidateMatchInput | null = null;
   if ('passId' in input) {
     stmts.push(byIdStmt(db, actor.orgId, input.passId));
@@ -114,12 +125,15 @@ export async function planCandidateReads(
     );
     if (clean) {
       const printRefs = await printCodeRefs(ctx.env, actor.orgId, actor.mode, clean);
+      const quadRefs = await typedQuadRefs(ctx.env, actor.orgId, actor.mode, input);
       capacityInput = {
         scanCodeDigest,
         barcodeHash,
         lookupHash,
         serial: input.method === 'manual' ? clean : null,
         printRefs,
+        quadRefs,
+        quadNow: ctx.clock.now(),
       };
       if (scanCode && scanCodeDigest) {
         stmts.push(byScanCodeStmt(db, actor.orgId, scanCodeDigest, actor.mode));
@@ -131,6 +145,18 @@ export async function planCandidateReads(
       if (input.method === 'manual') {
         stmts.push(bySerialStmt(db, actor.orgId, clean, actor.mode));
         matchKinds.push('serial');
+      }
+      if (quadRefs.length > 0) {
+        // The cap counters ride in the same batch; `finish` drops the quad reads when the org is over it.
+        // A number or code of the same shape still resolves.
+        quadCap = quadCapStmt(db, actor.orgId, actor.mode, ctx.clock.now());
+        stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs, ctx.clock.now()));
+        matchKinds.push('quad');
+        const rollingQuad = await rollingQuadStmt(ctx, actor, input.code);
+        if (rollingQuad) {
+          quadLoc = { locator: rollingQuad.locator, live: rollingQuad.live, refs };
+          quadStmt = rollingQuad.stmt;
+        }
       }
       if (printRefs.length > 0) {
         stmts.push(byPrintHashStmt(db, actor.orgId, printRefs, actor.mode));
@@ -149,11 +175,13 @@ export async function planCandidateReads(
         const refs = await rollingRefs(ctx.env, await loadKekRing(ctx.env), rolled.handle);
         stmts.push(byRollingRefsStmt(db, actor.orgId, actor.mode, refs));
         matchKinds.push('scan_code');
-        // The sealed row is read in the same batch and is no candidate: it is always the last statement.
-        stmts.push(rollingRowStmt(db, actor.orgId, actor.mode, refs, rolled.channel));
+        rowStmt = rollingRowStmt(db, actor.orgId, actor.mode, refs, rolled.channel);
       }
     }
   }
+  // Sealed rows and cap counters are read in the same batch and are no candidate: they follow the reads.
+  const extras = [rowStmt, quadCap, quadStmt].filter((x): x is D1PreparedStatement => !!x);
+  stmts.push(...extras);
   const now = ctx.clock.now();
   const guard =
     initGuard === undefined
@@ -174,19 +202,36 @@ export async function planCandidateReads(
     stmts.unshift(credentialRefKeysetInitializeStmt(db, refs.credentialKeysetCommitment, guard));
   const capacityStmt = candidateCapacityStmt(db, actor, capacityInput);
   const clearIndex = initialize ? 1 : 0;
+  const readEnd = stmts.length - extras.length;
+  const quadRead = quadLoc && quadStmt ? { ...quadLoc, rowIndex: stmts.indexOf(quadStmt) } : null;
   return {
     now,
     stmts,
     capacityStmt,
     matchInput: capacityInput,
     clearIndex,
-    ...(rollingRead ? { rolling: { read: rollingRead, rowIndex: stmts.length - 1 } } : {}),
+    ...(rollingRead && rowStmt
+      ? { rolling: { read: rollingRead, rowIndex: stmts.indexOf(rowStmt) } }
+      : {}),
+    // Gone once the org's typed quad cap is seen closed: no sealed row is read for a closed cap.
+    get rollingQuad() {
+      return capError || !quadRead ? undefined : quadRead;
+    },
     finish(results) {
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
-      const reads = results.slice(clearIndex + 1, rollingRead ? stmts.length - 1 : undefined);
+      if (quadCap)
+        capError = quadCapErrorOf(
+          ctx,
+          actor.orgId,
+          actor.mode,
+          results[stmts.indexOf(quadCap)],
+          now,
+        );
+      const reads = results.slice(clearIndex + 1, readEnd);
       for (const [i, result] of reads.entries()) {
         const matchedBy = matchKinds[i];
+        if (matchedBy === 'quad' && capError) continue;
         const hit = candidatesOf(result);
         if (
           hit.some(
@@ -199,7 +244,10 @@ export async function planCandidateReads(
           return current.map((candidate) => Object.assign(candidate, refs, { matchedBy }));
         if (!otherMode.length) otherMode = hit.map((c) => Object.assign(c, { matchedBy }));
       }
-      return otherMode.map((candidate) => Object.assign(candidate, refs));
+      const found = otherMode.map((candidate) => Object.assign(candidate, refs));
+      // Nothing else matched while typed quads are closed: the read says so instead of a plain miss.
+      if (capError && found.length === 0) throw capError;
+      return found;
     },
   };
 }
@@ -208,9 +256,17 @@ export async function findCandidates(
   actor: ScanActor,
   input: ScanCodeInput,
   refs: CredentialTombstoneSnapshot,
+  /** Only resolve keeps a retired QuadCode row, to answer that the code was replaced. */
+  keepReplaced = false,
 ): Promise<Candidate[] | null> {
   const plan = await planCandidateReads(ctx, actor, input, refs);
-  return plan.stmts.length ? plan.finish(await ctx.env.DB.batch(plan.stmts)) : null;
+  const results = plan.stmts.length ? await ctx.env.DB.batch(plan.stmts) : null;
+  const read = results ? plan.finish(results) : null;
+  const found =
+    read && plan.rollingQuad && results
+      ? [...read, ...(await peekRollingQuad(ctx, actor, plan.rollingQuad, results))]
+      : read;
+  return keepReplaced || !found ? found : found.filter((candidate) => !candidate.quadRetired);
 }
 
 export const accepts = (actor: ScanActor, pass: Pass) =>
@@ -261,55 +317,4 @@ export function candidateWallet(candidate: Candidate): PassJson | null {
   } catch {
     return null;
   }
-}
-
-export function candidateAudit(one: Candidate) {
-  const pass = one.pass;
-  return {
-    auditPassId: pass.id,
-    auditCandidate: one,
-    connectionGeneration: one.connectionGeneration,
-    auditPassSnapshot: {
-      orgId: pass.orgId,
-      mode: pass.mode,
-      identityId: pass.identityId,
-      serial: pass.serial,
-      templateId: pass.templateId,
-      templateVersion: pass.templateVersion,
-      releaseId: pass.releaseId,
-      version: pass.version,
-      revision: pass.revision,
-      credentialGeneration: pass.credentialGeneration,
-      lifecycleGeneration: pass.lifecycleGeneration,
-      imageGeneration: pass.imageGeneration,
-      linkGeneration: pass.linkGeneration,
-      status: pass.status,
-      removedAt: pass.removedAt,
-      deletedAt: pass.deletedAt,
-      testDataQuarantined: pass.testDataQuarantined,
-      connectionId: pass.connectionId,
-      connectionGeneration: one.connectionGeneration,
-      passPersonalizationSnapshot: one.passPersonalizationSnapshot,
-      fieldSourcesSnapshot: one.fieldSourcesSnapshot,
-      assetPhoto: one.assetPhoto,
-      passJsonSnapshot: one.passJsonSnapshot,
-      walletVersion: one.walletVersion,
-      walletTemplateVersion: one.walletTemplateVersion,
-      versionPersonalization: one.versionPersonalization,
-      identityPassTypeIdentifier: one.identityPassTypeIdentifier,
-      identityTeamIdentifier: one.identityTeamIdentifier,
-      transferPending: one.transferPending,
-      credentialKeysetCommitment: one.credentialKeysetCommitment,
-      credentialTombstoneRefs: one.credentialTombstoneRefs,
-      otherModeCredentialTombstoneRefs: one.otherModeCredentialTombstoneRefs,
-      identityRevision: one.identityRevision,
-      activeReleaseId: one.activeReleaseId,
-      activeReleaseGeneration: one.activeReleaseGeneration,
-      activeReleaseVersion: one.activeReleaseVersion,
-      activeReleaseCandidateHash: one.activeReleaseCandidateHash,
-      activeTemplateVersion: one.activeTemplateVersion,
-      orgRevision: one.orgRevision,
-      templateRevision: one.templateRevision,
-    },
-  };
 }

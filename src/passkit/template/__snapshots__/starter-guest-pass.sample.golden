@@ -33,6 +33,11 @@
         "value": "Robin Hale"
       },
       {
+        "key": "quad-code",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
+      },
+      {
         "key": "terms",
         "label": "Terms",
         "value": "Good for one visit. It's for you only."
@@ -79,6 +84,11 @@
         "key": "guestOf-poster",
         "label": "Guest of",
         "value": "Robin Hale"
+      },
+      {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": "SNAPSHOT-QUAD-CODE"
       },
       {
         "key": "terms-poster",

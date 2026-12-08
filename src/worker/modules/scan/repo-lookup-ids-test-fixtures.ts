@@ -6,7 +6,8 @@ import { run } from '../../platform/db.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import { RACE_CANDIDATE_READ, RACE_SEARCH_PAGE } from './race-tags.ts';
-import { approveScanReleases, key, type ScanKit, setupScanKit } from './test-kit.ts';
+import { key, type ScanKit, setupScanKit } from './test-kit.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 export let kit: ScanKit;
 export let templateId: string;

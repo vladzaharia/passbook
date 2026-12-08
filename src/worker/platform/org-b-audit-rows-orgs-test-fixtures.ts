@@ -66,6 +66,14 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'GET', path: `${o}/roles` },
     { method: 'POST', path: `${o}/scim-token` },
     { method: 'DELETE', path: `${o}/scim-token` },
+    { method: 'GET', path: `${o}/sso`, scopeRefused: true },
+    {
+      method: 'PUT',
+      path: `${o}/sso`,
+      body: { issuer: 'https://idp.example.com', clientId: 'c', domains: ['example.com'] },
+      scopeRefused: true,
+    },
+    { method: 'POST', path: `${o}/sso/check`, scopeRefused: true },
     { method: 'GET', path: `${o}/usage` },
     { method: 'GET', path: `${o}/usage/daily?meter=passes_issued` },
     { method: 'POST', path: `${o}/brand-assets`, body: { slot: 'logo', png } },
@@ -87,6 +95,8 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'POST', path: `${o}/wallet-accounts/google/managed`, body: { mode: 'live' } },
     { method: 'GET', path: `${o}/wallet-health` },
     { method: 'POST', path: `${o}/wallet-health/google/recheck` },
+    { method: 'GET', path: `${o}/quad-codes/reset` },
+    { method: 'POST', path: `${o}/quad-codes/reset` },
     { method: 'GET', path: `${o}/notices` },
     {
       method: 'PUT',

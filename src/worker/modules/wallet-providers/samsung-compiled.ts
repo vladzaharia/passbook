@@ -10,7 +10,7 @@ import { resolveWalletView } from '../../../passkit/wallets/view.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo.ts';
-import { scanCodeOf } from '../passes/stored-pass-json.ts';
+import { guestInputOf, scanCodeOf } from '../passes/stored-pass-json.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { previewPlan } from '../templates/build-check.ts';
 import { createTemplateRegistry } from '../templates/registry.ts';
@@ -114,7 +114,7 @@ export async function compileSamsungCard(
       now,
       timeZone: zone,
       locales: [],
-      input: pass.personalization,
+      input: await guestInputOf(ctx, pass),
       ...(scanCode ? { pass: { scanCode } } : {}),
       assets: template.assets.map((asset) => {
         const size = art.sizes.get(asset.name);

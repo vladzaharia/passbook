@@ -129,6 +129,7 @@ const RULES: [RegExp, string][] = [
   [/^(zones?)$/, 'zone'],
   [/^(places?|parent|occupancy)$/, 'place'],
   [/^(bundles?)$/, 'bundle'],
+  [/^(card)$/, 'pass'],
   [/^(views?|saved)$/, 'view'],
   [/^(assets?|logo|logos)$/, 'asset'],
   [/^(source|files?|uploads?)$/, 'file'],

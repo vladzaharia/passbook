@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import { renderPrintPage } from '../../ssr/print-page.tsx';
 import type { PrintPageModel } from './page.ts';
 import { pageScene, printPageScene } from './page-scene.ts';
@@ -44,6 +45,7 @@ const ready = (title: string, over: Partial<PrintPageModel> = {}) =>
     design: paper(),
     content: content(title),
     code: CODE,
+    quad: DEMO_QUAD_CODE,
     generation: 1,
     mark: 'none',
     printedAt: Date.UTC(2026, 10, 19, 1, 2),
@@ -76,13 +78,21 @@ const html = async (model: ReturnType<typeof ready>, extra: Record<string, unkno
 };
 
 describe('print page through the engine', () => {
-  it('draws the spec design with the SVG pen and reads the typed code in groups of four', async () => {
+  it('draws the spec design with the SVG pen and reads the QuadCode as two groups of four', async () => {
     const out = await html(ready('Night'));
     expect(out).toContain('data-scene');
     expect(out).toContain('<svg');
     expect(out).toContain('Night');
     expect(out).toContain('data-reading');
-    expect(out).toContain('K 7 M 2, Q 9 W X, 4 C 8 T, 3 R 6 V, H 5 N 2, P 7 D F, 9 G 4 B, 8 J 3 L');
+    expect(out).toContain('H 6 K 3 4 V 5 J');
+    expect(out).not.toContain(REAL_PRINT_CODE);
+  });
+
+  it('never draws the QuadCode as one run of eight in the scene SVG or beside it', async () => {
+    const out = await html(ready('Night'));
+    for (const word of out.replace(/<[^>]*>/g, ' ').split(/\s+/)) {
+      expect(word).not.toMatch(/[2-9CFHJKMPRTVWX]{8}/);
+    }
   });
 
   it('keeps a guarded value off the page', async () => {
@@ -153,6 +163,7 @@ describe('print page through the engine', () => {
       design: paper({ punch: true, design: NAME }),
       content: content('x'),
       code: CODE,
+      quad: DEMO_QUAD_CODE,
       mode: 'live',
       mark: 'none',
       files: {},
