@@ -4487,6 +4487,7 @@
     }
   },
   "scanners.getScreenSettings": {
+    "description": "Reads one screen kind at a level: org (no ids), session (`sessionId`), setup (`deviceId`) or device (both). Values are effective, computed by the server. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
     "response": {
       "kind": "scanner",
       "level": "org",
@@ -4549,6 +4550,7 @@
     }
   },
   "scanners.getScreenPresets": {
+    "description": "Lists one gallery of a screen kind, every preset id once. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
     "response": {
       "kind": "scanner",
       "gallery": "look",
