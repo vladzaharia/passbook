@@ -223,6 +223,8 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         ctx.webHooks.scanOnly = profile.scanOnly();
         if (entering && ctx.web != null) ctx.web.view.clearHistory();
         ctx.awake = profile.awake();
+        ctx.deviceType = profile.type();
+        ctx.deviceChanged.run();
         secondary.setSecondariesOff(profile.secondariesOff());
         DeviceModeOs.refreshBars(ctx, profile.barsHidden());
         ctx.awakeChanged.run();
