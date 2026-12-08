@@ -83,8 +83,19 @@
     );
   }
 }
-/* The beats are the kit's (one per state, 480 ms at most); only the idle glance is ours. */
+/* The beats are the kit's, one per state; only the idle glance is ours. The kit runs hop at 600 ms, bye
+   and droop at 550 ms and the nod's trunk and look at 550 ms: inside the seat each is capped at 480 ms. */
 @media (prefers-reduced-motion: no-preference) {
+  .bd-seat
+    .wl-buddy[data-beat="hop"][data-run]
+    :is([data-body], [data-part="c1"], [data-part="c2"], [data-part="c3"], [data-part="joy"]),
+  .bd-seat
+    .wl-buddy[data-beat="bye"][data-run]
+    :is([data-trunk], [data-look], [data-part="c1"], [data-part="joy"]),
+  .bd-seat .wl-buddy[data-beat="droop"][data-run] [data-body],
+  .bd-seat .wl-buddy[data-beat="nod"][data-run] :is([data-trunk], [data-look]) {
+    animation-duration: 480ms;
+  }
   /* Idle only: a glance every 12 s. The seat's box never moves; the figure inside tilts and settles. */
   .bd-seat[data-glance] > .cstage-buddy-art {
     animation: bd-glance 12s ease-in-out infinite;
@@ -195,6 +206,11 @@
   }
   .cstage.mq[data-seat][data-seat-at="corner"][data-side="r"] > .mq-staff {
     right: calc(var(--pad) + var(--bd-lane));
+  }
+  /* Reader on the left: the sheet mirrors, standing against the lane's right edge. */
+  .cstage.mq[data-seat][data-seat-at="corner"][data-side="l"] > .mq-staff {
+    right: auto;
+    left: calc(var(--pad) + var(--bd-lane));
   }
 }
 /* Landscape Greeting: the tile band runs full width, so it stops short of the lane. */

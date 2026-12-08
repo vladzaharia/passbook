@@ -180,7 +180,7 @@ describe('customer display level 2', () => {
     expect(container.querySelector('[data-testid="marquee-seal"]')).not.toBeNull();
   });
 
-  it('seats Buddy unless the org brings its own logo', async () => {
+  it('seats Buddy for an org with its own logo too (no org is white-label, #1547)', async () => {
     const { container, send } = setup();
     await send({ status: 'ready', revision: 1, view: null, screenInfo: info, display });
     expect(container.querySelector('[data-testid="mq-seat"]')).not.toBeNull();
@@ -192,7 +192,7 @@ describe('customer display level 2', () => {
       display,
       branding: { name: 'Rain City Fit', accent: null, logoSha: 'a'.repeat(64) },
     });
-    expect(container.querySelector('[data-testid="mq-seat"]')).toBeNull();
+    expect(container.querySelector('[data-testid="mq-seat"]')).not.toBeNull();
   });
 
   it('draws no seal when the door hides the mark, or on a refusal', async () => {

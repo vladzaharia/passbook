@@ -12,9 +12,8 @@ import { slotOf } from './words.ts';
 
 /** A scan within this long of the last swaps the pose and nothing more: no beat at a busy door. */
 export const BUSY_DOOR_MS = 4000;
-/** The one beat after the first frame; transform and opacity, never longer. */
+/** The one beat after the first frame; transform and opacity. The seat's CSS caps each beat at 480 ms. */
 const SAME_SCAN_MS = 250;
-export const BEAT_MS = 480;
 
 /** The looks that start without a Buddy until a `buddy` setting turns it on: they carry their own band. */
 const OFF_BY_LOOK: ReadonlySet<PresetId | undefined> = new Set<PresetId | undefined>([
@@ -53,16 +52,16 @@ export interface SeatPose {
   pose: string;
   mood: WalletMood;
   beat?: string;
-  card?: 'in' | 'out';
 }
+// No card prop: the kit hides the violet pass for it (art-wallet.css:297), and no card tucks here.
 
 const REST = 'rest';
 export const POSE_OF: Record<Exclude<SlotKind, 'idle'>, SeatPose> = {
   reading: { pose: 'lock', mood: 'flat' },
   review: { pose: 'compare', mood: 'curious' },
   value: { pose: REST, mood: 'happy', beat: 'hop' },
-  in: { pose: REST, mood: 'happy', beat: 'hop', card: 'in' },
-  out: { pose: REST, mood: 'happy', beat: 'bye', card: 'out' },
+  in: { pose: REST, mood: 'happy', beat: 'hop' },
+  out: { pose: REST, mood: 'happy', beat: 'bye' },
   partial: { pose: REST, mood: 'curious', beat: 'tilt' },
   hold: { pose: 'hold', mood: 'flat', beat: 'nod' },
   desk: { pose: 'sorry', mood: 'flat', beat: 'dip' },
@@ -169,7 +168,6 @@ function StateBuddy({
       mood={p.mood}
       pose={p.pose}
       beat={due ? p.beat : undefined}
-      {...(p.card ? { card: p.card } : {})}
       immediate
       replay={replay}
     />

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { aimOf, BEAT_MS, BUSY_DOOR_MS, beatDue, buddyVisible, POSE_OF } from './buddy-seat.tsx';
+import { aimOf, BUSY_DOOR_MS, beatDue, buddyVisible, POSE_OF } from './buddy-seat.tsx';
 import type { PresetId } from './content.ts';
 import { fakeClock } from './fake-clock.ts';
 import { ATTRACT_MS } from './idle.ts';
@@ -102,7 +102,6 @@ const lastBuddy = () => screen.getAllByTestId('mq-seat').at(-1)?.querySelector('
 
 describe('busy door', () => {
   it('plays a beat after a quiet door and not within 4 s of the last scan', () => {
-    expect(BEAT_MS).toBeLessThanOrEqual(480);
     expect(beatDue(null, 1000, false)).toBe(true);
     expect(beatDue(1000, 1000 + BUSY_DOOR_MS - 1, false)).toBe(false);
     expect(beatDue(1000, 1000 + BUSY_DOOR_MS, false)).toBe(true);
@@ -149,6 +148,9 @@ describe('busy door', () => {
     render(<MarqueeScreen {...base} tone="accepted" replay={1} clock={fakeClock()} />);
     expect(lastBuddy()?.getAttribute('data-beat')).toBeNull();
     expect(css).not.toMatch(/bd-hop/);
+  });
+  it('no state hides the violet pass: the kit hides it for a card prop', () => {
+    for (const p of Object.values(POSE_OF)) expect(p).not.toHaveProperty('card');
   });
 });
 
@@ -231,8 +233,7 @@ describe('state beats', () => {
     expect(lastBuddy()?.getAttribute('data-pose')).toBe('hold');
     expect(lastBuddy()?.getAttribute('data-beat')).toBe('nod');
   });
-  it('no state is sad and none beats longer than the cap', () => {
-    expect(BEAT_MS).toBeLessThanOrEqual(480);
+  it('no state is sad', () => {
     for (const p of Object.values(POSE_OF)) expect(p.mood).not.toBe('sad');
     expect(css).not.toMatch(/bd-hop/);
   });

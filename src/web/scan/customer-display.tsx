@@ -128,7 +128,7 @@ export function CustomerDisplayPage() {
       preset={drawn}
       vstyle={look.vstyle}
       edge={look.edge}
-      {...seatSources(settings, logoUrl)}
+      {...seatSources(settings)}
       {...viewExtras(view, zone)}
       timeZone={zone}
       tone={toneOfStatus(display.status)}

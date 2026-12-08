@@ -102,10 +102,23 @@
   padding-bottom: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
 .cstage .layer:not([data-preset="strip"])[data-edge="left"] > .cstage-copy {
-  padding-left: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+  padding-left: var(--mq-cue-side);
 }
 .cstage .layer:not([data-preset="strip"])[data-edge="right"] > .cstage-copy {
-  padding-right: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+  padding-right: var(--mq-cue-side);
+}
+/* The side cue is held to the room reserved for it, so its words wrap inside it, never under the headline. */
+.cstage.mq .layer {
+  --mq-cue-side: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+}
+.cstage.mq .layer:not([data-preset="strip"]) .cue:is([data-edge="left"], [data-edge="right"]) {
+  max-width: calc(var(--mq-cue-side) - var(--pad) - var(--s2));
+}
+.cstage.mq
+  .layer:not([data-preset="strip"])
+  .cue:is([data-edge="left"], [data-edge="right"])
+  .cue-way {
+  white-space: normal;
 }
 
 /* Burn-in: the resting screen steps around a small ring; a verdict is never shifted. */

@@ -98,7 +98,7 @@ describe('customer live screen Buddy', () => {
     expect(hero).toHaveAttribute('data-status', 'rejected');
     expect(hero?.querySelector('h1')).toHaveTextContent('Please see the desk');
   });
-  it('seats Buddy by the buddy setting and the org logo', () => {
+  it('seats Buddy by the buddy setting, logo or not (no org is white-label, #1547)', () => {
     const customer = (base: ReturnType<typeof sessionFixture>, display?: object) => ({
       ...base,
       scanner: base.scanner
@@ -123,7 +123,7 @@ describe('customer live screen Buddy', () => {
     const branded = sessionFixture({
       branding: { accent: '#0f766e', logo: { sha: 'a'.repeat(64), w: 480, h: 150 } },
     });
-    expect(seat(customer(branded))).toBeNull();
+    expect(seat(customer(branded))).not.toBeNull();
   });
   it('returns the customer screen to the welcome wave after the result hold', () => {
     vi.useFakeTimers();

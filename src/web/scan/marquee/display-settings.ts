@@ -42,19 +42,16 @@ export interface SeatSources {
 
 /**
  * Where the Marquee Buddy's three inputs come from. `buddy` is the screen's resolved `buddy`
- * setting (`display.customer.buddy`; absent is the look's default). White-label is an org that
- * brings its own logo (`branding.logo`): Buddy is PassBook's, so it stays off a screen wearing the
- * org's mark. A Marquee only ever draws the Customer screen, the Duo's outside pane: the Operator
+ * setting (`display.customer.buddy`; absent is the look's default). White-label follows the server:
+ * no org is one yet (#1547). A Marquee only ever draws the Customer screen, the Duo's outside pane: the Operator
  * inside has no Buddy of its own to hide.
  */
-export function seatSources(
-  settings: CustomerDisplaySettings | undefined,
-  logoUrl: string | null,
-): SeatSources {
+export function seatSources(settings: CustomerDisplaySettings | undefined): SeatSources {
   const buddy = (settings as { buddy?: unknown } | undefined)?.buddy;
   return {
     buddy: typeof buddy === 'boolean' ? buddy : undefined,
-    whiteLabel: logoUrl !== null,
+    // No org is white-label until issue #1547 (the server's ORG_WHITE_LABEL is false); a logo is not one.
+    whiteLabel: false,
     duo: 'outside',
   };
 }
