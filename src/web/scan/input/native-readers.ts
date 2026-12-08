@@ -8,7 +8,7 @@ import {
   transportAllows,
 } from '../../../shared/contracts/reader-bridge.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
-import { GONE, parseReaderEvent, READER_EVENTS } from './native-readers-events.ts';
+import { GONE, parseReaderEvent, READER_EVENTS, SESSION_EVENTS } from './native-readers-events.ts';
 import { type CardSession, type RelayRefusal, toBytes, toHex } from './reader/card-link.ts';
 import { ReaderError } from './reader/reader-error.ts';
 import type { ReaderSlot } from './reader/reader-source.ts';
@@ -28,6 +28,7 @@ export interface NativeReadersDeps {
   /** A card that reads can not be given to a write or program flow: it gets the session instead. */
   armedCard?(reader: string, intent: 'write' | 'program', card: CardSession): void;
   onReaders?(readers: ReaderState[]): void;
+  /** Every attached reader hears every reader error: filter by your own op id. */
   onError?(e: { id?: string; reader?: string; code: ReaderErrorCode }): void;
   onFound?(e: { id: string; handle: string; name: string }): void;
   onPaired?(e: { id: string; reader: ReaderState }): void;
@@ -242,6 +243,7 @@ export function createNativeReaders(deps: NativeReadersDeps) {
         logNativeCode('reader.event_invalid');
         return true;
       }
+      if (SESSION_EVENTS.has(name) && !sessions.has(String(message.session))) return false;
       switch (e.event) {
         case 'readers': {
           const before = readers;

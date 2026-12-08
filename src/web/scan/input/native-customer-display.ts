@@ -8,15 +8,12 @@ export type CustomerDisplayStatus =
   | 'checkedOut'
   | 'rejected'
   | 'failed';
-const TERMINAL: readonly CustomerDisplayStatus[] = ['accepted', 'checkedOut', 'rejected', 'failed'];
+const READY = { status: 'ready' as CustomerDisplayStatus, inputId: null as string | null };
 
-/** The customer-facing display's state and the ops that keep it in step with the app's `capabilities`. */
-export function createCustomerDisplay(send: (message: object) => void) {
+/** What the page tells the app's customer display; sent only while the app reports it available. */
+export function createNativeCustomerDisplay(send: (message: object) => void) {
   let available = false;
-  let last: { status: CustomerDisplayStatus; inputId: string | null } = {
-    status: 'ready',
-    inputId: null,
-  };
+  let last = READY;
   let branding: z.infer<typeof CustomerBranding> | null = null;
   let sound = false;
   let sentBranding: string | null = null;
@@ -29,22 +26,21 @@ export function createCustomerDisplay(send: (message: object) => void) {
     return true;
   };
   return {
-    /** Reads `capabilities.customerDisplay`; true when it was available before this update. */
-    update(value: unknown): boolean {
+    /** From `capabilities`; returns the step that tells a display that just appeared what it missed. */
+    capabilities(value: Record<string, unknown>) {
+      const display = CustomerDisplay.safeParse(value.customerDisplay);
       const was = available;
-      const display = CustomerDisplay.safeParse(value);
       available = display.success && display.data.supported && display.data.available;
       if (!was && available) sentBranding = null;
-      return was;
-    },
-    /** After `update`: a display that just appeared gets the status and branding it missed. */
-    announce(was: boolean) {
-      if (!was && available && last.status !== 'ready')
-        send({ op: 'customerStatus', status: last.status });
-      syncBranding();
+      return () => {
+        if (!was && available && last.status !== 'ready')
+          send({ op: 'customerStatus', status: last.status });
+        syncBranding();
+      };
     },
     status(status: CustomerDisplayStatus, inputId: string | null = null) {
-      if (status === 'ready' && TERMINAL.includes(last.status)) {
+      const terminal = ['accepted', 'checkedOut', 'rejected', 'failed'].includes(last.status);
+      if (status === 'ready' && terminal) {
         last = { status, inputId: null };
         return false;
       }
@@ -63,7 +59,7 @@ export function createCustomerDisplay(send: (message: object) => void) {
       return syncBranding();
     },
     reset() {
-      last = { status: 'ready', inputId: null };
+      last = READY;
     },
   };
 }
