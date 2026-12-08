@@ -8,12 +8,8 @@ import { fixture, mock, restore, tokenOf } from './google-runtime-test-fixtures.
 import { issueWalletOffer } from './offers.ts';
 import { countReissueInstances } from './repo-wallet-reissue.ts';
 import { drainWalletProviderSync } from './sync.ts';
-import {
-  handleWalletReissue,
-  MAX_COPY_FAILURES,
-  QUERIES_PER_COPY,
-  startWalletReissue,
-} from './wallet-reissue.ts';
+import { handleWalletReissue } from './wallet-reissue-job.ts';
+import { MAX_COPY_FAILURES, QUERIES_PER_COPY, startWalletReissue } from './wallet-reissue.ts';
 
 const failing = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock('./lifecycle.ts', async (original) => {

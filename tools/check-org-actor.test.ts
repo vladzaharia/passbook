@@ -12,6 +12,21 @@ describe('check-org-actor', () => {
     ['an alias', 'const f = OrgActor.unscoped;'],
     ['a literal null scope', 'const a = { userId: u, scopeOrg: null };'],
     ['a literal passed to orgActorOf', 'orgActorOf({ userId: row.user_id });'],
+    ['a destructure rename', 'const { unscoped: mk } = OrgActor;'],
+    ['an optional call', 'OrgActor.unscoped?.(u);'],
+    ['a bang call', 'OrgActor.unscoped!(u);'],
+    ['a .call', 'OrgActor.unscoped.call(null, u);'],
+    ['a template index', 'OrgActor[`unscoped`](u);'],
+    ['a bare reference', 'const f = [OrgActor.unscoped];'],
+    ['a quoted null scope', "const a = { 'scopeOrg': null, userId: u };"],
+    ['an undefined scope', 'const a = { userId: u, scopeOrg: undefined };'],
+    ['a cast', 'const a = x as OrgActor;'],
+    ['a double cast', 'const a = { userId: u } as unknown as OrgActor;'],
+    ['an angle cast', 'const a = <OrgActor>x;'],
+    ['a leading spread', 'const b: OrgActor = { ...actor, scopeOrg: other };'],
+    ['a tight spread', 'const b: OrgActor = {...orgActor, userId: other};'],
+    ['a trailing spread', 'const b: OrgActor = { userId: u, ...starterActor };'],
+    ['a member spread', 'const b: OrgActor = { ...ctx.actor };'],
   ])('fails on %s', (_name, code) => {
     for (const path of [
       ROUTE,
@@ -29,7 +44,7 @@ describe('check-org-actor', () => {
     for (const path of [
       'src/worker/modules/orgs/org-actor.ts',
       'src/worker/modules/orgs/membership.test.ts',
-      'src/worker/modules/wallet-providers/wallet-reissue.ts',
+      'src/worker/modules/wallet-providers/wallet-reissue-job.ts',
       'src/worker/modules/prints/jobs.ts',
     ])
       expect(buildsUnscopedActor(path, code)).toBe(false);
@@ -38,5 +53,25 @@ describe('check-org-actor', () => {
   it('ignores comments and other calls', () => {
     expect(buildsUnscopedActor(ROUTE, '// OrgActor.unscoped(userId)')).toBe(false);
     expect(buildsUnscopedActor(ROUTE, 'const a = orgActorOf(auth);')).toBe(false);
+    expect(buildsUnscopedActor(ROUTE, 'const b = { ...options, ...actorName };')).toBe(false);
+    expect(buildsUnscopedActor(ROUTE, 'const b = { ...actor };')).toBe(false);
+    expect(buildsUnscopedActor(ROUTE, 'f(): Promise<OrgActor> { return g<OrgActor>(); }')).toBe(
+      false,
+    );
+    expect(
+      buildsUnscopedActor(
+        ROUTE,
+        'const o: OrgActor = x; const b = { ...actor.settings, ...auditActor(a) };',
+      ),
+    ).toBe(false);
+  });
+
+  it('no longer exempts the request-path reissue file', () => {
+    expect(
+      buildsUnscopedActor(
+        'src/worker/modules/wallet-providers/wallet-reissue.ts',
+        'OrgActor.unscoped(u);',
+      ),
+    ).toBe(true);
   });
 });

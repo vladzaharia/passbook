@@ -14,7 +14,7 @@ import type { AuthStores, SessionAuth } from './auth-types.ts';
 import type { AppBindings } from './context.ts';
 import { createServiceContext } from './service-context.ts';
 
-const scoped: SessionAuth = {
+const scopedSession: SessionAuth = {
   kind: 'session',
   userId: 'u1',
   sessionId: 's1',
@@ -30,7 +30,7 @@ const scoped: SessionAuth = {
 
 vi.mock('../modules/auth/sessions.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../modules/auth/sessions.ts')>()),
-  resolveSessionByHash: async () => ({ ...scoped, expiresAt: Number.MAX_SAFE_INTEGER }),
+  resolveSessionByHash: async () => ({ ...scopedSession, expiresAt: Number.MAX_SAFE_INTEGER }),
 }));
 vi.mock('../modules/operations/repo.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../modules/operations/repo.ts')>()),
@@ -41,7 +41,7 @@ describe('org sign-on: direct session resolvers', () => {
   it('a request-time caller goes through the fenced store and refuses a scoped session', async () => {
     const app = new Hono<AppBindings>();
     app.get('/x', async (c) => {
-      const stores = { sessions: { resolve: async () => scoped } } as unknown as AuthStores;
+      const stores = { sessions: { resolve: async () => scopedSession } } as unknown as AuthStores;
       c.set('stores', fenceOrgSessions(c, stores));
       try {
         await heldStepUpUser(c);
@@ -60,7 +60,7 @@ describe('org sign-on: direct session resolvers', () => {
       c.set('orgSso', 'scoped');
       let next = 'org-a';
       const stores = {
-        sessions: { resolve: async () => ({ ...scoped, scopeOrg: next }) },
+        sessions: { resolve: async () => ({ ...scopedSession, scopeOrg: next }) },
       } as unknown as AuthStores;
       const fenced = fenceOrgSessions(c, stores);
       await fenced.sessions.resolve('abc');
@@ -90,7 +90,7 @@ describe('getOrgAccess under an org sign-on scope', () => {
     const env = await makeEnv();
     const check = { done: false };
     const ctx = createServiceContext(env);
-    const actor = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-a', orgCheck: check });
+    const actor = orgActorOf({ ...scopedSession, orgCheck: check });
     expect(await getOrgAccess(ctx, actor, 'org-b')).toBeNull();
     expect(check.done).toBe(false);
     await getOrgAccess(ctx, actor, 'org-a');
@@ -115,7 +115,7 @@ describe('the request org scope and the actor must agree', () => {
       ...createServiceContext(env),
       orgScope: () => ({ orgId: 'org-a', check: { done: false } }),
     };
-    const other = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-b' });
+    const other = orgActorOf({ ...scopedSession, scopeOrg: 'org-b' });
     for (const actor of [other, OrgActor.unscoped('u1')]) {
       await expect(getOrgAccess(scoped, actor, 'org-a')).rejects.toMatchObject({ status: 403 });
       await expect(requireOrgCapability(scoped, actor, 'org-a', 'org:read')).rejects.toMatchObject({
@@ -123,7 +123,7 @@ describe('the request org scope and the actor must agree', () => {
       });
       await expect(listMyOrgMemberships(scoped, actor)).rejects.toMatchObject({ status: 403 });
     }
-    const same = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-a' });
+    const same = orgActorOf(scopedSession);
     await expect(getOrgAccess(scoped, same, 'org-b')).resolves.toBeNull();
   });
 });

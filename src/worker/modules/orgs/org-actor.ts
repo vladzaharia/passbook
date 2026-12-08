@@ -23,8 +23,6 @@ export const OrgActor = {
 };
 
 /** The actor for a request's session: its `scopeOrg` and check record come from the resolved principal. */
-export function orgActorOf(
-  auth: Pick<SessionAuth, 'kind' | 'userId' | 'scopeOrg' | 'orgCheck'>,
-): OrgActor {
+export function orgActorOf(auth: SessionAuth): OrgActor {
   return { userId: auth.userId, scopeOrg: auth.scopeOrg ?? null, check: auth.orgCheck } as OrgActor;
 }

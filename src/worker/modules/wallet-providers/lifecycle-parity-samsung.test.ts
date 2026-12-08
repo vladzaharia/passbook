@@ -13,7 +13,8 @@ import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { drainWalletProviderSync } from './sync.ts';
 import { finishWalletProviderRetirement } from './sync-operation-retirement.ts';
-import { handleWalletReissue, QUERIES_PER_COPY } from './wallet-reissue.ts';
+import { handleWalletReissue } from './wallet-reissue-job.ts';
+import { QUERIES_PER_COPY } from './wallet-reissue.ts';
 
 /** Runs once between a revoke's completion and its finish: what lands in that window, and whether the run dies there. */
 const tombstones = vi.hoisted(() => ({ calls: 0 }));
