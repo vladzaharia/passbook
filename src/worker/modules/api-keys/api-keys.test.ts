@@ -142,8 +142,8 @@ describe('the pass-setup scopes', () => {
     expect(refused.status).toBeLessThan(500);
   });
 
-  it('org:write and wallet:write are for keys of one organization', async () => {
-    for (const scope of ['org:write', 'wallet:write']) {
+  it('org:write, wallet:write and screen-art:write are for keys of one organization', async () => {
+    for (const scope of ['org:write', 'wallet:write', 'screen-art:write']) {
       const platform = await create({ name: 'platform', scopes: [scope], orgId: null });
       await expectProblem(platform.res, 422, 'API_KEY_ORG_SCOPE_ORG_ONLY');
     }
