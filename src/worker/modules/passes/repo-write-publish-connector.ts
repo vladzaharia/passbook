@@ -15,6 +15,7 @@ import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
 import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { rotateGuestRow } from '../quad-codes/repo-guest.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
@@ -191,6 +192,15 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
     rotateQuadRow(
       g,
       w.quad,
+      w.scanCodeDigest,
+      w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
+      ctx.clock.now(),
+    );
+  if (w.quad?.guest && w.scanCodeDigest)
+    rotateGuestRow(
+      g,
+      w.id,
+      w.quad.guest.plan,
       w.scanCodeDigest,
       w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
       ctx.clock.now(),

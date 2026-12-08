@@ -26,7 +26,7 @@ export interface QuadRetirePlan {
   passId: string;
 }
 
-export type PassQuadPlan = QuadPlan | QuadRetirePlan;
+export type PassQuadPlan = (QuadPlan | QuadRetirePlan) & { guest?: { plan: QuadPlan | null } };
 
 const COLUMNS = [
   'id',
