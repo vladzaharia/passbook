@@ -16,6 +16,7 @@ final class ReaderModeState {
     void externalWrite(boolean value) { externalWrite = value; }
     void nfcSwitch(Switch value) { nfcSwitch = value == null ? Switch.UNKNOWN : value; }
 
+    boolean resumed() { return resumed; }
     boolean externalWrite() { return externalWrite; }
     Switch nfcSwitch() { return nfcSwitch; }
 
