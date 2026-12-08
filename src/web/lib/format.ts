@@ -304,3 +304,6 @@ export function formatShortDateIn(ms: number, timeZone: string = DEFAULT_TIME_ZO
 }
 
 export { formatClock, formatSpan, formatStay } from './format-duration.ts';
+
+/** First letter up, dashes to spaces: an id as a label when no named map covers it. */
+export const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ');

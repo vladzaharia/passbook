@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
 import { SegmentedControl } from '../segmented-control.tsx';
 import { SETTINGS_COPY } from './copy.ts';
+import { FitTabs } from './fit-tabs.tsx';
 import { PREVIEW_STEPS, type PreviewStep } from './types.ts';
 
 export interface PreviewFrameProps {
@@ -26,6 +27,8 @@ export interface PreviewFrameProps {
    * (a lobby's walk-in, back soon, offline, locked) passes false: no bar, no playback.
    */
   steps?: boolean;
+  /** Tabs that do not fit become a select instead of scrolling. Off: the scrolling strip. */
+  fitTabs?: boolean;
   /** The kind's real preview, rendered for the step. */
   children: ReactNode | ((step: PreviewStep) => ReactNode);
 }
@@ -49,6 +52,7 @@ export function PreviewFrame({
   playKey,
   stepLabels = LABELS,
   steps = true,
+  fitTabs = false,
   children,
 }: PreviewFrameProps) {
   const [step, setStep] = useState<PreviewStep>('verdict');
@@ -112,24 +116,28 @@ export function PreviewFrame({
           />
         </div>
       </header>
-      <div
-        ref={strip}
-        onScroll={measure}
-        data-more={more}
-        className={cn(
-          'min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          more && '[mask-image:linear-gradient(to_right,#000_calc(100%_-_2.5rem),transparent)]',
-        )}
-      >
-        <SegmentedControl
-          label={SETTINGS_COPY.previewState}
-          options={tabs}
-          value={tab}
-          onValueChange={onTab}
-          block
-          className="min-w-max"
-        />
-      </div>
+      {fitTabs ? (
+        <FitTabs tabs={tabs} tab={tab} onTab={onTab} />
+      ) : (
+        <div
+          ref={strip}
+          onScroll={measure}
+          data-more={more}
+          className={cn(
+            'min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            more && '[mask-image:linear-gradient(to_right,#000_calc(100%_-_2.5rem),transparent)]',
+          )}
+        >
+          <SegmentedControl
+            label={SETTINGS_COPY.previewState}
+            options={tabs}
+            value={tab}
+            onValueChange={onTab}
+            block
+            className="min-w-max"
+          />
+        </div>
+      )}
       <div
         data-step={step}
         // The pane re-scopes the theme tokens, so the Marquee renderer draws in the chosen theme

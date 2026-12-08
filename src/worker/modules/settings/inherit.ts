@@ -99,6 +99,12 @@ export function planGateIssue(
   // A reset to Foil Run needs no plan.
   if (upserts['branding.liveCode'] === 'brand' && !brandedLiveCode(entitlements))
     return { key: 'brand.liveCode' };
+  // The customer screen's org defaults need the display feature; a reset needs no plan.
+  if (
+    Object.keys(upserts).some((key) => key.startsWith('screen.customer.')) &&
+    entitlements['scanning.display'] !== 1
+  )
+    return { key: 'scanning.display' };
   return null;
 }
 

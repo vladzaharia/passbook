@@ -1,7 +1,8 @@
 import { RotateCcw } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
+import { isCustomerScreenOf } from '@/shared/customer-screen.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -17,6 +18,7 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { CustomerSheetButton } from '../customer/customer-sheet-button.tsx';
 import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceCapabilities } from './device-capabilities.tsx';
 import { DeviceFollows, followable } from './device-follows.tsx';
@@ -59,12 +61,21 @@ export function DeviceSheet({
   const [input, setInput] = useState(storedInput);
   const [overrides, setOverrides] = useState(device.overrides);
   const [revision, setRevision] = useState(device.configRevision);
+  // A screen save from this sheet moves the revision and the stored display: take both, keep the rest.
+  // Only when the sheet saved from the revision this one holds; a change from elsewhere stays flagged.
+  const [screenSaved, setScreenSaved] = useState(false);
+  useEffect(() => {
+    if (!screenSaved || device.configRevision === revision) return;
+    setRevision(device.configRevision);
+    setOverrides((o) => ({ ...o, display: device.overrides.display }));
+    setScreenSaved(false);
+  }, [screenSaved, device.configRevision, device.overrides.display, revision]);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
   const switchType = useSwitchDeviceType(session.id, device.id);
   const orgZone = useOrgTimeZone(session.orgId);
   const sessionZone = session.timeZone || orgZone;
-  const changed = device.configRevision !== revision;
+  const changed = device.configRevision !== revision && !screenSaved;
   const dirty =
     name !== device.name ||
     surface !== stored ||
@@ -233,11 +244,25 @@ export function DeviceSheet({
                   ) : null}
                 </section>
               ) : (
-                <DeviceFollows
-                  value={overrides}
-                  onChange={setOverrides}
-                  scanners={followable(session.devices)}
-                />
+                <>
+                  {canManage &&
+                  device.paired &&
+                  !device.revoked &&
+                  isCustomerScreenOf(device.deviceRole, device.overrides.display?.arrangement) ? (
+                    <CustomerSheetButton
+                      at={{ level: 'device', sessionId: session.id, deviceId: device.id }}
+                      name={device.name}
+                      stored={device.overrides}
+                      revision={device.configRevision}
+                      onSaved={() => setScreenSaved(device.configRevision === revision)}
+                    />
+                  ) : null}
+                  <DeviceFollows
+                    value={overrides}
+                    onChange={setOverrides}
+                    scanners={followable(session.devices)}
+                  />
+                </>
               )}
             </fieldset>
           </Form>
