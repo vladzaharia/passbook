@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
 import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
 import {
@@ -12,6 +13,8 @@ import {
 import { emptyDraft } from './kiosk/reduce-walkin.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
+import { FAKE_STAGE, useSteps } from './visual-kiosk-scenes.tsx';
+import { APPROVE_CASES, STAFF_CASES } from './visual-kiosk-staff.ts';
 
 const view = (v: KioskView): KioskState => ({
   ...fresh(),
@@ -129,7 +132,9 @@ const helpWait = (over: Record<string, unknown>): KioskState => ({
 });
 
 export const PANEL_CASES: Record<string, () => KioskState> = {
+  'help-raising': () => helpWait({ phase: 'raising', requestId: null }),
   'help-coming': () => helpWait({ onTheWay: true }),
+  'help-cut': () => helpWait({ onTheWay: true }),
   'help-nobody': () => helpWait({}),
   'help-admit': () => helpWait({ topic: 'kiosk_admit' }),
   'refused-ask': () => ({
@@ -161,52 +166,6 @@ export const PANEL_CASES: Record<string, () => KioskState> = {
       hostNotified: true,
       card: { band: 'in' },
     }),
-};
-
-const staff = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {}): KioskState => ({
-  ...fresh(),
-  lastRefusal: T0 - 60_000,
-  screen: {
-    s: 'staff',
-    phase: 'pin',
-    busy: false,
-    refusals: 0,
-    error: null,
-    who: null,
-    challenge: null,
-    touchedAt: T0,
-    ...over,
-  },
-});
-const MENU = { phase: 'menu', who: { name: 'Dana', role: 'Desk' } } as const;
-
-/** The staff PIN pad and menu states. */
-export const STAFF_CASES: Record<string, () => KioskState> = {
-  'staff-pin': () => staff(),
-  'staff-pin-bad': () => staff({ refusals: 1, error: 'PIN_INVALID' }),
-  'staff-pin-locked': () => staff({ refusals: 3, error: 'KIOSK_PIN_LOCKED' }),
-  'staff-menu': () => staff(MENU),
-  'staff-menu-paused': () => ({ ...staff(MENU), halt: 'paused' }),
-};
-
-type Approval = Extract<KioskState['screen'], { s: 'approve' }>['approval'];
-const approve = (approval: Approval): KioskState => ({
-  ...fresh(),
-  lastRefusal: T0 - 5000,
-  lastRefusalId: 'sc1',
-  screen: { s: 'approve', approval, busy: false, error: null, refusals: 0, touchedAt: T0 },
-});
-const GRANT = { grant: 'g1', expiresAt: T0 + 60_000 };
-
-/** The manager's approval sheet: the details, and the PIN pad a Low badge asks for. */
-export const APPROVE_CASES: Record<string, () => KioskState> = {
-  'approve-details': () =>
-    approve({
-      ...GRANT,
-      staff: { name: 'Jamie K.' },
-      guest: { name: 'Sam P.', passType: 'Day pass', reason: 'full' },
-    }),
-  'approve-pin': () => approve({ ...GRANT, needsPin: true }),
 };
 
 /** Every K10a screen, from a core state. */
@@ -280,24 +239,37 @@ const PANEL_SETS: Record<string, typeof ALL> = {
   three: { lookup: true, code: true, walkin: true, help: false },
 };
 
+const SETTLE_MS = 1200;
+
 export function KioskVisual({ name }: { name: string }) {
   const [base = 'attract', set] = name.split('.');
   if (base === 'nfc') standInNfc();
-  const state =
-    (
+  const scenes = set === 'scenes';
+  const steps = useMemo(() => {
+    const made = ((
       KIOSK_CASES[base] ??
       PANEL_CASES[base] ??
       WALKIN_CASES[base] ??
       STAFF_CASES[base] ??
       APPROVE_CASES[base] ??
       KIOSK_CASES.attract
-    )?.() ?? fresh();
+    )?.() ?? fresh()) as KioskState;
+    const lead = scenes
+      ? ([
+          [fresh(), 0],
+          [made, SETTLE_MS],
+        ] as const)
+      : ([[made, 0]] as const);
+    return base === 'help-cut' ? [...lead, [helpWait({}), 2000] as const] : lead;
+  }, [base, scenes]);
+  const state = useSteps(steps);
   return (
     <KioskStage
       state={state}
       controller={controller}
       brand={{ name: 'Rain City Fit', logoUrl: null }}
       panels={(set && PANEL_SETS[set]) || ALL}
+      {...(scenes ? { scenes: 'lively' as const, sceneImporters: FAKE_STAGE } : {})}
     />
   );
 }

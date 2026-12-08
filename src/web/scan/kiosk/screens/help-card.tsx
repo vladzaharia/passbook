@@ -15,11 +15,14 @@ export function HelpCard({
   brand,
   unstaffedText,
   dispatch,
+  sceneBuddy = false,
 }: {
   screen: HelpScreen;
   brand: Brand;
   unstaffedText: string;
   dispatch: Dispatch;
+  /** The scene layer is live: its Buddy takes the seat, so the CSS one steps aside. */
+  sceneBuddy?: boolean;
 }) {
   const admit = screen.topic === 'kiosk_admit';
   const nobody = !admit && screen.phase !== 'raising' && !screen.onTheWay;
@@ -52,13 +55,17 @@ export function HelpCard({
         <span className="kview-badge" aria-hidden>
           <LifeBuoy strokeWidth={2.5} />
         </span>
-        <KioskBuddy status="review" />
+        {sceneBuddy ? (
+          <div className="kview-buddy kview-buddy-seat" aria-hidden />
+        ) : (
+          <KioskBuddy status="review" />
+        )}
         <div className="kview-head">
           <h1 className="kview-title">{title}</h1>
           {note ? <p className="kview-sub">{note}</p> : null}
         </div>
       </section>
-      <div className="kview-actions">
+      <div className="kview-actions" data-keep="actions">
         <KioskButton
           full
           tone="quiet"

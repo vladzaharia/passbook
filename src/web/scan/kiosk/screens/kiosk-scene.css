@@ -1,0 +1,19 @@
+/* The scan page has no utility classes, so the stage slot is placed here. */
+.kiosk-shift {
+  position: relative;
+}
+.kiosk [data-screen-stage] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* While a scene is live the screens let it show through; their gradient image stays. */
+.kiosk[data-scenes-live] .kstage,
+.kiosk[data-scenes-live] .kview {
+  background-color: transparent;
+}
+/* The seat keeps the CSS Buddy's room; the scene's Buddy sits there. */
+.kview-buddy-seat {
+  aspect-ratio: 1;
+}

@@ -1,11 +1,14 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
+import type { SlotImporters } from '../../../ui/screen-stage/slot.tsx';
+import type { StageReport } from '../../../ui/screen-stage/types.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import { STALE_CODE } from '../reduce-approve.ts';
+import { type SceneLevel, sceneLevelOf } from '../scene-cue.ts';
 import type { KioskState } from '../types.ts';
 import { ApprovePanel } from './approve-panel.tsx';
 import { Attract } from './attract.tsx';
@@ -14,6 +17,8 @@ import { HelpCard } from './help-card.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
+import { KioskSceneLayer } from './kiosk-scene-layer.tsx';
+import { makeVideo } from './make-video.ts';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { sameLine } from './same-line.ts';
 import { SlateCard } from './slate.tsx';
@@ -37,15 +42,6 @@ export const dimmed = (state: KioskState): boolean =>
   state.halt === 'suspended' ||
   (state.screen.s === 'view' && state.screen.view.screen === 'closed');
 
-function makeVideo(): HTMLVideoElement {
-  const v = document.createElement('video');
-  v.muted = true;
-  v.playsInline = true;
-  v.className = 'kiosk-finder-video';
-  v.setAttribute('aria-hidden', 'true');
-  return v;
-}
-
 /**
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
  * feeding `controller.read`, and a few pixels of drift every five minutes.
@@ -56,6 +52,8 @@ export function KioskStage({
   brand,
   accent,
   panels = KIOSK_PANELS,
+  scenes,
+  sceneImporters,
 }: {
   state: KioskState;
   controller: Pick<KioskController, 'dispatch' | 'read'> & {
@@ -65,6 +63,9 @@ export function KioskStage({
   brand: Brand;
   accent?: CSSProperties | undefined;
   panels?: KioskPanels;
+  /** Scene level; default is the config's (L1's seam in scene-cue.ts), which is `off`. */
+  scenes?: SceneLevel;
+  sceneImporters?: SlotImporters;
 }) {
   // One preview element for the stage's life: the camera never restarts between guests.
   const [el] = useState(makeVideo);
@@ -72,6 +73,9 @@ export function KioskStage({
   const park = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
+  const shift = useRef<HTMLDivElement | null>(null);
+  const [stageReport, setStageReport] = useState<StageReport>('off');
+  const level = scenes ?? sceneLevelOf(state.config);
   useKioskCue(state);
   useKioskBrightness(state);
   const { dispatch } = controller;
@@ -153,6 +157,7 @@ export function KioskStage({
           brand={brand}
           unstaffedText={cfg?.help.unstaffedText ?? ''}
           dispatch={dispatch}
+          sceneBuddy={level !== 'off' && stageReport === 'live'}
         />
       );
     if (scr.s === 'view') {
@@ -247,6 +252,7 @@ export function KioskStage({
       data-screen={scr.s}
       data-panel={(!state.halt || scr.s === 'staff') && panelOpen(state) ? '' : undefined}
       data-dim={dimmed(state) ? 'closed' : undefined}
+      data-scenes-live={level !== 'off' && stageReport === 'live' ? '' : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >
@@ -255,7 +261,16 @@ export function KioskStage({
         from=".kstage-check .chk-mark"
         to=".kview"
       />
-      <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
+      <div ref={shift} className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
+        {level === 'off' ? null : (
+          <KioskSceneLayer
+            state={state}
+            level={level}
+            shift={shift}
+            onReport={setStageReport}
+            importers={sceneImporters}
+          />
+        )}
         {body}
       </div>
       {!state.halt ? (

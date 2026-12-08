@@ -23,7 +23,7 @@ export function HandoffQr({ url }: { url: string }) {
     };
   }, [engine]);
   return (
-    <span className="khand-qr" data-ready={engine ? '' : undefined}>
+    <span className="khand-qr" data-keep="code" data-ready={engine ? '' : undefined}>
       {engine ? (
         <img src={qrDataUri(engine, url)} alt={KIOSK_COPY.handoff.scanToAdd} />
       ) : (
