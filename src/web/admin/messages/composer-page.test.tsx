@@ -107,6 +107,7 @@ describe('Message composer', () => {
               piece: 'template',
             },
           ],
+          startedAt: null,
         }),
     });
     const mine = await screen.findByRole('checkbox', { name: 'Corner Coffee card (practice)' });

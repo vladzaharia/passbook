@@ -141,7 +141,7 @@ register(
     method: 'get',
     path: '/observed',
     summary: 'What I did in Test since a lesson started',
-    auth: HUMAN,
+    auth: { ...HUMAN, orgSso: 'scoped' },
     query: PracticeObservedQuerySchema,
     response: PracticeObservedSchema,
   },

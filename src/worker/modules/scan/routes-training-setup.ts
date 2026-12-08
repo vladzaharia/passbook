@@ -17,7 +17,7 @@ import { saveTrainingSetup, trainingSetupState } from './training-setup.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-const AUTH = { human: true, requestMode: true } as const;
+const AUTH = { human: true, requestMode: true, orgSso: 'scoped' } as const;
 
 /** A session's saved Print staff kit choices. A person in the Console; a key cannot. */
 export function registerTrainingSetupRoutes(router: Router): void {
