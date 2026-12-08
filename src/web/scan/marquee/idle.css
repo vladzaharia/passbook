@@ -1,4 +1,4 @@
-/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+/* Idle: the reader cue and the pixel shift. Transform and opacity only. */
 .cstage.mq .cue {
   position: absolute;
   z-index: 3;

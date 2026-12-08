@@ -1,3 +1,4 @@
+import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { Buddy } from '../../ui/art/index.ts';
 import { sleepSeat } from '../buddy/sleep.tsx';
 import './sleep-page.css';
@@ -18,7 +19,7 @@ export function SleepPage({
       className="mq-sleep"
       data-testid="mq-sleep"
       role="img"
-      aria-label="Asleep"
+      aria-label={CUSTOMER_COPY.asleep}
       onPointerDown={onWake}
       style={{ '--mq-dx': `${shift.x}px`, '--mq-dy': `${shift.y}px` } as React.CSSProperties}
     >

@@ -17,6 +17,7 @@ import './stage.css';
 import './verdict.css';
 import './motion.css';
 import './idle.css';
+import type { DeviceType } from '../../../shared/scan-roles.ts';
 import { useBurnIn } from './burn-in.ts';
 import { type IdleClock, realClock } from './clock.ts';
 import { type ReaderEdge, useIdlePhase } from './idle.ts';
@@ -80,13 +81,11 @@ export interface MarqueeScreenProps extends MarqueeExtras {
   /** The customer display's `brightness` settings (G15); absent fields take the shared defaults. */
   brightness?: BrightnessSettingsRead | undefined;
   /** The device type, from the session. Only a type that owns its backlight (customer, monitor, kiosk) is dimmed. */
-  deviceType?: unknown;
+  deviceType?: DeviceType | null;
   /** The staff sheet is open or an act is running. */
   staffOpen?: boolean | undefined;
   /** A role page on a secondary display: the overlay only, never the shell. */
   roleOverlay?: boolean | undefined;
-  /** Time seam for sleep hours. */
-  now?: (() => number) | undefined;
   style?: React.CSSProperties | undefined;
 }
 
@@ -129,7 +128,6 @@ export function MarqueeScreen({
   deviceType,
   staffOpen = false,
   roleOverlay = false,
-  now,
   ...rest
 }: MarqueeScreenProps) {
   // A verdict style is drawn on the Validator, not on the size's preset, unless one was picked.
@@ -153,7 +151,6 @@ export function MarqueeScreen({
     zone: content.timeZone ?? DEFAULT_TIME_ZONE,
     overlayOnly: roleOverlay,
     clock,
-    ...(now ? { now } : {}),
   });
   const asleep = target?.state === 'sleep';
   const shift = useBurnIn(resting, clock);

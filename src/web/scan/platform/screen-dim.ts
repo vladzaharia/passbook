@@ -12,6 +12,7 @@ export function createScreenDim(
   reducedMotion: () => boolean = () =>
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  host: () => HTMLElement = () => doc.body,
 ) {
   let layer: HTMLElement | null = null;
   const ensure = () => {
@@ -21,7 +22,7 @@ export function createScreenDim(
     layer.setAttribute('aria-hidden', 'true');
     layer.style.cssText =
       'position:fixed;inset:0;background:#000;pointer-events:none;z-index:15;opacity:0';
-    doc.body.append(layer);
+    host().append(layer);
     return layer;
   };
   return {

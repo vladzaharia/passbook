@@ -8,9 +8,11 @@ import { MarqueeScreen, type MarqueeScreenProps } from './marquee-screen.tsx';
 
 const base = { replay: 0, brandName: 'Henry', logoUrl: null, deviceType: 'customer' } as const;
 const ZONE = 'America/Chicago';
-/** 02:00 in Chicago, 08:00 UTC: inside a 22:00 to 06:00 window there, outside it read in UTC. */
+/** 04:00 in Chicago (UTC-6), 10:00 UTC: inside a 22:00 to 06:00 window there, outside it read in UTC. */
 const NIGHT = Date.parse('2026-12-08T10:00:00Z');
 const DAY = Date.parse('2026-12-08T18:00:00Z');
+/** 01:00 in Tokyo; 08:00 in Los Angeles and 16:00 UTC, both outside the window. */
+const TOKYO_NIGHT = Date.parse('2026-12-08T16:00:00Z');
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 const SLEEP = [{ days: ALL_DAYS, from: '22:00', to: '06:00' }];
 
@@ -21,7 +23,8 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function setup(props: Partial<MarqueeScreenProps> = {}) {
+function setup(props: Partial<MarqueeScreenProps> & { at?: number } = {}) {
+  const { at = DAY, ...screenProps } = props;
   const sent: Array<[number | null, number]> = [];
   registerPageShell(
     {
@@ -33,9 +36,9 @@ function setup(props: Partial<MarqueeScreenProps> = {}) {
     },
     () => undefined,
   );
-  const clock = fakeClock();
+  const clock = fakeClock(at);
   const make = (more: Partial<MarqueeScreenProps> = {}) => (
-    <MarqueeScreen {...base} tone="ready" clock={clock} now={() => DAY} {...props} {...more} />
+    <MarqueeScreen {...base} tone="ready" clock={clock} {...screenProps} {...more} />
   );
   const view = render(make());
   return {
@@ -98,7 +101,7 @@ describe('Marquee brightness', () => {
     const t = setup({
       brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
       timeZone: ZONE,
-      now: () => NIGHT,
+      at: NIGHT,
     });
     expect(screen.queryByTestId('mq-sleep')).toBeNull();
     expect(t.last()).toEqual([0.8, 600]);
@@ -118,7 +121,7 @@ describe('Marquee brightness', () => {
     const t = setup({
       brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
       timeZone: ZONE,
-      now: () => NIGHT,
+      at: NIGHT,
     });
     act(() => t.clock.advance(60_000));
     fireEvent.pointerDown(screen.getByTestId('mq-sleep'));
@@ -132,7 +135,7 @@ describe('Marquee brightness', () => {
     const night = setup({
       brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
       timeZone: ZONE,
-      now: () => NIGHT,
+      at: NIGHT,
     });
     act(() => night.clock.advance(60_000));
     expect(night.last()).toEqual([0.05, 3000]);
@@ -140,17 +143,25 @@ describe('Marquee brightness', () => {
     const day = setup({
       brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
       timeZone: ZONE,
-      now: () => DAY,
+      at: DAY,
     });
     act(() => day.clock.advance(60_000));
     expect(day.last()).toEqual([0.35, 1200]);
+    day.view.unmount();
+    const tokyo = setup({
+      brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
+      timeZone: 'Asia/Tokyo',
+      at: TOKYO_NIGHT,
+    });
+    act(() => tokyo.clock.advance(60_000));
+    expect(tokyo.last()).toEqual([0.05, 3000]);
   });
 
   it('mode fixed holds one level for every state, sleep hours still apply', () => {
     const t = setup({
       brightness: settings({ mode: 'fixed', fixed: 50, idleAfterMin: 1, sleep: SLEEP }),
       timeZone: ZONE,
-      now: () => NIGHT,
+      at: NIGHT,
     });
     expect(t.last()?.[0]).toBe(0.5);
     const before = t.sent.length;
@@ -204,5 +215,55 @@ describe('Marquee brightness', () => {
     expect(dim()?.style.opacity).toBe('0.2');
     t.show({ tone: 'accepted' });
     expect(dim()?.style.opacity).toBe('0');
+  });
+
+  it('treats checking and review as active: the ready level at once, from idle', () => {
+    const t = setup({ brightness: settings({ idleAfterMin: 1 }) });
+    act(() => t.clock.advance(60_000));
+    expect(t.last()).toEqual([0.35, 1200]);
+    t.show({ tone: 'checking' });
+    expect(t.last()).toEqual([0.8, 0]);
+    t.show({ tone: 'ready' });
+    act(() => t.clock.advance(60_000));
+    expect(t.last()).toEqual([0.35, 1200]);
+    t.show({ tone: 'review' });
+    expect(t.last()).toEqual([0.8, 0]);
+  });
+
+  it('ends sleep by itself when the window closes, without a tap or a scan', () => {
+    const t = setup({
+      brightness: settings({ idleAfterMin: 1, sleep: SLEEP }),
+      timeZone: ZONE,
+      at: Date.parse('2026-12-08T11:58:30Z'),
+    });
+    act(() => t.clock.advance(60_000));
+    expect(screen.getByTestId('mq-sleep')).toBeTruthy();
+    expect(t.last()).toEqual([0.05, 3000]);
+    act(() => t.clock.advance(30_000));
+    expect(screen.queryByTestId('mq-sleep')).toBeNull();
+    expect(t.last()).toEqual([0.35, 1200]);
+  });
+
+  it('applies the held level again when the page comes back from the back-forward cache', () => {
+    const t = setup();
+    expect(t.last()).toEqual([0.8, 600]);
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(t.last()).toEqual([null, 0]);
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
+    });
+    expect(t.last()).toEqual([null, 0]);
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    });
+    expect(t.last()).toEqual([0.8, 600]);
+  });
+
+  it('mounts the overlay inside the stage, so the staff sheet stays above it', () => {
+    setup({ roleOverlay: true, brightness: settings({ idleAfterMin: 1 }) });
+    const layer = document.querySelector('[data-screen-dim]');
+    expect(layer?.parentElement?.classList.contains('cstage')).toBe(true);
   });
 });

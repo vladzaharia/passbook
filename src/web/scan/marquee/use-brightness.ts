@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BrightnessSettingsRead } from '../../../shared/contracts/screen-brightness.ts';
+import type { DeviceType } from '../../../shared/scan-roles.ts';
 import {
   type BrightnessState,
   type BrightnessTarget,
+  canSetBrightness,
   resolveBrightnessFor,
 } from '../../../shared/screen-brightness.ts';
 import { createBrightness } from '../platform/brightness.ts';
@@ -11,6 +13,9 @@ import { usePower } from '../platform/thermal-state.ts';
 import { type IdleClock, realClock } from './clock.ts';
 
 /** A role page has no native frame of its own to dim: it never offers the shell. */
+/** The dim layer mounts inside the stage, below the staff sheet, which sits in the same stacking context. */
+const host = () => document.querySelector<HTMLElement>('.cstage') ?? document.body;
+
 const NO_SHELL = {
   has: () => false,
   brightness: () => Promise.resolve({ ok: false as const, code: 'UNSUPPORTED' as const }),
@@ -33,16 +38,14 @@ export function useBrightness({
   zone,
   overlayOnly = false,
   clock = realClock,
-  now = Date.now,
 }: {
   state: BrightnessState;
-  deviceType: unknown;
+  deviceType: DeviceType | null | undefined;
   settings: BrightnessSettingsRead | undefined;
   zone: string;
   /** A role page: always the overlay, whatever the main frame lists. */
   overlayOnly?: boolean;
   clock?: IdleClock;
-  now?: () => number;
 }): BrightnessTarget | null {
   const power = usePower();
   const [, look] = useState(0);
@@ -60,24 +63,37 @@ export function useBrightness({
     return () => clock.clearTimeout(handle);
   }, [watching, clock]);
 
-  const target = resolveBrightnessFor(deviceType, { state, now: now(), zone }, settings, power);
+  const target = resolveBrightnessFor(
+    deviceType,
+    { state, now: clock.now(), zone },
+    settings,
+    power,
+  );
 
   const brightness = useRef<ReturnType<typeof createBrightness> | null>(null);
-  const type = useRef(deviceType);
   const held = useRef<{ level: number | null; rampMs: number } | null>(null);
+  const can = canSetBrightness(deviceType);
+  // `pagehide` disposes the controller; a page restored from the back-forward cache needs a new one.
+  const [restores, restored] = useState(0);
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restored((n) => n + 1);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+  // A type that does not own its backlight never gets a controller, so nothing is sent or drawn for it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `restores` only re-creates the controller
   useLayoutEffect(() => {
-    const made = createBrightness(overlayOnly ? NO_SHELL : pageShell, { deviceType: type.current });
+    if (!can) return;
+    const made = createBrightness(overlayOnly ? NO_SHELL : pageShell, { deviceType, host });
     brightness.current = made;
     if (held.current) made.set(held.current);
     return () => {
       made.dispose();
       brightness.current = null;
     };
-  }, [overlayOnly]);
-  useLayoutEffect(() => {
-    type.current = deviceType;
-    brightness.current?.setDeviceType(deviceType);
-  }, [deviceType]);
+  }, [overlayOnly, can, restores]);
   const level = target?.level;
   const rampMs = target?.rampMs;
   useLayoutEffect(() => {
