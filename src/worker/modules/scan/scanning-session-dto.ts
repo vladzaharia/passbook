@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import {
   ADMITS_TEMPLATE_CAP,
@@ -37,6 +37,7 @@ import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { sessionLastActivityAt } from './repo-scanning-session-archive.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
 import type { EventScope, ScanEventRow } from './repo-scope.ts';
+import { resolveScannerSettings } from './resolved-settings.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
@@ -188,21 +189,21 @@ export function storedCustomer(raw: string): { customer?: SessionCustomer } {
   }
 }
 
+/** The session's settings with a device's overrides, through the resolver; null when they do not read. */
 export function effectiveSessionSettings(
   session: ScanningSessionRow,
   device?: ScanningDeviceRow | null,
 ): ScannerSettings | null {
   try {
-    const overrides = ScanDeviceOverridesSchema.safeParse(
-      device ? JSON.parse(device.overrides) : {},
-    );
+    const raw = device ? JSON.parse(device.overrides) : {};
+    const overrides = ScanDeviceOverridesSchema.safeParse(raw);
     if (!overrides.success) return null;
-    const settings = ScannerSettingsSchema.safeParse({
-      ...JSON.parse(session.settings),
-      ...overrides.data,
-    });
-    return settings.success ? settings.data : null;
+    return resolveScannerSettings(
+      JSON.parse(session.settings),
+      device ? { raw, parsed: overrides.data } : undefined,
+    );
   } catch {
+    // A blob that is not JSON does not read: the caller applies the locked posture.
     return null;
   }
 }
