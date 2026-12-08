@@ -10,5 +10,6 @@ describe('scan boot starts the page bridge after first paint', () => {
     expect(source).toMatch(/PassBookNative\?: unknown \}\)\.PassBookNative\)/);
     expect(source).toContain("import('./platform/page-bridge.ts')");
     expect(source).toContain("logNativeCode('scan.native_bridge_load_failed')");
+    expect(source).toContain('startBridge(false)');
   });
 });

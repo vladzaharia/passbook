@@ -26,14 +26,15 @@ installChunkReload();
 // One native connection for the page's life (scanner, customer screen, kiosk); null on the web.
 // Loaded after the first paint so its schemas stay out of the first load; the app only speaks after `hello`.
 if ((globalThis as { PassBookNative?: unknown }).PassBookNative) {
-  setTimeout(
-    () =>
-      void import('./platform/page-bridge.ts')
-        .then((m) => m.connectPageBridge())
-        // A reader or the page shell that attaches later retries the import; this one only reports.
-        .catch(() => logNativeCode('scan.native_bridge_load_failed')),
-    0,
-  );
+  const startBridge = (retry: boolean) =>
+    void import('./platform/page-bridge.ts')
+      .then((m) => m.connectPageBridge())
+      .catch(() => {
+        logNativeCode('scan.native_bridge_load_failed');
+        // A screen with no reader has nothing else that loads the bridge: try once more.
+        if (retry) setTimeout(() => startBridge(false), 2000);
+      });
+  setTimeout(() => startBridge(true), 0);
 }
 
 const root = document.getElementById('root');
