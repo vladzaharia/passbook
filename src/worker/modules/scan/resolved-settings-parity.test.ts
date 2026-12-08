@@ -102,7 +102,9 @@ const variants: Blob[] = [
   { customer: { greet: true, showReady: true, welcome: 'Hi' } },
   { display: { arrangement: ARRANGEMENT_KEYS[0], customer: { buddy: true } } },
   // C2: a session's Screen group sits under a device's display, key by key.
-  { display: { customer: { buddy: false, scenes: 'lively', brightness: { ready: 80, idle: 20 } } } },
+  {
+    display: { customer: { buddy: false, scenes: 'lively', brightness: { ready: 80, idle: 20 } } },
+  },
   { display: { arrangement: ARRANGEMENT_KEYS[1], customer: { buddy: true, preset: 'auto' } } },
   { display: { customer: 'nope' } },
   { future: 1, checkIn: { mode: 'unlimited' } },
