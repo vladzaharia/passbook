@@ -150,3 +150,34 @@ describe('save bodies', () => {
     }
   });
 });
+
+describe('screen group bodies', () => {
+  const screenView = viewOf('device', [
+    group('buddy', 'org', true),
+    group('scenes', 'org', 'off'),
+    group('brightness', 'org', null),
+  ]);
+
+  it('device: buddy, scenes and brightness land in display.customer and parse', () => {
+    const draft = edit(
+      ['buddy', false],
+      ['scenes', 'idle'],
+      ['brightness', { mode: 'fixed', fixed: 60 }],
+    );
+    const body = deviceBody(AT, screenView, draft, overrides, 3);
+    const out = (body.overrides as typeof overrides).display.customer as Record<string, unknown>;
+    expect(out.buddy).toBe(false);
+    expect(out.scenes).toBe('idle');
+    expect(out.brightness).toEqual({ mode: 'fixed', fixed: 60 });
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('setup: sound is sent with the display block, a reset sends the parent value', () => {
+    const view = viewOf('setup', [{ ...group('sound', 'setup', true), parentValue: false }]);
+    const set = setupBody(SETUP, view, edit(['sound', true]), {}, 5);
+    expect(set.settings).toMatchObject({ sound: true });
+    const reset = setupBody(SETUP, view, resetGroup(view, EMPTY_DRAFT, 'sound'), {}, 5);
+    expect(reset.settings).toMatchObject({ sound: false });
+    expect(UpdateScannerSetupSchema.safeParse(set).error?.issues).toBeUndefined();
+  });
+});

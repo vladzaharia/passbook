@@ -7,6 +7,7 @@ import {
   CUSTOMER_LEVEL_NAMES,
   CUSTOMER_OUTCOME_NAMES,
   includedFromLabel,
+  CUSTOMER_SCREEN_NAMES as SCREEN,
 } from '@/shared/copy/scan-customer.ts';
 import { customerSampleView } from '@/shared/screen-sample-customer.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -21,13 +22,16 @@ import {
   withGroupSpecs,
 } from '@/web/ui/settings/index.ts';
 import { Skeleton } from '@/web/ui/skeleton.tsx';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { scanningKeys } from '../queries.ts';
 import { useUpdateScanner } from '../scanner-api.ts';
 import { useUpdateSession, useUpdateSessionDevice } from '../sessions/api.ts';
 import { type CustomerAt, customerKeys, useCustomerPresets, useCustomerView } from './api.ts';
 import { ModulesFields, VerdictFields } from './customer-editors.tsx';
+import { BrightnessField, ScenesField, SwitchField } from './customer-editors-screen.tsx';
 import { RoutesFields, TimingFields, WordsFields } from './customer-editors-text.tsx';
 import {
+  buddyShown,
   CustomerPreview,
   LazyMarqueePreview,
   lookExtras,
@@ -48,7 +52,7 @@ import {
   setGroup,
   setupBody,
 } from './draft.ts';
-import { CUSTOMER_GROUP_SPECS, CUSTOMER_GROUP_TITLES, presetLabel } from './groups.ts';
+import { CUSTOMER_GROUP_SPECS, CUSTOMER_GROUP_TITLES, presetLabel, SCREEN_KEYS } from './groups.ts';
 
 const OUTCOMES = [
   { value: 'ok', label: CUSTOMER_OUTCOME_NAMES.ok },
@@ -70,6 +74,7 @@ export interface CustomerSheetProps {
 export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerSheetProps) {
   const client = useQueryClient();
   const orgId = useOrgScope().orgId;
+  const timeZone = useOrgTimeZone(orgId);
   const read = useCustomerView(at);
   const looks = useCustomerPresets('look');
   const [draft, setDraft] = useState<CustomerDraft>(EMPTY_DRAFT);
@@ -83,14 +88,29 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
     () =>
       read.data
         ? withGroupSpecs(
-            { ...read.data, groups: knownGroups(read.data.groups, CUSTOMER_GROUP_SPECS) },
+            {
+              ...read.data,
+              groups: knownGroups(read.data.groups, CUSTOMER_GROUP_SPECS).filter(
+                (g) =>
+                  at.level === 'setup' ||
+                  !SCREEN_KEYS.includes(g.key) ||
+                  (at.level === 'device' && g.key !== 'sound'),
+              ),
+            },
             CUSTOMER_GROUP_SPECS,
             CUSTOMER_GROUP_TITLES,
           )
         : undefined,
-    [read.data],
+    [read.data, at.level],
   );
-  const local = useMemo(() => (base ? localView(base, draft) : undefined), [base, draft]);
+  const local = useMemo(() => {
+    if (!base) return undefined;
+    const view = localView(base, draft);
+    // Scenes are Buddy's: no row while Buddy is off, with no control left behind.
+    return buddyShown(view)
+      ? view
+      : { ...view, groups: view.groups.filter((g) => g.key !== 'scenes') };
+  }, [base, draft]);
   if (read.isError) {
     return (
       <StateView state="failed" alert title={COPY.loadFailed} onRetry={() => read.refetch()} />
@@ -203,7 +223,7 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
         }
         summary={(key) => summaryOf(key, key === 'words' ? wordsOf(local) : groupValue(key))}
         renderGroup={(key) => (
-          <div data-tour={`customer-${key}`}>
+          <div data-tour={key === 'sound' ? 'customer-screen' : `customer-${key}`}>
             {key === 'modules' ? (
               <ModulesFields value={groupValue(key)} onChange={edit(key)} />
             ) : key === 'verdict' ? (
@@ -225,6 +245,14 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
               <RoutesFields value={groupValue(key)} onChange={edit(key)} />
             ) : key === 'timing' ? (
               <TimingFields value={groupValue(key)} onChange={edit(key)} />
+            ) : key === 'sound' ? (
+              <SwitchField value={groupValue(key)} onChange={edit(key)} label={SCREEN.sound} />
+            ) : key === 'buddy' ? (
+              <SwitchField value={buddyShown(local)} onChange={edit(key)} label={SCREEN.buddy} />
+            ) : key === 'scenes' ? (
+              <ScenesField value={groupValue(key)} onChange={edit(key)} />
+            ) : key === 'brightness' ? (
+              <BrightnessField value={groupValue(key)} onChange={edit(key)} timeZone={timeZone} />
             ) : null}
           </div>
         )}

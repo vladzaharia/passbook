@@ -75,7 +75,7 @@ export function kioskProblems(d: KioskSettingsDraft): KioskDraftErrors {
 const pctOk = (n: number | null) =>
   n !== null && Number.isInteger(n) && n >= BRIGHTNESS_MIN_PCT && n <= 100;
 
-function brightnessProblem(b: BrightnessDraft): string | undefined {
+export function brightnessProblem(b: BrightnessDraft): string | undefined {
   if (![b.ready, b.idle, b.fixed].every(pctOk)) return `Levels run ${BRIGHTNESS_MIN_PCT} to 100.`;
   if (b.idle !== null && b.ready !== null && b.idle > b.ready)
     return BRIGHTNESS_ERRORS.idleAboveReady;

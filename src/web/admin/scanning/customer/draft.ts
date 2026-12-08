@@ -86,6 +86,7 @@ interface Leaf {
 const leaves = (key: string, session: boolean): Leaf[] => {
   if (key === 'modules') return [{ path: ['modules'] }];
   if (key === 'timing') return [{ path: ['dwell'] }];
+  if (key === 'buddy' || key === 'scenes' || key === 'brightness') return [{ path: [key] }];
   if (key === 'verdict') return VERDICT_KEYS.map((k) => ({ path: ['verdict', k], from: k }));
   if (key === 'routes') return ROUTE_KEYS.map((k) => ({ path: ['verdict', k], from: k }));
   if (key !== 'words') return [];
@@ -181,6 +182,17 @@ export function mergeCustomer(
 }
 
 /**
+ * Sound lives beside `display`, not in it. A write is the new value; a reset is the parent's value
+ * (the scanner's settings merge cannot drop a key). Setup only: a device's overrides take no sound. Undefined: untouched.
+ */
+function soundChange(base: SettingsView, draft: CustomerDraft): boolean | undefined {
+  const group = base.groups.find((g) => g.key === 'sound');
+  if (typeof draft.groups.sound === 'boolean') return draft.groups.sound;
+  if (!draft.reset.includes('sound')) return undefined;
+  return typeof group?.parentValue === 'boolean' ? group.parentValue : undefined;
+}
+
+/**
  * What the page holds for the level, whole: a scanner's `settings.display`, a device's `overrides`,
  * a session's `settings.customer`. The save sends it back with only the customer block changed.
  */
@@ -208,7 +220,12 @@ export function setupBody(
   revision: number,
 ): SetupBody {
   const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
-  return { settings: { display: { ...asRecord(stored), customer } }, revision } as SetupBody;
+  const sound = soundChange(base, draft);
+  const settings = {
+    display: { ...asRecord(stored), customer },
+    ...(typeof sound === 'boolean' ? { sound } : {}),
+  };
+  return { settings, revision } as SetupBody;
 }
 
 export function deviceBody(
@@ -219,9 +236,8 @@ export function deviceBody(
   revision: number,
 ): DeviceBody {
   const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
-  const container = asRecord(stored);
-  const display = { ...asRecord(container.display), customer };
-  return { overrides: { ...container, display }, revision } as DeviceBody;
+  const display = { ...asRecord(asRecord(stored).display), customer };
+  return { overrides: { ...asRecord(stored), display }, revision } as DeviceBody;
 }
 
 const SESSION_KEYS = ['welcome', 'refusedLine', 'greet', 'showReady', 'showDraft'];

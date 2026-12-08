@@ -2,6 +2,7 @@ import { type ComponentProps, lazy, Suspense, useState } from 'react';
 import { CUSTOMER_PREVIEW_STATES } from '@/shared/contracts/scan-settings-preview.ts';
 import { CUSTOMER_AUTO_READOUT, CUSTOMER_PREVIEW_TAB_NAMES } from '@/shared/copy/scan-customer.ts';
 import { customerSampleView } from '@/shared/screen-sample-customer.ts';
+import { BuddyShownContext } from '@/web/scan/live/customer-buddy.tsx';
 import type { PresetId, Route, VStyle } from '@/web/scan/marquee/content.ts';
 import { effectiveWords, type SlotWords } from '@/web/scan/marquee/display-settings.ts';
 import type { MarqueePreview as MarqueePreviewType } from '@/web/scan/marquee/preview.tsx';
@@ -59,6 +60,18 @@ export function lookExtras(
   return extras;
 }
 
+/** Queue and Compact leave Buddy off until a level turns it on; every other look shows it. */
+const BUDDY_OFF_LOOKS: readonly string[] = ['line', 'strip'];
+
+/** Whether the screen shows Buddy: the setting where one is set, else the look's own default. */
+export function buddyShown(view: SettingsView): boolean {
+  const group = view.groups.find((g) => g.key === 'buddy');
+  if (group && group.source !== 'default') return group.value !== false;
+  const look = view.presets.find((p) => p.gallery === 'look');
+  const id = look?.id === 'auto' ? look.auto?.resolved : look?.id;
+  return !BUDDY_OFF_LOOKS.includes(String(id));
+}
+
 export const lookOf = (view: SettingsView) => view.presets.find((p) => p.gallery === 'look');
 
 /** "Auto · now Landscape 1920×1080", from what the screen last reported. */
@@ -108,15 +121,17 @@ export function CustomerPreview({
       >
         {(step) => (
           <Suspense fallback={<Skeleton className="aspect-video w-full" />}>
-            <LazyMarqueePreview
-              view={sample}
-              preset={(look?.id ?? 'auto') as PresetId | 'auto'}
-              resolved={look?.auto?.resolved as PresetId | undefined}
-              vstyle={typeof style === 'string' ? (style as VStyle) : undefined}
-              look={extras}
-              step={step}
-              {...(brandName ? { brandName } : {})}
-            />
+            <BuddyShownContext.Provider value={buddyShown(view)}>
+              <LazyMarqueePreview
+                view={sample}
+                preset={(look?.id ?? 'auto') as PresetId | 'auto'}
+                resolved={look?.auto?.resolved as PresetId | undefined}
+                vstyle={typeof style === 'string' ? (style as VStyle) : undefined}
+                look={extras}
+                step={step}
+                {...(brandName ? { brandName } : {})}
+              />
+            </BuddyShownContext.Provider>
           </Suspense>
         )}
       </PreviewFrame>

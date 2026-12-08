@@ -3,6 +3,8 @@ import {
   CUSTOMER_VERDICT_STYLE_NAMES,
   CUSTOMER_SUMMARY_COPY as T,
 } from '@/shared/copy/scan-customer.ts';
+import { BRIGHTNESS_COPY } from '@/shared/copy/screen-brightness.ts';
+import { cap } from '@/web/lib/format.ts';
 import { asRecord } from './draft.ts';
 
 /** The one line shown while a group is inherited: what it resolves to. */
@@ -31,6 +33,15 @@ export function summaryOf(key: string, value: unknown): string {
       return typeof v.okMs === 'number'
         ? T.accepted.replace('{n}', String(v.okMs / 1000))
         : T.defaultTiming;
+    case 'sound':
+    case 'buddy':
+      return value === false ? T.off : value === true ? T.on : '';
+    case 'scenes':
+      return typeof value === 'string' ? cap(value) : '';
+    case 'brightness':
+      return typeof v.mode === 'string'
+        ? ((BRIGHTNESS_COPY.modes as Record<string, string>)[v.mode] ?? '')
+        : '';
     default:
       return '';
   }
