@@ -38,6 +38,18 @@
 .scan-stage .wl-state {
   background: var(--pk-surface-raised);
 }
+.scan-stage:has(> .scan-lockup) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pk-space-2);
+  padding-block-start: var(--pk-space-6);
+}
+.scan-stage > .scan-lockup {
+  align-self: center;
+  margin-block-end: 0;
+  font-size: var(--pk-font-size-2xl);
+}
 .scan-stage-checking {
   margin: 0;
   padding: 2rem;
