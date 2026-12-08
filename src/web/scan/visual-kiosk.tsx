@@ -224,6 +224,15 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
     }),
   checking: () => ({
     ...fresh(),
+    screen: { s: 'checking', source: 'pass', since: Date.now(), visible: true },
+  }),
+  'checking-stalled': () => ({
+    ...fresh(),
+    screen: { s: 'checking', source: 'pass', since: T0, visible: true },
+  }),
+  'checking-offline': () => ({
+    ...fresh(),
+    net: { online: false, since: T0 },
     screen: { s: 'checking', source: 'pass', since: T0, visible: true },
   }),
   welcome: () => view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' } }),
@@ -234,6 +243,10 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
   reward: () =>
     view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' }, reward: { ready: true } }),
   goodbye: () => view({ screen: 'goodbye', greet: 'Maya', card: { band: 'out' } }),
+  'goodbye-livecode': () => {
+    const g = KIOSK_CASES.goodbye?.() as KioskState;
+    return { ...g, config: { ...CONFIG, screen: { ...SCREEN_INFO, liveCodeMark: true } } };
+  },
   'see-desk': () => view({ screen: 'see_desk' }),
   locked: () => view({ screen: 'locked' }),
   closed: () => ({

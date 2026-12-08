@@ -5,6 +5,7 @@ import { goLiveConfirm, pairAgainConfirm, revokeScannerConfirm } from '@/web/lib
 import { setMode } from '@/web/lib/mode.ts';
 import { ConfirmDialog, Dialog, DialogContent, SecretReveal, toast } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
+import { KeyedNote } from '../../tags/keyed-on.tsx';
 import { type Pairing, PairingFace } from '../pairing-face.tsx';
 import {
   useNewPairing,
@@ -87,6 +88,12 @@ export function RevokeDialog({ scanner, onClose }: Props) {
       open={scanner !== undefined}
       onOpenChange={(o) => !o && onClose()}
       {...revokeScannerConfirm(scanner?.name ?? 'scanner')}
+      description={
+        <>
+          {revokeScannerConfirm(scanner?.name ?? 'scanner').description}
+          {scanner ? <KeyedNote deviceId={scanner.id} /> : null}
+        </>
+      }
       destructive
       onConfirm={async () => {
         await revoke.mutateAsync();

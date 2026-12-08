@@ -100,6 +100,7 @@ export async function putDraft(ctx: ServiceContext, actor: ScanActor, req: ScanD
   // A hub that cannot answer is no screen to tell: the draft never blocks the commit.
   if (ready === undefined) return { screens: 0 };
   if (!ready?.row.passId) throw stale();
+  // Raw on purpose: the draft commits a pass id from the ring, never a printed code, so no practice print alias.
   const { outcome, evaluatedSnapshot } = await resolveOutcome(ctx, actor, {
     idempotencyKey: req.ref,
     input: { passId: ready.row.passId, method: 'manual' },

@@ -106,6 +106,29 @@ describe('device sheet customer screen', () => {
     expect(await screen.findByText('Device settings changed elsewhere.')).toBeTruthy();
   });
 
+  it.each([
+    ['a customer screen', { deviceRole: 'customer' as const }, true],
+    [
+      'a scanner with the customer outside',
+      {
+        deviceRole: 'scan' as const,
+        overrides: { display: { arrangement: 'scanner-customer' as const } },
+      },
+      true,
+    ],
+    ['a monitor', { deviceRole: 'monitor' as const, surface: 'operator' as const }, false],
+    ['a kiosk with no surface', { deviceRole: 'kiosk' as const, surface: null }, false],
+    [
+      'a staff scanner on the desk surface',
+      { deviceRole: 'scan' as const, surface: 'operator' as const },
+      false,
+    ],
+  ])('the customer button for %s: %s', async (_name, over, shown) => {
+    await renderInRouter(<Harness first={screenDevice(over)} next={screenDevice(over)} />);
+    await screen.findByText('Refetch');
+    expect(screen.queryByRole('button', { name: 'Customer screen' }) !== null).toBe(shown);
+  });
+
   it('hides the open button for a revoked device', async () => {
     const revoked = screenDevice({ revoked: true });
     await renderInRouter(<Harness first={revoked} next={revoked} />);

@@ -2,6 +2,7 @@ import { RotateCcw } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
+import { isCustomerScreenOf } from '@/shared/customer-screen.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -244,7 +245,10 @@ export function DeviceSheet({
                 </section>
               ) : (
                 <>
-                  {canManage && device.paired && !device.revoked ? (
+                  {canManage &&
+                  device.paired &&
+                  !device.revoked &&
+                  isCustomerScreenOf(device.deviceRole, device.overrides.display?.arrangement) ? (
                     <CustomerSheetButton
                       at={{ level: 'device', sessionId: session.id, deviceId: device.id }}
                       name={device.name}

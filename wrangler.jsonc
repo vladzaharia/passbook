@@ -105,7 +105,9 @@
     // "0" is the kill switch for the app's own blank keying (key jobs and keyings); station keying is unaffected.
     "DEVICE_BLANK_KEYING_ENABLED": "1",
     // "0" is the kill switch for Rehearsal, the Console lesson layer (progress and practice routes, the panel). On otherwise.
-    "REHEARSAL_ENABLED": "1"
+    "REHEARSAL_ENABLED": "1",
+    // "0" is the kill switch for Buddy's screen scenes (Marquee, Lobby). On otherwise.
+    "SCREEN_SCENES_ENABLED": "1"
   },
 
   "secrets": {
