@@ -10,12 +10,12 @@ const SETTINGS = {
   approvals: 'desk',
 } as const;
 
-/** A string of `n` characters built from real words, so it wraps like a name or a sentence would. */
-export const worst = (seed: string, n: number) =>
-  `${seed} ${'Westbrook Harbourside Community '.repeat(Math.ceil(n / 32))}`
-    .slice(0, n)
-    .trimEnd()
-    .padEnd(n, 'x');
+/** A string of at most `n` characters built from real words and ending on a whole word, so it wraps like a name or a sentence would. */
+export function worst(seed: string, n: number): string {
+  const full = `${seed} ${'Westbrook Harbourside Community '.repeat(Math.ceil(n / 32) + 1)}`;
+  const cut = full.slice(0, n);
+  return full[n] === ' ' ? cut : cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).trimEnd();
+}
 
 /** A Door guide input for tests: `load` 'max' fills every list to its cap with strings at each field's limit. */
 export function doorInput(

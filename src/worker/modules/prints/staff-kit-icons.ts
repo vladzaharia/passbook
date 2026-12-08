@@ -1,5 +1,6 @@
 import { LUCIDE_PICTOGRAMS, PICTOGRAM_PRINT, PICTOGRAMS } from '../../../generated/pictograms.ts';
 import { ICON_PATHS } from './staff-kit-icon-data.ts';
+import { ICON_PATHS_MORE } from './staff-kit-icon-data-2.ts';
 
 export interface IconShape {
   d: string;
@@ -20,7 +21,14 @@ const REGISTRY_NAME: Readonly<Record<string, string>> = {
   'scan-tilt': 'tilt',
   'someone-elses-pass': 'someone-elses',
   'other-org-pass': 'other-org',
+  'pass-page': 'form-page',
+  paper: 'form-paper',
 };
+
+/** Lucide names that are aliases of another outline. */
+const LUCIDE_ALIAS: Readonly<Record<string, string>> = { 'building-2': 'building-complex' };
+
+const PATHS = { ...ICON_PATHS, ...ICON_PATHS_MORE };
 
 const FALLBACK = 'circle-question-mark';
 
@@ -73,12 +81,13 @@ export function iconArt(name: string): IconArt {
   const reg = REGISTRY_NAME[name] ?? name;
   const printed = (PICTOGRAM_PRINT as Record<string, string>)[reg] ?? reg;
   const custom = (PICTOGRAMS as Record<string, string>)[printed];
-  const lucide = (LUCIDE_PICTOGRAMS as Record<string, string>)[name] ?? name;
+  const lucideName = (LUCIDE_PICTOGRAMS as Record<string, string>)[name] ?? name;
+  const lucide = LUCIDE_ALIAS[lucideName] ?? lucideName;
   const art: IconArt = custom
     ? parseSvg(custom)
     : {
         box: 24,
-        shapes: (ICON_PATHS[lucide] ?? ICON_PATHS[FALLBACK] ?? []).map((d) => ({ d, fill: false })),
+        shapes: (PATHS[lucide] ?? PATHS[FALLBACK] ?? []).map((d) => ({ d, fill: false })),
       };
   cache.set(name, art);
   return art;

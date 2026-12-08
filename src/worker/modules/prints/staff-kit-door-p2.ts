@@ -6,7 +6,7 @@ import {
   KIT_COPY,
 } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
-import { MODULE_BY_ID, MODULE_GROUP } from '../../../shared/staff-training/modules.ts';
+import { MODULE_BY_ID, MODULE_GROUP, MODULES } from '../../../shared/staff-training/modules.ts';
 import {
   type ReasonKey,
   RULE,
@@ -49,8 +49,9 @@ export function situationRows(
     const body = typed ? KIT_PRINT_COPY.wontScanTyped : GUIDE_SITUATION_COPY[id].body;
     return { ...GUIDE_SITUATION_COPY[id], body, icon: GUIDE_SITUATION_ICONS[id] };
   };
+  const inOrder = MODULES.map((m) => m.id).filter((id) => modules.includes(id));
   const ofModules = (other: boolean): Situation[] =>
-    modules.flatMap((m) => {
+    inOrder.flatMap((m) => {
       const guide = MODULE_COPY[m].guide;
       const icon = MODULE_BY_ID[m].guideIcon;
       return guide && icon && (MODULE_GROUP[m] === 'other') === other ? [{ ...guide, icon }] : [];
@@ -58,9 +59,12 @@ export function situationRows(
   const rows = [
     ...CORE_SITUATIONS.map(generic),
     ...ofModules(false),
-    ...GUIDE_SITUATION_IDS.filter((id) => !(CORE_SITUATIONS as readonly string[]).includes(id)).map(
-      generic,
-    ),
+    ...GUIDE_SITUATION_IDS.filter(
+      (id) =>
+        !(CORE_SITUATIONS as readonly string[]).includes(id) &&
+        // The tags module has its own lost-tag row.
+        !(id === 'lost_tag' && modules.includes('tags')),
+    ).map(generic),
     ...ofModules(true),
   ];
   const seen = new Set<string>();

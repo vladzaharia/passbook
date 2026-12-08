@@ -1,5 +1,6 @@
 /** Lucide icon outlines on the 24 grid as SVG path data, one entry per name the staff kit uses (lucide-react 1.72.0, ISC). */
-export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
+export type IconPaths = Readonly<Record<string, readonly string[]>>;
+export const ICON_PATHS: IconPaths = {
   'phone-off': [
     'M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272',
     'M22 2 2 22',
@@ -56,7 +57,7 @@ export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
   ],
   'door-open': [
     'M10 21H2',
-    'M10 3H7a2 2 0 00-2 2v16',
+    'M10 3H7a2 2 0 0 0 -2 2v16',
     'M14 12h.01',
     'M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z',
     'M22 21h-3',
@@ -95,7 +96,7 @@ export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
   'calendar-clock': [
     'M16 14v2.2l1.6 1',
     'M16 2v3',
-    'M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338',
+    'M21 7.338V5a2 2 0 0 0 -2-2H5a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h2.338',
     'M3 9h5.859',
     'M8 2v3',
     'M10 16a6 6 0 1 0 12 0a6 6 0 1 0 -12 0',
@@ -122,15 +123,15 @@ export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
   ],
   'id-card-lanyard': [
     'M13.5 8h-3',
-    'm15 2-1 2h3a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2h3',
-    'M16 22a4 4 0 00-8 0',
+    'm15 2-1 2h3a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H7a2 2 0 0 1 -2-2V6a2 2 0 0 1 2-2h3',
+    'M16 22a4 4 0 0 0 -8 0',
     'm9 2 3 6',
     'M9 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
   ],
   'undo-2': ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'],
   'circle-question-mark': [
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0',
-    'M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5',
+    'M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5',
     'M12 17h.01',
   ],
   clock: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0', 'M12 6v6l4 2'],
@@ -166,7 +167,7 @@ export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
     'M16 17H8',
   ],
   'id-card': [
-    'M13 19a4 4 0 00-8 0',
+    'M13 19a4 4 0 0 0 -8 0',
     'M16 10h2',
     'M16 14h2',
     'M6 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
