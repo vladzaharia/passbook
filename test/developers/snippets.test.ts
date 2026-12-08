@@ -61,13 +61,16 @@ const LIVE_ONLY = new Map([
   ['billing.postOrgsByIdBillingPurchases', 'MISSING_SCOPE'],
   ['billing.postOrgsByIdBillingPurchasesPreview', 'MISSING_SCOPE'],
   ['billing.putOrgsByIdBillingOverageCap', 'MISSING_SCOPE'],
-  // Tag programming needs the nfc:keys credential scope, which the world's key never holds.
+  // Tag programming and bulk retire need the nfc:keys credential scope, which the world's key never holds.
+  ['nfc-tags.postNfcTagsRetire', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagPrograms', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdAbort', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdAuth', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdProbe', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdReauth', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdResult', 'MISSING_SCOPE'],
+  // Reset QuadCodes needs scanning:admin, which the world's key never holds.
+  ['quad-codes.resetQuadCodes', 'MISSING_SCOPE'],
   // A connection's secret or trust setting needs the connections:credentials scope, which the world's key never holds.
   ['connections.postConnections', 'CONNECTION_CREDENTIAL_SCOPE_REQUIRED'],
   ['connections.postConnectionsByIdOauthRevoke', 'CONNECTION_CREDENTIAL_SCOPE_REQUIRED'],

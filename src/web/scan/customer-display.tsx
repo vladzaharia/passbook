@@ -1,47 +1,41 @@
 import { useEffect, useState } from 'react';
-import { z } from 'zod';
-import { DisplayPageHelloSchema } from '../../shared/contracts/customer-display-bridge.ts';
+import {
+  type DisplayMessage,
+  DisplayMessageSchema,
+  DisplayPageHelloSchema,
+  parseDisplayMessage,
+} from '../../shared/contracts/customer-display-bridge.ts';
+import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 import { toneOfStatus } from './bridge-tone.ts';
+import { usePreset } from './marquee/defaults.ts';
+import { customerLook } from './marquee/display-settings.ts';
 import { MarqueeScreen } from './marquee/marquee-screen.tsx';
+import { cueNfc, howtoOn, screenModules, sealOf } from './marquee/screen-wiring.tsx';
+import { viewExtras, viewTitle } from './marquee/view-props.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
 import { useScreenCue } from './sound/use-screen-cue.ts';
 
-const DisplayStatus = z.enum(['ready', 'checking', 'accepted', 'checkedOut', 'rejected', 'failed']);
-const DisplayBranding = z.strictObject({
-  name: z.string().trim().min(1).max(120),
-  accent: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .nullable(),
-  logoSha: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/)
-    .nullable(),
-});
-const DisplayMessage = z.strictObject({
-  status: DisplayStatus,
-  revision: z.number().int().nonnegative(),
-  branding: DisplayBranding.nullable().optional(),
-  /** The station's Sound setting (`ScannerSettings.sound`); absent keeps the last value, off at first. */
-  sound: z.boolean().optional(),
-});
-type NativeStatus = z.infer<typeof DisplayStatus>;
-type NativeBranding = z.infer<typeof DisplayBranding> | null;
+type NativeStatus = DisplayMessage['status'];
+type NativeBranding = NonNullable<DisplayMessage['branding']> | null;
 interface CustomerDisplayBridge {
   status: NativeStatus;
   revision: number;
   branding?: NativeBranding;
   sound?: boolean;
+  /** Level 2, sent when the page's hello asks for `customerView`. */
+  view?: DisplayMessage['view'];
+  screenInfo?: DisplayMessage['screenInfo'];
+  display?: DisplayMessage['display'];
   onmessage: ((event: { data: string }) => void) | null;
   /** The shell's hello channel; absent on older shells. */
   hello?: (value: unknown) => void;
 }
 
-/**
- * What this page draws, told to the shell. The page still reads the status record only, so it asks for no
- * `customerView` and speaks level 1; the level-2 view (MQ10a, PR 1399) moves this to `['customerView']` and 2.
- */
-export const DISPLAY_PAGE_HELLO = DisplayPageHelloSchema.parse({ features: [], level: 1 });
+/** What this page draws, told to the shell: the level-2 customer view. */
+export const DISPLAY_PAGE_HELLO = DisplayPageHelloSchema.parse({
+  features: ['customerView'],
+  level: 2,
+});
 
 declare global {
   interface Window {
@@ -49,33 +43,43 @@ declare global {
   }
 }
 
+interface DisplayState {
+  status: NativeStatus;
+  revision: number;
+  branding: NativeBranding;
+  sound: boolean;
+  view: DisplayMessage['view'];
+  screenInfo: DisplayMessage['screenInfo'];
+  display: DisplayMessage['display'];
+}
+
+const fromMessage = (m: DisplayMessage, current: DisplayState | null): DisplayState => ({
+  status: m.status,
+  revision: m.revision,
+  branding: m.branding === undefined ? (current?.branding ?? null) : m.branding,
+  sound: m.sound ?? current?.sound ?? false,
+  view: m.view ?? null,
+  screenInfo: m.screenInfo === undefined ? current?.screenInfo : m.screenInfo,
+  display: m.display === undefined ? current?.display : m.display,
+});
+
 export function CustomerDisplayPage() {
-  const [display, setDisplay] = useState<{
-    status: NativeStatus;
-    revision: number;
-    branding: NativeBranding;
-    sound: boolean;
-  }>({
+  const [display, setDisplay] = useState<DisplayState>({
     status: 'ready',
     revision: 0,
     branding: null,
     sound: false,
+    view: null,
+    screenInfo: undefined,
+    display: undefined,
   });
   useEffect(() => {
     const bridge = window.PassBookCustomerDisplay;
     if (!bridge) return;
     const receive = ({ data }: { data: string }) => {
-      try {
-        const parsed = DisplayMessage.safeParse(JSON.parse(data));
-        if (parsed.success)
-          setDisplay((current) => ({
-            ...parsed.data,
-            branding: parsed.data.branding === undefined ? current.branding : parsed.data.branding,
-            sound: parsed.data.sound ?? current.sound,
-          }));
-      } catch {
-        // The accessory sends only this small status record.
-      }
+      // Tolerant read: a newer shell's keys are dropped, a message that is not one is ignored.
+      const parsed = parseDisplayMessage(data);
+      if (parsed.success) setDisplay((current) => fromMessage(parsed.data, current));
     };
     bridge.onmessage = receive;
     const hello = () => {
@@ -86,18 +90,16 @@ export function CustomerDisplayPage() {
       }
     };
     hello();
-    const initial = DisplayMessage.safeParse({
+    const initial = DisplayMessageSchema.safeParse({
       status: bridge.status,
       revision: bridge.revision,
       branding: bridge.branding ?? null,
       sound: bridge.sound ?? false,
+      view: bridge.view,
+      screenInfo: bridge.screenInfo,
+      display: bridge.display,
     });
-    if (initial.success)
-      setDisplay({
-        ...initial.data,
-        branding: initial.data.branding ?? null,
-        sound: initial.data.sound ?? false,
-      });
+    if (initial.success) setDisplay((current) => fromMessage(initial.data, current));
     return () => {
       if (bridge.onmessage === receive) bridge.onmessage = null;
     };
@@ -108,12 +110,30 @@ export function CustomerDisplayPage() {
   const logoUrl = display.branding?.logoSha
     ? `/api/v1/scan/branding/logo?v=${display.branding.logoSha}`
     : null;
+  const settings = display.display;
+  // Without the shell's display settings the page keeps the size's own preset, as it always has.
+  const look = settings
+    ? customerLook(settings)
+    : { preset: undefined, vstyle: undefined, edge: undefined };
+  const drawn = usePreset(look.preset, !look.vstyle);
+  const view = display.view;
   return (
     <MarqueeScreen
+      preset={drawn}
+      vstyle={look.vstyle}
+      edge={look.edge}
+      {...viewExtras(view, DEFAULT_TIME_ZONE)}
       tone={toneOfStatus(display.status)}
       replay={display.revision}
       brandName={brandName}
       logoUrl={logoUrl}
+      title={viewTitle(view)}
+      eyebrow={view?.greet ?? undefined}
+      note={view?.band.sub ?? undefined}
+      nfc={cueNfc(display.screenInfo, false)}
+      modules={screenModules(settings, display.screenInfo, look.edge)}
+      seal={sealOf(view, display.screenInfo)}
+      howto={howtoOn(settings, display.screenInfo)}
       style={scanBrandStyle({ accent: display.branding?.accent ?? null, logo: null })}
     />
   );

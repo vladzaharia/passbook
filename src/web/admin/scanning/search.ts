@@ -49,6 +49,8 @@ export const scanningSearchSchema = z.object({
   tagState: z.enum(['assigned', 'spare', 'lost', 'retired']).optional().catch(undefined),
   tagQ: z.string().trim().max(80).optional().catch(undefined),
   tag: id,
+  // The device a tag was keyed on.
+  tagKeyedBy: id,
   // Tags > TrueTag keys, and the keyset open in the side sheet.
   tagView: z.enum(['keys']).optional().catch(undefined),
   keyset: id,

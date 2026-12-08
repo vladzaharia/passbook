@@ -22,17 +22,17 @@ public final class DeviceModeGlueTest {
     }
 
     @Test public void thermalStatusMapsOntoThePagesThreeStates() {
-        for (int none : new int[] {0, 1, 2}) assertEquals("nominal", DeviceModeHandler.thermalName(none));
-        assertEquals("slow", DeviceModeHandler.thermalName(3));
-        for (int hot : new int[] {4, 5, 6}) assertEquals("off", DeviceModeHandler.thermalName(hot));
+        for (int none : new int[] {0, 1, 2}) assertEquals("nominal", PowerReporter.thermalName(none));
+        assertEquals("slow", PowerReporter.thermalName(3));
+        for (int hot : new int[] {4, 5, 6}) assertEquals("off", PowerReporter.thermalName(hot));
     }
 
     @Test public void aMissingBatteryReadingIsUnknownNotZero() {
-        assertEquals(-1, DeviceModeHandler.batteryPct(-1, 100));
-        assertEquals(-1, DeviceModeHandler.batteryPct(50, 0));
-        assertEquals(0, DeviceModeHandler.batteryPct(0, 100));
-        assertEquals(50, DeviceModeHandler.batteryPct(25, 50));
-        assertEquals(100, DeviceModeHandler.batteryPct(120, 100));
+        assertEquals(-1, PowerReporter.batteryPct(-1, 100));
+        assertEquals(-1, PowerReporter.batteryPct(50, 0));
+        assertEquals(0, PowerReporter.batteryPct(0, 100));
+        assertEquals(50, PowerReporter.batteryPct(25, 50));
+        assertEquals(100, PowerReporter.batteryPct(120, 100));
     }
 
     @Test public void unlockedStartIsUntouched() {

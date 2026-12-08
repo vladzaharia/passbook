@@ -1,29 +1,14 @@
 import { Camera, Keyboard, Nfc, ScanLine } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
-import { SCAN_CHECKING_COPY } from '../../../../shared/copy/scan-checking.ts';
-import { CHECKING_LABEL_MS, checkingPhase, nextCheckingEdge } from './checking-timing.ts';
+import type { SCAN_CHECKING_COPY } from '../../../../shared/copy/scan-checking.ts';
+import { CHECKING_LABEL_MS } from './checking-timing.ts';
+import { useCheckingLabel, usePrefersReducedMotion } from './use-checking-label.ts';
 import './checking-tokens.css';
 import './checking-ticket.css';
 
 export type CheckingGlyph = 'camera' | 'tag' | 'reader' | 'typed' | 'pass';
 
 export type CheckingSurface = keyof typeof SCAN_CHECKING_COPY.offline;
-
-function usePrefersReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(
-    () => typeof matchMedia === 'function' && matchMedia(query).matches,
-  );
-  useEffect(() => {
-    if (typeof matchMedia !== 'function') return;
-    const mq = matchMedia(query);
-    setReduced(mq.matches);
-    const on = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
-  }, []);
-  return reduced;
-}
 
 /** The moment a check started: stamped when `active` turns true, null while inactive. */
 export function useCheckingSince(active: boolean, now: () => number = Date.now): number | null {
@@ -33,19 +18,6 @@ export function useCheckingSince(active: boolean, now: () => number = Date.now):
     else setSince((s) => s ?? now());
   }, [active, now]);
   return active ? (since ?? now()) : null;
-}
-
-/** Re-renders at each threshold of the check; `now` is injectable for tests. */
-function useElapsed(since: number, now: () => number, labelDelay: number): number {
-  const [, tick] = useState(0);
-  const elapsed = Math.max(0, now() - since);
-  const edge = nextCheckingEdge(elapsed, labelDelay);
-  useEffect(() => {
-    if (edge === null) return;
-    const id = setTimeout(() => tick((n) => n + 1), Math.max(0, edge - (now() - since)));
-    return () => clearTimeout(id);
-  }, [edge, since, now]);
-  return elapsed;
 }
 
 function PassLines() {
@@ -100,17 +72,8 @@ export function CheckingTicket({
   now?: () => number;
 }) {
   const reduced = usePrefersReducedMotion();
-  const delay = reduced ? 0 : labelDelay;
-  const elapsed = useElapsed(since, now, delay);
-  const phase = checkingPhase(elapsed, offline);
+  const { phase, label, labelShown } = useCheckingLabel(since, offline, surface, labelDelay, now);
   const id = useId();
-  const labelShown = phase !== 'quiet' && (phase !== 'checking' || elapsed >= delay);
-  const label =
-    phase === 'offline'
-      ? SCAN_CHECKING_COPY.offline[surface]
-      : phase === 'long'
-        ? SCAN_CHECKING_COPY.long
-        : SCAN_CHECKING_COPY.checking;
   return (
     <div
       className="chk"

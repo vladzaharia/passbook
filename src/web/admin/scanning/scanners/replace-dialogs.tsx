@@ -5,6 +5,7 @@ import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { ConfirmDialog, Dialog, DialogContent, toast } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
+import { KeyedNote } from '../../tags/keyed-on.tsx';
 import { type Pairing, PairingFace } from '../pairing-face.tsx';
 import { scanningKeys } from '../queries.ts';
 import { mintPairing, type PairingMint } from '../scanner-api.ts';
@@ -223,7 +224,12 @@ export function ReplaceDialog({
       open
       onOpenChange={(o) => !o && !said.current && close()}
       title={COPY.title(scanner.name)}
-      description={COPY.line(scanner.name)}
+      description={
+        <>
+          {COPY.line(scanner.name)}
+          <KeyedNote deviceId={scanner.id} />
+        </>
+      }
       confirmLabel={COPY.confirm}
       onConfirm={confirm}
     />

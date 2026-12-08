@@ -1435,6 +1435,10 @@
     "resource": "nfc.tags",
     "method": "retire"
   },
+  "nfc-tags.postNfcTagsRetire": {
+    "resource": "nfc.tags",
+    "method": "retireMany"
+  },
   "nfc.getTBySlug": {
     "resource": "public.tags",
     "method": "retrievePage",
@@ -4066,6 +4070,14 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "scanners.getScreenSettings": {
+    "resource": "scanningSessions",
+    "method": "screenSettings"
+  },
+  "scanners.getScreenPresets": {
+    "resource": "scanningSessions",
+    "method": "screenPresets"
   },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",
