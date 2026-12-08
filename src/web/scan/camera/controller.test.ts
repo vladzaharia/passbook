@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCamera } from './controller.ts';
+import { createCamera, REVIVE_FRAME_MS } from './controller.ts';
 
 const mocks = vi.hoisted(() => ({
-  frames: { pause: vi.fn(), resume: vi.fn(), slow: vi.fn() },
+  frames: { pause: vi.fn(), resume: vi.fn(), slow: vi.fn(), frameCount: vi.fn(() => 0) },
   decoder: { close: vi.fn() },
   createDecoder: vi.fn(),
   createFrames: vi.fn(),
@@ -169,6 +169,67 @@ describe('camera lifecycle', () => {
     t.camera.revive();
     await flush();
     expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+  });
+  describe('revive after the tag sheet', () => {
+    const started = async () => {
+      const t = setup();
+      t.camera.start();
+      await flush();
+      return t;
+    };
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    it('restarts an ended track', async () => {
+      const t = await started();
+      t.track.readyState = 'ended';
+      t.camera.revive();
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    it('restarts a track that is still muted', async () => {
+      const t = await started();
+      (t.track as { muted?: boolean }).muted = true;
+      t.camera.revive();
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    it('restarts when no frame decodes within the window', async () => {
+      const t = await started();
+      t.camera.revive();
+      vi.advanceTimersByTime(REVIVE_FRAME_MS - 1);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    it('leaves a camera alone while frames arrive', async () => {
+      const t = await started();
+      t.camera.revive();
+      mocks.frames.frameCount.mockReturnValue(3);
+      vi.advanceTimersByTime(REVIVE_FRAME_MS * 2);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+      mocks.frames.frameCount.mockReturnValue(0);
+    });
+    it('does not restart while a start is in flight', async () => {
+      const t = await started();
+      t.camera.revive();
+      t.getUserMedia.mockImplementation(() => new Promise(() => {}));
+      t.camera.refresh();
+      vi.advanceTimersByTime(REVIVE_FRAME_MS * 2);
+      await flush();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    it('does not restart a camera staff turned off', async () => {
+      const t = await started();
+      t.camera.revive();
+      t.camera.stop();
+      vi.advanceTimersByTime(REVIVE_FRAME_MS * 2);
+      await flush();
+      t.camera.revive();
+      expect(t.getUserMedia).toHaveBeenCalledTimes(1);
+    });
   });
   it('revive does not retry after an unavailable camera or a failed decoder', async () => {
     const t = setup();
