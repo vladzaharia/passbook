@@ -25,7 +25,6 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     private static final String LIFT_FEATURE = "tagBlankLift";
     private static final int ID_MAX = 100;
     private static final long DEBOUNCE_MS = 200;
-    private static final long WINDOW_POLL_MS = 250;
 
     private final ReaderContext ctx;
     private final ReaderArms arms = new ReaderArms();
@@ -37,6 +36,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
 
     ReadersHandler(ReaderContext ctx) {
         this.ctx = ctx;
+        arms.onChange(() -> ctx.handler.post(syncWindow));
         ctx.windowSource("usb", () -> arms.writer(SystemClock.elapsedRealtime()) != null);
     }
 
@@ -189,13 +189,12 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     /** Built-in reader mode is off for as long as a USB write or keying window is open, and comes back when it settles. */
     private void syncWindow() {
         ctx.handler.removeCallbacks(syncWindow);
-        boolean open = arms.writer(SystemClock.elapsedRealtime()) != null;
-        ctx.externalWrite.accept(open);
-        if (open) ctx.handler.postDelayed(syncWindow, WINDOW_POLL_MS);
+        long left = arms.windowLeft(SystemClock.elapsedRealtime());
+        ctx.externalWrite.accept("usb", left > 0);
+        if (left > 0) ctx.handler.postDelayed(syncWindow, left);
     }
 
     @Override public void readers() {
-        syncWindow();
         ctx.handler.removeCallbacks(sendReaders);
         ctx.handler.postDelayed(sendReaders, DEBOUNCE_MS);
     }
@@ -258,7 +257,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     @Override public void onHello() { end(); readers(); }
     @Override public void onReset() { end(); }
     @Override public void onRendererGone(boolean crashed) { end(); }
-    @Override public void onDestroy() { end(); if (usb != null) usb.destroy(); ctx.handler.removeCallbacks(sendReaders); ctx.handler.removeCallbacks(syncWindow); ctx.externalWrite.accept(false); }
+    @Override public void onDestroy() { end(); if (usb != null) usb.destroy(); ctx.handler.removeCallbacks(sendReaders); ctx.handler.removeCallbacks(syncWindow); ctx.externalWrite.accept("usb", false); }
 
     private void end() {
         sessions.clear();
