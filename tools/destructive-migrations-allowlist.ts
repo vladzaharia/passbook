@@ -14,7 +14,7 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
-    file: '0598_quad_codes.sql',
+    file: '0603_quad_codes.sql',
     kind: 'drop-table',
     table: 'pass_guest_codes',
     reason:
