@@ -2775,6 +2775,16 @@ class ScanningSessionsResource:
         """Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/archive", result=m.ScanningSessionsArchiveResult, **opts)
 
+    def inspect_training_setup(
+        self,
+        id: str,
+        *,
+        facts: _Literal["1"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsInspectTrainingSetupResult:
+        """The saved staff kit setup for a session `GET /api/v1/scanning-sessions/{id}/training-setup`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/training-setup", query={"facts": facts}, result=m.ScanningSessionsInspectTrainingSetupResult, **opts)
+
     def kiosk_presets(
         self,
         **opts: _Unpack[RequestOptions],
@@ -2818,6 +2828,15 @@ class ScanningSessionsResource:
     ) -> m.ScanningSessionsRetrieveResult:
         """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
         return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
+
+    def save_training_setup(
+        self,
+        id: str,
+        body: m.ScanningSessionsSaveTrainingSetupBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsSaveTrainingSetupResult:
+        """Save the staff kit setup for a session `PUT /api/v1/scanning-sessions/{id}/training-setup`"""
+        return self._core.request("PUT", f"/api/v1/scanning-sessions/{_p(id)}/training-setup", body=body, result=m.ScanningSessionsSaveTrainingSetupResult, **opts)
 
     def screen_presets(
         self,

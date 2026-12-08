@@ -26186,8 +26186,8 @@ export type TrainingSetupState = {
   facts?: {
     signals: Array<"checkin_limited" | "tracks_in_out" | "event_pinned" | "hours_set" | "several_doors" | "bundle_template" | "show_photo" | "offline_decide_or_list" | "print_design_template" | "counted_place" | "hard_limit" | "produces_needs_approval" | "guest_template" | "tags_on" | "badge_signin" | "badge_template" | "stamp_store_coupon_template" | "pickup_template" | "livecode_in_use" | "marquee_paired" | "lobby_paired" | "operator_paired" | "managers_set" | "tags_linked" | "guest_codes" | "prints_issued">;
     lobby: boolean;
-    counts: Record<string, number>;
-    phoneTap: boolean;
+    counts?: Record<string, number>;
+    phoneTap?: boolean;
   };
 };
 

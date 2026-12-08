@@ -30244,9 +30244,7 @@
             },
             "required": [
               "signals",
-              "lobby",
-              "counts",
-              "phoneTap"
+              "lobby"
             ]
           }
         },
@@ -30850,6 +30848,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -133478,6 +133479,10 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -133500,7 +133505,8 @@
                 "today",
                 "createdAt",
                 "adminUser",
-                "watch"
+                "watch",
+                "revision"
               ]
             }
           },
@@ -135201,6 +135207,10 @@
             },
             "additionalProperties": false
           },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
           "pairing": {
             "type": [
               "object",
@@ -135246,6 +135256,7 @@
           "createdAt",
           "adminUser",
           "watch",
+          "revision",
           "pairing"
         ]
       },
@@ -135523,6 +135534,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -135545,7 +135560,8 @@
           "today",
           "createdAt",
           "adminUser",
-          "watch"
+          "watch",
+          "revision"
         ]
       },
       "ScanSetupsUpdateParams": {
@@ -136925,6 +136941,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -137202,6 +137222,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -137224,7 +137248,8 @@
           "today",
           "createdAt",
           "adminUser",
-          "watch"
+          "watch",
+          "revision"
         ]
       },
       "ScanningSessionsSetupParams": {
@@ -147826,6 +147851,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -170522,6 +170550,10 @@
                               "null"
                             ],
                             "properties": {
+                              "orgId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
                               "deviceId": {
                                 "type": "string",
                                 "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -170552,6 +170584,12 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "startedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -170585,6 +170623,7 @@
                       "kind": "tour",
                       "chapter": 20,
                       "context": {
+                        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                         "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                         "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                         "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -170592,7 +170631,8 @@
                         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                         "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                      }
+                      },
+                      "startedAt": 1794362400000
                     }
                   ]
                 }
@@ -170698,6 +170738,10 @@
                       "null"
                     ],
                     "properties": {
+                      "orgId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
                       "deviceId": {
                         "type": "string",
                         "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -170728,6 +170772,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -170743,9 +170790,10 @@
                 "version": 3,
                 "chapter": 20,
                 "context": {
-                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
-                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
-                }
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012"
+                },
+                "restart": false
               }
             }
           }
@@ -170802,6 +170850,10 @@
                         "null"
                       ],
                       "properties": {
+                        "orgId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
                         "deviceId": {
                           "type": "string",
                           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -170832,6 +170884,12 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -170855,6 +170913,7 @@
                   "kind": "tour",
                   "chapter": 20,
                   "context": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                     "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                     "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                     "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -170862,7 +170921,8 @@
                     "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                     "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                     "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                  }
+                  },
+                  "startedAt": 1794362400000
                 }
               }
             }
@@ -170893,6 +170953,7 @@
           "LESSON_CONTEXT_NOT_FOUND",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "TOUR_NOT_FOUND",
@@ -172998,6 +173059,151 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/observed": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "What I did in Test since a lesson started",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "required": true,
+            "name": "lessonId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pass-action",
+                "broadcast",
+                "message-rule"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "type": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 40
+                          },
+                          "at": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "state",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 200
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-1e991b640ade",
+                      "type": "generic",
+                      "state": "draft",
+                      "at": 1795570500000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.getPracticeObserved",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "observed",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_NOT_OBSERVED",
           "PRACTICE_TEST_ONLY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -189315,6 +189521,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "PRACTICE_ADDRESS_ONLY",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
@@ -267302,6 +267509,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -267788,6 +267997,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -268195,6 +268406,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -269048,6 +269261,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -269462,6 +269677,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -287053,6 +287270,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -287419,6 +287638,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -294829,7 +295050,8 @@
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
                         ]
-                      }
+                      },
+                      "revision": 3
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -295010,6 +295232,7 @@
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
                   },
+                  "revision": 3,
                   "pairing": null
                 }
               }
@@ -295330,7 +295553,8 @@
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
-                  }
+                  },
+                  "revision": 3
                 }
               }
             }
@@ -295512,7 +295736,8 @@
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
                     ]
-                  }
+                  },
+                  "revision": 3
                 }
               }
             }
@@ -300054,6 +300279,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -300402,6 +300629,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -300750,6 +300979,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -301130,31 +301361,39 @@
                   "modules": [
                     {
                       "id": "ins_outs",
-                      "on": false,
-                      "recommended": false,
+                      "on": true,
+                      "recommended": true,
                       "reasons": [
                         {
-                          "signal": "checkin_limited",
-                          "count": 12
+                          "signal": "several_doors"
                         }
                       ],
+                      "gate": null
+                    },
+                    {
+                      "id": "capacity",
+                      "on": false,
+                      "recommended": false,
+                      "reasons": [],
                       "gate": {
                         "kind": "plan",
-                        "key": "tier",
-                        "plan": "Day pass"
+                        "key": "scanning.rules:capacity",
+                        "plan": "Backstage"
                       }
                     }
                   ],
                   "roles": [
                     {
                       "id": "scanner",
-                      "on": false,
+                      "on": true,
+                      "recommended": true,
+                      "gate": null
+                    },
+                    {
+                      "id": "desk",
+                      "on": true,
                       "recommended": false,
-                      "gate": {
-                        "kind": "plan",
-                        "key": "tier",
-                        "plan": "Day pass"
-                      }
+                      "gate": null
                     }
                   ]
                 }
@@ -301353,31 +301592,39 @@
                   "modules": [
                     {
                       "id": "ins_outs",
-                      "on": false,
-                      "recommended": false,
+                      "on": true,
+                      "recommended": true,
                       "reasons": [
                         {
-                          "signal": "checkin_limited",
-                          "count": 12
+                          "signal": "several_doors"
                         }
                       ],
+                      "gate": null
+                    },
+                    {
+                      "id": "capacity",
+                      "on": false,
+                      "recommended": false,
+                      "reasons": [],
                       "gate": {
                         "kind": "plan",
-                        "key": "tier",
-                        "plan": "Day pass"
+                        "key": "scanning.rules:capacity",
+                        "plan": "Backstage"
                       }
                     }
                   ],
                   "roles": [
                     {
                       "id": "scanner",
-                      "on": false,
+                      "on": true,
+                      "recommended": true,
+                      "gate": null
+                    },
+                    {
+                      "id": "desk",
+                      "on": true,
                       "recommended": false,
-                      "gate": {
-                        "kind": "plan",
-                        "key": "tier",
-                        "plan": "Day pass"
-                      }
+                      "gate": null
                     }
                   ]
                 }
@@ -302106,6 +302353,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -302485,6 +302734,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -302864,6 +303115,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -308049,6 +308302,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -308378,6 +308633,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -308655,6 +308912,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -308783,6 +309042,8 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -308990,6 +309251,7 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -311488,6 +311750,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -311885,6 +312149,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -312282,6 +312548,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -313544,6 +313812,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",
@@ -313873,6 +314143,8 @@
           "STAFF_PIN_RESET_NOT_REQUIRED",
           "STAFF_PIN_RESET_REQUIRED",
           "STAFF_PIN_TAKEN",
+          "STAFF_PRACTICE_EXISTS",
+          "STAFF_PRACTICE_TEST_ONLY",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_OIDC",

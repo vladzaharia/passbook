@@ -441,7 +441,8 @@
             "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
             "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
             "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-          }
+          },
+          "revision": 3
         }
       ],
       "nextCursor": "c1.4812"
@@ -517,7 +518,8 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      }
+      },
+      "revision": 3
     }
   },
   "scanners.getScanningSessions": {
@@ -1777,6 +1779,7 @@
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
       },
+      "revision": 3,
       "pairing": null
     }
   },
@@ -1856,7 +1859,8 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      }
+      },
+      "revision": 3
     }
   },
   "scanners.postScanningSessions": {
@@ -4451,6 +4455,188 @@
           "gallery": "look",
           "replaces": ["northwind"],
           "semantics": "live"
+        }
+      ]
+    }
+  },
+  "scanners.getScanningSessionsByIdTrainingSetup": {
+    "response": {
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "k7q2m9x4"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "k7q2m9x4",
+      "modules": [
+        {
+          "id": "ins_outs",
+          "on": true,
+          "recommended": true,
+          "reasons": [
+            {
+              "signal": "several_doors"
+            }
+          ],
+          "gate": null
+        },
+        {
+          "id": "capacity",
+          "on": false,
+          "recommended": false,
+          "reasons": [],
+          "gate": {
+            "kind": "plan",
+            "key": "scanning.rules:capacity",
+            "plan": "Backstage"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "scanner",
+          "on": true,
+          "recommended": true,
+          "gate": null
+        },
+        {
+          "id": "desk",
+          "on": true,
+          "recommended": false,
+          "gate": null
+        }
+      ]
+    }
+  },
+  "scanners.putScanningSessionsByIdTrainingSetup": {
+    "request": {
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "printed": true
+    },
+    "response": {
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "k7q2m9x4"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "k7q2m9x4",
+      "modules": [
+        {
+          "id": "ins_outs",
+          "on": true,
+          "recommended": true,
+          "reasons": [
+            {
+              "signal": "several_doors"
+            }
+          ],
+          "gate": null
+        },
+        {
+          "id": "capacity",
+          "on": false,
+          "recommended": false,
+          "reasons": [],
+          "gate": {
+            "kind": "plan",
+            "key": "scanning.rules:capacity",
+            "plan": "Backstage"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "scanner",
+          "on": true,
+          "recommended": true,
+          "gate": null
+        },
+        {
+          "id": "desk",
+          "on": true,
+          "recommended": false,
+          "gate": null
         }
       ]
     }

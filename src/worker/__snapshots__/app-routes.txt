@@ -161,6 +161,10 @@ POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard orgSso:undecided
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed orgSso:scoped
 ALL /api/v1/scanner-apps/*
 ALL /api/v1/scanner-apps/*
 GET /api/v1/scanner-apps
@@ -3361,7 +3365,7 @@ GET /api/v1/scanning-sessions/:id/training-setup
 GET /api/v1/scanning-sessions/:id/training-setup
 GET /api/v1/scanning-sessions/:id/training-setup
 GET /api/v1/scanning-sessions/:id/training-setup
-GET /api/v1/scanning-sessions/:id/training-setup orgSso:undecided
+GET /api/v1/scanning-sessions/:id/training-setup orgSso:scoped
 PUT /api/v1/scanning-sessions/:id/training-setup
 PUT /api/v1/scanning-sessions/:id/training-setup
 PUT /api/v1/scanning-sessions/:id/training-setup
