@@ -2,20 +2,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { setStepUpSession } from '@/web/lib/step-up.ts';
 import { installDomShims, json, stubFetch } from '@/web/lib/test-utils.tsx';
 import { pairing } from '../setup/test-fixtures.ts';
 import { PairSheet } from './pair-sheet.tsx';
 import { managedSession } from './test-fixtures.ts';
 
-const spare = {
-  ...managedSession.devices[0],
+const spare = Object.assign(structuredClone(managedSession.devices[0]) as ScanningDevice, {
   id: 'dev-1',
   name: 'Front desk 1',
   paired: false,
   revoked: false,
   signIn: 'paired' as const,
-};
+});
 
 function setup() {
   const calls: string[] = [];
