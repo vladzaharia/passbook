@@ -69,7 +69,7 @@ export function RuleWhen({
     onChange({ when: next, ...(lastScan ? { anchor: dates[0]?.key ?? '' } : {}) });
   };
   return (
-    <div className="flex flex-col gap-4">
+    <div data-tour="rule-when" className="flex flex-col gap-4">
       <ChoiceGroup
         idPrefix="rule-trigger"
         label="Send"

@@ -85,6 +85,38 @@ describe('Message composer', () => {
     expect(requests).not.toContain('unscoped');
   });
 
+  it('ticks the learner own practice template and marks it, leaving a same-named one plain', async () => {
+    setup('/admin/messages/new?orgId=org1', {
+      '/api/v1/templates': () =>
+        json({
+          items: [
+            templateSummary({ id: 'tpl2', name: 'Corner Coffee card' }),
+            templateSummary({ id: 'tpl1', name: 'Corner Coffee card' }),
+          ],
+          nextCursor: null,
+        }),
+      '/api/v1/templates/tpl2': () => json({ ...MESSAGING, id: 'tpl2' }),
+      '/api/v1/practice': () =>
+        json({
+          items: [
+            {
+              kind: 'template',
+              id: 'tpl1',
+              label: 'Corner Coffee card',
+              lessonId: 'send-messages',
+              piece: 'template',
+            },
+          ],
+        }),
+    });
+    const mine = await screen.findByRole('checkbox', { name: 'Corner Coffee card (practice)' });
+    await waitFor(() => expect(mine).toBeChecked());
+    expect(mine).toHaveAttribute('data-tour', 'msg-kit-template');
+    const plain = screen.getByRole('checkbox', { name: 'Corner Coffee card' });
+    expect(plain).not.toBeChecked();
+    expect(plain).not.toHaveAttribute('data-tour');
+  });
+
   it('follows the org time zone when its setting arrives after Schedule is picked', async () => {
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {

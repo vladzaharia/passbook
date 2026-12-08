@@ -6,7 +6,8 @@ import { updateScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { kitHarness } from './kit-test-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
-import { discardPractice, keepPractice } from './service.ts';
+import { keepPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 
 // rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
 vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({

@@ -14,7 +14,8 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import type { PracticeRegistry } from './registry.ts';
-import { discardPractice, makeKit, markPractice } from './service.ts';
+import { makeKit, markPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 import type { PracticeKind } from './types.ts';
 
 // rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.

@@ -3,8 +3,11 @@
 export const ENTITY_ADAPTERS = {
   "api-key": () => import('../web/ui/lesson/entities/api-key.ts'),
   "api-key-revoked": () => import('../web/ui/lesson/entities/api-key-revoked.ts'),
+  "broadcast": () => import('../web/ui/lesson/entities/broadcast.ts'),
   "lobby-device": () => import('../web/ui/lesson/entities/lobby-device.ts'),
+  "message-rule": () => import('../web/ui/lesson/entities/message-rule.ts'),
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
+  "pass-action": () => import('../web/ui/lesson/entities/pass-action.ts'),
   "quickstart": () => import('../web/ui/lesson/entities/quickstart.ts'),
   "scan-result": () => import('../web/ui/lesson/entities/scan-result.ts'),
   "scanning-session": () => import('../web/ui/lesson/entities/scanning-session.ts'),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { kitHarness } from './kit-test-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
-import { discardPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 
 const LESSON = 'open-a-door';
 const DOOR = ['template:door', 'pass:door-alex', 'pass:door-maya', 'pass:door-leo', 'session:door'];

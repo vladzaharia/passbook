@@ -8,17 +8,25 @@ import { IconButton } from './icon-button.tsx';
 export function MoreMenu({
   children,
   iconOnly = false,
+  'data-tour': tour,
 }: {
   children: ReactNode;
   iconOnly?: boolean;
+  /** A lesson anchor for the trigger. */
+  'data-tour'?: string;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {iconOnly ? (
-          <IconButton variant="outline" label="More" icon={<MoreHorizontal aria-hidden />} />
+          <IconButton
+            data-tour={tour}
+            variant="outline"
+            label="More"
+            icon={<MoreHorizontal aria-hidden />}
+          />
         ) : (
-          <Button variant="outline" iconStart={<MoreHorizontal aria-hidden />}>
+          <Button data-tour={tour} variant="outline" iconStart={<MoreHorizontal aria-hidden />}>
             <span>More</span>
           </Button>
         )}

@@ -1,5 +1,4 @@
 import type {
-  PracticeDiscard,
   PracticeItem,
   PracticeKept,
   PracticeKit,
@@ -12,7 +11,6 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { discardOne } from './discard-one.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,
@@ -202,53 +200,4 @@ export async function keepPractice(
     detail: { count: kept },
   });
   return { kept };
-}
-
-/**
- * Discards my practice entities, newest first, through each owner's service. One that is already gone counts as
- * discarded; one that fails keeps its row and is reported, so a retry finishes it.
- */
-export async function discardPractice(
-  ctx: ServiceContext,
-  auth: SessionAuth,
-  orgId: string,
-  lessonId: string | undefined,
-  registry: PracticeRegistry = defaultRegistry,
-): Promise<PracticeDiscard> {
-  const scope = lessonId ? await gate(ctx, auth, orgId, lessonId) : await gateOrg(ctx, auth, orgId);
-  const rows = await practiceOf(ctx.env.DB, orgId, auth.userId, lessonId);
-  const failed: PracticeDiscard['failed'] = [];
-  let discarded = 0;
-  for (const row of rows) {
-    const code = await discardOne(scope, registry, row);
-    if (code === null) {
-      await deletePractice(ctx.env.DB, orgId, row.entityKind, row.entityId);
-      discarded += 1;
-    } else {
-      failed.push({ kind: row.entityKind, id: row.entityId, reason: code });
-    }
-  }
-  if (discarded > 0 || rows.length === 0) {
-    await recordAudit(ctx, {
-      orgId,
-      actorType: actorOf(auth).type,
-      actorId: auth.userId,
-      action: 'practice.discarded',
-      targetType: lessonId ? 'lesson' : 'org',
-      targetId: lessonId ?? orgId,
-      detail: { discarded, failed: failed.length },
-    });
-    writeEvent(
-      ctx.env,
-      {
-        event: 'lesson.discarded',
-        outcome: lessonId ?? 'all',
-        value: discarded,
-        mode: 'test',
-        orgId,
-      },
-      ctx.log,
-    );
-  }
-  return { discarded, failed };
 }

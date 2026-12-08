@@ -1259,6 +1259,12 @@
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
   },
+  "rehearsal.getPracticeObserved": {
+    "resource": "rehearsal.practice",
+    "method": "observed",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "rehearsal.postPracticeDiscard": {
     "resource": "rehearsal.practice",
     "method": "discard",
