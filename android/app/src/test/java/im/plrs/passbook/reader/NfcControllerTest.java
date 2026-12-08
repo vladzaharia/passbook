@@ -122,4 +122,24 @@ public class NfcControllerTest {
         controller.start(List.of("pass.a"), true, false);
         assertEquals(0, radio.enables);
     }
+
+    @Test public void aHeldSessionIsNotRestartedByAnUnrelatedStateChange() {
+        controller.resumed(true);
+        assertTrue(controller.hold(tag -> { }));
+        int enables = radio.enables;
+        controller.nfcSwitch(ReaderModeState.Switch.AUTO);
+        controller.resumed(true);
+        assertEquals("no restart, no dropped tag", enables, radio.enables);
+        assertEquals(0, radio.disables);
+    }
+
+    @Test public void aUsbWindowOpeningDuringAHeldSessionTurnsReaderModeOff() {
+        controller.resumed(true);
+        assertTrue(controller.hold(tag -> { }));
+        controller.externalWrite("usb", true);
+        assertEquals(1, radio.disables);
+        int enables = radio.enables;
+        controller.externalWrite("usb", false);
+        assertEquals(enables + 1, radio.enables);
+    }
 }

@@ -126,12 +126,13 @@ public final class NfcController {
     void nfcSwitch(ReaderModeState.Switch value) { mode.nfcSwitch(value); refresh(); stateChanged.run(); }
 
     private void refresh() {
-        if (sink != null) { if (mode.resumed()) begin(List.of(), false, false); else halt(); return; }
+        if (sink != null) { if (!mode.resumed() || mode.externalWrite()) halt(); else if (!enabled) begin(List.of(), false, false); return; }
         if (wantRun) begin(wantIds, wantVas, wantTags); else halt();
     }
 
     private void begin(List<String> identifiers, boolean vas, boolean tags) {
-        if (sink == null ? !mode.readerModeOn(available()) : !mode.resumed() || !available()) { halt(); return; }
+        // A held session still yields to an external write window; windowBusy keeps a windowed session and a USB arm apart.
+        if (sink == null ? !mode.readerModeOn(available()) : !mode.resumed() || mode.externalWrite() || !available()) { halt(); return; }
         // Restarting reader mode can drop a tap in progress: skip it when nothing changed.
         if (enabled && vas == lastVas && tags == lastTags && identifiers.equals(lastIds)) return;
         halt();

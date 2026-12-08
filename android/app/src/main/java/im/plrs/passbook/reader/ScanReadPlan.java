@@ -36,8 +36,8 @@ final class ScanReadPlan {
 
     boolean armed() { return armed; }
 
-    /** Customer displays and monitors do not scan: they keep card emulation. */
-    static boolean deviceScans(String deviceType) { return !"customer".equals(deviceType) && !"monitor".equals(deviceType); }
+    /** Customer displays and monitors keep card emulation; the kiosk stays exactly as it was before continuous reads. */
+    static boolean deviceScans(String deviceType) { return !"customer".equals(deviceType) && !"monitor".equals(deviceType) && !"kiosk".equals(deviceType); }
 
     boolean vas() { return armed && vasOn; }
 

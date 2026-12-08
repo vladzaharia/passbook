@@ -51,7 +51,7 @@ public class ScanReadPlanTest {
         for (String type : TYPES) {
             ScanReadPlan plan = hello();
             plan.startStop(true, 2, true, true, false);
-            boolean scans = !type.equals("customer") && !type.equals("monitor");
+            boolean scans = !type.equals("customer") && !type.equals("monitor") && !type.equals("kiosk");
             assertTrue(type, plan.vas());
             assertEquals(type, scans, plan.tags(false, 2, type));
             assertTrue(type, wanted(plan, 2, type));

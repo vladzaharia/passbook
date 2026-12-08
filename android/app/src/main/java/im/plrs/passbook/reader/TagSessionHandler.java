@@ -188,7 +188,14 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     @Override public void reader(boolean on) {
         handler.post(() -> {
-            if (on) { nfc.hold(this::onTag); return; }
+            if (on) {
+                if (nfc.hold(this::onTag)) return;
+                String id = session.sessionId();
+                if (id == null) return;
+                holdFailed(id, id, "NFC_UNAVAILABLE");
+                session.cancel();
+                return;
+            }
             closeHeld();
             nfc.release();
         });
