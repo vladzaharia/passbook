@@ -97,7 +97,8 @@ describe('a key job without a hold', () => {
     const sim = h.sim();
     const body = await h.hello(sim, 'builtin', 'blank', jobId);
     const r = await h.f.kit.post(d.scanner.headers, '/tag-programs', body);
-    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ code: 'TAG_JOB_MISMATCH' });
     const count = await first<{ n: number }>(
       h.db(),
       'SELECT COUNT(*) AS n FROM nfc_tag_keying WHERE job_id = ?',

@@ -1,5 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import type { Page } from '@playwright/test';
+import { ReaderEventSchema, ReaderOpSchema } from '../../src/shared/contracts/reader-bridge.ts';
+import {
+  TagProgramEventSchema,
+  TagProgramOpSchema,
+} from '../../src/shared/contracts/tag-program-bridge.ts';
 import { Ntag424Sim } from '../../src/worker/modules/nfc/ntag424/sim/tag.ts';
 import type { Api } from './api.ts';
 import { uid } from './api.ts';
@@ -11,6 +16,24 @@ import { readSeed } from './seed.ts';
 export type KeyTransport = 'ios-builtin' | 'android-builtin' | 'usb' | 'ble';
 
 const READER_ID = 'r-0a1b2c3d';
+/** The ops and events of the two frozen bridges; the shell's other traffic (hello, start, stop) is not theirs. */
+const BRIDGE_OPS = new Set([
+  'tagSession',
+  'tagSessionHold',
+  'tagSessionEnd',
+  'apdu',
+  'readerArm',
+  'readerApdu',
+  'readerCardDone',
+]);
+const BRIDGE_EVENTS = new Set([
+  'tagSession',
+  'tagSessionHold',
+  'apdu',
+  'readerCard',
+  'readerHold',
+  'readerApdu',
+]);
 const hex = (b: Uint8Array) => Buffer.from(b).toString('hex').toUpperCase();
 
 /**
@@ -20,6 +43,22 @@ const hex = (b: Uint8Array) => Buffer.from(b).toString('hex').toUpperCase();
  */
 export async function installKeyShell(page: Page, transport: KeyTransport) {
   const sim = new Ntag424Sim();
+  const violations: string[] = [];
+  /** Every bridge op the page sends and every reply the shell makes must parse against the frozen schemas. */
+  await page.exposeFunction('__simCheck', (kind: 'op' | 'event', json: string) => {
+    const m = JSON.parse(json) as { op?: string; event?: string };
+    const { version: _v, ...body } = m as Record<string, unknown>;
+    const name = kind === 'op' ? m.op : m.event;
+    if (!name || !(kind === 'op' ? BRIDGE_OPS : BRIDGE_EVENTS).has(name)) return;
+    const schemas =
+      kind === 'op'
+        ? [TagProgramOpSchema, ReaderOpSchema]
+        : [TagProgramEventSchema, ReaderEventSchema];
+    if (schemas.some((schema) => schema.safeParse(body).success)) return;
+    const failure = `${kind} ${name} breaks the contract: ${json}`;
+    violations.push(failure);
+    throw new Error(failure);
+  });
   await page.exposeFunction('__simApdu', async (frame: string) =>
     hex(await sim.transceive(Uint8Array.from(Buffer.from(frame, 'hex')))),
   );
@@ -62,6 +101,7 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
         externalReader: { mode: 'unknown', connected: null },
         customerDisplay: { supported: false, available: false, active: false },
       };
+      let held = false;
       const sent: Record<string, unknown>[] = [];
       const w = window as unknown as Record<string, unknown>;
       const native = {
@@ -70,8 +110,16 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
         postMessage(message: string) {
           const m = JSON.parse(message);
           sent.push(m);
-          const reply = (r: Record<string, unknown>) =>
-            setTimeout(() => native.onmessage?.({ data: JSON.stringify({ version: 2, ...r }) }), 0);
+          const check = w.__simCheck as (kind: string, json: string) => Promise<void>;
+          void check('op', message).catch(() => {});
+          // The real shell refuses a frame outside the read allow-list until a hold reply has been sent.
+          const readFrame = /^(FFCA|9060|90AF|903C|00A4|00B0)/i;
+          const reply = (r: Record<string, unknown>) => {
+            const data = JSON.stringify({ version: 2, ...r });
+            void check('event', data).catch(() => {});
+            if (r.event === 'tagSessionHold' || r.event === 'readerHold') held = true;
+            setTimeout(() => native.onmessage?.({ data }), 0);
+          };
           const simApdu = w.__simApdu as (f: string) => Promise<string>;
           if (m.op === 'hello') {
             reply({ event: 'ready', features, capabilities });
@@ -109,6 +157,17 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
               });
           } else if (m.op === 'apdu' || m.op === 'readerApdu') {
             // The reader answers its own GET UID pseudo-APDU; the tag never sees it.
+            const apdus = m.apdus as string[];
+            if (!held && apdus.some((f) => !readFrame.test(f))) {
+              reply({
+                event: m.op,
+                id: m.id,
+                session: m.session,
+                responses: [],
+                refused: 'APDU_REFUSED',
+              });
+              return;
+            }
             const frame = (f: string) =>
               f.toUpperCase() === 'FFCA000000'
                 ? Promise.resolve(`${uid.toUpperCase()}9000`)
@@ -141,12 +200,17 @@ export async function installKeyShell(page: Page, transport: KeyTransport) {
     { transport, uid: hex(sim.tag.uid).toLowerCase(), reader: READER_ID },
   );
   return {
+    /** Contract breaks the shell saw; empty when every bridge op and reply parsed. */
+    violations: () => violations,
     /** The ops the page sent the shell, in order. */
     ops: (page2: Page = page) =>
       page2.evaluate(
         () =>
-          (window as unknown as { PassBookNative: { sent: { op: string; id?: string }[] } })
-            .PassBookNative.sent,
+          (
+            window as unknown as {
+              PassBookNative: { sent: { op: string; id?: string; intent?: string }[] };
+            }
+          ).PassBookNative.sent,
       ),
     present: () =>
       page.evaluate(() => (window as unknown as { __presentCard(): void }).__presentCard()),

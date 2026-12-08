@@ -3,6 +3,15 @@ import { recentAdminApi } from './helpers/api.ts';
 import { installKeyShell, type KeyTransport, keyDevice } from './helpers/key-shell.ts';
 
 const GET_UID = 'FFCA000000';
+/** The bridge ops of the frozen contracts; hello, start and stop belong to the scan loop. */
+const BRIDGE = new Set([
+  'tagSession',
+  'tagSessionHold',
+  'tagSessionEnd',
+  'apdu',
+  'readerApdu',
+  'readerCardDone',
+]);
 
 /** Every op name of a kind of transport the shell must see, in order, before the server refuses the tag. */
 const OPS: Record<'ios-builtin' | 'android-builtin' | 'usb', string[]> = {
@@ -36,25 +45,25 @@ for (const transport of ['ios-builtin', 'android-builtin', 'usb'] as const) {
         count: 1,
       });
       expect(job.state).toBe('pending');
-      if (transport === 'usb')
-        await expect(async () => {
-          await shell.present();
-          // The scan loop's own reader read answers `q*` ids; the key bridge's frames are `ukey-*`.
-          expect(
-            (await shell.ops()).some((o) => o.op === 'readerApdu' && o.id?.startsWith('ukey-')),
-          ).toBe(true);
-        }).toPass();
       const overlay = page.getByTestId('scan-key-overlay');
+      if (transport === 'usb') {
+        // The bridge arms nothing before the card (it arms `program` only after keyings), so the working
+        // overlay is the signal that it is waiting for one: this card is its own, not the scan loop's.
+        await expect(overlay).toBeVisible();
+        await shell.present();
+        await expect(async () => {
+          expect((await shell.ops()).some((o) => o.op === 'readerApdu')).toBe(true);
+        }).toPass();
+      }
       await expect(overlay).toContainText("This tag can't be checked");
       const refused = await keyings;
       expect(refused.status()).toBe(422);
       expect(await refused.json()).toMatchObject({ code: 'TAG_NOT_GENUINE' });
-      const ops = (await shell.ops()).map((o) => o.op);
-      const wanted = OPS[transport].filter((o) => o !== 'readerApdu' || ops.includes(o));
-      expect(ops.filter((o) => o !== 'hello' && o !== 'stop' && o !== 'readerArm')).toEqual(
-        expect.arrayContaining(wanted),
-      );
-      const first = (await shell.ops()).find((o) => o.op === 'apdu' || o.op === 'readerApdu') as
+      const sent = await shell.ops();
+      const ops = sent.map((o) => o.op).filter((o) => BRIDGE.has(o));
+      expect(ops).toEqual(OPS[transport]);
+      expect(shell.violations()).toEqual([]);
+      const first = sent.find((o) => o.op === 'apdu' || o.op === 'readerApdu') as
         | { apdus: string[] }
         | undefined;
       expect(first?.apdus).toEqual([transport === 'usb' ? GET_UID : '9060000000']);
