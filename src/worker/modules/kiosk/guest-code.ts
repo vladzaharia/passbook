@@ -8,6 +8,7 @@ import { fromBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   assertNoGuestMark,
+  GUEST_CODE_KIND,
   GUEST_CODE_SENTINEL,
   type GuestCodeSeal,
   guestCodeDigest,
@@ -103,6 +104,8 @@ export async function withGuestCode(
   const none = { input: q.input, hold: async () => {}, release: async () => {} };
   const slot = await guestCodeSlot(ctx, { ...q, createdAt: ctx.clock.now() });
   if (!slot) return none;
+  const given = stamped[slot.field];
+  if (given !== undefined && given !== '') throw GUEST_CODE_KIND.reserved();
   let code = '';
   let digest = '';
   for (let attempt = 0; attempt < TRIES; attempt++) {
@@ -177,7 +180,9 @@ export async function assertGuestCodeUntouched(
     input[field] !== pass.personalization[field] &&
     !(input[field] === '' && pass.personalization[field] === GUEST_CODE_SENTINEL)
   )
-    throw new ValidationError('The guest code cannot be edited. Rotate it instead.', [
-      { path: `input.${field}`, message: 'Rotate the guest code instead.' },
-    ]);
+    throw new ValidationError(
+      'The guest code cannot be edited. Rotate it instead.',
+      [{ path: `input.${field}`, message: 'Rotate the guest code instead.' }],
+      'GUEST_CODE_RESERVED',
+    );
 }

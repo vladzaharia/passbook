@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { guestCodeOf } from '../../../../test/helpers/guest-code.ts';
 import { all, first } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
@@ -7,7 +8,6 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
-import { guestCodeOf } from './guest-code-test-fixtures.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -57,22 +57,15 @@ describe('a write from any caller keeps the guest code', () => {
       ...(mutate ? { mutate } : {}),
     });
 
-  it('when a file or feed row carries another value (import, sync)', async () => {
+  it('when a file or feed row carries another value (import, sync): refused', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const was = (await stored(pass.id)).code;
-    await write(pass.id, (c) => ({
-      personalization: { ...c.personalization, memberNo: 'FROMCSV', memberName: 'Renamed' },
-    }));
+    await expect(
+      write(pass.id, (c) => ({
+        personalization: { ...c.personalization, memberNo: 'FROMCSV', memberName: 'Renamed' },
+      })),
+    ).rejects.toMatchObject({ code: 'GUEST_CODE_RESERVED' });
     await agree(pass.id, was);
-    expect(
-      (
-        await first<{ personalization: string }>(
-          kit.env.DB,
-          'SELECT personalization FROM passes WHERE id = ?',
-          [pass.id],
-        )
-      )?.personalization,
-    ).toContain('Renamed');
   });
 
   it('when the field is cleared or the whole input replaced (feed, bulk change)', async () => {

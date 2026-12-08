@@ -1,15 +1,16 @@
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { GUEST_CODE_KIND } from '../passes/guest-code-seal.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 
 /**
- * Every personalization write ends in one publish, so this is the one place a guest code is held: a write
- * from import, undo, bulk change or sync that carries another value (or none) for the code field keeps the
- * stored value, silently, so a file or feed with that column never fails a whole run. The PATCH route
- * refuses the edit up front instead. Only rotate, which passes `guestRotation`, changes the code. The template it
- * resolved comes back so the build of the same version does not read it again.
+ * Every personalization write ends in one publish, so this is the one place the guest code field is held. The
+ * field belongs to the server: on a pass that holds a guest code, a write from the API, import, undo, bulk change, sync or a
+ * connector that carries a value for it other than the stored one is refused with `GUEST_CODE_RESERVED`. A write that leaves it
+ * out (or empty) keeps the stored value. Only rotate, which passes `guestRotation`, changes the code. The
+ * template it resolved comes back so the build of the same version does not read it again.
  */
 export async function keepGuestCode(
   ctx: ServiceContext,
@@ -24,8 +25,17 @@ export async function keepGuestCode(
     current.templateVersion,
   );
   const field = template.manifest.scan?.roles?.guestCode;
-  const code = field ? current.personalization[field] : undefined;
-  if (!field || typeof code !== 'string' || next[field] === code)
-    return { personalization: next, template };
+  if (!field) return { personalization: next, template };
+  const given = next[field];
+  const code = current.personalization[field];
+  const held = code === GUEST_CODE_KIND.sentinel;
+  if (
+    typeof given === 'string' &&
+    given !== '' &&
+    given !== code &&
+    (held || given === GUEST_CODE_KIND.sentinel)
+  )
+    throw GUEST_CODE_KIND.reserved();
+  if (typeof code !== 'string' || given === code) return { personalization: next, template };
   return { personalization: { ...next, [field]: code }, template };
 }
