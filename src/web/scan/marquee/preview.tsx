@@ -11,7 +11,7 @@ type Tone = MarqueeScreenProps['tone'];
 const W = 1280;
 const H = 720;
 /** Frozen, so a card never runs its idle dwell or pixel shift. */
-const frozen = { setTimeout: () => 0, clearTimeout: () => undefined };
+const frozen = { setTimeout: () => 0, clearTimeout: () => undefined, now: () => Date.now() };
 
 export interface MarqueePreviewProps {
   /** The view the screen would be sent (`customerSampleView` or the preview route's `view`). */
