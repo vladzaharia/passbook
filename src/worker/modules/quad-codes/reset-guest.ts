@@ -121,7 +121,10 @@ async function moveOne(
   try {
     const g = resetGrant(ctx, orgId, mode, row.passId);
     retireGuestRow(g, oldId, Math.max(ctx.clock.now(), startedAt + 1));
-    return (await g.commit())[0]?.meta.changes ? 'moved' : 'lost';
+    if (!(await g.commit())[0]?.meta.changes) return 'lost';
+    // Revoked, not renewed: the pass has no guest code until it is issued one again.
+    ctx.log.info('quad.reset_guest_revoked', { orgId, passId: row.passId });
+    return 'moved';
   } catch (error) {
     ctx.log.warn('quad.reset_retire_failed', { orgId, passId: row.passId, code: errorCode(error) });
     return 'failed';
