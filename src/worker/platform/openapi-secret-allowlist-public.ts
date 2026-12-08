@@ -169,6 +169,15 @@ export const PUBLIC: readonly Allowed[] = [
     ops: ['scan.postScanNotesSync'],
     types: ['enum'],
   }),
+  meta('keyName', 'the name of the API key that added a screen art row', {
+    at: ['createdBy'],
+    ops: [
+      'screen-art.postScreenArtPosters',
+      'screen-art.postScreenArtMarks',
+      'screen-art.getScreenArt',
+      'screen-art.patchScreenArtById',
+    ],
+  }),
   meta('idempotencyKey', 'the retry key the device sent, echoed so it can match the result', {
     at: ['items'],
     ops: ['scan.postScanNotesSync'],

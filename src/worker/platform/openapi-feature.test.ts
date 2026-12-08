@@ -40,6 +40,8 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
+  'post /api/v1/screen-art/posters': { key: 'scanning.display', testWaived: true },
+  'post /api/v1/screen-art/marks': { key: 'scanning.display', testWaived: true },
   'post /api/v1/orgs/{orgId}/print-designs/fit': { key: 'print', testWaived: true },
   'post /api/v1/orgs/{orgId}/print-designs/preview': { key: 'print', testWaived: true },
   'post /api/v1/passes/{id}/prints': { key: 'print', testWaived: true },

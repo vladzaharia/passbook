@@ -17,6 +17,7 @@ export const TABLES: Record<string, string[]> = {
   bundle: ['Family pack', 'Birthday party', 'School group', 'Team outing'],
   view: ['Expiring soon', 'Day passes this week', 'Not yet installed', 'Staff and coaches'],
   asset: ['logo.png', 'icon.png', 'strip.png', 'thumbnail.png'],
+  art: ['Lobby poster', 'Front desk', 'Spring league', 'Climbing wall'],
   mapping: ['Members export', 'Booking sheet columns'],
   file: ['members.csv', 'spring-members.csv', 'guest-list.csv', 'tags.csv'],
   hour: ['9 AM', '10 AM', '5 PM', '6 PM', '7 PM'],
@@ -155,6 +156,7 @@ const RULES: [RegExp, string][] = [
   [/^(liveorgs?|orgs?|organizations?|brand)$/, 'org'],
   [/^(counts|stats)$/, 'stat'],
   [/^(apple|google|samsung|identity)$/, 'identity'],
+  [/^art$/, 'art'],
 ];
 
 /** Operations under the `scanners` tag that return a scanning session or one of its devices. */

@@ -4071,6 +4071,30 @@
     "resource": "scanningSessions",
     "method": "screenPresets"
   },
+  "screen-art.postScreenArtPosters": {
+    "resource": "screenArt",
+    "method": "uploadPoster"
+  },
+  "screen-art.postScreenArtMarks": {
+    "resource": "screenArt",
+    "method": "uploadMark"
+  },
+  "screen-art.getScreenArt": {
+    "resource": "screenArt",
+    "method": "list"
+  },
+  "screen-art.getScreenArtByIdImage": {
+    "resource": "screenArt",
+    "method": "image"
+  },
+  "screen-art.patchScreenArtById": {
+    "resource": "screenArt",
+    "method": "update"
+  },
+  "screen-art.deleteScreenArtById": {
+    "resource": "screenArt",
+    "method": "delete"
+  },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",
     "method": "preview"

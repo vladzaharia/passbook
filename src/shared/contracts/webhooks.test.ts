@@ -197,6 +197,7 @@ describe('API key scopes', () => {
       'templates:publish',
       'messages:read',
       'scanning:write',
+      'screen-art:write',
       'scan-setup:read',
       'scan-setup:write',
       'scanning:admin',

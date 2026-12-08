@@ -335,6 +335,7 @@ describe('mintable scopes', () => {
       'org:write',
       'wallet:write',
       'scanning:write',
+      'screen-art:write',
       'scan-setup:read',
       'scanning:admin',
       'nfc:keys',
@@ -379,7 +380,12 @@ describe('mintable scopes', () => {
     // scope; the service answers 404 for a kind the key's scopes do not reach). Its money routes are platform-only until C7.
     // `scans:write` and `assistant:run` are terminal scopes: their own guards check them (scan guard-api-key.ts, the assistant's run authority), not a route rule.
     // `zapier:hooks` is the same: the `/api/v1/zapier` guard checks it (`modules/zapier/routes.ts`, from N1-2), not a route rule.
-    const terminal = new Set<string>(['scans:write', 'assistant:run', 'zapier:hooks']);
+    const terminal = new Set<string>([
+      'scans:write',
+      'assistant:run',
+      'zapier:hooks',
+      'screen-art:write',
+    ]);
     const unaccepted = MINTABLE_SCOPES.filter(
       (s) => !named.has(s) && !terminal.has(s) && s !== MONEY_PLATFORM_SCOPE,
     );

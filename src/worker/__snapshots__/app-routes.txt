@@ -3625,6 +3625,33 @@ POST /api/v1/scan-zones/:id/mark-out
 POST /api/v1/scan-zones/:id/mark-out
 POST /api/v1/scan-zones/:id/mark-out
 POST /api/v1/scan-zones/:id/mark-out
+ALL /api/v1/screen-art/*
+POST /api/v1/screen-art/posters
+POST /api/v1/screen-art/posters
+POST /api/v1/screen-art/posters
+POST /api/v1/screen-art/posters orgSso:scoped
+POST /api/v1/screen-art/marks
+POST /api/v1/screen-art/marks
+POST /api/v1/screen-art/marks
+POST /api/v1/screen-art/marks orgSso:scoped
+GET /api/v1/screen-art
+GET /api/v1/screen-art
+GET /api/v1/screen-art
+GET /api/v1/screen-art orgSso:scoped
+GET /api/v1/screen-art/:id/image
+GET /api/v1/screen-art/:id/image
+GET /api/v1/screen-art/:id/image
+GET /api/v1/screen-art/:id/image orgSso:scoped
+PATCH /api/v1/screen-art/:id
+PATCH /api/v1/screen-art/:id
+PATCH /api/v1/screen-art/:id
+PATCH /api/v1/screen-art/:id
+PATCH /api/v1/screen-art/:id
+PATCH /api/v1/screen-art/:id orgSso:scoped
+DELETE /api/v1/screen-art/:id
+DELETE /api/v1/screen-art/:id
+DELETE /api/v1/screen-art/:id
+DELETE /api/v1/screen-art/:id orgSso:scoped
 ALL /api/v1/scan-agreements/*
 ALL /api/v1/scan-agreements/*
 GET /api/v1/scan-agreements

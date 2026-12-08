@@ -23,9 +23,9 @@ import { proveWriter } from './routes-posters.ts';
 type Router = ReturnType<typeof createRouter>;
 const TAG = 'screen-art';
 /** Read routes prove the capability in the handler: a caller outside the org gets an empty page or a 404. */
-const READ = { scope: 'scan-setup:read' } as const;
+const READ = { scope: 'scan-setup:read', orgSso: 'scoped' } as const;
 /** No `feature`: rename, delete and the list keep working after a lapse; the handler gates what needs the feature. */
-const WRITE = { scope: 'screen-art:write' } as const;
+const WRITE = { scope: 'screen-art:write', orgSso: 'scoped' } as const;
 
 const notFound = () =>
   new NotFoundError(POSTER_MESSAGES.SCREEN_ART_NOT_FOUND, 'SCREEN_ART_NOT_FOUND');

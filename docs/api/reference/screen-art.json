@@ -1,0 +1,116 @@
+{
+  "screen-art.postScreenArtPosters": {
+    "description": "Uploads a poster. The body is the image; `name`, `fx` and `fy` (focus percent) go in the query.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-e32912238a37",
+      "kind": "mark",
+      "sha": "3465f3d27ad9ab92e4d271acc8b4192ee5d536c74671d35d1e1cc91b06c3fcc3",
+      "contentType": "image/png",
+      "width": 320,
+      "height": 100,
+      "bytes": 24576,
+      "name": "Lobby poster",
+      "focus": {
+        "x": 38,
+        "y": 19
+      },
+      "status": "active",
+      "createdBy": {
+        "type": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011",
+        "keyName": "Sam Rivera"
+      },
+      "createdAt": 1794362400000
+    }
+  },
+  "screen-art.postScreenArtMarks": {
+    "description": "Uploads a mark. The body is a PNG; `name` goes in the query.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-023b8933a046",
+      "kind": "mark",
+      "sha": "7fda1f868c9d017a8a3ba7313290fab01f22ca4c70d728bbbbc192f84f7f881a",
+      "contentType": "image/png",
+      "width": 320,
+      "height": 100,
+      "bytes": 24576,
+      "name": "Lobby poster",
+      "focus": {
+        "x": 38,
+        "y": 19
+      },
+      "status": "active",
+      "createdBy": {
+        "type": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011",
+        "keyName": "Sam Rivera"
+      },
+      "createdAt": 1794362400000
+    }
+  },
+  "screen-art.getScreenArt": {
+    "description": "Lists the org's stored screen art, newest first.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-48d834341fc7",
+          "kind": "mark",
+          "sha": "f03496068293516208a8bf2bdaf71b2c6fa4a21046748a9487f41fd94074d14d",
+          "contentType": "image/png",
+          "width": 320,
+          "height": 100,
+          "bytes": 24576,
+          "name": "Spring league",
+          "focus": {
+            "x": 38,
+            "y": 19
+          },
+          "status": "active",
+          "createdBy": {
+            "type": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011",
+            "keyName": "Sam Rivera"
+          },
+          "createdAt": 1794362400000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "screen-art.patchScreenArtById": {
+    "description": "Renames a row, or moves a poster's focus.",
+    "request": {
+      "name": "Lobby poster",
+      "focus": {
+        "x": 38,
+        "y": 19
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-ece2f43fc132",
+      "kind": "mark",
+      "sha": "12d87c35197cf10c21b9221b7185ef57312a5640385c37c44caa9c60c538c024",
+      "contentType": "image/png",
+      "width": 320,
+      "height": 100,
+      "bytes": 24576,
+      "name": "Lobby poster",
+      "focus": {
+        "x": 38,
+        "y": 19
+      },
+      "status": "active",
+      "createdBy": {
+        "type": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011",
+        "keyName": "Sam Rivera"
+      },
+      "createdAt": 1794362400000
+    }
+  },
+  "screen-art.deleteScreenArtById": {
+    "description": "Deletes a row and its image.",
+    "response": {
+      "ok": true
+    }
+  }
+}

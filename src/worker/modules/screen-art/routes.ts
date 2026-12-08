@@ -22,6 +22,7 @@ const hooks: ScreenArtUploadHooks = {
 const upload: PosterRouteDeps = {
   auth: {
     scope: 'screen-art:write',
+    orgSso: 'scoped',
     feature: { key: 'scanning.display', testWaived: true },
   },
   principal(c: Context<AppBindings>) {

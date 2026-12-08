@@ -88,6 +88,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/scan-agreements',
   // Default deny, pending the native stream's class (kiosk, scan hosts, device credential and tag program routes).
   '/api/v1/kiosk-presets',
+  '/api/v1/screen-art',
   '/api/v1/screen-presets',
   '/api/v1/screen-settings',
   '/api/v1/scan-hosts',
