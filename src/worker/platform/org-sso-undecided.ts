@@ -62,6 +62,7 @@ export const ORG_SSO_UNDECIDED: readonly string[] = [
   'GET /api/v1/scan/me/access',
   'GET /api/v1/scanning-sessions',
   'GET /api/v1/scanning-sessions/:id',
+  'GET /api/v1/scanning-sessions/:id/training-setup',
   'PATCH /api/v1/scan-setups/:id',
   'POST /api/v1/practice/discard',
   'POST /api/v1/practice/items',

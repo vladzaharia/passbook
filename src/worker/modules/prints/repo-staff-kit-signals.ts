@@ -12,9 +12,38 @@ export type DataSignal = Extract<
   | 'badge_signin'
   | 'badge_template'
   | 'stamp_store_coupon_template'
+  | 'livecode_in_use'
+  | 'marquee_paired'
+  | 'lobby_paired'
+  | 'operator_paired'
+  | 'managers_set'
+  | 'tags_linked'
+  | 'guest_codes'
+  | 'prints_issued'
 >;
 
-type Row = Record<DataSignal, 0 | 1>;
+/** The signals that carry a count, capped so a big org reads a bounded number of rows. */
+type CountSignal = 'managers_set' | 'tags_linked' | 'guest_codes' | 'prints_issued';
+const COUNT_CAP = 100;
+
+type Row = Record<DataSignal, 0 | 1> & Record<`n_${CountSignal}`, number>;
+
+export interface DataFacts {
+  signals: Set<DataSignal>;
+  counts: Partial<Record<CountSignal, number>>;
+}
+
+/** The session's paired devices of one role: `d.session_id` ties them to the session, `s` is the scanner. */
+const PAIRED = `FROM scanning_devices d JOIN scanners s ON s.id = d.scanner_id AND s.org_id = d.org_id AND s.mode = d.mode
+       WHERE d.session_id = ? AND d.org_id = ? AND d.mode = ? AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL`;
+
+/** Live guest codes (not expired) and active hosts: one source for the signal and its count. */
+const GUEST_ROWS = `SELECT 1 FROM pass_guest_codes WHERE org_id = ? AND mode = ? AND expires_at > ?
+       UNION ALL SELECT 1 FROM scan_hosts WHERE org_id = ? AND mode = ? AND active = 1`;
+
+/** Printed passes still in play, on the templates the session accepts. */
+const PRINT_ROWS = `SELECT 1 FROM pass_prints pp JOIN passes p ON p.id = pp.pass_id
+       WHERE pp.org_id = ? AND pp.mode = ? AND pp.status <> 'voided' AND p.template_id IN (SELECT id FROM tpl)`;
 
 /** The accepted templates: `null` is every active non-blueprint template of the org. */
 function acceptedWhere(orgId: string, ids: readonly string[] | null): [string, string[]] {
@@ -63,7 +92,20 @@ export async function dataSignals(
   mode: Mode,
   sessionId: string,
   templateIds: readonly string[] | null,
+  now: number,
 ): Promise<Set<DataSignal>> {
+  return (await dataFacts(db, orgId, mode, sessionId, templateIds, now)).signals;
+}
+
+/** `dataSignals` with the counts the Console shows beside a reason. */
+export async function dataFacts(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  sessionId: string,
+  templateIds: readonly string[] | null,
+  now: number,
+): Promise<DataFacts> {
   const [tplWhere, tplArgs] = acceptedWhere(orgId, templateIds);
   const row = await first<Row>(
     db,
@@ -99,9 +141,79 @@ export async function dataSignals(
          AS badge_signin,
        EXISTS (SELECT 1 FROM tpl JOIN passes p ON p.template_id = tpl.id AND p.org_id = ? AND p.mode = ?
                  JOIN scan_staff_badges s ON s.pass_id = p.id AND s.ended_at IS NULL)
-         AS badge_template`,
-    [...tplArgs, orgId, sessionId, orgId, orgId, mode, orgId, mode, orgId, mode],
+         AS badge_template,
+       (EXISTS (SELECT 1 FROM pass_rolling r JOIN passes p ON p.id = r.pass_id
+                 WHERE r.org_id = ? AND r.mode = ? AND p.template_id IN (SELECT id FROM tpl))
+        OR EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.scan.rolling') IS NOT NULL)) AS livecode_in_use,
+       EXISTS (SELECT 1 ${PAIRED} AND s.device_role = 'customer') AS marquee_paired,
+       EXISTS (SELECT 1 ${PAIRED} AND s.device_role = 'kiosk') AS lobby_paired,
+       EXISTS (SELECT 1 ${PAIRED} AND d.effective_surface IN ('operator', 'desk')) AS operator_paired,
+       EXISTS (SELECT 1 FROM scan_staff WHERE org_id = ? AND role = 'manager' AND disabled_at IS NULL)
+         AS managers_set,
+       (SELECT count(*) FROM (SELECT 1 FROM scan_staff WHERE org_id = ? AND role = 'manager'
+         AND disabled_at IS NULL LIMIT ${COUNT_CAP})) AS n_managers_set,
+       EXISTS (SELECT 1 FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
+                WHERE t.org_id = ? AND t.mode = ? AND t.status = 'active') AS tags_linked,
+       (SELECT count(*) FROM (SELECT 1 FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id
+         AND b.ended_at IS NULL WHERE t.org_id = ? AND t.mode = ? AND t.status = 'active'
+         LIMIT ${COUNT_CAP})) AS n_tags_linked,
+       EXISTS (${GUEST_ROWS}) AS guest_codes,
+       (SELECT count(*) FROM (${GUEST_ROWS} LIMIT ${COUNT_CAP})) AS n_guest_codes,
+       EXISTS (${PRINT_ROWS}) AS prints_issued,
+       (SELECT count(*) FROM (${PRINT_ROWS} LIMIT ${COUNT_CAP})) AS n_prints_issued`,
+    [
+      ...tplArgs,
+      orgId,
+      sessionId,
+      orgId,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      sessionId,
+      orgId,
+      mode,
+      sessionId,
+      orgId,
+      mode,
+      sessionId,
+      orgId,
+      mode,
+      orgId,
+      orgId,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      now,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      now,
+      orgId,
+      mode,
+      orgId,
+      mode,
+      orgId,
+      mode,
+    ],
   );
-  if (!row) return new Set();
-  return new Set((Object.keys(row) as DataSignal[]).filter((k) => row[k] === 1));
+  if (!row) return { signals: new Set(), counts: {} };
+  const signals = new Set(
+    (Object.keys(row) as (keyof Row)[]).filter(
+      (k): k is DataSignal => !k.startsWith('n_') && row[k] === 1,
+    ),
+  );
+  const counts: DataFacts['counts'] = {};
+  for (const k of ['managers_set', 'tags_linked', 'guest_codes', 'prints_issued'] as const) {
+    if (signals.has(k)) counts[k] = row[`n_${k}`];
+  }
+  return { signals, counts };
 }

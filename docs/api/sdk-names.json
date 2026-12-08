@@ -4295,15 +4295,11 @@
   },
   "scanners.getScanningSessionsByIdTrainingSetup": {
     "resource": "scanningSessions",
-    "method": "inspectTrainingSetup",
-    "sdk": false,
-    "reason": "Console only; an API key cannot call it."
+    "method": "inspectTrainingSetup"
   },
   "scanners.putScanningSessionsByIdTrainingSetup": {
     "resource": "scanningSessions",
-    "method": "saveTrainingSetup",
-    "sdk": false,
-    "reason": "Console only; an API key cannot call it."
+    "method": "saveTrainingSetup"
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
     "resource": "scanningSessions",

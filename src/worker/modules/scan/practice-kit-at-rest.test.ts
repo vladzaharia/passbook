@@ -5,7 +5,11 @@ import { run } from '../../platform/db.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { getPracticeKit, practicePrintCodes } from './practice-kit.ts';
 import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
-import { kit, setupPairingAuthorityFixture } from './repo-pairing-authority-split-test-fixtures.ts';
+import {
+  kit,
+  setupPairingAuthorityFixture,
+  templateId,
+} from './repo-pairing-authority-split-test-fixtures.ts';
 import { printPasses } from './repo-practice-print.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 

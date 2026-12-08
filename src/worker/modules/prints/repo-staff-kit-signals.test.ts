@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
-import { dataSignals } from './repo-staff-kit-signals.ts';
+import { dataFacts, dataSignals } from './repo-staff-kit-signals.ts';
 
+const NOW = 1_800_000_000_000;
 const fixture = scanningSessionsFixture();
 beforeAll(fixture.setup);
 
@@ -21,7 +22,9 @@ async function zone(key: string, occupancy: 'off' | 'track' = 'off') {
 }
 
 const signals = async (sessionId: string, ids: readonly string[] | null) =>
-  [...(await dataSignals(fixture.kit.env.DB, fixture.kit.org.id, 'live', sessionId, ids))].sort();
+  [
+    ...(await dataSignals(fixture.kit.env.DB, fixture.kit.org.id, 'live', sessionId, ids, NOW)),
+  ].sort();
 
 describe('dataSignals', () => {
   it('reads nothing from a plain template and no zones, badges or bundles', async () => {
@@ -93,5 +96,74 @@ describe('dataSignals', () => {
     expect(await signals(session.id, [])).toEqual([]);
     await link(b, 1);
     expect(await signals(session.id, [])).toEqual(['counted_place', 'several_doors']);
+  });
+
+  it('reads managers from the org staff and counts them', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Signals managers');
+    const before = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, [], NOW);
+    expect(before.signals.has('managers_set')).toBe(false);
+    const boss = await kit.staff('manager', 'Boss');
+    const after = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, [], NOW);
+    expect(after.signals.has('managers_set')).toBe(true);
+    expect(after.counts.managers_set).toBe(1);
+    await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [boss.id]);
+    const off = await dataFacts(kit.env.DB, kit.org.id, 'live', session.id, [], NOW);
+    expect(off.signals.has('managers_set')).toBe(false);
+  });
+
+  it('counts live guest codes and active hosts together, and drops expired and inactive ones', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Signals guests');
+    const org = kit.org.id;
+    const facts = () => dataFacts(kit.env.DB, org, 'live', session.id, [], NOW);
+    expect((await facts()).signals.has('guest_codes')).toBe(false);
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at)
+       VALUES (?, 'live', 'old', 'p-old', ?, 1)`,
+      [org, NOW - 1],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_hosts (id, org_id, mode, display_name, email, active, created_at)
+       VALUES ('host-off', ?, 'live', 'H', 'h@example.com', 0, 1)`,
+      [org],
+    );
+    expect((await facts()).signals.has('guest_codes')).toBe(false);
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_hosts (id, org_id, mode, display_name, email, active, created_at)
+       VALUES ('host-on', ?, 'live', 'H', 'h2@example.com', 1, 1)`,
+      [org],
+    );
+    const hostOnly = await facts();
+    expect(hostOnly.signals.has('guest_codes')).toBe(true);
+    expect(hostOnly.counts.guest_codes).toBe(1);
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at)
+       VALUES (?, 'live', 'new', 'p-new', ?, 1)`,
+      [org, NOW + 1000],
+    );
+    expect((await facts()).counts.guest_codes).toBe(2);
+  });
+
+  it('counts printed passes only on the accepted templates', async () => {
+    const { kit } = fixture;
+    const session = await fixture.parent('Signals prints');
+    const mine = await kit.scanTemplate('Printed', CHECK_IN as never);
+    const other = await kit.scanTemplate('Not printed', CHECK_IN as never);
+    const pass = await kit.scanPass(mine);
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_prints (id, pass_id, org_id, mode, print_code_hash, roster_hash, generation, created_by, created_at)
+       VALUES ('print-sig', ?, ?, 'live', ?, ?, 1, 'u', 1)`,
+      [pass.id, kit.org.id, 'a'.repeat(64), 'b'.repeat(32)],
+    );
+    const facts = (ids: readonly string[]) =>
+      dataFacts(kit.env.DB, kit.org.id, 'live', session.id, ids, NOW);
+    expect((await facts([mine])).counts.prints_issued).toBe(1);
+    expect((await facts([other])).signals.has('prints_issued')).toBe(false);
   });
 });

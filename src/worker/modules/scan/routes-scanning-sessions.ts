@@ -40,6 +40,7 @@ registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
+registerTrainingSetupRoutes(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
 register(
   scanningSessionsRoutes,
@@ -130,4 +131,3 @@ register(
 );
 
 registerStaffKitRoutes(scanningSessionsRoutes);
-registerTrainingSetupRoutes(scanningSessionsRoutes);

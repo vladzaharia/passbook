@@ -19,6 +19,7 @@ import {
   trainingSetupRow,
   upsertTrainingSetup,
 } from './repo-training-setup.ts';
+import { loadFacts, moduleStates, roleStates } from './training-facts.ts';
 
 function parse<T>(
   ctx: ServiceContext,
@@ -64,8 +65,16 @@ export async function trainingSetupState(
   const controls =
     (own ? parse(ctx, row.org_id, KitControlsSchema, own.controls) : null) ??
     (await latestControlsOf(ctx, row.org_id, row.mode));
-  if (!own || !setup || !controls) return { setup: null, controls, currentEdition: null };
+  const facts = await loadFacts(ctx, row);
+  // With no saved setup the states are those of a blank one, so the Console can offer the same choices.
+  const read = setup ?? { preset: 'custom' as const, modulesOn: [], modulesOff: [], roles: [] };
+  const lists = {
+    modules: moduleStates(read, facts),
+    roles: roleStates(read.roles, facts),
+  };
+  if (!own || !setup || !controls) return { setup: null, controls, currentEdition: null, ...lists };
   return {
+    ...lists,
     setup: {
       ...setup,
       updatedAt: own.updated_at,
@@ -104,7 +113,7 @@ async function latestControlsOf(ctx: ServiceContext, orgId: string, mode: string
 export async function saveTrainingSetup(
   ctx: ServiceContext,
   row: ScanningSessionRow,
-  userId: string,
+  actor: { type: 'user' | 'api_key'; id: string },
   body: TrainingSetupSave,
 ): Promise<TrainingSetupState> {
   const before = await trainingSetupRow(ctx.env.DB, row.org_id, row.id);
@@ -116,14 +125,14 @@ export async function saveTrainingSetup(
     controls: JSON.stringify(body.controls),
     printed_edition: edition ?? before?.printed_edition ?? null,
     updated_at: ctx.clock.now(),
-    updated_by: userId,
+    updated_by: actor.id,
   };
   await batch(ctx.env.DB, [
     upsertTrainingSetup(ctx.env.DB, next),
     auditStmt(ctx.env.DB, ctx, {
       orgId: row.org_id,
-      actorType: 'user',
-      actorId: userId,
+      actorType: actor.type,
+      actorId: actor.id,
       action: 'scanning.training_setup_saved',
       targetType: 'scanning_session',
       targetId: row.id,

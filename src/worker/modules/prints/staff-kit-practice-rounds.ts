@@ -56,7 +56,7 @@ export const approvalModeOf = (g: PracticeInput['door']['greenlight']): Approval
 
 export function stepsOf(id: RoundId, input: PracticeInput): readonly PracticeStepDef[] {
   if (id === 'scanner') return scannerRoundSteps(input.door.modules);
-  if (id === 'approval') return approvalRoundSteps(approvalModeOf(input.door.greenlight));
+  if (id === 'approval') return approvalRoundSteps(input.approvalMode ?? approvalModeOf(input.door.greenlight));
   return ROUNDS[id];
 }
 
