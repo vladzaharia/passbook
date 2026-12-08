@@ -224,6 +224,7 @@ function Loaded({
               <Input
                 {...c}
                 {...(coarse ? {} : { 'data-autofocus': true })}
+                data-tour="bp-name"
                 value={name}
                 maxLength={120}
                 onChange={(e) => setName(e.target.value)}

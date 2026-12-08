@@ -18,14 +18,22 @@ export type KitPiece = string;
  */
 export type BlockedUntil = `flag:${string}` | `marker:${string}`;
 
-/** A value read at run time: a kit piece, the launch context, or an item the lesson marked earlier. */
-export type Ref = { kit: string } | { context: string } | { made: string };
+/** A value read at run time: a kit piece, the launch context, an item the lesson marked earlier, or a param of the page the learner is on. */
+export type Ref = { kit: string } | { context: string } | { made: string } | { param: string };
 
 /** The real state that ticks a step (plan 1.4). `next` is only for `point` steps. */
 export type Check =
   | { route: string; params?: Record<string, string | Ref> }
   | { clicked: TargetId }
-  | { field: TargetId; equals?: string; matches?: string; filled?: true; checked?: boolean }
+  | {
+      field: TargetId;
+      equals?: string;
+      matches?: string;
+      /** A radio group whose picked value is this ref (a tile's id), so another learner's tile never ticks it. */
+      picks?: Ref;
+      filled?: true;
+      checked?: boolean;
+    }
   /**
    * `wizardStep` is 1-based and counts every step the wizard rail shows, skipped ones included. The
    * narrow step picker numbers without skipped steps, and reads as no wizard while it is closed.
@@ -33,9 +41,11 @@ export type Check =
   | { open: 'dialog' | 'sheet' | 'menu'; target?: TargetId; wizardStep?: number }
   | {
       entity: EntityKind;
-      where: Record<string, string | number | boolean | Ref>;
+      where: Record<string, string | number | boolean | null | Ref>;
       min?: number;
       mark?: string;
+      /** Only rows whose time field (ms) is not before the lesson's start; a resumed lesson has no cut-off. */
+      since?: string;
     }
   | { all: Check[] }
   | { any: Check[] }

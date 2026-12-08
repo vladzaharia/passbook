@@ -75,7 +75,12 @@ export async function setMyTour(
     chapter: isLesson ? input.chapter : 0,
     context: isLesson ? context : null,
   };
-  const changed = await upsertTour(ctx.env.DB, userId, progress);
+  const changed = await upsertTour(
+    ctx.env.DB,
+    userId,
+    progress,
+    isLesson && input.restart === true,
+  );
   if (changed && input.status !== 'offered') {
     const event = (isLesson ? LESSON_EVENT_OF : EVENT_OF)[input.status];
     writeEvent(ctx.env, { event, outcome: tourId, value: input.step }, ctx.log);
