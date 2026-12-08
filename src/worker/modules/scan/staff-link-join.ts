@@ -19,6 +19,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { rawJobCancels } from '../auth/repo-sessions.ts';
 import { liveJobOf } from '../nfc/repo-tag-jobs.ts';
 import { getUser } from '../users/repo.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { ringCancelledJobs } from './device-job-cancel.ts';
 import { type NewCredential, withCredential } from './pairing-token.ts';
 import { audited } from './repo-admin-grant.ts';
@@ -124,7 +125,11 @@ async function join(
       'SCANNING_SESSION_PAUSED',
     );
   const scope = await resolveSessionScope(ctx, session);
-  const parentSettings = effectiveSessionSettings(session);
+  const parentSettings = effectiveSessionSettings(
+    session,
+    null,
+    await deriveContextFor(ctx, session.org_id, session.mode),
+  );
   if (!scope.valid || !parentSettings)
     throw new ConflictError(
       'This scanning session needs a correction. Ask a manager.',

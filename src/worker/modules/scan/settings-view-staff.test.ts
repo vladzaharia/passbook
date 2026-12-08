@@ -9,9 +9,11 @@ import {
 } from '../../../shared/contracts/scan-settings-view.ts';
 import { ScanningSessionDetailSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { ARRANGEMENT_KEYS } from '../../../shared/scan-arrangements.ts';
+import { BASELINE_INPUT, deriveAll } from '../../../shared/scan-derive.ts';
 import { scanSettingsGroups } from '../../../shared/scan-settings-groups.ts';
 import { PRESET_SPECS, type PresetSpec } from '../../../shared/scan-setup-presets.ts';
 import { first, run } from '../../platform/db.ts';
+import type { DeriveContext } from './derive-input.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
@@ -20,6 +22,11 @@ import { effectiveSessionSettings } from './scanning-session-dto.ts';
 import { CREATION_SETTINGS } from './scanning-session-insert.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { operatorSettingsHandler, scannerSettingsHandler } from './settings-view-staff.ts';
+
+const BASELINE_DERIVE: DeriveContext = {
+  derived: deriveAll(BASELINE_INPUT),
+  facts: { boundManager: false },
+};
 
 const fixture = scanningSessionsFixture();
 const get = (path: string, headers?: Record<string, string>) =>
@@ -122,7 +129,7 @@ describe('scanner and operator settings view', () => {
       session.id,
     ]);
     const row = await scanningSessionRow(kit.env.DB, null, session.id);
-    const door = row ? effectiveSessionSettings(row) : null;
+    const door = row ? effectiveSessionSettings(row, null, BASELINE_DERIVE) : null;
     const photo = group(await view(`kind=scanner&level=session&sessionId=${session.id}`), 'photo');
     expect(door).not.toBeNull();
     expect(door?.showPhoto).not.toBe(false);

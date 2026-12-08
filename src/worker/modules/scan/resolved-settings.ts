@@ -1,12 +1,8 @@
 import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import { FIELD_KEYS, SCAN_FIELDS } from '../../../shared/scan-field-orders.ts';
-import {
-  type RawSettings,
-  type ResolveLayers,
-  resolve,
-  STORED_ONLY,
-  withoutAuto,
-} from '../../../shared/scan-resolve.ts';
+import { type RawSettings, resolve, withoutAuto } from '../../../shared/scan-resolve.ts';
+
+import type { DeriveContext } from './derive-input.ts';
 
 const SETTINGS_KEYS = new Set(Object.keys(ScannerSettingsSchema.shape));
 
@@ -35,13 +31,13 @@ export interface DeviceLayer {
 
 /**
  * A session's effective `ScannerSettings`, with a device's overrides, through the resolver. Null
- * when the stored blob does not read: the caller's locked posture applies. Derivation is not live
- * yet (`STORED_ONLY`): only stored values resolve.
+ * when the stored blob does not read: the caller's locked posture applies. A field no level stores
+ * takes the derived value (`derive`): the context is required so a caller cannot skip it.
  */
 export function resolveScannerSettings(
   session: unknown,
-  device?: DeviceLayer,
-  facts?: ResolveLayers['facts'],
+  device: DeviceLayer | undefined,
+  derive: DeriveContext,
 ): ScannerSettings | null {
   // A stored `auto` reads as unset (derive here), so it neither locks the read nor reaches the parse.
   const sessionRaw: RawSettings = isRecord(session) ? withoutAuto(session) : {};
@@ -51,7 +47,10 @@ export function resolveScannerSettings(
   // A device's `display` replaces the session's whole object, as before the resolver.
   const { display: _replaced, ...withoutDisplay } = sessionRaw;
   const sessionLayer = device && 'display' in device.raw ? withoutDisplay : sessionRaw;
-  const resolved = resolve({ session: sessionLayer, device: device?.raw, facts }, STORED_ONLY);
+  const resolved = resolve(
+    { session: sessionLayer, device: device?.raw, facts: derive.facts },
+    derive.derived,
+  );
   const out = structuredClone(merged);
   for (const key of FIELD_KEYS) {
     const { stored, replacesGroup } = SCAN_FIELDS[key];

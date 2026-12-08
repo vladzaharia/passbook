@@ -23,6 +23,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
+import { type DeriveContext, deriveContextFor } from './derive-input.ts';
 import { readerFieldsOf } from './device-reader.ts';
 import { staffFieldsOf } from './device-staff-fields.ts';
 import type { DeviceTypeFields } from './device-type-fields.ts';
@@ -193,7 +194,8 @@ export function storedCustomer(raw: string): { customer?: SessionCustomer } {
 /** The session's settings with a device's overrides, through the resolver; null when they do not read. */
 export function effectiveSessionSettings(
   session: ScanningSessionRow,
-  device?: ScanningDeviceRow | null,
+  device: ScanningDeviceRow | null | undefined,
+  derive: DeriveContext,
 ): ScannerSettings | null {
   try {
     const raw = device ? withoutAuto(JSON.parse(device.overrides)) : {};
@@ -202,6 +204,7 @@ export function effectiveSessionSettings(
     return resolveScannerSettings(
       JSON.parse(session.settings),
       device ? { raw, parsed: overrides.data } : undefined,
+      derive,
     );
   } catch {
     // A blob that is not JSON does not read: the caller applies the locked posture.
@@ -213,8 +216,9 @@ export function projectedDeviceSettings(
   session: ScanningSessionRow,
   device: ScanningDeviceRow,
   scope: ResolvedSessionScope,
+  derive: DeriveContext,
 ): ScannerSettings {
-  const settings = effectiveSessionSettings(session, device);
+  const settings = effectiveSessionSettings(session, device, derive);
   if (!settings)
     return { ...parseSettings(device.settings), acceptAllTemplates: false, lookup: false };
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
@@ -260,7 +264,11 @@ export async function sessionDto(
   row: ScanningSessionRow,
   authority: SessionReadAuthority,
 ) {
-  const settings = effectiveSessionSettings(row);
+  const settings = effectiveSessionSettings(
+    row,
+    null,
+    await deriveContextFor(ctx, row.org_id, row.mode),
+  );
   const now = ctx.clock.now();
   const [scope, lastActivityAt, stats] = await Promise.all([
     resolveSessionScope(ctx, row),

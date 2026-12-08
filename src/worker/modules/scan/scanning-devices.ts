@@ -14,6 +14,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getUser } from '../users/repo.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { resolveFollows } from './device-follows.ts';
 import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
 import { deviceView } from './device-view.ts';
@@ -123,7 +124,14 @@ export async function updateScanningDevice(
     storedOverrides.follows ?? [],
   );
   const scope = await resolveSessionScope(ctx, parent);
-  const parentSettings = input.overrides === undefined ? null : effectiveSessionSettings(parent);
+  const parentSettings =
+    input.overrides === undefined
+      ? null
+      : effectiveSessionSettings(
+          parent,
+          null,
+          await deriveContextFor(ctx, parent.org_id, parent.mode),
+        );
   if (input.overrides !== undefined && !parentSettings)
     throw new ValidationError(
       'Correct this scanning session’s settings first.',
@@ -209,7 +217,12 @@ export async function updateScanningDevice(
   await kickScreen(ctx, parent.org_id, parent.mode, id);
   const next = await scanningDeviceRow(ctx.env.DB, parent.org_id, id);
   if (!next) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const nextSettings = projectedDeviceSettings(parent, next, scope);
+  const nextSettings = projectedDeviceSettings(
+    parent,
+    next,
+    scope,
+    await deriveContextFor(ctx, parent.org_id, parent.mode, next),
+  );
   const scannerScope = await readScannerScope(ctx.env.DB, scanner, null);
   const conflict = await conflictsWithAllScope(ctx, scanner, scope, nextSettings);
   const view = await deviceView(

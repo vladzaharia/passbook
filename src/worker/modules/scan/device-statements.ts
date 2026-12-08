@@ -6,6 +6,7 @@ import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { resolveFollows } from './device-follows.ts';
 import { scanningDeviceRows, sessionRoomCheck } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
@@ -48,7 +49,11 @@ export async function planScanningDevice(
         valid: true,
       }
     : await resolveSessionScope(ctx, parent);
-  const parentSettings = effectiveSessionSettings(parent);
+  const parentSettings = effectiveSessionSettings(
+    parent,
+    null,
+    await deriveContextFor(ctx, parent.org_id, parent.mode),
+  );
   if (!scope.valid || !parentSettings)
     throw new ConflictError(
       'Correct this scanning session’s scope and settings before adding devices.',

@@ -1,5 +1,6 @@
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { deviceTypeFields } from './device-type-fields.ts';
 import { parseSettings } from './dto-console.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -33,7 +34,11 @@ export function sessionDeviceViews(
 ) {
   return Promise.all(
     devices.map(async (d) => {
-      const settings = effectiveSessionSettings(row, d);
+      const settings = effectiveSessionSettings(
+        row,
+        d,
+        await deriveContextFor(ctx, row.org_id, row.mode, d),
+      );
       const scanner = await getConsoleScanner(ctx.env.DB, d.scanner_id);
       const invalidScannerScope =
         !scanner ||

@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { tenantScanRole } from './actor.ts';
 import { admitsJson } from './admits.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import { sessionDeviceViews } from './device-view.ts';
 import { kickScreen } from './live.ts';
@@ -175,7 +176,9 @@ export async function applyScanningSessionUpdate(
         ? null
         : await checkAccepts(ctx, row.org_id, row.mode, input.accepts, attached);
   const settingsChanged = input.settings !== undefined || input.accepts !== undefined;
-  const previousSettings = settingsChanged ? effectiveSessionSettings(row) : null;
+  const previousSettings = settingsChanged
+    ? effectiveSessionSettings(row, null, await deriveContextFor(ctx, row.org_id, row.mode))
+    : null;
   if (settingsChanged && !previousSettings)
     throw new ValidationError(
       'Correct this scanning session’s settings in Scanning.',

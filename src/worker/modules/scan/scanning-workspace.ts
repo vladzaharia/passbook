@@ -17,6 +17,7 @@ import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
 import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { recordApplied } from './device-type-applied.ts';
 import { deviceView } from './device-view.ts';
 import { scannerHasTemplates } from './repo-device.ts';
@@ -157,7 +158,11 @@ export async function bindScanningSession(ctx: ServiceContext, actor: ScanActor,
   const device = pre
     ? pre.device
     : await scanningDeviceRow(ctx.env.DB, actor.orgId, actor.scanner.id);
-  const settings = effectiveSessionSettings(parent, device);
+  const settings = effectiveSessionSettings(
+    parent,
+    device,
+    await deriveContextFor(ctx, parent.org_id, parent.mode, device),
+  );
   if (!device || device.session_id !== parent.id || !settings) {
     ctx.log.error('scanning.settings_invalid', {
       orgId: actor.orgId,

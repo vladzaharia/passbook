@@ -7,6 +7,7 @@ import { columnsOf, type DeviceType } from '../../../shared/scan-roles.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { commitTypeSwitch } from './device-type-grant.ts';
 import { classOf, type Prepared, prepareSwitch } from './device-type-prepare.ts';
 import { switchWarnings } from './device-type-warnings.ts';
@@ -121,7 +122,12 @@ async function view(
   const scanner = await getConsoleScanner(ctx.env.DB, id);
   if (!row || !scanner) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   const scope = await resolveSessionScope(ctx, parent);
-  const settings = projectedDeviceSettings(parent, row, scope);
+  const settings = projectedDeviceSettings(
+    parent,
+    row,
+    scope,
+    await deriveContextFor(ctx, parent.org_id, parent.mode, row),
+  );
   const scannerScope = await readScannerScope(ctx.env.DB, scanner, null);
   const conflict = await conflictsWithAllScope(ctx, scanner, scope, settings);
   const dto = await deviceView(

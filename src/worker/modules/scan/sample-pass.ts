@@ -6,6 +6,7 @@ import { resolveTemplate } from '../passes/builder.ts';
 import { createPassRow } from '../passes/create.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { firstSampleTemplate, getConsoleScanner } from './repo-scanners.ts';
 import { requirePairingAuthority } from './repo-scanners-pair.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
@@ -55,7 +56,11 @@ export async function createSamplePass(
   let sessionSnapshot: SampleScannerScope['session'] = null;
   if (session && device) {
     const sessionScope = await resolveSessionScope(ctx, session);
-    const settings = effectiveSessionSettings(session, device);
+    const settings = effectiveSessionSettings(
+      session,
+      device,
+      await deriveContextFor(ctx, session.org_id, session.mode, device),
+    );
     if (
       session.mode !== row.mode ||
       device.mode !== row.mode ||

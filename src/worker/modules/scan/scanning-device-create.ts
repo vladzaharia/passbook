@@ -4,6 +4,7 @@ import type { CreateScanningDeviceSchema } from '../../../shared/contracts/scann
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
 import { deviceView } from './device-view.ts';
 import { adminGrant } from './repo-admin-grant.ts';
@@ -61,6 +62,15 @@ export async function createScanningDevice(
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = await deviceView(ctx, row, projectedDeviceSettings(parent, row, scope));
+  const view = await deviceView(
+    ctx,
+    row,
+    projectedDeviceSettings(
+      parent,
+      row,
+      scope,
+      await deriveContextFor(ctx, parent.org_id, parent.mode, row),
+    ),
+  );
   return { ...(key ? { ...view, adminName: null } : view), pairing };
 }

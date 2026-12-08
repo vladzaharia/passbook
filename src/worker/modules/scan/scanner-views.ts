@@ -8,6 +8,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { isCustomerScreen } from './customer-screen-settings.ts';
 import { type Layer, orgLayer } from './customer-settings-layers.ts';
 import { screenWithOrgDefaults } from './customer-settings-resolve.ts';
+import { deriveContextFor } from './derive-input.ts';
 import { dayStartMs, scannerDto } from './dto-console.ts';
 import {
   type ConsoleScannerRow,
@@ -82,7 +83,11 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
         const scope = await resolveSessionScope(ctx, parent);
         const settings =
           device && device.session_id === parent.id
-            ? effectiveSessionSettings(parent, device)
+            ? effectiveSessionSettings(
+                parent,
+                device,
+                await deriveContextFor(ctx, parent.org_id, parent.mode, device),
+              )
             : null;
         if (
           !settings ||

@@ -6,6 +6,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { deriveContextFor } from '../scan/derive-input.ts';
 import { planScanningDevice, scanningDeviceStatements } from '../scan/device-statements.ts';
 import { deviceView } from '../scan/device-view.ts';
 import { kickScreen } from '../scan/live.ts';
@@ -125,7 +126,16 @@ export async function createKioskDevice(
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = await deviceView(ctx, row, projectedDeviceSettings(parent, row, scope));
+  const view = await deviceView(
+    ctx,
+    row,
+    projectedDeviceSettings(
+      parent,
+      row,
+      scope,
+      await deriveContextFor(ctx, parent.org_id, parent.mode, row),
+    ),
+  );
   return { ...(key ? { ...view, adminName: null } : view), pairing };
 }
 
@@ -209,6 +219,15 @@ export async function updateKioskDevice(
   await kickScreen(ctx, orgId, mode, id);
   const row = await scanningDeviceRow(ctx.env.DB, orgId, id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = await deviceView(ctx, row, projectedDeviceSettings(session, row, scope));
+  const view = await deviceView(
+    ctx,
+    row,
+    projectedDeviceSettings(
+      session,
+      row,
+      scope,
+      await deriveContextFor(ctx, session.org_id, session.mode, row),
+    ),
+  );
   return authority.kind === 'api_key' ? { ...view, adminName: null } : view;
 }
