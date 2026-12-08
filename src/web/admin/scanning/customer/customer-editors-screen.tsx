@@ -8,8 +8,8 @@ import {
 import { CUSTOMER_SCREEN_NAMES as N } from '@/shared/copy/scan-customer.ts';
 import { SegmentedControl } from '@/web/ui/segmented-control.tsx';
 import { type BrightnessDraft, BrightnessEditor } from '@/web/ui/settings/brightness-editor.tsx';
+import { brightnessProblem } from '@/web/ui/settings/brightness-problem.ts';
 import { Switch } from '@/web/ui/switch.tsx';
-import { brightnessProblem } from '../kiosk/kiosk-settings-draft.ts';
 import type { EditorProps } from './customer-editors.tsx';
 import { asRecord } from './draft.ts';
 
