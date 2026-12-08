@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { CustomerBranding, CustomerDisplay } from './native-reader-schemas.ts';
+import { CustomerBranding, CustomerDisplay, CustomerZone } from './native-reader-schemas.ts';
 
 export type CustomerDisplayStatus =
   | 'ready'
@@ -16,12 +16,13 @@ export function createNativeCustomerDisplay(send: (message: object) => void) {
   let last = READY;
   let branding: z.infer<typeof CustomerBranding> | null = null;
   let sound = false;
+  let timeZone: string | undefined;
   let sentBranding: string | null = null;
   const syncBranding = () => {
     if (!available || !branding) return false;
-    const serialized = JSON.stringify([branding, sound]);
+    const serialized = JSON.stringify([branding, sound, timeZone]);
     if (serialized === sentBranding) return false;
-    send({ op: 'customerBranding', branding, sound });
+    send({ op: 'customerBranding', branding, sound, ...(timeZone ? { timeZone } : {}) });
     sentBranding = serialized;
     return true;
   };
@@ -50,12 +51,14 @@ export function createNativeCustomerDisplay(send: (message: object) => void) {
       send({ op: 'customerStatus', status });
       return true;
     },
-    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. */
-    branding(value: unknown, withSound = false) {
+    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. `zone` is the org's IANA zone, sent beside `sound`, never inside `branding`; a change resends. */
+    branding(value: unknown, withSound = false, zone?: string) {
       const parsed = CustomerBranding.safeParse(value);
       if (!parsed.success) return false;
       branding = parsed.data;
       sound = withSound;
+      const checked = CustomerZone.safeParse(zone);
+      timeZone = checked.success ? checked.data : undefined;
       return syncBranding();
     },
     reset() {
