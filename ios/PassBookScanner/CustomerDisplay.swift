@@ -93,6 +93,8 @@ final class CustomerDisplayModel: NSObject {
     var sound = false {
         didSet { notify(.sound) }
     }
+    /// Set before `branding`, whose change carries it to the role pages. Nil falls the page back to its default.
+    var timeZone: String?
     var status: CustomerScanStatus = .ready {
         didSet {
             revision += 1
@@ -115,8 +117,17 @@ final class CustomerDisplayModel: NSObject {
     /// Always a Bool: an absent `sound` would leave the web display on its last value.
     static func soundFlag(in request: [String: Any]) -> Bool { request["sound"] as? Bool ?? false }
 
+    /// Syntactic check only (the display page validates with Intl): an invalid or absent zone is nil, never an error.
+    static func timeZone(in request: [String: Any]) -> String? {
+        guard let zone = request["timeZone"] as? String, zone.utf8.count <= 64,
+              zone.range(of: "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$", options: .regularExpression) != nil else { return nil }
+        return zone
+    }
+
     var bridgePayload: [String: Any] {
-        ["status": status.rawValue, "revision": revision, "branding": branding.payload, "sound": sound]
+        var value: [String: Any] = ["status": status.rawValue, "revision": revision, "branding": branding.payload, "sound": sound]
+        if let timeZone { value["timeZone"] = timeZone }
+        return value
     }
 
     static let bridgeScript = """
@@ -126,6 +137,7 @@ final class CustomerDisplayModel: NSObject {
           revision: 0,
           branding: {name: 'PassBook', accent: null, logoSha: null},
           sound: false,
+          timeZone: null,
           onmessage: null,
           hello(value) {
             try { window.webkit?.messageHandlers?.passbookDisplayHello?.postMessage(JSON.stringify(value)); } catch (e) {}
@@ -135,6 +147,7 @@ final class CustomerDisplayModel: NSObject {
             this.revision = value.revision;
             this.branding = value.branding ?? this.branding;
             this.sound = value.sound === true;
+            this.timeZone = typeof value.timeZone === 'string' ? value.timeZone : null;
             this.onmessage?.({data: JSON.stringify(value)});
           }
         };
