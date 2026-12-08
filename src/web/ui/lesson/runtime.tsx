@@ -130,6 +130,10 @@ export function LessonRuntime({
         const miss = (def.chapters[chapter]?.needs ?? []).filter((k) => !(k in kit));
         if (!org || miss.length === 0) return;
         Object.assign(kit, await makeKit(org, def.id, miss));
+        // A list the person already has open was read before the kit existed.
+        for (const piece of miss)
+          for (const queryKey of adapters[piece.split(':')[0] ?? '']?.roots ?? [])
+            void qc.invalidateQueries({ queryKey });
       };
       try {
         await need(request.resume?.chapter ?? 0);

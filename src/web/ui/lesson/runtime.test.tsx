@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   },
   toast: { success: vi.fn(), error: vi.fn() },
   save: vi.fn(),
+  templateRoots: [['admin', 'templates']] as const,
 }));
 
 const DEF = {
@@ -43,7 +44,9 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../../../generated/tour-loaders.ts', () => ({
   LESSON_LOADERS: { 'rehearsal-sample': async () => ({ lesson: DEF }) },
 }));
-vi.mock('../../../generated/lesson-adapters.ts', () => ({ ENTITY_ADAPTERS: {} }));
+vi.mock('../../../generated/lesson-adapters.ts', () => ({
+  ENTITY_ADAPTERS: { template: async () => ({ adapter: { roots: h.templateRoots } }) },
+}));
 vi.mock('./practice-api.ts', () => h.api);
 vi.mock('../toaster.tsx', () => ({ toast: h.toast }));
 vi.mock('./progress.ts', () => ({ useSetLessonProgress: () => h.save }));
@@ -101,7 +104,7 @@ function mount(over: Partial<LessonRuntimeProps> = {}) {
   const wrap = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
-  return { props, ...render(<LessonRuntime {...props} />, { wrapper: wrap }) };
+  return { props, qc, ...render(<LessonRuntime {...props} />, { wrapper: wrap }) };
 }
 
 beforeEach(() => {
@@ -124,6 +127,13 @@ describe('LessonRuntime', () => {
     expect(h.api.makeKit).toHaveBeenCalledWith('o1', 'rehearsal-sample', ['template']);
     expect(h.engine?.start).toHaveBeenCalledOnce();
     expect(h.engine?.start.mock.calls[0]?.[1]).toEqual({ context: null, resume: undefined });
+  });
+
+  it('refetches the lists of a kind once its kit piece is made', async () => {
+    const { qc } = mount();
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    await flush();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin', 'templates'] });
   });
 
   it('makes the next chapter pieces when a chapter is saved', async () => {
