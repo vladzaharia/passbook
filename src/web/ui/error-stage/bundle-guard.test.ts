@@ -95,6 +95,15 @@ describe('bundle guard', () => {
     expect(() => importGraph(file)).toThrow(/dyn\.ts:2: import\(\) with a non-literal/);
   });
 
+  it('a method named import is not an import()', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'graph-')), 'method.ts');
+    writeFileSync(
+      file,
+      'export const go = (keys: Record<string, (n: number) => string>) => keys.import(1);\n',
+    );
+    expect([...importGraph(file)]).toEqual([file]);
+  });
+
   it('the walker follows a transitive path', () => {
     const graph = importGraph(join(web, 'ui/error-card/error-card.tsx'));
     expect([...graph].some((f) => f.endsWith('error-stage/mount-stage.ts'))).toBe(true);

@@ -17,14 +17,16 @@ function sources(dir: string): string[] {
   });
 }
 
-/** Files only the lazy screen stage may load: the stage, the rig and its screen extension, the screen scenes. */
+/**
+ * Files only a lazy chunk may load: the stage, the rig and its screen extension, the scenes.
+ * The error stage's shell and the rig loader stub are static in the Console by design (its own guard covers them).
+ */
 const isScreenSide = (f: string) =>
   (f.startsWith(stageDir) && f !== slot) ||
-  /\/scene-rig\//.test(f) ||
+  (/\/scene-rig\//.test(f) && !/\/scene-rig\/(load-rig|types)\.ts$/.test(f)) ||
   f.includes('/assets/screen-scenes/') ||
   f.includes('/assets/scene-rig/') ||
-  f.includes('/assets/error-scenes/') ||
-  f.includes('/ui/error-stage/');
+  f.includes('/assets/error-scenes/');
 
 /** The static closure of an entry. slot.tsx is the lazy boundary: its own imports are types and `import()`, so the walk stops there. */
 function staticClosure(entry: string): Set<string> {
