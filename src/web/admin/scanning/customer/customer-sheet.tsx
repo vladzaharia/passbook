@@ -12,7 +12,7 @@ import { customerSampleView } from '@/shared/screen-sample-customer.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { PresetId } from '@/web/scan/marquee/content.ts';
-import { Badge, EmptyState, ErrorState, toast } from '@/web/ui/index.ts';
+import { Badge, StateView, toast } from '@/web/ui/index.ts';
 import {
   type PresetCardSpec,
   PresetGallery,
@@ -92,7 +92,9 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
   );
   const local = useMemo(() => (base ? localView(base, draft) : undefined), [base, draft]);
   if (read.isError) {
-    return <ErrorState error={read.error} subject={COPY.subject} onRetry={() => read.refetch()} />;
+    return (
+      <StateView state="failed" alert title={COPY.loadFailed} onRetry={() => read.refetch()} />
+    );
   }
   if (!base || !local) return <Skeleton className="h-96 w-full" aria-label={COPY.loading} />;
 
@@ -165,15 +167,17 @@ export function CustomerSheet({ at, name, stored, revision, onSaved }: CustomerS
         look={
           <div data-tour="customer-look">
             {looks.isError ? (
-              <ErrorState
-                error={looks.error}
-                subject={COPY.look.toLowerCase()}
+              <StateView
+                size="inline"
+                state="failed"
+                alert
+                title={COPY.looksFailed}
                 onRetry={() => looks.refetch()}
               />
             ) : looks.isPending ? (
               <Skeleton className="h-40 w-full" aria-label={COPY.look} />
             ) : lookItems.length === 0 ? (
-              <EmptyState inline art="frames" title={COPY.noLooks} />
+              <StateView size="inline" art="frames" title={COPY.noLooks} />
             ) : (
               <PresetGallery
                 label={COPY.look}
