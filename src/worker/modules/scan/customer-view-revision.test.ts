@@ -93,6 +93,20 @@ describe('customer settings view revision', () => {
         .filter((g) => g.levels.includes('session'))
         .map((g) => g.key)
         .sort(),
-    ).toEqual(['greet', 'refusedLine', 'showDraft', 'showReady', 'verdictWords', 'welcome'].sort());
+    ).toEqual(
+      [
+        'appearance',
+        'brightness',
+        'buddy',
+        'greet',
+        'refusedLine',
+        'scenes',
+        'showDraft',
+        'showReady',
+        'sound',
+        'verdictWords',
+        'welcome',
+      ].sort(),
+    );
   });
 });

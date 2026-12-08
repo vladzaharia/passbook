@@ -3115,6 +3115,10 @@ __all__ = [
     "ScanSetupAnswer2SessionsItemSettingsCustomer",
     "ScanSetupAnswer2SessionsItemSettingsCustomerVerdict",
     "ScanSetupAnswer2SessionsItemSettingsCustomerVerdictWords",
+    "ScanSetupAnswer2SessionsItemSettingsDisplay",
+    "ScanSetupAnswer2SessionsItemSettingsDisplayCustomer",
+    "ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightness",
+    "ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupAnswer2SessionsItemSettingsTags",
     "ScanSetupAnswer2SessionsItemZonesItem1",
     "ScanSetupAnswer2SessionsItemZonesItem2",
@@ -3189,8 +3193,6 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsCheckIn",
     "ScanSetupsUpdateParamsSettingsDisplay",
     "ScanSetupsUpdateParamsSettingsDisplayCustomer",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerDwell",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3416,8 +3418,6 @@ __all__ = [
     "ScannersUpdateParamsSettingsCheckIn",
     "ScannersUpdateParamsSettingsDisplay",
     "ScannersUpdateParamsSettingsDisplayCustomer",
-    "ScannersUpdateParamsSettingsDisplayCustomerBrightness",
-    "ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScannersUpdateParamsSettingsDisplayCustomerDwell",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3493,6 +3493,10 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsCustomer",
     "ScanningSessionsCreateParamsSettingsCustomerVerdict",
     "ScanningSessionsCreateParamsSettingsCustomerVerdictWords",
+    "ScanningSessionsCreateParamsSettingsDisplay",
+    "ScanningSessionsCreateParamsSettingsDisplayCustomer",
+    "ScanningSessionsCreateParamsSettingsDisplayCustomerBrightness",
+    "ScanningSessionsCreateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsCreateParamsSettingsTags",
     "ScanningSessionsDevicesBulkSetTypeBody",
     "ScanningSessionsDevicesBulkSetTypeParams",
@@ -3707,6 +3711,10 @@ __all__ = [
     "ScanningSessionsSetupParamsDoorsItemMoreCustomer",
     "ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdict",
     "ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdictWords",
+    "ScanningSessionsSetupParamsDoorsItemMoreDisplay",
+    "ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomer",
+    "ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightness",
+    "ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsSetupParamsDoorsItemMoreTags",
     "ScanningSessionsSetupParamsDoorsItemScanners1",
     "ScanningSessionsSetupParamsDoorsItemScanners2",
@@ -3727,6 +3735,8 @@ __all__ = [
     "ScanningSessionsUpdateParamsSettingsCustomer",
     "ScanningSessionsUpdateParamsSettingsCustomerVerdict",
     "ScanningSessionsUpdateParamsSettingsCustomerVerdictWords",
+    "ScanningSessionsUpdateParamsSettingsDisplay",
+    "ScanningSessionsUpdateParamsSettingsDisplayCustomer",
     "ScanningSessionsUpdateParamsSettingsTags",
     "ScanningSessionsUpdateResult",
     "ScansListItem3",
@@ -7728,6 +7738,7 @@ class CreatedScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: CreatedScanningDeviceOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -23644,6 +23655,7 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -23676,6 +23688,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: ScanSetupAnswer2SessionsItemSettingsDisplay | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -23705,6 +23718,27 @@ class ScanSetupAnswer2SessionsItemSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanSetupAnswer2SessionsItemSettingsDisplay(_Model):
+    customer: ScanSetupAnswer2SessionsItemSettingsDisplayCustomer | None = None
+
+class ScanSetupAnswer2SessionsItemSettingsDisplayCustomer(_Model):
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
+    brightness: ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightness | None = None
+
+class ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanSetupAnswer2SessionsItemSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -24173,7 +24207,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
-    appearance: _Literal["system", "light", "dark"] | str | None = None
+    appearance: _Literal["system", "light", "dark", None] | str = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScanSetupsUpdateParamsSettingsDisplay | None = None
@@ -24202,22 +24236,9 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem3 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem4 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem5 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem6 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem7 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict | None = None
-    brightness: ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    brightness: _Dict[str, _Any] | None = None
     buddy: bool | None = None
-    scenes: _Literal["off", "idle", "lively"] | str | None = None
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness(_Model):
-    mode: _Literal["auto", "fixed", "system"] | str | None = None
-    ready: int | None = None
-    idle: int | None = None
-    fixed: int | None = None
-    idleAfterMin: int | None = None
-    sleep: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
-    days: _List[int]
-    from_: str = _Field(alias="from")
-    to: str
+    scenes: _Literal["off", "idle", "lively", None] | str = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -25542,7 +25563,7 @@ class ScannersUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannersUpdateParamsSettingsTags | None = None
-    appearance: _Literal["system", "light", "dark"] | str | None = None
+    appearance: _Literal["system", "light", "dark", None] | str = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannersUpdateParamsSettingsDisplay | None = None
@@ -25571,22 +25592,9 @@ class ScannersUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScannersUpdateParamsSettingsDisplayCustomerModulesItem1 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem2 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem3 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem4 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem5 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem6 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem7 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScannersUpdateParamsSettingsDisplayCustomerVerdict | None = None
-    brightness: ScannersUpdateParamsSettingsDisplayCustomerBrightness | None = None
+    brightness: _Dict[str, _Any] | None = None
     buddy: bool | None = None
-    scenes: _Literal["off", "idle", "lively"] | str | None = None
-
-class ScannersUpdateParamsSettingsDisplayCustomerBrightness(_Model):
-    mode: _Literal["auto", "fixed", "system"] | str | None = None
-    ready: int | None = None
-    idle: int | None = None
-    fixed: int | None = None
-    idleAfterMin: int | None = None
-    sleep: _List[ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
-
-class ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
-    days: _List[int]
-    from_: str = _Field(alias="from")
-    to: str
+    scenes: _Literal["off", "idle", "lively", None] | str = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -25800,6 +25808,7 @@ class ScanningDeviceOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningDeviceOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -25971,6 +25980,7 @@ class ScanningSessionDetailSettings(_Model):
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: _Dict[str, _Any] | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -26039,6 +26049,7 @@ class ScanningSessionSettings(_Model):
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: _Dict[str, _Any] | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -26126,6 +26137,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: ScanningSessionsCreateParamsSettingsDisplay | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -26155,6 +26167,27 @@ class ScanningSessionsCreateParamsSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsCreateParamsSettingsDisplay(_Model):
+    customer: ScanningSessionsCreateParamsSettingsDisplayCustomer | None = None
+
+class ScanningSessionsCreateParamsSettingsDisplayCustomer(_Model):
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
+    brightness: ScanningSessionsCreateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScanningSessionsCreateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsCreateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsCreateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -26282,6 +26315,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -26426,6 +26460,7 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesCreateParamsOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -26769,6 +26804,7 @@ class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesSetTypeResponseOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -26908,6 +26944,7 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesUpdateParamsOverridesDisplay | None = None
+    sound: bool | None = None
     follows: _List[str] | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
@@ -27416,6 +27453,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: ScanningSessionsSetupParamsDoorsItemMoreDisplay | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -27445,6 +27483,27 @@ class ScanningSessionsSetupParamsDoorsItemMoreCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsSetupParamsDoorsItemMoreDisplay(_Model):
+    customer: ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomer | None = None
+
+class ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomer(_Model):
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively"] | str | None = None
+    brightness: ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightness | None = None
+
+class ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsSetupParamsDoorsItemMoreDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -27537,12 +27596,13 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None
-    appearance: _Literal["system", "light", "dark"] | str | None = None
+    appearance: _Literal["system", "light", "dark", None] | str = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
     resultFrame: bool | None = None
+    display: ScanningSessionsUpdateParamsSettingsDisplay | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -27572,6 +27632,14 @@ class ScanningSessionsUpdateParamsSettingsCustomerVerdictWords(_Model):
     value: str | None = None
     hold: str | None = None
     desk: str | None = None
+
+class ScanningSessionsUpdateParamsSettingsDisplay(_Model):
+    customer: ScanningSessionsUpdateParamsSettingsDisplayCustomer | None = None
+
+class ScanningSessionsUpdateParamsSettingsDisplayCustomer(_Model):
+    buddy: bool | None = None
+    scenes: _Literal["off", "idle", "lively", None] | str = None
+    brightness: _Dict[str, _Any] | None = None
 
 class ScanningSessionsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
