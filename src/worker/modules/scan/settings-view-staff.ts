@@ -29,12 +29,12 @@ import { setupRevisionOf } from './repo-setups.ts';
 import { loadScanner } from './scanner-views.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
+import { explainGroups } from './settings-view-explain.ts';
 import type {
   ScreenSettingsActor,
   ScreenSettingsHandler,
   ScreenSettingsRead,
 } from './settings-view-port.ts';
-import { explainGroups } from './settings-view-explain.ts';
 import { defaultFor } from './settings-view-staff-defaults.ts';
 import { presetsFor } from './settings-view-staff-presets.ts';
 import {
