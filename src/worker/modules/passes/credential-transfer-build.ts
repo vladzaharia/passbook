@@ -14,7 +14,7 @@ import { getRelease } from '../templates/repo-releases.ts';
 import { brandedOrg } from './brand-layer.ts';
 import { type Artifact, buildArtifact } from './builder.ts';
 import { type CredentialReference, credentialReferences } from './credential-references.ts';
-import { hasGuestMark, revealGuestCode } from './guest-code-seal.ts';
+import type { GuestCodeSeal } from './guest-code-seal.ts';
 import { ownReleaseIssued } from './repo-credential-own-release.ts';
 import {
   type ConnectionTransferContent,
@@ -22,7 +22,6 @@ import {
   type TransferPass,
   type TransferRow,
 } from './repo-credential-transfer-read.ts';
-import { readGuestCodeSeal } from './repo-guest-code-seal.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import { lookupValueOf, primaryBarcodeMessage } from './scan-code.ts';
@@ -165,6 +164,8 @@ interface NewCredentials {
   /** What the column stores for it. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
+  /** A rotated guest code's sealed copy, when the pass has one. */
+  guestSeal?: GuestCodeSeal;
 }
 export interface TransferBuild {
   credentials: NewCredentials;
@@ -176,6 +177,7 @@ export async function buildTransfer(
   source: TransferPass,
   release: AppleRelease,
   captured: ConnectionTransferContent,
+  guest?: { code: string; seal?: GuestCodeSeal },
 ): Promise<TransferBuild> {
   const p = source.pass;
   // A pass with no issued release moves to the head: its stamps move like any other version change.
@@ -204,6 +206,7 @@ export async function buildTransfer(
     scanCode: minted.code,
     scanCodeDigest: minted.digest,
     scanCodeSeal: minted.seal,
+    ...(guest?.seal ? { guestSeal: guest.seal } : {}),
   };
   if (
     credentials.serial === p.serial ||
@@ -211,13 +214,6 @@ export async function buildTransfer(
     credentials.scanCodeDigest === p.scanCodeDigest
   )
     throw conflict();
-  const guestCode = hasGuestMark(content.personalization)
-    ? await revealGuestCode(
-        ctx.env,
-        { id: p.id, orgId: p.orgId },
-        await readGuestCodeSeal(ctx.env.DB, p.orgId, p.id),
-      )
-    : undefined;
   // The previous holder's personalization marker is retired at START and must not affect this build.
   const artifact = await buildArtifact(ctx, {
     orgId: p.orgId,
@@ -233,7 +229,7 @@ export async function buildTransfer(
     templateId: p.templateId,
     templateVersion: release.version,
     personalization: content.personalization,
-    ...(guestCode === undefined ? {} : { guestCode }),
+    ...(guest ? { guestCode: guest.code } : {}),
     status: p.status,
     omitPassAssets: true,
     ...(p.removedAt !== null

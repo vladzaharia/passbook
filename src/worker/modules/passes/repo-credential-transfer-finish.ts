@@ -7,6 +7,7 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { grantTransferFinish } from '../delivery/repo-issuance.ts';
 import { CONFLICT_CODES, transferGrant } from './credential-transfer-grant.ts';
+import type { GuestCodeSeal } from './guest-code-seal.ts';
 import { transferAssetRetirement } from './repo-credential-transfer-assets.ts';
 import {
   eligibleOwner,
@@ -22,6 +23,7 @@ import type {
   TransferPass,
   TransferRow,
 } from './repo-credential-transfer-read.ts';
+import { upsertGuestCodeSeal } from './repo-guest-code-seal.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import { rotateRollingSeed } from './repo-rolling.ts';
 import { upsertScanCodeSeal } from './repo-scan-code-seal.ts';
@@ -40,6 +42,7 @@ export interface FinishTransferInput {
   /** The column value for the new code (its digest), and its sealed copy. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
+  guestSeal?: GuestCodeSeal | undefined;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];
@@ -191,6 +194,7 @@ export async function finishTransferBatch(
   });
   // After the pass update: the first statement's result decides whether the transfer wrote.
   upsertScanCodeSeal(g, p.id, i.scanCodeDigest, p.version + 1, i.scanCodeSeal);
+  if (i.guestSeal) upsertGuestCodeSeal(g, p.id, p.version + 1, i.guestSeal);
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

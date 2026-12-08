@@ -22,7 +22,7 @@ const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
  * rotate that lost the race, or one whose publish failed before it committed, goes with the other old rows.
  * The seal is re-read until two reads agree, so two rotates at once end with one live code.
  */
-async function settle(
+export async function settleGuestCode(
   ctx: ServiceContext,
   pass: { id: string; orgId: string; mode: Mode },
   slot: { expiresAt: number },
@@ -97,7 +97,7 @@ export async function rotateGuestCode(
   } catch (error) {
     failure = error;
   }
-  const held = await settle(ctx, pass, slot);
+  const held = await settleGuestCode(ctx, pass, slot);
   // A publish that threw after its commit leaves the new code on the pass: that is a rotate that worked.
   if (failure !== undefined) {
     if (held !== reserved.digest) throw failure;

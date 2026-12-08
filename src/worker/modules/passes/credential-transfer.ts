@@ -20,6 +20,7 @@ import {
   transferContent,
   transferPayloadAad,
 } from './credential-transfer-build.ts';
+import { buildFinishedTransfer } from './credential-transfer-guest.ts';
 import { joinAttachContent } from './credential-transfer-join.ts';
 import { settleRotation, unchangedCredential } from './credential-transfer-settle.ts';
 import { getPassForWrite } from './pass-access.ts';
@@ -266,7 +267,7 @@ export async function finishCredentialTransfer(
     transfer.target_owner_user_id,
   );
   const credentialKeysetCommitment = await ensureCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const build = await buildTransfer(ctx, source, release, content);
+  const { build, settle } = await buildFinishedTransfer(ctx, source, release, content);
   const targetRefs = await newCredentialRefs(ctx, source, build);
   if (await tombstoneExists(ctx.env.DB, source.pass.orgId, source.pass.mode, targetRefs))
     throw new CredentialTransferReissueRequired(credentialKeysetCommitment);
@@ -321,7 +322,7 @@ export async function finishCredentialTransfer(
     if (!current) throw new NotFoundError('Transfer not found.', 'PASS_TRANSFER_NOT_FOUND');
     return { transferId, state: current.state };
   }
-  await dropPrintPdfs(ctx, source.pass);
+  await Promise.all([settle(), dropPrintPdfs(ctx, source.pass)]);
   ctx.waitUntil(dispatchSafely(ctx, { passId: transfer.pass_id }));
   return { transferId, state: 'completed' };
 }
