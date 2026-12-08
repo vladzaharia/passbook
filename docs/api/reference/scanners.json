@@ -3168,6 +3168,7 @@
           "arrangement": "operator-customer",
           "customer": {}
         },
+        "sound": false,
         "follows": ["follow"],
         "identify": "off",
         "camera": "on"

@@ -3437,6 +3437,7 @@ export type CreatedScanningDevice = {
       arrangement?: string;
       customer?: Record<string, unknown>;
     };
+    sound?: boolean;
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -20291,6 +20292,24 @@ export type ScanSetupAnswer = {
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
       resultFrame?: boolean | null;
+      display?: {
+        customer?: {
+          buddy?: boolean;
+          scenes?: "off" | "idle" | "lively";
+          brightness?: {
+            mode?: "auto" | "fixed" | "system";
+            ready?: number;
+            idle?: number;
+            fixed?: number;
+            idleAfterMin?: number;
+            sleep?: Array<{
+              days: Array<number>;
+              from: string;
+              to: string;
+            }>;
+          };
+        };
+      };
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -20324,6 +20343,7 @@ export type ScanSetupAnswer = {
           arrangement?: string;
           customer?: Record<string, unknown>;
         };
+        sound?: boolean;
         follows?: Array<string>;
         identify?: "off" | "allowed" | "default";
         camera?: "on" | "off";
@@ -20767,9 +20787,9 @@ export type ScanSetupsUpdateParams = {
       level?: unknown;
       min?: unknown;
     };
-    appearance?: "system" | "light" | "dark";
+    appearance?: "system" | "light" | "dark" | null;
     monitorAudience?: "public" | "staff";
-    sound?: boolean;
+    sound?: boolean | null;
     display?: {
       arrangement?: string;
       customer?: {
@@ -20907,9 +20927,9 @@ export type ScanSetupsUpdateParams = {
             from: string;
             to: string;
           }>;
-        };
-        buddy?: boolean;
-        scenes?: "off" | "idle" | "lively";
+        } | null;
+        buddy?: boolean | null;
+        scenes?: "off" | "idle" | "lively" | null;
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -21429,6 +21449,7 @@ export type ScanWorkspace = {
         arrangement?: string;
         customer?: Record<string, unknown>;
       };
+      sound?: boolean;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
     };
@@ -22185,9 +22206,9 @@ export type ScannersUpdateParams = {
       level?: unknown;
       min?: unknown;
     };
-    appearance?: "system" | "light" | "dark";
+    appearance?: "system" | "light" | "dark" | null;
     monitorAudience?: "public" | "staff";
-    sound?: boolean;
+    sound?: boolean | null;
     display?: {
       arrangement?: string;
       customer?: {
@@ -22325,9 +22346,9 @@ export type ScannersUpdateParams = {
             from: string;
             to: string;
           }>;
-        };
-        buddy?: boolean;
-        scenes?: "off" | "idle" | "lively";
+        } | null;
+        buddy?: boolean | null;
+        scenes?: "off" | "idle" | "lively" | null;
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -22386,6 +22407,7 @@ export type ScanningDevice = {
       arrangement?: string;
       customer?: Record<string, unknown>;
     };
+    sound?: boolean;
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -22503,6 +22525,7 @@ export type ScanningSession = {
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
     resultFrame?: boolean | null;
+    display?: Record<string, unknown>;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -22610,6 +22633,7 @@ export type ScanningSessionDetail = {
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
     resultFrame?: boolean | null;
+    display?: Record<string, unknown>;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -22733,6 +22757,24 @@ export type ScanningSessionsCreateParams = {
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
     resultFrame?: boolean | null;
+    display?: {
+      customer?: {
+        buddy?: boolean;
+        scenes?: "off" | "idle" | "lively";
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
+      };
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -22891,6 +22933,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         arrangement?: string;
         customer?: Record<string, unknown>;
       };
+      sound?: boolean;
       follows?: Array<string>;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
@@ -23135,6 +23178,7 @@ export type ScanningSessionsDevicesCreateParams = {
         scenes?: "off" | "idle" | "lively";
       };
     };
+    sound?: boolean;
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -23393,6 +23437,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       arrangement?: string;
       customer?: Record<string, unknown>;
     };
+    sound?: boolean;
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -23629,6 +23674,7 @@ export type ScanningSessionsDevicesUpdateParams = {
         scenes?: "off" | "idle" | "lively";
       };
     };
+    sound?: boolean;
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -24077,6 +24123,24 @@ export type ScanningSessionsSetupParams = {
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
       resultFrame?: boolean | null;
+      display?: {
+        customer?: {
+          buddy?: boolean;
+          scenes?: "off" | "idle" | "lively";
+          brightness?: {
+            mode?: "auto" | "fixed" | "system";
+            ready?: number;
+            idle?: number;
+            fixed?: number;
+            idleAfterMin?: number;
+            sleep?: Array<{
+              days: Array<number>;
+              from: string;
+              to: string;
+            }>;
+          };
+        };
+      };
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -24144,12 +24208,30 @@ export type ScanningSessionsUpdateParams = {
       level?: unknown;
       min?: unknown;
     };
-    appearance?: "system" | "light" | "dark";
+    appearance?: "system" | "light" | "dark" | null;
     monitorAudience?: "public" | "staff";
-    sound?: boolean;
+    sound?: boolean | null;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
     resultFrame?: boolean | null;
+    display?: {
+      customer?: {
+        buddy?: boolean | null;
+        scenes?: "off" | "idle" | "lively" | null;
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        } | null;
+      };
+    };
     customer?: {
       welcome?: string;
       refusedLine?: string;
