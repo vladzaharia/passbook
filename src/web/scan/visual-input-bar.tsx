@@ -23,7 +23,9 @@ const CASES: Record<
   all: { facts: FULL },
   'nfc-android-off': { facts: FULL, nfcOn: false },
   'nfc-ios': { facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' } } },
-  'nfc-ios-reader-none': { facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' }, reader: { paired: false } } },
+  'nfc-ios-reader-none': {
+    facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' }, reader: { paired: false } },
+  },
   'no-nfc': { facts: { ...FULL, nfc: { ...FULL.nfc, enabled: false } } },
   'no-reader': { facts: { ...FULL, reader: { paired: false } } },
   'no-camera': { facts: { ...FULL, hasCamera: false, camera: 'off' } },
