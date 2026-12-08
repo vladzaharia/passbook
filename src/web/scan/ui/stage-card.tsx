@@ -37,7 +37,7 @@ export function StageCard({
     <div className="scan-stage" data-testid={testId}>
       <HostedCard
         size="stage"
-        brand={<ScanLockup />}
+        brand={<ScanLockup layout="auto" />}
         inline
         state={state}
         title={title}
