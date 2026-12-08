@@ -37,12 +37,21 @@ export function applySettingsPatch(
   return out;
 }
 
+/**
+ * The session's Screen group that stays under a device's `display`; the rest of the session's
+ * `display` is replaced. Undefined when the device sets no `display` object or the session has no group.
+ */
+export function screenUnder(base: Doc, overrides: Doc): Doc | undefined {
+  const under = isDoc(base.display) ? base.display.customer : undefined;
+  return isDoc(under) && isDoc(overrides.display) ? under : undefined;
+}
+
 /** A device's overrides over the session's settings: the device wins per key, and its `display.customer` sits on the session's Screen group. */
 export function withOverrides(base: Doc, overrides: Doc): Doc {
   const out: Doc = { ...base, ...overrides };
-  const under = isDoc(base.display) ? base.display.customer : undefined;
+  const under = screenUnder(base, overrides);
   const display = overrides.display;
-  if (isDoc(under) && isDoc(display))
+  if (under && isDoc(display))
     out.display = {
       ...display,
       customer: { ...under, ...(isDoc(display.customer) ? display.customer : {}) },

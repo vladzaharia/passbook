@@ -96,6 +96,7 @@ function OpenMenu() {
       leave="unpair"
       onLeave={() => undefined}
       canSwitchStaff
+      onReader={() => undefined}
       {...(new URLSearchParams(location.search).get('manager') === '1'
         ? { onManage: () => undefined, onPolarisSignOut: () => undefined }
         : {})}

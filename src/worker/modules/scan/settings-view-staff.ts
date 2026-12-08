@@ -30,6 +30,7 @@ import { setupRevisionOf } from './repo-setups.ts';
 import { loadScanner } from './scanner-views.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
+import { explainGroups } from './settings-view-explain.ts';
 import type {
   ScreenSettingsActor,
   ScreenSettingsHandler,
@@ -235,6 +236,14 @@ const staffHandler = (kind: StaffScreenKind): ScreenSettingsHandler => ({
       }
       groups.push(group);
     }
+    explainGroups(groups, query.level, {
+      org: Object.fromEntries(
+        entries.filter((entry) => entry.source === 'org').map((entry) => [entry.key, entry.value]),
+      ),
+      setup: stored.setup,
+      session: stored.session,
+      device: stored.device,
+    });
     return {
       kind,
       level: query.level,

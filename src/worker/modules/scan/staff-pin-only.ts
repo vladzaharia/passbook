@@ -221,6 +221,7 @@ export async function checkPinOnly(
       pin,
       await pinMatcher(keyEnv),
       !(results[0]?.results as { tag_hit?: number }[] | undefined)?.some((r) => r.tag_hit === 1),
+      !perDevice,
     );
     try {
       const verified = await reservation.verifyOnly(results.slice(1), only);

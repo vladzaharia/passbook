@@ -148,8 +148,23 @@ export const disarm = (s: MachineState, env: Env): Out =>
 
 export function undo(s: MachineState, ev: Of<'undo'>, env: Env): Out {
   const key = env.id();
-  return out({ ...s, undo: { scanId: ev.scanId, key, since: env.now }, lastActivity: env.now }, [
+  // With an approval in flight the PIN sheet stays up, so a wrong PIN can show its note on it.
+  const undo = {
+    scanId: ev.scanId,
+    key,
+    since: env.now,
+    ...(ev.approval ? { pin: {} } : {}),
+  };
+  return out({ ...s, undo, lastActivity: env.now }, [
     { c: 'undo', key, scanId: ev.scanId, ...(ev.approval ? { approval: ev.approval } : {}) },
+  ]);
+}
+
+/** The sheet was closed: the undo is dropped and the session is left as it was. */
+export function undoCancel(s: MachineState): Out {
+  if (!s.undo?.pin) return same(s);
+  return out({ ...s, undo: null }, [
+    { c: 'announce', text: "Couldn't undo. Try again.", polite: false },
   ]);
 }
 

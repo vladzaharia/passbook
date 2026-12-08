@@ -41,6 +41,7 @@ import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
 import './top-bar.css';
+import { UndoPin } from './undo-pin.tsx';
 import './command.css';
 import './record-pane.css';
 import './workspace.css';
@@ -189,6 +190,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         style={scanBrandStyle(props.branding)}
         onPointerDown={(e) => refocus(e.target)}
       >
+        <UndoPin session={session} />
         <TopBar
           session={session}
           chip={chip}

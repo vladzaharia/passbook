@@ -6,7 +6,7 @@ import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
-import { AppError, ForbiddenError } from '../../platform/errors.ts';
+import { AppError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
@@ -18,8 +18,10 @@ import {
   peekBadgeChallenge,
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
-import { scannerEpochsOf } from './repo-device.ts';
+import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { addPinRehash, type PinRehash } from './repo-device-badge-bind.ts';
+import { confirmStaff } from './repo-device-staff.ts';
+import { getStaff } from './repo-staff.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
@@ -35,7 +37,7 @@ import {
   issueBadgeChallenge,
 } from './staff-badge-sign-in.ts';
 import { bindingLevel } from './staff-binding.ts';
-import { staffSession } from './staff-session.ts';
+import { staffSession, verifyNamedPin } from './staff-session.ts';
 
 export type StepUpInput = z.infer<typeof StaffStepUpSchema>;
 export type StepUpResult =
@@ -125,6 +127,9 @@ export async function stepUp(
     throw new ForbiddenError('Sign in first.', 'STAFF_NOT_BOUND');
   const staffId = scanner.staffId;
   const subject = { orgId: actor.orgId, scannerId: scanner.id, staffId };
+  // A Manager who signed in by PIN alone raises to their role by confirming that PIN again.
+  if (scanner.staffPinKind === 'door')
+    return confirmDoorManager(ctx, actor, scanner, staffId, input);
   // A PIN sign-in has no badge to raise: the staff PIN's level is the level.
   if (scanner.staffVia !== 'badge')
     return { kind: 'session', session: await staffSession(ctx, actor) };
@@ -197,4 +202,22 @@ export async function stepUp(
 
   const verified = await verifyBadgePin(ctx, subject, input.pin);
   return { kind: 'session', session: await writeStep(ctx, actor, high, null, verified.rehash) };
+}
+
+async function confirmDoorManager(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  scanner: ScannerRow,
+  staffId: string,
+  input: StepUpInput,
+): Promise<StepUpResult> {
+  if (!('pin' in input) || 'read' in input || 'challenge' in input || !input.pin)
+    throw new ForbiddenError('Enter your PIN.', 'STAFF_PIN_REQUIRED');
+  const staff = await getStaff(ctx.env.DB, actor.orgId, staffId);
+  if (!staff || staff.disabledAt !== null)
+    throw new ForbiddenError('Sign in first.', 'STAFF_NOT_BOUND');
+  await verifyNamedPin(ctx, scanner, staff, staffId, input.pin);
+  if (!(await confirmStaff(ctx, scanner, { id: staffId, authEpoch: staff.authEpoch ?? 0 })))
+    throw new ConflictError('The sign-in changed. Try again.', 'SCAN_STAFF_CHANGED');
+  return { kind: 'session', session: await staffSession(ctx, actor) };
 }

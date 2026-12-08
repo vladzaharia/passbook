@@ -140,3 +140,42 @@ describe('the intent', () => {
     expect(plan(dir).sessions[0]?.devices[1]?.overrides.direction).toBe('both');
   });
 });
+
+describe('first draft from what the org has', () => {
+  const rich = { templates: 2, activeStaff: 1, layout: () => true };
+
+  it('admits any pass when there are no pass types to choose', () => {
+    expect(initialDraft('front_desk', 'UTC', null, { ...rich, templates: 0 }).any).toBe(true);
+    expect(initialDraft('front_desk', 'UTC', null, rich).any).toBe(false);
+    expect(initialDraft('front_desk', 'UTC', 't1', { ...rich, templates: 0 }).any).toBe(false);
+  });
+
+  it('starts with the device signing in when no staff exist', () => {
+    const none = initialDraft('front_desk', 'UTC', null, { ...rich, activeStaff: 0 });
+    expect(none.scanners).toBe('anyone');
+    expect(initialDraft('front_desk', 'UTC', null, rich).scanners).toBe('staff');
+  });
+
+  it('starts devices as phones when the plan lacks their layout', () => {
+    const plain = initialDraft('front_desk', 'UTC', null, {
+      ...rich,
+      layout: (l) => l === 'phone',
+    });
+    expect(plain.devices.every((d) => d.layout === 'phone')).toBe(true);
+    expect(initialDraft('front_desk', 'UTC', null, rich).devices.map((d) => d.layout)).toContain(
+      'operator',
+    );
+  });
+});
+
+describe('Add a Manager fix', () => {
+  it('never invents a name', () => {
+    const d = applyFix(
+      { ...initialDraft('front_desk', 'UTC'), staff: [] },
+      { kind: 'add_staff', role: 'manager' },
+    );
+    expect(d.staff).toHaveLength(1);
+    expect(d.staff[0]?.name).toBe('');
+    expect(stepProblem(d, 'scanners')).toBe('Name every person.');
+  });
+});

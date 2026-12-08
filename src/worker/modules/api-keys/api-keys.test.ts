@@ -142,7 +142,7 @@ describe('the pass-setup scopes', () => {
     expect(refused.status).toBeLessThan(500);
   });
 
-  it('org:write and wallet:write are for keys of one organization', async () => {
+  it('org-only scopes, screen-art:write among them, are for keys of one organization', async () => {
     for (const scope of [
       'org:write',
       'wallet:write',
@@ -151,6 +151,7 @@ describe('the pass-setup scopes', () => {
       'data-requests:read',
       'data-requests:write',
       'members:read',
+      'screen-art:write',
     ]) {
       const platform = await create({ name: 'platform', scopes: [scope], orgId: null });
       await expectProblem(platform.res, 422, 'API_KEY_ORG_SCOPE_ORG_ONLY');
