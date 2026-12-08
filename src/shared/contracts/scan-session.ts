@@ -20,6 +20,7 @@ import { ScanTypeCountSchema } from './scan-admit.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
+import { ProposedDeviceTypeSchema } from './scan-device.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
@@ -84,6 +85,8 @@ export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
   offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),
+  /** On the `/scan/pair` response only, after a join code: the type the device was given. */
+  proposedType: ProposedDeviceTypeSchema.optional(),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
   /** Who paused this device, by role; null or absent when unknown or not paused. */

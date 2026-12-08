@@ -60,6 +60,7 @@ export * from './scan-display-preview.ts';
 export * from './scan-session.ts';
 export * from './scanner-apps.ts';
 export * from './scanners.ts';
+export * from './scanning-sessions-doors.ts';
 export * from './session.ts';
 export * from './settings.ts';
 export * from './sign-in.ts';
