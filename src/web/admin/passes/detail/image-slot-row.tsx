@@ -28,6 +28,8 @@ export interface ImageSlotRowProps {
   fresh?: boolean;
   /** data-target, for the designer's issue links. */
   target?: string;
+  /** The Rehearsal anchor of the row (a hidden mirror has no box to ring). */
+  tour?: string | undefined;
   children?: ReactNode;
 }
 
@@ -49,6 +51,7 @@ export function ImageSlotRow(props: ImageSlotRowProps) {
       data-new={props.fresh ? '' : undefined}
       data-over={over || undefined}
       data-target={props.target}
+      data-tour={props.tour}
       tabIndex={props.target ? -1 : undefined}
       onDragOver={(e) => {
         e.preventDefault();
