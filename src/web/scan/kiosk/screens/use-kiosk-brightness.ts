@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createBrightness } from '../../platform/brightness.ts';
-import { createScreenDim } from '../../platform/screen-dim.ts';
+import { pageShell } from '../../platform/page-shell.ts';
 import { useThermalState } from '../../platform/thermal-state.ts';
 import type { KioskState } from '../types.ts';
 import { brightnessDwellMs, kioskBrightnessTarget } from './kiosk-brightness-state.ts';
-
-/** The kiosk page connects no native shell, so the platform's overlay does the dimming. */
-const NO_SHELL = {
-  has: () => false,
-  brightness: () => Promise.resolve({ ok: false as const, code: 'UNSUPPORTED' as const }),
-};
 
 /**
  * Drives the Lobby's backlight from its state (G15) through `createBrightness`, which hands the level
@@ -42,15 +36,7 @@ export function useKioskBrightness(state: KioskState): void {
   const rampMs = target?.rampMs;
   const live = useRef<ReturnType<typeof createBrightness> | null>(null);
   useEffect(() => {
-    const brightness = createBrightness(NO_SHELL, {
-      deviceType: 'kiosk',
-      dim: createScreenDim(
-        document,
-        () =>
-          typeof matchMedia === 'function' &&
-          matchMedia('(prefers-reduced-motion: reduce)').matches,
-      ),
-    });
+    const brightness = createBrightness(pageShell, { deviceType: 'kiosk' });
     live.current = brightness;
     return () => {
       live.current = null;
