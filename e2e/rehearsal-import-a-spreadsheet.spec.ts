@@ -22,26 +22,18 @@ test('import-a-spreadsheet: the import is made, undone, and Discard leaves no pr
     await page.getByRole('link', { name: 'Import', exact: true }).click();
     await step(page, 'Pick a template');
     await panel(page).getByRole('button', { name: 'Next' }).click();
-    await step(page, 'Get a file');
-    await panel(page).getByRole('button', { name: 'Next' }).click();
     await step(page, 'Add the file');
     await page.locator('input[type=file]').setInputFiles(FILE);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-    await step(page, 'Match columns');
-    await panel(page).getByRole('button', { name: 'Next' }).click();
     await step(page, 'Check the rows');
     await page.getByRole('button', { name: /^Check/ }).click();
-    await step(page, 'Read the result');
-    await panel(page).getByRole('button', { name: 'Next' }).click();
 
     await step(page, 'Issue them');
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByRole('button', { name: 'Issue 3 passes', exact: true }).click();
     await expect(page.getByText('3 passes issued')).toBeVisible({ timeout: 60_000 });
 
-    await step(page, 'Read the tally');
-    await panel(page).getByRole('button', { name: 'Next' }).click();
     await step(page, 'Undo the import');
     await page.getByRole('button', { name: 'Undo import' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Undo import' }).click();
