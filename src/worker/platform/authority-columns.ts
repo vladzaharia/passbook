@@ -181,6 +181,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'paused_by',
       'revoked_reason',
       'updated_at',
+      'setup_revision',
     ],
     // `id` is guarded by scanners_id_immutable (0047).
     fixed: ['id', 'created_at', 'created_by'],

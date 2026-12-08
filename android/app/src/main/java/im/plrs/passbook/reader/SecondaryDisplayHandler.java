@@ -45,7 +45,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     private static final Set<String> STATUSES = Set.of("ready", "checking", "accepted", "checkedOut", "rejected", "failed");
     /** {@code hello(value)} is a method, as on iOS; it stores the value in {@code hello_}, which {@link CustomerDisplayBridge#deliverScript} reads. */
     static final String OBJECT_SCRIPT =
-        "(function(){if(window.PassBookCustomerDisplay)return;var o={status:'ready',branding:null,onmessage:null,hello_:null};"
+        "(function(){if(window.PassBookCustomerDisplay)return;var o={status:'ready',branding:null,timeZone:null,onmessage:null,hello_:null};"
             + "o.hello=function(v){o.hello_=v;};window.PassBookCustomerDisplay=o;})();";
 
     /** One open secondary surface. */
@@ -76,6 +76,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     private int rearDisplayId = -1;
     private String status = "ready";
     private String branding;
+    private String timeZone;
     private int statusGeneration;
 
     SecondaryDisplayHandler(ReaderContext ctx) {
@@ -123,8 +124,9 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 JSONObject relay = DisplayModel.branding(message);
                 if (!ctx.isReady() || relay == null) return;
                 branding = relay.optJSONObject("branding").toString();
+                timeZone = relay.optString("timeZone", null);
                 for (String region : model.loadedRegions()) {
-                    run(slots.get(region), "d.branding=" + branding + ";" + deliver(relay.toString()));
+                    run(slots.get(region), "d.branding=" + branding + ";" + timeZoneScript() + deliver(relay.toString()));
                 }
             }
             default -> { }
@@ -157,6 +159,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         statusGeneration++;
         status = "ready";
         branding = null;
+        timeZone = null;
     }
 
     @Override public void onDestroy() {
@@ -328,7 +331,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             @Override public void onPageFinished(WebView view, String url) {
                 if (!origin.equals(ReaderConfig.originOf(url == null ? "" : url)) || !model.loaded(region, true)) return;
                 Slot slot = slots.get(region);
-                if (slot != null) run(slot, "d.status=" + JSONObject.quote(status) + ";d.branding=" + (branding == null ? "null" : branding) + ";");
+                if (slot != null) run(slot, "d.status=" + JSONObject.quote(status) + ";d.branding=" + (branding == null ? "null" : branding) + ";" + timeZoneScript());
             }
             @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 Log.w(TAG, "scan.display_renderer_gone region=" + region);
@@ -338,6 +341,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             }
         });
         return web;
+    }
+
+    private String timeZoneScript() {
+        return "d.timeZone=" + (timeZone == null ? "null" : JSONObject.quote(timeZone)) + ";";
     }
 
     private static String deliver(String relayJson) {
