@@ -125,13 +125,13 @@ const unreadable: (Blob | string)[] = [
   '[]',
   '"string"',
 ];
-// `auto` on an optional key now reads; on a required key nothing derives it yet (P1-e), so it still locks.
+// `auto` reads on any key: an optional one is unset, a required one takes its derived value (P1-e). The legacy read still locks on both.
 const readsWithAuto: Blob[] = [{ ...base, showPhoto: 'auto', camera: 'auto' }];
-const locksWithAuto: Blob[] = [
+const requiredWithAuto: Blob[] = [
   { ...base, reader: 'auto' },
   { ...base, lookup: 'auto', staffSignIn: 'auto', showPhoto: 'auto' },
 ];
-const autoBlobs = [...readsWithAuto, ...locksWithAuto];
+const autoBlobs = [...readsWithAuto, ...requiredWithAuto];
 const SESSIONS: string[] = [
   base,
   CREATION_SETTINGS as Blob,
@@ -139,7 +139,7 @@ const SESSIONS: string[] = [
   ...variants.map((v) => ({ ...base, ...v })),
   ...variants.map((v) => ({ ...(CREATION_SETTINGS as Blob), staffSignIn: true, ...v })),
   ...unreadable,
-  ...autoBlobs,
+  ...readsWithAuto,
 ].map((s) => (typeof s === 'string' ? s : JSON.stringify(s)));
 
 const overrideCases: (Blob | string)[] = [
@@ -250,16 +250,16 @@ describe('resolver parity with the pre-resolver settings', () => {
     expect(cases).toBe((PRESETS.length + 2) * overrideCases.length * ROWS.length);
   });
 
-  it('no longer locks on a stored `auto` itself (M5, intended); a required field with no value still does', () => {
+  it('no longer locks on a stored `auto` itself (M5, intended); a required field never stored still locks (unreadable cases)', () => {
     for (const blob of autoBlobs) expect(legacyEffective(session(JSON.stringify(blob)))).toBeNull();
     for (const blob of readsWithAuto) {
       const read = effectiveSessionSettings(session(JSON.stringify(blob)), null, BASELINE_DERIVE);
       expect(read).toEqual(legacyEffective(session(JSON.stringify(base))));
     }
-    for (const blob of locksWithAuto)
+    for (const blob of requiredWithAuto)
       expect(
         effectiveSessionSettings(session(JSON.stringify(blob)), null, BASELINE_DERIVE),
-      ).toBeNull();
+      ).not.toBeNull();
     const d = { ...ROWS[0], overrides: '{"showPhoto":"auto"}', settings: DEVICE_SETTINGS[0] };
     expect(legacyEffective(session(JSON.stringify(base)), d as ScanningDeviceRow)).toBeNull();
     expect(
@@ -275,5 +275,39 @@ describe('resolver parity with the pre-resolver settings', () => {
     expect(PRESETS.length).toBeGreaterThan(5);
     for (const key of ARRANGEMENT_KEYS)
       expect(devices.some((d) => d.overrides.includes(`"${key}"`))).toBe(true);
+  });
+});
+
+describe('deliberate differences once derivation is live (P1-e)', () => {
+  const staffed: DeriveContext = {
+    derived: deriveAll({
+      ...BASELINE_INPUT,
+      plan: { ...BASELINE_INPUT.plan, staff: true },
+      door: { ...BASELINE_INPUT.door, staffWithPins: 2 },
+    }),
+    facts: { boundManager: false },
+  };
+  const { staffSignIn: _unset, ...sparse } = DEFAULT_SETTINGS;
+  const read = (blob: object, derive: DeriveContext) =>
+    effectiveSessionSettings(session(JSON.stringify({ ...sparse, ...blob })), null, derive);
+
+  it('turns sign-in on for a door with staff that sets none (derived)', () => {
+    expect(read({ staffSignIn: 'auto' }, BASELINE_DERIVE)?.staffSignIn).toBe(false);
+    expect(read({ staffSignIn: 'auto' }, staffed)?.staffSignIn).toBe(true);
+  });
+
+  it('keeps sign-in on over a stored false while staff exist: only the org loosens it (D13)', () => {
+    expect(read({ staffSignIn: false }, staffed)?.staffSignIn).toBe(true);
+  });
+
+  it("reads a stored 'auto' as unset instead of locking the door", () => {
+    expect(read({ staffSignIn: 'auto' }, staffed)).toMatchObject({
+      staffSignIn: true,
+    });
+  });
+
+  it("a manager's own device skips sign-in unless the org forces it", () => {
+    const bound: DeriveContext = { ...staffed, facts: { boundManager: true } };
+    expect(read({ staffSignIn: 'auto' }, bound)?.staffSignIn).toBe(false);
   });
 });

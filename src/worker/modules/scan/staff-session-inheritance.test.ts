@@ -11,7 +11,7 @@ const fixture = staffSessionFixture();
 beforeAll(fixture.setup);
 
 describe('shared scanning session settings', () => {
-  it('uses inherited sign-in and clears stale privilege after the parent switches it off', async () => {
+  it('uses inherited sign-in and keeps it when a door stores false while staff exist', async () => {
     const {
       kit,
       fake,
@@ -23,7 +23,6 @@ describe('shared scanning session settings', () => {
       signOut,
       action,
       binding,
-      problem,
       staffHash,
     } = fixture;
     const manager = await makeScanStaff(kit.fx, {
@@ -127,41 +126,20 @@ describe('shared scanning session settings', () => {
     expect((await binding(scanner.id)).staffId).toBe(manager.id);
     expect(await binding(neighbor.id)).toEqual(other);
 
-    // The first ordinary read clears the no-longer-allowed binding and still returns
-    // the exact linked workspace rather than rejecting its own new device revision.
-    const cleared = await session(
+    // D13: a door cannot loosen sign-in while staff with PINs exist, so the stored false does not
+    // switch it off and the binding stands.
+    const kept = await session(
       await getSession(scanner.headers),
       manager.pin,
       await staffHash(manager),
     );
-    expect(cleared).toMatchObject({
+    expect(kept).toMatchObject({
       state: 'ready',
-      staff: null,
-      scanner: { settings: { staffSignIn: false, roleWithoutSignIn: 'door' } },
+      scanner: { settings: { staffSignIn: true, roleWithoutSignIn: 'door' } },
       event: { id: event.id },
-      templates: [{ id: deskTemplate }],
       workspace: { session: { id: parent.id } },
     });
-    expect(await binding(scanner.id)).toEqual({
-      staffId: null,
-      staffSince: null,
-      staffSeenAt: null,
-    });
+    expect((await binding(scanner.id)).staffId).toBe(manager.id);
     expect(await binding(neighbor.id)).toEqual(other);
-    await problem(
-      await signIn(scanner.headers, manager),
-      403,
-      'STAFF_SIGN_IN_DISABLED',
-      manager.pin,
-    );
-    const restricted = await action(scanner.headers, await kit.scanPass(deskTemplate));
-    expect(restricted.status).toBe(200);
-    expect(await restricted.json()).toMatchObject({ kind: 'heads_up', reason: 'needs_approval' });
-    expect((await session(await getSession(neighbor.headers), manager.pin)).staff).toBeNull();
-    expect(await binding(neighbor.id)).toEqual({
-      staffId: null,
-      staffSince: null,
-      staffSeenAt: null,
-    });
   });
 });

@@ -1,4 +1,5 @@
 import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import { AUTO } from '../../../shared/contracts/scanning-sessions-doors.ts';
 import { FIELD_KEYS, SCAN_FIELDS } from '../../../shared/scan-field-orders.ts';
 import { type RawSettings, resolve, withoutAuto } from '../../../shared/scan-resolve.ts';
 
@@ -42,6 +43,21 @@ export function resolveScannerSettings(
   // A stored `auto` reads as unset (derive here), so it neither locks the read nor reaches the parse.
   const sessionRaw: RawSettings = isRecord(session) ? withoutAuto(session) : {};
   const merged: Record<string, unknown> = { ...sessionRaw, ...device?.parsed };
+  // A required field the session stored as `auto` takes its derived value, so it neither locks the read nor fails the parse. A field never stored still locks.
+  for (const key of FIELD_KEYS) {
+    const { stored, replacesGroup } = SCAN_FIELDS[key];
+    const [path] = stored;
+    const value = derive.derived[key].value;
+    if (
+      path &&
+      !replacesGroup &&
+      isRecord(session) &&
+      session[path] === AUTO &&
+      merged[path] === undefined &&
+      value !== undefined
+    )
+      merged[path] = value;
+  }
   // A level this build cannot read is locked as a whole, never resolved around.
   if (!ScannerSettingsSchema.safeParse(merged).success) return null;
   // A device's `display` replaces the session's whole object, as before the resolver.

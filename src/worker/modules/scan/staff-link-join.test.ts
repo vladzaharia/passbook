@@ -224,15 +224,13 @@ describe('joining as linked staff', () => {
     expect((await join()).status).toBe(404);
   });
 
-  it('refuses a session without staff sign-in', async () => {
+  it('a stored false does not turn sign-in off while staff exist (D13)', async () => {
     await run(
       kit.env.DB,
       "UPDATE scanning_sessions SET settings = json_set(settings, '$.staffSignIn', json('false')) WHERE id = ?",
       [sessionId],
     );
-    const res = await join();
-    expect(res.status).toBe(409);
-    expect(await code(res)).toBe('SCAN_STAFF_SIGN_IN_OFF');
+    expect((await join()).status).toBe(200);
   });
 
   it('rate limits per person', async () => {
