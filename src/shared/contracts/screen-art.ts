@@ -94,8 +94,8 @@ export type ScreenArtErrorCode = z.infer<typeof ScreenArtErrorCodeSchema>;
 function uploadFactsOf(kind: ScreenArtKind) {
   const limits = SCREEN_ART_LIMITS[kind];
   const mimeTypes = limits.mimeTypes as readonly string[];
-  const longMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minLongSide : limits.minSide;
-  const shortMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minShortSide : limits.minSide;
+  const longMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minLongSide : SCREEN_ART_LIMITS.mark.minSide;
+  const shortMin = kind === 'poster' ? SCREEN_ART_LIMITS.poster.minShortSide : SCREEN_ART_LIMITS.mark.minSide;
   const maxPixels = limits.maxPixels;
   const side = z.number().int('IMAGE_INVALID').max(limits.maxSide, 'IMAGE_SIZE');
   return z

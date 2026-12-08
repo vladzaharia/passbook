@@ -262,7 +262,7 @@ export const CustomerDisplaySettingsSchema = z
       .array(ScreenModuleSchema)
       .max(MAX_SCREEN_MODULES)
       .refine(uniqueKinds, 'Use each module once.'),
-    posters: PostersSchema.refine((value) => value === undefined, 'Posters are not available yet.'),
+    posters: PostersSchema.refine((value): boolean => value === undefined, 'Posters are not available yet.'),
     verdict: VerdictSettingsSchema,
     /** Backlight levels and sleep hours (G15). Console only; the shell never reads it. */
     brightness: BrightnessSettingsSchema,
