@@ -131,6 +131,12 @@ describe('org sign-on domain check', () => {
       "SELECT verified_at FROM org_sso_domains WHERE id = 'dom3'",
     );
     expect(third?.verified_at).not.toBeNull();
+    // The refused domain is stamped, so it waits its interval instead of heading every batch.
+    const held = await first<{ last_checked_at: number }>(
+      h.env.DB,
+      "SELECT last_checked_at FROM org_sso_domains WHERE id = 'dom'",
+    );
+    expect(held?.last_checked_at).toBeGreaterThan(1);
   });
 });
 

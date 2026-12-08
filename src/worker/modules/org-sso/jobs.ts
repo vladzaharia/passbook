@@ -21,6 +21,10 @@ export async function checkOrgSsoDomains(ctx: ServiceContext): Promise<void> {
     } catch (e) {
       const code = e instanceof AppError ? e.code : 'ORG_SSO_JOB_FAILED';
       ctx.log.error('org_sso.domain_check', { orgId: d.org_id, code });
+      // Stamp the failed row so it waits its interval; unstamped it would head every batch and starve the rest.
+      await repo.markDomainChecked(ctx.env.DB, d.id, ctx.clock.now(), true).catch(() => {
+        ctx.log.error('org_sso.domain_stamp', { orgId: d.org_id, code: 'ORG_SSO_STAMP_FAILED' });
+      });
     }
   }
   for (const orgId of orgs) {
