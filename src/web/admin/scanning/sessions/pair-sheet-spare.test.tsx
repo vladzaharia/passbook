@@ -15,6 +15,7 @@ const spare = Object.assign(structuredClone(managedSession.devices[0]) as Scanni
   paired: false,
   revoked: false,
   signIn: 'paired' as const,
+  type: 'scanner' as const,
 });
 
 function setup() {

@@ -1,6 +1,8 @@
 import { Barcode, Monitor, Smartphone, TabletSmartphone } from 'lucide-react';
 import { useState } from 'react';
+import type { EntitlementKey } from '@/shared/contracts/entitlements/registry.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { firstPlan } from '@/web/ui/included-gate.tsx';
 import { AddRow, ChoiceGroup, LimitMeter, RepeatCard, SegmentedControl } from '@/web/ui/index.ts';
 import {
   type DeviceDraft,
@@ -20,6 +22,10 @@ const ICON = {
   customer: Monitor,
   barcode: Barcode,
 } as const satisfies Record<Layout, unknown>;
+const GATE_KEY: Partial<Record<Layout, EntitlementKey>> = {
+  operator: 'scanning.desk',
+  customer: 'scanning.display',
+};
 const LAYOUTS = (Object.keys(LAYOUT_LABEL) as Layout[]).map((value) => ({
   value,
   label: LAYOUT_LABEL[value],
@@ -33,6 +39,8 @@ function Device({
   derived,
   open,
   layout,
+  href,
+  canManage,
   onToggle,
   onChange,
   onRemove,
@@ -44,6 +52,8 @@ function Device({
   derived: Direction;
   open: boolean;
   layout: (layout: Layout) => boolean;
+  href: string;
+  canManage: boolean;
   onToggle: () => void;
   onChange: (d: DeviceDraft) => void;
   onRemove: (() => void) | undefined;
@@ -67,7 +77,14 @@ function Device({
         columns={2}
         value={device.layout}
         sections={[
-          { options: LAYOUTS.filter((o) => layout(o.value) || o.value === device.layout) },
+          {
+            // A layout the plan lacks stays in view, gated with the plan that includes it.
+            options: LAYOUTS.map((o) => {
+              const key = GATE_KEY[o.value];
+              const plan = key && !layout(o.value) ? firstPlan(key) : undefined;
+              return plan ? { ...o, gate: { plan, href, canManage } } : o;
+            }),
+          },
         ]}
         onChange={(layout) =>
           // A barcode reader cannot tell in from out.
@@ -139,6 +156,8 @@ export function DevicesStep({
           derived={directions[i] ?? 'in'}
           open={open === d.id}
           layout={layout}
+          href={`/admin/o/${orgId}/plan`}
+          canManage={canManage}
           onToggle={() => setOpen(open === d.id ? undefined : d.id)}
           onChange={(next) =>
             set({ devices: draft.devices.map((x) => (x.id === d.id ? next : x)) })

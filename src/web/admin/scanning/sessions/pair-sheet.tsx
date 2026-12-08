@@ -25,10 +25,13 @@ interface Live extends Row {
   /** A row the session already had: closing the sheet leaves it, only its code goes. */
   spare?: boolean;
 }
-const isSpare = (d: ScanningDevice) => !d.paired && !d.revoked && d.signIn === 'paired';
+// Only a Scanner row: a phone scanned here must not become a planned Operator, Customer or Kiosk.
+const isSpare = (d: ScanningDevice) =>
+  !d.paired && !d.revoked && d.signIn === 'paired' && d.type === 'scanner';
 /**
  * One live QR for a session. When a device pairs, the next row and a fresh code take its place.
- * At most one unpaired row exists; closing the sheet revokes it.
+ * At most one unpaired row exists. Closing the sheet revokes a row it created; a row the session
+ * already had stays, and its code runs out on its own (no endpoint drops a code alone).
  */
 export function PairSheet({
   sessionId,
@@ -45,7 +48,9 @@ export function PairSheet({
   const add = useAddSessionDevice(sessionId);
   const refresh = useRefreshSessions();
   const revoke = useRevokeDeviceById();
-  const [current, setCurrent] = useState<(Row & { pairing: Pairing | null }) | null>(null);
+  const [current, setCurrent] = useState<
+    (Row & { pairing: Pairing | null; spare?: boolean }) | null
+  >(null);
   const [target, setTarget] = useState<ScanningDevice>();
   const targetRef = useRef(target);
   targetRef.current = target;
@@ -56,7 +61,7 @@ export function PairSheet({
   const closed = useRef(false);
   const live = useRef<string | null>(null);
   const row = useRef<Live | null>(null);
-  // Unpaired rows of the session already shown or paired here: each takes one code at a time.
+  // Every row this sheet showed, created or paired, or failed to mint on: never picked as a spare.
   const taken = useRef(new Set<string>());
   const [restore, setRestore] = useState<ScanningDevice>();
 
@@ -82,26 +87,28 @@ export function PairSheet({
           ? undefined
           : session?.devices.find((d) => isSpare(d) && !taken.current.has(d.id));
         if (spare) taken.current.add(spare.id);
-        let made: { id: string; name: string; pairing: Pairing | null };
-        try {
-          made =
-            old && session
-              ? await replacement(session, old)
-              : spare
-                ? { id: spare.id, name: spare.name, pairing: await mintPairing(spare.id) }
-                : await add.mutateAsync({ surface: 'phone' });
-        } catch (cause) {
-          if (spare) taken.current.delete(spare.id);
-          throw cause;
-        }
+        // A spare that fails to mint stays in `taken`: a retry moves on to the next row or creates.
+        const made: { id: string; name: string; pairing: Pairing | null } =
+          old && session
+            ? await replacement(session, old)
+            : spare
+              ? { id: spare.id, name: spare.name, pairing: await mintPairing(spare.id) }
+              : await add.mutateAsync({ surface: 'phone' });
         if (closed.current || no !== pickNo.current) {
+          // Never shown: a spare may be offered again, a created row goes.
           if (spare) taken.current.delete(spare.id);
           else await revoke.mutateAsync(made.id).catch(() => undefined);
           return;
         }
+        taken.current.add(made.id);
         live.current = made.id;
         row.current = { id: made.id, name: made.name, old, ...(spare ? { spare: true } : {}) };
-        setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
+        setCurrent({
+          id: made.id,
+          name: made.name,
+          pairing: made.pairing,
+          ...(spare ? { spare: true } : {}),
+        });
       } catch (cause) {
         const old = targetRef.current;
         if (old && isApiError(cause) && cause.code === 'SCANNER_NOT_FOUND') {
@@ -185,10 +192,7 @@ export function PairSheet({
         settle(id, done, again);
         return;
       }
-      if (done?.spare) {
-        taken.current.delete(id);
-        return;
-      }
+      if (done?.spare) return;
       await revoke
         .mutateAsync(id)
         .catch((cause: unknown) =>
@@ -261,7 +265,7 @@ export function PairSheet({
               mint={target ? { replaces: target.id } : undefined}
               device={{
                 id: current.id,
-                name: target?.name ?? 'Next device',
+                name: target?.name ?? (current.spare ? current.name : 'Next device'),
                 pairing: current.pairing,
               }}
               onPaired={onPaired}
