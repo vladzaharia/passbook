@@ -1764,6 +1764,59 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.sso.disable", "POST", "/api/v1/orgs/id1/sso/disable", false,
+		"", `{"config":{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0},"revoked":{"apiKeys":0,"cli":0,"workbench":0,"sessions":0}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Disable(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.enable", "POST", "/api/v1/orgs/id1/sso/enable", false,
+		"", `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Enable(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.enforce", "POST", "/api/v1/orgs/id1/sso/enforce", false,
+		"", `{"config":{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0},"revoked":{"apiKeys":0,"cli":0,"workbench":0,"sessions":0}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Enforce(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.exemptions.list", "GET", "/api/v1/orgs/id1/sso/exemptions", false,
+		"", `{"exemptions":[{"userId":"x","name":"x","email":"x","createdAt":0,"createdBy":"x"}],"limit":2}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Exemptions.List(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.exemptions.create", "POST", "/api/v1/orgs/id1/sso/exemptions", false,
+		`{"userId":"x"}`, `{"exemptions":[{"userId":"x","name":"x","email":"x","createdAt":0,"createdBy":"x"}],"limit":2}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b OrgsSsoExemptionsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Orgs.Sso.Exemptions.Create(ctx, "id1", &b)
+		},
+	},
+	{
+		"orgs.sso.exemptions.revoke", "DELETE", "/api/v1/orgs/id1/sso/exemptions/id2", false,
+		"", `{"exemptions":[{"userId":"x","name":"x","email":"x","createdAt":0,"createdBy":"x"}],"limit":2}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Exemptions.Revoke(ctx, "id1", "id2")
+		},
+	},
+	{
+		"orgs.sso.unenforce", "POST", "/api/v1/orgs/id1/sso/unenforce", false,
+		"", `{"config":{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0},"revoked":{"apiKeys":0,"cli":0,"workbench":0,"sessions":0}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Unenforce(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

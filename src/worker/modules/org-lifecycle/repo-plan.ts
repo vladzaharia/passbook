@@ -201,6 +201,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   },
   inOrg('org_scim_links'),
   inOrg('org_scim_tokens'),
+  inOrg('org_sso_exemption_uses'),
+  inOrg('org_sso_exemptions'),
   inOrg('org_sso_domains'),
   inOrg('org_sso_configs'),
   inOrg('org_memberships'),

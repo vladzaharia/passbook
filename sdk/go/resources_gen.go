@@ -3917,13 +3917,52 @@ func (r *OrgsScimTokenResource) Revoke(ctx context.Context, id string, opts ...R
 	return &out, nil
 }
 
-type OrgsSsoResource struct {
+type OrgsSsoExemptionsResource struct {
 	c *core
+}
+
+func newOrgsSsoExemptionsResource(c *core) *OrgsSsoExemptionsResource {
+	return &OrgsSsoExemptionsResource{
+		c: c,
+	}
+}
+
+// Create Exempt an org admin from enforced org sign-on. At most two; each use is audited and mailed. `POST /api/v1/orgs/{id}/sso/exemptions`
+func (r *OrgsSsoExemptionsResource) Create(ctx context.Context, id string, body *OrgsSsoExemptionsCreateBody, opts ...RequestOption) (*OrgsSsoExemptionsCreateResult, error) {
+	var out OrgsSsoExemptionsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/exemptions", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List the org admins who can still sign in through Polaris ID when org sign-on is enforced. `GET /api/v1/orgs/{id}/sso/exemptions`
+func (r *OrgsSsoExemptionsResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoExemptionsListResult, error) {
+	var out OrgsSsoExemptionsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/exemptions"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Revoke Remove an org admin's exemption. `DELETE /api/v1/orgs/{id}/sso/exemptions/{userId}`
+func (r *OrgsSsoExemptionsResource) Revoke(ctx context.Context, id string, userId string, opts ...RequestOption) (*OrgsSsoExemptionsRevokeResult, error) {
+	var out OrgsSsoExemptionsRevokeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/exemptions/" + pathEscape(userId)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type OrgsSsoResource struct {
+	c          *core
+	Exemptions *OrgsSsoExemptionsResource
 }
 
 func newOrgsSsoResource(c *core) *OrgsSsoResource {
 	return &OrgsSsoResource{
-		c: c,
+		c:          c,
+		Exemptions: newOrgsSsoExemptionsResource(c),
 	}
 }
 
@@ -3936,10 +3975,46 @@ func (r *OrgsSsoResource) Check(ctx context.Context, id string, opts ...RequestO
 	return &out, nil
 }
 
+// Disable Turn org sign-on off. Ends its sessions; the config stays, tested. `POST /api/v1/orgs/{id}/sso/disable`
+func (r *OrgsSsoResource) Disable(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoDisableResult, error) {
+	var out OrgsSsoDisableResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/disable"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Enable Turn org sign-on on after a passing test. Polaris ID and email sign-in keep working. `POST /api/v1/orgs/{id}/sso/enable`
+func (r *OrgsSsoResource) Enable(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoEnableResult, error) {
+	var out OrgsSsoEnableResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/enable"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Enforce Make org sign-on the only way in. Needs a test newer than the last change. Ends members' personal and member keys, Workbench member tokens and CLI tokens, except exempt admins'; org integration keys stay. Returns the counts. `POST /api/v1/orgs/{id}/sso/enforce`
+func (r *OrgsSsoResource) Enforce(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoEnforceResult, error) {
+	var out OrgsSsoEnforceResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/enforce"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`
 func (r *OrgsSsoResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoRetrieveResult, error) {
 	var out OrgsSsoRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/sso"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Unenforce Let Polaris ID and email sign-in work again. Ends the org sign-on sessions. `POST /api/v1/orgs/{id}/sso/unenforce`
+func (r *OrgsSsoResource) Unenforce(ctx context.Context, id string, opts ...RequestOption) (*OrgsSsoUnenforceResult, error) {
+	var out OrgsSsoUnenforceResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/sso/unenforce"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

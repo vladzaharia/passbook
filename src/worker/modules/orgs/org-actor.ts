@@ -1,4 +1,5 @@
 import type { SessionAuth } from '../../platform/auth-types.ts';
+import type { FenceSession } from '../org-sso/fence.ts';
 
 /**
  * Who asks the org access choke points (`getOrgAccess`, `requireOrgCapability`, `listMyOrgMemberships`).
@@ -16,6 +17,8 @@ export interface OrgActor {
   readonly scopeOrg: string | null;
   /** The request's record of whether the acted-on org was checked (`fenceOrgSessions`); shared by its copies. */
   readonly check?: { done: boolean };
+  /** The request's session, for the enforce fence: an enforced org does not exist for a session that is not org sign-on. */
+  readonly session?: FenceSession;
 }
 
 export const OrgActor = {
@@ -24,5 +27,14 @@ export const OrgActor = {
 
 /** The actor for a request's session: its `scopeOrg` and check record come from the resolved principal. */
 export function orgActorOf(auth: SessionAuth): OrgActor {
-  return { userId: auth.userId, scopeOrg: auth.scopeOrg ?? null, check: auth.orgCheck } as OrgActor;
+  return {
+    userId: auth.userId,
+    scopeOrg: auth.scopeOrg ?? null,
+    check: auth.orgCheck,
+    session: {
+      amr: auth.amr,
+      platformAdmin: auth.roles.includes('admin'),
+      idHash: auth.sessionId,
+    },
+  } as OrgActor;
 }

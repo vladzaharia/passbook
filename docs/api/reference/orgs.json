@@ -414,7 +414,7 @@
       "domains": [
         {
           "domain": "example.com",
-          "recordName": "Northwind Climbing",
+          "recordName": "_passbook-verify.example.com",
           "recordValue": "passbook-verify=k3v9q2x7m1",
           "verifiedAt": 1795570500000,
           "lastCheckedAt": 1795570500000,
@@ -443,7 +443,7 @@
       "domains": [
         {
           "domain": "example.com",
-          "recordName": "Northwind Climbing",
+          "recordName": "_passbook-verify.example.com",
           "recordValue": "passbook-verify=k3v9q2x7m1",
           "verifiedAt": 1795570500000,
           "lastCheckedAt": 1795570500000,
@@ -458,6 +458,163 @@
     "response": {
       "checked": 4,
       "current": 16
+    }
+  },
+  "orgs.enableOrgSso": {
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "state": "tested",
+      "issuer": "https://id.example.com",
+      "clientId": "0193a1b2-7c00-7000-8000-a85e481db216",
+      "secretSet": true,
+      "version": 3,
+      "testedAt": 1795570500000,
+      "domains": [
+        {
+          "domain": "example.com",
+          "recordName": "_passbook-verify.example.com",
+          "recordValue": "passbook-verify=k3v9q2x7m1",
+          "verifiedAt": 1795570500000,
+          "lastCheckedAt": 1795570500000,
+          "state": "current"
+        }
+      ],
+      "updatedAt": 1795399200000
+    }
+  },
+  "orgs.enforceOrgSso": {
+    "response": {
+      "config": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "state": "tested",
+        "issuer": "https://id.example.com",
+        "clientId": "0193a1b2-7c00-7000-8000-9f83a5c5ca5a",
+        "secretSet": true,
+        "version": 3,
+        "testedAt": 1795570500000,
+        "domains": [
+          {
+            "domain": "example.com",
+            "recordName": "_passbook-verify.example.com",
+            "recordValue": "passbook-verify=k3v9q2x7m1",
+            "verifiedAt": 1795570500000,
+            "lastCheckedAt": 1795570500000,
+            "state": "current"
+          }
+        ],
+        "updatedAt": 1795399200000
+      },
+      "revoked": {
+        "apiKeys": 31,
+        "cli": 27,
+        "workbench": 28,
+        "sessions": 34
+      }
+    }
+  },
+  "orgs.unenforceOrgSso": {
+    "response": {
+      "config": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "state": "tested",
+        "issuer": "https://id.example.com",
+        "clientId": "0193a1b2-7c00-7000-8000-ccc2a3432f97",
+        "secretSet": true,
+        "version": 3,
+        "testedAt": 1795570500000,
+        "domains": [
+          {
+            "domain": "example.com",
+            "recordName": "_passbook-verify.example.com",
+            "recordValue": "passbook-verify=k3v9q2x7m1",
+            "verifiedAt": 1795570500000,
+            "lastCheckedAt": 1795570500000,
+            "state": "current"
+          }
+        ],
+        "updatedAt": 1795399200000
+      },
+      "revoked": {
+        "apiKeys": 31,
+        "cli": 27,
+        "workbench": 28,
+        "sessions": 34
+      }
+    }
+  },
+  "orgs.disableOrgSso": {
+    "response": {
+      "config": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "state": "tested",
+        "issuer": "https://id.example.com",
+        "clientId": "0193a1b2-7c00-7000-8000-63ea5011cb28",
+        "secretSet": true,
+        "version": 3,
+        "testedAt": 1795570500000,
+        "domains": [
+          {
+            "domain": "example.com",
+            "recordName": "_passbook-verify.example.com",
+            "recordValue": "passbook-verify=k3v9q2x7m1",
+            "verifiedAt": 1795570500000,
+            "lastCheckedAt": 1795570500000,
+            "state": "current"
+          }
+        ],
+        "updatedAt": 1795399200000
+      },
+      "revoked": {
+        "apiKeys": 31,
+        "cli": 27,
+        "workbench": 28,
+        "sessions": 34
+      }
+    }
+  },
+  "orgs.listOrgSsoExemptions": {
+    "response": {
+      "exemptions": [
+        {
+          "userId": "0193a1b2-7c00-7000-8000-000000000011",
+          "name": "Northwind Climbing",
+          "email": "ada@example.com",
+          "createdAt": 1794362400000,
+          "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+        }
+      ],
+      "limit": 2
+    }
+  },
+  "orgs.addOrgSsoExemption": {
+    "request": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011"
+    },
+    "response": {
+      "exemptions": [
+        {
+          "userId": "0193a1b2-7c00-7000-8000-000000000011",
+          "name": "Northwind Climbing",
+          "email": "ada@example.com",
+          "createdAt": 1794362400000,
+          "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+        }
+      ],
+      "limit": 2
+    }
+  },
+  "orgs.removeOrgSsoExemption": {
+    "response": {
+      "exemptions": [
+        {
+          "userId": "0193a1b2-7c00-7000-8000-000000000011",
+          "name": "Northwind Climbing",
+          "email": "ada@example.com",
+          "createdAt": 1794362400000,
+          "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+        }
+      ],
+      "limit": 2
     }
   }
 }

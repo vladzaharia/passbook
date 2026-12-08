@@ -23,5 +23,30 @@
     "response": {
       "revoked": 33
     }
+  },
+  "platform.suspendOrgSso": {
+    "request": {
+      "reason": "Unexpected role changes in Polaris ID."
+    },
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "state": "tested",
+      "issuer": "https://id.example.com",
+      "clientId": "0193a1b2-7c00-7000-8000-28ff0b4b98b5",
+      "secretSet": true,
+      "version": 3,
+      "testedAt": 1795570500000,
+      "domains": [
+        {
+          "domain": "example.com",
+          "recordName": "_passbook-verify.example.com",
+          "recordValue": "passbook-verify=k3v9q2x7m1",
+          "verifiedAt": 1795570500000,
+          "lastCheckedAt": 1795570500000,
+          "state": "current"
+        }
+      ],
+      "updatedAt": 1795399200000
+    }
   }
 }

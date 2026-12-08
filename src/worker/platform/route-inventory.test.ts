@@ -650,6 +650,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/users/:id/platform-admin',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',
+  // R2b2b: suspends an org's sign-on; a platform admin with a fresh sign-in.
+  'POST /api/v1/platform/orgs/:id/sso/suspend',
   // Deciding who may join PassBook: a person's call with a fresh sign-in.
   'DELETE /api/v1/platform/access-requests/:id',
   'POST /api/v1/platform/access-requests/:id/decline',

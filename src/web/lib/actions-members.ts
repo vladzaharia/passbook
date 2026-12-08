@@ -32,6 +32,8 @@ export const MEMBER_ACTIONS = {
   'org_sso.config_changed': a('Org sign-on changed', KeyRound, 'warning'),
   'org_sso.domain_suspended': a('Org sign-on domain suspended', ShieldX, 'warning'),
   'org_sso.suspended': a('Org sign-on suspended', ShieldX, 'danger'),
+  'org_sso.platform_suspended': a('Org sign-on suspended by PassBook', ShieldX, 'danger'),
+  'org_sso.exemption_used': a('Org sign-on exemption used', KeyRound, 'warning'),
   'org_scim_link.match': a('Team sync linked an existing member', Link2, 'info'),
   'org_membership.create': a('Member joined', UserCheck, 'success'),
   'org_membership.revoke': a('Member removed', UserMinus, 'warning'),

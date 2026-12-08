@@ -1137,9 +1137,38 @@ __all__ = [
     "OrgsScimTokenRevokeResult",
     "OrgsSsoCheckResponse",
     "OrgsSsoCheckResult",
+    "OrgsSsoDisableResponse",
+    "OrgsSsoDisableResponseConfig",
+    "OrgsSsoDisableResponseConfigDomainsItem",
+    "OrgsSsoDisableResponseRevoked",
+    "OrgsSsoDisableResult",
+    "OrgsSsoEnableResponse",
+    "OrgsSsoEnableResponseDomainsItem",
+    "OrgsSsoEnableResult",
+    "OrgsSsoEnforceResponse",
+    "OrgsSsoEnforceResponseConfig",
+    "OrgsSsoEnforceResponseConfigDomainsItem",
+    "OrgsSsoEnforceResponseRevoked",
+    "OrgsSsoEnforceResult",
+    "OrgsSsoExemptionsCreateBody",
+    "OrgsSsoExemptionsCreateParams",
+    "OrgsSsoExemptionsCreateResponse",
+    "OrgsSsoExemptionsCreateResponseExemptionsItem",
+    "OrgsSsoExemptionsCreateResult",
+    "OrgsSsoExemptionsListResponse",
+    "OrgsSsoExemptionsListResponseExemptionsItem",
+    "OrgsSsoExemptionsListResult",
+    "OrgsSsoExemptionsRevokeResponse",
+    "OrgsSsoExemptionsRevokeResponseExemptionsItem",
+    "OrgsSsoExemptionsRevokeResult",
     "OrgsSsoRetrieveResponse",
     "OrgsSsoRetrieveResponseDomainsItem",
     "OrgsSsoRetrieveResult",
+    "OrgsSsoUnenforceResponse",
+    "OrgsSsoUnenforceResponseConfig",
+    "OrgsSsoUnenforceResponseConfigDomainsItem",
+    "OrgsSsoUnenforceResponseRevoked",
+    "OrgsSsoUnenforceResult",
     "OrgsSsoUpdateBody",
     "OrgsSsoUpdateParams",
     "OrgsSsoUpdateResponse",
@@ -2431,6 +2460,9 @@ __all__ = [
     "PlatformOrgsSetStatusResponse",
     "PlatformOrgsSetStatusResponseCounts",
     "PlatformOrgsSetStatusResult",
+    "PlatformOrgsSuspendSsoParams",
+    "PlatformOrgsSuspendSsoResponse",
+    "PlatformOrgsSuspendSsoResponseDomainsItem",
     "PlatformOrgsUsageRetrieveDailyResponse",
     "PlatformOrgsUsageRetrieveDailyResponseDaysItem",
     "PlatformOrgsUsageRetrieveDailyResult",
@@ -11273,6 +11305,119 @@ class OrgsSsoCheckResponse(_Model):
     checked: int
     current: int
 
+class OrgsSsoDisableResponse(_Model):
+    config: OrgsSsoDisableResponseConfig
+    revoked: OrgsSsoDisableResponseRevoked
+
+class OrgsSsoDisableResponseConfig(_Model):
+    orgId: str
+    state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
+    issuer: str
+    clientId: str
+    secretSet: _Literal[True]
+    version: int
+    testedAt: int | None
+    domains: _List[OrgsSsoDisableResponseConfigDomainsItem]
+    updatedAt: int
+
+class OrgsSsoDisableResponseConfigDomainsItem(_Model):
+    domain: str
+    recordName: str
+    recordValue: str
+    verifiedAt: int | None
+    lastCheckedAt: int | None
+    state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoDisableResponseRevoked(_Model):
+    apiKeys: int
+    cli: int
+    workbench: int
+    sessions: int
+
+class OrgsSsoEnableResponse(_Model):
+    orgId: str
+    state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
+    issuer: str
+    clientId: str
+    secretSet: _Literal[True]
+    version: int
+    testedAt: int | None
+    domains: _List[OrgsSsoEnableResponseDomainsItem]
+    updatedAt: int
+
+class OrgsSsoEnableResponseDomainsItem(_Model):
+    domain: str
+    recordName: str
+    recordValue: str
+    verifiedAt: int | None
+    lastCheckedAt: int | None
+    state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoEnforceResponse(_Model):
+    config: OrgsSsoEnforceResponseConfig
+    revoked: OrgsSsoEnforceResponseRevoked
+
+class OrgsSsoEnforceResponseConfig(_Model):
+    orgId: str
+    state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
+    issuer: str
+    clientId: str
+    secretSet: _Literal[True]
+    version: int
+    testedAt: int | None
+    domains: _List[OrgsSsoEnforceResponseConfigDomainsItem]
+    updatedAt: int
+
+class OrgsSsoEnforceResponseConfigDomainsItem(_Model):
+    domain: str
+    recordName: str
+    recordValue: str
+    verifiedAt: int | None
+    lastCheckedAt: int | None
+    state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoEnforceResponseRevoked(_Model):
+    apiKeys: int
+    cli: int
+    workbench: int
+    sessions: int
+
+class OrgsSsoExemptionsCreateParams(_Model):
+    userId: str
+
+class OrgsSsoExemptionsCreateResponse(_Model):
+    exemptions: _List[OrgsSsoExemptionsCreateResponseExemptionsItem]
+    limit: _Literal[2]
+
+class OrgsSsoExemptionsCreateResponseExemptionsItem(_Model):
+    userId: str
+    name: str | None
+    email: str
+    createdAt: int
+    createdBy: str
+
+class OrgsSsoExemptionsListResponse(_Model):
+    exemptions: _List[OrgsSsoExemptionsListResponseExemptionsItem]
+    limit: _Literal[2]
+
+class OrgsSsoExemptionsListResponseExemptionsItem(_Model):
+    userId: str
+    name: str | None
+    email: str
+    createdAt: int
+    createdBy: str
+
+class OrgsSsoExemptionsRevokeResponse(_Model):
+    exemptions: _List[OrgsSsoExemptionsRevokeResponseExemptionsItem]
+    limit: _Literal[2]
+
+class OrgsSsoExemptionsRevokeResponseExemptionsItem(_Model):
+    userId: str
+    name: str | None
+    email: str
+    createdAt: int
+    createdBy: str
+
 class OrgsSsoRetrieveResponse(_Model):
     orgId: str
     state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
@@ -11291,6 +11436,35 @@ class OrgsSsoRetrieveResponseDomainsItem(_Model):
     verifiedAt: int | None
     lastCheckedAt: int | None
     state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoUnenforceResponse(_Model):
+    config: OrgsSsoUnenforceResponseConfig
+    revoked: OrgsSsoUnenforceResponseRevoked
+
+class OrgsSsoUnenforceResponseConfig(_Model):
+    orgId: str
+    state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
+    issuer: str
+    clientId: str
+    secretSet: _Literal[True]
+    version: int
+    testedAt: int | None
+    domains: _List[OrgsSsoUnenforceResponseConfigDomainsItem]
+    updatedAt: int
+
+class OrgsSsoUnenforceResponseConfigDomainsItem(_Model):
+    domain: str
+    recordName: str
+    recordValue: str
+    verifiedAt: int | None
+    lastCheckedAt: int | None
+    state: _Literal["pending", "current", "stale", "suspended"] | str
+
+class OrgsSsoUnenforceResponseRevoked(_Model):
+    apiKeys: int
+    cli: int
+    workbench: int
+    sessions: int
 
 class OrgsSsoUpdateParams(_Model):
     issuer: str
@@ -19132,6 +19306,28 @@ class PlatformOrgsSetStatusResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsSuspendSsoParams(_Model):
+    reason: str
+
+class PlatformOrgsSuspendSsoResponse(_Model):
+    orgId: str
+    state: _Literal["draft", "tested", "enabled", "enforced", "suspended"] | str
+    issuer: str
+    clientId: str
+    secretSet: _Literal[True]
+    version: int
+    testedAt: int | None
+    domains: _List[PlatformOrgsSuspendSsoResponseDomainsItem]
+    updatedAt: int
+
+class PlatformOrgsSuspendSsoResponseDomainsItem(_Model):
+    domain: str
+    recordName: str
+    recordValue: str
+    verifiedAt: int | None
+    lastCheckedAt: int | None
+    state: _Literal["pending", "current", "stale", "suspended"] | str
 
 class PlatformOrgsUsageRetrieveDailyResponse(_Model):
     orgId: str
@@ -31278,7 +31474,23 @@ OrgsScimTokenRevokeResult = OrgsScimTokenRevokeResponse
 
 OrgsSsoCheckResult = OrgsSsoCheckResponse
 
+OrgsSsoDisableResult = OrgsSsoDisableResponse
+
+OrgsSsoEnableResult = OrgsSsoEnableResponse
+
+OrgsSsoEnforceResult = OrgsSsoEnforceResponse
+
+OrgsSsoExemptionsCreateBody = OrgsSsoExemptionsCreateParams
+
+OrgsSsoExemptionsCreateResult = OrgsSsoExemptionsCreateResponse
+
+OrgsSsoExemptionsListResult = OrgsSsoExemptionsListResponse
+
+OrgsSsoExemptionsRevokeResult = OrgsSsoExemptionsRevokeResponse
+
 OrgsSsoRetrieveResult = OrgsSsoRetrieveResponse
+
+OrgsSsoUnenforceResult = OrgsSsoUnenforceResponse
 
 OrgsSsoUpdateBody = OrgsSsoUpdateParams
 

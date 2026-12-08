@@ -8560,6 +8560,287 @@
   }
  },
  {
+  "id": "orgs.disableOrgSso",
+  "call": "orgs.sso.disable",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/disable",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "config": {
+    "orgId": "x",
+    "state": "draft",
+    "issuer": "x",
+    "clientId": "x",
+    "secretSet": true,
+    "version": 0,
+    "testedAt": 0,
+    "domains": [
+     {
+      "domain": "x",
+      "recordName": "x",
+      "recordValue": "x",
+      "verifiedAt": 0,
+      "lastCheckedAt": 0,
+      "state": "pending"
+     }
+    ],
+    "updatedAt": 0
+   },
+   "revoked": {
+    "apiKeys": 0,
+    "cli": 0,
+    "workbench": 0,
+    "sessions": 0
+   }
+  }
+ },
+ {
+  "id": "orgs.enableOrgSso",
+  "call": "orgs.sso.enable",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/enable",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "state": "draft",
+   "issuer": "x",
+   "clientId": "x",
+   "secretSet": true,
+   "version": 0,
+   "testedAt": 0,
+   "domains": [
+    {
+     "domain": "x",
+     "recordName": "x",
+     "recordValue": "x",
+     "verifiedAt": 0,
+     "lastCheckedAt": 0,
+     "state": "pending"
+    }
+   ],
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "orgs.enforceOrgSso",
+  "call": "orgs.sso.enforce",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/enforce",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "config": {
+    "orgId": "x",
+    "state": "draft",
+    "issuer": "x",
+    "clientId": "x",
+    "secretSet": true,
+    "version": 0,
+    "testedAt": 0,
+    "domains": [
+     {
+      "domain": "x",
+      "recordName": "x",
+      "recordValue": "x",
+      "verifiedAt": 0,
+      "lastCheckedAt": 0,
+      "state": "pending"
+     }
+    ],
+    "updatedAt": 0
+   },
+   "revoked": {
+    "apiKeys": 0,
+    "cli": 0,
+    "workbench": 0,
+    "sessions": 0
+   }
+  }
+ },
+ {
+  "id": "orgs.listOrgSsoExemptions",
+  "call": "orgs.sso.exemptions.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/sso/exemptions",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "exemptions": [
+    {
+     "userId": "x",
+     "name": "x",
+     "email": "x",
+     "createdAt": 0,
+     "createdBy": "x"
+    }
+   ],
+   "limit": 2
+  }
+ },
+ {
+  "id": "orgs.addOrgSsoExemption",
+  "call": "orgs.sso.exemptions.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/exemptions",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "userId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "exemptions": [
+    {
+     "userId": "x",
+     "name": "x",
+     "email": "x",
+     "createdAt": 0,
+     "createdBy": "x"
+    }
+   ],
+   "limit": 2
+  }
+ },
+ {
+  "id": "orgs.removeOrgSsoExemption",
+  "call": "orgs.sso.exemptions.revoke",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/sso/exemptions/{userId}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "userId",
+    "py": "user_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "exemptions": [
+    {
+     "userId": "x",
+     "name": "x",
+     "email": "x",
+     "createdAt": 0,
+     "createdBy": "x"
+    }
+   ],
+   "limit": 2
+  }
+ },
+ {
+  "id": "orgs.unenforceOrgSso",
+  "call": "orgs.sso.unenforce",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/unenforce",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "config": {
+    "orgId": "x",
+    "state": "draft",
+    "issuer": "x",
+    "clientId": "x",
+    "secretSet": true,
+    "version": 0,
+    "testedAt": 0,
+    "domains": [
+     {
+      "domain": "x",
+      "recordName": "x",
+      "recordValue": "x",
+      "verifiedAt": 0,
+      "lastCheckedAt": 0,
+      "state": "pending"
+     }
+    ],
+    "updatedAt": 0
+   },
+   "revoked": {
+    "apiKeys": 0,
+    "cli": 0,
+    "workbench": 0,
+    "sessions": 0
+   }
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,

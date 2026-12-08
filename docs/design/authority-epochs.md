@@ -599,6 +599,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **R2b1:** `org-sso/repo.ts` (unguarded tables: the org sign-on config and domain updates stamp `updated_at`; its session revocations are statements in `auth/repo-sessions.ts`)
 
+**R2b2b:** `org-sso/repo-enforce.ts` and `org-sso/repo-exemptions.ts` (unguarded tables: the config state moves stamp the version, not `updated_at`; the exemption rows and their first-use records are fence state; member keys are revoked through the authority grant)
+
 **SK4:** `scan/repo-training.ts` (unguarded table: practice progress upserts stamp `updated_at`; the version column is its CAS)
 
 **S1 (access requests):** `access-requests/{repo,repo-links,repo-submit,repo-retention}.ts` (no tenant and no grant principal: the public Request access form, a system retention job and platform-admin routes; unguarded table, its writes stamp `updated_at`)

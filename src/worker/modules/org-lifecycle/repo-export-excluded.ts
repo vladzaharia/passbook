@@ -277,6 +277,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   org_scim_links: 'mirror of the identity directory: the next sync from the directory rebuilds it',
   org_scim_tokens: SEALED,
   org_sso_configs: SEALED,
+  org_sso_exemption_uses: BOOKKEEPING,
+  org_sso_exemptions: 'break-glass admins of the org sign-on: set again by an org admin',
   org_sso_domains: 'verification state of the domains: the next DNS check rebuilds it',
   webhook_events: BOOKKEEPING,
   workflow_release_snapshot_sets: BOOKKEEPING,

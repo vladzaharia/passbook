@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/orgs/{id}/sso/exemptions/{userId} new operation",
+      "class": "additive",
+      "operationId": "orgs.removeOrgSsoExemption",
+      "op": "DELETE /api/v1/orgs/{id}/sso/exemptions/{userId}",
+      "change": "new operation",
+      "note": "Remove a break-glass exemption."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/sso/exemptions new operation",
+      "class": "additive",
+      "operationId": "orgs.listOrgSsoExemptions",
+      "op": "GET /api/v1/orgs/{id}/sso/exemptions",
+      "change": "new operation",
+      "note": "List the org sign-on break-glass exemptions (at most two)."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/disable new operation",
+      "class": "additive",
+      "operationId": "orgs.disableOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/disable",
+      "change": "new operation",
+      "note": "Turn org sign-on off; ends org sign-on sessions."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/enable new operation",
+      "class": "additive",
+      "operationId": "orgs.enableOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/enable",
+      "change": "new operation",
+      "note": "Turn org sign-on on after a passing test."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/enforce new operation",
+      "class": "additive",
+      "operationId": "orgs.enforceOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/enforce",
+      "change": "new operation",
+      "note": "Make org sign-on the only way in; ends member keys and tokens and returns the counts."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/exemptions new operation",
+      "class": "additive",
+      "operationId": "orgs.addOrgSsoExemption",
+      "op": "POST /api/v1/orgs/{id}/sso/exemptions",
+      "change": "new operation",
+      "note": "Exempt an org admin from enforced org sign-on, on Polaris ID only."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/sso/unenforce new operation",
+      "class": "additive",
+      "operationId": "orgs.unenforceOrgSso",
+      "op": "POST /api/v1/orgs/{id}/sso/unenforce",
+      "change": "new operation",
+      "note": "Lift enforcement; ends org sign-on sessions."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/sso/suspend new operation",
+      "class": "additive",
+      "operationId": "platform.suspendOrgSso",
+      "op": "POST /api/v1/platform/orgs/{id}/sso/suspend",
+      "change": "new operation",
+      "note": "Platform admin suspends an org sign-on with a reason; ends its sessions."
+    }
+  ]
+}

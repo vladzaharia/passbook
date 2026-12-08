@@ -4536,5 +4536,37 @@
   "scans.postScansPassesByPassIdNotes": {
     "resource": "scans.notes",
     "method": "create"
+  },
+  "orgs.enableOrgSso": {
+    "resource": "orgs.sso",
+    "method": "enable"
+  },
+  "orgs.enforceOrgSso": {
+    "resource": "orgs.sso",
+    "method": "enforce"
+  },
+  "orgs.unenforceOrgSso": {
+    "resource": "orgs.sso",
+    "method": "unenforce"
+  },
+  "orgs.disableOrgSso": {
+    "resource": "orgs.sso",
+    "method": "disable"
+  },
+  "orgs.listOrgSsoExemptions": {
+    "resource": "orgs.sso.exemptions",
+    "method": "list"
+  },
+  "orgs.addOrgSsoExemption": {
+    "resource": "orgs.sso.exemptions",
+    "method": "create"
+  },
+  "orgs.removeOrgSsoExemption": {
+    "resource": "orgs.sso.exemptions",
+    "method": "revoke"
+  },
+  "platform.suspendOrgSso": {
+    "resource": "platform.orgs",
+    "method": "suspendSso"
   }
 }

@@ -3607,9 +3607,41 @@ class OrgsScimTokenResource:
         return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/scim-token", result=m.OrgsScimTokenRevokeResult, **opts)
 
 
+class OrgsSsoExemptionsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.OrgsSsoExemptionsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoExemptionsCreateResult:
+        """Exempt an org admin from enforced org sign-on. At most two; each use is audited and mailed. `POST /api/v1/orgs/{id}/sso/exemptions`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/exemptions", body=body, result=m.OrgsSsoExemptionsCreateResult, **opts)
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoExemptionsListResult:
+        """List the org admins who can still sign in through Polaris ID when org sign-on is enforced. `GET /api/v1/orgs/{id}/sso/exemptions`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/sso/exemptions", result=m.OrgsSsoExemptionsListResult, **opts)
+
+    def revoke(
+        self,
+        id: str,
+        user_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoExemptionsRevokeResult:
+        """Remove an org admin's exemption. `DELETE /api/v1/orgs/{id}/sso/exemptions/{userId}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/sso/exemptions/{_p(user_id)}", result=m.OrgsSsoExemptionsRevokeResult, **opts)
+
+
 class OrgsSsoResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.exemptions = OrgsSsoExemptionsResource(core)
 
     def check(
         self,
@@ -3619,6 +3651,30 @@ class OrgsSsoResource:
         """Look up the organization's domain records now. `POST /api/v1/orgs/{id}/sso/check`"""
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/check", result=m.OrgsSsoCheckResult, **opts)
 
+    def disable(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoDisableResult:
+        """Turn org sign-on off. Ends its sessions; the config stays, tested. `POST /api/v1/orgs/{id}/sso/disable`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/disable", result=m.OrgsSsoDisableResult, **opts)
+
+    def enable(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoEnableResult:
+        """Turn org sign-on on after a passing test. Polaris ID and email sign-in keep working. `POST /api/v1/orgs/{id}/sso/enable`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/enable", result=m.OrgsSsoEnableResult, **opts)
+
+    def enforce(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoEnforceResult:
+        """Make org sign-on the only way in. Needs a test newer than the last change. Ends members' personal and member keys, Workbench member tokens and CLI tokens, except exempt admins'; org integration keys stay. Returns the counts. `POST /api/v1/orgs/{id}/sso/enforce`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/enforce", result=m.OrgsSsoEnforceResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -3626,6 +3682,14 @@ class OrgsSsoResource:
     ) -> m.OrgsSsoRetrieveResult:
         """Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/sso", result=m.OrgsSsoRetrieveResult, **opts)
+
+    def unenforce(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoUnenforceResult:
+        """Let Polaris ID and email sign-in work again. Ends the org sign-on sessions. `POST /api/v1/orgs/{id}/sso/unenforce`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/unenforce", result=m.OrgsSsoUnenforceResult, **opts)
 
     def update(
         self,

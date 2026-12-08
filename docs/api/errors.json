@@ -6297,6 +6297,33 @@
       ]
     },
     {
+      "code": "ORG_SSO_EXEMPTION_ADMIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_EXEMPTION_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
+      "code": "ORG_SSO_EXEMPTION_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_LIVE_ONLY",
       "statuses": [
         403
@@ -6324,6 +6351,15 @@
       ]
     },
     {
+      "code": "ORG_SSO_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ORG_SSO_SCOPE",
       "statuses": [
         403
@@ -6343,12 +6379,30 @@
       ]
     },
     {
+      "code": "ORG_SSO_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
+      ]
+    },
+    {
       "code": "ORG_SSO_UNCHECKED",
       "statuses": [
         500
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "ORG_SSO_UNTESTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-sso"
       ]
     },
     {

@@ -7388,6 +7388,116 @@ export type OrgsSsoCheckResponse = {
   current: number;
 };
 
+export type OrgsSsoDisableResponse = {
+  config: {
+    orgId: string;
+    state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
+    issuer: string;
+    clientId: string;
+    secretSet: true;
+    version: number;
+    testedAt: number | null;
+    domains: Array<{
+      domain: string;
+      recordName: string;
+      recordValue: string;
+      verifiedAt: number | null;
+      lastCheckedAt: number | null;
+      state: "pending" | "current" | "stale" | "suspended";
+    }>;
+    updatedAt: number;
+  };
+  revoked: {
+    apiKeys: number;
+    cli: number;
+    workbench: number;
+    sessions: number;
+  };
+};
+
+export type OrgsSsoEnableResponse = {
+  orgId: string;
+  state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
+  issuer: string;
+  clientId: string;
+  secretSet: true;
+  version: number;
+  testedAt: number | null;
+  domains: Array<{
+    domain: string;
+    recordName: string;
+    recordValue: string;
+    verifiedAt: number | null;
+    lastCheckedAt: number | null;
+    state: "pending" | "current" | "stale" | "suspended";
+  }>;
+  updatedAt: number;
+};
+
+export type OrgsSsoEnforceResponse = {
+  config: {
+    orgId: string;
+    state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
+    issuer: string;
+    clientId: string;
+    secretSet: true;
+    version: number;
+    testedAt: number | null;
+    domains: Array<{
+      domain: string;
+      recordName: string;
+      recordValue: string;
+      verifiedAt: number | null;
+      lastCheckedAt: number | null;
+      state: "pending" | "current" | "stale" | "suspended";
+    }>;
+    updatedAt: number;
+  };
+  revoked: {
+    apiKeys: number;
+    cli: number;
+    workbench: number;
+    sessions: number;
+  };
+};
+
+export type OrgsSsoExemptionsCreateParams = {
+  userId: string;
+};
+
+export type OrgsSsoExemptionsCreateResponse = {
+  exemptions: Array<{
+    userId: string;
+    name: string | null;
+    email: string;
+    createdAt: number;
+    createdBy: string;
+  }>;
+  limit: 2;
+};
+
+export type OrgsSsoExemptionsListResponse = {
+  exemptions: Array<{
+    userId: string;
+    name: string | null;
+    email: string;
+    createdAt: number;
+    createdBy: string;
+  }>;
+  limit: 2;
+};
+
+export type OrgsSsoExemptionsRevokeResponse = {
+  exemptions: Array<{
+    userId: string;
+    name: string | null;
+    email: string;
+    createdAt: number;
+    createdBy: string;
+  }>;
+  limit: 2;
+};
+
 export type OrgsSsoRetrieveResponse = {
   orgId: string;
   state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
@@ -7405,6 +7515,33 @@ export type OrgsSsoRetrieveResponse = {
     state: "pending" | "current" | "stale" | "suspended";
   }>;
   updatedAt: number;
+};
+
+export type OrgsSsoUnenforceResponse = {
+  config: {
+    orgId: string;
+    state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
+    issuer: string;
+    clientId: string;
+    secretSet: true;
+    version: number;
+    testedAt: number | null;
+    domains: Array<{
+      domain: string;
+      recordName: string;
+      recordValue: string;
+      verifiedAt: number | null;
+      lastCheckedAt: number | null;
+      state: "pending" | "current" | "stale" | "suspended";
+    }>;
+    updatedAt: number;
+  };
+  revoked: {
+    apiKeys: number;
+    cli: number;
+    workbench: number;
+    sessions: number;
+  };
 };
 
 export type OrgsSsoUpdateParams = {
@@ -15273,6 +15410,29 @@ export type PlatformOrgsSetStatusResponse = {
     preset: string;
     label: string;
   } | null;
+};
+
+export type PlatformOrgsSuspendSsoParams = {
+  reason: string;
+};
+
+export type PlatformOrgsSuspendSsoResponse = {
+  orgId: string;
+  state: "draft" | "tested" | "enabled" | "enforced" | "suspended";
+  issuer: string;
+  clientId: string;
+  secretSet: true;
+  version: number;
+  testedAt: number | null;
+  domains: Array<{
+    domain: string;
+    recordName: string;
+    recordValue: string;
+    verifiedAt: number | null;
+    lastCheckedAt: number | null;
+    state: "pending" | "current" | "stale" | "suspended";
+  }>;
+  updatedAt: number;
 };
 
 export type PlatformOrgsUsageRetrieveDailyResponse = {

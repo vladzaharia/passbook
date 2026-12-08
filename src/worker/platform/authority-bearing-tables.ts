@@ -69,6 +69,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'org_scim_links',
   'org_sso_configs',
   'org_sso_domains',
+  'org_sso_exemptions',
+  'org_sso_exemption_uses',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
   // guarded in authority-tables.ts, so it is not listed here.

@@ -8622,6 +8622,150 @@ type OrgsSsoCheckResponse struct {
 
 type OrgsSsoCheckResult = OrgsSsoCheckResponse
 
+type OrgsSsoDisableResponse struct {
+	Config  OrgsSsoDisableResponseConfig  `json:"config"`
+	Revoked OrgsSsoDisableResponseRevoked `json:"revoked"`
+}
+
+type OrgsSsoDisableResponseConfig struct {
+	OrgID     string                                    `json:"orgId"`
+	State     string                                    `json:"state"`
+	Issuer    string                                    `json:"issuer"`
+	ClientID  string                                    `json:"clientId"`
+	SecretSet bool                                      `json:"secretSet"`
+	Version   int64                                     `json:"version"`
+	TestedAt  *int64                                    `json:"testedAt"`
+	Domains   []OrgsSsoDisableResponseConfigDomainsItem `json:"domains"`
+	UpdatedAt int64                                     `json:"updatedAt"`
+}
+
+type OrgsSsoDisableResponseConfigDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoDisableResponseRevoked struct {
+	APIKeys   int64 `json:"apiKeys"`
+	Cli       int64 `json:"cli"`
+	Workbench int64 `json:"workbench"`
+	Sessions  int64 `json:"sessions"`
+}
+
+type OrgsSsoDisableResult = OrgsSsoDisableResponse
+
+type OrgsSsoEnableResponse struct {
+	OrgID     string                             `json:"orgId"`
+	State     string                             `json:"state"`
+	Issuer    string                             `json:"issuer"`
+	ClientID  string                             `json:"clientId"`
+	SecretSet bool                               `json:"secretSet"`
+	Version   int64                              `json:"version"`
+	TestedAt  *int64                             `json:"testedAt"`
+	Domains   []OrgsSsoEnableResponseDomainsItem `json:"domains"`
+	UpdatedAt int64                              `json:"updatedAt"`
+}
+
+type OrgsSsoEnableResponseDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoEnableResult = OrgsSsoEnableResponse
+
+type OrgsSsoEnforceResponse struct {
+	Config  OrgsSsoEnforceResponseConfig  `json:"config"`
+	Revoked OrgsSsoEnforceResponseRevoked `json:"revoked"`
+}
+
+type OrgsSsoEnforceResponseConfig struct {
+	OrgID     string                                    `json:"orgId"`
+	State     string                                    `json:"state"`
+	Issuer    string                                    `json:"issuer"`
+	ClientID  string                                    `json:"clientId"`
+	SecretSet bool                                      `json:"secretSet"`
+	Version   int64                                     `json:"version"`
+	TestedAt  *int64                                    `json:"testedAt"`
+	Domains   []OrgsSsoEnforceResponseConfigDomainsItem `json:"domains"`
+	UpdatedAt int64                                     `json:"updatedAt"`
+}
+
+type OrgsSsoEnforceResponseConfigDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoEnforceResponseRevoked struct {
+	APIKeys   int64 `json:"apiKeys"`
+	Cli       int64 `json:"cli"`
+	Workbench int64 `json:"workbench"`
+	Sessions  int64 `json:"sessions"`
+}
+
+type OrgsSsoEnforceResult = OrgsSsoEnforceResponse
+
+type OrgsSsoExemptionsCreateBody = OrgsSsoExemptionsCreateParams
+
+type OrgsSsoExemptionsCreateParams struct {
+	UserID string `json:"userId"`
+}
+
+type OrgsSsoExemptionsCreateResponse struct {
+	Exemptions []OrgsSsoExemptionsCreateResponseExemptionsItem `json:"exemptions"`
+	Limit      int64                                           `json:"limit"`
+}
+
+type OrgsSsoExemptionsCreateResponseExemptionsItem struct {
+	UserID    string  `json:"userId"`
+	Name      *string `json:"name"`
+	Email     string  `json:"email"`
+	CreatedAt int64   `json:"createdAt"`
+	CreatedBy string  `json:"createdBy"`
+}
+
+type OrgsSsoExemptionsCreateResult = OrgsSsoExemptionsCreateResponse
+
+type OrgsSsoExemptionsListResponse struct {
+	Exemptions []OrgsSsoExemptionsListResponseExemptionsItem `json:"exemptions"`
+	Limit      int64                                         `json:"limit"`
+}
+
+type OrgsSsoExemptionsListResponseExemptionsItem struct {
+	UserID    string  `json:"userId"`
+	Name      *string `json:"name"`
+	Email     string  `json:"email"`
+	CreatedAt int64   `json:"createdAt"`
+	CreatedBy string  `json:"createdBy"`
+}
+
+type OrgsSsoExemptionsListResult = OrgsSsoExemptionsListResponse
+
+type OrgsSsoExemptionsRevokeResponse struct {
+	Exemptions []OrgsSsoExemptionsRevokeResponseExemptionsItem `json:"exemptions"`
+	Limit      int64                                           `json:"limit"`
+}
+
+type OrgsSsoExemptionsRevokeResponseExemptionsItem struct {
+	UserID    string  `json:"userId"`
+	Name      *string `json:"name"`
+	Email     string  `json:"email"`
+	CreatedAt int64   `json:"createdAt"`
+	CreatedBy string  `json:"createdBy"`
+}
+
+type OrgsSsoExemptionsRevokeResult = OrgsSsoExemptionsRevokeResponse
+
 type OrgsSsoRetrieveResponse struct {
 	OrgID     string                               `json:"orgId"`
 	State     string                               `json:"state"`
@@ -8644,6 +8788,41 @@ type OrgsSsoRetrieveResponseDomainsItem struct {
 }
 
 type OrgsSsoRetrieveResult = OrgsSsoRetrieveResponse
+
+type OrgsSsoUnenforceResponse struct {
+	Config  OrgsSsoUnenforceResponseConfig  `json:"config"`
+	Revoked OrgsSsoUnenforceResponseRevoked `json:"revoked"`
+}
+
+type OrgsSsoUnenforceResponseConfig struct {
+	OrgID     string                                      `json:"orgId"`
+	State     string                                      `json:"state"`
+	Issuer    string                                      `json:"issuer"`
+	ClientID  string                                      `json:"clientId"`
+	SecretSet bool                                        `json:"secretSet"`
+	Version   int64                                       `json:"version"`
+	TestedAt  *int64                                      `json:"testedAt"`
+	Domains   []OrgsSsoUnenforceResponseConfigDomainsItem `json:"domains"`
+	UpdatedAt int64                                       `json:"updatedAt"`
+}
+
+type OrgsSsoUnenforceResponseConfigDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoUnenforceResponseRevoked struct {
+	APIKeys   int64 `json:"apiKeys"`
+	Cli       int64 `json:"cli"`
+	Workbench int64 `json:"workbench"`
+	Sessions  int64 `json:"sessions"`
+}
+
+type OrgsSsoUnenforceResult = OrgsSsoUnenforceResponse
 
 type OrgsSsoUpdateBody = OrgsSsoUpdateParams
 
@@ -18130,6 +18309,31 @@ type PlatformOrgsSetStatusResponseCounts struct {
 }
 
 type PlatformOrgsSetStatusResult = PlatformOrgsSetStatusResponse
+
+type PlatformOrgsSuspendSsoParams struct {
+	Reason string `json:"reason"`
+}
+
+type PlatformOrgsSuspendSsoResponse struct {
+	OrgID     string                                      `json:"orgId"`
+	State     string                                      `json:"state"`
+	Issuer    string                                      `json:"issuer"`
+	ClientID  string                                      `json:"clientId"`
+	SecretSet bool                                        `json:"secretSet"`
+	Version   int64                                       `json:"version"`
+	TestedAt  *int64                                      `json:"testedAt"`
+	Domains   []PlatformOrgsSuspendSsoResponseDomainsItem `json:"domains"`
+	UpdatedAt int64                                       `json:"updatedAt"`
+}
+
+type PlatformOrgsSuspendSsoResponseDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
 
 type PlatformOrgsUsageRetrieveDailyQuery struct {
 	Meter  string  `json:"meter"`

@@ -9,6 +9,7 @@ import { orgSsoScope } from '../../platform/auth-org-scope.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { ORG_CAPABILITIES, ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { orgFenced } from '../org-sso/fence.ts';
 import type { OrgActor } from './org-actor.ts';
 import { viewerOrgName } from './personal-names.ts';
 import { activeMembership, type MembershipRow, myMemberships } from './repo-members.ts';
@@ -78,7 +79,10 @@ export async function getOrgAccess(
     if (actor.check) actor.check.done = true;
   }
   const row = await activeMembership(ctx.env.DB, actor.userId, orgId);
-  return row ? membershipDto(row, true) : null;
+  if (!row) return null;
+  // An enforced org does not exist for a session that is not org sign-on (design N3).
+  if (await orgFenced(ctx, actor.userId, actor.session, orgId)) return null;
+  return membershipDto(row, true);
 }
 export async function requireOrgCapability(
   ctx: ServiceContext,
@@ -90,7 +94,17 @@ export async function requireOrgCapability(
   assertSameScope(ctx, actor);
   if (actor.scopeOrg && actor.scopeOrg !== orgId) throw new NotFoundError();
   const membership = await getOrgAccess(ctx, actor, orgId);
-  if (!membership?.capabilities.includes(capability)) throw new ForbiddenError();
+  if (!membership?.capabilities.includes(capability)) {
+    // Members of an enforced org learn why; everyone else sees nothing different.
+    if (
+      !membership &&
+      actor.session &&
+      (await activeMembership(ctx.env.DB, actor.userId, orgId)) &&
+      (await orgFenced(ctx, actor.userId, actor.session, orgId))
+    )
+      throw new ForbiddenError('Sign in with your organization to continue.', 'ORG_SSO_REQUIRED');
+    throw new ForbiddenError();
+  }
   return membership;
 }
 export async function listMyOrgMemberships(
@@ -99,7 +113,11 @@ export async function listMyOrgMemberships(
 ): Promise<OrgMembership[]> {
   assertSameScope(ctx, actor);
   if (actor.scopeOrg && actor.check) actor.check.done = true;
-  return (await myMemberships(ctx.env.DB, actor.userId))
-    .filter((row) => !actor.scopeOrg || row.org_id === actor.scopeOrg)
-    .map((row) => membershipDto(row, true));
+  const rows = (await myMemberships(ctx.env.DB, actor.userId)).filter(
+    (row) => !actor.scopeOrg || row.org_id === actor.scopeOrg,
+  );
+  const kept: MembershipRow[] = [];
+  for (const row of rows)
+    if (!(await orgFenced(ctx, actor.userId, actor.session, row.org_id))) kept.push(row);
+  return kept.map((row) => membershipDto(row, true));
 }

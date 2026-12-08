@@ -46427,6 +46427,655 @@
           "current"
         ]
       },
+      "OrgsSsoEnableResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "tested",
+              "enabled",
+              "enforced",
+              "suspended"
+            ]
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "secretSet": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "testedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "recordName": {
+                  "type": "string"
+                },
+                "recordValue": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lastCheckedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "current",
+                    "stale",
+                    "suspended"
+                  ]
+                }
+              },
+              "required": [
+                "domain",
+                "recordName",
+                "recordValue",
+                "verifiedAt",
+                "lastCheckedAt",
+                "state"
+              ]
+            }
+          },
+          "updatedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orgId",
+          "state",
+          "issuer",
+          "clientId",
+          "secretSet",
+          "version",
+          "testedAt",
+          "domains",
+          "updatedAt"
+        ]
+      },
+      "OrgsSsoEnforceResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "orgId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "tested",
+                  "enabled",
+                  "enforced",
+                  "suspended"
+                ]
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "clientId": {
+                "type": "string"
+              },
+              "secretSet": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "testedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "domains": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "recordName": {
+                      "type": "string"
+                    },
+                    "recordValue": {
+                      "type": "string"
+                    },
+                    "verifiedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lastCheckedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "current",
+                        "stale",
+                        "suspended"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "recordName",
+                    "recordValue",
+                    "verifiedAt",
+                    "lastCheckedAt",
+                    "state"
+                  ]
+                }
+              },
+              "updatedAt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "orgId",
+              "state",
+              "issuer",
+              "clientId",
+              "secretSet",
+              "version",
+              "testedAt",
+              "domains",
+              "updatedAt"
+            ]
+          },
+          "revoked": {
+            "type": "object",
+            "properties": {
+              "apiKeys": {
+                "type": "integer"
+              },
+              "cli": {
+                "type": "integer"
+              },
+              "workbench": {
+                "type": "integer"
+              },
+              "sessions": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "apiKeys",
+              "cli",
+              "workbench",
+              "sessions"
+            ]
+          }
+        },
+        "required": [
+          "config",
+          "revoked"
+        ]
+      },
+      "OrgsSsoUnenforceResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "orgId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "tested",
+                  "enabled",
+                  "enforced",
+                  "suspended"
+                ]
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "clientId": {
+                "type": "string"
+              },
+              "secretSet": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "testedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "domains": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "recordName": {
+                      "type": "string"
+                    },
+                    "recordValue": {
+                      "type": "string"
+                    },
+                    "verifiedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lastCheckedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "current",
+                        "stale",
+                        "suspended"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "recordName",
+                    "recordValue",
+                    "verifiedAt",
+                    "lastCheckedAt",
+                    "state"
+                  ]
+                }
+              },
+              "updatedAt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "orgId",
+              "state",
+              "issuer",
+              "clientId",
+              "secretSet",
+              "version",
+              "testedAt",
+              "domains",
+              "updatedAt"
+            ]
+          },
+          "revoked": {
+            "type": "object",
+            "properties": {
+              "apiKeys": {
+                "type": "integer"
+              },
+              "cli": {
+                "type": "integer"
+              },
+              "workbench": {
+                "type": "integer"
+              },
+              "sessions": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "apiKeys",
+              "cli",
+              "workbench",
+              "sessions"
+            ]
+          }
+        },
+        "required": [
+          "config",
+          "revoked"
+        ]
+      },
+      "OrgsSsoDisableResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "orgId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "tested",
+                  "enabled",
+                  "enforced",
+                  "suspended"
+                ]
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "clientId": {
+                "type": "string"
+              },
+              "secretSet": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "testedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "domains": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "recordName": {
+                      "type": "string"
+                    },
+                    "recordValue": {
+                      "type": "string"
+                    },
+                    "verifiedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lastCheckedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "current",
+                        "stale",
+                        "suspended"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "recordName",
+                    "recordValue",
+                    "verifiedAt",
+                    "lastCheckedAt",
+                    "state"
+                  ]
+                }
+              },
+              "updatedAt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "orgId",
+              "state",
+              "issuer",
+              "clientId",
+              "secretSet",
+              "version",
+              "testedAt",
+              "domains",
+              "updatedAt"
+            ]
+          },
+          "revoked": {
+            "type": "object",
+            "properties": {
+              "apiKeys": {
+                "type": "integer"
+              },
+              "cli": {
+                "type": "integer"
+              },
+              "workbench": {
+                "type": "integer"
+              },
+              "sessions": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "apiKeys",
+              "cli",
+              "workbench",
+              "sessions"
+            ]
+          }
+        },
+        "required": [
+          "config",
+          "revoked"
+        ]
+      },
+      "OrgsSsoExemptionsListResponse": {
+        "type": "object",
+        "properties": {
+          "exemptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "createdBy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "email",
+                "createdAt",
+                "createdBy"
+              ]
+            }
+          },
+          "limit": {
+            "type": "number",
+            "enum": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "exemptions",
+          "limit"
+        ]
+      },
+      "OrgsSsoExemptionsCreateParams": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "OrgsSsoExemptionsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "exemptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "createdBy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "email",
+                "createdAt",
+                "createdBy"
+              ]
+            }
+          },
+          "limit": {
+            "type": "number",
+            "enum": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "exemptions",
+          "limit"
+        ]
+      },
+      "OrgsSsoExemptionsRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "exemptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "createdBy": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "email",
+                "createdAt",
+                "createdBy"
+              ]
+            }
+          },
+          "limit": {
+            "type": "number",
+            "enum": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "exemptions",
+          "limit"
+        ]
+      },
       "MembershipsListResponse": {
         "type": "object",
         "properties": {
@@ -78389,6 +79038,118 @@
         "required": [
           "sent",
           "failed"
+        ]
+      },
+      "PlatformOrgsSuspendSsoParams": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "PlatformOrgsSuspendSsoResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "tested",
+              "enabled",
+              "enforced",
+              "suspended"
+            ]
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "secretSet": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "testedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "recordName": {
+                  "type": "string"
+                },
+                "recordValue": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lastCheckedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "current",
+                    "stale",
+                    "suspended"
+                  ]
+                }
+              },
+              "required": [
+                "domain",
+                "recordName",
+                "recordValue",
+                "verifiedAt",
+                "lastCheckedAt",
+                "state"
+              ]
+            }
+          },
+          "updatedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orgId",
+          "state",
+          "issuer",
+          "clientId",
+          "secretSet",
+          "version",
+          "testedAt",
+          "domains",
+          "updatedAt"
         ]
       },
       "PlatformOrgsLegalHoldsListResponse": {
@@ -173269,6 +174030,7 @@
           "LESSON_CONTEXT_NOT_FOUND",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -174829,6 +175591,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_NOT_FOUND",
           "PRACTICE_TEST_ONLY",
@@ -174973,6 +175736,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_NOT_FOUND",
           "PRACTICE_PIECE_UNKNOWN",
@@ -175123,6 +175887,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_LESSON_NOT_STAMPED",
           "PRACTICE_NOT_FOUND",
@@ -175233,6 +175998,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_NOT_FOUND",
           "PRACTICE_TEST_ONLY",
@@ -175378,6 +176144,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_NOT_FOUND",
           "PRACTICE_TEST_ONLY",
@@ -177038,6 +177805,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -177759,6 +178527,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_CLOSED",
@@ -178239,6 +179008,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -178749,6 +179519,7 @@
           "ORG_HELD",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_CLOSED",
@@ -181228,6 +181999,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_CONFLICT",
@@ -182033,6 +182805,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -183332,6 +184105,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -183462,6 +184236,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "REQUEST_LOG_NOT_FOUND",
@@ -183564,6 +184339,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -183698,6 +184474,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -183811,6 +184588,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -183918,6 +184696,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184081,6 +184860,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVER_NEW_LIMIT",
           "PLAN_HOLD",
@@ -184258,6 +185038,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVER_NEW_LIMIT",
           "PLAN_HOLD",
@@ -184358,6 +185139,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184450,6 +185232,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184555,6 +185338,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184657,6 +185441,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184782,6 +185567,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -184912,6 +185698,7 @@
           "ONE_OFF_MISMATCH",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PREVIEW_CHANGED",
           "RATE_LIMITED",
@@ -185007,6 +185794,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185137,6 +185925,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVER_NEW_LIMIT",
           "PLAN_HOLD",
@@ -185279,6 +186068,7 @@
           "ONE_OFF_MISMATCH",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PREVIEW_CHANGED",
           "RATE_LIMITED",
@@ -185393,6 +186183,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185492,6 +186283,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185581,6 +186373,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185690,6 +186483,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185783,6 +186577,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185874,6 +186669,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -185985,6 +186781,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -186113,6 +186910,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -186221,6 +187019,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -186308,6 +187107,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -186390,6 +187190,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -186598,6 +187399,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_QUERY",
           "RATE_LIMITED",
@@ -186704,6 +187506,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINTING_OFF",
           "PRINT_DESIGN_FACE",
@@ -186837,6 +187640,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_DESIGN_FACE",
           "PRINT_DESIGN_NOT_FOUND",
@@ -187161,6 +187965,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_DESIGN_NOT_FOUND",
           "RATE_LIMITED",
@@ -187284,6 +188089,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
@@ -187385,6 +188191,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -187482,6 +188289,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -187590,6 +188398,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -187684,6 +188493,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -188872,6 +189682,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -189434,6 +190245,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_SETUP_BRAND_FIELD",
           "PASS_SETUP_CHANGED",
@@ -189549,6 +190361,7 @@
           "MODE_LIVE_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -189711,6 +190524,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -189865,6 +190679,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -190013,6 +190828,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190170,6 +190986,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190306,6 +191123,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190475,6 +191293,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190622,6 +191441,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190731,6 +191551,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190816,6 +191637,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "QUAD_RESET_COOLDOWN",
           "QUAD_RESET_RUNNING",
@@ -190903,6 +191725,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -190993,6 +191816,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -191082,6 +191906,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -191142,7 +191967,7 @@
                   "domains": [
                     {
                       "domain": "example.com",
-                      "recordName": "Northwind Climbing",
+                      "recordName": "_passbook-verify.example.com",
                       "recordValue": "passbook-verify=k3v9q2x7m1",
                       "verifiedAt": 1795570500000,
                       "lastCheckedAt": 1795570500000,
@@ -191183,6 +192008,7 @@
           "ORG_SSO_LIVE_ONLY",
           "ORG_SSO_NOT_CONFIGURED",
           "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -191256,7 +192082,7 @@
                   "domains": [
                     {
                       "domain": "example.com",
-                      "recordName": "Northwind Climbing",
+                      "recordName": "_passbook-verify.example.com",
                       "recordValue": "passbook-verify=k3v9q2x7m1",
                       "verifiedAt": 1795570500000,
                       "lastCheckedAt": 1795570500000,
@@ -191301,6 +192127,7 @@
           "ORG_SSO_LIVE_ONLY",
           "ORG_SSO_NOT_CONFIGURED",
           "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "ORG_SSO_SECRET_REQUIRED",
           "RATE_LIMITED",
@@ -191389,6 +192216,749 @@
           "ORG_SSO_DOMAIN_TAKEN",
           "ORG_SSO_LIVE_ONLY",
           "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/enable": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Turn org sign-on on after a passing test. Polaris ID and email sign-in keep working.",
+        "operationId": "orgs.enableOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoEnableResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "state": "tested",
+                  "issuer": "https://id.example.com",
+                  "clientId": "0193a1b2-7c00-7000-8000-a85e481db216",
+                  "secretSet": true,
+                  "version": 3,
+                  "testedAt": 1795570500000,
+                  "domains": [
+                    {
+                      "domain": "example.com",
+                      "recordName": "_passbook-verify.example.com",
+                      "recordValue": "passbook-verify=k3v9q2x7m1",
+                      "verifiedAt": 1795570500000,
+                      "lastCheckedAt": 1795570500000,
+                      "state": "current"
+                    }
+                  ],
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "enable"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "ORG_SSO_STATE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/enforce": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Make org sign-on the only way in. Needs a test newer than the last change. Ends members' personal and member keys, Workbench member tokens and CLI tokens, except exempt admins'; org integration keys stay. Returns the counts.",
+        "operationId": "orgs.enforceOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoEnforceResponse"
+                },
+                "example": {
+                  "config": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "state": "tested",
+                    "issuer": "https://id.example.com",
+                    "clientId": "0193a1b2-7c00-7000-8000-9f83a5c5ca5a",
+                    "secretSet": true,
+                    "version": 3,
+                    "testedAt": 1795570500000,
+                    "domains": [
+                      {
+                        "domain": "example.com",
+                        "recordName": "_passbook-verify.example.com",
+                        "recordValue": "passbook-verify=k3v9q2x7m1",
+                        "verifiedAt": 1795570500000,
+                        "lastCheckedAt": 1795570500000,
+                        "state": "current"
+                      }
+                    ],
+                    "updatedAt": 1795399200000
+                  },
+                  "revoked": {
+                    "apiKeys": 31,
+                    "cli": 27,
+                    "workbench": 28,
+                    "sessions": 34
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "enforce"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "ORG_SSO_STATE",
+          "ORG_SSO_UNTESTED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/unenforce": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Let Polaris ID and email sign-in work again. Ends the org sign-on sessions.",
+        "operationId": "orgs.unenforceOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoUnenforceResponse"
+                },
+                "example": {
+                  "config": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "state": "tested",
+                    "issuer": "https://id.example.com",
+                    "clientId": "0193a1b2-7c00-7000-8000-ccc2a3432f97",
+                    "secretSet": true,
+                    "version": 3,
+                    "testedAt": 1795570500000,
+                    "domains": [
+                      {
+                        "domain": "example.com",
+                        "recordName": "_passbook-verify.example.com",
+                        "recordValue": "passbook-verify=k3v9q2x7m1",
+                        "verifiedAt": 1795570500000,
+                        "lastCheckedAt": 1795570500000,
+                        "state": "current"
+                      }
+                    ],
+                    "updatedAt": 1795399200000
+                  },
+                  "revoked": {
+                    "apiKeys": 31,
+                    "cli": 27,
+                    "workbench": 28,
+                    "sessions": 34
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "unenforce"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "ORG_SSO_STATE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/disable": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Turn org sign-on off. Ends its sessions; the config stays, tested.",
+        "operationId": "orgs.disableOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoDisableResponse"
+                },
+                "example": {
+                  "config": {
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "state": "tested",
+                    "issuer": "https://id.example.com",
+                    "clientId": "0193a1b2-7c00-7000-8000-63ea5011cb28",
+                    "secretSet": true,
+                    "version": 3,
+                    "testedAt": 1795570500000,
+                    "domains": [
+                      {
+                        "domain": "example.com",
+                        "recordName": "_passbook-verify.example.com",
+                        "recordValue": "passbook-verify=k3v9q2x7m1",
+                        "verifiedAt": 1795570500000,
+                        "lastCheckedAt": 1795570500000,
+                        "state": "current"
+                      }
+                    ],
+                    "updatedAt": 1795399200000
+                  },
+                  "revoked": {
+                    "apiKeys": 31,
+                    "cli": 27,
+                    "workbench": 28,
+                    "sessions": 34
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "disable"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "ORG_SSO_STATE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/exemptions": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the org admins who can still sign in through Polaris ID when org sign-on is enforced.",
+        "operationId": "orgs.listOrgSsoExemptions",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoExemptionsListResponse"
+                },
+                "example": {
+                  "exemptions": [
+                    {
+                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "name": "Northwind Climbing",
+                      "email": "ada@example.com",
+                      "createdAt": 1794362400000,
+                      "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+                    }
+                  ],
+                  "limit": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso.exemptions",
+          "method": "list"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Exempt an org admin from enforced org sign-on. At most two; each use is audited and mailed.",
+        "operationId": "orgs.addOrgSsoExemption",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgsSsoExemptionsCreateParams"
+              },
+              "example": {
+                "userId": "0193a1b2-7c00-7000-8000-000000000011"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoExemptionsCreateResponse"
+                },
+                "example": {
+                  "exemptions": [
+                    {
+                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "name": "Northwind Climbing",
+                      "email": "ada@example.com",
+                      "createdAt": 1794362400000,
+                      "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+                    }
+                  ],
+                  "limit": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso.exemptions",
+          "method": "create"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_EXEMPTION_ADMIN",
+          "ORG_SSO_EXEMPTION_LIMIT",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/exemptions/{userId}": {
+      "delete": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove an org admin's exemption.",
+        "operationId": "orgs.removeOrgSsoExemption",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoExemptionsRevokeResponse"
+                },
+                "example": {
+                  "exemptions": [
+                    {
+                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "name": "Northwind Climbing",
+                      "email": "ada@example.com",
+                      "createdAt": 1794362400000,
+                      "createdBy": "0193a1b2-7c00-7000-8000-000000000011"
+                    }
+                  ],
+                  "limit": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso.exemptions",
+          "method": "revoke"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_EXEMPTION_NOT_FOUND",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -192033,6 +193603,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -192134,6 +193705,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -192242,6 +193814,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
@@ -192340,6 +193913,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -192431,6 +194005,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -192558,6 +194133,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
@@ -192666,6 +194242,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
@@ -193214,6 +194791,7 @@
           "ORG_PERSONAL",
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "ORG_STATUS_ALONE",
           "ORG_SUSPENDED",
@@ -193543,6 +195121,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -193683,6 +195262,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -193802,6 +195382,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -193888,6 +195469,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194004,6 +195586,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194102,6 +195685,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194236,6 +195820,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194371,6 +195956,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194500,6 +196086,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194588,6 +196175,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194697,6 +196285,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -194814,6 +196403,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -194888,6 +196478,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195002,6 +196593,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195111,6 +196703,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195227,6 +196820,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195309,6 +196903,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195402,6 +196997,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195498,6 +197094,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195599,6 +197196,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -195714,6 +197312,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -196263,6 +197862,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -196345,6 +197945,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -196427,6 +198028,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_HOLD_PLATFORM",
@@ -196531,6 +198133,7 @@
           "INVALID_CURSOR",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -196626,6 +198229,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RECEIPT_NOT_FOUND",
@@ -196798,6 +198402,7 @@
           "ORG_HELD",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -208941,6 +210546,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -209447,6 +211053,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -210697,6 +212304,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -210794,6 +212402,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -212297,6 +213906,109 @@
         ]
       }
     },
+    "/api/v1/platform/orgs/{id}/sso/suspend": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:orgs",
+        "summary": "Suspend an organization's sign-on with a reason. Ends its sessions and mails its admins.",
+        "operationId": "platform.suspendOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformOrgsSuspendSsoParams"
+              },
+              "example": {
+                "reason": "Unexpected role changes in Polaris ID."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsSuspendSsoResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "state": "tested",
+                  "issuer": "https://id.example.com",
+                  "clientId": "0193a1b2-7c00-7000-8000-28ff0b4b98b5",
+                  "secretSet": true,
+                  "version": 3,
+                  "testedAt": 1795570500000,
+                  "domains": [
+                    {
+                      "domain": "example.com",
+                      "recordName": "_passbook-verify.example.com",
+                      "recordValue": "passbook-verify=k3v9q2x7m1",
+                      "verifiedAt": 1795570500000,
+                      "lastCheckedAt": 1795570500000,
+                      "state": "current"
+                    }
+                  ],
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.orgs",
+          "method": "suspendSso"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_STATE",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/platform/orgs/{orgId}/retention/holds": {
       "get": {
         "security": [
@@ -213160,6 +214872,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213251,6 +214964,7 @@
           "NO_FILE",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213361,6 +215075,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213466,6 +215181,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213670,6 +215386,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213888,6 +215605,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -213982,6 +215700,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -214122,6 +215841,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -214287,6 +216007,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -214500,6 +216221,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -214704,6 +216426,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -214785,6 +216508,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215002,6 +216726,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215240,6 +216965,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215413,6 +217139,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215585,6 +217312,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215670,6 +217398,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -215876,6 +217605,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -216019,6 +217749,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -216138,6 +217869,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -216446,6 +218178,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -216774,6 +218507,7 @@
           "NEW_CODE_UNSUPPORTED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -216987,6 +218721,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -217378,6 +219113,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -217721,6 +219457,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_DESIGN_NOT_FOUND",
           "PRINT_DESIGN_REQUIRED",
@@ -217846,6 +219583,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -218071,6 +219809,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -218455,6 +220194,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -218586,6 +220326,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -218807,6 +220548,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219002,6 +220744,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219088,6 +220831,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219250,6 +220994,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219371,6 +221116,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219506,6 +221252,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219638,6 +221385,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219817,6 +221565,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -219937,6 +221686,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -220137,6 +221887,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -220317,6 +222068,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -220431,6 +222183,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -220542,6 +222295,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -221085,6 +222839,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -221231,6 +222986,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -221433,6 +223189,7 @@
           "NOT_FOUND",
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -221703,6 +223460,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -221949,6 +223707,7 @@
           "OPERATION_NOT_CANCELABLE",
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -222203,6 +223962,7 @@
           "OPERATION_NOT_RETRYABLE",
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -222499,6 +224259,7 @@
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "ORG_SCOPE_TOO_WIDE",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -222742,6 +224503,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
@@ -222865,6 +224627,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -222976,6 +224739,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -223086,6 +224850,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "RATE_LIMITED",
@@ -223188,6 +224953,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -223292,6 +225058,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -223396,6 +225163,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -223589,6 +225357,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -223691,6 +225460,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -223934,6 +225704,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -224165,6 +225936,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -224276,6 +226048,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -224378,6 +226151,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -224460,6 +226234,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -224558,6 +226333,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -224771,6 +226547,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -224886,6 +226663,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -224988,6 +226766,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -225108,6 +226887,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -225231,6 +227011,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -225371,6 +227152,7 @@
           "NO_RECIPIENT",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -225482,6 +227264,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -225598,6 +227381,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -225724,6 +227508,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -225833,6 +227618,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -225957,6 +227743,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -226095,6 +227882,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -226219,6 +228007,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -226309,6 +228098,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -226403,6 +228193,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -226502,6 +228293,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -226616,6 +228408,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -226726,6 +228519,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -226845,6 +228639,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -226937,6 +228732,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -227158,6 +228954,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -227398,6 +229195,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -227552,6 +229350,7 @@
           "ORG_MIXED",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CHANGED",
           "PASS_CONFLICT",
@@ -227669,6 +229468,7 @@
           "NOT_FOUND",
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -227814,6 +229614,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -228121,6 +229922,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -228449,6 +230251,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -228587,6 +230390,7 @@
           "OPERATION_RUNNING",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -228726,6 +230530,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_JOB_NOT_FOUND",
           "RATE_LIMITED",
@@ -228828,6 +230633,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_JOB_NOT_FOUND",
           "RATE_LIMITED",
@@ -228941,6 +230747,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -229065,6 +230872,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -229182,6 +230990,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -229282,6 +231091,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -229389,6 +231199,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "PRINT_NOT_FOUND",
@@ -229486,6 +231297,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "PRINT_NOT_FOUND",
@@ -229575,6 +231387,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -229662,6 +231475,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -229805,6 +231619,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -229914,6 +231729,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -230049,6 +231865,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -230190,6 +232007,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -230308,6 +232126,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -230446,6 +232265,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -230620,6 +232440,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -230720,6 +232541,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -230828,6 +232650,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -231168,6 +232991,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -231457,6 +233281,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -231732,6 +233557,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -231831,6 +233657,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232145,6 +233972,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232446,6 +234274,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232630,6 +234459,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232714,6 +234544,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232796,6 +234627,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -232923,6 +234755,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -233069,6 +234902,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -233217,6 +235051,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -233343,6 +235178,7 @@
           "NO_RECIPIENT",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -233452,6 +235288,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -233531,6 +235368,7 @@
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -233641,6 +235479,7 @@
           "NO_RECIPIENT",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -233751,6 +235590,7 @@
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234025,6 +235865,7 @@
           "JOIN_NOT_READY",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234161,6 +236002,7 @@
           "JOIN_LINK_NOT_FOUND",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234284,6 +236126,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234402,6 +236245,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234490,6 +236334,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234589,6 +236434,7 @@
           "NOT_FOUND",
           "NO_VERIFIED_EMAIL",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_FILE_MISSING",
           "RATE_LIMITED",
@@ -234790,6 +236636,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -234942,6 +236789,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -235073,6 +236921,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -235188,6 +237037,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -235342,6 +237192,7 @@
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -235475,6 +237326,7 @@
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -235585,6 +237437,7 @@
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -235727,6 +237580,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -235855,6 +237709,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -236185,6 +238040,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -236314,6 +238170,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_HOURS_NEED_DATETIME",
@@ -236430,6 +238287,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_NOT_FOUND",
@@ -236573,6 +238431,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_HOURS_NEED_DATETIME",
@@ -236659,6 +238518,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_NOT_FOUND",
@@ -236767,6 +238627,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_NOT_FOUND",
@@ -236900,6 +238761,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_NOT_FOUND",
@@ -237018,6 +238880,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RULE_HOURS_NEED_DATETIME",
@@ -237153,6 +239016,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -237297,6 +239161,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -237384,6 +239249,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -237495,6 +239361,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -237649,6 +239516,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -237778,6 +239646,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -237906,6 +239775,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -238027,6 +239897,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -238168,6 +240039,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CHANGED",
           "PASS_CONFLICT",
@@ -238314,6 +240186,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -238442,6 +240315,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -238556,6 +240430,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -238688,6 +240563,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -238821,6 +240697,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -238955,6 +240832,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -239074,6 +240952,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -239182,6 +241061,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RECEIPT_NOT_FOUND",
@@ -239283,6 +241163,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -239377,6 +241258,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -239477,6 +241359,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -239565,6 +241448,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -239669,6 +241553,7 @@
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -239826,6 +241711,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRINT_DESIGN_NOT_FOUND",
           "PRINT_DESIGN_REQUIRED",
@@ -239981,6 +241867,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -240108,6 +241995,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -240254,6 +242142,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -240347,6 +242236,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -240505,6 +242395,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -240619,6 +242510,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -240715,6 +242607,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -240830,6 +242723,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -240969,6 +242863,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -241156,6 +243051,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -241325,6 +243221,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -241418,6 +243315,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -241529,6 +243427,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -241614,6 +243513,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -241703,6 +243603,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -241892,6 +243793,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -242000,6 +243902,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_INACTIVE",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -242108,6 +244011,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -242199,6 +244103,7 @@
           "NOT_FOUND",
           "OAUTH_HOST_REFUSED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -242284,6 +244189,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -242464,6 +244370,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -242621,6 +244528,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -242791,6 +244699,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -242881,6 +244790,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243048,6 +244958,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_INACTIVE",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243190,6 +245101,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -243331,6 +245243,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_INACTIVE",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243435,6 +245348,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243596,6 +245510,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -243704,6 +245619,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243807,6 +245723,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -243941,6 +245858,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244043,6 +245961,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244125,6 +246044,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244219,6 +246139,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244321,6 +246242,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -244457,6 +246379,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244573,6 +246496,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -244821,6 +246745,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -245059,6 +246984,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -245224,6 +247150,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -245384,6 +247311,7 @@
           "OPERATION_RUNNING",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -245478,6 +247406,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -245664,6 +247593,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -245766,6 +247696,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -245866,6 +247797,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_INACTIVE",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -245992,6 +247924,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -246148,6 +248081,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -246293,6 +248227,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -246465,6 +248400,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -246596,6 +248532,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -246722,6 +248659,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -246818,6 +248756,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -247009,6 +248948,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -247155,6 +249095,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -247293,6 +249234,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -247438,6 +249380,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -247548,6 +249491,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -247681,6 +249625,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -247777,6 +249722,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -247889,6 +249835,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248006,6 +249953,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248103,6 +250051,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248233,6 +250182,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248426,6 +250376,7 @@
           "NOT_A_CAPTURE_ENDPOINT",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -248538,6 +250489,7 @@
           "NOT_A_CAPTURE_ENDPOINT",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -248654,6 +250606,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248756,6 +250709,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -248960,6 +250914,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -249055,6 +251010,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -249188,6 +251144,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -249285,6 +251242,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -249395,6 +251353,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "REPLAY_TOO_LARGE",
@@ -249946,6 +251905,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -250065,6 +252025,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -250172,6 +252133,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -250402,6 +252364,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -251473,6 +253436,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -251557,6 +253521,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -251677,6 +253642,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -251761,6 +253727,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -251858,6 +253825,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -252100,6 +254068,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -252228,6 +254197,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -252403,6 +254373,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -252510,6 +254481,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -252601,6 +254573,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -252690,6 +254663,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -252797,6 +254771,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -252884,6 +254859,7 @@
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -253864,6 +255840,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "ORG_SUSPENDED",
           "RATE_LIMITED",
@@ -255308,6 +257285,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -255458,6 +257436,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -255623,6 +257602,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -255754,6 +257734,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -255855,6 +257836,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256013,6 +257995,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256177,6 +258160,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256319,6 +258303,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256416,6 +258401,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256520,6 +258506,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256624,6 +258611,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256754,6 +258742,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256824,6 +258813,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -256900,6 +258890,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "REPLY_TO_NOTHING_PENDING",
@@ -256974,6 +258965,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "REPLY_TO_LINK_INVALID",
@@ -257187,6 +259179,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -257564,6 +259557,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -296043,6 +298037,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296146,6 +298141,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296251,6 +298247,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296409,6 +298406,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296561,6 +298559,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296707,6 +298706,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -296866,6 +298866,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297039,6 +299040,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297255,6 +299257,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297375,6 +299378,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297463,6 +299467,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297563,6 +299568,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297721,6 +299727,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -297823,6 +299830,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
@@ -297936,6 +299944,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -298159,6 +300168,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -298333,6 +300343,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -298486,6 +300497,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -298662,6 +300674,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -298835,6 +300848,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -299041,6 +301055,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -299796,6 +301811,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -300120,6 +302136,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -300447,6 +302464,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -300768,6 +302786,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -301109,6 +303128,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -301386,6 +303406,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -301700,6 +303721,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -301818,6 +303840,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -302127,6 +304150,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -302435,6 +304459,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -302553,6 +304578,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -302666,6 +304692,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -302948,6 +304975,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -303052,6 +305080,7 @@
           "NFC_READER_NOT_SUPPORTED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -304188,6 +306217,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -304325,6 +306355,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -304454,6 +306485,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -304674,6 +306706,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -305999,6 +308032,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -306115,6 +308149,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -306585,6 +308620,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -306837,6 +308873,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVERAGE_CAP_REACHED",
           "PASS_CHANGED",
@@ -307092,6 +309129,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
@@ -307375,6 +309413,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "OVERAGE_CAP_REACHED",
           "PASS_CHANGED",
@@ -307577,6 +309616,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_TEST_MODE",
@@ -310054,6 +312094,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -310167,6 +312208,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -310270,6 +312312,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -310385,6 +312428,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -310490,6 +312534,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -310610,6 +312655,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -311471,6 +313517,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -311574,6 +313621,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -311703,6 +313751,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -311814,6 +313863,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -311916,6 +313966,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -312052,6 +314103,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -312501,6 +314553,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -312636,6 +314689,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -312994,6 +315048,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313120,6 +315175,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313274,6 +315330,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313401,6 +315458,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313508,6 +315566,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313617,6 +315676,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313743,6 +315803,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -313852,6 +315913,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -313947,6 +316009,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -314072,6 +316135,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315358,6 +317422,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315434,6 +317499,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315582,6 +317648,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315691,6 +317758,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315820,6 +317888,7 @@
           "MODE_LIVE_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -315936,6 +318005,7 @@
           "MODE_LIVE_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -316052,6 +318122,7 @@
           "MODE_LIVE_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -316138,6 +318209,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -316992,6 +319064,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317098,6 +319171,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317191,6 +319265,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317299,6 +319374,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317409,6 +319485,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317509,6 +319586,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317621,6 +319699,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -317725,6 +319804,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -318713,6 +320793,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -318914,6 +320995,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -319030,6 +321112,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -319408,6 +321491,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -319771,6 +321855,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -320011,6 +322096,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -320110,6 +322196,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -320223,6 +322310,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -320564,6 +322652,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -320655,6 +322744,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -320754,6 +322844,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -320911,6 +323002,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -321092,6 +323184,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -321290,6 +323383,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -321513,6 +323607,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -321710,6 +323805,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
@@ -321870,6 +323966,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -322015,6 +324112,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -322146,6 +324244,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -322286,6 +324385,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -322420,6 +324520,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -322641,6 +324742,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -322763,6 +324865,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -322890,6 +324993,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323008,6 +325112,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323132,6 +325237,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323270,6 +325376,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323380,6 +325487,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -323498,6 +325606,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323617,6 +325726,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -323726,6 +325836,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -324029,6 +326140,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -324168,6 +326280,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -324305,6 +326418,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -324426,6 +326540,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -324550,6 +326665,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -324696,6 +326812,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -324828,6 +326945,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -324970,6 +327088,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -325066,6 +327185,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -325190,6 +327310,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -325306,6 +327427,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -325435,6 +327557,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -325563,6 +327686,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -325687,6 +327811,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -325815,6 +327940,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -325947,6 +328073,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -326056,6 +328183,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -326168,6 +328296,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PERSON_REQUIRED",
           "RATE_LIMITED",
@@ -326288,6 +328417,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PERSON_REQUIRED",
           "RATE_LIMITED",
@@ -326403,6 +328533,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -326505,6 +328636,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "PERSON_REQUIRED",
           "RATE_LIMITED",
@@ -326603,6 +328735,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -330195,6 +332328,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_SSO_REQUIRED",
           "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
