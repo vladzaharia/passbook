@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-08",
+  "changes": [
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"admits.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"admits.event\" added",
+      "note": "Reserved: the \"admits.event\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"admits.templates\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"admits.templates\" added",
+      "note": "Reserved: the \"admits.templates\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.admins\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"approvals.admins\" added",
+      "note": "Reserved: the \"approvals.admins\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"approvals.managers\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"approvals.managers\" added",
+      "note": "Reserved: the \"approvals.managers\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.capacity\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"areas.capacity\" added",
+      "note": "Reserved: the \"areas.capacity\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"areas.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"areas.none\" added",
+      "note": "Reserved: the \"areas.none\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.always\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.always\" added",
+      "note": "Reserved: the \"hours.always\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.event\" added",
+      "note": "Reserved: the \"hours.event\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"hours.org\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"hours.org\" added",
+      "note": "Reserved: the \"hours.org\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_guest\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_guest\" added",
+      "note": "Reserved: the \"type.proposed_guest\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_operator\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_operator\" added",
+      "note": "Reserved: the \"type.proposed_operator\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].because: enum value \"type.proposed_scanner\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].because: enum value \"type.proposed_scanner\" added",
+      "note": "Reserved: the \"type.proposed_scanner\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"admits.event\" added",
+      "note": "Reserved: the \"admits.event\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"admits.templates\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"admits.templates\" added",
+      "note": "Reserved: the \"admits.templates\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.admins\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"approvals.admins\" added",
+      "note": "Reserved: the \"approvals.admins\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"approvals.managers\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"approvals.managers\" added",
+      "note": "Reserved: the \"approvals.managers\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.capacity\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"areas.capacity\" added",
+      "note": "Reserved: the \"areas.capacity\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"areas.none\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"areas.none\" added",
+      "note": "Reserved: the \"areas.none\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.always\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.always\" added",
+      "note": "Reserved: the \"hours.always\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.event\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.event\" added",
+      "note": "Reserved: the \"hours.event\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"hours.org\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"hours.org\" added",
+      "note": "Reserved: the \"hours.org\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_guest\" added",
+      "note": "Reserved: the \"type.proposed_guest\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_operator\" added",
+      "note": "Reserved: the \"type.proposed_operator\" reason for a derived default (P1-b); not sent yet."
+    },
+    {
+      "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
+      "class": "notable",
+      "operationId": "scanners.getScreenSettings",
+      "op": "GET /api/v1/screen-settings",
+      "change": "200.groups[].fields[].because: enum value \"type.proposed_scanner\" added",
+      "note": "Reserved: the \"type.proposed_scanner\" reason for a derived default (P1-b); not sent yet."
+    }
+  ]
+}

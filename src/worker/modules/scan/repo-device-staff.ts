@@ -81,6 +81,8 @@ export async function bindStaff(
   scanner: ScannerRow,
   staff: { id: string; authEpoch: number },
   session?: { id: string; configEpoch: number },
+  /** A Manager who signed in by PIN alone: door authority until their PIN is confirmed again. */
+  door = false,
 ): Promise<void> {
   const epochs = scannerEpochsOf(scanner);
   const now = ctx.clock.now();
@@ -98,12 +100,12 @@ export async function bindStaff(
       ...CLEAR_BADGE_BINDING,
       staff_via: 'pin',
       staff_factor: 'staff-pin',
-      staff_pin_kind: 'staff',
+      staff_pin_kind: door ? 'door' : 'staff',
       staff_id: staff.id,
       staff_since: now,
       staff_auth_epoch: staff.authEpoch,
       staff_seen_at: now,
-      staff_confirmed_at: now,
+      staff_confirmed_at: door ? null : now,
       staff_until: null,
       staff_ended_by: null,
       staff_ended_at: null,

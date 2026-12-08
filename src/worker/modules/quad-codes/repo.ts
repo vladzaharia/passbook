@@ -26,7 +26,9 @@ export interface QuadRetirePlan {
   passId: string;
 }
 
-export type PassQuadPlan = QuadPlan | QuadRetirePlan;
+export type PassQuadPlan = (QuadPlan | QuadRetirePlan) & {
+  guest?: { plan: QuadPlan | null; from: number | null };
+};
 
 const COLUMNS = [
   'id',
@@ -100,10 +102,7 @@ export function retireQuadRows(
   });
 }
 
-/**
- * A new scan code's row: retires the pass's live row and adds the planned one, in the batch of the pass update.
- * Both land only while the pass carries this digest at `version`.
- */
+/** A new scan code's row: retires the live one and adds the planned one, in the pass update's batch, while the pass carries this digest at `version`. */
 export function rotateQuadRow(
   g: Grant,
   plan: PassQuadPlan,

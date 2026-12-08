@@ -96,7 +96,7 @@ export function LoopMenu(p: {
       practice={p.practice}
       hasReader={p.readerUsable}
       onReaderTips={() => p.showPanel('tips')}
-      onReader={p.operator && !p.duoLayout ? () => setReaderSheet(true) : undefined}
+      onReader={() => setReaderSheet(true)}
       onAccepted={p.onAccepted}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}

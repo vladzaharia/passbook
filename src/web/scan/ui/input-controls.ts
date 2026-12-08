@@ -90,7 +90,7 @@ export function barFactsOf(
     hasCamera: device.hasCamera,
     camera: device.camera,
     nfc: {
-      enabled: nfcEnabled(session),
+      enabled: nfcEnabled(session, device.nfc),
       device: session.inputs?.nfc === false ? null : device.nfc,
     },
     reader: { paired: device.readerPaired && session.inputs?.externalReaders !== false },
@@ -102,8 +102,16 @@ export function barFactsOf(
 export const autoOpensTag = (device: BarFacts['nfc']['device'], listening: boolean) =>
   listening && device === 'sheet';
 
-/** NFC is on for this event or scanner. */
-export function nfcEnabled(session: Pick<ScanSession, 'scanner'>): boolean {
+/**
+ * NFC is on for this event or scanner: set so, or (reader not `barcode`) the device reads NFC itself
+ * and the plan allows it. `inputs.nfc` false turns it off whatever the setting.
+ */
+export function nfcEnabled(
+  session: Pick<ScanSession, 'scanner' | 'inputs'>,
+  deviceNfc: BarFacts['nfc']['device'] = null,
+): boolean {
+  if (session.inputs?.nfc === false) return false;
   const settings = session.scanner?.settings;
-  return settings?.reader === 'nfc' || settings?.tags !== undefined;
+  if (settings?.reader === 'nfc' || settings?.tags !== undefined) return true;
+  return deviceNfc !== null && settings?.reader !== 'barcode';
 }

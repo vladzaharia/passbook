@@ -54,11 +54,12 @@ export async function guestForTransfer<C extends { personalization: Personalizat
   const guest = await planGuestRotation(ctx, pass);
   if (!guest) return { guest, content };
   if (guest.plan) return { guest, guestText: await guestTextOfPlan(ctx, guest.plan), content };
-  const cleared = Object.fromEntries(
-    Object.entries(content.personalization).map(([k, v]) => [
-      k,
-      v === GUEST_CODE_SENTINEL ? '' : v,
-    ]),
-  );
+  const cleared = clearGuestSentinel(content.personalization);
   return { guest, content: { ...content, personalization: cleared } };
 }
+
+/** A revoked guest code's field cleared: nothing is left behind where the sentinel stood. */
+export const clearGuestSentinel = (personalization: Personalization): Personalization =>
+  Object.fromEntries(
+    Object.entries(personalization).map(([k, v]) => [k, v === GUEST_CODE_SENTINEL ? '' : v]),
+  );
