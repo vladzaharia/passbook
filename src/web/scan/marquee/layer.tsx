@@ -1,5 +1,5 @@
 import { stateClashesWithBrand } from '../../lib/state-brand.ts';
-import { BuddySeat, buddyVisible } from './buddy-seat.tsx';
+import { BuddySeat, buddyVisible, inBand } from './buddy-seat.tsx';
 import { Brand, Copy } from './chrome.tsx';
 import type { LayerContent } from './content.ts';
 import { Cue } from './cue.tsx';
@@ -84,7 +84,12 @@ export function Layer({
       {...(clash ? { 'data-brand': 'system' } : {})}
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
-      {...(seat ? { 'data-seat': '', 'data-side': edge === 'left' ? 'l' : 'r' } : {})}
+      {...(seat
+        ? {
+            [inBand(c.preset) ? 'data-seat-band' : 'data-seat']: '',
+            'data-side': edge === 'left' ? 'l' : 'r',
+          }
+        : {})}
       data-preset={c.preset}
       data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}

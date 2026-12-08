@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import './buddy-seat.css';
+import './buddy-band.css';
 import { Buddy, type BuddyAim, type WalletMood } from '../../ui/art/index.ts';
 import { aim, hold, unplugged } from '../buddy/poses.tsx';
 import { sleepLeft, sleepSeat } from '../buddy/sleep.tsx';
@@ -20,6 +21,9 @@ const OFF_BY_LOOK: ReadonlySet<PresetId | undefined> = new Set<PresetId | undefi
   'line',
   'strip',
 ]);
+
+/** Line and Strip carry their Buddy inside the band, at the reader end, not in the corner seat. */
+export const inBand = (preset: PresetId | undefined): boolean => OFF_BY_LOOK.has(preset);
 
 export interface SeatInput {
   preset?: PresetId | undefined;
@@ -119,6 +123,7 @@ export function BuddySeat({ c }: { c: LayerContent }) {
       aria-hidden="true"
       className="bd-seat"
       data-side={left ? 'l' : 'r'}
+      {...(inBand(c.preset) ? { 'data-band': '' } : {})}
       data-glance={awake ? '' : undefined}
       data-testid="mq-seat"
     >

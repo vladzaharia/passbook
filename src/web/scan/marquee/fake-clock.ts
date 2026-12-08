@@ -11,7 +11,6 @@ export function fakeClock(start = 0): IdleClock & { advance(ms: number): void; p
       timers.set(id, { at: now + ms, fn });
       return id;
     },
-    now: () => now,
     clearTimeout(h) {
       timers.delete(h as number);
     },

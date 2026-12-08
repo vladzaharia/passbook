@@ -54,6 +54,25 @@ describe('seat placement', () => {
       on.unmount();
     }
   });
+  it.each(['line', 'strip'] as const)(
+    '%s: the opt-in seat mounts in the band, not the corner',
+    (preset) => {
+      const off = render(
+        <MarqueeScreen {...base} tone="ready" preset={preset} clock={fakeClock()} />,
+      );
+      expect(screen.queryByTestId('mq-seat')).toBeNull();
+      off.unmount();
+      const { container } = render(
+        <MarqueeScreen {...base} tone="ready" preset={preset} buddy clock={fakeClock()} />,
+      );
+      const layer = container.querySelector('.layer');
+      expect(layer?.hasAttribute('data-seat-band')).toBe(true);
+      expect(layer?.hasAttribute('data-seat')).toBe(false);
+      expect(screen.getAllByTestId('mq-seat')).toHaveLength(1);
+      expect(screen.getByTestId('mq-seat').hasAttribute('data-band')).toBe(true);
+      expect(layer?.contains(screen.getByTestId('mq-seat'))).toBe(true);
+    },
+  );
   it('mirrors to the left when the reader is on the left', () => {
     render(<MarqueeScreen {...base} tone="ready" edge="left" clock={fakeClock()} />);
     expect(screen.getByTestId('mq-seat').getAttribute('data-side')).toBe('l');
