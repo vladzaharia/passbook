@@ -144,6 +144,10 @@ export function TourHost({ children }: { children: ReactNode }) {
   const inOrg = scope?.kind === 'org' && Boolean(membership);
   const row = progress[WELCOME_TOUR];
   const orgId = scope?.kind === 'org' ? scope.orgId : null;
+  // The legacy template links redirect through a page with no scope; a running lesson rides it out.
+  const heldOrg = useRef<string | null>(null);
+  if (orgId || !lesson) heldOrg.current = orgId;
+  const lessonOrgId = orgId ?? heldOrg.current;
   const caps = membership?.capabilities;
   const where = useMemo(
     () => ({ kind: orgId ? ('org' as const) : ('platform' as const), caps: caps ?? [] }),
@@ -280,7 +284,7 @@ export function TourHost({ children }: { children: ReactNode }) {
           </Suspense>
         </QuietBoundary>
       ) : null}
-      {lesson && scope ? (
+      {lesson && (scope || lessonOrgId) ? (
         <QuietBoundary
           key={lesson.nonce}
           onError={() => setLesson((cur) => (cur?.nonce === lesson.nonce ? null : cur))}
@@ -288,8 +292,8 @@ export function TourHost({ children }: { children: ReactNode }) {
           <Suspense fallback={null}>
             <Lesson
               request={lesson}
-              orgId={orgId}
-              where={where}
+              orgId={lessonOrgId}
+              where={lessonOrgId === orgId ? where : { kind: 'org', caps: [] }}
               control={lessonControl}
               startLesson={startLesson}
               closeMenu={() => setMenuOpen(false)}
