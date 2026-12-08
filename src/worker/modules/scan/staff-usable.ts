@@ -19,8 +19,6 @@ const isScope = (v: unknown): v is { mode: unknown; scannerId: string | null } =
 export const staffUsableIn = (mode: unknown): StaffMode =>
   (isScope(mode) ? mode.mode : mode) === 'test' ? 'test' : 'live';
 
-const quote = (v: string) => `'${v.replace(/'/g, "''")}'`;
-
 /** The user who created the scanning session this scanner sits in; NULL when there is none. */
 const sessionCreatorOf = (scannerIdExpr: string) =>
   `(SELECT ss.created_by FROM scanning_devices sd JOIN scanning_sessions ss ON ss.id = sd.session_id AND ss.org_id = sd.org_id WHERE sd.scanner_id = ${scannerIdExpr})`;
@@ -35,9 +33,13 @@ export const staffUsableSql = (mode: StaffScope, alias = ''): string => {
   if (staffUsableIn(mode) !== 'test') return `${col}practice = 0`;
   // A bare mode re-reads a row already bound to a verified sign-in; a scope is what selects who may sign in.
   if (!isScope(mode)) return '1 = 1';
-  const creator = mode.scannerId ? sessionCreatorOf(quote(mode.scannerId)) : 'NULL';
+  const creator = mode.scannerId ? sessionCreatorOf('?') : 'NULL';
   return `(${col}practice = 0 OR ${ownedBySession(`${col}created_by`, creator)})`;
 };
+
+/** The values for the `?` that `staffUsableSql` leaves for a scope's scanner id; empty for a bare mode. */
+export const staffUsableParams = (mode: StaffScope): string[] =>
+  isScope(mode) && staffUsableIn(mode) === 'test' && mode.scannerId ? [mode.scannerId] : [];
 
 /** The same guard where the mode is a SQL expression (a joined scanner, session or override row). Unknown values are Live. */
 export const staffUsableAs = (modeExpr: string, alias = '', scannerIdExpr?: string): string => {

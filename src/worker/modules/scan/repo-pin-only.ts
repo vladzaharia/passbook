@@ -4,7 +4,7 @@ import { first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { writeSystemValueStmt } from '../settings/repo.ts';
-import { type StaffScope, staffUsableSql } from './staff-usable.ts';
+import { type StaffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -52,7 +52,7 @@ export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string, mode: 
   stmt(
     db,
     `SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)}`,
-    [orgId],
+    [orgId, ...staffUsableParams(mode)],
   );
 
 /** The flag and the number of active people, in one batch. */

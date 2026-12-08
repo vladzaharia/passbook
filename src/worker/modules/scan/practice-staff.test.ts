@@ -5,7 +5,7 @@ import { createJobContext, createServiceContext } from '../../platform/service-c
 import { discardPracticeStaff, PRACTICE_IDLE_MS, sweepPracticeStaff } from './practice-staff.ts';
 import { activeStaff } from './repo-setup-intent.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
-import { staffScope, staffUsableSql } from './staff-usable.ts';
+import { staffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 const kit = setupStaffAdminTestKit();
 let other: string;
@@ -224,7 +224,7 @@ describe('practice staff admin', () => {
         await all<{ id: string }>(
           kit.env.DB,
           `SELECT id FROM scan_staff st WHERE id IN (?, ?, ?) AND ${staffUsableSql(staffScope('test', scannerId), 'st')} ORDER BY id`,
-          [a, b, sam],
+          [a, b, sam, ...staffUsableParams(staffScope('test', scannerId))],
         )
       ).map((r) => r.id);
     const own = await onSession(me);

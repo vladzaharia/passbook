@@ -199,14 +199,15 @@ export async function signInStaff(
     throw new BadRequestError('A kiosk signs in with a PIN only.');
   // With no name, the PIN picks the person among the org's active staff.
   const staff = staffId
-    ? await getStaff(ctx.env.DB, actor.orgId, staffId, actor.mode)
+    ? await getStaff(ctx.env.DB, actor.orgId, staffId, staffScope(actor.mode, scanner.id))
     : await checkPinOnly(ctx, scanner, pin);
   if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
   // An unattended screen never shows the new PIN the server sets: that is fetched on a staff device.
   if (
     isKioskRole(scanner.deviceRole) &&
     staff &&
-    (await getStaff(ctx.env.DB, actor.orgId, staff.id, actor.mode))?.pinResetRequired
+    (await getStaff(ctx.env.DB, actor.orgId, staff.id, staffScope(actor.mode, scanner.id)))
+      ?.pinResetRequired
   )
     throw new AppError(
       'KIOSK_PIN_RESET',

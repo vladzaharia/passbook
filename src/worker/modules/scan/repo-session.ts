@@ -1,7 +1,7 @@
 import { containsMatch, first, stmt } from '../../platform/db.ts';
 import { RACE_BRANDING_READ, RACE_ORG_NAME } from './race-tags.ts';
 import { type ScanReadAuthority, scanRead } from './repo-read-authority.ts';
-import { type StaffScope, staffUsableSql } from './staff-usable.ts';
+import { type StaffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 type Db = D1Database;
 
@@ -38,7 +38,7 @@ export const staffListStmt = (db: Db, orgId: string, mode: StaffScope) =>
     db,
     `SELECT id, name, CASE WHEN role IN ('manager', 'desk') THEN role END AS role FROM scan_staff
      WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)} ORDER BY name COLLATE NOCASE, id LIMIT ?`,
-    [orgId, STAFF_ROSTER_LIMIT + 1],
+    [orgId, ...staffUsableParams(mode), STAFF_ROSTER_LIMIT + 1],
   );
 
 /** People whose name contains `q`, for a roster that was cut. No role: it is shown after sign-in. */
@@ -49,7 +49,7 @@ export const staffSearchStmt = (db: Db, orgId: string, q: string, mode: StaffSco
     `SELECT id, name FROM scan_staff
      WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)} AND ${match.sql}
      ORDER BY name COLLATE NOCASE, id LIMIT ?`,
-    [orgId, ...match.params, STAFF_SEARCH_LIMIT],
+    [orgId, ...staffUsableParams(mode), ...match.params, STAFF_SEARCH_LIMIT],
   );
 };
 

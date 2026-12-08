@@ -8,7 +8,7 @@ import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
 import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
-import { type StaffScope, staffUsableSql } from './staff-usable.ts';
+import { type StaffScope, staffUsableParams, staffUsableSql } from './staff-usable.ts';
 
 type Db = D1Database;
 
@@ -82,13 +82,13 @@ export const staffStatement = (
   db: Db,
   orgId: string,
   id: string,
-  mode: Mode,
+  mode: StaffScope,
   tag = '',
 ): D1PreparedStatement =>
   stmt(
     db,
     `${tag}SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ? AND ${staffUsableSql(mode)}`,
-    [id, orgId],
+    [id, orgId, ...staffUsableParams(mode)],
   );
 
 /** A staff row for admin reads and display, practice rows included; never a source of authority. */
@@ -110,7 +110,7 @@ export const managerRosterStatement = (
     `SELECT ${COLUMNS} FROM scan_staff WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL
        AND pin_reset_required = 0 AND ${staffUsableSql(mode)}
      ORDER BY id`,
-    [orgId],
+    [orgId, ...staffUsableParams(mode)],
   );
 
 /**
@@ -127,7 +127,7 @@ export const pinOnlyCandidatesStatement = (
     db,
     `SELECT ${COLUMNS}, pin_tag = ? AS tag_hit FROM scan_staff
      WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)} AND (pin_tag = ? OR pin_tag IS NULL) ORDER BY id`,
-    [tag, orgId, tag],
+    [tag, orgId, ...staffUsableParams(mode), tag],
   );
 
 /** Everyone ever added, disabled included: a new PIN must not equal one that re-enabling would bring back. */
@@ -146,7 +146,7 @@ export const approverStatement = (
     ? stmt(
         db,
         `${RACE_APPROVAL_READ} SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ? AND pin_reset_required = 0 AND ${staffUsableSql(mode)}`,
-        [staffId, orgId],
+        [staffId, orgId, ...staffUsableParams(mode)],
       )
     : managerRosterStatement(db, orgId, mode, deskOk);
 
@@ -164,7 +164,7 @@ export async function getStaff(
   db: Db,
   orgId: string,
   id: string,
-  mode: Mode,
+  mode: StaffScope,
 ): Promise<ScanStaffRow | null> {
   const row = await staffStatement(db, orgId, id, mode).first<StaffRaw>();
   return row ? toStaff(row) : null;
