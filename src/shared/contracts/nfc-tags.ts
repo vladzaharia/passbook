@@ -185,7 +185,7 @@ export const TagListQuerySchema = z.object({
   passId: IdSchema.optional(),
   binding: TagScopeSchema.optional(),
   q: z.string().trim().max(80).optional(),
-  /** Tags whose current keying record is this device (`scanner` id); `scanning:manage` or `nfc:keys`. */
+  /** Active tags whose current keying record is this device (`scanner` id), as the revoke count: retired and rekeyed tags are not listed; `scanning:manage` or `nfc:keys`. */
   keyedBy: IdSchema.optional(),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),

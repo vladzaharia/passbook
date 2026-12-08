@@ -33,9 +33,6 @@
 .cstage [data-preset="split"] .bdy .gw {
   font-size: calc(var(--mq-greet) * 0.8);
 }
-.cstage [data-preset="split"] .cstage-buddy {
-  width: min(36vmin, 100%);
-}
 @media (max-aspect-ratio: 1 / 1) {
   .cstage .layer[data-preset="split"] {
     grid-template-columns: minmax(0, 1fr);
@@ -56,4 +53,19 @@
 .cstage [data-preset="split"] .pa-bar,
 .cstage [data-preset="split"] .pa-bar2 {
   display: none;
+}
+/* Tighter rows on a tall screen, so the last one is never cut. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage [data-preset="split"] .mq-rows {
+    padding-block: var(--s1);
+  }
+  .cstage [data-preset="split"] .mq-rows .sd-field {
+    padding-block: var(--s2);
+  }
+}
+/* A tablet landscape pane is narrow: the headline steps down to keep one line. */
+@media (min-aspect-ratio: 1 / 1) and (max-width: 79.99rem) {
+  .cstage [data-preset="split"] .bdy .hl {
+    font-size: calc(var(--mq-verdict) * 0.76);
+  }
 }

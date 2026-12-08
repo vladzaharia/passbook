@@ -106,6 +106,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The seat is the one Buddy on the stage; none is drawn in the card itself. */
+const outsideSeat = (root: Element | null | undefined) =>
+  [...(root?.querySelectorAll('[data-buddy]') ?? [])].filter(
+    (e) => !e.closest('[data-testid="mq-seat"]'),
+  );
+
 describe('customer screen draft', () => {
   it('shows the amount and the balance over the ready card, without a buddy', () => {
     const { socket, hero, getByTestId } = screen();
@@ -117,7 +123,7 @@ describe('customer screen draft', () => {
     );
     expect(hero).toHaveTextContent('Balance after: $30.50');
     expect(hero).toHaveTextContent('Hi, Sam');
-    expect(hero?.querySelector('[data-buddy]')).toBeNull();
+    expect(outsideSeat(hero)).toHaveLength(0);
     act(() => socket.say(draft(READY, Date.now() + 5, '$15.00')));
     expect(getByTestId('customer-draft')).toHaveTextContent('$15.00');
   });

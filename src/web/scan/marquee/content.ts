@@ -30,6 +30,8 @@ export interface MarqueeExtras {
   receipt?: { label: string; value: string; note?: string | undefined } | undefined;
   /** An accepted entry that is only partly paid: amber with a dot. */
   partial?: boolean | undefined;
+  /** Words the org or the session set per slot; an absent slot keeps the style's own copy. */
+  words?: Partial<Record<'in' | 'out' | 'hold' | 'desk', string>> | undefined;
   /** Which way the lane runs, V3. */
   route?: Route | undefined;
   /** Which side the desk is on, V3. */
@@ -83,4 +85,10 @@ export interface LayerContent extends MarqueeExtras {
   poster?: ReactNode | undefined;
   /** The org's time zone, for the Desk clock; the default zone when absent. */
   timeZone?: string | null | undefined;
+  /** The `buddy` display setting: absent means the look's default (off on Line and Strip). */
+  buddy?: boolean | undefined;
+  /** A white-label screen: no Buddy, and no lane reserved for one. */
+  whiteLabel?: boolean | undefined;
+  /** Duo: Buddy shows on the outside (Customer) screen only. */
+  duo?: 'inside' | 'outside' | undefined;
 }

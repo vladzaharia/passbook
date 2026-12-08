@@ -1,4 +1,4 @@
-/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+/* Idle: the reader cue and the pixel shift. Transform and opacity only. */
 .cstage.mq .cue {
   position: absolute;
   z-index: 3;
@@ -102,10 +102,23 @@
   padding-bottom: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
 .cstage .layer:not([data-preset="strip"])[data-edge="left"] > .cstage-copy {
-  padding-left: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+  padding-left: var(--mq-cue-side);
 }
 .cstage .layer:not([data-preset="strip"])[data-edge="right"] > .cstage-copy {
-  padding-right: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+  padding-right: var(--mq-cue-side);
+}
+/* The side cue is held to the room reserved for it, so its words wrap inside it, never under the headline. */
+.cstage.mq .layer {
+  --mq-cue-side: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+}
+.cstage.mq .layer:not([data-preset="strip"]) .cue:is([data-edge="left"], [data-edge="right"]) {
+  max-width: calc(var(--mq-cue-side) - var(--pad) - var(--s2));
+}
+.cstage.mq
+  .layer:not([data-preset="strip"])
+  .cue:is([data-edge="left"], [data-edge="right"])
+  .cue-way {
+  white-space: normal;
 }
 
 /* Burn-in: the resting screen steps around a small ring; a verdict is never shifted. */
@@ -114,19 +127,13 @@
 .cstage.mq[data-resting] .cue {
   transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
 }
-/* Attract: after a long wait the idle layer settles by opacity. Not on the paused screen. */
-.cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-  opacity: 0.6;
-}
+/* Attract is dimmed by brightness (G15), never by the page's own opacity. */
 
 @media (prefers-reduced-motion: no-preference) {
   .cstage.mq[data-resting] .cstage-brand,
   .cstage.mq[data-resting] .cstage-copy,
   .cstage.mq[data-resting] .cue {
     transition: transform 2s var(--e-in, ease);
-  }
-  .cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
-    transition: opacity 1.2s var(--e-in, ease);
   }
   .cue-ar svg {
     animation: mq-cue-bob 1.6s var(--e-in, ease-in-out) infinite;
@@ -157,9 +164,6 @@
   .cstage .layer[data-slot="idle"] .bdy .tx {
     align-items: flex-start;
     flex: 1 1 0;
-  }
-  .cstage .layer[data-slot="idle"] .cstage-buddy {
-    width: min(36vmin, 34%);
   }
 }
 
@@ -196,6 +200,7 @@
   position: relative;
   inset: auto;
   translate: none;
+  max-width: 100%;
 }
 /* Strip is short: the chevron sits beside the ways, not above them. */
 .cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {

@@ -1,5 +1,4 @@
 import { Brand, Copy } from '../chrome.tsx';
-import { IdleBuddy } from '../idle.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf } from '../words.ts';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
@@ -21,22 +20,11 @@ export const split: PresetDef = {
     return (
       <>
         <Brand c={c} />
-        <div className="sp-card">
+        <div className="sp-card" data-detail={showRows ? '' : undefined}>
           {showRows && c.rows ? <DetailRows rows={c.rows} /> : <PosterPane art={c.poster} />}
         </div>
         <Copy live={live} className="sp-v">
-          {kind === 'idle' ? (
-            <IdleBody
-              c={c}
-              buddy={
-                <div aria-hidden="true" className="cstage-buddy">
-                  <IdleBuddy c={c} className="cstage-buddy-art" />
-                </div>
-              }
-            />
-          ) : (
-            <ValidatorBody c={c} />
-          )}
+          {kind === 'idle' ? <IdleBody c={c} /> : <ValidatorBody c={c} />}
         </Copy>
       </>
     );

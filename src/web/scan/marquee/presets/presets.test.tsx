@@ -80,7 +80,7 @@ describe('preset parts', () => {
     expect(draw('line', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
     expect(draw('greeting', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
   });
-  it('greeting draws the real Buddy on idle only, the strip and line draw none', () => {
+  it('greeting draws the seated Buddy, the strip and line draw none', () => {
     expect(draw('greeting', 'ready').container.querySelector('.cstage-buddy-art')).not.toBeNull();
     expect(draw('line', 'ready').container.querySelector('.cstage-buddy-art')).toBeNull();
     expect(draw('strip', 'ready').container.querySelector('.cstage-buddy-art')).toBeNull();
@@ -96,9 +96,8 @@ describe('preset parts', () => {
     }
     expect(draw('greeting', 'ready').container.querySelector('.mq-slot-modules')).not.toBeNull();
   });
-  it('greeting shows a glyph disc offline, with no Buddy', () => {
+  it('greeting shows a glyph disc offline', () => {
     const { container } = draw('greeting', 'offline');
-    expect(container.querySelector('.cstage-buddy-art')).toBeNull();
     expect(container.querySelector('.gl')).not.toBeNull();
   });
   it('shows an amount under review in every preset', () => {
@@ -171,22 +170,15 @@ describe('Buddy', () => {
     'offline',
   ];
 
-  it('is on idle only, in every preset', () => {
+  it('seats Buddy in every state of the default looks, and none on line and strip', () => {
     for (const preset of ALL) {
+      const seated = preset !== 'line' && preset !== 'strip';
       for (const tone of VERDICTS) {
         const { container, unmount } = draw(preset, tone);
         expect(
-          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
+          container.querySelector('[data-testid="mq-seat"] .cstage-buddy-art') !== null,
           `${preset} ${tone}`,
-        ).toBeNull();
-        unmount();
-      }
-      for (const more of [{ hold: true }, { draft: { label: 'To pay', value: '$12.00' } }]) {
-        const { container, unmount } = draw(preset, more.hold ? 'accepted' : 'review', more);
-        expect(
-          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
-          `${preset} ${JSON.stringify(more)}`,
-        ).toBeNull();
+        ).toBe(seated);
         unmount();
       }
     }

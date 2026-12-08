@@ -15,6 +15,10 @@
 .cstage .p6 .lane[data-kind="idle"] {
   position: static;
 }
+.cstage .p6 .lane[data-kind="idle"] > :is(.word, .mq-slot-cue) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
 .cstage .p6 .lane .gl,
 .cstage .p6 .lane .ld {
   width: var(--lg);
@@ -27,7 +31,7 @@
   stroke-width: 2.2;
 }
 .cstage .p6 .word {
-  max-width: 11ch;
+  max-width: min(11ch, 100%);
   margin: 0;
   color: var(--ink);
   font-size: var(--lw);
@@ -36,10 +40,11 @@
   letter-spacing: var(--mq-track);
   word-spacing: var(--mq-word);
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 .cstage .p6 .word.s1 {
-  max-width: 13ch;
+  max-width: min(13ch, 100%);
   font-size: calc(var(--lw) * 0.78);
 }
 .cstage .p6 .lane .rv {
@@ -53,6 +58,12 @@
   font-size: var(--lw);
 }
 @media (max-aspect-ratio: 1 / 1) {
+  .cstage .p6 {
+    --lw: clamp(44px, 14vw, 220px);
+  }
+  .cstage .p6 .word {
+    max-width: 100%;
+  }
   .cstage .p6 .lane {
     flex-direction: column;
     gap: var(--s6);

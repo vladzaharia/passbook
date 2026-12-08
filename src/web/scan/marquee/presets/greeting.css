@@ -11,15 +11,28 @@
 .cstage .p3 .bdy[data-kind="idle"] {
   position: static;
 }
+.cstage .p3 .gt-seat.gt-mark {
+  width: auto;
+}
+.cstage .p3 .bdy:has(> .gt-mark) {
+  justify-content: center;
+  gap: calc(var(--gl) * 0.5);
+}
+/* Wide: the icon and words are one group, centred in the room the Buddy lane leaves. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .layer.p3[data-seat][data-side="r"] .bdy:has(> .gt-mark) {
+    padding-inline-end: var(--bd-lane);
+  }
+  .cstage .layer.p3[data-seat][data-side="l"] .bdy:has(> .gt-mark) {
+    padding-inline-start: var(--bd-lane);
+  }
+}
 .cstage .p3 .gt-seat {
   display: grid;
   flex: none;
   place-items: center;
   width: calc(var(--u) * 40);
   max-height: 100%;
-}
-.cstage .p3 .bdy[data-kind="idle"] .gt-seat {
-  width: calc(var(--u) * 50);
 }
 .cstage .p3 .gt-seat .wl-buddy {
   position: relative;
@@ -57,9 +70,6 @@
   }
   .cstage .p3 .gt-seat {
     width: calc(var(--u) * 46);
-  }
-  .cstage .p3 .bdy[data-kind="idle"] .gt-seat {
-    width: calc(var(--u) * 30);
   }
   .cstage .p3 .ln,
   .cstage .p3 .rv {

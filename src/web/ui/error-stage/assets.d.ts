@@ -1,6 +1,4 @@
 // The scene sources are plain scripts that register on a global (see types.ts): modules with no exports.
-declare module '*/error-scenes/buddy-rig.js';
-declare module '*/error-scenes/props.js';
 declare module '*/scenes/not-found.js';
 declare module '*/scenes/sign-in.js';
 declare module '*/scenes/not-allowed.js';

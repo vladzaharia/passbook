@@ -1,0 +1,46 @@
+/* Line and Strip (opt-in): the Buddy sits in the band at the reader end, smaller than the corner seat,
+   and the band's own content stops short of it. The layer carries data-seat-band, not data-seat. */
+.cstage .layer[data-seat-band] {
+  --bd-h: clamp(96px, calc(var(--mq-verdict) * 1.5), 190px);
+  --bd-w: calc(var(--bd-h) * 4 / 3);
+  --bd-lane: calc(var(--bd-w) + var(--s4) + var(--s1));
+}
+/* Line: the band is the foot of the screen; the glyph and word keep the stage above it. */
+.cstage .layer.p6[data-seat-band] > .cstage-copy {
+  padding-bottom: calc(var(--bd-h) + var(--s2));
+}
+.cstage.mq
+  .layer.p6[data-seat-band][data-edge="bottom"][data-side="r"]
+  .mq-slot-cue:not([data-empty]) {
+  right: var(--bd-lane);
+}
+.cstage.mq
+  .layer.p6[data-seat-band][data-edge="bottom"][data-side="l"]
+  .mq-slot-cue:not([data-empty]) {
+  left: var(--bd-lane);
+}
+/* Strip: the seat ends the row; the glyph, word and cue stop short of it. */
+.cstage .layer.p7[data-seat-band][data-side="r"] .st {
+  padding-inline-end: var(--bd-lane);
+}
+.cstage .layer.p7[data-seat-band][data-side="l"] .st {
+  padding-inline-start: var(--bd-lane);
+}
+.cstage .layer.p7[data-seat-band][data-side="r"] .mq-slot-cue {
+  right: var(--bd-lane);
+}
+.cstage .layer.p7[data-seat-band][data-side="l"] .mq-slot-cue {
+  left: var(--bd-lane);
+  right: auto;
+}
+/* Portrait: the row is stacked, so the seat takes the foot and the stack keeps clear above it. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .layer.p7[data-seat-band] .st {
+    padding-inline: 0;
+    padding-bottom: calc(var(--bd-h) + var(--s2));
+  }
+  .cstage .layer.p7[data-seat-band] .mq-slot-cue {
+    right: 0;
+    left: 0;
+  }
+}

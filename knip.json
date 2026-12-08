@@ -36,6 +36,8 @@
   },
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
+    "src/web/ui/screen-stage/**": ["files", "exports", "types"],
+    "src/shared/screen-scenes.ts": ["files", "exports", "types"],
     "src/worker/platform/{authority,authority-*,job-authority}.ts": ["files", "exports", "types"],
     "src/passkit/**": ["exports", "types"],
     "src/worker/modules/scan/**": ["exports", "types"],

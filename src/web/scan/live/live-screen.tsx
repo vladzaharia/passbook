@@ -4,7 +4,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
-import { isCustomerRole } from '../../../shared/scan-roles.ts';
+import { isCustomerRole, typeOf } from '../../../shared/scan-roles.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
@@ -13,7 +13,7 @@ import './live-screen.css';
 import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import { usePreset } from '../marquee/defaults.ts';
-import { customerLook } from '../marquee/display-settings.ts';
+import { customerLook, seatSources } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { resolvedPreset } from '../marquee/resolved-preset.ts';
@@ -22,6 +22,7 @@ import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import { useNotices } from '../ui/use-notices.tsx';
+import { BuddyShownContext } from './customer-buddy.tsx';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -68,6 +69,7 @@ export function LiveScreen({
   api?: ScanApi;
 }) {
   const [paused, setPaused] = useState(false);
+  const [staffOpen, setStaffOpen] = useState(false);
   const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
     session,
     refetch,
@@ -143,41 +145,51 @@ export function LiveScreen({
     return () => resolvedPreset.set(null);
   }, [customer, drawn]);
 
+  const zone = session.scanner?.timeZone ?? DEFAULT_TIME_ZONE;
   if (customer)
     return (
-      <MarqueeScreen
-        preset={drawn}
-        vstyle={look.vstyle}
-        edge={look.edge}
-        {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
-        tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
-        replay={replay}
-        readId={latestId}
-        brandName={orgName || 'PassBook'}
-        logoUrl={logoUrl}
-        title={view ? viewTitle(view) : latest ? latest.label : (welcome ?? undefined)}
-        draft={shown ? reviewAmount(shown) : undefined}
-        leaving={held.leaving}
-        eyebrow={view?.greet ?? undefined}
-        note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
-        paused={paused}
-        nfc={cueNfc(session.screenInfo, getNativeCapabilities()?.nfc?.available === true)}
-        modules={screenModules(display, session.screenInfo, look.edge)}
-        seal={sealOf(view, session.screenInfo)}
-        howto={howtoOn(display, session.screenInfo)}
-        staff={
-          api ? (
-            <StaffEntry
-              session={session}
-              api={api}
-              paused={paused}
-              online={connected}
-              onPauseToggle={() => setPaused((p) => !p)}
-            />
-          ) : undefined
-        }
-        style={scanBrandStyle(branding)}
-      />
+      <BuddyShownContext.Provider value={look.buddy}>
+        <MarqueeScreen
+          preset={drawn}
+          vstyle={look.vstyle}
+          edge={look.edge}
+          words={look.words}
+          {...seatSources(display)}
+          {...viewExtras(view, zone)}
+          timeZone={zone}
+          tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
+          replay={replay}
+          readId={latestId}
+          brandName={orgName || 'PassBook'}
+          logoUrl={logoUrl}
+          title={view ? viewTitle(view) : latest ? latest.label : (welcome ?? undefined)}
+          draft={shown ? reviewAmount(shown) : undefined}
+          leaving={held.leaving}
+          eyebrow={view?.greet ?? undefined}
+          note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
+          paused={paused}
+          brightness={display?.brightness}
+          deviceType={session.scanner?.type ?? typeOf(session.scanner?.deviceRole, undefined)}
+          staffOpen={staffOpen}
+          nfc={cueNfc(session.screenInfo, getNativeCapabilities()?.nfc?.available === true)}
+          modules={screenModules(display, session.screenInfo, look.edge)}
+          seal={sealOf(view, session.screenInfo)}
+          howto={howtoOn(display, session.screenInfo)}
+          staff={
+            api ? (
+              <StaffEntry
+                session={session}
+                api={api}
+                paused={paused}
+                online={connected}
+                onPauseToggle={() => setPaused((p) => !p)}
+                onOpenChange={setStaffOpen}
+              />
+            ) : undefined
+          }
+          style={scanBrandStyle(branding)}
+        />
+      </BuddyShownContext.Provider>
     );
   return (
     <main

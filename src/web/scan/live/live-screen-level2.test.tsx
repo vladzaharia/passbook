@@ -103,6 +103,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The seat is the one Buddy on the stage; none is drawn in the card itself. */
+const outsideSeat = (root: Element | null | undefined) =>
+  [...(root?.querySelectorAll('[data-buddy]') ?? [])].filter(
+    (e) => !e.closest('[data-testid="mq-seat"]'),
+  );
+
 describe('customer live screen, level 2', () => {
   it('asks for level 2 in the hello', () => {
     mount(customerSession());
@@ -115,7 +121,7 @@ describe('customer live screen, level 2', () => {
     expect(stage()).toHaveAttribute('data-status', 'accepted');
     expect(container.querySelector('h1')).toHaveTextContent('Checked in');
     expect(container.querySelector('.pg, .until')).toBeNull();
-    expect(container.querySelector('[data-buddy]')).toBeNull();
+    expect(outsideSeat(container)).toHaveLength(0);
   });
 
   it('reaches the hold slot from a hold body, with no Buddy', () => {
@@ -126,7 +132,7 @@ describe('customer live screen, level 2', () => {
     expect(container.querySelector('h1')).toHaveTextContent('Already in');
     expect(container.textContent).not.toMatch(/Dana/);
     expect(stage()).toHaveAttribute('data-status', 'attention');
-    expect(container.querySelector('[data-buddy]')).toBeNull();
+    expect(outsideSeat(container)).toHaveLength(0);
   });
 
   it('reaches the partial slot, amber, and keeps the sub line', () => {
@@ -142,7 +148,7 @@ describe('customer live screen, level 2', () => {
     expect(container.textContent).toContain('Balance $0.00');
     expect(container.querySelector('.vs-v1')).not.toBeNull();
     expect(container.querySelector('[data-tone="warn"]')).not.toBeNull();
-    expect(container.querySelector('[data-buddy]')).toBeNull();
+    expect(outsideSeat(container)).toHaveLength(0);
   });
 
   it('reaches the value slot from a figure on an ok body', () => {
@@ -183,7 +189,7 @@ describe('customer live screen, level 2', () => {
     } as unknown as ScanSession;
     const { socket, container } = mount(session);
     act(() => socket?.publish(row('ok', view('ok', { liveCode: true }))));
-    expect(!!container.querySelector('[data-testid="marquee-seal"]')).toBe(shown);
+    expect(!!container.querySelector('[data-testid="marquee-livecode"]')).toBe(shown);
   });
 
   it('draws the seal on a ready row with no draft', () => {
@@ -193,7 +199,7 @@ describe('customer live screen, level 2', () => {
     } as unknown as ScanSession;
     const { socket, container } = mount(session);
     act(() => socket?.publish(row('ready', view('ok', { liveCode: true }))));
-    expect(container.querySelectorAll('[data-testid="marquee-seal"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="marquee-livecode"]')).toHaveLength(1);
   });
 
   it('formats a bare instant in the org zone', () => {

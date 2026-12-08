@@ -23,13 +23,16 @@
   min-height: 0;
 }
 .cstage .p7 .st .tx {
+  container-type: inline-size;
   align-items: flex-start;
   flex: 1;
   min-width: 0;
   text-align: left;
 }
 .cstage .p7 .st .hl {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  hyphens: none;
+  font-size: min(var(--mq-verdict), 19cqw);
 }
 .cstage .p7 .st .ld {
   border-width: clamp(3px, calc(0.9 * var(--u)), 8px);

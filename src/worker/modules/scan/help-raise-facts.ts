@@ -88,6 +88,7 @@ function codeInput(act: ActBody): ScanCodeInput {
 
 async function actFacts(ctx: ServiceContext, actor: ScanActor, act: ActBody): Promise<HelpFacts> {
   const input = codeInput(act);
+  // Raw on purpose: a help request describes the read as the door saw it, so no practice print alias.
   const { outcome } = await resolveOutcome(ctx, actor, {
     idempotencyKey: act.idempotencyKey,
     clientTs: act.clientTs,

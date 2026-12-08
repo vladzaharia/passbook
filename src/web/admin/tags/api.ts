@@ -25,6 +25,8 @@ export function useTagList(
   q: string | undefined,
   /** With `spare`: only the tags this pass's policy takes. */
   fit?: { passId: string; binding: 'pass' | 'user' },
+  /** Only the tags this device keyed (`scanner` id). */
+  keyedBy?: string,
 ) {
   const mode = useMode();
   return useInfiniteQuery(
@@ -34,7 +36,7 @@ export function useTagList(
         mode,
         state ?? '',
         q ?? '',
-        fit ? `${fit.passId}:${fit.binding}` : '',
+        `${fit ? `${fit.passId}:${fit.binding}` : ''}${keyedBy ? `|${keyedBy}` : ''}`,
       ),
       initialPageParam: undefined as string | undefined,
       queryFn: ({ pageParam, signal }: { pageParam: string | undefined; signal: AbortSignal }) =>
@@ -45,6 +47,7 @@ export function useTagList(
             q,
             passId: fit?.passId,
             binding: fit?.binding,
+            keyedBy,
             cursor: pageParam,
             limit: 50,
           },

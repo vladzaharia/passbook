@@ -1,9 +1,11 @@
 import { stateClashesWithBrand } from '../../lib/state-brand.ts';
+import { BuddySeat, buddyVisible, inBand } from './buddy-seat.tsx';
 import { Brand, Copy } from './chrome.tsx';
 import type { LayerContent } from './content.ts';
 import { Cue } from './cue.tsx';
 import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
 import { PausedBody } from './idle.tsx';
+import { LiveCodeDock } from './livecode-dock.tsx';
 import { layerHooks, PRESETS } from './presets/index.ts';
 import { ValidatorBody } from './validator.tsx';
 import { slotOf } from './words.ts';
@@ -69,6 +71,12 @@ export function Layer({
   // A brand colour that reads as the verdict's own colour must not tint it: the system frame stays.
   // A partial is amber on every preset, hooked or not; it never reads as a plain ok.
   const tone = h?.tone ?? (c.partial && slot.kind === 'in' ? 'warn' : slot.tone || undefined);
+  const seat = buddyVisible({
+    preset: c.preset,
+    buddy: c.buddy,
+    whiteLabel: c.whiteLabel,
+    duo: c.duo,
+  });
   const clash = tone !== undefined && c.brand !== undefined && stateClashesWithBrand(c.brand, tone);
   return (
     <div
@@ -77,7 +85,14 @@ export function Layer({
       {...(clash ? { 'data-brand': 'system' } : {})}
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
-      data-preset={preset ? c.preset : undefined}
+      {...(seat
+        ? {
+            [inBand(c.preset) ? 'data-seat-band' : 'data-seat']: '',
+            'data-side': edge === 'left' ? 'l' : 'r',
+          }
+        : {})}
+      data-preset={c.preset}
+      data-pill={content.seal ? '' : undefined}
       data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
@@ -101,6 +116,10 @@ export function Layer({
           </Copy>
         </>
       )}
+      {content.seal && c.preset !== 'frame' ? (
+        <LiveCodeDock admit={slot.kind === 'in' && !c.partial} />
+      ) : null}
+      {seat && live ? <BuddySeat c={content} /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>

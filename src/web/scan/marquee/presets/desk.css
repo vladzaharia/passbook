@@ -1,12 +1,15 @@
 /* P8 Desk: one grid. Words pane left, poster card right, the Buddy on the words' bottom line. */
 .cstage .layer[data-preset="desk"] {
+  /* The poster's proportions; the Buddy seat reads them to sit left of the poster. */
+  --desk-poster-w: 100;
+  --desk-poster-h: 183;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--s4);
 }
 .cstage [data-preset="desk"] > .mq-poster {
   height: 100%;
-  aspect-ratio: 100 / 183;
+  aspect-ratio: var(--desk-poster-w) / var(--desk-poster-h);
 }
 .cstage [data-preset="desk"] .dk-words {
   display: grid;
@@ -95,17 +98,6 @@
   align-items: center;
   text-align: center;
 }
-.cstage [data-preset="desk"] .dk-buddy {
-  position: relative;
-  flex: none;
-  height: 0;
-  margin: auto 0 var(--s4);
-  pointer-events: none;
-}
-.cstage [data-preset="desk"] .dk-buddy .wl-buddy {
-  left: var(--s2);
-  translate: 0 -100%;
-}
 /* Rows sit flat on the wash, no card. */
 .cstage [data-preset="desk"] .mq-rows {
   align-self: center;
@@ -130,24 +122,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
-  margin: 0;
-}
-.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy .wl-buddy {
-  left: auto;
-  right: 0;
-}
-/* On a portrait phone the art is out of flow: the cue goes under it instead of beneath its body.
-   --dk-art-h is the kit's xl-scan height below 48rem (ui/art/art.css); keep the two together. */
+/* On a portrait phone the cue goes under the body. */
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1 / 1) {
   .cstage [data-preset="desk"] .mq-bfoot {
-    --dk-art-h: 144px;
     flex-direction: column-reverse;
     justify-content: flex-start;
     align-items: stretch;
     gap: var(--s2);
   }
-  .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
-    margin-top: var(--dk-art-h);
+}
+/* On a portrait phone the icon shrinks so the headline keeps one line. */
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1 / 1) {
+  .cstage [data-preset="desk"] .dk-vrow {
+    gap: var(--s3);
+  }
+  .cstage [data-preset="desk"] .dk-vrow .gl,
+  .cstage [data-preset="desk"] .dk-vrow .ld {
+    width: var(--mq-verdict);
+    height: var(--mq-verdict);
+  }
+  .cstage [data-preset="desk"] .dk-vrow > .hl {
+    font-size: calc(var(--mq-verdict) * 0.82);
   }
 }

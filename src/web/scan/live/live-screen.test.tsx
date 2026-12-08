@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 describe('customer live screen Buddy', () => {
-  it('uses a large idle scene and a Buddy-free verdict for each scan result', () => {
+  it('uses a large idle scene and a hop on check-in', () => {
     const base = sessionFixture();
     const session = {
       ...base,
@@ -75,14 +75,17 @@ describe('customer live screen Buddy', () => {
     const socket = LiveSocket.instances[0];
 
     expect(hero).toHaveAttribute('data-status', 'ready');
-    expect(art).toHaveAttribute('data-scene', 'wave');
+    expect(art).toHaveAttribute('data-scene', 'scan');
+    expect(art).toHaveAttribute('data-pose', 'aim');
     expect(art?.querySelector('.wl-art')).toHaveAttribute('data-size', 'xl-scan');
     expect(socket).toBeDefined();
 
     act(() => socket?.publish(row('ok', `${ID.slice(0, -1)}2`)));
     expect(hero).toHaveAttribute('data-status', 'accepted');
     expect(hero?.querySelector('h1')).toHaveTextContent('Checked in');
-    expect(hero?.querySelector('[data-buddy]')).toBeNull();
+    expect(
+      hero?.querySelectorAll('[data-buddy]').item(hero.querySelectorAll('[data-buddy]').length - 1),
+    ).toHaveAttribute('data-beat', 'hop');
     const checkout = {
       ...row('ok', `${ID.slice(0, -1)}4`),
       direction: 'out' as const,
@@ -94,6 +97,33 @@ describe('customer live screen Buddy', () => {
     act(() => socket?.publish(row('refused', `${ID.slice(0, -1)}5`)));
     expect(hero).toHaveAttribute('data-status', 'rejected');
     expect(hero?.querySelector('h1')).toHaveTextContent('Please see the desk');
+  });
+  it('seats Buddy by the buddy setting, logo or not (no org is white-label, #1547)', () => {
+    const customer = (base: ReturnType<typeof sessionFixture>, display?: object) => ({
+      ...base,
+      scanner: base.scanner
+        ? {
+            ...base.scanner,
+            deviceRole: 'customer' as const,
+            settings: {
+              ...base.scanner.settings,
+              ...(display ? { display: { customer: display } } : {}),
+            },
+          }
+        : null,
+    });
+    const seat = (session: ReturnType<typeof customer>) => {
+      const out = render(<LiveScreen session={session as never} refetch={vi.fn(async () => {})} />);
+      const found = out.container.querySelector('[data-testid="mq-seat"]');
+      out.unmount();
+      return found;
+    };
+    expect(seat(customer(sessionFixture()))).not.toBeNull();
+    expect(seat(customer(sessionFixture(), { buddy: false }))).toBeNull();
+    const branded = sessionFixture({
+      branding: { accent: '#0f766e', logo: { sha: 'a'.repeat(64), w: 480, h: 150 } },
+    });
+    expect(seat(customer(branded))).not.toBeNull();
   });
   it('returns the customer screen to the welcome wave after the result hold', () => {
     vi.useFakeTimers();
@@ -108,11 +138,11 @@ describe('customer live screen Buddy', () => {
 
     act(() => socket?.publish(row('ok', `${ID.slice(0, -1)}4`)));
     expect(hero).toHaveAttribute('data-status', 'accepted');
-    expect(hero?.querySelector('[data-buddy]')).toBeNull();
+    expect(hero?.querySelector('[data-buddy]')).toHaveAttribute('data-pose', 'rest');
 
     act(() => vi.advanceTimersByTime(4_001));
     expect(hero).toHaveAttribute('data-status', 'ready');
-    expect(hero?.querySelector('[data-buddy]')).toHaveAttribute('data-scene', 'wave');
+    expect(hero?.querySelector('[data-buddy]')).toHaveAttribute('data-pose', 'aim');
   });
 
   it('uses the org accent and logo in the customer header without exposing pass identity', () => {

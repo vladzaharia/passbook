@@ -198,7 +198,8 @@
       "expiresAt": null,
       "staff": null,
       "today": 142,
-      "createdAt": 1794362400000
+      "createdAt": 1794362400000,
+      "keyedTags": 27
     }
   },
   "scanners.postScannersByIdMode": {
@@ -344,7 +345,8 @@
     "response": {
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
-      "expiresAt": 1795572600000
+      "expiresAt": 1795572600000,
+      "keyedTags": 27
     },
     "request": {
       "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
@@ -439,7 +441,8 @@
             "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
             "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
             "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-          }
+          },
+          "revision": 3
         }
       ],
       "nextCursor": "c1.4812"
@@ -515,7 +518,8 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      }
+      },
+      "revision": 3
     }
   },
   "scanners.getScanningSessions": {
@@ -1775,6 +1779,7 @@
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
       },
+      "revision": 3,
       "pairing": null
     }
   },
@@ -1854,7 +1859,8 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      }
+      },
+      "revision": 3
     }
   },
   "scanners.postScanningSessions": {
@@ -4372,6 +4378,85 @@
       "size": "standard",
       "motif": "template_art",
       "greyscale": false
+    }
+  },
+  "scanners.getScreenSettings": {
+    "description": "Reads one screen kind at a level: org (no ids), session (`sessionId`), setup (`deviceId`) or device (both). Values are effective, computed by the server. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+    "response": {
+      "kind": "scanner",
+      "level": "org",
+      "revision": 3,
+      "presets": [
+        {
+          "gallery": "look",
+          "id": "northwind",
+          "source": "org",
+          "edited": false,
+          "auto": {
+            "viewport": {
+              "width": 320,
+              "height": 100
+            },
+            "orientation": "landscape",
+            "resolved": "northwind"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "tier",
+          "source": "org",
+          "value": "standard",
+          "parentValue": null,
+          "parentSource": "org",
+          "levels": ["org"],
+          "gate": {
+            "key": "templates",
+            "included": false,
+            "includedFrom": "standard",
+            "addonId": "0193a1b2-7c00-7000-8000-df303ffdc10c"
+          },
+          "hidden": "capability",
+          "effective": [
+            {
+              "label": "Front desk staff",
+              "value": "Day pass",
+              "sources": ["org"],
+              "rule": "intersect"
+            }
+          ],
+          "warning": {
+            "code": "resolve_fallback",
+            "from": "org"
+          },
+          "fields": [
+            {
+              "key": "tier",
+              "source": "org",
+              "value": "standard",
+              "template": {
+                "name": "Day pass"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scanners.getScreenPresets": {
+    "description": "Lists one gallery of a screen kind, every preset id once. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+    "response": {
+      "kind": "scanner",
+      "gallery": "look",
+      "items": [
+        {
+          "id": "northwind",
+          "kind": "scanner",
+          "gallery": "look",
+          "replaces": ["northwind"],
+          "semantics": "live"
+        }
+      ]
     }
   }
 }

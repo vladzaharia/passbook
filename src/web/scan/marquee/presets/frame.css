@@ -48,3 +48,10 @@
 .cstage .fp-chip .cue-ar {
   display: none;
 }
+/* On a tablet landscape the sheet is narrow: the greeting steps down to keep one line. */
+@media (min-aspect-ratio: 1 / 1) and (max-width: 79.99rem) {
+  .cstage .fp-card .tx .gw,
+  .cstage .fp-card .tx .gw.ln {
+    font-size: calc(var(--mq-greet) * 0.6);
+  }
+}

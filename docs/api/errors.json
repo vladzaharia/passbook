@@ -444,6 +444,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_PAGE_KEYING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_KEYSET_REQUIRED",
       "statuses": [
         422
@@ -9017,6 +9026,15 @@
       ]
     },
     {
+      "code": "SCREEN_KIND_NOT_SERVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
@@ -9048,6 +9066,15 @@
       "code": "SCREEN_SETTINGS_INVALID",
       "statuses": [
         422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_VIEW_INVALID",
+      "statuses": [
+        500
       ],
       "modules": [
         "scan"

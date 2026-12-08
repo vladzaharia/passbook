@@ -1,5 +1,6 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
+  RevokedScannerSchema,
   ScannerModeSchema,
   ScannerSchema,
   UpdateScannerSchema,
@@ -90,16 +91,20 @@ export function registerScannerWrites(router: Router): void {
       summary: 'Remove a scanner from use',
       auth: WRITE,
       params: IdParamSchema,
-      response: ScannerSchema,
+      response: RevokedScannerSchema,
     },
     async (c) => {
       const w = await writer(c, c.req.valid('param').id);
-      return c.json(
-        scopedScanningView(
-          named(w.key, await revokeScanner(w.ctx, w.actorId, w.row.id, w.authority)),
-          w.row.orgId,
-        ),
+      const { keyedTags, ...revoked } = await revokeScanner(
+        w.ctx,
+        w.actorId,
+        w.row.id,
+        w.authority,
       );
+      return c.json({
+        ...scopedScanningView(named(w.key, revoked), w.row.orgId),
+        keyedTags,
+      });
     },
   );
   register(

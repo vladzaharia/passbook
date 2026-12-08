@@ -17,6 +17,8 @@ import java.util.Locale;
  */
 public final class KeyGate {
     private static final String PRE_HOLD = "9071000002000000";
+    /** The native instructions a blank hold admits until it carries a bind (same set as iOS blankUnboundNativeIns). */
+    private static final int[] BLANK_UNBOUND_NATIVE_INS = {0x71, 0xAF, 0x60, 0x64, 0xF5, 0x3C};
     private static final int BEFORE_LIFT = 1;
     private static final int AFTER_LIFT = 4;
 
@@ -24,6 +26,7 @@ public final class KeyGate {
     private int n71;
     private boolean blank;
     private boolean lifted;
+    private boolean bound;
     private boolean spent;
     private String liftHold;
     private String liftUid;
@@ -33,13 +36,14 @@ public final class KeyGate {
     public synchronized boolean versionPending() { return versionPending; }
 
     /** The purpose of the verified program hold now in force, or null. The count is kept. */
-    public synchronized void purpose(String purpose) { blank = "blank".equals(purpose); if (!blank) lifted = false; }
+    public synchronized void purpose(String purpose) { blank = "blank".equals(purpose); if (!blank) { lifted = false; bound = false; } }
 
     /**
      * Sets the lift from a verdict the shell fetched itself: only a {@code blank} purpose with a bind makes one, any other clears it. {@code uid} is the
      * natively read UID the hold was verified for; {@code deadlineMs} is on the monotonic clock ({@code now + min(expiresAt - wall now, 5 min)}). The spent flag is kept.
      */
     public synchronized void lift(String holdId, String uid, TagHold.Bind bind, long deadlineMs) {
+        bound = blank && bind != null;
         lifted = blank && bind != null && holdId != null && uid != null;
         liftHold = lifted ? holdId : null; liftUid = lifted ? uid : null; liftBind = lifted ? bind : null; liftDeadline = deadlineMs;
     }
@@ -87,18 +91,28 @@ public final class KeyGate {
     }
 
     /** The hold left force (refused, expired, session ended): the purpose goes, the count stays. */
-    public synchronized void drop() { blank = false; versionPending = false; lifted = false; }
+    public synchronized void drop() { blank = false; versionPending = false; lifted = false; bound = false; }
 
     /** Back to a new session. */
-    public synchronized void reset() { versionPending = false; n71 = 0; blank = false; lifted = false; spent = false; liftHold = null; liftUid = null; liftBind = null; }
+    public synchronized void reset() { versionPending = false; n71 = 0; blank = false; lifted = false; bound = false; spent = false; liftHold = null; liftUid = null; liftBind = null; }
 
-    /** A frame the allow-list already passed under {@code program}: false when the blank-hold {@code 90 71} rule stops it. Counts the frame. */
+    /**
+     * A frame the allow-list already passed under {@code program}: false when the blank-hold {@code 90 71} rule stops it, or when a blank hold with no bind yet
+     * gets any native instruction outside {@code BLANK_UNBOUND_NATIVE_INS}. Counts the frame.
+     */
     public synchronized boolean admit(String apdu) {
         int[] b = ApduAllowList.toBytes(apdu);
-        if (!blank || b == null || b.length < 2 || b[0] != 0x90 || b[1] != 0x71) return true;
+        if (!blank || b == null || b.length < 2 || b[0] != 0x90) return true;
+        if (!bound && !unboundIns(b[1])) return false;
+        if (b[1] != 0x71) return true;
         if (!apdu.toUpperCase(Locale.ROOT).equals(PRE_HOLD) || n71 >= (spent ? AFTER_LIFT : BEFORE_LIFT)) return false;
         n71++;
         return true;
+    }
+
+    private static boolean unboundIns(int ins) {
+        for (int allowed : BLANK_UNBOUND_NATIVE_INS) if (allowed == ins) return true;
+        return false;
     }
 
     /** After an exchange under {@code read}: keeps {@code versionPending} true only for a {@code 91AF} answer to {@code 90 60} or {@code 90 AF}. */

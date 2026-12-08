@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  BRIGHTNESS_GROUP,
+  BRIGHTNESS_KINDS,
   BUDDY_GROUP,
   checkPresetReplaces,
   GroupKeySchema,
@@ -66,6 +68,18 @@ describe('Buddy and scenes', () => {
     expect(keys({ buddy: false })).toEqual(['buddy', 'verdict']);
     expect(keys({ buddy: true })).toEqual(['buddy', 'scenes', 'verdict']);
     expect(keys({})).toEqual(['buddy', 'scenes', 'verdict']);
+  });
+});
+
+describe('Brightness', () => {
+  it('is a non-presetable Org, Session and Device group on the screens that own a backlight', () => {
+    const brightness: GroupSpec = BRIGHTNESS_GROUP;
+    expect(brightness.presetable).toBe(false);
+    expect(brightness.levels).toEqual(['org', 'session', 'device']);
+    expect(BRIGHTNESS_KINDS).toEqual(['customer', 'kiosk']);
+    expect(brightness.schema.safeParse({ mode: 'fixed', fixed: 60 }).success).toBe(true);
+    expect(brightness.schema.safeParse({ mode: 'dim' }).success).toBe(false);
+    expect(overlappingPaths([BUDDY_GROUP, SCENES_GROUP, BRIGHTNESS_GROUP])).toEqual([]);
   });
 });
 

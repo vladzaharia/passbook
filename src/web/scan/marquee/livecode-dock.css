@@ -1,0 +1,139 @@
+/* The LiveCode pill's dock: one bottom row on every preset, on the words' axis (livecode-dock.tsx sets
+   --mq-pill-left), kept out of the Buddy lane. Its size follows the base sub-line scale
+   (--mq-pill-line, not Strip's enlarged --mq-line), so it reads from the same distance as the words. The words keep clear of it through the layer's bottom room. */
+.cstage .layer {
+  --mq-pill-line: clamp(20px, calc(3.2 * var(--u)), 48px);
+  --mq-pill-h: calc(var(--mq-pill-line) * 1.8);
+  --mq-pill-room: calc(var(--mq-pill-h) + var(--s3));
+  --mq-dock-inset: var(--pad);
+  --mq-dock-start: var(--pad);
+  --mq-dock-end: var(--pad);
+}
+.cstage .layer[data-preset="frame"] {
+  --mq-dock-inset: calc(var(--fw) * 2);
+  --mq-dock-start: calc(var(--fw) * 2);
+  --mq-dock-end: calc(var(--fw) * 2);
+}
+.cstage .layer[data-seat][data-side="r"],
+.cstage .layer[data-seat-band][data-side="r"] {
+  --mq-dock-end: calc(var(--mq-dock-inset) + var(--bd-lane));
+}
+.cstage .layer[data-seat][data-side="l"],
+.cstage .layer[data-seat-band][data-side="l"] {
+  --mq-dock-start: calc(var(--mq-dock-inset) + var(--bd-lane));
+}
+.mq-lcdock {
+  position: absolute;
+  z-index: 5;
+  inset-block-end: var(--mq-dock-inset);
+  inset-inline: var(--mq-dock-start) var(--mq-dock-end);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.mq-lcdock .lcr {
+  --lcr-h: var(--mq-pill-h);
+  --lcr-fs: calc(var(--mq-pill-line) * 0.8);
+  --lcr-mark: var(--mq-pill-line);
+  max-width: 100%;
+  align-self: auto;
+}
+.mq-lcdock .lcr-words {
+  padding-inline: 0.15em 0.8em;
+}
+.mq-lcdock[data-placed] {
+  justify-content: flex-start;
+}
+.mq-lcdock[data-placed] .lcr {
+  margin-inline-start: var(--mq-pill-left);
+}
+/* Rows the pill sits under keep one pill of room, where no Buddy seat reserves the foot already. */
+.cstage .layer[data-pill]:not([data-seat], [data-seat-band]) > .cstage-copy {
+  padding-bottom: var(--mq-pill-room);
+}
+/* A phone has no room beside the seat: the pill rides above it, across the whole width. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 47.99rem) {
+  .cstage .layer[data-pill][data-seat],
+  .cstage .layer[data-pill][data-seat-band] {
+    --mq-dock-start: var(--mq-dock-inset);
+    --mq-dock-end: var(--mq-dock-inset);
+  }
+  .cstage .layer[data-pill][data-seat] .mq-lcdock,
+  .cstage .layer[data-pill][data-seat-band] .mq-lcdock {
+    inset-block-end: calc(var(--mq-dock-inset) + var(--bd-h) + var(--s2));
+  }
+  .cstage .layer[data-pill][data-seat] > .cstage-copy,
+  .cstage .layer[data-pill][data-seat-band] > .cstage-copy {
+    padding-bottom: calc(var(--bd-h) + var(--s2) + var(--mq-pill-room));
+  }
+}
+/* Frame: the pill is the last row inside the sheet, centred under the words. */
+.mq-lcdock[data-inline] {
+  position: static;
+  inset: auto;
+  margin-top: var(--s4);
+}
+/* Split and Desk, wide: the seat sits at the end of the verdict pane, so the dock is the pane's, not the screen's. */
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-pill][data-preset="split"] {
+    --mq-pane-end: calc(var(--pad) + (100% - 2 * var(--pad) - var(--s4)) * 7 / 12 + var(--s4));
+  }
+  .cstage .layer[data-pill][data-preset="desk"] {
+    --mq-pane-end: calc(
+      var(--pad) +
+      var(--s4) +
+      (100dvh - 2 * var(--pad)) *
+      var(--desk-poster-w) /
+      var(--desk-poster-h)
+    );
+  }
+  .cstage .layer[data-pill][data-seat]:is([data-preset="split"], [data-preset="desk"]) {
+    --mq-dock-start: var(--pad);
+    --mq-dock-end: var(--mq-pane-end);
+  }
+  .cstage
+    .layer[data-pill][data-seat][data-side="r"]:is([data-preset="split"], [data-preset="desk"]) {
+    --mq-dock-end: calc(var(--mq-pane-end) + var(--bd-lane));
+  }
+  .cstage
+    .layer[data-pill][data-seat][data-side="l"]:is([data-preset="split"], [data-preset="desk"]) {
+    --mq-dock-start: calc(var(--pad) + var(--bd-lane));
+  }
+}
+/* Split, wide, with a detail card: the pill is the card pane's, centred on its axis under the ticket at the
+   same bottom inset as every other preset, whichever side the reader is on. The card keeps one pill of room.
+   Without details the poster has no axis to keep, so the words' axis above stands. */
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-pill][data-preset="split"] {
+    --mq-split-gap: var(--s4);
+    --mq-split-words: calc((100% - 2 * var(--pad) - var(--mq-split-gap)) * 5 / 12);
+  }
+  .cstage .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail]) {
+    --mq-dock-start: calc(var(--pad) + var(--mq-split-words) + var(--mq-split-gap));
+    --mq-dock-end: var(--pad);
+  }
+  .cstage
+    .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail])
+    .mq-lcdock[data-placed] {
+    justify-content: center;
+  }
+  .cstage
+    .layer[data-pill][data-preset="split"]:has(> .sp-card[data-detail])
+    .mq-lcdock[data-placed]
+    .lcr {
+    margin-inline-start: 0;
+  }
+  .cstage .layer[data-pill][data-preset="split"] > .sp-card[data-detail] {
+    padding-bottom: var(--mq-pill-room);
+  }
+}
+/* Mid-size wide screens: the open pill is wider than the pane's room beside the seat, so it steps down a little. */
+@media (min-aspect-ratio: 1 / 1) and (max-width: 1399px) {
+  .cstage .layer[data-pill][data-seat]:is([data-preset="split"], [data-preset="desk"]) {
+    --mq-pill-line: clamp(18px, calc(2.8 * var(--u)), 44px);
+  }
+}
+/* Frame: the validity line breaks between phrases, never between "10" and "PM". */
+.cstage .fp-card .gw {
+  text-wrap: balance;
+}
