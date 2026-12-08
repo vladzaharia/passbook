@@ -3957,6 +3957,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.screenPresets", "GET", "/api/v1/screen-presets", false,
+		"", `{"kind":"scanner","gallery":"look","items":[{"id":"x","kind":"scanner","gallery":"look","replaces":["x"],"semantics":"live"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.ScreenPresets(ctx, nil)
+		},
+	},
+	{
+		"scanningSessions.screenSettings", "GET", "/api/v1/screen-settings", false,
+		"", `{"kind":"scanner","level":"org","revision":0,"presets":[{"gallery":"look","id":"x","source":"org","edited":false}],"groups":[{"key":"x","source":"org","value":null,"parentValue":null,"parentSource":"org","levels":["org"]}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.ScreenSettings(ctx, nil)
+		},
+	},
+	{
 		"platform.status.retrieve", "GET", "/api/v1/status", false,
 		"", `{"overall":"failing","build":{"id":"x","tag":"x","timestamp":"x"},"components":[{"id":"x","kind":"database","label":"x","state":"failing","detail":"x","checkedAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

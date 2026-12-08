@@ -4373,5 +4373,84 @@
       "motif": "template_art",
       "greyscale": false
     }
+  },
+  "scanners.getScreenSettings": {
+    "description": "Reads one screen kind at a level: org (no ids), session (`sessionId`), setup (`deviceId`) or device (both). Values are effective, computed by the server. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+    "response": {
+      "kind": "scanner",
+      "level": "org",
+      "revision": 3,
+      "presets": [
+        {
+          "gallery": "look",
+          "id": "northwind",
+          "source": "org",
+          "edited": false,
+          "auto": {
+            "viewport": {
+              "width": 320,
+              "height": 100
+            },
+            "orientation": "landscape",
+            "resolved": "northwind"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "tier",
+          "source": "org",
+          "value": "standard",
+          "parentValue": null,
+          "parentSource": "org",
+          "levels": ["org"],
+          "gate": {
+            "key": "templates",
+            "included": false,
+            "includedFrom": "standard",
+            "addonId": "0193a1b2-7c00-7000-8000-df303ffdc10c"
+          },
+          "hidden": "capability",
+          "effective": [
+            {
+              "label": "Front desk staff",
+              "value": "Day pass",
+              "sources": ["org"],
+              "rule": "intersect"
+            }
+          ],
+          "warning": {
+            "code": "resolve_fallback",
+            "from": "org"
+          },
+          "fields": [
+            {
+              "key": "tier",
+              "source": "org",
+              "value": "standard",
+              "template": {
+                "name": "Day pass"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scanners.getScreenPresets": {
+    "description": "Lists one gallery of a screen kind, every preset id once. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+    "response": {
+      "kind": "scanner",
+      "gallery": "look",
+      "items": [
+        {
+          "id": "northwind",
+          "kind": "scanner",
+          "gallery": "look",
+          "replaces": ["northwind"],
+          "semantics": "live"
+        }
+      ]
+    }
   }
 }

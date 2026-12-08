@@ -3107,6 +3107,18 @@
     "fix": "Use a customer screen device, or take the action on a scanner.",
     "retryable": false
   },
+  "SCREEN_KIND_NOT_SERVED": {
+    "title": "Screen kind not available yet",
+    "when": "The screen kind is valid, but its settings cannot be read through this API yet.",
+    "fix": "Read that screen's settings from its own route, or try again after a later release.",
+    "retryable": false
+  },
+  "SCREEN_VIEW_INVALID": {
+    "title": "Settings could not be read",
+    "when": "The server built a screen settings sheet or gallery that failed its own checks.",
+    "fix": "Try again. If it keeps failing, contact support.",
+    "retryable": true
+  },
   "SCREEN_ONLY": {
     "title": "Device is a screen",
     "when": "A screen device tried to scan or act.",
