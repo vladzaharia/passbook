@@ -77,6 +77,14 @@ export const keysetOf = async (db: Db, keyId: string) =>
     )
   )?.keyset_id ?? null;
 
+/** The keyset is of this org and mode and keys pages (the page relay), not a station. */
+export const isPageKeyingKeyset = async (db: Db, orgId: string, mode: string, keysetId: string) =>
+  (await first(
+    db,
+    'SELECT 1 AS x FROM nfc_tag_keysets WHERE id = ? AND org_id = ? AND mode = ? AND page_keying = 1',
+    [keysetId, orgId, mode],
+  )) !== null;
+
 /** The scanners a terminal key acts as: a rotated key acts as the same ones. */
 export const terminalsOf = async (db: Db, keyId: string) =>
   (

@@ -61,6 +61,8 @@ export interface NativeShellHooks {
   insets?(insets: NativeInsets): void;
   /** Each `ready` or `capabilities`: the shell may have reset its state (a new document), so resend what the page holds. */
   featuresChanged?(): void;
+  /** Prefix of every op id this shell sends; a result under another prefix is another connection's. */
+  idPrefix?: string;
   setTimeout?: (fn: () => void, ms: number) => unknown;
 }
 
@@ -72,6 +74,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
   const pending = new Map<string, (event: Record<string, unknown> | null) => void>();
   /** The op each pending id belongs to: iOS lists no `shell`, so a brightness result is taken on its own feature. */
   const pendingOps = new Map<string, string>();
+  const prefix = hooks.idPrefix ?? '';
   const timer = hooks.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
 
   const request = <T>(
@@ -80,7 +83,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     timeoutMs: number | null = OP_TIMEOUT_MS,
   ): Promise<T> =>
     new Promise((resolve) => {
-      const id = `${message.op === 'signIn' ? 'signin' : 'shell'}-${++seq}`;
+      const id = `${prefix}${message.op === 'signIn' ? 'signin' : 'shell'}-${++seq}`;
       const finish = (event: Record<string, unknown> | null) => {
         if (!pending.delete(id)) return;
         pendingOps.delete(id);
@@ -162,7 +165,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     /** Asks the shell to re-read its device type now; it answers with a `deviceMode` event echoing the id. False when not advertised. */
     deviceModeHint(): boolean {
       if (!features.has('deviceMode')) return false;
-      send({ op: 'deviceMode', id: `shell-${++seq}` });
+      send({ op: 'deviceMode', id: `${prefix}shell-${++seq}` });
       return true;
     },
     crashReportsAck(ids: string[]) {
@@ -173,6 +176,13 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     handle(message: Record<string, unknown>): boolean {
       const feature = typeof message.event === 'string' ? EVENT_FEATURE[message.event] : undefined;
       if (!feature) return false;
+      if (
+        (message.event === 'shellResult' || message.event === 'signInEnded') &&
+        !String(message.id).startsWith(prefix)
+      ) {
+        logNativeCode('scan.native_shell_late_result');
+        return true;
+      }
       const listed =
         message.event === 'shellResult'
           ? acceptsShellResult(features, pendingOps.get(String(message.id)) ?? '')
@@ -196,7 +206,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
       )
         hooks.deviceMode?.(event);
       // An id answers only with its own kind of event.
-      else if ((event.event === 'signInEnded') === event.id.startsWith('signin-')) {
+      else if ((event.event === 'signInEnded') === event.id.startsWith(`${prefix}signin-`)) {
         const finish = pending.get(event.id);
         if (finish) finish(event);
         else logNativeCode('scan.native_shell_late_result');
