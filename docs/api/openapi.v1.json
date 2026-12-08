@@ -152675,6 +152675,41 @@
                           "name"
                         ],
                         "additionalProperties": false
+                      },
+                      "because": {
+                        "type": "string",
+                        "enum": [
+                          "baseline",
+                          "device.reported",
+                          "device.missing",
+                          "device.unknown",
+                          "display.reported",
+                          "plan.included",
+                          "plan.missing",
+                          "mode.test",
+                          "type.staff",
+                          "type.guest",
+                          "staff.pins",
+                          "staff.none",
+                          "staff.bound_manager",
+                          "org.forced",
+                          "level.stricter",
+                          "help.managers",
+                          "help.admins",
+                          "session.recipe",
+                          "template.codes"
+                        ]
+                      },
+                      "heldBy": {
+                        "type": "string",
+                        "enum": [
+                          "org",
+                          "session",
+                          "device",
+                          "template",
+                          "plan",
+                          "staff"
+                        ]
                       }
                     },
                     "required": [
@@ -152685,6 +152720,41 @@
                     "additionalProperties": false
                   },
                   "maxItems": 16
+                },
+                "because": {
+                  "type": "string",
+                  "enum": [
+                    "baseline",
+                    "device.reported",
+                    "device.missing",
+                    "device.unknown",
+                    "display.reported",
+                    "plan.included",
+                    "plan.missing",
+                    "mode.test",
+                    "type.staff",
+                    "type.guest",
+                    "staff.pins",
+                    "staff.none",
+                    "staff.bound_manager",
+                    "org.forced",
+                    "level.stricter",
+                    "help.managers",
+                    "help.admins",
+                    "session.recipe",
+                    "template.codes"
+                  ]
+                },
+                "heldBy": {
+                  "type": "string",
+                  "enum": [
+                    "org",
+                    "session",
+                    "device",
+                    "template",
+                    "plan",
+                    "staff"
+                  ]
                 }
               },
               "required": [
@@ -315079,9 +315149,13 @@
                           "value": "standard",
                           "template": {
                             "name": "Day pass"
-                          }
+                          },
+                          "because": "baseline",
+                          "heldBy": "org"
                         }
-                      ]
+                      ],
+                      "because": "baseline",
+                      "heldBy": "org"
                     }
                   ]
                 }

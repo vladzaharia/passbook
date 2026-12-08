@@ -24010,7 +24010,11 @@ export type ScanningSessionsScreenSettingsResponse = {
       template?: {
         name: string;
       };
+      because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes";
+      heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
     }>;
+    because?: "baseline" | "device.reported" | "device.missing" | "device.unknown" | "display.reported" | "plan.included" | "plan.missing" | "mode.test" | "type.staff" | "type.guest" | "staff.pins" | "staff.none" | "staff.bound_manager" | "org.forced" | "level.stricter" | "help.managers" | "help.admins" | "session.recipe" | "template.codes";
+    heldBy?: "org" | "session" | "device" | "template" | "plan" | "staff";
   }>;
 };
 

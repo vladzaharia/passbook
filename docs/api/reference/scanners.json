@@ -4437,9 +4437,13 @@
               "value": "standard",
               "template": {
                 "name": "Day pass"
-              }
+              },
+              "because": "baseline",
+              "heldBy": "org"
             }
-          ]
+          ],
+          "because": "baseline",
+          "heldBy": "org"
         }
       ]
     }
