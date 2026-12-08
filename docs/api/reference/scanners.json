@@ -198,8 +198,7 @@
       "expiresAt": null,
       "staff": null,
       "today": 142,
-      "createdAt": 1794362400000,
-      "keyedTags": 27
+      "createdAt": 1794362400000
     }
   },
   "scanners.postScannersByIdMode": {
@@ -345,8 +344,7 @@
     "response": {
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
-      "expiresAt": 1795572600000,
-      "keyedTags": 27
+      "expiresAt": 1795572600000
     },
     "request": {
       "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
@@ -441,8 +439,7 @@
             "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
             "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
             "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-          },
-          "revision": 3
+          }
         }
       ],
       "nextCursor": "c1.4812"
@@ -518,8 +515,7 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      },
-      "revision": 3
+      }
     }
   },
   "scanners.getScanningSessions": {
@@ -1779,7 +1775,6 @@
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
       },
-      "revision": 3,
       "pairing": null
     }
   },
@@ -1859,8 +1854,7 @@
         "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
-      },
-      "revision": 3
+      }
     }
   },
   "scanners.postScanningSessions": {
@@ -4380,83 +4374,110 @@
       "greyscale": false
     }
   },
-  "scanners.getScreenSettings": {
-    "description": "Reads one screen kind at a level: org (no ids), session (`sessionId`), setup (`deviceId`) or device (both). Values are effective, computed by the server. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+  "scanners.getScanningSessionsByIdTrainingSetup": {
     "response": {
-      "kind": "scanner",
-      "level": "org",
-      "revision": 3,
-      "presets": [
-        {
-          "gallery": "look",
-          "id": "northwind",
-          "source": "org",
-          "edited": false,
-          "auto": {
-            "viewport": {
-              "width": 320,
-              "height": 100
-            },
-            "orientation": "landscape",
-            "resolved": "northwind"
-          }
-        }
-      ],
-      "groups": [
-        {
-          "key": "tier",
-          "source": "org",
-          "value": "standard",
-          "parentValue": null,
-          "parentSource": "org",
-          "levels": ["org"],
-          "gate": {
-            "key": "templates",
-            "included": false,
-            "includedFrom": "standard",
-            "addonId": "0193a1b2-7c00-7000-8000-df303ffdc10c"
-          },
-          "hidden": "capability",
-          "effective": [
-            {
-              "label": "Front desk staff",
-              "value": "Day pass",
-              "sources": ["org"],
-              "rule": "intersect"
-            }
-          ],
-          "warning": {
-            "code": "resolve_fallback",
-            "from": "org"
-          },
-          "fields": [
-            {
-              "key": "tier",
-              "source": "org",
-              "value": "standard",
-              "template": {
-                "name": "Day pass"
-              }
-            }
-          ]
-        }
-      ]
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "k7q2m9x4"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "k7q2m9x4"
     }
   },
-  "scanners.getScreenPresets": {
-    "description": "Lists one gallery of a screen kind, every preset id once. A kind not served yet is refused with `SCREEN_KIND_NOT_SERVED` (409).",
+  "scanners.putScanningSessionsByIdTrainingSetup": {
+    "request": {
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "printed": true
+    },
     "response": {
-      "kind": "scanner",
-      "gallery": "look",
-      "items": [
-        {
-          "id": "northwind",
-          "kind": "scanner",
-          "gallery": "look",
-          "replaces": ["northwind"],
-          "semantics": "live"
-        }
-      ]
+      "setup": {
+        "roles": ["scanner", "desk"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs", "offline"],
+        "modulesOff": ["capacity"],
+        "houseRules": ["Wristbands on every guest", "Kids under 12 climb with an adult"],
+        "contacts": ["Front desk: ext 21", "Manager on duty: ext 40"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "offer",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "k7q2m9x4"
+      },
+      "controls": {
+        "pieces": ["door_guide", "pocket_cards"],
+        "stations": {
+          "door": 2,
+          "desk": 1
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 2
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "k7q2m9x4"
     }
   }
 }

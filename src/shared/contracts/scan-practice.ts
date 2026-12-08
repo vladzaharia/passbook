@@ -5,6 +5,8 @@ import {
   PracticeRoundSchema,
   PracticeStepSchema,
   ROLE_CARD_ROW_IDS,
+  TRAINING_MODULE_IDS,
+  TRAINING_ROLE_IDS,
   type TrainingModuleId,
   TrainingModuleSchema,
   TrainingPresetSchema,
@@ -54,12 +56,12 @@ const RowsSchema = (ids: readonly [string, ...string[]]) =>
   z.array(z.enum(ids)).max(TRAINING_LIMITS.replacedBackRows);
 
 const TrainingSetupShape = {
-  roles: z.array(TrainingRoleSchema).min(1),
+  roles: z.array(TrainingRoleSchema).min(1).max(TRAINING_ROLE_IDS.length),
   preset: TrainingPresetSchema,
   /** Modules switched on by hand, on top of the preset and the auto-on rules. */
-  modulesOn: z.array(TrainingModuleSchema),
+  modulesOn: z.array(TrainingModuleSchema).max(TRAINING_MODULE_IDS.length),
   /** Modules switched off by hand, whatever the preset or the setup says. */
-  modulesOff: z.array(TrainingModuleSchema),
+  modulesOff: z.array(TrainingModuleSchema).max(TRAINING_MODULE_IDS.length),
   houseRules: TrainingTextSchema,
   contacts: TrainingTextSchema,
   /** Back rows House rules replace, at most two on each role's card. */
@@ -79,8 +81,12 @@ const setupChecks = (v: {
   roles: readonly string[];
   modulesOn: readonly string[];
   modulesOff: readonly string[];
-}) => unique(v.roles) && !v.modulesOn.some((m) => v.modulesOff.includes(m));
-const SETUP_CHECK_MESSAGE = 'roles are unique and no module is both on and off';
+}) =>
+  unique(v.roles) &&
+  unique(v.modulesOn) &&
+  unique(v.modulesOff) &&
+  !v.modulesOn.some((m) => v.modulesOff.includes(m));
+const SETUP_CHECK_MESSAGE = 'roles and modules are unique and no module is both on and off';
 
 /** One session's training setup: roles, use type, module switches and the two free-text blocks. */
 export const TrainingSetupSchema = z
@@ -188,7 +194,11 @@ const CopiesSchema = z.number().int().min(1).max(TRAINING_LIMITS.copiesMax);
 
 /** The Print staff kit request: pieces, copies, the training setup and the tone controls. */
 export const KitPrintRequestSchema = z.object({
-  pieces: z.array(KitPieceSchema).min(1),
+  pieces: z
+    .array(KitPieceSchema)
+    .min(1)
+    .max(KIT_PIECE_IDS.length)
+    .refine(unique, { message: 'pieces are unique' }),
   /** Door guide copies per station. */
   stations: z.object({ door: CopiesSchema, desk: CopiesSchema, kiosk: CopiesSchema }).partial(),
   /** Pocket card copies per role on. */
