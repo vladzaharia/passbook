@@ -41,7 +41,7 @@ export function registerPublicCode(router: ReturnType<typeof createRouter>) {
     {
       method: 'get',
       path: '/{token}/code',
-      summary: 'The live code of this pass',
+      summary: 'The LiveCode of this pass',
       params: PublicTokenParamSchema,
       response: HolderCodeSchema,
     },

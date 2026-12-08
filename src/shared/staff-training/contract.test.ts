@@ -5,6 +5,7 @@ import {
   PracticeProgressUpdateSchema,
   TrainingSetupSchema,
 } from '../contracts/scan-practice.ts';
+import { ORG_SIGNALS, SETUP_SIGNALS } from './module-types.ts';
 import { PRESET_BY_ID } from './presets.ts';
 
 const SPEC_ROWS: Record<string, string> = {
@@ -18,7 +19,7 @@ const SPEC_ROWS: Record<string, string> = {
   'Photo not them': 'photo_not_them',
   Screenshot: 'screenshot',
   Offline: 'offline',
-  'Printed ticket': 'printed_ticket',
+  PassPrint: 'printed_ticket',
   Full: 'full',
   'Needs a Greenlight': 'needs_manager',
   Guest: 'guest',
@@ -26,6 +27,7 @@ const SPEC_ROWS: Record<string, string> = {
   Balance: 'balance',
   Pickup: 'pickup',
   'ID first': 'id_first',
+  'Old code': 'old_code',
 };
 
 /** Spec 7.1: the six pocket card rows of each preset. */
@@ -34,8 +36,8 @@ const SPEC_POCKET: Record<string, string> = {
   events: 'Screenshot, Wrong day, Back again, Group, Email no code, Offline',
   festivals: "Wrong day, Offline, Back again, Group, Screenshot, Won't scan",
   clubs: 'ID first, Full, Screenshot, Back again, Needs a Greenlight, Offline',
-  conferences: 'Wrong day, No phone, Printed ticket, Full, Photo not them, Email no code',
-  attractions: 'Too early, Group, Full, Printed ticket, Back again, Email no code',
+  conferences: 'Wrong day, No phone, PassPrint, Full, Photo not them, Email no code',
+  attractions: 'Too early, Group, Full, PassPrint, Back again, Email no code',
   building: 'Photo not them, Tag, Guest, Too early, Needs a Greenlight, No phone',
   campus: 'Photo not them, Tag, Guest, Too early, Back again, No phone',
   coworking: 'Guest, Too early, Photo not them, Tag, No phone, Email no code',
@@ -144,5 +146,17 @@ describe('contracts', () => {
       updatedAt: 1,
     };
     expect(PracticeProgressSchema.safeParse(progress).success).toBe(true);
+  });
+});
+
+describe('SK26 contract additions', () => {
+  it('accepts the two new modules in a stored setup', () => {
+    const r = TrainingSetupSchema.safeParse({ ...setup, modulesOn: ['livecode', 'marquee'] });
+    expect(r.success).toBe(true);
+  });
+
+  it('carries the eight org signals', () => {
+    for (const s of ORG_SIGNALS) expect(SETUP_SIGNALS).toContain(s);
+    expect(ORG_SIGNALS).toHaveLength(8);
   });
 });

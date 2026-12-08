@@ -19,6 +19,35 @@
 .wl-lk-name {
   margin-left: 0.5em;
 }
+/* Compact: the name "PassBook" drops when the lockup has under 12rem (192 px) to itself; the full lockup measures 182.7 px at 16 px. A parent
+   with a width of its own (the sidebar row) is a container (.wl-lk-box) and decides by that width.
+   The phone bar and the Developers header wrap theirs in a box too. Only the sign-in header has none: a lockup marked .wl-lk-tight falls
+   back to the viewport, under 26rem. The mark, bar and surface word stay. */
+.wl-lk-box {
+  container: wl-lk / inline-size;
+}
+@container wl-lk (max-width: 12rem) {
+  .wl-lk-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (width < 26rem) {
+  .wl-lk-name.wl-lk-tight {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .wl-lk-bar {
   flex: none;
   width: max(2px, 0.125em);
@@ -51,6 +80,9 @@
 }
 .wl-lk[data-mono] .wl-lk-word {
   color: currentColor;
+}
+.wl-lk[data-mono] .wl-mark [data-p] {
+  fill: currentColor; /* the mark's cards go one colour too */
 }
 /* Stack: the mark at 2S above "PassBook", then a flat 2S foil bar and the word (splash, store, print).
    data-stack="start" is the header form: the mark left of both lines, the bar under the name's left edge. */

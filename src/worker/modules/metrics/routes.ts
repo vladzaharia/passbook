@@ -4,7 +4,7 @@ import {
   MetricsQuerySchema,
   OrgActivitySchema,
 } from '../../../shared/contracts/index.ts';
-import { type AuthContext, modeFromRequest, requireConsoleSession } from '../../platform/auth.ts';
+import { type AuthContext, modeFromRequest } from '../../platform/auth.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
@@ -36,13 +36,19 @@ async function requireMetricsReader(
 }
 
 export const metricsRoutes = createRouter();
-guard(metricsRoutes, requireConsoleSession);
+// Not `requireConsoleSession`: a guard refuses an org sign-on session before the route declares it. Registered
+// routes check their own caller; this keeps an anonymous request to an unknown path a 401, as before.
+guard(metricsRoutes, async (c, next) => {
+  if (!c.req.header('authorization') && !c.req.header('cookie')) throw new UnauthenticatedError();
+  await next();
+});
 register(
   metricsRoutes,
   'metrics',
   {
     method: 'get',
     path: '/overview',
+    auth: { human: true, requestMode: true, orgSso: 'scoped' },
     summary: 'Organization overview metrics',
     query: TenantMetricsQuerySchema,
     response: MetricsOverviewSchema,
@@ -78,6 +84,7 @@ register(
   {
     method: 'get',
     path: '/activity',
+    auth: { human: true, requestMode: true, orgSso: 'scoped' },
     summary: 'Organization activity by template',
     query: MetricsQuerySchema.extend({ orgId: IdSchema }).omit({ templateId: true }),
     response: OrgActivitySchema,

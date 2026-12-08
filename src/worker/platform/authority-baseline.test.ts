@@ -244,7 +244,7 @@ describe('baseline writes against the migrated schema', () => {
         `key-${id}`,
         'a'.repeat(64),
         'b'.repeat(64),
-        `code-${id}`,
+        'c'.repeat(64),
       ],
     );
     await create;

@@ -1,3 +1,4 @@
+import { ACCESS_REQUESTS_COPY } from '@/shared/copy/access-requests.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { ApiError, isApiError, UserMessageError } from '@/web/lib/errors.ts';
 
@@ -54,8 +55,6 @@ export function provisionError(cause: unknown, d?: ProvisionDraft): unknown {
       return field('slug', COPY.slugTaken);
     case 'ORG_SLUG_RESERVED':
       return field('slug', COPY.slugReserved);
-    case 'PROVISION_SUPPORT_ALONE':
-      return field('none', COPY.supportAlone);
     case 'PROVISION_ORG_INVITATION_ENDED':
       return new UserMessageError(COPY.inviteEnded);
     case 'PROVISION_ORG_NOT_FOUND':
@@ -76,6 +75,10 @@ export function provisionError(cause: unknown, d?: ProvisionDraft): unknown {
       return new UserMessageError(COPY.dryRun);
     case 'IDP_UNAVAILABLE':
       return new UserMessageError(COPY.unavailable);
+    case 'ACCESS_REQUEST_NOT_PENDING':
+      return new UserMessageError(ACCESS_REQUESTS_COPY.notPending);
+    case 'ACCESS_REQUEST_NOT_FOUND':
+      return new UserMessageError(ACCESS_REQUESTS_COPY.notFound);
     case 'PERSON_REQUIRED':
       return new UserMessageError(COPY.person);
     default:

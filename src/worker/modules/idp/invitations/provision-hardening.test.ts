@@ -15,11 +15,7 @@ import {
   teardown,
 } from './invitations-test-fixtures.ts';
 import { admin } from './platform-test-fixtures.ts';
-import {
-  assertSupportSignsIn,
-  PROVISION_NEW_ORGS_PER_DAY,
-  provisionDayStart,
-} from './provision-org.ts';
+import { PROVISION_NEW_ORGS_PER_DAY, provisionDayStart } from './provision-org.ts';
 
 let r: Rig;
 beforeEach(async () => {
@@ -77,34 +73,14 @@ const stateOf = async (id: string, by: Awaited<ReturnType<typeof admin>>) => {
 };
 
 describe('support', () => {
-  it('is a platform grant written at accept; Polaris ID never gets a support group', async () => {
-    const inv = await existing({ support: true, personal: true });
-    const p = await signedIn(inv.secret);
-    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
-    expect(await grants(p.user.id)).toEqual(['personal', 'support']);
-    expect([...(r.idp.accounts.get(p.subject)?.roles ?? [])]).not.toContain('support');
-  });
-
-  it('a claim of an existing account gives console for the org, never support', async () => {
-    r.idp.addAccount('sub-claim', { email: r.addr('ada@agency.test'), emailVerified: true });
-    const inv = await existing({ support: true });
-    expect((await post(r, '/claim-existing', challenge(inv.secret))).status).toBe(200);
-    const roles = [...(r.idp.accounts.get('sub-claim')?.roles ?? [])];
-    expect(roles).toContain('console');
-    expect(roles).not.toContain('support');
-    const sources = await claimSources(r.h.env.DB, 'sub-claim', r.h.clock.now());
-    expect(sources.map((s) => Object.keys(s))).not.toContainEqual(
-      expect.arrayContaining(['support']),
-    );
-  });
-
-  it('alone is refused by the schema and by the service', async () => {
+  it('is no longer an invitation field: refused, and never granted', async () => {
     const { res } = await send({ support: true });
     expect(res.status).toBe(422);
-    expect(() => assertSupportSignsIn({ support: true, developer: false })).toThrow(
-      expect.objectContaining({ code: 'PROVISION_SUPPORT_ALONE' }),
-    );
-    expect(() => assertSupportSignsIn({ support: true, developer: true })).not.toThrow();
+    const inv = await existing({ personal: true });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await grants(p.user.id)).toEqual(['personal']);
+    expect([...(r.idp.accounts.get(p.subject)?.roles ?? [])]).not.toContain('support');
   });
 });
 

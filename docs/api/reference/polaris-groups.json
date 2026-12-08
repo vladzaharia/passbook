@@ -36,10 +36,10 @@
   },
   "polaris-groups.postPlatformIdpGroupsEnsure": {
     "request": {
-      "role": "support"
+      "role": "developer"
     },
     "response": {
-      "key": "support",
+      "key": "developer",
       "dryRun": false
     }
   },

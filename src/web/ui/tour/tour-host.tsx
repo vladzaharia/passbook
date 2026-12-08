@@ -12,8 +12,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { TOUR_INDEX } from '../../../generated/tour-index.ts';
+import { LESSON_META, TOUR_INDEX } from '../../../generated/tour-index.ts';
 import type { LessonContext, SetTourProgress } from '../../../shared/contracts/tours.ts';
+import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import type { TourDefinition } from '../../../shared/tours/types.ts';
 import { getMode, setMode } from '../../lib/mode.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
@@ -178,19 +179,29 @@ export function TourHost({ children }: { children: ReactNode }) {
   const startLesson = useCallback(
     (lessonId: string, opts?: { context?: LessonContext | null; resume?: boolean }) => {
       if (!REHEARSAL_ON || !canStartLesson(lessonId)) return;
+      // No context off an org page: the server checks each id against an org.
+      const row = opts?.resume ? lessonsRef.current[lessonId] : undefined;
+      const context = orgId ? (opts?.context ?? row?.context ?? null) : null;
+      const required =
+        (LESSON_META as readonly LessonMeta[]).find((l) => l.id === lessonId)?.requiresContext ??
+        [];
+      if (required.some((key) => !context?.[key as keyof LessonContext])) return;
       // Practice items are Test items: an org lesson runs in Test. Platform pages ignore the mode.
       if (orgId && getMode() !== 'test') setMode('test');
       setWelcome(false);
       setRequest(null);
       pausedByTour.current = false;
-      // No context off an org page: the server checks each id against an org.
-      const row = opts?.resume ? lessonsRef.current[lessonId] : undefined;
-      const context = orgId ? (opts?.context ?? row?.context ?? null) : null;
       setLesson({
         lessonId,
         context,
         resume: row
-          ? { step: row.step, chapter: row.chapter, version: row.version, context }
+          ? {
+              step: row.step,
+              chapter: row.chapter,
+              version: row.version,
+              context,
+              startedAt: row.startedAt ?? null,
+            }
           : undefined,
         nonce: ++lessonSeq.current,
       });

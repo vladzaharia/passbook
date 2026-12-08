@@ -2,9 +2,15 @@
 /** Web adapters, one per entity kind a check can read: src/web/ui/lesson/entities/<kind>.ts. */
 export const ENTITY_ADAPTERS = {
   "api-key": () => import('../web/ui/lesson/entities/api-key.ts'),
+  "api-key-revoked": () => import('../web/ui/lesson/entities/api-key-revoked.ts'),
   "import-pass": () => import('../web/ui/lesson/entities/import-pass.ts'),
   "invite": () => import('../web/ui/lesson/entities/invite.ts'),
+  "lobby-device": () => import('../web/ui/lesson/entities/lobby-device.ts'),
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "pass-import": () => import('../web/ui/lesson/entities/pass-import.ts'),
+  "quickstart": () => import('../web/ui/lesson/entities/quickstart.ts'),
+  "scan-result": () => import('../web/ui/lesson/entities/scan-result.ts'),
+  "scanning-session": () => import('../web/ui/lesson/entities/scanning-session.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),
+  "template-version": () => import('../web/ui/lesson/entities/template-version.ts'),
 } as const;

@@ -1,4 +1,6 @@
 import {
+  KeyRound,
+  Link2,
   type LucideIcon,
   MailCheck,
   MailPlus,
@@ -24,6 +26,10 @@ export const MEMBER_ACTIONS = {
   'org_invitation.roles': a('Invitation roles changed', MailPlus, 'info'),
   'org_invitation.resend': a('Invitation resent', MailPlus, 'info'),
   'org_invitation.revoke': a('Invitation revoked', MailX, 'warning'),
+  'org_scim_token.mint': a('Team sync token made', KeyRound, 'info'),
+  'org_scim_token.revoke': a('Team sync token revoked', ShieldX, 'warning'),
+  'org_membership.scim_refused': a('Removal by team sync refused', ShieldX, 'warning'),
+  'org_scim_link.match': a('Team sync linked an existing member', Link2, 'info'),
   'org_membership.create': a('Member joined', UserCheck, 'success'),
   'org_membership.revoke': a('Member removed', UserMinus, 'warning'),
   'org_membership.roles': a('Member roles changed', UserCog, 'info'),

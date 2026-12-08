@@ -1,24 +1,8 @@
 package im.plrs.passbook.reader;
 
-import android.annotation.SuppressLint;
-import android.app.ActivityManager;
-import android.app.admin.DevicePolicyManager;
-import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.os.BatteryManager;
-import android.os.Build;
-import android.os.PowerManager;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.webkit.CookieManager;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import im.plrs.passbook.reader.DeviceModePolicy.Profile;
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
 import java.util.ArrayList;
@@ -36,11 +20,8 @@ import org.json.JSONObject;
  * ({@link DeviceModeReader}); the page's {@code deviceMode} op is only a hint to read now. The decisions live in
  * {@link DeviceModeController}; this is the Android glue: the OS lock, bars, the wake lock, the wipe and the events.
  */
-@SuppressLint("ApplySharedPref") // The lock marker and identity must survive a kill right after a change: commit, not apply.
-final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Host, DeviceModeController.Store {
+final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Host {
     private static final long POLL_MS = 5 * 60_000L;
-    private static final long POWER_MS = 60_000L;
-    private static final String PREFS = "devicemode";
     static final String HOME_ALIAS = ".HomeAlias";
 
     private final ReaderContext ctx;
@@ -60,17 +41,16 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private final BlankWaiter blanks;
     private final SiteWipe siteWipe;
     private String lastLock;
-    private long lastPower = -POWER_MS;
-    private BroadcastReceiver battery;
-    private PowerManager.OnThermalStatusChangedListener thermalListener;
-    private int lastPct = -1;
-    private boolean lastCharging;
+    private final PowerReporter power;
+    private final DeviceModeStore store;
     private final Runnable poll = new Runnable() {
         @Override public void run() { request((String) null); ctx.handler.postDelayed(this, POLL_MS); }
     };
 
     DeviceModeHandler(ReaderContext ctx, SecondaryDisplayHandler secondary) {
         this.ctx = ctx; this.secondary = secondary;
+        store = new DeviceModeStore(ctx);
+        power = new PowerReporter(ctx, this::eventsOpen);
         delayer = new Delayer() {
             @Override public void after(Runnable task, long delayMs) { ctx.handler.postDelayed(task, delayMs); }
             @Override public void cancel(Runnable task) { ctx.handler.removeCallbacks(task); }
@@ -78,7 +58,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         blanks = new BlankWaiter(delayer);
         siteWipe = new SiteWipe(delayer);
         ctx.webHooks.pageFinished = url -> { if ("about:blank".equals(url)) blanks.blankFinished(); };
-        controller = new DeviceModeController(this, this);
+        controller = new DeviceModeController(this, store);
         ctx.wipeOwed = controller::wipeOwed;
         lockTask = new LockTaskHandler(ctx, controller::profile, this::checkLock, controller::wipeOwed);
     }
@@ -91,19 +71,22 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         return DeviceModePolicy.isOpAllowed(controller.profile(), message.optString("op"), message.opt("intent"));
     }
 
+    /** The active profile lets the page own the backlight; asked on every brightness op and ramp tick. */
+    boolean allowsBrightness() { return DeviceModePolicy.isOpAllowed(controller.profile(), "brightness", null); }
+
     /** Cold start, before the first page load: the persisted lock applies from the stored type. */
     void coldStart() {
         migrateOrigin();
         controller.start();
         lockTask.policy().reconcile();
-        lastLock = lockState();
+        lastLock = DeviceModeOs.lockState(ctx);
     }
 
     /** An identity stored before it carried an origin belongs to the config origin at first start (review-a10 H1). */
     private void migrateOrigin() {
-        Identity stored = identity();
+        Identity stored = store.identity();
         Identity moved = DeviceModeController.migrated(stored, ctx.config.origin());
-        if (stored != null && moved != stored) saveIdentity(moved);
+        if (stored != null && moved != stored) store.saveIdentity(moved);
     }
 
     /** Settings stay shut while locked or while an identity is stored: they are the way to repoint the shell. */
@@ -126,11 +109,11 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     @Override public void onHello() {
         request((String) null);
-        sendPower(true);
+        power.send(true);
     }
     @Override public void onPageStarted() { if (!quiet) request((String) null); }
-    @Override public void onStart() { registerBattery(); }
-    @Override public void onStop() { unregisterBattery(); }
+    @Override public void onStart() { power.register(); }
+    @Override public void onStop() { power.unregister(); }
 
     @Override public void onResume() {
         lockPolicy.foreground();
@@ -139,7 +122,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         checkLock();
         ctx.handler.removeCallbacks(poll);
         ctx.handler.postDelayed(poll, POLL_MS);
-        refreshBars();
+        DeviceModeOs.refreshBars(ctx, controller.profile().barsHidden());
         ctx.awakeChanged.run();
     }
 
@@ -150,7 +133,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         if (!hasFocus) return;
-        refreshBars();
+        DeviceModeOs.refreshBars(ctx, controller.profile().barsHidden());
         checkLock();
     }
 
@@ -241,15 +224,16 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         if (entering && ctx.web != null) ctx.web.view.clearHistory();
         ctx.awake = profile.awake();
         secondary.setSecondariesOff(profile.secondariesOff());
-        refreshBars();
+        DeviceModeOs.refreshBars(ctx, profile.barsHidden());
         ctx.awakeChanged.run();
-        homeAlias(profile.locks() && ManagedConfig.dedicated(ctx.activity));
+        ctx.profileApplied.run();
+        DeviceModeOs.homeAlias(ctx, profile.locks() && ManagedConfig.dedicated(ctx.activity));
         lockTask.policy().profileApplied(profile);
         lockTask.readvertise();
     }
 
     @Override public boolean startLock() {
-        String support = lockSupport();
+        String support = DeviceModeOs.lockSupport(ctx, lockPolicy);
         if ("none".equals(support)) return false;
         // Screen pinning asks the person first: ask once per foreground, and report no lock until they accept (L4).
         if (!"auto".equals(support) && !lockHeld() && !lockPolicy.mayPrompt()) return false;
@@ -266,7 +250,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         ctx.handler.postDelayed(lockTask::recheck, 600);
     }
 
-    @Override public boolean lockHeld() { return !"none".equals(lockState()); }
+    @Override public boolean lockHeld() { return !"none".equals(DeviceModeOs.lockState(ctx)); }
 
     @Override public void wipeFailed() {
         quiet = true;
@@ -289,7 +273,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public void emit(String id, String type, Long epoch, Boolean suspended, boolean ok, String code) {
-        String lock = lockState();
+        String lock = DeviceModeOs.lockState(ctx);
         lastLock = lock;
         List<String> extra = id == null ? null : extraHints.remove(id);
         if (!eventsOpen() || !ctx.feature("deviceMode")) return;
@@ -304,7 +288,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         if (epoch != null) ReaderContext.put(event, "configEpoch", epoch.longValue());
         if (suspended != null) ReaderContext.put(event, "suspended", suspended.booleanValue());
         ReaderContext.put(event, "lock", lock);
-        ReaderContext.put(event, "lockSupport", lockSupport());
+        ReaderContext.put(event, "lockSupport", DeviceModeOs.lockSupport(ctx, lockPolicy));
         ReaderContext.put(event, "ok", ok);
         if (code != null) ReaderContext.put(event, "code", code);
         ctx.send(event);
@@ -313,167 +297,17 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     /** Events go to a /scan document of the configured origin only (review-a10 L11). */
     private boolean eventsOpen() { return ctx.config != null && ctx.page.openFor(ctx.config.origin()); }
 
-    // Store
-
-    private SharedPreferences prefs() { return ctx.activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
-
-    @Override public Identity identity() {
-        SharedPreferences p = prefs();
-        String deviceId = p.getString("deviceId", null);
-        String orgId = p.getString("orgId", null);
-        String type = p.getString("type", null);
-        if (deviceId == null || orgId == null || type == null) return null;
-        return new Identity(deviceId, orgId, type, p.getLong("configEpoch", 0), p.getString("origin", null));
-    }
-
-    @Override public void saveIdentity(Identity identity) {
-        prefs().edit().putString("deviceId", identity.deviceId()).putString("orgId", identity.orgId())
-            .putString("type", identity.type()).putLong("configEpoch", identity.configEpoch())
-            .putString("origin", identity.origin()).commit();
-    }
-
-    @Override public void clearIdentity() { prefs().edit().remove("deviceId").remove("orgId").remove("type").remove("configEpoch").remove("origin").commit(); }
-    @Override public String wipeOwed() { return prefs().getString("wipeOwed", null); }
-    @Override public void wipeOwed(String kind) {
-        SharedPreferences.Editor edit = prefs().edit();
-        if (kind == null) edit.remove("wipeOwed"); else edit.putString("wipeOwed", kind);
-        edit.commit();
-    }
-    @Override public boolean lockMarker() { return prefs().getBoolean("lockMarker", false); }
-    @Override public void lockMarker(boolean held) { prefs().edit().putBoolean("lockMarker", held).commit(); }
-
     // OS state
-
-    /** {@code none | pinned | lockTask}, from the OS at call time (review-i8 M2). */
-    String lockState() {
-        ActivityManager manager = (ActivityManager) ctx.activity.getSystemService(Context.ACTIVITY_SERVICE);
-        if (manager == null) return "none";
-        return switch (manager.getLockTaskModeState()) {
-            case ActivityManager.LOCK_TASK_MODE_LOCKED -> "lockTask";
-            case ActivityManager.LOCK_TASK_MODE_PINNED -> "pinned";
-            default -> "none";
-        };
-    }
-
-    /** {@code auto}: device policy allows this app to lock itself. {@code manual}: screen pinning is on. Else {@code none}. */
-    String lockSupport() {
-        DevicePolicyManager policy = (DevicePolicyManager) ctx.activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        Integer pin;
-        try { pin = Settings.System.getInt(ctx.activity.getContentResolver(), "lock_to_app_enabled"); }
-        catch (Settings.SettingNotFoundException | RuntimeException missing) { pin = null; }
-        return lockPolicy.support(policy != null && policy.isLockTaskPermitted(ctx.activity.getPackageName()), pin);
-    }
 
     /** Staff pinned or unpinned: say so, never act on it. */
     private void checkLock() {
-        String now = lockState();
+        String now = DeviceModeOs.lockState(ctx);
         if (now.equals(lastLock)) return;
         lastLock = now;
         if (!eventsOpen() || !ctx.feature("deviceMode")) return;
         JSONObject event = ctx.message("lockChanged");
         ReaderContext.put(event, "lock", now);
-        ReaderContext.put(event, "lockSupport", lockSupport());
-        ctx.send(event);
-    }
-
-    private void refreshBars() {
-        android.view.Window window = ctx.activity.getWindow();
-        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
-        if (controller.profile().barsHidden()) {
-            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            bars.hide(WindowInsetsCompat.Type.systemBars());
-        } else {
-            bars.show(WindowInsetsCompat.Type.systemBars());
-        }
-    }
-
-    /** The HOME alias exists for a managed, dedicated device only; everywhere else it stays disabled. */
-    private void homeAlias(boolean enabled) {
-        ComponentName alias = new ComponentName(ctx.activity, ctx.activity.getPackageName() + HOME_ALIAS);
-        PackageManager packages = ctx.activity.getPackageManager();
-        int want = enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-        try {
-            if (packages.getComponentEnabledSetting(alias) != want) packages.setComponentEnabledSetting(alias, want, PackageManager.DONT_KILL_APP);
-        } catch (RuntimeException missing) { /* no alias in this build */ }
-    }
-
-    // Battery
-
-    private void registerBattery() {
-        if (battery != null) return;
-        battery = new BroadcastReceiver() {
-            @Override public void onReceive(Context context, Intent intent) { power(intent); }
-        };
-        Intent sticky = ctx.activity.registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if (sticky != null) power(sticky);
-        registerThermal();
-    }
-
-    /** The page's heat states: none to moderate are nominal, severe slows the camera, critical and above stop it. */
-    static String thermalName(int status) {
-        if (status >= 4) return "off";
-        if (status == 3) return "slow";
-        return "nominal";
-    }
-
-    private void registerThermal() {
-        if (thermalListener != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
-        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
-        if (pm == null) return;
-        thermalListener = status -> sendPower(true);
-        pm.addThermalStatusListener(thermalListener);
-    }
-
-    private void unregisterThermal() {
-        if (thermalListener == null) return;
-        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
-        if (pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.removeThermalStatusListener(thermalListener);
-        thermalListener = null;
-    }
-
-    private void unregisterBattery() {
-        unregisterThermal();
-        if (battery == null) return;
-        try { ctx.activity.unregisterReceiver(battery); } catch (IllegalArgumentException gone) { /* already */ }
-        battery = null;
-        lastPct = -1;
-    }
-
-    /** The battery's percent, or -1 when the reading is missing (the page then gets heat only). */
-    static int batteryPct(int level, int scale) {
-        if (level < 0 || scale <= 0) return -1;
-        return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
-    }
-
-    private void power(Intent intent) {
-        int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-        int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-        int pct = batteryPct(level, scale);
-        if (pct < 0) return;
-        int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        // Kept even while the page's channel is closed: the first send after it opens reports it.
-        lastPct = pct;
-        lastCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
-        long now = SystemClock.elapsedRealtime();
-        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
-        lastPower = now;
-        sendPower(false);
-    }
-
-    /** A heat change or a newly open channel goes out at once with the last battery reading, if any; below API 29 no heat is sent. */
-    private void sendPower(boolean thermalChanged) {
-        if (!eventsOpen() || !ctx.feature("power")) return;
-        boolean heat = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
-        if (lastPct < 0 && !heat) return;
-        JSONObject event = ctx.message("power");
-        if (lastPct >= 0) {
-            ReaderContext.put(event, "pct", lastPct);
-            ReaderContext.put(event, "charging", lastCharging);
-        }
-        if (heat) {
-            PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
-            if (pm != null) ReaderContext.put(event, "thermalState", thermalName(pm.getCurrentThermalStatus()));
-        }
+        ReaderContext.put(event, "lockSupport", DeviceModeOs.lockSupport(ctx, lockPolicy));
         ctx.send(event);
     }
 }

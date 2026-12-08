@@ -1,6 +1,6 @@
 import type { ScreenTone } from '../result/screen-look.ts';
 
-/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. value, partial and hold are reserved for MQ10 and render as a verdict body. */
+/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. value, partial and hold render as a verdict body. */
 export type SlotKind =
   | 'idle'
   | 'reading'

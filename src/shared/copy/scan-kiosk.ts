@@ -17,7 +17,6 @@ export const KIOSK_COPY = {
     access: 'Accessibility',
   },
   pass: {
-    checking: 'Checking pass',
     greet: CUSTOMER_COPY.greet,
     in: CUSTOMER_COPY.checkedIn,
     out: CUSTOMER_COPY.checkedOut,
@@ -154,6 +153,7 @@ export const KIOSK_COPY = {
     tooLow: 'A more senior person needs to do this.',
     signInAgain: 'Your sign-in ended. Enter your PIN again.',
     noRefusal: 'Nothing to admit. Ask the guest to scan again.',
+    notOverridable: 'That cannot be let in. See the desk.',
     failed: 'That did not work. Try again.',
   },
   state: {

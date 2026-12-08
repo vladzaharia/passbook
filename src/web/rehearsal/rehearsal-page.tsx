@@ -1,10 +1,12 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { BRAND as REHEARSAL } from '../../generated/brand-marks/rehearsal.ts';
 import type { LessonProgress } from '../../shared/contracts/tours.ts';
 import { REHEARSAL_PAGE } from '../../shared/copy/rehearsal-surfaces.ts';
 import type { LessonMeta } from '../../shared/tours/lesson-types.ts';
 import { PATHS } from '../../shared/tours/paths.ts';
 import { useAdminScope } from '../lib/org-filter.tsx';
+import { BrandLockup } from '../ui/brand-mark.tsx';
 import { Button } from '../ui/button.tsx';
 import { Input } from '../ui/input.tsx';
 import { doneIn } from '../ui/lesson/catalog.ts';
@@ -82,7 +84,10 @@ export function RehearsalView({
 
   return (
     <div data-rehearsal className="flex flex-col gap-6">
-      <PageHeader title={REHEARSAL_PAGE.title} />
+      <PageHeader
+        title={REHEARSAL_PAGE.title}
+        titleContent={<BrandLockup brand={REHEARSAL} size={24} />}
+      />
       <PracticeBar count={practiceCount} onDiscard={onDiscard} />
       {current ? <CurrentPath state={current} act={act} /> : null}
       {states.length > 0 ? (

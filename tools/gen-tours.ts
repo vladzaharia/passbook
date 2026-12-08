@@ -72,6 +72,7 @@ export function lessonMeta(l: LessonDefinition): LessonMeta {
     routes: l.routes,
     needs: l.needs,
     ...(l.testOnly ? { testOnly: true as const } : {}),
+    ...(l.requiresContext ? { requiresContext: l.requiresContext } : {}),
     ...(l.blockedUntil ? { blockedUntil: l.blockedUntil } : {}),
     chapters: l.chapters.map((c) => ({
       title: c.title,

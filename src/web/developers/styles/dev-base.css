@@ -3,6 +3,7 @@
 @import "../../../generated/ssr-tokens.css";
 @import "../../../generated/ssr-controls.css";
 @import "../../ui/art/art.css";
+@import "../../ui/art/art-motion.css";
 @import "../../ui/art/art-records.css";
 @import "../../ui/art/art-details.css";
 @import "../../ui/art/art-wallet.css";

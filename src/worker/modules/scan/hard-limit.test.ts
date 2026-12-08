@@ -124,6 +124,7 @@ describe('an event Hard limit', () => {
         kind: string;
         reason: string | null;
         overridable: boolean;
+        refusalOverridable?: boolean;
         event?: { name: string; startsAt: number } | null;
       };
     };
@@ -133,13 +134,21 @@ describe('an event Hard limit', () => {
 
   it('offers Let in without it, and names the event', async () => {
     const full = await fullEvent(false);
-    expect(full).toMatchObject({ reason: 'capacity_full', overridable: true });
+    expect(full).toMatchObject({
+      reason: 'capacity_full',
+      overridable: true,
+      refusalOverridable: true,
+    });
     expect(full.event?.name).toEqual(expect.any(String));
     expect(full.event?.startsAt).toEqual(expect.any(Number));
   });
 
   it('offers nothing with it', async () => {
-    expect(await fullEvent(true)).toMatchObject({ reason: 'capacity_full', overridable: false });
+    expect(await fullEvent(true)).toMatchObject({
+      reason: 'capacity_full',
+      overridable: false,
+      refusalOverridable: false,
+    });
   });
 });
 

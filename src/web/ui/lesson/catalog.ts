@@ -1,8 +1,8 @@
 import { PATH_INDEX } from '../../../generated/lesson-paths.ts';
 import { LESSON_META } from '../../../generated/tour-index.ts';
-import { BLOCKED_MARKERS } from '../../../shared/blocked-markers.ts';
+import { blockedNow } from '../../../shared/blocked-markers.ts';
 import type { LessonProgress } from '../../../shared/contracts/tours.ts';
-import type { BlockedUntil, LessonMeta } from '../../../shared/tours/lesson-types.ts';
+import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { onLessonRoute } from './route-guard.ts';
 
 /** The web's switch for Rehearsal (the Worker has its own, `REHEARSAL_ENABLED`). Default on; "0" is the kill switch. */
@@ -10,9 +10,7 @@ export const REHEARSAL_ON = import.meta.env.VITE_REHEARSAL_ENABLED !== '0';
 
 const ALL: readonly LessonMeta[] = LESSON_META;
 
-/** Whether a flag or marker still holds something back. Flags are on platform-wide. */
-export const blockedNow = (until: BlockedUntil | undefined): boolean =>
-  until?.startsWith('marker:') ? BLOCKED_MARKERS.has(until.slice('marker:'.length)) : false;
+export { blockedNow };
 
 export interface Where {
   kind: 'org' | 'platform';

@@ -235,6 +235,38 @@ describe('two doors at the last place', () => {
     expect(await okScans(a)).toEqual([]);
     expect(await okScans(b)).toHaveLength(1);
   });
+
+  it.each([
+    { hard: 1, stored: 0 },
+    { hard: 0, stored: 1 },
+  ])(
+    'capacity lost at the commit with hard_limit $hard is stored overridable $stored',
+    async ({ hard, stored }) => {
+      const event = await kit.event({ templateIds: [template] });
+      await run(kit.env.DB, 'UPDATE scan_events SET capacity=1, hard_limit=? WHERE id=?', [
+        hard,
+        event.id,
+      ]);
+      const a = await rulesPass({ mode: 'in_out', eventId: event.id });
+      const b = await rulesPass({ mode: 'in_out', eventId: event.id });
+      const doorA = await kit.scanner({ eventId: event.id, settings: { direction: 'in' } });
+      const doorB = await kit.scanner({ eventId: event.id, settings: { direction: 'in' } });
+      const seen = await raced(doorA.headers, a, async () => void (await send(doorB.headers, b)));
+      expect(await seen.res.json()).toMatchObject({
+        reason: 'capacity_full',
+        refusalOverridable: stored === 1,
+      });
+      expect(
+        (
+          await first<{ refusal_overridable: number | null }>(
+            kit.env.DB,
+            "SELECT refusal_overridable FROM scans WHERE pass_id=? AND reason='capacity_full'",
+            [a.id],
+          )
+        )?.refusal_overridable,
+      ).toBe(stored);
+    },
+  );
 });
 
 describe('what the batch cannot answer is a miss with the same answer', () => {

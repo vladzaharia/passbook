@@ -25,6 +25,7 @@ const load = async (path) =>
     await runnerImport(resolve(root, path), {
       configFile: false,
       root,
+      resolve: { alias: { '@': resolve(root, 'src') } },
       logLevel: 'error',
       plugins: [noCss],
     })
@@ -122,13 +123,15 @@ try {
     ...Object.entries(emails).map(([name, html]) => [name, html, 'light', '.e-card', 512]),
   ];
   for (const [name, html, colorScheme, selector, width] of specimens) {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height: selector === '.hosted' ? 460 : 800 });
     await page.emulateMedia({ colorScheme });
     await page.setContent(
       html
         .replace('<head>', `<head><base href="${origin}/">`)
         .replace(/<script[^>]*>.*?<\/script>/gs, ''),
     );
+    if (selector === '.hosted')
+      await page.addStyleTag({ content: '.hosted{min-height:0!important}' });
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map((img) => img.decode()));
@@ -143,15 +146,16 @@ try {
     .map((file) => read(`${fontRoot}/${file}`))
     .join('\n\n');
   writeFileSync(resolve(out, 'font-licenses.txt'), licenses);
-  const content = read('docs/design/brand-guide/pages.html').replace(
-    /\{\{([\w-]+)\}\}/g,
-    (_, name) => {
+  const content = read('docs/design/brand-guide/pages.html')
+    .replace(/class="sheet (dark|light)/g, 'data-theme="$1" class="sheet $1')
+    .replace(/\{\{([\w-]+)\}\}/g, (_, name) => {
       assert(slots[name], `Missing guide slot: ${name}`);
       return slots[name]();
-    },
-  );
+    });
   const styles = [
     fonts,
+    // Tokens only: its @font-face rules point at /fonts/, which a file:// page cannot load.
+    read('src/generated/ssr-tokens.css').replace(/@font-face\{[^}]*\}/g, ''),
     ART_CSS,
     read('src/web/ui/layout/brand-mark.css'),
     read('docs/design/brand-guide/guide.css'),

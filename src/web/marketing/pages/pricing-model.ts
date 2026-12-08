@@ -18,8 +18,16 @@ export const SLUG: Record<LadderPlanId, string> = {
   enterprise: 'enterprise',
 };
 
+/** The inverse of `SLUG`: the plan a `/access?plan=` link names, or undefined for an unknown slug. */
+export const PLAN_OF_SLUG: Record<string, LadderPlanId> = Object.fromEntries(
+  LADDER.map((id) => [SLUG[id], id]),
+);
+
 export const esc = (s: string): string =>
-  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+  );
 
 /** The rater's catalog from the public one: what is private is filled with inert values. */
 export const toCatalog = (p: PricingCatalog): Catalog => {

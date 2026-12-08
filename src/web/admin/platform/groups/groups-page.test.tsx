@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { json, problem, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
+import { needsCreate } from './group-ui.tsx';
 
 const group = (over: Record<string, unknown>) => ({
   key: 'partners',
@@ -27,9 +28,9 @@ const GROUPS = [
     members: 12,
   }),
   group({
-    key: 'support',
+    key: 'developer',
     kind: 'role',
-    name: 'passbook_support',
+    name: 'passbook_developer',
     friendlyName: null,
     members: null,
     flags: ['group_not_found'],
@@ -264,14 +265,21 @@ describe('Groups page', () => {
       handlers: handlers({
         '/api/v1/platform/idp/groups/ensure': (_u, init) => {
           bodies.push(JSON.parse(String(init?.body)));
-          return json({ key: 'support', dryRun: false }, 201);
+          return json({ key: 'developer', dryRun: false }, 201);
         },
       }),
     });
     await userEvent
       .setup()
       .click(await screen.findByRole('button', { name: 'Create in Polaris ID' }));
-    await waitFor(() => expect(bodies).toEqual([{ role: 'support' }]));
+    await waitFor(() => expect(bodies).toEqual([{ role: 'developer' }]));
+  });
+});
+
+describe('needsCreate', () => {
+  it('offers Create for a missing role group, never for support', () => {
+    expect(needsCreate({ key: 'developer', kind: 'role', flags: ['group_not_found'] })).toBe(true);
+    expect(needsCreate({ key: 'support', kind: 'role', flags: ['group_not_found'] })).toBe(false);
   });
 });
 

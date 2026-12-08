@@ -18,11 +18,13 @@ export function WalkinCheck({
   checked,
   onChange,
   testId,
+  disabled,
   children,
 }: {
   checked: boolean;
   onChange: (on: boolean) => void;
   testId: string;
+  disabled?: boolean;
   children: string;
 }) {
   const id = useId();
@@ -32,6 +34,7 @@ export function WalkinCheck({
         id={id}
         size="large"
         checked={checked}
+        disabled={disabled}
         data-testid={testId}
         onCheckedChange={(v) => onChange(v === true)}
       />

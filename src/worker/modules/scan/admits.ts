@@ -59,7 +59,7 @@ export function eventAcceptsPass(
  * the earliest close), else the template entries. When the template is also an entry, only an open
  * event wins, so a closed one never shadows the entry's own zones, hours and plan. Null when none does.
  */
-function admittingEntry(
+export function admittingEntry(
   actor: ScanActor,
   pass: AdmitsPass,
   now: number,

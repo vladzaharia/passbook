@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PRINT_STOCK } from '@/shared/copy/print-stock.ts';
 import type { Selection } from '@/shared/designer-ops/doc.ts';
 import { PHONE, useMediaQuery } from '../../../lib/media.ts';
 import { SegmentedControl, Select } from '../../../ui/index.ts';
@@ -41,8 +42,8 @@ export function useDesignerModes({
   onView,
   print = null,
 }: {
-  /** The label of the Card or Paper mode: null where the template has no print design. */
-  print?: 'Card' | 'Paper' | null | undefined;
+  /** The label of the PassPrint mode: null where the template has no print design. */
+  print?: string | null | undefined;
   select: Selection;
   dispatch: (action: Action) => void;
   root: RefObject<HTMLElement | null>;
@@ -149,8 +150,10 @@ export function ModeSwitch({
   );
 }
 
-/** Card or Paper by the template's stock; the mode is open with or without a print design. */
-export function printMode(paper: unknown): 'Card' | 'Paper' {
+/** PassPrint · Card or PassPrint · Paper by the template's stock; the mode is open with or without a print design. */
+export function printMode(paper: unknown): string {
   const p = (paper ?? {}) as { size?: unknown };
-  return typeof p.size === 'string' && p.size.startsWith('cr80') ? 'Card' : 'Paper';
+  return typeof p.size === 'string' && p.size.startsWith('cr80')
+    ? PRINT_STOCK.card
+    : PRINT_STOCK.paper;
 }

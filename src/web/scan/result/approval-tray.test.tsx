@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectSecretAbsent } from '../../../../test/helpers/secret-absent.ts';
@@ -255,5 +256,22 @@ describe('shortName', () => {
     expect(shortName('Maya Ruiz')).toBe('Maya R.');
     expect(shortName('Ana María de la Cruz')).toBe('Ana C.');
     expect(shortName('Maya')).toBe('Maya');
+  });
+});
+
+describe('Greenlight entrance', () => {
+  it('lights the tray mark with the one entrance class', () => {
+    setup();
+    expect(document.querySelector('.scan-pin-tile')).toHaveClass('pb-gl-on');
+  });
+
+  it('plays only when motion is allowed', () => {
+    const css = readFileSync('src/web/ui/brand-mark-greenlight.css', 'utf8');
+    const outside = css.replace(
+      /@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*\n\}/,
+      '',
+    );
+    expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+    expect(outside).not.toContain('animation');
   });
 });

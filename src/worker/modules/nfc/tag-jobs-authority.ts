@@ -11,6 +11,7 @@ import { creatorStands } from './repo-tag-creator.ts';
 import { type JobRow, jobRow } from './repo-tag-jobs.ts';
 import { writeById } from './repo-tag-writes.ts';
 import { creatorMayOpenForeign } from './tag-job-creator.ts';
+import { keyDeviceFence } from './tag-keying-fence.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
 import { writeNotFound } from './tag-writes.ts';
 
@@ -47,6 +48,7 @@ export async function jobTagAuthority(
     );
     if (!report?.native?.platform) throw refuseRelay(ctx, orgId, 'platform');
   }
+  if (job.kind === 'key') await keyDeviceFence(ctx, actor, orgId, scanner.id, options.transport);
   const admin = actor.principal === 'admin';
   return {
     orgId,
@@ -89,6 +91,7 @@ export async function jobTagAuthority(
     manager: false,
     jobId: job.id,
     jobKind: job.kind,
+    ...(job.kind === 'key' && job.keysetId ? { keysetId: job.keysetId } : {}),
   };
 }
 

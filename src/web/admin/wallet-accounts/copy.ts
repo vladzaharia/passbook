@@ -22,6 +22,10 @@ export const COPY = {
   hold: 'Hold',
   release: 'Release',
   reissue: 'Update passes',
+  turnOn: 'Turn on',
+  turnedOn: (name: string) => `${name} on`,
+  notReady: (name: string) => `${name} is not ready. Check the account and try again.`,
+  pageChanged: 'The page changed. Try again.',
   sourceSwitchedOff: 'Source changed. Turned off.',
   empty: 'No organizations enrolled',
 } as const;

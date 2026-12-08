@@ -9,6 +9,7 @@ import type { ActRequest } from './act-claim.ts';
 import { ledgerAuthoritySnapshot } from './act-result-authority.ts';
 import type { ScanActor } from './actor.ts';
 import { type LedgerFacts, ledgerRow } from './ledger.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
@@ -35,6 +36,8 @@ export interface ValueScan {
   eventId: string | null;
   /** Rows that commit with the scan, only while it won (an override's audit). */
   onWin?: ActRequest['onWin'];
+  /** Read before the gate moves: the gate, and what it guards, waits for these (a spendable grant). */
+  gateConds?: GrantCond[] | undefined;
 }
 
 /**
@@ -129,6 +132,7 @@ export async function addValueStatements(
     claimAt,
     outcome,
     reason,
+    ...(outcome === 'heads_up' ? { refusalOverridable: refusalOverridableOf('gate', lost) } : {}),
     passId: found.pass.id,
     templateId: found.pass.templateId,
     actionId: action.id,
@@ -154,10 +158,12 @@ export async function addValueStatements(
       after: gateAfter,
       takeOver: claim.gate.rule === 'always',
     },
-    [passWon],
+    [passWon, ...(s.gateConds ?? [])],
   );
-  const finalOk = finalizeScan(g, finalized('ok', null), [wonGate(gate, scanId), passWon]);
-  s.onWin?.(g, scanId, [wonGate(gate, scanId), passWon]);
+  // onWin's rows join `won` before the ok finalize is registered, so what they add guards it.
+  const won = [wonGate(gate, scanId), passWon];
+  s.onWin?.(g, scanId, won);
+  const finalOk = finalizeScan(g, finalized('ok', null), won);
   finalizeScan(g, finalized('heads_up', lost));
   for (const [v, outcome, reason] of [
     [ok, 'ok', null],

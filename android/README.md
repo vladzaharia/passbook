@@ -1,4 +1,4 @@
-# PassBook Reader for P400
+# PassBook for P400
 
 Android app for NFC-enabled Apple Wallet passes and P400 hardware barcodes. Hosts an HTTPS web verifier and forwards scans through an origin-restricted bridge. NFC reads return encrypted VAS data; decrypt and decide acceptance on your backend.
 
@@ -18,7 +18,7 @@ Verify `dist/SHA256SUMS` and `dist/signature.txt` before distributing. Debug and
 ## Set up
 
 1. Enable NFC in Android Settings.
-2. In Reader Settings, enter your Apple Pass Type ID. The default is `pass.im.plrs.wallet`; change it to match your pass. Up to eight IDs are supported.
+2. In Settings, enter your Apple Pass Type ID. The default is `pass.im.plrs.wallet`; change it to match your pass. Up to eight IDs are supported.
 3. Leave the verifier URL empty to test diagnostics. Open and authenticate the NFC pass in Wallet, then hold the phone against the **back** of the P400.
 4. Set the verifier URL to your PassBook HTTPS origin followed by `/scan`. Pair this browser using the code from Admin → Scanning.
 5. For hardware barcodes, configure BCScan for keyboard output with Enter as its suffix, focus the page's scan input, and use a scan button. If your firmware provides broadcast output, enter its documented action and text extra in Reader Settings instead.
@@ -70,7 +70,7 @@ Install page: <https://vladzaharia.github.io/passbook/>. Everything below is bui
 | Obtainium | `https://github.com/vladzaharia/passbook`, source GitHub |
 | Google Play | Internal testing; link on the install page once `PLAY_INTERNAL_URL` is set |
 
-Add the F-Droid repo from the install page (link or QR), or by hand: Settings, Repositories, add the URL, check the fingerprint. Install **PassBook Reader**. Every channel ships the same key, so a build from one updates a build from another; F-Droid keeps all versions in the repo.
+Add the F-Droid repo from the install page (link or QR), or by hand: Settings, Repositories, add the URL, check the fingerprint. Install **PassBook**. Every channel ships the same key, so a build from one updates a build from another; F-Droid keeps all versions in the repo.
 
 The `android-v*` release job also builds a signed AAB (`bundleRelease`, same key). When the `PLAY_SERVICE_ACCOUNT_JSON` secret exists it uploads the AAB to the internal track; without it the step prints a notice and is skipped. Set the `PLAY_RELEASE_STATUS` variable to `draft` until the app has had its first completed release.
 
