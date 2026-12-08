@@ -596,6 +596,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **R4a:** `org-scim/repo.ts` (unguarded tables: the team sync link updates stamp `updated_at`; memberships and invitations are written through `org-scim/repo-grants.ts`)
 
+**R2b1:** `org-sso/repo.ts` (unguarded tables: the org sign-on config and domain updates stamp `updated_at`; its session revocations are statements in `auth/repo-sessions.ts`)
+
 **SK4:** `scan/repo-training.ts` (unguarded table: practice progress upserts stamp `updated_at`; the version column is its CAS)
 
 **S1 (access requests):** `access-requests/{repo,repo-links,repo-submit,repo-retention}.ts` (no tenant and no grant principal: the public Request access form, a system retention job and platform-admin routes; unguarded table, its writes stamp `updated_at`)

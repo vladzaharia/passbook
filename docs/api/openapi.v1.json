@@ -13294,6 +13294,7 @@
                 "api-keys:write",
                 "org:read",
                 "org:write",
+                "org:sso",
                 "members:read",
                 "members:write",
                 "audit:read",
@@ -14554,6 +14555,7 @@
                 "api-keys:write",
                 "org:read",
                 "org:write",
+                "org:sso",
                 "members:read",
                 "members:write",
                 "audit:read",
@@ -14719,6 +14721,7 @@
                         "api-keys:write",
                         "org:read",
                         "org:write",
+                        "org:sso",
                         "members:read",
                         "members:write",
                         "audit:read",
@@ -14980,6 +14983,7 @@
                         "api-keys:write",
                         "org:read",
                         "org:write",
+                        "org:sso",
                         "members:read",
                         "members:write",
                         "audit:read",
@@ -15239,6 +15243,7 @@
                     "api-keys:write",
                     "org:read",
                     "org:write",
+                    "org:sso",
                     "members:read",
                     "members:write",
                     "audit:read",
@@ -15502,6 +15507,7 @@
                 "api-keys:write",
                 "org:read",
                 "org:write",
+                "org:sso",
                 "members:read",
                 "members:write",
                 "audit:read",
@@ -45924,6 +45930,253 @@
         },
         "required": [
           "revoked"
+        ]
+      },
+      "OrgsSsoRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "tested",
+              "enabled",
+              "enforced",
+              "suspended"
+            ]
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "secretSet": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "testedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "recordName": {
+                  "type": "string"
+                },
+                "recordValue": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lastCheckedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "current",
+                    "stale",
+                    "suspended"
+                  ]
+                }
+              },
+              "required": [
+                "domain",
+                "recordName",
+                "recordValue",
+                "verifiedAt",
+                "lastCheckedAt",
+                "state"
+              ]
+            }
+          },
+          "updatedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orgId",
+          "state",
+          "issuer",
+          "clientId",
+          "secretSet",
+          "version",
+          "testedAt",
+          "domains",
+          "updatedAt"
+        ]
+      },
+      "OrgsSsoUpdateParams": {
+        "type": "object",
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "clientSecret": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 2000
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^(?!-)[a-z0-9-]{1,63}(?<!-)(\\.(?!-)[a-z0-9-]{1,63}(?<!-))+$"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "issuer",
+          "clientId",
+          "domains"
+        ]
+      },
+      "OrgsSsoUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "tested",
+              "enabled",
+              "enforced",
+              "suspended"
+            ]
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "secretSet": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "testedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "recordName": {
+                  "type": "string"
+                },
+                "recordValue": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lastCheckedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "current",
+                    "stale",
+                    "suspended"
+                  ]
+                }
+              },
+              "required": [
+                "domain",
+                "recordName",
+                "recordValue",
+                "verifiedAt",
+                "lastCheckedAt",
+                "state"
+              ]
+            }
+          },
+          "updatedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orgId",
+          "state",
+          "issuer",
+          "clientId",
+          "secretSet",
+          "version",
+          "testedAt",
+          "domains",
+          "updatedAt"
+        ]
+      },
+      "OrgsSsoCheckResponse": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "integer"
+          },
+          "current": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checked",
+          "current"
         ]
       },
       "MembershipsListResponse": {
@@ -121444,6 +121697,7 @@
                       "api-keys:write",
                       "org:read",
                       "org:write",
+                      "org:sso",
                       "members:read",
                       "members:write",
                       "audit:read",
@@ -121708,6 +121962,7 @@
                 "identities:write",
                 "org:read",
                 "org:write",
+                "org:sso",
                 "wallet:write",
                 "scanning:write",
                 "scan-setup:read",
@@ -173033,6 +173288,7 @@
                           "api-keys:write",
                           "org:read",
                           "org:write",
+                          "org:sso",
                           "members:read",
                           "members:write",
                           "audit:read",
@@ -174494,6 +174750,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_CLOSED",
           "SANDBOX_CONFLICT",
@@ -177001,6 +177258,7 @@
                                 "api-keys:write",
                                 "org:read",
                                 "org:write",
+                                "org:sso",
                                 "members:read",
                                 "members:write",
                                 "audit:read",
@@ -177958,6 +178216,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_CONFLICT",
           "SANDBOX_NOT_CLOSED",
@@ -178762,6 +179021,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
@@ -187589,6 +187849,311 @@
           "SANDBOX_TEST_ONLY",
           "SCIM_PERSONAL_ORG",
           "SCIM_TOKEN_HUMAN_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read the organization's sign-on config and the DNS records its domains need. The secret is never returned.",
+        "operationId": "orgs.getOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoRetrieveResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "state": "tested",
+                  "issuer": "https://id.example.com",
+                  "clientId": "0193a1b2-7c00-7000-8000-bca823048a85",
+                  "secretSet": true,
+                  "version": 3,
+                  "testedAt": 1795570500000,
+                  "domains": [
+                    {
+                      "domain": "example.com",
+                      "recordName": "Northwind Climbing",
+                      "recordValue": "passbook-verify=k3v9q2x7m1",
+                      "verifiedAt": 1795570500000,
+                      "lastCheckedAt": 1795570500000,
+                      "state": "current"
+                    }
+                  ],
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "retrieve"
+        },
+        "description": "Returns the organization's Polaris ID-style sign-on config: issuer, client id, state, and for each claimed domain the TXT record to publish. The client secret is never returned. Needs `org:manage` or an `org:sso` key.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only.",
+        "operationId": "orgs.putOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgsSsoUpdateParams"
+              },
+              "example": {
+                "issuer": "https://id.example.com",
+                "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
+                "clientSecret": "idp-client-secret-value",
+                "domains": [
+                  "example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoUpdateResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "state": "tested",
+                  "issuer": "https://id.example.com",
+                  "clientId": "0193a1b2-7c00-7000-8000-d9c36d15293c",
+                  "secretSet": true,
+                  "version": 3,
+                  "testedAt": 1795570500000,
+                  "domains": [
+                    {
+                      "domain": "example.com",
+                      "recordName": "Northwind Climbing",
+                      "recordValue": "passbook-verify=k3v9q2x7m1",
+                      "verifiedAt": 1795570500000,
+                      "lastCheckedAt": 1795570500000,
+                      "state": "current"
+                    }
+                  ],
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "update"
+        },
+        "description": "Creates or changes the sign-on config. Any change returns it to draft, ends the organization's sign-on sessions and mails the org admins. The client secret is write-only; leave it out to keep the stored one. Needs a recent step-up, Live mode, and `org:manage` or an `org:sso` key.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_NOT_CONFIGURED",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_SCOPE",
+          "ORG_SSO_SECRET_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/sso/check": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Look up the organization's domain records now.",
+        "operationId": "orgs.checkOrgSso",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsSsoCheckResponse"
+                },
+                "example": {
+                  "checked": 4,
+                  "current": 16
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "orgs.sso",
+          "method": "check"
+        },
+        "description": "Looks up each domain's `_passbook-verify` TXT record now and updates which domains are current. Needs a recent step-up and `org:manage` or an `org:sso` key.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_SSO_DOMAIN_TAKEN",
+          "ORG_SSO_LIVE_ONLY",
+          "ORG_SSO_PERSONAL_ORG",
+          "ORG_SSO_SCOPE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -217917,6 +218482,11 @@
           },
           {
             "apiKey": [
+              "org:sso"
+            ]
+          },
+          {
+            "apiKey": [
               "members:write"
             ]
           },
@@ -218154,6 +218724,11 @@
           {
             "apiKey": [
               "org:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "org:sso"
             ]
           },
           {
@@ -251338,6 +251913,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
@@ -251502,6 +252078,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
@@ -252193,6 +252770,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_SSO_SCOPE",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",

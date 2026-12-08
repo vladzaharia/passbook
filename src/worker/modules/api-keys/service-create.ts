@@ -49,18 +49,15 @@ export function assertCredentialKey(
   now: number,
 ): void {
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
-  if (kind === 'platform' || mode !== 'live')
+  if (kind === 'platform' || mode !== 'live') {
+    const message =
+      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials, org:sso) are for live keys of one organization.';
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials) are for live keys of one organization.',
-      [
-        {
-          path: 'scopes',
-          message:
-            'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials) are for live keys of one organization.',
-        },
-      ],
+      message,
+      [{ path: 'scopes', message }],
       'API_KEY_CREDENTIAL_LIVE_ORG',
     );
+  }
   if (expiresAt == null)
     throw new ValidationError(
       'A key with a credential scope needs an expiry.',
@@ -214,6 +211,8 @@ export async function createApiKey(
       'A key cannot hold scopes beyond your own access.',
       'API_KEY_SCOPE_EXCEEDS_CREATOR',
     );
+  if (authority.kind === 'session' && authority.amr === 'org_sso' && asked.includes('org:sso'))
+    throw new ForbiddenError('Sign in with Polaris ID to make this key.', 'ORG_SSO_SCOPE');
   const child = authority.kind === 'api_key' ? await childInput(ctx, authority, given) : null;
   const input = child ? child.input : given;
   const scans = input.scopes.includes('scans:write');
