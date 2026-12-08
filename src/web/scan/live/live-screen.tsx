@@ -13,7 +13,7 @@ import './live-screen.css';
 import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import { usePreset } from '../marquee/defaults.ts';
-import { customerLook } from '../marquee/display-settings.ts';
+import { customerLook, seatSources } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { resolvedPreset } from '../marquee/resolved-preset.ts';
@@ -149,6 +149,7 @@ export function LiveScreen({
         preset={drawn}
         vstyle={look.vstyle}
         edge={look.edge}
+        {...seatSources(display, logoUrl)}
         {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}

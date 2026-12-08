@@ -33,3 +33,28 @@ export function customerLook(settings: CustomerDisplaySettings | undefined): Cus
     edge: edge === 'auto' ? undefined : edge,
   };
 }
+
+export interface SeatSources {
+  buddy: boolean | undefined;
+  whiteLabel: boolean;
+  duo: 'outside';
+}
+
+/**
+ * Where the Marquee Buddy's three inputs come from. `buddy` is the screen's resolved `buddy`
+ * setting (`display.customer.buddy`; absent is the look's default). White-label is an org that
+ * brings its own logo (`branding.logo`): Buddy is PassBook's, so it stays off a screen wearing the
+ * org's mark. A Marquee only ever draws the Customer screen, the Duo's outside pane: the Operator
+ * inside has no Buddy of its own to hide.
+ */
+export function seatSources(
+  settings: CustomerDisplaySettings | undefined,
+  logoUrl: string | null,
+): SeatSources {
+  const buddy = (settings as { buddy?: unknown } | undefined)?.buddy;
+  return {
+    buddy: typeof buddy === 'boolean' ? buddy : undefined,
+    whiteLabel: logoUrl !== null,
+    duo: 'outside',
+  };
+}

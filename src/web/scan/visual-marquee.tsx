@@ -111,11 +111,12 @@ function extrasFromUrl(): MarqueeExtras {
 }
 
 /** The gallery never drifts or dims: a frame is the same on every shot. */
-const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined };
+const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined, now: () => 0 };
 /** The attract dwell elapses at once, so the asleep frame needs no ten-minute wait. */
 const dwelledClock = {
   setTimeout: (fn: () => void, ms: number) => (ms === ATTRACT_MS ? window.setTimeout(fn, 0) : 0),
   clearTimeout: (h: unknown) => window.clearTimeout(h as number),
+  now: () => 0,
 };
 /** A frame's reading clock: 400 ms in shows "Checking pass", 2 s in shows "Still checking…". */
 const READING_NOW = 100_000;
@@ -271,6 +272,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
           : params.get('modules') === 'both' || params.get('modules') === 'howto'
       }
       seal={params.get('seal') === '1'}
+      {...(params.get('wl') === '1' ? { whiteLabel: true } : {})}
       {...(params.get('buddy') ? { buddy: params.get('buddy') === '1' } : {})}
       {...(params.get('duo') === 'inside' || params.get('duo') === 'outside'
         ? { duo: params.get('duo') as 'inside' | 'outside' }

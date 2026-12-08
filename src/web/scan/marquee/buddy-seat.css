@@ -1,5 +1,6 @@
 /* The Buddy's seat: the bottom edge, reader side (right unless the reader is left). Out of the flow,
    so a verdict never loses room to it; --bd-lane is its width plus a gap, kept in every state. */
+.cstage[data-seat],
 .cstage .layer[data-seat] {
   --bd-h: clamp(130px, calc(var(--mq-verdict) * 1.9), 250px);
   --bd-w: calc(var(--bd-h) * 4 / 3);
@@ -66,11 +67,8 @@
     right: calc(var(--pad) + var(--s4) + (100dvh - 2 * var(--pad)) * 100 / 183);
   }
 }
-/* The beat: one hop on the art, 480 ms at most, transform and opacity only. */
+/* The beats are the kit's (one per state, 480 ms at most); only the idle glance is ours. */
 @media (prefers-reduced-motion: no-preference) {
-  .bd-seat[data-beat] > .cstage-buddy-art {
-    animation: bd-hop 480ms var(--e-out, ease-out) both;
-  }
   /* Idle only: a glance every 12 s. The seat's box never moves; the figure inside tilts and settles. */
   .bd-seat[data-glance] > .cstage-buddy-art {
     animation: bd-glance 12s ease-in-out infinite;
@@ -93,17 +91,6 @@
     opacity: 1;
   }
 }
-@keyframes bd-hop {
-  0% {
-    transform: translateY(0);
-  }
-  35% {
-    transform: translateY(-6%);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
 /* Split and Desk keep the cue in the foot of the verdict pane; the lane is the seat's, not the cue's. */
 .cstage .layer[data-seat][data-side="r"]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot {
   padding-inline-end: var(--bd-lane);
@@ -118,7 +105,7 @@
 @media (orientation: portrait) {
   .cstage .layer[data-seat] .fp-chip {
     max-width: min(calc(100% - var(--fw) * 3), 30em);
-    bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+    bottom: calc(var(--fw) * 2 + var(--bd-h) + var(--s2));
   }
 }
 /* In the foot the cue wraps rather than run under the seat. */
@@ -128,6 +115,16 @@
 /* The welcome chip's cue wraps inside the room the seat leaves. */
 .cstage .layer[data-seat] .fp-chip .cue-way {
   white-space: normal;
+}
+/* Frame: the feet stand on the sheet's inner edge (2 x the frame width), not on the page padding. */
+.cstage .layer[data-seat][data-preset="frame"] .bd-seat {
+  bottom: calc(var(--fw) * 2);
+}
+.cstage .layer[data-seat][data-preset="frame"] .bd-seat[data-side="r"] {
+  right: calc(var(--fw) * 2);
+}
+.cstage .layer[data-seat][data-preset="frame"] .bd-seat[data-side="l"] {
+  left: calc(var(--fw) * 2);
 }
 /* Frame verdicts: the card stops short of the lane; in portrait it sits above the seat. */
 @media (orientation: landscape) {
@@ -140,7 +137,7 @@
 }
 @media (orientation: portrait) {
   .cstage .layer[data-seat] .fsh {
-    bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+    bottom: calc(var(--fw) * 2 + var(--bd-h) + var(--s2));
   }
 }
 /* Desk keeps its verdict words and details above the seat. */
@@ -151,5 +148,31 @@
 @media (max-aspect-ratio: 1 / 1) and (max-width: 47.99rem) {
   .cstage .layer[data-seat][data-preset="split"] .bdy {
     gap: var(--s2);
+  }
+}
+/* The staff sheet stops short of the lane: the card in portrait, and the column when the lane is on its side. */
+.cstage.mq[data-seat][data-side="r"] > .mq-staff {
+  right: calc(var(--pad) + var(--bd-lane));
+}
+.cstage.mq[data-seat][data-side="l"] > .mq-staff {
+  left: calc(var(--pad) + var(--bd-lane));
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage.mq[data-seat][data-side="l"] > .mq-staff {
+    left: auto;
+    right: 0;
+  }
+}
+/* Landscape Greeting: the tile band runs full width, so it stops short of the lane. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage
+    .layer[data-preset="greeting"][data-seat][data-side="r"]
+    .mq-slot-modules:not([data-empty]) {
+    right: var(--bd-lane);
+  }
+  .cstage
+    .layer[data-preset="greeting"][data-seat][data-side="l"]
+    .mq-slot-modules:not([data-empty]) {
+    left: var(--bd-lane);
   }
 }

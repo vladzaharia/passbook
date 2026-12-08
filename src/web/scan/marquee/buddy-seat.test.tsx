@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BEAT_MS, BUSY_DOOR_MS, beatDue, buddyVisible, resetBusyDoor } from './buddy-seat.tsx';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { aimOf, BEAT_MS, BUSY_DOOR_MS, beatDue, buddyVisible, POSE_OF } from './buddy-seat.tsx';
 import type { PresetId } from './content.ts';
 import { fakeClock } from './fake-clock.ts';
 import { ATTRACT_MS } from './idle.ts';
@@ -20,7 +20,6 @@ const ALL: Array<PresetId | undefined> = [
   'desk',
 ];
 
-beforeEach(() => resetBusyDoor());
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -80,6 +79,8 @@ describe('seat placement', () => {
   });
 });
 
+const lastBuddy = () => screen.getAllByTestId('mq-seat').at(-1)?.querySelector('[data-buddy]');
+
 describe('busy door', () => {
   it('plays a beat after a quiet door and not within 4 s of the last scan', () => {
     expect(BEAT_MS).toBeLessThanOrEqual(480);
@@ -88,29 +89,35 @@ describe('busy door', () => {
     expect(beatDue(1000, 1000 + BUSY_DOOR_MS, false)).toBe(true);
   });
   it('beats on the first verdict, not on the next one 2 s later, then again after 4 s', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(100_000);
-    const verdict = (n: number) => (
-      <MarqueeScreen {...base} tone="accepted" replay={n} clock={fakeClock()} />
+    const clock = fakeClock();
+    const beat = () => lastBuddy()?.getAttribute('data-beat') ?? null;
+    const { rerender } = render(
+      <MarqueeScreen {...base} tone="accepted" replay={1} clock={clock} />,
     );
-    const first = render(verdict(1));
-    expect(screen.getByTestId('mq-seat').hasAttribute('data-beat')).toBe(true);
-    act(() => {
-      vi.advanceTimersByTime(BEAT_MS);
-    });
-    expect(screen.getByTestId('mq-seat').hasAttribute('data-beat')).toBe(false);
+    expect(beat()).toBe('hop');
+    act(() => clock.advance(1500));
+    rerender(<MarqueeScreen {...base} tone="accepted" replay={2} clock={clock} />);
+    expect(beat()).toBeNull();
+    act(() => clock.advance(BUSY_DOOR_MS));
+    rerender(<MarqueeScreen {...base} tone="accepted" replay={3} clock={clock} />);
+    expect(beat()).toBe('hop');
+  });
+  it('keeps the beat when the same scan remounts the layer a tick later', () => {
+    const clock = fakeClock();
+    const { rerender } = render(
+      <MarqueeScreen {...base} tone="accepted" replay={1} clock={clock} />,
+    );
+    act(() => clock.advance(10));
+    rerender(<MarqueeScreen {...base} tone="accepted" replay={2} clock={clock} />);
+    expect(lastBuddy()?.getAttribute('data-beat')).toBe('hop');
+  });
+
+  it("keeps each screen's door apart", () => {
+    const a = fakeClock();
+    const first = render(<MarqueeScreen {...base} tone="accepted" replay={1} clock={a} />);
     first.unmount();
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-    const second = render(verdict(2));
-    expect(screen.getByTestId('mq-seat').hasAttribute('data-beat')).toBe(false);
-    second.unmount();
-    act(() => {
-      vi.advanceTimersByTime(BUSY_DOOR_MS);
-    });
-    render(verdict(3));
-    expect(screen.getByTestId('mq-seat').hasAttribute('data-beat')).toBe(true);
+    render(<MarqueeScreen {...base} tone="accepted" replay={1} clock={fakeClock()} />);
+    expect(lastBuddy()?.getAttribute('data-beat')).toBe('hop');
   });
   it('plays no beat under reduced motion', () => {
     expect(beatDue(null, 0, true)).toBe(false);
@@ -121,8 +128,8 @@ describe('busy door', () => {
       removeEventListener: () => undefined,
     }));
     render(<MarqueeScreen {...base} tone="accepted" replay={1} clock={fakeClock()} />);
-    expect(screen.getByTestId('mq-seat').hasAttribute('data-beat')).toBe(false);
-    expect(css).toMatch(/prefers-reduced-motion:\s*no-preference\)\s*\{\s*\.bd-seat\[data-beat\]/);
+    expect(lastBuddy()?.getAttribute('data-beat')).toBeNull();
+    expect(css).not.toMatch(/bd-hop/);
   });
 });
 
@@ -142,6 +149,81 @@ describe('who gets a Buddy', () => {
     inside.unmount();
     render(<MarqueeScreen {...base} tone="ready" duo="outside" clock={fakeClock()} />);
     expect(screen.getByTestId('mq-seat')).not.toBeNull();
+  });
+});
+
+describe('state map poses', () => {
+  const pose = () => screen.getAllByTestId('mq-seat').at(-1)?.querySelector('[data-pose]');
+  it.each(['top', 'bottom', 'left', 'right'] as const)(
+    'idle aims toward the %s reader edge',
+    (edge) => {
+      render(<MarqueeScreen {...base} tone="ready" edge={edge} clock={fakeClock()} />);
+      expect(pose()?.getAttribute('data-pose')).toBe('aim');
+      expect(pose()?.getAttribute('data-aim')).toBe(edge);
+    },
+  );
+  it('aims top with no reader edge set or none', () => {
+    expect(aimOf(undefined)).toBe('top');
+    expect(aimOf('none')).toBe('top');
+  });
+  it('hold uses the hold pose and offline the unplugged pose', () => {
+    const { rerender } = render(<MarqueeScreen {...base} tone="review" hold clock={fakeClock()} />);
+    expect(pose()?.getAttribute('data-pose')).toBe('hold');
+    rerender(<MarqueeScreen {...base} tone="offline" clock={fakeClock()} />);
+    expect(pose()?.getAttribute('data-pose')).toBe('unplugged');
+  });
+  it('sleep Zs drift up-left when Buddy sits on the left edge', () => {
+    const props = { ...base, clock: fakeClock() };
+    render(<MarqueeScreen {...props} tone="ready" edge="left" />);
+    act(() => props.clock.advance(ATTRACT_MS));
+    const zz = screen.getAllByTestId('mq-seat').at(-1)?.querySelector('[data-k="zz"]');
+    expect(zz?.getAttribute('data-side')).toBe('l');
+  });
+  it('Frame seats the feet on the sheet edge, not the page padding', () => {
+    expect(css).toMatch(/\[data-preset="frame"\] \.bd-seat \{\s*bottom: calc\(var\(--fw\) \* 2\)/);
+  });
+});
+
+describe('state beats', () => {
+  const art = () => lastBuddy()?.querySelector('[data-mood]');
+  const cases = [
+    ['reading', 'checking', 'lock', 'flat', null],
+    ['ok', 'accepted', 'rest', 'happy', 'hop'],
+    ['checked out', 'checkedOut', 'rest', 'happy', 'bye'],
+    ['refused', 'rejected', 'sorry', 'flat', 'dip'],
+    ['see staff', 'attention', 'sorry', 'flat', 'dip'],
+    ['offline', 'offline', 'unplugged', 'flat', 'droop'],
+  ] as const;
+  it.each(cases)('%s: pose, mood and beat paint on frame 0', (_n, tone, pose, mood, beat) => {
+    render(<MarqueeScreen {...base} tone={tone} replay={1} clock={fakeClock()} />);
+    expect(lastBuddy()?.getAttribute('data-pose')).toBe(pose);
+    expect(lastBuddy()?.getAttribute('data-scene')).toBe('scan');
+    expect(lastBuddy()?.hasAttribute('data-replay')).toBe(false);
+    expect(art()?.getAttribute('data-mood')).toBe(mood);
+    expect(lastBuddy()?.getAttribute('data-beat')).toBe(beat);
+  });
+  it('partial tilts and hold nods', () => {
+    const partial = render(
+      <MarqueeScreen {...base} tone="accepted" partial replay={1} clock={fakeClock()} />,
+    );
+    expect(lastBuddy()?.getAttribute('data-beat')).toBe('tilt');
+    partial.unmount();
+    render(<MarqueeScreen {...base} tone="review" hold replay={1} clock={fakeClock()} />);
+    expect(lastBuddy()?.getAttribute('data-pose')).toBe('hold');
+    expect(lastBuddy()?.getAttribute('data-beat')).toBe('nod');
+  });
+  it('no state is sad and none beats longer than the cap', () => {
+    expect(BEAT_MS).toBeLessThanOrEqual(480);
+    for (const p of Object.values(POSE_OF)) expect(p.mood).not.toBe('sad');
+    expect(css).not.toMatch(/bd-hop/);
+  });
+  it('the seat renders once, in the live layer only', () => {
+    const clock = fakeClock();
+    const { rerender } = render(
+      <MarqueeScreen {...base} tone="accepted" replay={1} clock={clock} />,
+    );
+    rerender(<MarqueeScreen {...base} tone="rejected" replay={2} clock={clock} />);
+    expect(screen.getAllByTestId('mq-seat')).toHaveLength(1);
   });
 });
 

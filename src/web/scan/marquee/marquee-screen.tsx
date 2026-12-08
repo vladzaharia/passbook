@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
 import type { LayerContent, PresetId } from './content.ts';
@@ -10,9 +11,11 @@ import './stage.css';
 import './verdict.css';
 import './motion.css';
 import './idle.css';
+import { buddyVisible } from './buddy-seat.tsx';
 import { useBurnIn } from './burn-in.ts';
 import { type IdleClock, realClock } from './clock.ts';
-import { type ReaderEdge, useIdlePhase } from './idle.ts';
+import { DEFAULT_READER_EDGE, type ReaderEdge, useIdlePhase } from './idle.ts';
+import { newSeatDoor, SeatDoorContext } from './seat-door.ts';
 import './presets/presets.css';
 import './styles/styles.css';
 import { CheckingHandoff } from '../ui/checking/checking-handoff.tsx';
@@ -104,6 +107,13 @@ export function MarqueeScreen({
   const resting = content.paused || content.tone === 'ready';
   const phase = useIdlePhase(resting && !content.paused, clock);
   const shift = useBurnIn(resting, clock);
+  const door = useRef(newSeatDoor(clock)).current;
+  const seated = buddyVisible({
+    preset,
+    buddy: content.buddy,
+    whiteLabel: content.whiteLabel,
+    duo: content.duo,
+  });
   const vars = {
     ...style,
     '--mq-dx': `${shift.x}px`,
@@ -117,6 +127,12 @@ export function MarqueeScreen({
       data-signal={look.signal}
       data-phase={phase}
       {...(resting ? { 'data-resting': '' } : {})}
+      {...(seated
+        ? {
+            'data-seat': '',
+            'data-side': (content.edge ?? DEFAULT_READER_EDGE) === 'left' ? 'l' : 'r',
+          }
+        : {})}
       style={vars}
     >
       <CheckingHandoff
@@ -124,25 +140,27 @@ export function MarqueeScreen({
         from=".mq-ticket .chk-mark"
         to=".mq-layers > .layer:last-child"
       />
-      <ReadingClockContext.Provider value={readClock}>
-        <div className="mq-layers">
-          {handoff.old ? (
+      <SeatDoorContext.Provider value={door}>
+        <ReadingClockContext.Provider value={readClock}>
+          <div className="mq-layers">
+            {handoff.old ? (
+              <Layer
+                key="old"
+                c={handoff.old}
+                cls={`to-${handoff.kind}`}
+                live={false}
+                over={handoff.under}
+              />
+            ) : null}
             <Layer
-              key="old"
-              c={handoff.old}
-              cls={`to-${handoff.kind}`}
-              live={false}
-              over={handoff.under}
+              key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
+              c={phase === 'attract' ? { ...content, asleep: true } : content}
+              cls={`tn-${handoff.kind}`}
+              live
             />
-          ) : null}
-          <Layer
-            key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
-            c={phase === 'attract' ? { ...content, asleep: true } : content}
-            cls={`tn-${handoff.kind}`}
-            live
-          />
-        </div>
-      </ReadingClockContext.Provider>
+          </div>
+        </ReadingClockContext.Provider>
+      </SeatDoorContext.Provider>
       {staff}
     </main>
   );

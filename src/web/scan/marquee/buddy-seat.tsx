@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import './buddy-seat.css';
-import { Buddy } from '../../ui/art/index.ts';
+import { Buddy, type BuddyAim, type WalletMood } from '../../ui/art/index.ts';
+import { aim, hold, unplugged } from '../buddy/poses.tsx';
 import { sleepLeft, sleepSeat } from '../buddy/sleep.tsx';
-import { CustomerBuddy, type CustomerBuddyStatus } from '../live/customer-buddy.tsx';
 import type { LayerContent, PresetId } from './content.ts';
-import { DEFAULT_READER_EDGE } from './idle.ts';
+import { DEFAULT_READER_EDGE, type ReaderEdge } from './idle.ts';
+import { newSeatDoor, SeatDoorContext } from './seat-door.ts';
 import type { SlotKind } from './slots.ts';
 import { slotOf } from './words.ts';
 
 /** A scan within this long of the last swaps the pose and nothing more: no beat at a busy door. */
 export const BUSY_DOOR_MS = 4000;
 /** The one beat after the first frame; transform and opacity, never longer. */
+const SAME_SCAN_MS = 250;
 export const BEAT_MS = 480;
 
 /** The looks that start without a Buddy until a `buddy` setting turns it on: they carry their own band. */
@@ -36,19 +38,32 @@ export function buddyVisible(i: SeatInput): boolean {
   return i.buddy ?? !OFF_BY_LOOK.has(i.preset);
 }
 
-/** The pose per state, from the poses that exist today; the held and unplugged poses follow from Rebranding. */
-const STATUS: Record<SlotKind, CustomerBuddyStatus> = {
-  idle: 'ready',
-  reading: 'checking',
-  review: 'review',
-  value: 'accepted',
-  partial: 'review',
-  hold: 'review',
-  in: 'accepted',
-  out: 'checkedOut',
-  desk: 'needsStaff',
-  undone: 'undone',
-  offline: 'needsStaff',
+/** Idle aims toward the reader's edge; the hold and offline states use their own poses (below). */
+export const aimOf = (edge: ReaderEdge | undefined): BuddyAim => {
+  const e = edge ?? DEFAULT_READER_EDGE;
+  return e === 'none' ? 'top' : e;
+};
+
+/** What Buddy shows per state: pose, mood (never sad at a door) and the one beat after frame 0. */
+export interface SeatPose {
+  pose: string;
+  mood: WalletMood;
+  beat?: string;
+  card?: 'in' | 'out';
+}
+
+const REST = 'rest';
+export const POSE_OF: Record<Exclude<SlotKind, 'idle'>, SeatPose> = {
+  reading: { pose: 'lock', mood: 'flat' },
+  review: { pose: 'compare', mood: 'curious' },
+  value: { pose: REST, mood: 'happy', beat: 'hop' },
+  in: { pose: REST, mood: 'happy', beat: 'hop', card: 'in' },
+  out: { pose: REST, mood: 'happy', beat: 'bye', card: 'out' },
+  partial: { pose: REST, mood: 'curious', beat: 'tilt' },
+  hold: { pose: 'hold', mood: 'flat', beat: 'nod' },
+  desk: { pose: 'sorry', mood: 'flat', beat: 'dip' },
+  undone: { pose: REST, mood: 'flat', beat: 'rewind' },
+  offline: { pose: 'unplugged', mood: 'flat', beat: 'droop' },
 };
 
 /** True when a beat should play: the last scan was a while ago and motion is welcome. */
@@ -62,27 +77,28 @@ const reducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** When the last scan's beat was due; a layer remounts on every state, so the door's clock lives here. */
-let lastScanAt: number | null = null;
-/** Forget the door's history (a new screen, and tests). */
-export function resetBusyDoor(): void {
-  lastScanAt = null;
-}
-
-/** Plays the beat when a scan's layer mounts, unless the door is busy or motion is reduced. */
-function useBeat(scan: boolean): boolean {
-  const [beat, setBeat] = useState(false);
+/**
+ * Whether this layer's beat is due, decided once at mount so the pose and beat are props on frame 0.
+ * The door's history is the screen's (`SeatDoorContext`, on its injected clock), as a layer remounts
+ * on every state.
+ */
+function useBeatDue(scan: boolean): boolean {
+  const ctx = useContext(SeatDoorContext);
+  const [own] = useState(() => newSeatDoor());
+  const door = ctx ?? own;
+  const [due] = useState(() => {
+    if (!scan) return false;
+    const now = door.clock.now();
+    // The same scan remounting the layer (its replay key moves a tick later) keeps its beat.
+    if (door.lastScanAt !== null && now - door.lastScanAt < SAME_SCAN_MS) return door.lastDue;
+    return beatDue(door.lastScanAt, now, reducedMotion());
+  });
   useEffect(() => {
     if (!scan) return;
-    const now = Date.now();
-    const due = beatDue(lastScanAt, now, reducedMotion());
-    lastScanAt = now;
-    if (!due) return;
-    setBeat(true);
-    const h = setTimeout(() => setBeat(false), BEAT_MS);
-    return () => clearTimeout(h);
-  }, [scan]);
-  return beat;
+    door.lastScanAt = door.clock.now();
+    door.lastDue = due;
+  }, [scan, due, door]);
+  return due;
 }
 
 /**
@@ -91,26 +107,66 @@ function useBeat(scan: boolean): boolean {
  */
 export function BuddySeat({ c }: { c: LayerContent }) {
   const slot = slotOf(c);
-  const beat = useBeat(slot.kind !== 'idle' && slot.kind !== 'reading' && c.paused !== true);
-  const status = c.paused ? undefined : STATUS[slot.kind];
+  const verdict = slot.kind !== 'idle' && slot.kind !== 'reading' && c.paused !== true;
+  const due = useBeatDue(verdict);
   const left = (c.edge ?? DEFAULT_READER_EDGE) === 'left';
   if (!buddyVisible({ preset: c.preset, buddy: c.buddy, whiteLabel: c.whiteLabel, duo: c.duo }))
     return null;
   const asleep = c.paused === true || (slot.kind === 'idle' && c.asleep === true);
+  const awake = slot.kind === 'idle' && !asleep;
   return (
     <div
       aria-hidden="true"
       className="bd-seat"
       data-side={left ? 'l' : 'r'}
-      data-beat={beat ? '' : undefined}
-      data-glance={slot.kind === 'idle' && !asleep ? '' : undefined}
+      data-glance={awake ? '' : undefined}
       data-testid="mq-seat"
     >
       {asleep ? (
         <Buddy {...(left ? sleepLeft : sleepSeat)} className="cstage-buddy-art" size="xl-scan" />
-      ) : status ? (
-        <CustomerBuddy className="cstage-buddy-art" status={status} replay={c.replay} />
-      ) : null}
+      ) : awake ? (
+        <Buddy
+          {...aim(aimOf(c.edge))}
+          beat={undefined}
+          className="cstage-buddy-art"
+          size="xl-scan"
+          immediate
+        />
+      ) : (
+        <StateBuddy
+          kind={
+            (slot.kind === 'in' && c.partial ? 'partial' : slot.kind) as Exclude<SlotKind, 'idle'>
+          }
+          due={due}
+          replay={c.replay}
+        />
+      )}
     </div>
+  );
+}
+
+function StateBuddy({
+  kind,
+  due,
+  replay,
+}: {
+  kind: Exclude<SlotKind, 'idle'>;
+  due: boolean;
+  replay: number | undefined;
+}) {
+  const p = POSE_OF[kind];
+  const base = kind === 'hold' ? hold : kind === 'offline' ? unplugged : { scene: 'scan' as const };
+  return (
+    <Buddy
+      {...base}
+      className="cstage-buddy-art"
+      size="xl-scan"
+      mood={p.mood}
+      pose={p.pose}
+      beat={due ? p.beat : undefined}
+      {...(p.card ? { card: p.card } : {})}
+      immediate
+      replay={replay}
+    />
   );
 }

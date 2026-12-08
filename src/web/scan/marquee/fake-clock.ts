@@ -27,6 +27,7 @@ export function fakeClock(): IdleClock & { advance(ms: number): void; pending():
       }
       now = end;
     },
+    now: () => now,
     pending: () => timers.size,
   };
 }

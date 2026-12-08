@@ -109,7 +109,7 @@ export function Layer({
           </Copy>
         </>
       )}
-      {seat ? <BuddySeat c={content} /> : null}
+      {seat && live ? <BuddySeat c={content} /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>

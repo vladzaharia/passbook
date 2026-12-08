@@ -8,7 +8,7 @@ import {
 import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 import { toneOfStatus } from './bridge-tone.ts';
 import { usePreset } from './marquee/defaults.ts';
-import { customerLook } from './marquee/display-settings.ts';
+import { customerLook, seatSources } from './marquee/display-settings.ts';
 import { MarqueeScreen } from './marquee/marquee-screen.tsx';
 import { cueNfc, howtoOn, screenModules, sealOf } from './marquee/screen-wiring.tsx';
 import { viewExtras, viewTitle } from './marquee/view-props.ts';
@@ -122,6 +122,7 @@ export function CustomerDisplayPage() {
       preset={drawn}
       vstyle={look.vstyle}
       edge={look.edge}
+      {...seatSources(settings, logoUrl)}
       {...viewExtras(view, DEFAULT_TIME_ZONE)}
       tone={toneOfStatus(display.status)}
       replay={display.revision}
