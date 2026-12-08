@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useState } from 'react';
 import type { Tag } from '@/shared/contracts/nfc-tags.ts';
+import { KEY_UI_COPY } from '@/shared/copy/tag-keying-ui.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
@@ -19,6 +20,9 @@ import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import type { ScanningSearch } from '../scanning/search.ts';
 import { useTagList } from './api.ts';
 import { KindPill } from './enroll-result.tsx';
+import { useAllDevices } from './key-api.ts';
+import { KeyTagsButton } from './key-tags-dialog.tsx';
+import { keyedOnText, RetireKeyedButton } from './keyed-on.tsx';
 import { TagCode } from './tag-code.tsx';
 import { WorksWithChip } from './tag-row.tsx';
 import { TagSheet } from './tag-sheet.tsx';
@@ -93,7 +97,7 @@ function TagsViews({
           />
         </Suspense>
       ) : (
-        <Inventory orgId={orgId} search={search} readOnly={readOnly} />
+        <Inventory orgId={orgId} search={search} readOnly={readOnly} canManage={canManage} />
       )}
     </div>
   );
@@ -103,15 +107,20 @@ function Inventory({
   orgId,
   search,
   readOnly,
+  canManage,
 }: {
   orgId: string;
   search: ScanningSearch;
   readOnly: boolean;
+  canManage: boolean;
 }) {
   const navigate = useNavigate();
   const state = search.tagState;
   const [q, setQ] = useState(search.tagQ ?? '');
-  const query = useTagList(orgId, state, search.tagQ);
+  const keyedBy = search.tagKeyedBy;
+  const devices = useAllDevices(orgId);
+  const keyedDevice = devices.data?.find((d) => d.id === keyedBy);
+  const query = useTagList(orgId, state, search.tagQ, undefined, keyedBy);
   const set = (patch: Partial<ScanningSearch>) =>
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch }), replace: true });
   const columns: DataColumnDef<Tag>[] = [
@@ -147,6 +156,18 @@ function Inventory({
     },
     { id: 'state', header: 'Status', cell: ({ row }) => <StateBadge state={row.original.state} /> },
     {
+      id: 'keyedOn',
+      header: KEY_UI_COPY.keyedOn,
+      cell: ({ row }) => {
+        const text = keyedOnText(row.original);
+        return text ? (
+          <span title={text} className="line-clamp-2 whitespace-normal break-words">
+            {text}
+          </span>
+        ) : null;
+      },
+    },
+    {
       id: 'used',
       header: 'Last used',
       cell: ({ row }) => formatDateTime(row.original.lastSeenAt, TAG_COPY.neverUsed),
@@ -156,9 +177,19 @@ function Inventory({
     return <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} />;
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
-  const filtered = Boolean(state || search.tagQ);
+  const filtered = Boolean(state || search.tagQ || keyedBy);
   return (
     <>
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">
+        <KeyTagsButton orgId={orgId} allowed={canManage} variant="primary" />
+        {canManage && keyedBy ? (
+          <RetireKeyedButton
+            orgId={orgId}
+            deviceId={keyedBy}
+            name={keyedDevice?.name ?? 'this device'}
+          />
+        ) : null}
+      </div>
       <DataTable
         caption="Tags"
         data={rows}
@@ -187,10 +218,21 @@ function Inventory({
                 onChange: (v) =>
                   set({ tagState: v === 'any' ? undefined : (v as ScanningSearch['tagState']) }),
               },
+              {
+                id: 'keyedBy',
+                label: KEY_UI_COPY.keyedOn,
+                value: keyedBy ?? 'any',
+                defaultValue: 'any',
+                options: [
+                  { value: 'any', label: KEY_UI_COPY.filterAll },
+                  ...(devices.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+                ],
+                onChange: (v) => set({ tagKeyedBy: v === 'any' ? undefined : v }),
+              },
             ]}
             onClear={() => {
               setQ('');
-              set({ tagQ: undefined, tagState: undefined });
+              set({ tagQ: undefined, tagState: undefined, tagKeyedBy: undefined });
             }}
           />
         }

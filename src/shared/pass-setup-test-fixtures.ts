@@ -126,6 +126,7 @@ export function readyFacts(): SetupFacts {
       },
       logoHasName: org(false),
       accent: org('#2563eb'),
+      passCodeDigitColor: { value: null, source: 'passbook' },
       mark: { chosen: 'full', effective: 'full', allowed: ['full', 'small'] },
       support: { email: org('help@acme.test'), url: { value: null, source: 'passbook' } },
       email: { fromName: { value: 'Acme Fitness via PassBook', source: 'passbook' }, buddy: false },
@@ -156,6 +157,7 @@ export function newOrgFacts(): SetupFacts {
       icon: none,
       passColors: none,
       accent: { value: null, source: 'passbook' },
+      passCodeDigitColor: { value: null, source: 'passbook' },
       support: {
         email: { value: null, source: 'passbook' },
         url: { value: null, source: 'passbook' },

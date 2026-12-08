@@ -4,6 +4,7 @@ import type { PassJson } from '../../../passkit/types.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex, toBase32 } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { buildArtifact } from './builder.ts';
@@ -13,6 +14,7 @@ import { publishPass } from './publish.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import { getPass } from './repo-read-pass.ts';
 import { barcodeHashOf } from './scan-code.ts';
+import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
 
 let kit: Kit;
 let scanRelease: TemplateRelease;
@@ -60,6 +62,8 @@ const make = () =>
     actor: { type: 'system', id: null },
   });
 
+const codeOf = (passId: string) => revealedCode(kit, passId, kit.org.id);
+
 const message = async (passId: string) => {
   const row = await first<{ pass_json: string }>(
     kit.env.DB,
@@ -80,10 +84,11 @@ describe('scan code', () => {
     const a = await make();
     const b = await make();
     const plain = await kit.pass();
-    for (const pass of [a, b, plain]) expect(pass.scanCode).toMatch(/^[A-Z2-7]{26}$/);
-    expect(new Set([a.scanCode, b.scanCode, plain.scanCode]).size).toBe(3);
-    expect(await message(a.id)).toBe(a.scanCode);
-    expect(a.barcodeHash).toBe(await sha256Hex(a.scanCode ?? ''));
+    const codes = await Promise.all([a, b, plain].map((pass) => codeOf(pass.id)));
+    for (const code of codes) expect(code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(new Set(codes).size).toBe(3);
+    expect(await message(a.id)).toBe(SCAN_CODE_SENTINEL);
+    expect(a.barcodeHash).toBe(await sha256Hex(codes[0] ?? ''));
     // The template without a barcode has no hash.
     expect(plain.barcodeHash).toBeNull();
   });
@@ -96,8 +101,8 @@ describe('scan code', () => {
       actor: { type: 'user', id: 'u1' },
       mutate: () => ({ personalization: { memberName: 'Renamed' } }),
     });
-    expect(next.scanCode).toBe(pass.scanCode);
-    expect(next.barcodeHash).toBe(await sha256Hex(pass.scanCode ?? ''));
+    expect(next.scanCodeDigest).toBe(pass.scanCodeDigest);
+    expect(next.barcodeHash).toBe(await sha256Hex(await codeOf(pass.id)));
   });
 
   it('backfills an older pass on its next publish', async () => {
@@ -108,17 +113,19 @@ describe('scan code', () => {
       scanCode: null,
       personalization: { memberName: 'Scan Me' },
     });
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBeNull();
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).toBeNull();
     const { pass: next, changed } = await publishPass(jobCtxOf(kit), {
       passId: pass.id,
       cause: 'admin',
       actor: { type: 'user', id: 'u1' },
     });
-    expect(next.scanCode).toMatch(/^[A-Z2-7]{26}$/);
+    const code = await codeOf(pass.id);
+    expect(code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(next.scanCodeDigest).toBe(await sha256Hex(code));
     expect(changed).toBe(true);
-    expect(await message(pass.id)).toBe(next.scanCode);
-    expect(next.barcodeHash).toBe(await sha256Hex(next.scanCode ?? ''));
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe(next.scanCode);
+    expect(await message(pass.id)).toBe(SCAN_CODE_SENTINEL);
+    expect(next.barcodeHash).toBe(await sha256Hex(code));
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).toBe(next.scanCodeDigest);
   });
 
   it('backfills a missing scan code even when the rendered artifact is identical', async () => {
@@ -132,7 +139,7 @@ describe('scan code', () => {
     const pass = await getPass(kit.env.DB, fixture.id);
     const org = await getOrg(kit.env.DB, kit.org.id);
     if (!pass || !org) throw new Error('Missing legacy pass or organization');
-    expect(pass.scanCode).toBeNull();
+    expect(pass.scanCodeDigest).toBeNull();
     const artifact = await buildArtifact(kit.ctx, {
       orgId: pass.orgId,
       orgName: org.name,
@@ -161,9 +168,9 @@ describe('scan code', () => {
     });
     expect(changed).toBe(false);
     expect(next.objectKey).toBe(pass.objectKey);
-    expect(next.scanCode).toMatch(/^[A-Z2-7]{26}$/);
+    expect(await codeOf(pass.id)).toMatch(/^[A-Z2-7]{26}$/);
     expect(next.barcodeHash).toBeNull();
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe(next.scanCode);
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).toBe(next.scanCodeDigest);
   });
 
   it('hashes the first barcode, or the legacy one', async () => {

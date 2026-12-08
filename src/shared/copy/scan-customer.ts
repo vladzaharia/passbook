@@ -7,6 +7,7 @@ export const CUSTOMER_COPY = {
   holdCode: 'Hold your code up to the camera',
   welcomeTap: 'Tap or hold up your pass',
   backSoon: 'Back soon',
+  asleep: 'Asleep',
   cueScan: 'Hold your code up',
   cueTap: 'Tap your phone or card',
   eyebrowWelcome: 'Welcome',
@@ -25,6 +26,7 @@ export const CUSTOMER_COPY = {
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
   holdHeadline: 'Already in',
+  goodUntil: 'Good until {when}',
   calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',
@@ -51,6 +53,18 @@ export const CUSTOMER_COPY = {
   wayCamera: 'Hold your code up to the camera',
   wayReader: 'Hold your code under the light',
   wayStaff: 'Show your pass to staff',
+  hours: 'Hours',
+  openUntil: 'Open until {time}',
+  opensAt: 'Opens {time}',
+  goodUntilTime: 'Good until {time}',
+  doorsAt: 'Doors {time}',
+  event: 'Event',
+  getPass: 'Scan to get a pass',
+  getPassCode: 'QR code to get a pass',
+  message: 'Message',
+  wifi: 'Wi-Fi',
+  wifiPassword: 'Password {password}',
+  help: 'Need help? Ask at the desk',
 } as const;
 
 /** Verdict style words, per style and slot. `{name}` is a first name, `{side}` left or right. Offline never uses these. */
@@ -67,16 +81,6 @@ export const CUSTOMER_VERDICT_COPY = {
     hold: 'One moment',
     left: 'Go left',
     right: 'Go right',
-  },
-  v4: {
-    in: 'Go left',
-    out: 'Exit',
-    desk: 'Go right',
-    hold: 'One moment',
-    left: 'Go left',
-    right: 'Go right',
-    entry: 'Entry',
-    deskLane: 'Desk',
   },
   v5: {
     in: 'Welcome, {name}',
@@ -151,3 +155,147 @@ export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB
 
 /** The only sub lines a public card may show. */
 export type CustomerSub = Exclude<(typeof REASON_SUB)[ScanReason], null>;
+
+/** The Marquee presets by use, as the sheet's gallery names them. */
+export const CUSTOMER_PRESET_NAMES = {
+  auto: 'Automatic',
+  validator: 'Door',
+  split: 'Promo',
+  greeting: 'Welcome',
+  receipt: 'Payments',
+  frame: 'Signage',
+  line: 'Queue',
+  strip: 'Compact',
+  desk: 'Staff desk',
+} as const;
+
+/** Verdict styles: the ids are the contract's (v4 is retired), the names are the design's (05-verdict-styles §3). */
+export const CUSTOMER_VERDICT_STYLE_NAMES = {
+  v1: 'Classic',
+  v2: 'Transit GO',
+  v3: 'Lane arrows',
+  v5: 'Welcome',
+  v6: 'Showtime',
+  v7: 'Calm',
+  v8: 'Big icon',
+  v9: 'Word only',
+} as const;
+
+/** The customer sheet's own words. Ids that read badly as labels have named maps below. */
+export const CUSTOMER_SHEET_COPY = {
+  button: 'Screen',
+  sheetTitle: 'Customer screen',
+  preview: 'As guests see it',
+  look: 'Look',
+  saved: 'Screen settings saved',
+  notSaved: 'Screen settings not saved',
+  loading: 'Loading screen settings',
+  loadFailed: 'Screen settings did not load.',
+  looksFailed: 'Looks did not load.',
+  compare: 'Compare plans',
+  addOn: 'Add-on',
+  noLooks: 'No looks yet',
+} as const;
+
+export const includedFromLabel = (plan: string) => `Included from ${plan}`;
+
+export const CUSTOMER_LEVEL_NAMES = {
+  setup: 'Scanner',
+  session: 'Session',
+  device: 'Device',
+} as const;
+
+export const CUSTOMER_OUTCOME_NAMES = { ok: 'Ready', refused: 'Refused' } as const;
+
+export const CUSTOMER_MODULE_NAMES = {
+  accepted: 'Accepted passes',
+  howto: 'How to scan',
+  hours: 'Hours',
+  event: 'Event',
+  getPass: 'Get a pass',
+  message: 'Message',
+  wifi: 'Wi-Fi',
+  help: 'Help',
+} as const;
+
+export const CUSTOMER_WORD_SLOT_NAMES = {
+  in: 'In',
+  out: 'Out',
+  value: 'Value',
+  hold: 'Hold',
+  desk: 'Desk',
+} as const;
+
+export const CUSTOMER_LAYOUT_NAMES = {
+  stack: 'Stack',
+  'arrow-hero': 'Arrow hero',
+  'arrow-edge': 'Arrow edge',
+  inline: 'Inline',
+  text: 'Text',
+} as const;
+
+export const CUSTOMER_ARROW_NAMES = {
+  shaft: 'Shaft',
+  chevron: 'Chevron',
+  chevrons: 'Chevrons',
+  turn: 'Turn',
+  circle: 'Circle',
+  block: 'Block',
+  none: 'None',
+} as const;
+
+export const CUSTOMER_ROUTE_NAMES = {
+  ahead: 'Ahead',
+  left: 'Left',
+  right: 'Right',
+  'ahead-left': 'Ahead left',
+  'ahead-right': 'Ahead right',
+  up: 'Up',
+  down: 'Down',
+  back: 'Back',
+} as const;
+
+export const CUSTOMER_GROUP_TITLE_NAMES = {
+  modules: 'Modules',
+  verdict: 'Verdict',
+  words: 'Words',
+  routes: 'Routes',
+  timing: 'Timing',
+  screen: 'Screen',
+} as const;
+
+export const CUSTOMER_PREVIEW_TAB_NAMES = {
+  ready: 'Ready',
+  in: 'In',
+  out: 'Out',
+  value: 'Value',
+  hold: 'Hold',
+  desk: 'Desk',
+  review: 'Review',
+} as const;
+
+export const CUSTOMER_FIELD_NAMES = {
+  welcome: 'Welcome',
+  refused: 'Refused',
+  none: 'None',
+  screen: 'Screen',
+  lane: 'Lane',
+  desk: 'Desk',
+  hold: 'Hold',
+  accepted: 'Accepted',
+  pageRules: '{n} page rules',
+} as const;
+
+export const CUSTOMER_SUMMARY_COPY = {
+  none: 'None',
+  modulesOn: '{n} on',
+  defaultWords: 'Default words',
+  defaultTiming: 'Default timing',
+  accepted: '{n} s accepted',
+} as const;
+
+export const CUSTOMER_AUTO_READOUT = {
+  landscape: 'Landscape',
+  portrait: 'Portrait',
+  line: 'Auto · now {orientation} {width}×{height}',
+} as const;

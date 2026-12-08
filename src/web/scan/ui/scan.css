@@ -206,7 +206,8 @@
 }
 
 /* A scanner device (phone or tablet): the result card is a sheet joined to the bar; the camera is the stage. */
-.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="result"] {
+.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="result"],
+.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="boot"][data-dock] {
   align-items: flex-end;
   padding-inline: 0;
   padding-block: var(--scan-card-top) var(--bar-h);
@@ -217,7 +218,34 @@
 .scan-shell[data-surface="phone"]:has(.scan-sheet) > .scan-buddy-seat {
   opacity: 0;
 }
+/* An error card in the sheet is the sheet's own surface: no second border, radius or shadow. */
+.scan-sheet .ec[data-size="embedded"] .ec-card,
+.scan-card-layer[data-dock] .ec[data-size="embedded"] .ec-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* An error card is read whole, not glanced at: no compact cap. The sheet's own max-height (above the bar) still bounds it and the body scrolls past that. */
+.scan-sheet[data-detent]:has(.ec) .scan-sheet-body {
+  min-height: var(--sheet-compact-max);
+  max-height: none;
+}
+/* Boot error, no bar yet: the same sheet geometry, resting on the screen's bottom edge. */
+.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="boot"][data-dock] {
+  padding-block-end: 0;
+}
+.scan-card-layer[data-dock] .scan-stage {
+  width: min(100%, var(--scan-card-w));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  background: var(--w-neu-sheet);
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
+  overflow: hidden;
+}
 @media (max-width: 639px) {
+  .scan-card-layer[data-dock] .scan-stage {
+    width: 100%;
+  }
   .scan-shell[data-surface="phone"] .scan-sheet {
     width: 100%;
   }

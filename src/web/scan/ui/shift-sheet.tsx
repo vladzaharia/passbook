@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
-import { STATE_COPY } from '../../../shared/copy/states.ts';
 import { formatTime, pluralize } from '../../lib/format.ts';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { Buddy } from '../../ui/art/buddy.tsx';
 import { Button } from '../../ui/button.tsx';
 import { Sheet, SheetContent } from '../../ui/sheet.tsx';
-import { StateView } from '../../ui/state-view.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { Counts, ScanState } from '../machine/types.ts';
 import type { QueueView } from '../offline/queue-view.ts';
 import { OfflineStatus } from './offline-status.tsx';
+import { ScanErrorCard } from './scan-error-card.tsx';
 import { Handover, type Scope, shiftCount, shiftYou, Totals } from './shift-parts.tsx';
 import { ShiftTray } from './shift-tray.tsx';
 
@@ -98,13 +97,7 @@ export function ShiftSheet({
     </div>
   ) : null;
   const errorNode = query.isError ? (
-    <StateView
-      size="inline"
-      state="failed"
-      title={STATE_COPY.errorTitle}
-      line="Shift did not load."
-      onRetry={() => query.refetch()}
-    />
+    <ScanErrorCard slug="back-soon" onRetry={() => query.refetch()} />
   ) : null;
   if (phone && open)
     return (

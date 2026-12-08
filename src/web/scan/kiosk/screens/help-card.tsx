@@ -2,6 +2,7 @@ import { LifeBuoy } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { KioskScreen } from '../types.ts';
 import { type Brand, type Dispatch, KioskBrand, KioskBuddy, KioskButton } from './kiosk-chrome.tsx';
+import { sameLine } from './same-line.ts';
 
 type HelpScreen = Extract<KioskScreen, { s: 'help' }>;
 
@@ -30,7 +31,13 @@ export function HelpCard({
         : nobody
           ? KIOSK_COPY.failure.seeDesk
           : KIOSK_COPY.help.title;
-  const note = nobody ? unstaffedText : !admit && screen.onTheWay ? KIOSK_COPY.help.coming : null;
+  const note = nobody
+    ? sameLine(unstaffedText, title)
+      ? null
+      : unstaffedText
+    : !admit && screen.onTheWay
+      ? KIOSK_COPY.help.coming
+      : null;
   return (
     <main
       className="kview kiosk-slate"
@@ -45,7 +52,7 @@ export function HelpCard({
         <span className="kview-badge" aria-hidden>
           <LifeBuoy strokeWidth={2.5} />
         </span>
-        <KioskBuddy status="needsStaff" />
+        <KioskBuddy status="review" />
         <div className="kview-head">
           <h1 className="kview-title">{title}</h1>
           {note ? <p className="kview-sub">{note}</p> : null}

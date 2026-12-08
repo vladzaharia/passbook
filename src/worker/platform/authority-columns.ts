@@ -149,6 +149,7 @@ export const EPOCH_TABLES: EpochTable[] = [
     },
     volatile: [
       'name',
+      'accepted_codes_at',
       'staff_confirmed_at',
       'last_seen_at',
       'contact_at',
@@ -180,6 +181,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'paused_by',
       'revoked_reason',
       'updated_at',
+      'setup_revision',
     ],
     // `id` is guarded by scanners_id_immutable (0047).
     fixed: ['id', 'created_at', 'created_by'],
@@ -232,12 +234,21 @@ export const EPOCH_TABLES: EpochTable[] = [
         'capacity',
         'reentry',
         'hard_limit',
+        'accepted_codes',
         'archived_at',
         'org_id',
         'mode',
       ],
     },
-    volatile: ['name', 'note', 'expected', 'expected_at', 'updated_at', 'setup_key'],
+    volatile: [
+      'name',
+      'note',
+      'expected',
+      'expected_at',
+      'updated_at',
+      'setup_key',
+      'accepted_codes_at',
+    ],
     fixed: ['id', 'created_at', 'created_by'],
   },
   {

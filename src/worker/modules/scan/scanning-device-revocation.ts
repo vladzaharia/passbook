@@ -2,6 +2,7 @@ import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Grant } from '../../platform/authority.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { keyedTagCount } from '../nfc/repo-keying.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import {
   type CancelledJob,
@@ -19,7 +20,7 @@ import { loadScanner, scannerView } from './scanner-views.ts';
 
 const REVOKE_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
 
-/** Idempotent: a second revoke changes and audits nothing. */
+/** Idempotent: a second revoke changes and audits nothing. `keyedTags` counts the tags the device keyed that are still active. */
 export async function revokeScanner(
   ctx: ServiceContext,
   userId: string,
@@ -28,6 +29,8 @@ export async function revokeScanner(
 ) {
   const db = ctx.env.DB;
   const row = await loadScanner(ctx, id, authority.mode);
+  const keyedTags = await keyedTagCount(db, row.orgId, row.mode, id);
+  const shown = async () => ({ ...(await scannerView(ctx, id)), keyedTags });
   if (row.revokedAt !== null) {
     await assertAdminConfigurationAuthority(
       db,
@@ -40,7 +43,7 @@ export async function revokeScanner(
       },
       { key: true },
     );
-    return scannerView(ctx, id);
+    return shown();
   }
   // Revoking is absolute, not derived from a read: configuration drift never blocks it.
   const g = adminGrant(
@@ -71,6 +74,7 @@ export async function revokeScanner(
       action: 'scanner.revoke',
       targetType: 'scanner',
       targetId: id,
+      detail: { keyedTags },
     }),
   );
   try {
@@ -82,12 +86,12 @@ export async function revokeScanner(
       error.code === REVOKE_CODES.lineage &&
       (await getConsoleScanner(db, id, authority.mode))?.revokedAt != null
     )
-      return scannerView(ctx, id);
+      return shown();
     throw error;
   }
   await ringCancelledJobs(ctx, cancelled);
   if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
-  return scannerView(ctx, id);
+  return shown();
 }
 
 /** End with Remove its devices, and archive: every live device of the session is revoked in the session's own write. */

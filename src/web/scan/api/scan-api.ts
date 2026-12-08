@@ -12,14 +12,6 @@ import {
 } from '../../../shared/contracts/access-business.ts';
 import { MemberPhotoSchema } from '../../../shared/contracts/check-in.ts';
 import {
-  ScanTagEnrollmentDoneSchema,
-  ScanTagEnrollmentPendingSchema,
-} from '../../../shared/contracts/nfc-tag-enrollments.ts';
-import {
-  ScanTagBindResultSchema,
-  ScanTagInspectResponseSchema,
-} from '../../../shared/contracts/nfc-tags.ts';
-import {
   ScanCountsSchema,
   ScanOutcomeSchema,
   type ScanUndoRequestSchema,
@@ -34,11 +26,11 @@ import {
   ScanPairPreviewSchema,
   ScanRecentSchema,
   ScanRosterSchema,
-  ScanSessionSchema,
   ScanStaffSearchSchema,
   type ScanStaffSignInSchema,
   ScanSummarySchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { ScanSessionReadSchema } from '../../../shared/contracts/scan-session-read.ts';
 import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
 import {
   type ScanDeviceCapabilities,
@@ -48,8 +40,8 @@ import {
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { modeHeaders } from '../../lib/mode.ts';
-import type { BindBody, TagRead } from '../assign/types.ts';
 import { InsideListSchema, type InsideQuery } from '../inside/inside-types.ts';
+import { tagJobCalls } from '../tag-job/api.ts';
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { resendSealed } from './resend.ts';
@@ -57,6 +49,7 @@ import { acceptedCalls } from './scan-api-accepted.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
+import { identifyCalls } from './scan-api-identify.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
 import { rollCallCalls } from './scan-api-roll-call.ts';
@@ -72,6 +65,7 @@ import {
   scopeQuery,
   typedFetch,
 } from './scan-api-support.ts';
+import { tagCalls } from './scan-api-tags.ts';
 import { noteServerDate } from './server-clock.ts';
 
 export { ScanApiError } from './errors.ts';
@@ -205,13 +199,13 @@ export function createScanApi(deps: ScanApiDeps) {
       request('POST', '/device', ScanWorkspaceSchema.nullable(), { capabilities }, call),
     pairPreview: (code: string) =>
       request('POST', '/pair/preview', ScanPairPreviewSchema, { code }),
-    pair: (code: string) => request('POST', '/pair', ScanSessionSchema, { code }),
+    pair: (code: string) => request('POST', '/pair', ScanSessionReadSchema, { code }),
     /** `pending`: reads queued on the device; 0 tells the server this contact is a clean one. */
     session: (scope?: AdminScope, call?: Call, pending?: number) =>
       request(
         'GET',
         `/session${scopeQuery(scope)}${pending === undefined ? '' : `${scope ? '&' : '?'}pending=${pending}`}`,
-        ScanSessionSchema,
+        ScanSessionReadSchema,
         undefined,
         call,
       ),
@@ -244,8 +238,8 @@ export function createScanApi(deps: ScanApiDeps) {
     signOut: () => request('POST', '/unpair', null),
     screenBeat: () => request('POST', '/live/beat', null),
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
-      request('POST', '/staff', ScanSessionSchema, body),
-    staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
+      request('POST', '/staff', ScanSessionReadSchema, body),
+    staffSignOut: () => request('DELETE', '/staff', ScanSessionReadSchema),
     staffSearch: (q: string, call?: Call) =>
       request('GET', `/staff?q=${encodeURIComponent(q)}`, ScanStaffSearchSchema, undefined, call),
     roster: (cursor?: string, since?: number, call?: Call) =>
@@ -259,24 +253,6 @@ export function createScanApi(deps: ScanApiDeps) {
       const qs = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();
       return request('GET', `/live/inside${qs && `?${qs}`}`, InsideListSchema, undefined, call);
     },
-    tagInspect: (body: { tag: TagRead }, call?: Call) =>
-      request('POST', '/tags/inspect', ScanTagInspectResponseSchema, body, call),
-    tagBind: (body: BindBody, call?: Call) =>
-      request('POST', '/tags/bind', ScanTagBindResultSchema, body, call),
-    tagUndo: (bindingId: string, call?: Call) =>
-      request('POST', `/tags/bindings/${encodeURIComponent(bindingId)}/undo`, null, {}, call),
-    tagPending: (call?: Call) =>
-      request('GET', '/tag-enrollments/pending', ScanTagEnrollmentPendingSchema, undefined, call),
-    tagComplete: (id: string, body: { tag: TagRead }, call?: Call) =>
-      request(
-        'POST',
-        `/tag-enrollments/${encodeURIComponent(id)}/complete`,
-        ScanTagEnrollmentDoneSchema,
-        body,
-        call,
-      ),
-    tagDecline: (id: string, call?: Call) =>
-      request('POST', `/tag-enrollments/${encodeURIComponent(id)}/decline`, null, {}, call),
     openNow: (body: z.infer<typeof ScanSessionOpenNowSchema>, call?: Call) =>
       request('POST', '/session/open-now', ScanSessionOpenedSchema, body, call),
     override: (body: z.infer<typeof ScanOverrideRequestSchema>, call?: Call) =>
@@ -291,8 +267,11 @@ export function createScanApi(deps: ScanApiDeps) {
       ),
     /** The one request function, for device-role clients that add their own endpoints (the kiosk's). */
     request,
+    tagJobs: tagJobCalls(request),
     ...personCalls(request),
     ...helpCalls(request),
+    ...identifyCalls(request),
+    ...tagCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
     ...rollCallCalls(request),

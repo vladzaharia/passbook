@@ -27,12 +27,11 @@
     "request": {
       "slug": "northwind-climbing",
       "name": "Northwind Climbing",
-      "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com"
-      },
-      "preset": "standard"
+      }
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -44,6 +43,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -110,6 +110,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -184,6 +185,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -225,6 +227,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -274,6 +277,7 @@
       "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -381,6 +385,20 @@
           }
         }
       ]
+    }
+  },
+  "orgs.postOrgScimToken": {
+    "description": "Makes the bearer token an identity provider uses to push users and groups to `/scim/orgs/{id}/v2`. The token is returned once; making a new one revokes the previous token. Needs `org:manage`, Live mode and the `members.sync` feature.",
+    "response": {
+      "token": "c0ffee00c0ffee00c0ffee00c0ffee01",
+      "baseUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+      "createdAt": 1794362400000
+    }
+  },
+  "orgs.deleteOrgScimToken": {
+    "description": "Revokes the active token; the directory's next call is refused. Returns `revoked: false` when there was none. Needs `org:manage`, Live mode and the `members.sync` feature.",
+    "response": {
+      "revoked": false
     }
   }
 }

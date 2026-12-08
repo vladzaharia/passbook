@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, ModeSchema, OkSchema, pageOf, TimestampSchema } from './common.ts';
+import { TagTierSchema } from './nfc-tag-read.ts';
 import { LivePaintSchema, RollingWalletStateSchema } from './rolling-wallets.ts';
 import { WalletProviderIssuanceSchema, WalletProviderSchema } from './wallet-providers.ts';
 
@@ -12,10 +13,12 @@ export const WalletOfferSchema = z.object({
 });
 export type WalletOffer = z.infer<typeof WalletOfferSchema>;
 
-/** A tag the holder sees on a pass: no kind, assurance, who bound it or where it was seen. */
+/** A tag the holder sees on a pass: its tier, but not who bound it or where it was seen. */
 export const MyTagSchema = z.object({
   id: IdSchema,
   label: z.string().nullable(),
+  /** `secure` shows as TrueTag, `basic` as Basic tag. */
+  tier: TagTierSchema,
   /** Four characters that tell the holder's tags apart; not part of the UID. */
   hint: z.string().regex(/^[0-9A-F]{4}$/),
   /** `pass` opens this pass; `user` opens every pass of the holder in this org. */

@@ -16,7 +16,7 @@ import org.json.JSONObject;
  * what the OS reports and carries out the {@link Action}s it returns.
  */
 final class DisplayModel {
-    static final int POST_MAX_BYTES = 8192;
+    static final int POST_MAX_BYTES = 16384;
     static final String OUTER = "outer";
     static final String EXTERNAL = "external";
     static final String CUSTOMER = "customer";
@@ -273,7 +273,8 @@ final class DisplayModel {
     /**
      * The validated {@code customerBranding} relay, or null when the op must be dropped. The shape is the contract's:
      * exactly {@code name} (trimmed, 1 to 120 characters), {@code accent} ({@code #rrggbb} or null) and
-     * {@code logoSha} (64 lowercase hex or null); {@code sound}, when present, is a boolean.
+     * {@code logoSha} (64 lowercase hex or null); {@code sound}, when present, is a boolean. A top-level {@code timeZone}
+     * that passes {@link #validTimeZone} is relayed; any other value is dropped without dropping the op.
      */
     static JSONObject branding(JSONObject message) {
         JSONObject in = message.optJSONObject("branding");
@@ -290,7 +291,13 @@ final class DisplayModel {
         JSONObject relay = new JSONObject();
         ReaderContext.put(relay, "op", "customerBranding"); ReaderContext.put(relay, "branding", clean);
         if (message.has("sound")) ReaderContext.put(relay, "sound", message.optBoolean("sound"));
+        if (message.opt("timeZone") instanceof String zone && validTimeZone(zone)) ReaderContext.put(relay, "timeZone", zone);
         return relay.toString().getBytes(StandardCharsets.UTF_8).length > POST_MAX_BYTES ? null : relay;
+    }
+
+    /** Syntactic only, so iOS and Android agree; the display page checks the zone with Intl. */
+    static boolean validTimeZone(String zone) {
+        return zone.length() <= 64 && zone.matches("[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*");
     }
 
     /** {@code <origin>/scan?display-role=customer&region=<id>}: the role page, always on the trusted origin. */

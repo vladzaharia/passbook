@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createIds } from '../../platform/ids.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
 const ACTION = 'migration-retention-check-in';
@@ -17,7 +17,7 @@ beforeAll(async () => {
   });
 });
 
-async function scan(headers: Record<string, string>, pass: Pass): Promise<string> {
+async function scan(headers: Record<string, string>, pass: IssuedPass): Promise<string> {
   const response = await kit.post(headers, '/actions', {
     idempotencyKey: key(),
     input: codeOf(pass),

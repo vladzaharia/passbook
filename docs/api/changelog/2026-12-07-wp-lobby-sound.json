@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/kiosk-presets 200.items[].settings.sound: field added",
+      "class": "additive",
+      "operationId": "scanners.getKioskPresets",
+      "op": "GET /api/v1/kiosk-presets",
+      "change": "200.items[].settings.sound: field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    },
+    {
+      "key": "GET /api/v1/scan/kiosk/config 200.sound: field added",
+      "class": "additive",
+      "operationId": "scan.getScanKioskConfig",
+      "op": "GET /api/v1/scan/kiosk/config",
+      "change": "200.sound: field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.kiosk.sound: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.kiosk.sound: optional input field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.kiosk.sound: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.kiosk.sound: optional input field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type body.kiosk.sound: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "body.kiosk.sound: optional input field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type body.kiosk.sound: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "body.kiosk.sound: optional input field added",
+      "note": "Kiosk settings and config carry sound: whether the Lobby plays its verdict cue (default off)."
+    }
+  ]
+}

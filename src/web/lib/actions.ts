@@ -43,6 +43,7 @@ import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
 import { KIOSK_ACTIONS } from './actions-kiosk.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
 import { ORG_ACTIONS } from './actions-org.ts';
+import { PRACTICE_ACTIONS } from './actions-practice.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
 import { TEMPLATE_VERSION_ACTIONS } from './actions-template-version.ts';
 import { USER_PASSES_ACTIONS } from './actions-user-passes.ts';
@@ -64,10 +65,6 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'broadcast.update': a('Message edited', I.edit, 'info'),
   'broadcast.retry': a('Message sent again', I.updateDevices, 'info'),
   'audit.export': a('Audit log exported', Download, 'info'),
-  'practice.kit_created': a('Practice item made', I.edit, 'info'),
-  'practice.marked': a('Practice item marked', I.edit, 'info'),
-  'practice.kept': a('Practice kept', I.edit, 'success'),
-  'practice.discarded': a('Practice discarded', I.void, 'warning'),
   'api_key.create': a('API key created', ENTITY.apiKey.icon, 'success'),
   'api_key.revoke': a('API key revoked', ENTITY.apiKey.icon, 'warning'),
   'api_key.retire': a('API key retiring', ENTITY.apiKey.icon, 'warning'),
@@ -237,6 +234,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'tag.approve': a('Tag assignment approved', BadgeCheck, 'info'),
   'tag.rebind': a('Tag works with changed', ArrowRightLeft, 'info'),
   'tag.expire': a('Tag assignment ended', Clock, 'info'),
+  'tag.bulk_retired': a('Tags retired in bulk', Archive, 'warning'),
   'tag.enroll.request': a('Tag requested from a scanner', Link2, 'info'),
   'tag.enroll.complete': a('Tag read on a scanner', Link2, 'success'),
   'tag.enroll.cancel': a('Tag request cancelled', I.delete, 'warning'),
@@ -276,6 +274,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   ...KIOSK_ACTIONS,
   ...DATA_REQUEST_ACTIONS,
   ...TAG_KEY_ACTIONS,
+  ...PRACTICE_ACTIONS,
   ...BROADCAST_RUN_ACTIONS,
   ...DEVELOPER_ACTIONS,
   'bundle.create': a('Bundle created', ENTITY.bundle.icon, 'success'),

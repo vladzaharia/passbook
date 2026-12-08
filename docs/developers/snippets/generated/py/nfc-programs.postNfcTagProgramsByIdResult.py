@@ -21,6 +21,7 @@ result = pb.nfc.tag_programs.complete(
             "scope": "pass",
         },
         "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
     },
 )
 print(result)

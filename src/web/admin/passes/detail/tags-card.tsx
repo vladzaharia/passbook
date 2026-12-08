@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { useInsertHighlight } from '@/web/lib/motion.ts';
+import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import {
   Button,
   Card,
@@ -15,6 +16,7 @@ import {
 } from '@/web/ui/index.ts';
 import { AddTagDialog } from '../../tags/add-tag-dialog.tsx';
 import { usePassTags, useTagsEnabled } from '../../tags/api.ts';
+import { KeyTagsButton } from '../../tags/key-tags-dialog.tsx';
 import { useTagActions } from '../../tags/tag-actions.tsx';
 import { TagRow } from '../../tags/tag-row.tsx';
 
@@ -33,11 +35,26 @@ export function TagsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly: bo
   const actions = useTagActions();
   const [assigning, setAssigning] = useState(0);
   const [open, setOpen] = useState(false);
+  const canKey = Boolean(
+    useOrgScope()
+      .memberships.find((m) => m.orgId === pass.orgId)
+      ?.capabilities.includes('scanning:manage'),
+  );
   const rows = [...(query.data?.items ?? [])].sort(order);
   const fresh = useInsertHighlight(rows.map((t) => t.id));
   const voided = pass.status === 'voided';
-  const holderName = pass.ownerName ?? pass.ownerEmail ?? pass.holderEmail ?? 'the holder';
+  const holder = pass.ownerName ?? pass.ownerEmail ?? pass.holderEmail ?? undefined;
+  const holderName = holder ?? 'the holder';
   const canAssign = !readOnly && !voided;
+  const keyEntry = (
+    <KeyTagsButton
+      orgId={pass.orgId}
+      allowed={canAssign && canKey}
+      pass={{ passId: pass.id, passTitle: holder }}
+      variant="ghost"
+      size="sm"
+    />
+  );
   const assign = () => {
     setAssigning((n) => n + 1);
     setOpen(true);
@@ -49,9 +66,12 @@ export function TagsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly: bo
         title={TAG_COPY.card}
         actions={
           canAssign && rows.length > 0 ? (
-            <Button variant="ghost" size="sm" iconStart={<Plus aria-hidden />} onClick={assign}>
-              {TAG_COPY.assign}
-            </Button>
+            <>
+              {keyEntry}
+              <Button variant="ghost" size="sm" iconStart={<Plus aria-hidden />} onClick={assign}>
+                {TAG_COPY.assign}
+              </Button>
+            </>
           ) : null
         }
       />
@@ -67,9 +87,12 @@ export function TagsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly: bo
             title={TAG_COPY.empty}
             action={
               canAssign ? (
-                <Button variant="outline" iconStart={<Nfc aria-hidden />} onClick={assign}>
-                  {TAG_COPY.assign}
-                </Button>
+                <>
+                  <Button variant="outline" iconStart={<Nfc aria-hidden />} onClick={assign}>
+                    {TAG_COPY.assign}
+                  </Button>
+                  {keyEntry}
+                </>
               ) : undefined
             }
           />

@@ -89,6 +89,7 @@ const config = {
   hostPicker: true,
   helpConnected: false,
   nfcReader: { use: false, model: 'any', connection: 'auto' },
+  sound: false,
   readerEpoch: 0,
   type: 'kiosk',
   view: { type: 'kiosk', suspended: { key: 'scanning.selfCheckIn', includedFrom: 'standard' } },
@@ -138,6 +139,8 @@ const ALLOWED = new Set([
   'nfcReader.use',
   'nfcReader.model',
   'nfcReader.connection',
+  'sound',
+  'brightness',
   'readerEpoch',
   // What the Accepted here and How to scan modules show: art by sha, never a template id.
   'screen',
@@ -446,6 +449,7 @@ describe('kiosk shape snapshots', () => {
       'hostName',
       'hostNotified',
       'maskedEmail',
+      'overridable',
       'reward',
       'room',
       'rows',
@@ -454,6 +458,7 @@ describe('kiosk shape snapshots', () => {
     ]);
     expect(keys(KioskApprovalSchema)).toEqual(['expiresAt', 'grant', 'guest', 'needsPin', 'staff']);
     expect(keys(KioskConfigSchema)).toEqual([
+      'brightness',
       'configEpoch',
       'direction',
       'entries',
@@ -468,6 +473,7 @@ describe('kiosk shape snapshots', () => {
       'nfcReader',
       'readerEpoch',
       'screen',
+      'sound',
       'staffedHours',
       'timeZone',
       'type',
@@ -613,6 +619,44 @@ describe('kiosk reader default', () => {
   it('is off until the admin turns it on', () => {
     const parsed = KioskDeviceSettingsSchema.parse({ ...settings });
     expect(parsed.nfcReader.use).toBe(false);
+  });
+});
+
+describe('kiosk sound', () => {
+  it('is off until the admin turns it on', () => {
+    expect(KioskDeviceSettingsSchema.parse({ ...settings }).sound).toBe(false);
+  });
+  it('is left alone when the PATCH omits it, and validated when sent', () => {
+    expect('sound' in KioskPatchSchema.parse({ kiosk: { direction: 'both' } }).kiosk).toBe(false);
+    expect(KioskPatchSchema.parse({ kiosk: { sound: true } }).kiosk.sound).toBe(true);
+    expect(KioskPatchSchema.safeParse({ kiosk: { sound: 'yes' } }).success).toBe(false);
+  });
+});
+
+describe('kiosk brightness', () => {
+  it('is optional on the settings and the PATCH', () => {
+    expect(KioskDeviceSettingsSchema.parse({ ...settings }).brightness).toBeUndefined();
+    expect('brightness' in KioskPatchSchema.parse({ kiosk: { direction: 'both' } }).kiosk).toBe(
+      false,
+    );
+  });
+  it('validates the levels, the order and the sleep windows', () => {
+    const patch = (brightness: unknown) => KioskPatchSchema.safeParse({ kiosk: { brightness } });
+    expect(patch({ mode: 'auto', ready: 80, idle: 30, idleAfterMin: 5 }).success).toBe(true);
+    expect(patch({ ready: 40, idle: 60 }).success).toBe(false);
+    expect(patch({ ready: 3 }).success).toBe(false);
+    expect(patch({ mode: 'bright' }).success).toBe(false);
+    expect(patch({ sleep: [{ days: [1, 2], from: '22:00', to: '06:00' }] }).success).toBe(true);
+    expect(patch({ sleep: [{ days: [1], from: '22:00', to: '22:00' }] }).success).toBe(false);
+    expect(patch({ extra: 1 }).success).toBe(false);
+  });
+  it('reads an unreadable blob as absent on the client', () => {
+    const read = KioskConfigReadSchema.shape.brightness;
+    expect(read.parse({ mode: 'fixed', fixed: 50, ready: 'x' })).toEqual({
+      mode: 'fixed',
+      fixed: 50,
+    });
+    expect(read.parse('nope')).toBeUndefined();
   });
 });
 

@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { UpdateScannerSetupSchema } from '../../../shared/contracts/scan-setups.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -23,7 +24,13 @@ import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts
 import { addScannerPatch } from './repo-scanners.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { type ScanningSessionRow, scanningSessionForDevice } from './repo-scanning-sessions.ts';
-import { addDeviceRole, addSetupAcceptsClear, setupMeta, watchOf } from './repo-setups.ts';
+import {
+  addDeviceRole,
+  addSetupAcceptsClear,
+  setupMeta,
+  setupRevisionOf,
+  watchOf,
+} from './repo-setups.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner } from './scanner-views.ts';
 import type { DeviceEnrollment } from './scanning-enrollment.ts';
@@ -34,6 +41,7 @@ import {
   planSetup,
   roleAllowed,
   SETUP_CODES,
+  STALE_MESSAGE,
   setupConflict,
   setupStatements,
 } from './setup-statements.ts';
@@ -88,10 +96,12 @@ export async function updateSetup(
     scanningSessionForDevice(ctx.env.DB, row.orgId, id),
   ]);
   if (!!device !== !!parent || (parent && parent.id !== id))
-    throw new ConflictError(
-      'This scanner changed. Reload its settings and try again.',
-      'SCANNER_CHANGED',
-    );
+    throw new ConflictError(STALE_MESSAGE, 'SCANNER_CHANGED');
+  if (
+    input.revision !== undefined &&
+    input.revision !== (await setupRevisionOf(ctx.env.DB, row.orgId, id))
+  )
+    throw new ConflictError(STALE_MESSAGE, 'SCANNER_CHANGED');
   const role = input.deviceRole ?? row.deviceRole;
   if (device && input.deviceRole !== undefined && input.deviceRole !== device.device_role)
     throw new ValidationError('The kind of device cannot change.', [], 'DEVICE_KIND_FIXED');
@@ -130,6 +140,9 @@ export async function updateSetup(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
+      ...(input.revision === undefined
+        ? []
+        : [rowIs('scanners', id, { setup_revision: input.revision }, 'stale')]),
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([...(accepts?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),
@@ -141,6 +154,7 @@ export async function updateSetup(
     g,
     id,
     {
+      setup: true,
       ...(input.name === undefined ? {} : { name: input.name }),
       ...(settings ? { settings: JSON.stringify(settings) } : {}),
       ...(accepts ? { eventId: accepts.eventId } : {}),

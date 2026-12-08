@@ -30,6 +30,15 @@ public final class SecondaryDisplayHandlerTest {
         handler = new SecondaryDisplayHandler(ctx);
     }
 
+    @Test public void injectedObjectHasAHelloMethodThatStoresForDelivery() {
+        String o = SecondaryDisplayHandler.OBJECT_SCRIPT;
+        assertTrue(o.contains("o.hello=function(v){o.hello_=v;}"));
+        assertTrue(o.contains("hello_:null"));
+        assertTrue(o.contains("timeZone:null"));
+        assertTrue(o.contains("if(window.PassBookCustomerDisplay)return;"));
+        assertTrue(CustomerDisplayBridge.deliverScript("{\"status\":\"ready\",\"revision\":1}").contains("var h=d.hello_,"));
+    }
+
     private void send(String text) throws Exception { handler.handle(new JSONObject(text), ctx); }
 
     @Test public void assignWithoutAnIdGetsNoReply() throws Exception {

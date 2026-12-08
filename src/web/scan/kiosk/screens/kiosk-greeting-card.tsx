@@ -13,6 +13,7 @@ import {
   KioskButton,
   OK_HOLD,
 } from './kiosk-chrome.tsx';
+import { LiveCodeSeal } from './live-code-seal.tsx';
 
 /** Welcome and goodbye: the band says in or out, the title greets by first name, Done drains. */
 export function ResultCard({
@@ -20,12 +21,15 @@ export function ResultCard({
   brand,
   dispatch,
   now = 0,
+  liveCode = false,
 }: {
   view: KioskView;
   brand: Brand;
   dispatch: Dispatch;
   /** The kiosk clock, for the handoff's minutes left. */
   now?: number;
+  /** Show the sealed LiveCode mark: the flag is on and the read was online. */
+  liveCode?: boolean;
 }) {
   const out = view.screen === 'goodbye' || view.card?.band === 'out';
   const name = view.greet ?? '';
@@ -65,6 +69,7 @@ export function ResultCard({
                 {fill(KIOSK_COPY.code.guestOf, { host: view.hostName })}
               </small>
             ) : null}
+            <LiveCodeSeal on={liveCode} />
           </div>
         </div>
         {view.handoff ? null : <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />}

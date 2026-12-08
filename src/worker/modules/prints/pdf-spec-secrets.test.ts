@@ -6,6 +6,7 @@ import { doorSecrets } from './pdf-spec-secrets.ts';
 
 const manifestOf = vi.fn();
 vi.mock('./repo.ts', () => ({ manifestOf: (...a: unknown[]) => manifestOf(...a) }));
+vi.mock('../passes/repo-scan-code-seal.ts', () => ({ readScanCodeSeal: async () => null }));
 vi.mock('../public/repo.ts', () => ({ passJsonAtVersion: async () => undefined }));
 
 const ctx = { env: { DB: {} } } as unknown as ServiceContext;
@@ -16,6 +17,8 @@ const secretsFor = async (memberNo: unknown) => {
     templateId: 't',
     templateVersion: 1,
     id: 'p',
+    orgId: 'o',
+    scanCodeDigest: null,
     version: 1,
   };
   return doorSecrets(ctx, pass as unknown as Pass);

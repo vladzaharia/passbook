@@ -4,8 +4,21 @@ import { loadTurnstile, TURNSTILE_BASE_OPTIONS } from '@/web/lib/turnstile-scrip
 import { draw, star, startBuddy, svg } from '../buddy/index.ts';
 import '../styles/page-access.css';
 import { trustedHtml } from '../trusted-html.ts';
+import { fillPlans, setTimeZone } from './access-fields.ts';
 
-const FIELDS = ['name', 'email', 'org', 'purpose', 'message', 'website'] as const;
+const FIELDS = [
+  'name',
+  'email',
+  'org',
+  'role',
+  'orgUrl',
+  'size',
+  'plan',
+  'timeZone',
+  'purpose',
+  'message',
+  'website',
+] as const;
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = byId<HTMLFormElement>('acc-form');
@@ -17,6 +30,8 @@ const sendError = byId('acc-send-e');
 const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 startBuddy();
+setTimeZone(byId<HTMLInputElement>('a-tz'));
+void fillPlans(byId<HTMLSelectElement>('a-plan'));
 
 // The widget's token: single use, so it is cleared after a post and the widget reset.
 const widget = byId('acc-turnstile');
@@ -68,12 +83,14 @@ const rules: Record<string, (v: string) => string> = {
   email: (v) => (strictEmail(v) ? '' : 'Enter a work email.'),
   org: (v) => (v.trim() ? '' : 'Enter your organization.'),
   for: (v) => (v ? '' : 'Choose what the pass is for.'),
+  size: (v) => (v ? '' : ACCESS_COPY.size),
 };
 const ids: Record<string, string> = {
   name: 'a-name',
   email: 'a-email',
   org: 'a-org',
   for: 'a-for',
+  size: 'a-size',
 };
 const field = (k: string) => byId<HTMLInputElement | HTMLSelectElement>(ids[k] as string);
 

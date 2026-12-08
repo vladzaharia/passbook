@@ -18,8 +18,10 @@ import { scanActorOf } from './guard.ts';
 import { retryOnStaleGuard } from './guard-retry.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
+import { ActLevelQuerySchema, outcomeCustomer } from './outcome-customer.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
+import { practicePrintAliasOf } from './practice-print-alias.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanAcceptedRoutes } from './routes-accepted.ts';
@@ -124,8 +126,8 @@ register(
     const ctx = capturingContext(serviceContext(c)),
       actor = cloneObservedScanActor(scanActorOf(c)),
       req = c.req.valid('json');
-    const input = req.input;
-    assertPickAllowed(actor, input);
+    assertPickAllowed(actor, req.input);
+    const input = (await practicePrintAliasOf(ctx, actor, req.input, req.scope)) ?? req.input;
     const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
     if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
     const evaluation =
@@ -158,6 +160,7 @@ register(
     method: 'post',
     path: '/actions',
     summary: 'Scan and act',
+    query: ActLevelQuerySchema,
     body: ScanActRequestSchema,
     response: ScanOutcomeSchema,
   },
@@ -169,15 +172,17 @@ register(
         actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
         body = c.req.valid('json'),
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
-      const input = req.input;
       // A bound origin is its own permission: `act` refuses an invalid one, so only a bare pick needs the rule.
-      if (!req.origin) assertPickAllowed(actor, input);
+      if (!req.origin) assertPickAllowed(actor, req.input);
+      const aliased = await practicePrintAliasOf(ctx, actor, req.input, req.scope);
+      const input = aliased ?? req.input;
       const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
       if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
+      const hashCode = aliased && 'code' in req.input ? { hashCode: req.input.code } : {};
       const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })
-          : await actGroup(ctx, actor, { ...req, input });
+          : await actGroup(ctx, actor, { ...req, input, ...hashCode });
       if (!outcome.replay)
         publishScan(
           ctx,
@@ -191,12 +196,30 @@ register(
         );
       // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
       const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-      return c.json(
-        withLiveCodeFact(
-          lc,
-          await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
-        ),
+      const answer = withLiveCodeFact(
+        lc,
+        await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
       );
+      // A staff device with an active customer display draws it from this body (no extra read). The
+      // scan is committed: a render that throws is logged and the answer goes out without it.
+      let customer: Awaited<ReturnType<typeof outcomeCustomer>>;
+      try {
+        customer = await outcomeCustomer(
+          ctx,
+          actor,
+          answer,
+          liveMethod(input) !== 'manual' || 'code' in input,
+          c.req.valid('query').level,
+          evaluatedSnapshot,
+        );
+      } catch (error) {
+        ctx.log.error('scan.act_customer_failed', {
+          orgId: actor.orgId,
+          code: 'SCAN_ACT_CUSTOMER_FAILED',
+          error,
+        });
+      }
+      return c.json(customer ? { ...answer, customer } : answer);
     }),
 );
 

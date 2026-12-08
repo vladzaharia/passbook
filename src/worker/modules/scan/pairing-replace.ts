@@ -2,6 +2,7 @@ import type { Grant } from '../../platform/authority.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { keyedTagCount } from '../nfc/repo-keying.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addScannerRevoke } from './repo-scanner-state.ts';
 import { type ConsoleScannerRow, getConsoleScanner } from './repo-scanners.ts';
@@ -39,14 +40,15 @@ export const replacementChecks = (hit: PairTarget) =>
       ]
     : [];
 
-/** One batch with the redemption: the old device is revoked only while still live, so it is replaced once. */
-export function addReplacement(
+/** One batch with the redemption: the old device is revoked only while still live, so it is replaced once. The audit counts the tags it keyed. */
+export async function addReplacement(
   g: Grant,
   ctx: ServiceContext,
   hit: PairTarget,
   ip: string | null,
-): void {
+): Promise<void> {
   if (!hit.replacesId) return;
+  const keyedTags = await keyedTagCount(ctx.env.DB, hit.orgId, hit.mode, hit.replacesId);
   addScannerRevoke(g, hit.replacesId, ctx.clock.now(), 'removed');
   addAdminDeviceRelease(g, hit.replacesId);
   g.add(
@@ -57,7 +59,12 @@ export function addReplacement(
       action: 'scanner.replaced',
       targetType: 'scanner',
       targetId: hit.replacesId,
-      detail: { replaces: hit.replacesId, replacedBy: hit.id, mintedBy: hit.pairCreatedBy },
+      detail: {
+        replaces: hit.replacesId,
+        replacedBy: hit.id,
+        mintedBy: hit.pairCreatedBy,
+        keyedTags,
+      },
       ipPrefix: ip,
     }),
   );

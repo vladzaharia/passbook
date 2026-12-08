@@ -97,12 +97,12 @@ describe('Card faces', () => {
     );
   });
 
-  it('says Card for a card size and Paper otherwise, with no card tools for paper', async () => {
+  it('says PassPrint for either size, with no card tools for paper', async () => {
     const card = show([print()]);
-    expect(await screen.findByRole('heading', { name: 'Card' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'PassPrint' })).toBeInTheDocument();
     card.unmount();
     show([print({ size: 'a4' })]);
-    expect(await screen.findByRole('heading', { name: 'Paper' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'PassPrint' })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: PRINT_COPY.turn })).toBeNull();
     expect(screen.queryByRole('link', { name: PRINT_COPY.guide })).toBeNull();
   });

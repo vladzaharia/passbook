@@ -67,7 +67,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
-  'data-requests:read': 'org:read',
+  'data-requests:read': 'passes:read',
   'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
@@ -92,6 +92,14 @@ const NOT_TENANT_AUTHORITY: readonly ApiScope[] = [
   'assistant:run',
   'zapier:hooks',
   'screen-art:write',
+];
+
+/** Scopes that stand for one narrow area: they never prove the broader capability they are mapped to in a derived list. */
+export const NARROW_SCOPES: readonly ApiScope[] = [
+  'data-requests:read',
+  'data-requests:write',
+  'nfc:read',
+  'nfc:write',
 ];
 
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */

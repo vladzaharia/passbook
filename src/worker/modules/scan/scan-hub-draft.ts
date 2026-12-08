@@ -2,8 +2,10 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanLiveDraft } from '../../../shared/contracts/scan-draft.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { orgLayerReader } from './customer-settings-layers.ts';
 import { liveRecipient } from './live-auth.ts';
-import { type CustomerSay, draftView, entryIsLive, watches } from './live-render.ts';
+import { entryIsLive, watches } from './live-render.ts';
+import { type CustomerSay, draftView } from './live-render-customer.ts';
 import { DEVICE_TAG, readRing, socketAttachment } from './scan-hub-support.ts';
 
 /** A draft names a desk read no older than this, the time a customer screen keeps a ready card. */
@@ -56,6 +58,7 @@ export async function draftToScreens(
   )
     return null;
   let sent = 0;
+  const readOrg = orgLayerReader(ctx);
   await Promise.all(
     state.getWebSockets().map(async (socket) => {
       if (state.getTags(socket).some((t) => t.startsWith(DEVICE_TAG))) return;
@@ -68,7 +71,7 @@ export async function draftToScreens(
       if (attachment.role !== 'customer') return;
       if (entry.sessionId && attachment.session && attachment.session.id !== entry.sessionId)
         return;
-      const recipient = await liveRecipient(ctx, attachment);
+      const recipient = await liveRecipient(ctx, attachment, readOrg);
       if (!recipient) {
         socket.close(4409, 'Setup changed');
         return;

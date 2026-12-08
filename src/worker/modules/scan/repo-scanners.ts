@@ -261,6 +261,8 @@ export interface ScannerPatch extends StaffPatch {
   /** `null` detaches, a string attaches, undefined leaves it. */
   eventId?: string | null;
   timeZone?: string;
+  /** An admin setup save: moves `setup_revision` even when no column above changes (templates, watch). */
+  setup?: true;
 }
 
 /** Exactly one scanner of the grant's org is edited, or the batch aborts. */
@@ -276,7 +278,18 @@ export function addScannerPatch(
   if (patch.eventId !== undefined) set.event_id = patch.eventId;
   if (patch.timeZone !== undefined) set.time_zone = patch.timeZone;
   Object.assign(set, staffColumns(patch));
-  return g.update('scanners', { set, where: { id }, require: 'one' });
+  const setup =
+    patch.setup === true ||
+    patch.name !== undefined ||
+    patch.settings !== undefined ||
+    patch.eventId !== undefined ||
+    patch.timeZone !== undefined;
+  return g.update('scanners', {
+    set,
+    ...(setup ? { inc: ['setup_revision'] } : {}),
+    where: { id },
+    require: 'one',
+  });
 }
 
 export const eventModeOf = (db: Db, orgId: string, id: string) =>

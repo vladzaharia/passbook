@@ -119,7 +119,7 @@ export function TileFace({
   return (
     <span
       className={cn(
-        'flex h-full min-h-16 gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
+        'flex h-full min-h-16 w-full min-w-0 gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
         stack ? 'flex-col' : 'items-start',
         checked
           ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'

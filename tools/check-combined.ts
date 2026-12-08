@@ -15,6 +15,20 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: ['src/shared/contracts/native-contract-ops.test.ts'],
   },
   {
+    reason: 'Shipped web code uses no HTML or style sink the production CSP refuses',
+    paths: ['tools/check-dom-sinks.test.ts'],
+  },
+  {
+    reason:
+      'The screen stage, its rig extension and the screen scenes stay out of every entry and the error pages',
+    paths: [
+      'src/web/ui/screen-stage/bundle-guard.test.ts',
+      'src/web/ui/error-stage/bundle-guard.test.ts',
+      'tools/check-bundle-screen-stage.test.ts',
+      'tools/check-bundle-error-stage.test.ts',
+    ],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',
@@ -115,6 +129,15 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/scan/display-history-budgets.test.ts',
       'src/worker/modules/connections/sync-trips.test.ts',
       'src/worker/modules/passes/*-trips.test.ts',
+    ],
+  },
+  {
+    reason:
+      'A pass code sits in no table, every emitter shows it, and the conversion moves a legacy row',
+    paths: [
+      'src/worker/modules/passes/scan-code-all-tables.test.ts',
+      'src/worker/modules/passes/scan-code-emitters.test.ts',
+      'src/worker/modules/passes/scan-code-at-rest-job.test.ts',
     ],
   },
 ];

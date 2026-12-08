@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/idp/groups/ensure body.role: enum value \"support\" removed",
+      "class": "breaking",
+      "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
+      "op": "POST /api/v1/platform/idp/groups/ensure",
+      "change": "body.role: enum value \"support\" removed",
+      "note": "Send console, developer or personal; support is refused with 422.",
+      "notice": "support-role-retired"
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.support: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.support: input field removed",
+      "note": "Stop sending support; the field is refused with 422 and no Support grant is made.",
+      "notice": "support-role-retired"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "support-role-retired",
+      "title": "Support is retired from platform invitations and Polaris ID groups",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Platform clients that send support on POST /platform/invitations or role support on POST /platform/idp/groups/ensure.",
+      "before": "POST /platform/invitations took support, and POST /platform/idp/groups/ensure took role support.",
+      "after": "Both refuse support with 422 and make no Support grant.",
+      "action": [
+        "Stop sending support on POST /platform/invitations.",
+        "Ensure only console, developer or personal groups."
+      ]
+    }
+  ]
+}

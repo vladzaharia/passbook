@@ -173,15 +173,30 @@ describe('live scanner runtime configuration', () => {
     expect(ports.native.customerBranding).toHaveBeenCalledWith(
       { name: 'Henry', accent: '#0f766e', logoSha: 'a'.repeat(64) },
       false,
+      base.scanner!.timeZone ?? 'America/Los_Angeles',
     );
     const withSound = {
       ...base,
       scanner: { ...base.scanner!, settings: { ...base.scanner!.settings, sound: true } },
     };
     runtime.update(withSound);
-    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(expect.anything(), true);
+    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(
+      expect.anything(),
+      true,
+      expect.any(String),
+    );
     runtime.update(base);
-    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(expect.anything(), false);
+    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(
+      expect.anything(),
+      false,
+      expect.any(String),
+    );
+    runtime.update({ ...base, scanner: { ...base.scanner!, timeZone: 'Asia/Tokyo' } });
+    expect(ports.native.customerBranding).toHaveBeenLastCalledWith(
+      expect.anything(),
+      false,
+      'Asia/Tokyo',
+    );
     runtime.start();
 
     const inputId = runtime.emit({ method: 'manual', code: '000123' });

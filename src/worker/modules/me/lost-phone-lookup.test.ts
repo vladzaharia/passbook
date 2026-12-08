@@ -66,8 +66,10 @@ describe('I lost my phone on a pass with a desk lookup', () => {
     expect(first.status).toBe(202);
     expect(await scan(codeOf(pass).code)).not.toMatchObject({ kind: 'ready' });
     const afterFirst = await getPass(kit.env.DB, pass.id);
-    expect(afterFirst?.scanCode).not.toBe(pass.scanCode);
+    expect(afterFirst?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect((await lost()).status).toBe(202);
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).not.toBe(afterFirst?.scanCode);
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).not.toBe(
+      afterFirst?.scanCodeDigest,
+    );
   });
 });

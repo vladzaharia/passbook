@@ -11,6 +11,9 @@ export type PassCause =
   | 'template_upgrade'
   | 'resign';
 
+/** The pass a create, new code or credential transfer returns: the only result that carries the code in the clear. */
+export type IssuedPass = Pass & { scanCode: string };
+
 export interface Pass {
   /** Set by the scanner's candidate read: the channel inputs the pass was evaluated with. */
   channelEpoch?: string;
@@ -61,8 +64,8 @@ export interface Pass {
   lastRefreshedAt: number | null;
   contentHash: string | null;
   deletedAt: number | null;
-  /** Unguessable scan identifier; null until the first publish after it was introduced. */
-  scanCode: string | null;
+  /** The column value that addresses the pass for a scan: the code's digest, or an unconverted row's code; null until the first publish. The code itself comes from `revealScanCode`, or from the `IssuedPass` a create returns. */
+  scanCodeDigest: string | null;
   /** SHA-256 hex of the primary barcode message at the last publish. */
   barcodeHash: string | null;
   /** Set when the pass was removed from Wallet; cleared on restore. */
@@ -170,7 +173,7 @@ export function mapPass(row: PassDbRow): Pass {
     lastRefreshedAt: row.last_refreshed_at,
     contentHash: row.content_hash,
     deletedAt: row.deleted_at,
-    scanCode: row.scan_code,
+    scanCodeDigest: row.scan_code,
     barcodeHash: row.barcode_hash,
     removedAt: row.removed_at,
     createdAt: row.created_at,

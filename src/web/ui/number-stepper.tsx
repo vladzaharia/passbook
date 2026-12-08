@@ -57,6 +57,7 @@ export function NumberStepper({
     <div className={cn('inline-flex items-center gap-3', className)}>
       <div
         className={cn(
+          CONTROL_HEIGHT,
           'inline-flex items-center rounded-md border border-border-strong bg-(--wl-field)',
           disabled && 'opacity-50',
         )}
@@ -65,6 +66,7 @@ export function NumberStepper({
           label={`Decrease ${label}`}
           icon={<Minus aria-hidden />}
           size="md"
+          className="aspect-square h-full size-auto pointer-coarse:size-auto"
           disabled={disabled || value <= min}
           onClick={() => set(value - step)}
           tabIndex={-1}
@@ -79,8 +81,7 @@ export function NumberStepper({
           aria-disabled={disabled || undefined}
           onKeyDown={onKeyDown}
           className={cn(
-            CONTROL_HEIGHT,
-            'inline-flex min-w-10 items-center justify-center px-1 font-semibold text-fg-strong text-sm tabular-nums',
+            'h-full inline-flex min-w-12 items-center justify-center px-2 font-semibold text-fg-strong text-sm tabular-nums',
             'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
           )}
         >
@@ -90,6 +91,7 @@ export function NumberStepper({
           label={`Increase ${label}`}
           icon={<Plus aria-hidden />}
           size="md"
+          className="aspect-square h-full size-auto pointer-coarse:size-auto"
           disabled={disabled || value >= max}
           onClick={() => set(value + step)}
           tabIndex={-1}

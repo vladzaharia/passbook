@@ -61,7 +61,8 @@ const LIVE_ONLY = new Map([
   ['billing.postOrgsByIdBillingPurchases', 'MISSING_SCOPE'],
   ['billing.postOrgsByIdBillingPurchasesPreview', 'MISSING_SCOPE'],
   ['billing.putOrgsByIdBillingOverageCap', 'MISSING_SCOPE'],
-  // Tag programming needs the nfc:keys credential scope, which the world's key never holds.
+  // Tag programming and bulk retire need the nfc:keys credential scope, which the world's key never holds.
+  ['nfc-tags.postNfcTagsRetire', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagPrograms', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdAbort', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdAuth', 'MISSING_SCOPE'],
@@ -86,6 +87,9 @@ const LIVE_ONLY = new Map([
   ['pass-imports.deletePassImportsMappings', 'MODE_LIVE_REQUIRED'],
   ['pass-setup.patchOrgsByOrgIdPassSetup', 'MODE_LIVE_REQUIRED'],
   ['pass-setup.postOrgsByOrgIdBrandAssets', 'MODE_LIVE_REQUIRED'],
+  // The team sync token is for a signed-in person, never an API key.
+  ['orgs.postOrgScimToken', 'SCIM_TOKEN_HUMAN_ONLY'],
+  ['orgs.deleteOrgScimToken', 'SCIM_TOKEN_HUMAN_ONLY'],
 ]);
 
 /** Google and Samsung ship dark: the reissue route answers WALLET_PROVIDER_DISABLED until a provider is released. */

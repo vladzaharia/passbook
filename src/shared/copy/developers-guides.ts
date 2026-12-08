@@ -65,6 +65,12 @@ export const DEV_GUIDES = [
     line: 'Scan and admit',
     step: 'door',
   },
+  {
+    id: 'look-up-and-notes',
+    title: 'Look up and notes',
+    line: 'Read a person, leave a note',
+    step: 'door',
+  },
   { id: 'nfc', title: 'NFC', line: 'Tags and bindings', step: 'door' },
   { id: 'tag-station', title: 'Tag station', line: 'Key tags on a USB reader', step: 'door' },
   { id: 'react-to-events', title: 'React to events', line: 'Webhooks or polling', step: 'connect' },
@@ -94,4 +100,5 @@ export const DEV_GUIDES = [
   },
   { id: 'partner-apps', title: 'Partner apps', line: 'Installations', step: 'connect' },
   { id: 'go-live', title: 'Go live', line: 'The checklist', step: 'launch' },
+  { id: 'status-notices', title: 'Status notices', line: 'Read, dismiss, post', step: 'launch' },
 ] as const satisfies readonly { id: string; title: string; line: string; step: DevGuideStep }[];

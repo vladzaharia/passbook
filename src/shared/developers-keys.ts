@@ -148,7 +148,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'members:write': 'members:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
-  'data-requests:read': 'org:read',
+  'data-requests:read': 'passes:read',
   'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
@@ -174,6 +174,7 @@ export function holdableScopes(
       (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
       (mode === 'live' || !isLiveOnly(s)) &&
+      (kind !== 'personal' || !isLiveOnly(s)) &&
       (s !== 'audit:read' || auditScopeAllowed(mode, developerOrg)) &&
       (capabilities === null || capabilities.includes(MINTABLE_SCOPE_CAPABILITY[s])),
   );
