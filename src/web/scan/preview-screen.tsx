@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactNode, useState } from 'react';
 import type { ScanCard } from '../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
+import { prefersReducedMotion } from '../lib/motion.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView, type ScanAppViewProps } from './app.tsx';
@@ -16,6 +17,7 @@ import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
+import type { PreviewStep } from '../ui/settings/types.ts';
 import type { Tint } from './result/result-frame.tsx';
 import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
@@ -45,6 +47,11 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
+  /**
+   * The preview pane's step: `idle` is the ready screen, `scan` the Checking slot, `verdict` the
+   * outcome. Absent: the props as given. Under reduced motion the card is up and still.
+   */
+  step?: PreviewStep;
   /** The read is out and the verdict is not back: the card slot shows the Checking pass indicator */
   checking?: boolean;
   /** The camera layer; a plain stage when absent. */
@@ -174,12 +181,13 @@ function DefaultControls() {
 }
 
 export function ScanPreviewScreen({
-  outcome,
-  checking = false,
+  outcome: given,
+  checking: givenChecking = false,
+  step,
   camera,
   direction,
   surface = 'phone',
-  phase = 'up',
+  phase: givenPhase = 'up',
   orgName = 'Northwind Live',
   scannerName = 'West entrance',
   branding = DEMO_BRANDING,
@@ -205,6 +213,9 @@ export function ScanPreviewScreen({
   card,
   children,
 }: ScanPreviewScreenProps) {
+  const outcome = step === 'verdict' || step === undefined ? given : null;
+  const checking = step === undefined ? givenChecking : step === 'scan';
+  const phase = step !== undefined && prefersReducedMotion() ? 'up' : givenPhase;
   const store = useStaticStore(recent, clock ?? Date.now());
   const [runtime] = useState(
     () =>
