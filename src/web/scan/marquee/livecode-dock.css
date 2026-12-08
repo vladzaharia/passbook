@@ -1,7 +1,9 @@
-/* The LiveCode pill's dock: one bottom row on every preset, centred in what the Buddy lane leaves.
-   The words keep clear of it through the layer's own bottom room (--mq-pill-room). */
-.cstage {
-  --mq-pill-h: 36px;
+/* The LiveCode pill's dock: one bottom row on every preset, on the words' axis (livecode-dock.tsx sets
+   --mq-pill-left), kept out of the Buddy lane. Its size follows the base sub-line scale
+   (--mq-pill-line, not Strip's enlarged --mq-line), so it reads from the same distance as the words. The words keep clear of it through the layer's bottom room. */
+.cstage .layer {
+  --mq-pill-line: clamp(20px, calc(3.2 * var(--u)), 48px);
+  --mq-pill-h: calc(var(--mq-pill-line) * 1.8);
   --mq-pill-room: calc(var(--mq-pill-h) + var(--s3));
   --mq-dock-inset: var(--pad);
   --mq-dock-start: var(--pad);
@@ -31,8 +33,19 @@
 }
 .mq-lcdock .lcr {
   --lcr-h: var(--mq-pill-h);
+  --lcr-fs: calc(var(--mq-pill-line) * 0.8);
+  --lcr-mark: var(--mq-pill-line);
   max-width: 100%;
   align-self: auto;
+}
+.mq-lcdock .lcr-words {
+  padding-inline: 0.15em 0.8em;
+}
+.mq-lcdock[data-placed] {
+  justify-content: flex-start;
+}
+.mq-lcdock[data-placed] .lcr {
+  margin-inline-start: var(--mq-pill-left);
 }
 /* Rows the pill sits under keep one pill of room, where no Buddy seat reserves the foot already. */
 .cstage .layer[data-pill]:not([data-seat], [data-seat-band]) > .cstage-copy {
@@ -85,6 +98,12 @@
   .cstage
     .layer[data-pill][data-seat][data-side="l"]:is([data-preset="split"], [data-preset="desk"]) {
     --mq-dock-start: calc(var(--pad) + var(--bd-lane));
+  }
+}
+/* Mid-size wide screens: the open pill is wider than the pane's room beside the seat, so it steps down a little. */
+@media (min-aspect-ratio: 1 / 1) and (max-width: 1399px) {
+  .cstage .layer[data-pill][data-seat]:is([data-preset="split"], [data-preset="desk"]) {
+    --mq-pill-line: clamp(18px, calc(2.8 * var(--u)), 44px);
   }
 }
 /* Frame: the validity line breaks between phrases, never between "10" and "PM". */

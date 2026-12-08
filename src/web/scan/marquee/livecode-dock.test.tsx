@@ -17,6 +17,16 @@ describe('the LiveCode pill on the Marquee', () => {
     expect(pill?.textContent).toContain('LiveCode');
     expect(d?.querySelector('[data-testid="scan-livecode-status"]')).not.toBeNull();
   });
+  it('wears the sealed mark beside an admit check, the plain check on a checkout or review', () => {
+    expect(
+      dock(show({ tone: 'accepted', seal: true }))?.querySelector('.lc-sealed'),
+    ).not.toBeNull();
+    expect(
+      dock(show({ tone: 'accepted', seal: true, preset: 'frame' }))?.querySelector('.lc-sealed'),
+    ).not.toBeNull();
+    expect(dock(show({ tone: 'checkedOut', seal: true }))?.querySelector('.lc-sealed')).toBeNull();
+    expect(dock(show({ tone: 'review', seal: true }))?.querySelector('.lc-sealed')).toBeNull();
+  });
   it('marks the layer so the words keep room for it', () => {
     const c = show({ tone: 'accepted', seal: true });
     expect(c.querySelector('.layer[data-pill]')).not.toBeNull();

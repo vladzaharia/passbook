@@ -116,7 +116,9 @@ export function Layer({
           </Copy>
         </>
       )}
-      {content.seal && c.preset !== 'frame' ? <LiveCodeDock /> : null}
+      {content.seal && c.preset !== 'frame' ? (
+        <LiveCodeDock admit={slot.kind === 'in' && !c.partial} />
+      ) : null}
       {seat && live ? <BuddySeat c={content} /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (

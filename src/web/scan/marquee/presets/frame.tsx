@@ -101,7 +101,7 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
                 {v?.slot === 'in' ? <Extras c={c} shown={[greet, line]} /> : null}
               </div>
             </div>
-            {c.seal ? <LiveCodeDock inline /> : null}
+            {c.seal ? <LiveCodeDock inline admit={v?.slot === 'in'} /> : null}
           </div>
         </ResultSheet>
       </div>
