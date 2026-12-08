@@ -75,7 +75,12 @@ function switchStatements(
   // requester's class from the scanner's role, which must still be the one the request was raised under.
   return [
     ...(w.record ? [historyRow(g, w)] : []),
-    g.update('scanners', { set, where: { id: w.scannerId }, ...one }),
+    g.update('scanners', {
+      set,
+      inc: ['setup_revision'],
+      where: { id: w.scannerId },
+      ...one,
+    }),
     g.update('scanning_devices', {
       set: {
         surface: cols.surface,

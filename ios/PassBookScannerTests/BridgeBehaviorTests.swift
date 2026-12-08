@@ -311,6 +311,44 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertEqual(kit.customerDisplay.status, .ready)
     }
 
+    private func brandingBody(_ extra: [String: Any]) -> [String: Any] {
+        var body: [String: Any] = ["branding": ["name": "Gym", "accent": NSNull(), "logoSha": NSNull()]]
+        body.merge(extra) { $1 }
+        return body
+    }
+
+    func testCustomerBrandingStoresAValidTimeZoneOnTheModelAndPayload() {
+        hello()
+        send("customerBranding", brandingBody(["timeZone": "America/Los_Angeles"]))
+        XCTAssertEqual(kit.customerDisplay.model.timeZone, "America/Los_Angeles")
+        XCTAssertEqual(kit.customerDisplay.model.bridgePayload["timeZone"] as? String, "America/Los_Angeles")
+        XCTAssertTrue(CustomerDisplayModel.bridgeScript.contains("timeZone: null,"))
+    }
+
+    func testAnInvalidTimeZoneDropsOnlyTheFieldAndBrandingStillApplies() {
+        hello()
+        send("customerBranding", brandingBody(["timeZone": "America/Los_Angeles"]))
+        for bad: Any in [String(repeating: "a", count: 65), "../x", 5, "", "1/x", "A//B"] {
+            send("customerBranding", brandingBody(["timeZone": bad]))
+            XCTAssertNil(kit.customerDisplay.model.timeZone, "\(bad)")
+            XCTAssertNil(kit.customerDisplay.model.bridgePayload["timeZone"])
+            XCTAssertEqual(kit.customerDisplay.model.branding.name, "Gym")
+        }
+        send("customerBranding", brandingBody(["timeZone": "UTC"]))
+        send("customerBranding", brandingBody([:]))
+        XCTAssertNil(kit.customerDisplay.model.timeZone, "absent clears the stored zone")
+        XCTAssertEqual(String(repeating: "a", count: 64), CustomerDisplayModel.timeZone(in: ["timeZone": String(repeating: "a", count: 64)]))
+    }
+
+    func testAFourthBrandingKeyStillDropsTheWholeOp() {
+        hello()
+        var body = brandingBody(["timeZone": "UTC"])
+        body["branding"] = ["name": "Other", "accent": NSNull(), "logoSha": NSNull(), "extra": 1]
+        send("customerBranding", body)
+        XCTAssertEqual(kit.customerDisplay.model.branding.name, "PassBook")
+        XCTAssertNil(kit.customerDisplay.model.timeZone)
+    }
+
     func testAStatusExpiresBackToReadyAndALaterStatusCancelsTheExpiry() async throws {
         kit.customerDisplay.setStatus(.accepted, expiresAfter: .milliseconds(40))
         XCTAssertEqual(kit.customerDisplay.status, .accepted)

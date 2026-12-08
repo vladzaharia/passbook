@@ -14,6 +14,8 @@ export interface SetupMeta {
   admin_user_id: string | null;
   admin_name: string | null;
   watch: string | null;
+  /** The owning scanner's setup revision. */
+  revision: number;
 }
 // No admin-binding check on this read: `admin_user_id` is insert-only and a revoke bumps `credential_epoch`.
 export async function setupMetas(db: D1Database, orgId: string | null, ids: string[]) {
@@ -21,7 +23,7 @@ export async function setupMetas(db: D1Database, orgId: string | null, ids: stri
     chunk(ids, 90).map((part) =>
       all<SetupMeta>(
         db,
-        `SELECT m.*,(SELECT d.session_id FROM scanning_devices d WHERE d.scanner_id=m.scanner_id AND d.org_id=m.org_id) AS session_id,${userLabelSql('m.admin_user_id', 'm.org_id', false)} AS admin_name FROM scanner_setups m WHERE m.scanner_id IN (${placeholders(part.length)})${orgId === null ? '' : ' AND m.org_id=?'}`,
+        `SELECT m.*,(SELECT d.session_id FROM scanning_devices d WHERE d.scanner_id=m.scanner_id AND d.org_id=m.org_id) AS session_id,${userLabelSql('m.admin_user_id', 'm.org_id', false)} AS admin_name,(SELECT s.setup_revision FROM scanners s WHERE s.id=m.scanner_id AND s.org_id=m.org_id) AS revision FROM scanner_setups m WHERE m.scanner_id IN (${placeholders(part.length)})${orgId === null ? '' : ' AND m.org_id=?'}`,
         [...part, ...(orgId === null ? [] : [orgId])],
       ),
     ),
@@ -32,9 +34,18 @@ export async function setupMetas(db: D1Database, orgId: string | null, ids: stri
 export const setupMeta = (db: D1Database, orgId: string, scannerId: string) =>
   first<SetupMeta>(
     db,
-    `SELECT m.*,(SELECT d.session_id FROM scanning_devices d WHERE d.scanner_id=m.scanner_id AND d.org_id=m.org_id) AS session_id,${userLabelSql('m.admin_user_id', 'm.org_id', false)} AS admin_name FROM scanner_setups m WHERE m.org_id=? AND m.scanner_id=?`,
+    `SELECT m.*,(SELECT d.session_id FROM scanning_devices d WHERE d.scanner_id=m.scanner_id AND d.org_id=m.org_id) AS session_id,${userLabelSql('m.admin_user_id', 'm.org_id', false)} AS admin_name,(SELECT s.setup_revision FROM scanners s WHERE s.id=m.scanner_id AND s.org_id=m.org_id) AS revision FROM scanner_setups m WHERE m.org_id=? AND m.scanner_id=?`,
     [orgId, scannerId],
   );
+
+export const setupRevisionOf = async (db: D1Database, orgId: string, scannerId: string) =>
+  (
+    await first<{ n: number }>(
+      db,
+      'SELECT setup_revision AS n FROM scanners WHERE org_id = ? AND id = ?',
+      [orgId, scannerId],
+    )
+  )?.n ?? null;
 
 export const adminSetupId = async (db: D1Database, orgId: string, mode: Mode, userId: string) =>
   (
@@ -60,6 +71,7 @@ export const addDeviceRole = (
       updated_at: maxNow(now),
       ...(currentRole === role ? {} : CLEAR_STAFF_BINDING),
     },
+    inc: ['setup_revision'],
     where: { id: scannerId },
     require: 'one',
   });
@@ -67,6 +79,7 @@ export const addDeviceRole = (
 export const addSetupAcceptsClear = (g: Grant, scannerId: string, now: number) =>
   g.update('scanners', {
     set: { event_id: null, updated_at: maxNow(now) },
+    inc: ['setup_revision'],
     where: { id: scannerId },
     require: 'one',
   });

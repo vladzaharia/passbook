@@ -7,7 +7,10 @@ import type { createNativeShell } from './native-shell.ts';
 import { createScreenDim } from './screen-dim.ts';
 import { createWakeLock } from './wake-lock.ts';
 
-type Shell = Pick<ReturnType<typeof createNativeShell>, 'has' | 'brightness'>;
+type Shell = Pick<ReturnType<typeof createNativeShell>, 'has' | 'brightness'> & {
+  /** The page shell offers it: the held level is resent on every `ready` without the caller wiring it. */
+  onFeaturesChanged?(fn: () => void): () => void;
+};
 type Dim = Pick<ReturnType<typeof createScreenDim>, 'set' | 'clear'>;
 type Lock = Pick<ReturnType<typeof createWakeLock>, 'requestQuiet' | 'release'>;
 
@@ -24,12 +27,14 @@ export function createBrightness(
   options: {
     deviceType: unknown;
     doc?: Document;
+    /** Where the overlay layer mounts; defaults to `body`. */
+    host?: () => HTMLElement;
     dim?: Dim;
     wakeLock?: Lock;
   },
 ) {
   const doc = options.doc ?? document;
-  const dim = options.dim ?? createScreenDim(doc);
+  const dim = options.dim ?? createScreenDim(doc, undefined, options.host);
   const wakeLock = options.wakeLock ?? createWakeLock(() => {});
   let deviceType = options.deviceType;
   let latched = false;
@@ -64,6 +69,7 @@ export function createBrightness(
     inflight = undefined;
     lastOp = undefined;
   };
+  const unsubscribe = shell.onFeaturesChanged?.(() => api.shellReset());
   const onHide = () => api.dispose();
   const view = doc.defaultView;
   view?.addEventListener('pagehide', onHide);
@@ -103,6 +109,7 @@ export function createBrightness(
      * answered `ok` to, so the held target goes out again. `wanted`, the latch and the type gate stay.
      */
     shellReset() {
+      // A new connection means native has forgotten the level, so a held `null` goes out again too.
       sent = undefined;
       inflight = undefined;
       if (wanted && !disposed && canSetBrightness(deviceType) && viaShell()) toShell(wanted);
@@ -126,6 +133,7 @@ export function createBrightness(
       if (lastOp !== undefined && lastOp !== null && !latched && shell.has('brightness'))
         void shell.brightness(null, 0);
       view?.removeEventListener('pagehide', onHide);
+      unsubscribe?.();
       sleep();
       drop();
     },
