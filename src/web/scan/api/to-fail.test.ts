@@ -36,6 +36,12 @@ describe('toFail (SA 2.8)', () => {
     expect(toFail(err(401, 'WHATEVER'))).toEqual({ error: 'revoked' });
   });
 
+  it('maps a 401 that asks for the PIN to a step-up, never a revocation', () => {
+    expect(toFail(err(401, 'REACH_CONFIRM_REQUIRED'))).toEqual({ error: 'pin_required' });
+    expect(toFail(err(401, 'APPROVAL_PIN_REQUIRED'))).toEqual({ error: 'pin_required' });
+    expect(toFail(err(401, 'SCANNER_REVOKED'))).toEqual({ error: 'revoked' });
+  });
+
   it('maps a screen refused for its network apart from a plain forbidden', () => {
     expect(toFail(err(403, 'SCREEN_NETWORK'))).toEqual({ error: 'wrong_network' });
     expect(toFail(err(403, 'FORBIDDEN'))).toEqual({ error: 'forbidden' });

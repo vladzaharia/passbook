@@ -7,11 +7,7 @@ import { useMode } from '@/web/lib/mode.ts';
 /** Door approvals, Personal devices, ringing alerts and coverage ride one key. */
 export const APPROVALS_KEY: EntitlementKey = 'scanning.approvals';
 
-/**
- * Whether the org holds `key` now. True while unread or when the read fails (the server still
- * refuses), and always in Test, where the plan check is waived.
- */
-export function useEntitled(orgId: string | undefined, key: EntitlementKey): boolean {
+function useOwnEntitlements(orgId: string | undefined) {
   const mode = useMode();
   const own = useQuery({
     queryKey: ['orgs', 'entitlements', orgId ?? null, mode],
@@ -24,7 +20,26 @@ export function useEntitled(orgId: string | undefined, key: EntitlementKey): boo
       ),
     staleTime: 60_000,
   });
-  if (mode !== 'live' || !own.data) return true;
-  const item = own.data.items.find((i) => i.key === key);
-  return entitledValue(key, item?.value);
+  const has = (key: EntitlementKey, want?: string) => {
+    if (mode !== 'live' || !own.data) return true;
+    return entitledValue(key, own.data.items.find((i) => i.key === key)?.value, want);
+  };
+  return { has, settled: mode !== 'live' || !own.isPending };
+}
+
+/**
+ * Whether the org holds `key` now (a level key: at least `want`). True while unread or when the
+ * read fails (the server still refuses), and always in Test, where the plan check is waived.
+ */
+export function useEntitled(
+  orgId: string | undefined,
+  key: EntitlementKey,
+  want?: string,
+): boolean {
+  return useOwnEntitlements(orgId).has(key, want);
+}
+
+/** The same read for a default that must wait for the answer: `settled` once it is in or failed. */
+export function useEntitlementsRead(orgId: string | undefined) {
+  return useOwnEntitlements(orgId);
 }

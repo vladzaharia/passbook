@@ -13,13 +13,19 @@ import { StateView } from './state-view.tsx';
 
 const isKey = (k: string): k is EntitlementKey => (ENTITLEMENT_KEYS as string[]).includes(k);
 
-/** The first plan on the ladder that includes the feature. */
-export function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
+/** The first plan on the ladder that includes the feature (a level key: at least `want`). */
+export function firstPlan(
+  key: EntitlementKey,
+  want?: string,
+): { id: string; name: string } | undefined {
   const def = entitlementDef(key);
   for (const id of ENTITLEMENT_PRESETS) {
     if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     const value = def.presets[id];
-    const on = def.kind === 'flag' || def.kind === 'limit' ? entitledValue(key, value) : !!value;
+    const on =
+      def.kind === 'list' || (def.kind === 'level' && want === undefined)
+        ? !!value
+        : entitledValue(key, value, want);
     if (on) return { id, name: PRESET_LABEL[id] };
   }
   return undefined;

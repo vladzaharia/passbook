@@ -2,11 +2,11 @@ package im.plrs.passbook.reader;
 
 import android.app.Activity;
 import android.view.Gravity;
-import android.widget.ImageView;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The PassBook / SCANNER left-aligned stacked lockup above a dialog title; the drawable swaps with the night qualifier. */
+/** The PassBook SCANNER lockup above a dialog title: the row from 336 dp of header width, else the left-aligned stack; the drawables swap with the night qualifier. */
 final class LockupHeader {
     private LockupHeader() {}
 
@@ -16,11 +16,8 @@ final class LockupHeader {
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, pad, pad, (int) (8 * density));
-        ImageView lockup = new ImageView(activity);
-        lockup.setImageResource(R.drawable.lockup_scanner_left);
-        lockup.setAdjustViewBounds(true);
-        lockup.setContentDescription("PassBook Scanner");
-        lockup.setLayoutParams(new LinearLayout.LayoutParams((int) (143.75f * density), (int) (49.4f * density)));
+        LockupView lockup = new LockupView(activity);
+        lockup.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.addView(lockup);
         TextView heading = new TextView(activity);
         heading.setText(title);

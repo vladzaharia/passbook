@@ -219,6 +219,8 @@ export async function signInStaff(
     scanner,
     { id: staff.id, authEpoch: staff.authEpoch },
     bound && sessionEpoch ? { id: bound.id, configEpoch: sessionEpoch.config } : undefined,
+    // A Manager's PIN alone signs in at door authority; their PIN again raises it.
+    !staffId && staff.role === 'manager',
   ).catch(async (error: unknown) => {
     throw await scannerRefusal(ctx, actor, error);
   });
