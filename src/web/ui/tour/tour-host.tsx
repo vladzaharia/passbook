@@ -35,6 +35,7 @@ import {
   useSetTourProgress,
   useTourProgress,
 } from './progress.ts';
+import { useHeldOrg } from './use-held-org.ts';
 
 export interface TourRequest {
   tourId: string;
@@ -140,10 +141,7 @@ export function TourHost({ children }: { children: ReactNode }) {
   const inOrg = scope?.kind === 'org' && Boolean(membership);
   const row = progress[WELCOME_TOUR];
   const orgId = scope?.kind === 'org' ? scope.orgId : null;
-  // The legacy template links redirect through a page with no scope; a running lesson rides it out.
-  const heldOrg = useRef<string | null>(null);
-  if (orgId || !lesson) heldOrg.current = orgId;
-  const lessonOrgId = orgId ?? heldOrg.current;
+  const lessonOrgId = useHeldOrg(orgId, Boolean(scope), Boolean(lesson));
   const caps = membership?.capabilities;
   const where = useMemo(
     () => ({ kind: orgId ? ('org' as const) : ('platform' as const), caps: caps ?? [] }),

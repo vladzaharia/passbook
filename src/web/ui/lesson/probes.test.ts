@@ -201,12 +201,37 @@ describe('watchDom', () => {
     const stop = watchDom({ onClick, onChange: vi.fn() });
     document
       .querySelector('[data-tour="plain"]')
-      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     expect(onClick).not.toHaveBeenCalled();
     document
       .querySelector('[data-tour="pick"]')
-      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     expect(onClick).toHaveBeenCalledWith('pick');
+    stop();
+  });
+
+  it('ignores a pointer down that is not the primary button', () => {
+    html('<button role="combobox" data-tour="pick">Pick</button>');
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    document
+      .querySelector('[data-tour="pick"]')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 2 }));
+    expect(onClick).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('ignores a pointer down on a disabled select trigger', () => {
+    html(
+      '<button role="combobox" data-tour="a" disabled>A</button><button role="combobox" data-tour="b" aria-disabled="true">B</button>',
+    );
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    for (const id of ['a', 'b'])
+      document
+        .querySelector(`[data-tour="${id}"]`)
+        ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(onClick).not.toHaveBeenCalled();
     stop();
   });
 
