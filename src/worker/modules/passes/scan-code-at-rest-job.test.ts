@@ -1,5 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { expect, it, vi } from 'vitest';
 import { stagePendingCredentialTransfer } from '../../../../test/helpers/credential-transfer.ts';
 import { stageLegacyScanCode } from '../../../../test/helpers/legacy-scan-code.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -11,8 +10,6 @@ import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
 import { AT_REST_DONE, convertScanCodesAtRest } from './scan-code-at-rest-job.ts';
-
-afterEach(() => setAtRest());
 
 // The test database outlives a test: codes stay unique across them.
 let n = 0;
@@ -80,7 +77,6 @@ it('moves a legacy row to its digest and seal and takes the code out of the stor
   const code = (await codeOf(kit.env.DB, pass.id)) as string;
   expect(code).toMatch(/^[A-Z2-7]{26}$/);
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
   const info = vi.spyOn(ctx.log, 'info');
 
   await convert();
@@ -114,7 +110,6 @@ it('is a no-op on a rerun', async () => {
   const { kit, make, ctx, convert, setDone } = await setup();
   const pass = await make();
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
   await convert();
   const first1 = await all(kit.env.DB, 'SELECT * FROM passes WHERE id = ?', [pass.id]);
   const info = vi.spyOn(ctx.log, 'info');
@@ -152,7 +147,6 @@ it('rewrites an older version that carries a rotated-away code', async () => {
     ],
   );
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
 
   await convert();
 
@@ -181,7 +175,6 @@ it('removes captured mail that carries the code in any letter case', async () =>
   await insert('mail-clean', pass.id, '<p>hello</p>', 'hello');
   await insert('mail-other', other.id, `<p>${code}</p>`, 'x');
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
 
   await convert();
 
@@ -200,7 +193,6 @@ it('converts a row whose columns are otherwise empty', async () => {
     [pass.id],
   );
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
   await convert();
   expect(await codeOf(kit.env.DB, pass.id)).toMatch(/^[0-9a-f]{64}$/);
   expect(await flag(AT_REST_DONE)).toEqual({ value: 'true' });
@@ -218,7 +210,6 @@ it('skips a pending transfer and leaves the done flag unset', async () => {
     now: 1,
   });
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
 
   await convert();
 
@@ -231,7 +222,6 @@ it('waits for the key backfill before it sets the done flag', async () => {
   const { kit, make, ctx, convert, flag, setDone } = await setup();
   await make();
   await run(kit.env.DB, "DELETE FROM settings WHERE scope = 'system' AND key = ?", [BACKFILL_DONE]);
-  setAtRest({ redact: true });
   const warn = vi.spyOn(ctx.log, 'warn');
 
   await convert();
@@ -252,21 +242,9 @@ it('treats a column that already holds 64 hex as converted', async () => {
   const digest = await sha256Hex('anything');
   await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [digest, pass.id]);
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
   await convert();
   expect(await codeOf(kit.env.DB, pass.id)).toBe(digest);
   expect(await flag(AT_REST_DONE)).toEqual({ value: 'true' });
-});
-
-it('does nothing while redaction is off', async () => {
-  const { kit, make, convert, flag, setDone } = await setup();
-  const pass = await make();
-  const code = await codeOf(kit.env.DB, pass.id);
-  await setDone(BACKFILL_DONE);
-  setAtRest({ redact: false });
-  await convert();
-  expect(await codeOf(kit.env.DB, pass.id)).toBe(code);
-  expect(await flag(AT_REST_DONE)).toBeNull();
 });
 
 it('skips a pass that fails to move, logs it by id and converts the rest', async () => {
@@ -280,7 +258,6 @@ it('skips a pass that fails to move, logs it by id and converts the rest', async
      BEGIN SELECT RAISE(ABORT, 'poisoned'); END`,
   );
   await setDone(BACKFILL_DONE);
-  setAtRest({ redact: true });
   const warn = vi.spyOn(ctx.log, 'error');
   const info = vi.spyOn(ctx.log, 'info');
   try {

@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { run } from '../../platform/db.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf } from '../passes/scan-code-test-fixtures.ts';
+import { codeToolsOf } from '../passes/scan-code-test-fixtures.ts';
 import {
   mock,
   publishRelease,
@@ -17,13 +16,12 @@ import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { codeSource } from './scan-code-wallet-test-fixtures.ts';
 
 afterEach(() => {
-  setAtRest();
   for (const undo of restore.splice(0)) undo();
 });
 
-async function googleFixture(state: (typeof AT_REST_STATES)[number]) {
+async function googleFixture() {
   routeFetchToMock();
-  const source = await codeSource(() => setAtRest({ redact: state.redact }), (await testEnv()).DB);
+  const source = await codeSource((await testEnv()).DB);
   const f = await setupWalletOfferKit({
     google: 'configured',
     samsung: 'absent',
@@ -41,9 +39,9 @@ async function googleFixture(state: (typeof AT_REST_STATES)[number]) {
   return f;
 }
 
-describe.each(AT_REST_STATES)('Google wallet object, $name', (state) => {
+describe('Google wallet object', () => {
   it('is built from the opened pass: the code goes out and the placeholder never does', async () => {
-    const f = await googleFixture(state);
+    const f = await googleFixture();
     const code = await codeToolsOf(f.kit).realCode(f.pass.id);
     await issueWalletOffer(f.kit.ctx, await tokenOf(f), 'google');
     const sent = JSON.stringify(mock.requests.map((r) => r.body ?? null));
@@ -54,7 +52,7 @@ describe.each(AT_REST_STATES)('Google wallet object, $name', (state) => {
 
 describe('Google wallet object without the sealed code', () => {
   it('sends no object request and answers unavailable', async () => {
-    const f = await googleFixture({ name: 'redact on', redact: true });
+    const f = await googleFixture();
     const token = await tokenOf(f);
     await codeToolsOf(f.kit).setColumn(f.pass.id, null);
     mock.reset();
@@ -66,7 +64,7 @@ describe('Google wallet object without the sealed code', () => {
   });
 
   it('sends no object request when the seal row is gone and the column holds the digest', async () => {
-    const f = await googleFixture({ name: 'redact on', redact: true });
+    const f = await googleFixture();
     const token = await tokenOf(f);
     await codeToolsOf(f.kit).dropSeal(f.pass.id);
     mock.reset();

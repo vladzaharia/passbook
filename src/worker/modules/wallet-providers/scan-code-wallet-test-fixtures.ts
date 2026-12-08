@@ -42,11 +42,8 @@ function codeTemplate(id: string): TestTemplate {
   return { resolved, registry };
 }
 
-/** A reviewed Apple source whose pass is made after `setSwitches` sets the scan-code switches (the test resets them). */
-export async function codeSource(
-  setSwitches: () => void,
-  db: D1Database,
-): Promise<{
+/** A reviewed Apple source with a pass made on it. */
+export async function codeSource(db: D1Database): Promise<{
   kit: Kit;
   apple: Awaited<ReturnType<typeof approveAppleRelease>>;
   pass: Awaited<ReturnType<Kit['pass']>>;
@@ -54,7 +51,6 @@ export async function codeSource(
   const kit = await setupKit({ db, template: codeTemplate });
   kit.env.KEK_V1 = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
   const apple = await approveAppleRelease(kit);
-  setSwitches();
   const pass = await kit.pass({});
   return { kit, apple, pass };
 }

@@ -113,7 +113,6 @@ vi.mock('./samsung.ts', () => ({
   },
 }));
 
-let setAtRest: typeof import('../../../../test/helpers/at-rest.ts').setAtRest;
 let GoogleWalletError: typeof googleErrors.GoogleWalletError;
 let WalletRuntimeError: typeof runtimeModule.WalletRuntimeError;
 let runWalletProviderOperation: typeof operationModule.runWalletProviderOperation;
@@ -122,8 +121,6 @@ let finishWalletProviderRetirement: typeof retirementModule.finishWalletProvider
 beforeAll(async () => {
   // Dynamic imports after clearing setup's module cache make the mock boundaries effective.
   vi.resetModules();
-  // The switch must belong to the same module instance the operation imports.
-  ({ setAtRest } = await import('../../../../test/helpers/at-rest.ts'));
   ({ GoogleWalletError } = await import('./google-errors.ts'));
   ({ WalletRuntimeError } = await import('./runtime.ts'));
   ({ runWalletProviderOperation } = await import('./sync-operation.ts'));
@@ -465,7 +462,6 @@ describe('wallet provider operation fences', () => {
   });
 
   it('answers unavailable and retryable when the stored pass holds the placeholder and the seal is gone', async () => {
-    setAtRest({ redact: true });
     try {
       mocks.pass.mockResolvedValue({
         id: 'pass-1',
@@ -487,7 +483,6 @@ describe('wallet provider operation fences', () => {
       });
       expect(mocks.render).not.toHaveBeenCalled();
     } finally {
-      setAtRest();
     }
   });
 

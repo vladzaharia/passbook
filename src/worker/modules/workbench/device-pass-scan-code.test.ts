@@ -1,11 +1,9 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DevicePassResponseSchema } from '../../../shared/contracts/device-passes.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { AT_REST_STATES } from '../passes/scan-code-test-fixtures.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { type DevicePassKit, devicePassKit } from './device-pass-test-fixtures.ts';
 
@@ -14,7 +12,6 @@ beforeAll(async () => {
   t = await devicePassKit();
 });
 afterAll(() => t.unstub());
-afterEach(() => setAtRest());
 
 async function built(passId: string, headers: Record<string, string>) {
   const res = await t.api('POST', '/developer/device-passes', headers, { passId });
@@ -30,16 +27,15 @@ const messages = (json: { barcode?: { message: string }; barcodes?: { message: s
   ...(json.barcodes ?? []).map((b) => b.message),
 ];
 
-describe.each(AT_REST_STATES)('the device pass file, $name', ({ redact }) => {
+describe('the device pass file', () => {
   it('carries the real code in its barcodes and never the placeholder', async () => {
-    setAtRest({ redact });
     const d = await t.developer();
     const stored = await first<{ pass_json: string }>(
       t.kit.env.DB,
       'SELECT pass_json FROM pass_versions WHERE pass_id = ? ORDER BY version DESC LIMIT 1',
       [d.passId],
     );
-    expect((stored?.pass_json ?? '').includes(SCAN_CODE_SENTINEL)).toBe(redact);
+    expect((stored?.pass_json ?? '').includes(SCAN_CODE_SENTINEL)).toBe(true);
     const ctx = createServiceContext(t.kit.env, { clock: t.kit.clock });
     const pass = await getPass(t.kit.env.DB, d.passId);
     if (!pass) throw new Error('Missing pass');
@@ -50,8 +46,6 @@ describe.each(AT_REST_STATES)('the device pass file, $name', ({ redact }) => {
   });
 
   it('is not built while the sealed code is missing', async () => {
-    if (!redact) return;
-    setAtRest({ redact });
     const d = await t.developer();
     const created = await t.api('POST', '/developer/device-passes', d.browser, {
       passId: d.passId,
@@ -66,8 +60,6 @@ describe.each(AT_REST_STATES)('the device pass file, $name', ({ redact }) => {
   });
 
   it('is not built when the seal row is gone and the column holds the digest', async () => {
-    if (!redact) return;
-    setAtRest({ redact });
     const d = await t.developer();
     const created = await t.api('POST', '/developer/device-passes', d.browser, {
       passId: d.passId,

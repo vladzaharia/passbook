@@ -44,24 +44,6 @@ describe('check-scan-code', () => {
     ).toEqual([]);
   });
 
-  it('refuses the at-rest test switch in any non-test file, even a reviewed caller', () => {
-    const caller = 'src/worker/modules/passes/create-row.ts';
-    for (const text of [
-      "import { setAtRestForTests } from './scan-code-at-rest.ts';",
-      "import { setAtRestForTests as flip } from './scan-code-at-rest.ts';",
-      "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
-    ]) {
-      expect(scanCodeViolations(OUTSIDE, text), text).toHaveLength(1);
-      expect(scanCodeViolations(caller, text), text).toHaveLength(1);
-    }
-    expect(
-      scanCodeViolations(
-        'src/worker/modules/passes/x.test.ts',
-        "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
-      ),
-    ).toEqual([]);
-  });
-
   it('refuses the practice mirror, which takes its not-found code from the seam helper', () => {
     expect(
       scanCodeViolations('src/worker/modules/scan/practice-mirror.ts', 'newScanCode(ctx);'),

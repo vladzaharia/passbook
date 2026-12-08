@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { rosterHash } from '../../../web/scan/offline/hash.ts';
 import { first } from '../../platform/db.ts';
@@ -15,11 +14,6 @@ import { LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
 import { passSecretSpellings } from './projection-privacy.ts';
 import { tagScanFixture } from './tags-scan-test-fixtures.ts';
 
-const STATES = [
-  ['redact off', { redact: false }],
-  ['switches on', { redact: true }],
-] as const;
-
 const display = createDisplayFixture();
 let tags: Awaited<ReturnType<typeof tagScanFixture>>;
 
@@ -28,13 +22,11 @@ beforeAll(async () => {
   tags = await tagScanFixture();
 });
 afterEach(() => {
-  setAtRest();
   actKit.clock.set(TEST_NOW);
 });
 
-describe.each(STATES)('scanner flows with %s', (_name, state) => {
+describe('scanner flows', () => {
   it('a New code puts the old roster hash in the delta as voided, and lists the new one', async () => {
-    setAtRest(state);
     const tpl = await ticketTemplate();
     const pass = await actKit.scanPass(tpl);
     const oldCode = pass.scanCode ?? '';
@@ -63,7 +55,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
   });
 
   it('binds a tag by the pass code and by no stored form of it', async () => {
-    setAtRest(state);
     const s = await tags.desk();
     const { pass, card } = await tags.pass();
     const code = card.code;
@@ -84,7 +75,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
   ])(
     'shows neither the code, its digest nor the placeholder on a value result with %s',
     async (_label, moves) => {
-      setAtRest(state);
       const base = actKit.template.passJson as { generic?: Record<string, unknown> };
       const tplId = await actKit.scanTemplate(
         'Value display',
@@ -150,7 +140,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
   );
 
   it('shows neither the code, its digest nor the placeholder on the display', () => {
-    setAtRest(state);
     const found = display.fixture();
     const digest = `d${'0'.repeat(63)}`;
     const json = found.passJson as unknown as {
@@ -169,7 +158,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
   });
 
   it('lists the placeholder and the column value among the pass secrets', () => {
-    setAtRest(state);
     const found = display.fixture();
     found.pass.scanCodeDigest = 'column-value';
     const spellings = passSecretSpellings(found);

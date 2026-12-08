@@ -5,7 +5,6 @@ import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { passQuadText } from '../quad-codes/pass-text.ts';
 import { readScanCodeSeal, readScanCodeSeals } from './repo-scan-code-seal.ts';
 import {
-  atRest,
   hasGuestSentinel,
   hasQuadSentinel,
   openGuestJson,
@@ -66,8 +65,7 @@ export function assertCodeForSentinel(stored: object, code: string | null): void
 }
 
 /**
- * A stored pass.json with the scan code in place, for a surface that shows it. While the stored JSON holds
- * the code itself it is returned as read, with no further read. `code` is the pass's already opened code
+ * A stored pass.json with the scan code in place, for a surface that shows it. `code` is the pass's already opened code
  * (`undefined` to open it here). A pass whose code cannot be opened answers `SCAN_CODE_SEAL_MISSING`.
  */
 export async function openStored(
@@ -77,10 +75,8 @@ export async function openStored(
   code?: string | null,
 ): Promise<PassJson> {
   const withGuest = await openGuest(ctx, pass, stored);
-  const needsCode = atRest.redact || hasQuadSentinel(withGuest);
-  const opened = !needsCode ? null : code === undefined ? await scanCodeOf(ctx, pass) : code;
+  const opened = code === undefined ? await scanCodeOf(ctx, pass) : code;
   const withQuad = await openQuad(ctx, pass, withGuest, opened);
-  if (!atRest.redact) return withQuad;
   assertCodeForSentinel(withQuad, opened);
   return opened === null ? withQuad : openPassJson(withQuad as StoredPassJson, opened);
 }
@@ -135,10 +131,10 @@ export async function openStoredPassJson(
   return openStored(ctx, pass, readStoredPassJson(raw));
 }
 
-/** The JSON with the code's place left empty while the stored JSON holds the placeholder; unchanged otherwise. */
+/** The JSON with the code's place left empty */
 export function stripStored<T extends PassJson>(json: T): T {
   const bare = stripQuadJson(stripGuestJson(json));
-  return atRest.redact ? (stripScanCode(bare) as T) : bare;
+  return stripScanCode(bare) as T;
 }
 
 /** A stored pass.json with the code's place left empty, for a surface that never shows it. */

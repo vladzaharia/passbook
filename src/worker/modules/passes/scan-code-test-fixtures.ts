@@ -72,12 +72,6 @@ export async function setupCodeKit(options: { inField?: boolean } = {}) {
   return { kit, release, make };
 }
 
-/** The four settings of the two scan-code switches. */
-export const AT_REST_STATES = [
-  { name: 'redact off', redact: false },
-  { name: 'redact on', redact: true },
-] as const;
-
 /** Reads of a made pass for a test: its stored JSON, its real code from the seal, and the pass row. */
 export function codeToolsOf(kit: Kit) {
   const passOf = async (id: string) => {

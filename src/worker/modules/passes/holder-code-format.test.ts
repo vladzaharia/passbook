@@ -1,11 +1,10 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { holderLiveCode } from './holder-code.ts';
 import type { Kit } from './pass-test-fixtures.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
-import { AT_REST_STATES, codeToolsOf, setupCodeKit } from './scan-code-test-fixtures.ts';
+import { codeToolsOf, setupCodeKit } from './scan-code-test-fixtures.ts';
 
 let kit: Kit;
 let make: Awaited<ReturnType<typeof setupCodeKit>>['make'];
@@ -14,13 +13,11 @@ beforeAll(async () => {
   ({ kit, make } = await setupCodeKit());
   tools = codeToolsOf(kit);
 });
-afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('the live code format, $name', ({ redact }) => {
+describe('the live code format', () => {
   it('draws a PDF417 pass as PDF417 and not as the QR fallback', async () => {
-    setAtRest({ redact });
     const { id } = await make();
-    expect((await tools.storedJson(id)).includes(SCAN_CODE_SENTINEL)).toBe(redact);
+    expect((await tools.storedJson(id)).includes(SCAN_CODE_SENTINEL)).toBe(true);
     await startRolling(kit, await tools.passOf(id));
     const setFormat = (format: string) =>
       run(

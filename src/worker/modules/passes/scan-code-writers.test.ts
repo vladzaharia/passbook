@@ -1,5 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -22,10 +21,6 @@ beforeAll(async () => {
   ({ kit, make } = await setupCodeKit());
 });
 
-afterEach(() => {
-  setAtRest();
-});
-
 const codeOf = async (id: string) => {
   const pass = await getPass(kit.env.DB, id);
   if (!pass) throw new Error('Missing pass');
@@ -42,9 +37,7 @@ const storedJson = async (id: string) =>
     )
   )?.pass_json ?? '';
 
-const on = () => {
-  setAtRest({ redact: true });
-};
+const on = () => {};
 
 describe('scan code writers', () => {
   it('create writes a seal that opens to the column value', async () => {
