@@ -261,6 +261,9 @@ export const ScanStaffSchema = z.object({
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
   /** A practice person: Test only, listed to the learner who made them. */
   practice: z.boolean().optional(),
+  /** On a practice person only: when and by whom they were made. */
+  createdAt: TimestampSchema.optional(),
+  createdBy: IdSchema.optional(),
 });
 /** Links a staff row to the PassBook user who has this email. */
 export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });

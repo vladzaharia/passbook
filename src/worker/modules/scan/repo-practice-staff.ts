@@ -10,9 +10,9 @@ export const practiceOwnerOf = (db: D1Database, orgId: string, id: string) =>
 
 /** The one active practice row a learner holds in the org, if any. */
 export const ownPracticeStaffId = (db: D1Database, orgId: string, userId: string) =>
-  first<{ id: string }>(
+  first<{ id: string; created_at: number; created_by: string }>(
     db,
-    'SELECT id FROM scan_staff WHERE org_id = ? AND practice = 1 AND created_by = ? AND disabled_at IS NULL',
+    'SELECT id, created_at, created_by FROM scan_staff WHERE org_id = ? AND practice = 1 AND created_by = ? AND disabled_at IS NULL',
     [orgId, userId],
   );
 

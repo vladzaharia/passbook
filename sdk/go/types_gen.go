@@ -24489,6 +24489,8 @@ type ScanStaff struct {
 	Identify          *bool          `json:"identify,omitempty"`
 	CameraDefault     *string        `json:"cameraDefault,omitempty"`
 	Practice          *bool          `json:"practice,omitempty"`
+	CreatedAt         *int64         `json:"createdAt,omitempty"`
+	CreatedBy         *string        `json:"createdBy,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {

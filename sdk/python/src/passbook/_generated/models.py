@@ -24381,6 +24381,8 @@ class ScanStaff(_Model):
     identify: bool | None = None
     cameraDefault: _Literal["on", "off", None] | str = None
     practice: bool | None = None
+    createdAt: int | None = None
+    createdBy: str | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]

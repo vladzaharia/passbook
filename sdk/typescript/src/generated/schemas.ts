@@ -20980,6 +20980,8 @@ export type ScanStaff = {
   identify?: boolean;
   cameraDefault?: "on" | "off" | null;
   practice?: boolean;
+  createdAt?: number;
+  createdBy?: string;
 };
 
 export type ScanStaffBadgesListResponse = {

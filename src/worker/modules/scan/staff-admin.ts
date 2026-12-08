@@ -142,10 +142,17 @@ async function committedAccount(
   return { ...base, pinLockedToday: false, locked: false, today: 0, lastScan: null };
 }
 
+/** The marks of the learner's own practice row: the flag, when it was made and by whom. */
+const practiceFields = (own: { created_at: number; created_by: string }) => ({
+  practice: true as const,
+  createdAt: own.created_at,
+  createdBy: own.created_by,
+});
+
 /** `practice: true` on the learner's own practice row, read only for the caller's own account. */
 async function practiceFlag(ctx: ServiceContext, authority: StaffAuthority, id: string) {
   const own = await ownPracticeStaffId(ctx.env.DB, authority.orgId, authority.userId);
-  return own?.id === id ? { practice: true as const } : {};
+  return own?.id === id ? practiceFields(own) : {};
 }
 
 /** Overrides each manager granted in the last hour, the window the hourly budget counts. */
@@ -199,7 +206,7 @@ export async function listStaff(
     ? {
         items: result.items.map((i) => ({
           ...i,
-          ...(own?.id === i.id ? { practice: true as const } : {}),
+          ...(own?.id === i.id ? practiceFields(own) : {}),
           badgeState: states?.get(i.id) ?? 'none',
           link: links?.get(i.id) ?? null,
           overridesThisHour: overrides?.get(i.id) ?? 0,
