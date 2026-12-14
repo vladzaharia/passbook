@@ -45,7 +45,7 @@ export async function setOwnPin(
     pin_issued_binding: string | null;
     pin_issue_repeats: number;
   }>();
-  const staff = await getStaff(db, orgId, bound.id);
+  const staff = await getStaff(db, orgId, bound.id, actor.mode);
   if (!state || !staff || staff.authEpoch === undefined)
     throw new ConflictError('Your PIN does not need replacing.', 'STAFF_PIN_RESET_NOT_REQUIRED');
   // The epoch the guard proved, not the re-read one: a role change since then ended this sign-in.

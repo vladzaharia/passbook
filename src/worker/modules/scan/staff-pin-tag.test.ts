@@ -47,7 +47,7 @@ describe('the PIN tag', () => {
     await run(kit.env.DB, 'UPDATE scan_staff SET pin_tag = ? WHERE id = ?', [tag, tagged.id]);
     const ids = async (t: string) =>
       (
-        await pinOnlyCandidatesStatement(kit.env.DB, kit.org.id, t).all<{ id: string }>()
+        await pinOnlyCandidatesStatement(kit.env.DB, kit.org.id, t, 'live').all<{ id: string }>()
       ).results.map((r) => r.id);
     expect(await ids(tag)).toContain(tagged.id);
     expect(await ids(await pinTag(kit.env, kit.org.id, '000000'))).not.toContain(tagged.id);
@@ -232,9 +232,10 @@ describe('the PIN tag', () => {
       pin: '119290',
     });
     const rows = async () => ({
-      named: (await approverStatement(kit.env.DB, kit.org.id, manager.id).all()).results.length,
+      named: (await approverStatement(kit.env.DB, kit.org.id, manager.id, 'live').all()).results
+        .length,
       roster: (
-        await approverStatement(kit.env.DB, kit.org.id, undefined).all<{ id: string }>()
+        await approverStatement(kit.env.DB, kit.org.id, undefined, 'live').all<{ id: string }>()
       ).results.filter((r) => r.id === manager.id).length,
     });
     expect(await rows()).toEqual({ named: 1, roster: 1 });

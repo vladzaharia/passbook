@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, TimestampSchema } from './common.ts';
+import { IdSchema, pageOf, TimestampSchema } from './common.ts';
 import {
   ScanReasonSchema,
   ScanRecordKindSchema,
@@ -55,3 +55,24 @@ export const ScanRecordSchema = z.object({
   identifyId: IdSchema.nullable().optional(),
 });
 export type ScanRecordDto = z.infer<typeof ScanRecordSchema>;
+/** For API keys with `scans:read`: no pass titles, no staff names. */
+export const ScanFeedRowSchema = z.object({
+  id: IdSchema,
+  at: TimestampSchema,
+  passId: IdSchema.nullable(),
+  externalId: z.string().nullable(),
+  templateId: IdSchema.nullable(),
+  eventId: IdSchema.nullable(),
+  actionId: z.string().nullable(),
+  kind: ScanRecordKindSchema.nullable(),
+  outcome: ScanRecordOutcomeSchema,
+  reason: ScanReasonSchema.nullable(),
+  amount: z.number().nullable(),
+  before: z.any().nullable(),
+  after: z.any().nullable(),
+  method: ScanRecordMethodSchema,
+  scannerId: IdSchema.nullable(),
+  scannerName: z.string().nullable(),
+  undoneAt: TimestampSchema.nullable(),
+});
+export const ScanFeedSchema = pageOf(ScanFeedRowSchema);

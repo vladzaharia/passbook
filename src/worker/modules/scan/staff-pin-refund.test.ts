@@ -10,7 +10,7 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { checkPin } from './staff-pin.ts';
 
 let f: Fixtures;
@@ -26,7 +26,7 @@ describe('a verified PIN', () => {
   it('signs in even when the attempt counter cannot be refunded', async () => {
     const person = await makeScanStaff(f, { orgId, pin: '482913' });
     const device = await makeScanner(f, { orgId, settings: { staffSignIn: true } });
-    const staff = await getStaff(f.env.DB, orgId, person.id);
+    const staff = await getStaffAdmin(f.env.DB, orgId, person.id);
     let batches = 0;
     const real = f.env.DB;
     const flaky = new Proxy(real, {

@@ -20,6 +20,7 @@ import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
 import { registerSessionRequirePractice } from './routes-sessions-practice.ts';
 import { registerStaffJoin } from './routes-staff-join.ts';
+import { registerTrainingSetupRoutes } from './routes-training-setup.ts';
 import { joinAdminScanningSession } from './scanning-devices.ts';
 import { captureConsoleSessionCountAuthority } from './scanning-session-dto.ts';
 import { assertWritable } from './scanning-session-fence.ts';
@@ -39,6 +40,8 @@ registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
+/** Declares `orgSso: 'scoped'` itself, so it sits before the session guard like the setup above. */
+registerTrainingSetupRoutes(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
 register(
   scanningSessionsRoutes,

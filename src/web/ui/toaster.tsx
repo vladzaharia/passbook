@@ -34,8 +34,12 @@ export const toast = {
    * Errors stay until dismissed. `title` names what failed ("Could not save"); `action` offers one
    * way on ("Retry").
    */
-  error: (error: unknown, title: string, action?: { label: string; onClick: () => void }) =>
-    later((t) => t.error(error, title, action)),
+  error: (
+    error: unknown,
+    title: string,
+    action?: { label: string; onClick: () => void },
+    id?: string,
+  ) => later((t) => t.error(error, title, action, id)),
   /** A success with one follow-up ("View run"). */
   action: (message: string, action: { label: string; onClick: () => void }) =>
     later((t) => t.action(message, action)),

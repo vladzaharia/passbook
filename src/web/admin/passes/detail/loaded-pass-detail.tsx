@@ -1,13 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
-import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { ChannelStage } from '../../../channel-previews/channel-stage.tsx';
 import { previewSource } from '../../../channel-previews/source.ts';
 import { entityLabel } from '../../../lib/entity-label.ts';
 import { formatDateTime, formatDay } from '../../../lib/format.ts';
 import { useLasting, useMintedOnArrival } from '../../../lib/motion.ts';
-import { sessionQuery } from '../../../lib/session.ts';
 import { PassWallets } from '../../../pass-wallets/pass-wallets.tsx';
 import { useCreated } from '../../../ui/created-callout.tsx';
 import {
@@ -22,15 +19,11 @@ import {
   TabsList,
   TabsTrigger,
   TechnicalDetails,
-  toast,
 } from '../../../ui/index.ts';
 import { ModePill } from '../../../ui/layout/mode-pill.tsx';
 import { OpenInWorkbench } from '../../../ui/layout/open-in-workbench.tsx';
 import { PassChangeIt } from '../../assistant/pass-change-link.tsx';
 import { useDraftPreview, useTemplate } from '../../templates/api.ts';
-import { usePassActions } from '../api.ts';
-import { reportEmailError } from '../email-outcome.ts';
-import { newKey } from '../format.ts';
 import { usePassActionRunner } from '../pass-actions.tsx';
 import { usePassForeign } from '../pass-foreign.ts';
 import { PassPreview, PassPreviewPanel } from '../pass-preview.tsx';
@@ -51,6 +44,7 @@ import { PassHold } from './pass-hold.tsx';
 import { PassTabs } from './pass-tabs.tsx';
 import { StageBuddy } from './stage-buddy.tsx';
 import { useStageMotion } from './stage-state.ts';
+import { useResendCreated } from './use-resend-created.ts';
 
 const devices = (n: number) =>
   n === 0 ? 'Not in a Wallet yet' : `On ${n} ${n === 1 ? 'device' : 'devices'}`;
@@ -88,7 +82,6 @@ export function LoadedPassDetail({
   setSearch: (patch: Partial<Search>) => void;
   canOperate: boolean;
 }) {
-  const client = useQueryClient();
   const minted = useMintedOnArrival(p.id);
   // The deal runs once on a hard load; data-enter then goes, so later mints and settles can play.
   const [deal, setDeal] = useState(() => !minted);
@@ -98,7 +91,6 @@ export function LoadedPassDetail({
   }, []);
   const created = useCreated<{ sent: boolean; first: boolean }>(`pass:${p.id}`);
   const runner = usePassActionRunner(p, p, { canOperate });
-  const actions = usePassActions(p.id);
   const template = useTemplate(p.templateId, p.orgId);
   const picked = search.v !== undefined && search.v !== p.version ? search.v : undefined;
   const version = usePassVersion(p.id, picked);
@@ -114,6 +106,7 @@ export function LoadedPassDetail({
   const motion = useStageMotion(p.version, p.status, minted, removed);
   const foreign = usePassForeign(p);
   const readOnly = foreign || !canOperate;
+  const resend = useResendCreated(p, readOnly, created.dismiss);
   const loadingVersion = picked !== undefined && !version.data;
   const waiting = useLasting(loadingVersion || (draft !== null && draftPreview.isFetching));
   const source =
@@ -252,29 +245,7 @@ export function LoadedPassDetail({
                   canOperate={canOperate}
                   canEdit={!readOnly}
                   onDismiss={created.dismiss}
-                  onSend={() => {
-                    if (readOnly) return;
-                    const before = client.getQueryData<SessionResponse>(sessionQuery.queryKey);
-                    if (!before?.authenticated) return;
-                    const userId = before.user.id;
-                    void actions.resendEmail
-                      .mutateAsync({ key: newKey() })
-                      .then(() => {
-                        const current = client.getQueryData<SessionResponse>(sessionQuery.queryKey);
-                        if (!current?.authenticated || current.user.id !== userId) return;
-                        toast.info(`Email queued to ${p.holderEmail}`);
-                        const afterToast = client.getQueryData<SessionResponse>(
-                          sessionQuery.queryKey,
-                        );
-                        if (!afterToast?.authenticated || afterToast.user.id !== userId) return;
-                        created.dismiss();
-                      })
-                      .catch((error: unknown) => {
-                        const current = client.getQueryData<SessionResponse>(sessionQuery.queryKey);
-                        if (!current?.authenticated || current.user.id !== userId) return;
-                        reportEmailError(error);
-                      });
-                  }}
+                  onSend={resend}
                 />
               ) : null}
               <PassWarnings pass={p} />
@@ -307,7 +278,13 @@ export function LoadedPassDetail({
                 ['activity', 'Activity'],
               ] as const
             ).map(([value, label]) => (
-              <TabsTrigger key={value} value={value}>
+              <TabsTrigger
+                key={value}
+                value={value}
+                data-tour={
+                  /* check-tours: 'pass-tab-fields' 'pass-tab-devices' 'pass-tab-sync' */ `pass-tab-${value}`
+                }
+              >
                 {label}
               </TabsTrigger>
             ))}

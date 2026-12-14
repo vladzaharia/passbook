@@ -9,6 +9,8 @@ export interface ViewExtras {
   /** The current control in the UI's own words, read from the page. */
   control: string | null;
   made: readonly LessonMadeView[];
+  /** The server refused this step's marks. */
+  failed: boolean;
   upNext: { id: string; title: string } | null;
 }
 
@@ -59,6 +61,7 @@ export function toView(
           }
         : null,
     made: extras.made,
+    failed: extras.failed,
     upNext: extras.upNext,
   };
 }

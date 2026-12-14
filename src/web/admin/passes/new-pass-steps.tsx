@@ -50,6 +50,7 @@ function TileGrid({
       <div
         role="radiogroup"
         aria-label={label}
+        data-tour={label === 'Template' ? 'np-template' : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? id : undefined}
         className={className ?? TILE_GRID}

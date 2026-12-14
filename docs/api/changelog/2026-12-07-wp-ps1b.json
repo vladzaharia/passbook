@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan-staff/{id}/link 200.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.deleteScanStaffByIdLink",
+      "op": "DELETE /api/v1/scan-staff/{id}/link",
+      "change": "200.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "GET /api/v1/scan-staff/{id} 200.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffById",
+      "op": "GET /api/v1/scan-staff/{id}",
+      "change": "200.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "POST /api/v1/scan-staff body.practice: optional input field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "body.practice: optional input field added",
+      "note": "Create accepts practice (Test only, one per learner); staff answers carry practice: true on the learner's own practice row."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "200.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    },
+    {
+      "key": "PUT /api/v1/scan-staff/{id}/link 200.practice: field added",
+      "class": "additive",
+      "operationId": "scan-staff.putScanStaffByIdLink",
+      "op": "PUT /api/v1/scan-staff/{id}/link",
+      "change": "200.practice: field added",
+      "note": "Staff answers carry practice: true on the learner's own practice row, which only that learner sees in Test."
+    }
+  ]
+}

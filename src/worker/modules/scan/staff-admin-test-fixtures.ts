@@ -27,7 +27,7 @@ import { createServiceContext, type ServiceContext } from '../../platform/servic
 import { createSessionStore } from '../auth/sessions.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import {
   extendStaffAdminSession,
   insertStaffActivityScan,
@@ -154,7 +154,7 @@ export function setupStaffAdminTestKit() {
   }
 
   async function pinAttempt(staffId: string, pin: string, scannerId: string, org = orgId) {
-    const staff = await getStaff(env.DB, org, staffId);
+    const staff = await getStaffAdmin(env.DB, org, staffId);
     return checkPin(createServiceContext(env, { clock }), {
       scannerId,
       orgId: org,

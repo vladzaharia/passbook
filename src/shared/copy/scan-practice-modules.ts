@@ -159,7 +159,7 @@ export const MODULE_REASON_COPY: Record<SetupSignal, string> = {
   livecode_in_use: `${LIVE_CODE_COPY.name} on {n} templates`,
   marquee_paired: `{n} ${DEVICE_TYPE_COPY.names.customer} screens paired`,
   lobby_paired: '{n} Lobby screens paired',
-  operator_paired: '{n} Operators paired',
+  operator_paired: `{n} ${DEVICE_TYPE_COPY.names.operator}s paired`,
   managers_set: '{n} managers',
   tags_linked: '{n} tags linked',
   guest_codes: 'Guest codes in use',

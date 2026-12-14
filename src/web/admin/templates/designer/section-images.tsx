@@ -102,6 +102,8 @@ function SlotDrop({ slot }: { slot: string }) {
       warning={soft}
       onFile={(f) => void take(f)}
       action={current ? 'Replace' : 'Add'}
+      /* the row's data-tour={'dz-image-logo-slot'}, passed as tour */
+      tour={slot === 'logo' ? 'dz-image-logo-slot' : undefined}
       trailing={
         <>
           {part && orgImage ? (

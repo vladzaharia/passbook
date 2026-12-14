@@ -48,7 +48,7 @@ export async function loadOverride(
     (row.needs === 'desk' && !deskOk)
   )
     throw invalid();
-  const staff = await getStaff(ctx.env.DB, actor.orgId, row.approverStaffId);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, row.approverStaffId, actor.mode);
   if (
     !staff ||
     staff.disabledAt !== null ||

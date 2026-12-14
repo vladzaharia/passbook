@@ -7,7 +7,7 @@ import { ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { resetStaffPin } from './staff-admin.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
 
@@ -95,7 +95,7 @@ describe('staff PIN reset for a badge holder', () => {
     return { ctx, auth, authority };
   }
   const observe = async (staffId: string) => {
-    const row = await getStaff(b.db, b.kit.org.id, staffId);
+    const row = await getStaffAdmin(b.db, b.kit.org.id, staffId);
     if (!row) throw new Error('Staff fixture missing');
     return row;
   };

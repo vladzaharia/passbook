@@ -5,7 +5,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { beforeStatement } from './batch-interceptor-test-support.ts';
 import { RACE_STAFF_STARTS } from './race-tags.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { listStaff, updateStaff } from './staff-admin.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { key, codeOf as scanCodeOf, setupScanKit } from './test-kit.ts';
@@ -276,7 +276,7 @@ describe('mode-specific staff activity and device PIN locks', () => {
     expect(result).toMatchObject({ status: 409, code: 'SCAN_STAFF_CHANGED' });
     const manage = await tenantAuthorityOf(kit.ctx, session, kit.org.id, 'scanning:manage');
     if (manage.kind !== 'session') throw new Error('Expected session authority');
-    const observed = await getStaff(kit.env.DB, kit.org.id, person.id);
+    const observed = await getStaffAdmin(kit.env.DB, kit.org.id, person.id);
     if (!observed) throw new Error('Missing staff');
     // The edit committed; an activity read that cannot be verified never fails it. The answer is the
     // plain account, with no activity.

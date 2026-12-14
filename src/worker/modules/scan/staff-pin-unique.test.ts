@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { createStaff, resetStaffPin } from './staff-admin.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 
@@ -42,7 +42,7 @@ describe('PINs are unique among active staff', () => {
     const person = await makeScanStaff(f, { orgId, pin: '808080' });
     const ctx = ctxDrawing(['707070', '808080', '909090']);
     const { auth, authority } = await kit.serviceAuthority(ctx);
-    const observed = await getStaff(env.DB, orgId, person.id);
+    const observed = await getStaffAdmin(env.DB, orgId, person.id);
     if (!observed) throw new Error('Staff fixture missing');
     const reset = await resetStaffPin(ctx, auth, authority, observed);
     expect(reset.pin).toBe('909090');

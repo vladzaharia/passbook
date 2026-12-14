@@ -57,7 +57,7 @@ function counted() {
 
 it('stays inside the bind limits with every actor part at once', async () => {
   const { staff, s, event } = await full();
-  const read = await readUndo(kit.env.DB, kit.org.id, s.actor.actorKey, key(), s.targetId);
+  const read = await readUndo(kit.env.DB, kit.org.id, s.actor.actorKey, key(), s.targetId, 'live');
   const plan = await planUndo(s.actor, read);
   const g = undoGrant({
     ctx: kit.ctx,

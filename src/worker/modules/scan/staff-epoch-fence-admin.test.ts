@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanner, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { getScanner } from './repo-device.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { boundStaff } from './staff-binding.ts';
 
@@ -29,7 +29,7 @@ async function signedInDevice() {
 async function stillBound(scannerId: string, staffId: string) {
   const ctx = createServiceContext(env, { clock: kit.clock });
   const scanner = await getScanner(env.DB, scannerId);
-  const staff = await getStaff(env.DB, orgId, staffId);
+  const staff = await getStaffAdmin(env.DB, orgId, staffId);
   if (!scanner) throw new Error('no scanner');
   return (await boundStaff(ctx, scanner, staff)) !== null;
 }

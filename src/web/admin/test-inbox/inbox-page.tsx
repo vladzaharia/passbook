@@ -134,6 +134,7 @@ export function InboxPage({
                         to="/admin/test-inbox"
                         search={{ email: m.id, orgId }}
                         aria-label={`Open ${m.subject}`}
+                        data-tour="ti-row"
                       >
                         {m.subject}
                       </RowLink>

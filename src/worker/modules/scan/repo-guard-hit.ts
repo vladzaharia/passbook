@@ -2,6 +2,7 @@ import { stmt } from '../../platform/db.ts';
 import { HAS_SCREENS_SQL } from './repo-device.ts';
 import { ADMIT_IDS, usable } from './repo-guard.ts';
 import { COLUMNS as STAFF_COLUMNS } from './repo-staff.ts';
+import { staffUsableAs } from './staff-usable.ts';
 
 /** The one statement a guard-cache hit revalidates with, plus the staff row when the staff binding matters. */
 export function hitStatements(
@@ -39,7 +40,8 @@ export function hitStatements(
           stmt(
             db,
             `SELECT ${STAFF_COLUMNS} FROM scan_staff
-               WHERE id = (SELECT staff_id FROM scanners WHERE id = ?1) AND org_id = ?2`,
+               WHERE id = (SELECT staff_id FROM scanners WHERE id = ?1) AND org_id = ?2
+                 AND ${staffUsableAs('(SELECT mode FROM scanners WHERE id = ?1)', '', '?1')}`,
             [scannerId, orgId],
           ),
         ]

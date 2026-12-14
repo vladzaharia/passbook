@@ -88,6 +88,7 @@ export function EmailChips({ chips, onChange, draft, onDraft, error, refused }: 
         spellCheck={false}
         data-autofocus
         data-draft
+        data-tour="mb-email"
         value={draft}
         placeholder={chips.length ? '' : 'name@example.com'}
         onChange={(event) => {

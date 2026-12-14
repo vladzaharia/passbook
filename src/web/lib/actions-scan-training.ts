@@ -8,5 +8,10 @@ export const SCAN_TRAINING_ACTIONS = {
     icon: GraduationCap,
     tone: 'info',
   },
+  'scanning.training_setup_saved': {
+    label: 'Staff training setup saved',
+    icon: GraduationCap,
+    tone: 'info',
+  },
   'scan_staff.training_reset': { label: 'Staff practice reset', icon: GraduationCap, tone: 'info' },
 } as const;

@@ -1,6 +1,7 @@
 import type { AssuranceLevel, BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 export type OverrideState = 'open' | 'pin' | 'granted' | 'used';
 
@@ -131,7 +132,7 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
        (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind, request_hash, summary_hash,
         binding_hash, receipt, summary, needs, state, created_at, expires_at)
      SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?
-     FROM scan_staff s WHERE s.id = ? AND s.org_id = ? AND s.disabled_at IS NULL`,
+     FROM scan_staff s WHERE s.id = ? AND s.org_id = ? AND s.disabled_at IS NULL AND ${staffUsableSql(o.mode, 's')}`,
     [
       o.id,
       o.orgId,

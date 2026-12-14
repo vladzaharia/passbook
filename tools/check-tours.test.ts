@@ -60,6 +60,24 @@ describe('check-tours lesson rules', () => {
     ]);
   });
 
+  it('lets only an outside step name a scanner id, and only a blocked chapter a pending one', () => {
+    const scan = { ...env, scanner: new Set(['scan-verdict']), pending: new Set(['call-manager']) };
+    const lint = (l: LessonDefinition) => lintLesson(l, SAMPLE_SOURCE, scan);
+    const on = (target: string, extra: Partial<LessonStep> = {}) =>
+      doStep({ target, check: { clicked: target }, ...extra });
+    expect(lint(withSteps([on('scan-verdict', { in: 'outside' })]))).toEqual([]);
+    expect(lint(withSteps([on('scan-verdict')]))[0]).toContain('"scan-verdict"');
+    expect(lint(withSteps([on('call-manager', { in: 'outside' })]))[0]).toContain('"call-manager"');
+    const blocked = withSteps([on('call-manager', { in: 'outside' })]);
+    const chapter = { ...(blocked.chapters[0] as LessonDefinition['chapters'][number]) };
+    expect(
+      lint({
+        ...blocked,
+        chapters: [{ ...chapter, blockedUntil: 'marker:call-manager-1349' }],
+      }),
+    ).toEqual([]);
+  });
+
   it('refuses a check target no element declares', () => {
     expect(problems(withSteps([doStep({ check: { clicked: 'ghost' } })]))[0]).toContain('"ghost"');
   });

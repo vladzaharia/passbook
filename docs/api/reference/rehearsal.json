@@ -63,5 +63,17 @@
         }
       ]
     }
+  },
+  "rehearsal.getPracticeObserved": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-1e991b640ade",
+          "type": "generic",
+          "state": "draft",
+          "at": 1795570500000
+        }
+      ]
+    }
   }
 }

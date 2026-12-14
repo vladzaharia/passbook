@@ -45,6 +45,15 @@ export const ORG_FIELDS: readonly SettingField[] = [
     schema: O['branding.liveCode'],
   },
   {
+    key: 'rehearsal.title',
+    group: 'Brand',
+    label: 'Rehearsal Guide title',
+    kind: 'text',
+    optional: true,
+    hint: 'Rehearsal Guide',
+    schema: O['rehearsal.title'],
+  },
+  {
     key: 'email.fromName',
     group: 'Pass email',
     label: 'Email From name',

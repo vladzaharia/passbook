@@ -2,6 +2,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import type { z } from 'zod';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { expectBlob } from './api-blob.ts';
 import { ApiError, problemToError } from './errors.ts';
 import { modeHeaders } from './mode.ts';
 import { safeNext } from './redirect.ts';
@@ -18,6 +19,8 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   /** Sent as If-Match for optimistic concurrency. */
   ifMatch?: string;
+  /** The response is a file: a success returns its Blob unread. */
+  blob?: boolean;
 }
 
 export interface ApiClientDeps {
@@ -126,6 +129,10 @@ export function createApiClient(deps: ApiClientDeps) {
         detail: STATE_COPY.network,
       });
     }
+    if (opts.blob && res.ok) {
+      onHeaders?.(res.headers);
+      return res.blob();
+    }
     const data = await readBody(res);
     if (!res.ok) {
       const wait = Number(res.headers.get('retry-after'));
@@ -220,6 +227,10 @@ export function createApiClient(deps: ApiClientDeps) {
       opts: RequestOptions = {},
     ): Promise<z.infer<S>> {
       return parse(schema, await send('DELETE', path, undefined, opts), path);
+    },
+    /** POST that returns a file, such as a PDF. */
+    async postBlob(path: string, body?: unknown, opts: RequestOptions = {}): Promise<Blob> {
+      return expectBlob(await send('POST', path, body, { ...opts, blob: true }), path);
     },
     /** For endpoints that return no body. */
     async delete(path: string, opts: RequestOptions = {}): Promise<void> {

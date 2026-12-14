@@ -53,6 +53,17 @@ export function readFields(root: ParentNode = document): Record<TargetId, FieldS
         : el.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
             'input, select, textarea',
           );
+    if (control instanceof HTMLInputElement && control.type === 'radio') {
+      // A group of native radios reads as the picked tile's label.
+      const picked = el.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      const label = (picked?.closest('label')?.textContent ?? '').trim();
+      out[tourId(el)] = {
+        value: picked ? label || picked.value : '',
+        checked: !!picked,
+        raw: picked?.value ?? '',
+      };
+      continue;
+    }
     if (control) {
       out[tourId(el)] = {
         value: control.value,
@@ -142,8 +153,15 @@ export function watchDom(watch: DomWatch, root: Document = document): () => void
     if (hit) watch.onClick(tourId(hit));
     watch.onChange();
   };
+  // A select opens on pointer down and its list covers the trigger, so the click never lands on it.
+  const press = (e: Event) => {
+    if ((e as MouseEvent).button !== 0) return;
+    const hit = e.target instanceof Element ? e.target.closest(`[role="combobox"]${TOUR}`) : null;
+    if (hit && !hit.matches(':disabled, [aria-disabled="true"]')) click(e);
+  };
   const change = () => watch.onChange();
   root.addEventListener('click', click, true);
+  root.addEventListener('pointerdown', press, true);
   root.addEventListener('input', change, true);
   root.addEventListener('change', change, true);
   const seen = new MutationObserver(change);
@@ -155,6 +173,7 @@ export function watchDom(watch: DomWatch, root: Document = document): () => void
   });
   return () => {
     root.removeEventListener('click', click, true);
+    root.removeEventListener('pointerdown', press, true);
     root.removeEventListener('input', change, true);
     root.removeEventListener('change', change, true);
     seen.disconnect();

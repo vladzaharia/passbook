@@ -9,7 +9,7 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { bump } from '../../platform/counters.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
 
@@ -107,7 +107,7 @@ describe('staff administration authorization', () => {
     const theirs = await makeScanStaff(f, { orgId: other.id, name: 'Their staff', pin: '482913' });
     const foreignScanner = await makeScanner(f, { orgId: other.id, staffId: theirs.id });
     const before = await credential(theirs.id);
-    const beforeStaff = await getStaff(env.DB, other.id, theirs.id);
+    const beforeStaff = await getStaffAdmin(env.DB, other.id, theirs.id);
     const beforeBinding = await binding(foreignScanner.id);
     expect((await list()).map((staff) => staff.id)).toEqual([ours.id]);
     expect((await list(other.id)).map((staff) => staff.id)).toEqual([theirs.id]);
@@ -120,7 +120,7 @@ describe('staff administration authorization', () => {
       expect(await codeOf(reset)).toBe('SCAN_STAFF_NOT_FOUND');
     }
     expect(await credential(theirs.id)).toEqual(before);
-    expect(await getStaff(env.DB, other.id, theirs.id)).toEqual(beforeStaff);
+    expect(await getStaffAdmin(env.DB, other.id, theirs.id)).toEqual(beforeStaff);
     expect(await binding(foreignScanner.id)).toEqual(beforeBinding);
     expect(
       await all(env.DB, "SELECT action FROM audit_log WHERE action LIKE 'scan_staff.%'"),
@@ -138,7 +138,7 @@ describe('staff administration authorization', () => {
       expect((await send(method, path, body)).status).toBe(422);
     }
     const before = await credential(person.id);
-    const beforeStaff = await getStaff(env.DB, orgId, person.id);
+    const beforeStaff = await getStaffAdmin(env.DB, orgId, person.id);
     for (const org of ['missing-org', orgId, orgId]) {
       if (org === orgId) {
         const current = await first<{ status: string }>(
@@ -167,7 +167,7 @@ describe('staff administration authorization', () => {
       }
     }
     expect(await credential(person.id)).toEqual(before);
-    expect(await getStaff(env.DB, orgId, person.id)).toEqual(beforeStaff);
+    expect(await getStaffAdmin(env.DB, orgId, person.id)).toEqual(beforeStaff);
     expect(
       await all(env.DB, "SELECT action FROM audit_log WHERE action LIKE 'scan_staff.%'"),
     ).toEqual([]);

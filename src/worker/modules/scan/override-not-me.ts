@@ -86,7 +86,7 @@ export async function endDisowned(
     }),
   );
   await g.commit();
-  const staff = await getStaff(ctx.env.DB, r.orgId, r.staffId);
+  const staff = await getStaff(ctx.env.DB, r.orgId, r.staffId, r.mode);
   await mailBadgeNotice(ctx, {
     orgId: r.orgId,
     mode: r.mode,

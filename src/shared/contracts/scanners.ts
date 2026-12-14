@@ -13,9 +13,6 @@ import {
   ScannerSettingsSchema,
   ScannerSettingsWriteSchema,
   ScanReasonSchema,
-  ScanRecordKindSchema,
-  ScanRecordMethodSchema,
-  ScanRecordOutcomeSchema,
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
@@ -214,7 +211,12 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   status: z.enum(['upcoming', 'live', 'ended', 'archived']).optional(),
   q: z.string().trim().max(80).optional(),
 });
-export { type ScanRecordDto, ScanRecordSchema } from './scanners-records.ts';
+export {
+  ScanFeedRowSchema,
+  ScanFeedSchema,
+  type ScanRecordDto,
+  ScanRecordSchema,
+} from './scanners-records.ts';
 export const ScanEventLiveSchema = z.object({
   arrived: z.number().int(),
   inside: z.number().int().nullable(),
@@ -266,6 +268,8 @@ export const ScanStaffSchema = z.object({
   identify: z.boolean().optional(),
   /** The camera this person starts with; null or absent follows the device. */
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** A practice person: Test only, listed to the learner who made them. */
+  practice: z.boolean().optional(),
 });
 /** Links a staff row to the PassBook user who has this email. */
 export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
@@ -275,6 +279,8 @@ export const CreateScanStaffSchema = z.object({
   role: ScanRoleSchema,
   identify: z.boolean().optional(),
   cameraDefault: ScanCameraSettingSchema.nullable().optional(),
+  /** Makes a practice person: Test only, one per learner, never counted against seats. */
+  practice: z.boolean().optional(),
 });
 export const UpdateScanStaffSchema = z.object({
   name: PlainLineSchema(40).optional(),
@@ -307,24 +313,3 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
-/** For API keys with `scans:read`: no pass titles, no staff names. */
-export const ScanFeedRowSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  passId: IdSchema.nullable(),
-  externalId: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  eventId: IdSchema.nullable(),
-  actionId: z.string().nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  method: ScanRecordMethodSchema,
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  undoneAt: TimestampSchema.nullable(),
-});
-export const ScanFeedSchema = pageOf(ScanFeedRowSchema);

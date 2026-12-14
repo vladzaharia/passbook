@@ -1,0 +1,35 @@
+/** Words of the start-from-blueprint lesson. */
+export const COPY = {
+  title: 'Start from a blueprint',
+  area: 'Templates',
+  pick: {
+    chapter: 'Pick a blueprint',
+    result: 'Make it yours is open for Stamp card.',
+    groupTitle: 'Blueprints',
+    groupBody:
+      'Blueprints are complete starting designs, sorted into groups such as **Save and spend**.',
+    findTitle: 'Find the stamp card',
+    findBody: 'Type **stamp** in **Search blueprints**.',
+    useTitle: 'Use it',
+    useBody: 'Press **Use** on the **Stamp card** tile.',
+  },
+  make: {
+    chapter: 'Make it yours',
+    result: 'Your template page is open.',
+    nameTitle: 'Name it',
+    nameBody: 'Type **Corner Coffee card** in **Name**; add a number if it is taken.',
+    nextTitle: 'Next step',
+    nextBody: 'Press **Next** to reach **Look**.',
+    logoTitle: 'Add a logo',
+    logoBody: 'Drop **corner-coffee-logo.png** on **Logo**.',
+    logoHint: 'Save the file from /rehearsal/corner-coffee-logo.png, then drop it.',
+    colourTitle: 'Pick a colour',
+    colourBody: 'Pick a swatch under **Colour**; the preview changes.',
+    goalTitle: 'Set the reward',
+    goalBody: 'Set **Stamps for a reward** to **8**.',
+    createTitle: 'Create it',
+    createBody: 'Press **Next**, then **Create template**.',
+    createHint: 'Leave **Use for all passes** off.',
+  },
+  template: 'Corner Coffee card',
+} as const;

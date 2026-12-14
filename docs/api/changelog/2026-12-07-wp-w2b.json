@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/tours 200.items[].context.orgId: field added",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "200.items[].context.orgId: field added",
+      "note": "Lesson context carries the lesson's org id."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} 200.context.orgId: field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "200.context.orgId: field added",
+      "note": "Lesson context carries the lesson's org id."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} body.context.orgId: optional input field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "body.context.orgId: optional input field added",
+      "note": "Lesson context carries the lesson's org id."
+    }
+  ]
+}

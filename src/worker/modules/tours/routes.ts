@@ -5,7 +5,7 @@ import {
   SetLessonProgressSchema,
   TourIdSchema,
 } from '../../../shared/contracts/tours.ts';
-import { currentUserId } from '../../platform/auth.ts';
+import { currentUserId, modeFromRequest } from '../../platform/auth.ts';
 import type { AuthContext } from '../../platform/auth-types.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -48,7 +48,7 @@ export function registerMyTours(router: Router): void {
       return c.json(
         await setMyTour(
           serviceContext(c),
-          c.var.auth as AuthContext,
+          { ...(c.var.auth as AuthContext), mode: modeFromRequest(c) },
           currentUserId(c),
           c.req.valid('param').tourId,
           c.req.valid('json'),

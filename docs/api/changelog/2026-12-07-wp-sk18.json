@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/training-setup new operation",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdTrainingSetup",
+      "op": "GET /api/v1/scanning-sessions/{id}/training-setup",
+      "change": "new operation",
+      "note": "Read a session's staff kit setup with guide `modules` and `roles`. API keys with `scan-setup:read` work; `?facts=1` adds `facts.counts` and `facts.phoneTap`."
+    },
+    {
+      "key": "PUT /api/v1/scanning-sessions/{id}/training-setup new operation",
+      "class": "additive",
+      "operationId": "scanners.putScanningSessionsByIdTrainingSetup",
+      "op": "PUT /api/v1/scanning-sessions/{id}/training-setup",
+      "change": "new operation",
+      "note": "Save a session's staff kit setup. API keys with `scanning:write` work; only a signed-in person can mark the kit printed."
+    }
+  ]
+}

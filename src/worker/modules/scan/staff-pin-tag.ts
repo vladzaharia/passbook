@@ -48,10 +48,12 @@ export async function afterVerifiedPin(
   const db = ctx.env.DB;
   const { orgId } = scanner;
   const row = await pinTagStateStatement(db, orgId, staffId).first<{
+    practice: number;
     pin_tag: string | null;
     pin_reset_required: number;
   }>();
-  if (!row || row.pin_tag !== null) return;
+  // A practice PIN never takes a tag: it cannot collide with, or flag, a real person's PIN.
+  if (!row || row.practice === 1 || row.pin_tag !== null) return;
   const tag = await pinTag(ctx.env, orgId, pin);
   try {
     const g = pinStateGrant(ctx, scanner);

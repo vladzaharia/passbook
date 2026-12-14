@@ -11,7 +11,7 @@ import {
 import { ManualClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { getStaff, staffStatement } from './repo-staff.ts';
+import { getStaffAdmin, staffStatement } from './repo-staff.ts';
 import { checkPin, hashPin, pinStaffFromResult, preparePinReservation } from './staff-pin.ts';
 
 let f: Fixtures;
@@ -28,7 +28,7 @@ beforeEach(async () => {
 
 const ctx = () => createServiceContext(f.env, { clock });
 async function attempt(staffId: string, pin: string, forOrg = orgId, sid = scannerId) {
-  const staff = await getStaff(f.env.DB, forOrg, staffId);
+  const staff = await getStaffAdmin(f.env.DB, forOrg, staffId);
   return checkPin(ctx(), { scannerId: sid, orgId: forOrg, staffId, staff, pin });
 }
 const audits = async (action: string) =>
@@ -62,7 +62,10 @@ describe('staff PIN', () => {
     subject.scannerId = 'different-scanner';
     subject.orgId = 'different-org';
     subject.staffId = 'different-staff';
-    const results = await db.batch([staffStatement(db, orgId, manager.id), ...reservation.stmts]);
+    const results = await db.batch([
+      staffStatement(db, orgId, manager.id, 'live'),
+      ...reservation.stmts,
+    ]);
     try {
       const verified = await reservation.verify(
         results.slice(1),
@@ -105,7 +108,7 @@ describe('staff PIN', () => {
     'verifies the login caller’s captured row even after %s, leaving final binding to its CAS',
     async (change) => {
       const s = await makeScanStaff(f, { orgId, pin: '482913' });
-      const captured = await getStaff(f.env.DB, orgId, s.id);
+      const captured = await getStaffAdmin(f.env.DB, orgId, s.id);
       if (change === 'rotation')
         await run(f.env.DB, 'UPDATE scan_staff SET pin_hash=?,updated_at=updated_at+1 WHERE id=?', [
           await hashPin(f.env, s.id, '719325'),

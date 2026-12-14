@@ -14,7 +14,8 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import type { PracticeRegistry } from './registry.ts';
-import { discardPractice, makeKit, markPractice } from './service.ts';
+import { makeKit, markPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 import type { PracticeKind } from './types.ts';
 
 // rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
@@ -154,6 +155,31 @@ describe('practice routes', () => {
     h.clock.set(h.clock.now() + 1000);
     await startLesson(c);
     await expectProblem(await post(c, '/items', body), 409, 'PRACTICE_TOO_OLD');
+  });
+
+  it('refuses what an earlier run made once the lesson starts fresh again', async () => {
+    const c = await setup();
+    await startLesson(c);
+    h.clock.set(h.clock.now() + 1000);
+    const earlier = await testKey(c);
+    h.clock.set(h.clock.now() + 1000);
+    await startLesson(c, { restart: true });
+    await expectProblem(
+      await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: earlier.id }),
+      409,
+      'PRACTICE_TOO_OLD',
+    );
+  });
+
+  it('still marks a step-0 item after a resume at the first step', async () => {
+    const c = await setup();
+    await startLesson(c, { restart: true });
+    h.clock.set(h.clock.now() + 1000);
+    const key = await testKey(c);
+    h.clock.set(h.clock.now() + 1000);
+    await startLesson(c);
+    const res = await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: key.id });
+    expect(res.status).toBe(200);
   });
 
   it('marks, lists, and discards what the lesson made; discarding again is a no-op', async () => {

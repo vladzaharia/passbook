@@ -6,7 +6,15 @@ export const TOUR_LOADERS = {
 export const LESSON_LOADERS = {
   "create-an-api-key": () => import('../shared/tours/lessons/create-an-api-key/lesson.ts'),
   "design-a-pass": () => import('../shared/tours/lessons/design-a-pass/lesson.ts'),
+  "import-a-spreadsheet": () => import('../shared/tours/lessons/import-a-spreadsheet/lesson.ts'),
+  "invite-a-member": () => import('../shared/tours/lessons/invite-a-member/lesson.ts'),
+  "issue-a-pass": () => import('../shared/tours/lessons/issue-a-pass/lesson.ts'),
+  "manage-a-pass": () => import('../shared/tours/lessons/manage-a-pass/lesson.ts'),
+  "open-a-door": () => import('../shared/tours/lessons/open-a-door/lesson.ts'),
   "open-the-lobby": () => import('../shared/tours/lessons/open-the-lobby/lesson.ts'),
   "quickstart": () => import('../shared/tours/lessons/quickstart/lesson.ts'),
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
+  "run-the-session": () => import('../shared/tours/lessons/run-the-session/lesson.ts'),
+  "send-messages": () => import('../shared/tours/lessons/send-messages/lesson.ts'),
+  "start-from-blueprint": () => import('../shared/tours/lessons/start-from-blueprint/lesson.ts'),
 } as const;

@@ -17,6 +17,7 @@ import { eventTotalsStmt } from './repo-event-attendance.ts';
 import { scanningSessionTodayStmt } from './repo-scanning-sessions.ts';
 import { configEpochOf, hash53 } from './scan-epochs.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
+import { staffScope } from './staff-usable.ts';
 
 const DAY = 86_400_000;
 
@@ -150,7 +151,12 @@ function buildCounts(
           sessionId
             ? scanningSessionTodayStmt(db, orgId, sessionId, mode, since)
             : todayStmt(db, actorKey, orgId, mode, since),
-          managersStmt(db, orgId, authority.settings.approvals === 'desk'),
+          managersStmt(
+            db,
+            orgId,
+            staffScope(mode, actor.scanner?.id),
+            authority.settings.approvals === 'desk',
+          ),
         ];
         if (event) {
           prepared.push(eventTotalsStmt(db, orgId, mode, event.id));

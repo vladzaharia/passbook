@@ -12,7 +12,7 @@ import { ManualClock } from '../../platform/clock.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { verifyApproval } from './approval.ts';
-import { getStaff, staffStatement } from './repo-staff.ts';
+import { getStaffAdmin, staffStatement } from './repo-staff.ts';
 import {
   PIN_PERSON_WINDOW_MS,
   PIN_SCANNER_WINDOW_MS,
@@ -76,7 +76,7 @@ describe('ambiguous PIN reservation responses', () => {
     await seed(scannerKey(), scannerWindow, 3);
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     const damaged = results.slice(1);
@@ -127,7 +127,7 @@ describe('ambiguous PIN reservation responses', () => {
         staffId: manager.id,
       });
       const results = await f.env.DB.batch([
-        staffStatement(f.env.DB, orgId, manager.id),
+        staffStatement(f.env.DB, orgId, manager.id, 'live'),
         ...reservation.stmts,
       ]);
       await reservation.verify(results.slice(1), pinStaffFromResult(results[0]), manager.pin, true);
@@ -145,7 +145,7 @@ describe('ambiguous PIN reservation responses', () => {
         },
       });
       expect(committed).toBe(true);
-      expect((await getStaff(f.env.DB, orgId, manager.id))?.name).toBe('cleaned');
+      expect((await getStaffAdmin(f.env.DB, orgId, manager.id))?.name).toBe('cleaned');
       expect(await counter(personKey(manager.id), windowOf(PIN_PERSON_WINDOW_MS))).toBe(0);
       expect(await counter(scannerKey(), windowOf(PIN_SCANNER_WINDOW_MS))).toBe(0);
     },
@@ -155,7 +155,7 @@ describe('ambiguous PIN reservation responses', () => {
     const manager = await makeScanStaff(f, { orgId, role: 'manager' });
     const reservation = preparePinReservation(context(), { orgId, scannerId, staffId: manager.id });
     const results = await f.env.DB.batch([
-      staffStatement(f.env.DB, orgId, manager.id),
+      staffStatement(f.env.DB, orgId, manager.id, 'live'),
       ...reservation.stmts,
     ]);
     await reservation.verify(results.slice(1), pinStaffFromResult(results[0]), manager.pin, true);
@@ -209,7 +209,10 @@ describe('ambiguous PIN reservation responses', () => {
         scannerId,
         staffId: manager.id,
       });
-      const results = await db.batch([staffStatement(db, orgId, manager.id), ...reservation.stmts]);
+      const results = await db.batch([
+        staffStatement(db, orgId, manager.id, 'live'),
+        ...reservation.stmts,
+      ]);
       await reservation.verify(results.slice(1), pinStaffFromResult(results[0]), manager.pin, true);
       let committed = false;
       await expect(
@@ -226,7 +229,7 @@ describe('ambiguous PIN reservation responses', () => {
       );
       expect(committed).toBe(false);
       await reservation.refund();
-      expect((await getStaff(f.env.DB, orgId, manager.id))?.name).toBe('committed');
+      expect((await getStaffAdmin(f.env.DB, orgId, manager.id))?.name).toBe('committed');
       expect(await counter(personKey(manager.id), personWindow)).toBe(2);
       expect(await counter(scannerKey(), scannerWindow)).toBe(3);
     },

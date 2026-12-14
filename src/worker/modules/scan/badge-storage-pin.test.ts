@@ -21,7 +21,7 @@ import {
   badgePinMisses,
   reserveBadgePinAttempt,
 } from './repo-badge-pin-counters.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { checkPin } from './staff-pin.ts';
 import { badgePinMatches, hashBadgePin, hashPin, pinMatches } from './staff-pin-hash.ts';
 
@@ -186,7 +186,7 @@ describe('badge counters are separate from staff PIN counters', () => {
     const staff = await makeScanStaff(f, { orgId, pin: '111111' });
     const ctx = createServiceContext(f.env, { clock });
     for (let i = 0; i < 5; i++) {
-      const row = await getStaff(f.env.DB, orgId, staff.id);
+      const row = await getStaffAdmin(f.env.DB, orgId, staff.id);
       await checkPin(ctx, { scannerId, orgId, staffId: staff.id, staff: row, pin: '000000' }).catch(
         () => undefined,
       );
@@ -207,7 +207,7 @@ describe('badge counters are separate from staff PIN counters', () => {
       (await badgePinMisses(f.env.DB, subject(staff.id), clock.now())).retryAfterMs,
     ).toBeGreaterThan(0);
     expect(await countersOf('scan:pin', staff.id)).toEqual([]);
-    const row = await getStaff(f.env.DB, orgId, staff.id);
+    const row = await getStaffAdmin(f.env.DB, orgId, staff.id);
     await expect(
       checkPin(createServiceContext(f.env, { clock }), {
         scannerId,

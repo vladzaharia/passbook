@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { KioskPinLockSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -30,11 +31,11 @@ const MARKERS = (id: string) => [
 ];
 
 /** Which budget refuses staff sign-in now, read as the sign-in counts it (the org's local day). */
-async function lockState(ctx: ServiceContext, orgId: string, scannerId: string) {
+async function lockState(ctx: ServiceContext, orgId: string, scannerId: string, mode: Mode) {
   const db = ctx.env.DB;
   const [zone, total] = await db.batch([
     orgTimeZoneStmt(db, orgId),
-    pinOnlyStaffCountStatement(db, orgId),
+    pinOnlyStaffCountStatement(db, orgId, mode),
   ]);
   const staff = (total?.results?.[0] as { count: number } | undefined)?.count ?? 0;
   const starts = windowStarts(ctx.clock.now(), orgTimeZoneOf(zone));
@@ -54,8 +55,13 @@ async function lockState(ctx: ServiceContext, orgId: string, scannerId: string) 
 }
 
 /** Whether staff sign-in on this kiosk is refused, and by which budget (`device` wins over `org`). */
-export async function kioskPinLock(ctx: ServiceContext, orgId: string, scannerId: string) {
-  const { scope } = await lockState(ctx, orgId, scannerId);
+export async function kioskPinLock(
+  ctx: ServiceContext,
+  orgId: string,
+  scannerId: string,
+  mode: Mode,
+) {
+  const { scope } = await lockState(ctx, orgId, scannerId, mode);
   return { pinLocked: scope !== null, pinLockScope: scope };
 }
 
@@ -73,7 +79,7 @@ export async function clearKioskPinLock(
 ): Promise<KioskPinLockResult> {
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId } = session;
-  const before = await lockState(ctx, orgId, id);
+  const before = await lockState(ctx, orgId, id, session.mode);
   const g = adminGrant(
     ctx,
     'org_mode.scan.device.pin_clear',
@@ -112,5 +118,5 @@ export async function clearKioskPinLock(
   );
   await g.commit();
   ctx.log.info('scan.kiosk.pin_lock_cleared', { orgId, code: 'KIOSK_PIN_LOCK_CLEARED' });
-  return { scannerId: id, ...(await kioskPinLock(ctx, orgId, id)) };
+  return { scannerId: id, ...(await kioskPinLock(ctx, orgId, id, session.mode)) };
 }

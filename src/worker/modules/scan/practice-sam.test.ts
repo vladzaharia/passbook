@@ -194,7 +194,7 @@ describe('Sam Practice', () => {
       [kit.org.id],
     );
     expect(rows).toEqual([{ pin_tag: null, practice: 1, role: 'manager' }]);
-    const found = await pinOnlyCandidatesStatement(kit.env.DB, kit.org.id, 'any-tag').all<{
+    const found = await pinOnlyCandidatesStatement(kit.env.DB, kit.org.id, 'any-tag', 'live').all<{
       id: string;
     }>();
     expect(found.results.some((r) => r.id === a.id)).toBe(false);
@@ -291,7 +291,7 @@ describe('Sam Practice stays out of Live', () => {
 
   it('is left out of the sign-in roster and the approvals check', async () => {
     const sam = await findPracticeManager(kit.ctx, kit.org.id);
-    const roster = await staffListStmt(kit.env.DB, kit.org.id).all<{ id: string }>();
+    const roster = await staffListStmt(kit.env.DB, kit.org.id, 'live').all<{ id: string }>();
     expect(roster.results.some((r) => r.id === sam.id)).toBe(false);
     const active = (
       await all<{ id: string }>(
@@ -302,7 +302,7 @@ describe('Sam Practice stays out of Live', () => {
     ).map((r) => r.id);
     for (const id of active)
       await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [id]);
-    const has = await managersStmt(kit.env.DB, kit.org.id).first<{ has: number }>();
+    const has = await managersStmt(kit.env.DB, kit.org.id, 'live').first<{ has: number }>();
     for (const id of active)
       await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = NULL WHERE id = ?', [id]);
     expect(has?.has).toBe(0);
@@ -325,7 +325,7 @@ describe('Sam Practice stays out of Live', () => {
     const solo = await staffMember('Only Manager');
     await run(kit.env.DB, "UPDATE scan_staff SET role = 'manager' WHERE id = ?", [solo]);
     const values: SqlValue[] = [];
-    const sql = onlyApproverCheck(kit.org.id, solo, true).ok(
+    const sql = onlyApproverCheck(kit.org.id, solo, 'live', true).ok(
       {
         bind: (v: SqlValue) => {
           values.push(v);

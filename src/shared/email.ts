@@ -21,6 +21,12 @@ export function strictEmail(raw: unknown): string | null {
   return EMAIL_ADDR_SPEC.test(email) ? email : null;
 }
 
+/** Whether an address is exactly at example.com (a reserved domain no one can read mail at): never a subdomain or lookalike. */
+export const isExampleAddress = (raw: string): boolean => {
+  const email = strictEmail(raw);
+  return email !== null && email.slice(email.lastIndexOf('@') + 1) === 'example.com';
+};
+
 /** Primary email of an account that has proven no address (a provider-made one): never mailed. */
 export const UNVERIFIED_EMAIL_SUFFIX = '@unverified.invalid';
 /** What the UI shows for an account with no verified email. */

@@ -25,6 +25,7 @@ export const SAMPLE_VIEW: LessonView = {
   tick: 0,
   blocked: null,
   made: [],
+  failed: false,
   upNext: null,
 };
 

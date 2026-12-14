@@ -187,6 +187,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scan_staff.badge_review_dismiss': a('Badge review dismissed', ShieldCheck, 'info'),
   'scan_staff.create': a('Staff member added', UserPlus, 'success'),
   'scan_staff.pin_reset': a('Staff PIN reset', Lock, 'info'),
+  'scan_staff.practice_discard': a('Practice staff removed', UserMinus, 'neutral'),
   'scan_event.create': a('Event created', ENTITY.event.icon, 'success'),
   'scan.setup.apply': a('Scanning set up', ENTITY.scanner.icon, 'success'),
   'scan.template_setup': a('Scanning set up from template', ENTITY.scanner.icon, 'success'),
@@ -319,7 +320,6 @@ export const humanize = (code: string) =>
     .replace(/[._]+/g, ' ')
     .trim()
     .replace(/^./, (c) => c.toUpperCase());
-
 /** Sentence for an audit action code; unknown codes are humanized. */
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? humanize(action);

@@ -33,7 +33,7 @@ export async function extendStaff(
     throw new AppError('STAFF_EXTEND_NOT_YET', 409, 'Extend opens in the last 10 minutes.');
   if (end >= cap)
     throw new AppError('STAFF_EXTEND_LIMIT', 409, 'This shift is at its longest. Sign in again.');
-  const staff = await getStaff(ctx.env.DB, scanner.orgId, scanner.staffId);
+  const staff = await getStaff(ctx.env.DB, scanner.orgId, scanner.staffId, scanner.mode);
   if (!staff || staff.disabledAt !== null) throw notBound();
   await verifyNamedPin(ctx, scanner, staff, staff.id, pin);
   if (

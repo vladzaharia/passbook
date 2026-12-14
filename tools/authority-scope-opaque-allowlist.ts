@@ -55,6 +55,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/repo-wallet-snapshot.ts',
       'src/worker/modules/scan/repo-scan-passless.ts',
       'src/worker/modules/scan/repo-scan-retention.ts',
+      'src/worker/modules/scan/repo-staff-usable.ts',
       'src/worker/platform/authority-statements.ts',
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/outcome-bucket.ts',

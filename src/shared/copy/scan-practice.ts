@@ -10,6 +10,9 @@ import { SCAN_REASON_COPY, type ScanLine } from './scan.ts';
 
 /** Staff training words (spec §1 to §4, §7). Verdict headlines and lines are the app's own: read `SCAN_REASON_COPY` by reason key. */
 
+/** Title of the printed Rehearsal Guide when the org sets none. */
+export const REHEARSAL_DEFAULT_TITLE = 'Rehearsal Guide';
+
 export * from './scan-practice-cards.ts';
 export * from './scan-practice-modules.ts';
 export * from './scan-practice-presets.ts';

@@ -65,6 +65,10 @@ import {
 } from '../../shared/contracts/scan-session.ts';
 import { ScanSetupAnswerSchema } from '../../shared/contracts/scan-setup-intent.ts';
 import {
+  TrainingSetupSaveSchema,
+  TrainingSetupStateSchema,
+} from '../../shared/contracts/scan-training-setup.ts';
+import {
   CreatedScannerSchema,
   ScanEventLiveSchema,
   ScanEventSchema,
@@ -142,6 +146,8 @@ const names = {
   ScanningSession: ScanningSessionSchema,
   ScanningDevice: ScanningDeviceSchema,
   ScanningSessionDetail: ScanningSessionDetailSchema,
+  TrainingSetupState: TrainingSetupStateSchema,
+  TrainingSetupSave: TrainingSetupSaveSchema,
   ScanDeviceCapabilities: ScanDeviceCapabilitiesSchema,
   NfcReaderSettings: NfcReaderSettingsSchema,
   NfcReaderStatus: NfcReaderStatusSchema,

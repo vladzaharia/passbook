@@ -11,7 +11,7 @@ export function QuickMessages({
   onPick: (text: string) => void;
 }) {
   return (
-    <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+    <fieldset data-tour="msg-quick" className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
       <legend className="sr-only">Quick messages</legend>
       {QUICK_MESSAGES.map((q) => (
         <Button

@@ -6,7 +6,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { switchDeviceType } from './device-type-switch.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { createScanner, updateScanner } from './scanners.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { createSetup } from './setups.ts';
@@ -181,7 +181,7 @@ describe('re-enabling staff', () => {
   it('holds the scanning.staff cap that creating does', async () => {
     await setLimit(kit.env.DB, kit.org.id, 'scanning.staff', null);
     const { staff } = await makeStaff();
-    const row = await getStaff(kit.env.DB, kit.org.id, staff.id);
+    const row = await getStaffAdmin(kit.env.DB, kit.org.id, staff.id);
     if (!row) throw new Error('Missing staff.');
     await updateStaff(kit.ctx, session, authority as never, row, 'live', { disabled: true });
     const held = await count(
@@ -189,14 +189,14 @@ describe('re-enabling staff', () => {
     );
     await setLimit(kit.env.DB, kit.org.id, 'scanning.staff', held + 1);
     expect(await refusedWhen(makeStaff)).toBeNull();
-    const disabled = await getStaff(kit.env.DB, kit.org.id, staff.id);
+    const disabled = await getStaffAdmin(kit.env.DB, kit.org.id, staff.id);
     if (!disabled) throw new Error('Missing staff.');
     expect(
       await refusedWhen(() =>
         updateStaff(kit.ctx, session, authority as never, disabled, 'live', { disabled: false }),
       ),
     ).toMatchObject({ code: 'FEATURE_LIMIT_REACHED' });
-    expect((await getStaff(kit.env.DB, kit.org.id, staff.id))?.disabledAt).not.toBeNull();
+    expect((await getStaffAdmin(kit.env.DB, kit.org.id, staff.id))?.disabledAt).not.toBeNull();
   });
 });
 

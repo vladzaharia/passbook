@@ -34,6 +34,7 @@ export function HolderStep({
           <Input
             {...c}
             type="email"
+            data-tour="np-email"
             autoComplete="off"
             value={email}
             onChange={(e) => onEmail(e.target.value)}

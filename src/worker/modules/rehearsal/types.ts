@@ -24,6 +24,8 @@ export interface PracticeKind {
   label: string;
   verify(scope: PracticeScope, id: string): Promise<PracticeEntity>;
   discard(scope: PracticeScope, id: string): Promise<void>;
+  /** Discards what the person made without marking it (a mark that failed), and returns how many; optional. */
+  sweep?(scope: PracticeScope): Promise<{ discarded: number; failed: number }>;
 }
 
 /** One kit piece builder (`kit/<piece>.ts`); `piece` is the full key, for example `pass:alex`. */

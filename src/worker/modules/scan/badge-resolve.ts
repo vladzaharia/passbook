@@ -228,7 +228,7 @@ async function classify(
   if (!passActive(ctx, scope.orgId, facts)) return refuse('BADGE_INACTIVE', 'pass_inactive');
   if (facts.printStatus !== undefined && facts.printStatus !== 'active')
     return refuse('BADGE_INACTIVE', 'print_inactive');
-  const staff = await staffFacts(db, scope.orgId, link.staffId);
+  const staff = await staffFacts(db, scope.orgId, link.staffId, scope.mode);
   if (!staff) return notAccepted('staff_inactive');
   const fence = {
     orgId: scope.orgId,

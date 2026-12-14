@@ -96,14 +96,14 @@ describe('design-a-pass anchors', () => {
     await find('dz-field-source');
 
     await user.click(await find('dz-section-images'));
-    await find('dz-image-logo');
+    await find('dz-image-logo-slot');
     await find('dz-undo');
     await find('dz-redo');
 
     await user.click(await find('dz-section-stamps'));
     await find('dz-stamps-fewer');
     await find('dz-stamps-more');
-    await find('dz-stamp-art');
+    await find('dz-stamp-art-slot');
 
     await user.click(await find('dz-section-barcode'));
     await find('dz-barcode-alt');

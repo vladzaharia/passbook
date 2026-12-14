@@ -3,7 +3,7 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { getScanner } from './repo-device.ts';
 import { bindStaff } from './repo-device-staff.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 
 const fixture = scanningSessionsFixture();
@@ -18,7 +18,7 @@ describe('device settings revision', () => {
     const person = await makeScanStaff(kit.fx, { orgId: kit.org.id });
     const [scanner, staff] = await Promise.all([
       getScanner(kit.env.DB, made.id),
-      getStaff(kit.env.DB, kit.org.id, person.id),
+      getStaffAdmin(kit.env.DB, kit.org.id, person.id),
     ]);
     const epoch = await kit.env.DB.prepare(
       'SELECT config_epoch FROM scanning_sessions WHERE id = ?',

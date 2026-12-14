@@ -73,6 +73,7 @@ describe('Make it yours', () => {
     });
     const name = await screen.findByRole('textbox', { name: /Name/ });
     expect(screen.getByRole('heading', { name: 'Make it yours', level: 1 })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-tour="bp-name"]')).toHaveLength(1);
     expect((await axe(container)).violations).toEqual([]);
     await user.clear(name);
     await user.type(name, 'Gym membership');

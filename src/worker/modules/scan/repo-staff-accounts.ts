@@ -1,6 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { all } from '../../platform/db.ts';
-import type { StaffBase } from './repo-staff.ts';
+import type { StaffBase } from './repo-staff-base.ts';
 import { afterCursorSql, type StaffPage, staffNameMatch } from './repo-staff-page.ts';
 
 /** An org's staff accounts in the list's order, with no activity: what a key reads. At most `limit` + 1 rows. */

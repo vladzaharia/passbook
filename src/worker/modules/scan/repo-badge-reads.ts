@@ -3,6 +3,7 @@ import { type Check, tenantMatch } from '../../platform/authority-checks.ts';
 import { AuthorityError } from '../../platform/authority-error.ts';
 import { all, first } from '../../platform/db.ts';
 import { passVisibleSql } from './repo-pass-visible.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 /**
  * The badge commit's pass check: the pass is still F8-visible at the generations the read saw (status,
@@ -168,11 +169,12 @@ export async function staffFacts(
   db: D1Database,
   orgId: string,
   staffId: string,
+  mode: Mode,
 ): Promise<{ authEpoch: number; badgePinSetAt: number | null; hasPersonalPin: boolean } | null> {
   const row = await first<{ auth_epoch: number; badge_pin_set_at: number | null; has_pin: number }>(
     db,
     `SELECT auth_epoch, badge_pin_set_at, badge_pin_hash IS NOT NULL AS has_pin
-     FROM scan_staff WHERE org_id = ? AND id = ? AND disabled_at IS NULL`,
+     FROM scan_staff WHERE org_id = ? AND id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)}`,
     [orgId, staffId],
   );
   return row

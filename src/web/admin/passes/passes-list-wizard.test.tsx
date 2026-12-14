@@ -379,6 +379,7 @@ describe('passes list', () => {
     // The empty state holds the only action; the header has none.
     expect(creates).toHaveLength(1);
     expect(creates[0]?.className).toContain('bg-accent');
+    expect(creates[0]).toHaveAttribute('data-tour', 'passes-new');
   });
 
   it('has no axe violations', async () => {

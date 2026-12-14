@@ -149,7 +149,9 @@ function ScopedMessagesPage({
   const create = (variant: 'primary' | 'outline') =>
     canCreate ? (
       <Button asChild variant={variant} iconStart={<Plus aria-hidden />}>
-        <Link to="/admin/messages/new">New message</Link>
+        <Link to="/admin/messages/new" data-tour="msg-new">
+          New message
+        </Link>
       </Button>
     ) : null;
   // Nothing sent and nothing automatic: one empty state for the page, not one per section.
@@ -173,6 +175,7 @@ function ScopedMessagesPage({
               <div className="flex flex-wrap justify-center gap-2 max-sm:flex-col max-sm:[&>*]:w-full">
                 {create('primary')}
                 <Button
+                  data-tour="rule-new"
                   variant="outline"
                   iconStart={<Plus aria-hidden />}
                   onClick={() => setEditing({})}

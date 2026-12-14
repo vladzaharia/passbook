@@ -3,7 +3,7 @@ import { makeOrg, makeScanner, makeScanStaff } from '../../../../test/helpers/in
 import { all, first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { updateStaff } from './staff-admin.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 
@@ -34,11 +34,11 @@ describe('staff writes are grants', () => {
       settings: { staffSignIn: true },
     });
     expect((await boundTo(person.id)).map((r) => r.id).sort()).toEqual([live.id, test.id].sort());
-    const before = await getStaff(env.DB, orgId, person.id);
+    const before = await getStaffAdmin(env.DB, orgId, person.id);
     const res = await kit.send('POST', kit.resetPath(person.id));
     expect(res.status).toBe(200);
     expect(await boundTo(person.id)).toEqual([]);
-    const after = await getStaff(env.DB, orgId, person.id);
+    const after = await getStaffAdmin(env.DB, orgId, person.id);
     expect(after?.pinHash).not.toBe(before?.pinHash);
     // The epoch moved with the credential: a PIN checked against the old row is stale.
     expect(after?.authEpoch).toBeGreaterThan(before?.authEpoch ?? 0);
@@ -81,7 +81,7 @@ describe('staff writes are grants', () => {
     const foreign = await makeScanStaff(f, { orgId: other.id, name: 'Foreign', role: 'door' });
     const ctx = createServiceContext(env, { clock });
     const { auth, authority } = await kit.serviceAuthority(ctx);
-    const row = await getStaff(env.DB, other.id, foreign.id);
+    const row = await getStaffAdmin(env.DB, other.id, foreign.id);
     if (!row) throw new Error('Missing staff fixture.');
     const error = await updateStaff(ctx, auth, authority, row, authority.mode, {
       name: 'Hijacked',

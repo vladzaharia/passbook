@@ -54,6 +54,8 @@ export interface LessonView {
   blocked: { need: string; next: string | null } | null;
   /** Phase `finished`. */
   made: readonly LessonMadeView[];
+  /** The current step could not be saved; clears when it passes. */
+  failed: boolean;
   upNext: { id: string; title: string } | null;
 }
 

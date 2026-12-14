@@ -26,7 +26,7 @@ export async function approverOf(
   scanner: ScannerRow,
   staffId: string,
 ): Promise<ScanStaffRow> {
-  const staff = await getStaff(ctx.env.DB, actor.orgId, staffId);
+  const staff = await getStaff(ctx.env.DB, actor.orgId, staffId, actor.mode);
   if (!staff || staff.disabledAt !== null) throw notAccepted();
   try {
     await checkSignInFence(ctx, scanner, staff);

@@ -130,6 +130,8 @@ async function openReview(options: {
       ])?.status,
     ).toBe('success'),
   );
+  await screen.findByRole('radio', { name: /Copper card/ });
+  expect(document.querySelectorAll('[data-tour="np-template"]')).toHaveLength(1);
   if (options.atTemplates) return { user, ...app };
   await user.click(await screen.findByRole('radio', { name: /Copper card/ }));
   await waitFor(() =>
@@ -141,8 +143,10 @@ async function openReview(options: {
   await user.type(await screen.findByLabelText(/Member name/), 'Ann');
   await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
   await user.type(screen.getByLabelText(/Holder email/), 'ann@example.com');
+  expect(document.querySelectorAll('[data-tour="np-email"]')).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
   await screen.findByRole('button', { name: 'Create and send' });
+  expect(document.querySelectorAll('[data-tour="np-review"]')).toHaveLength(1);
   return { user, ...app };
 }
 

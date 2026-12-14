@@ -9,7 +9,7 @@ export interface PracticeManagerRow {
 export const practiceManagerRow = (db: D1Database, orgId: string) =>
   first<PracticeManagerRow>(
     db,
-    'SELECT id, auth_epoch FROM scan_staff WHERE org_id=? AND practice=1 AND disabled_at IS NULL',
+    'SELECT id, auth_epoch FROM scan_staff WHERE org_id=? AND practice=1 AND created_by IS NULL AND disabled_at IS NULL',
     [orgId],
   );
 

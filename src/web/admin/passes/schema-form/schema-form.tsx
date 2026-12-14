@@ -190,7 +190,19 @@ export function SchemaForm({
                   </FormSpan>
                 );
               return (
-                <FormSpan key={field.key} full={wide}>
+                <FormSpan
+                  key={field.key}
+                  full={wide}
+                  data-tour={
+                    field.key === 'holder'
+                      ? 'np-holder'
+                      : field.key === 'cardNumber'
+                        ? 'np-card'
+                        : field.key === 'stamps'
+                          ? 'np-stamps'
+                          : undefined
+                  }
+                >
                   <FormField
                     label={field.label}
                     help={

@@ -33,6 +33,23 @@ describe('readFields', () => {
   });
 });
 
+describe('readFields on native radios', () => {
+  const group = (checked: string) =>
+    `<div data-tour="g">${['A', 'B']
+      .map(
+        (n, i) =>
+          `<label><input type="radio" name="x" value="id${i}" ${n === checked ? 'checked' : ''}/><span>Card ${n}</span></label>`,
+      )
+      .join('')}</div>`;
+
+  it('reads a group as the picked tile label, empty when none is picked', () => {
+    html(group('B'));
+    expect(readFields().g).toEqual({ value: 'Card B', checked: true, raw: 'id1' });
+    html(group(''));
+    expect(readFields().g).toEqual({ value: '', checked: false, raw: '' });
+  });
+});
+
 describe('readFields on aria and data-state', () => {
   it('reads a switch, a checkbox, a tab and a radio from their attributes', () => {
     html(`
@@ -174,6 +191,48 @@ describe('watchDom', () => {
     stop();
     document.getElementById('in')?.click();
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a select trigger on pointer down, when its list will cover the click', () => {
+    html(
+      '<button role="combobox" data-tour="pick">Pick</button><button data-tour="plain">x</button>',
+    );
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    document
+      .querySelector('[data-tour="plain"]')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(onClick).not.toHaveBeenCalled();
+    document
+      .querySelector('[data-tour="pick"]')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(onClick).toHaveBeenCalledWith('pick');
+    stop();
+  });
+
+  it('ignores a pointer down that is not the primary button', () => {
+    html('<button role="combobox" data-tour="pick">Pick</button>');
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    document
+      .querySelector('[data-tour="pick"]')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 2 }));
+    expect(onClick).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('ignores a pointer down on a disabled select trigger', () => {
+    html(
+      '<button role="combobox" data-tour="a" disabled>A</button><button role="combobox" data-tour="b" aria-disabled="true">B</button>',
+    );
+    const onClick = vi.fn();
+    const stop = watchDom({ onClick, onChange: vi.fn() });
+    for (const id of ['a', 'b'])
+      document
+        .querySelector(`[data-tour="${id}"]`)
+        ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(onClick).not.toHaveBeenCalled();
+    stop();
   });
 
   it('sees a data-state flip, and stops after the undo', async () => {

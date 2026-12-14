@@ -16,7 +16,7 @@ import { AppError } from '../../platform/errors.ts';
 import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
 import { getScanner } from './repo-device.ts';
 import { bindStaff, touchStaff, unbindStaff } from './repo-device-staff.ts';
-import { getStaff } from './repo-staff.ts';
+import { getStaffAdmin } from './repo-staff.ts';
 import { boundStaff } from './staff-binding.ts';
 import { hashPin } from './staff-pin.ts';
 
@@ -35,7 +35,7 @@ beforeEach(async () => {
 async function snapshot(scannerId: string, staffId: string) {
   const [scanner, staff] = await Promise.all([
     getScanner(f.env.DB, scannerId),
-    getStaff(f.env.DB, orgId, staffId),
+    getStaffAdmin(f.env.DB, orgId, staffId),
   ]);
   if (!scanner || !staff) throw new Error('Missing scanner or staff fixture.');
   return { scanner, staff };
@@ -44,7 +44,7 @@ async function snapshot(scannerId: string, staffId: string) {
 /** `ok`, or the refusal's `status code`: a refused bind writes nothing. */
 async function tryBind(
   scanner: Awaited<ReturnType<typeof getScanner>> & object,
-  staff: Awaited<ReturnType<typeof getStaff>> & object,
+  staff: Awaited<ReturnType<typeof getStaffAdmin>> & object,
   session?: { id: string; configEpoch: number },
 ): Promise<string> {
   try {
@@ -108,7 +108,7 @@ describe('staff binding grants', () => {
     const device = await makeScanner(f, { orgId, settings: { staffSignIn: true } });
     const person = await makeScanStaff(f, { orgId: otherOrg.id });
     const scanner = await getScanner(f.env.DB, device.id);
-    const staff = await getStaff(f.env.DB, otherOrg.id, person.id);
+    const staff = await getStaffAdmin(f.env.DB, otherOrg.id, person.id);
     if (!scanner || !staff) throw new Error('Missing scanner or staff fixture.');
     expect(await tryBind(scanner, staff)).toBe('409 SCAN_STAFF_CHANGED');
     expect((await getScanner(f.env.DB, device.id))?.staffId).toBeNull();
@@ -219,7 +219,7 @@ describe('staff binding grants', () => {
     const { scanner, staff } = await snapshot(device.id, first.id);
     expect(await tryBind(scanner, staff)).toBe('ok');
     const stale = await getScanner(f.env.DB, device.id);
-    const replacement = await getStaff(f.env.DB, orgId, second.id);
+    const replacement = await getStaffAdmin(f.env.DB, orgId, second.id);
     if (!stale || !replacement) throw new Error('Missing scanner or staff fixture.');
     clock.advance(1);
     expect(await tryBind(stale, replacement)).toBe('ok');

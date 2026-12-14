@@ -100,6 +100,24 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once(
+    'key',
+    [
+      'scanners.getScanningSessionsByIdTrainingSetup',
+      'scanners.putScanningSessionsByIdTrainingSetup',
+    ],
+    'entitlement name a module or role is locked behind; holds no secret',
+    { at: ['gate'], types: ['string'] },
+  ),
+  once(
+    'setup',
+    [
+      'scanners.getScanningSessionsByIdTrainingSetup',
+      'scanners.putScanningSessionsByIdTrainingSetup',
+    ],
+    'saved staff kit setup (roles, modules, house rules); holds no secret',
+    { at: [''], types: ['object'] },
+  ),
+  once(
     'idempotencyKey',
     ['scan.postScanBatch', 'scan.postScanKioskBatch'],
     'echo of the client own batch item key',

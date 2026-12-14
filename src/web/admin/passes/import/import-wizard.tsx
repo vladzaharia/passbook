@@ -92,7 +92,7 @@ export function ImportWizard({
       busy={busy}
       onCancel={onCancel}
     >
-      <div ref={blocked?.ref} className="flex flex-col gap-5">
+      <div ref={blocked?.ref} data-tour="im-wizard" className="flex flex-col gap-5">
         {badge ? (
           <div>
             <Badge tone={badge.tone}>{badge.label}</Badge>

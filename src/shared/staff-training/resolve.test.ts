@@ -197,7 +197,8 @@ describe('module ids and steps', () => {
     expect(approvalRoundSteps('badge').map((s) => s.id)).toContain('approval.badge');
     expect(approvalRoundSteps('badge').map((s) => s.id)).not.toContain('approval.pin');
     expect(approvalRoundSteps('remote')).toHaveLength(ROUNDS.approval.length);
-    expect(APPROVAL_MODE_STEPS.badge.passes).toContain('drew');
+    expect(APPROVAL_MODE_STEPS.badge.passes).toEqual(['p6']);
+    expect(APPROVAL_MODE_STEPS.badge.passes).not.toContain('drew');
   });
 
   it('swaps only the PIN step for the mode, keeping five steps, and falls back to pin', () => {

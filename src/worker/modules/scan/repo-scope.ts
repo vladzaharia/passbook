@@ -230,7 +230,7 @@ export async function readScannerScope(
 ): Promise<ScannerScope> {
   if (scanner.eventId !== null && !IdSchema.safeParse(scanner.eventId).success) {
     const staffRaw = staffId
-      ? await staffStatement(db, scanner.orgId, staffId).first<StaffRaw>()
+      ? await staffStatement(db, scanner.orgId, staffId, scanner.mode).first<StaffRaw>()
       : null;
     return scannerScopeOf(scanner, staffRaw, [], undefined);
   }
@@ -240,7 +240,7 @@ export async function readScannerScope(
       ? stmt(db, EVENT_SCOPE_TEMPLATES_SQL, [scanner.orgId, scanner.mode, scanner.eventId])
       : stmt(db, SCANNER_TEMPLATES_SQL, [scanner.orgId, scanner.mode, scanner.id]),
     ...(hasEvent ? [stmt(db, EVENT_SQL, [scanner.eventId, scanner.orgId])] : []),
-    ...(staffId ? [staffStatement(db, scanner.orgId, staffId)] : []),
+    ...(staffId ? [staffStatement(db, scanner.orgId, staffId, scanner.mode)] : []),
   ];
   const results = await db.batch(statements);
   const rows = <T>(i: number): T[] => (results[i]?.results ?? []) as T[];

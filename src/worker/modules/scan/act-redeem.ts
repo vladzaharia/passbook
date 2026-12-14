@@ -68,7 +68,7 @@ export async function loadRedeem(
     };
   }
   if (!row.decided_by_staff_id) throw invalid();
-  const staff = await helpStaff(ctx.env.DB, actor.orgId, row.decided_by_staff_id);
+  const staff = await helpStaff(ctx.env.DB, actor.orgId, row.decided_by_staff_id, actor.mode);
   if (
     !staff ||
     staff.auth_epoch !== row.decided_auth_epoch ||

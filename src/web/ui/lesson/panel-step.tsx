@@ -10,7 +10,13 @@ export function PanelStep({ view }: { view: LessonView }) {
   const { step, phase } = view;
   if (!step) return null;
   const passed = phase === 'passed';
-  const status = passed ? C.stepDone : phase === 'seeking' ? C.seeking : null;
+  const status = passed
+    ? C.stepDone
+    : view.failed
+      ? C.stepFailed
+      : phase === 'seeking'
+        ? C.seeking
+        : null;
   return (
     <div key={step.id} className="rh-step flex flex-col gap-2 px-4 py-3">
       <div aria-live="polite" className="flex flex-col gap-2">

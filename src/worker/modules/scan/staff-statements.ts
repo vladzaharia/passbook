@@ -25,6 +25,8 @@ export function staffMutationError(error: unknown): never {
       'Another active staff member has that PIN. Reset it.',
       'STAFF_PIN_TAKEN',
     );
+  if (info?.kind === 'unique' && /scan_staff_practice_one/.test(info.detail))
+    throw new ConflictError('You already have a practice staff member.', 'STAFF_PRACTICE_EXISTS');
   if (info?.kind === 'unique' && /scan_staff\.org_id|scan_staff_org_name/.test(info.detail))
     throw new ConflictError(
       'Another active staff member already has that name.',
@@ -76,6 +78,7 @@ export function staffStatements(
     identify: input.identify,
     createdBy: createdByOf(capture.authority, capture.userId),
     now: ctx.clock.now(),
+    practice: input.practice,
   });
   g.add(
     audited(g, ctx, {
@@ -84,7 +87,11 @@ export function staffStatements(
       action: 'scan_staff.create',
       targetType: 'scan_staff',
       targetId: id,
-      detail: { role: input.role, ...(input.identify ? { identify: true } : {}) },
+      detail: {
+        role: input.role,
+        ...(input.identify ? { identify: true } : {}),
+        ...(input.practice ? { practice: true } : {}),
+      },
     }),
   );
   return { id, pin };

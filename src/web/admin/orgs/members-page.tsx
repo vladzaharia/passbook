@@ -24,6 +24,7 @@ export function MembersPage() {
         actions={
           membership && !personal ? (
             <Button
+              data-tour="mb-invite"
               iconStart={<Plus aria-hidden />}
               onClick={() => (provision ? setProvisioning(true) : setInviteOpen(true))}
             >

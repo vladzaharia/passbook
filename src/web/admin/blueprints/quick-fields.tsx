@@ -150,7 +150,10 @@ export function QuickFields({
         ) : (
           <div className="flex flex-col gap-1.5">
             {logo ? (
-              <div className="flex items-center gap-3 rounded-md border border-border bg-surface-sunken p-2">
+              <div
+                data-state="active"
+                className="flex items-center gap-3 rounded-md border border-border bg-surface-sunken p-2"
+              >
                 {logo.url ? (
                   <img src={logo.url} alt="" className="h-10 max-w-24 object-contain" />
                 ) : null}

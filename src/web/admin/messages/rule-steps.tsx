@@ -93,7 +93,7 @@ export function StepPasses({
   onToggle: (id: string, on: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div data-tour="rule-passes" className="flex flex-col gap-4">
       <FormField label="Name" required error={errors.name}>
         {(c) => (
           <Input
@@ -137,7 +137,7 @@ export function StepMessage({
   org: { id: string; name: string; accent: string | null } | undefined;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div data-tour="rule-message" className="flex flex-col gap-4">
       <FormField
         label={
           <>
@@ -152,6 +152,7 @@ export function StepMessage({
         {(c) => (
           <Textarea
             {...c}
+            data-tour="rule-text"
             data-autofocus
             rows={3}
             maxLength={BROADCAST_MESSAGE_MAX}

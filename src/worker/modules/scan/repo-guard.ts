@@ -19,6 +19,7 @@ import {
 import { usableScanTemplateSql } from './repo-scope-releases.ts';
 import { SESSION_SELECT } from './repo-session-select.ts';
 import { COLUMNS as STAFF_COLUMNS, type StaffRaw } from './repo-staff.ts';
+import { staffUsableAs } from './staff-usable.ts';
 
 /** An event row as the guard reads it: the scope columns plus what `captureScanEpochs` compares. */
 export type GuardEventRaw = EventRaw & { config_epoch: number; tpl: string };
@@ -71,7 +72,8 @@ const statements = (key: Key) => [
      LEFT JOIN templates t ON t.id=st.template_id AND (t.org_id=k.org_id OR t.org_id IS NULL) AND t.status!='deleted'
      WHERE k.${key} = ? ORDER BY st.template_id`,
   `SELECT ${STAFF_COLUMNS} FROM scan_staff
-     WHERE id = (SELECT staff_id FROM scanners WHERE ${key} = ?1) AND org_id = (SELECT org_id FROM scanners WHERE ${key} = ?1)`,
+     WHERE id = (SELECT staff_id FROM scanners WHERE ${key} = ?1) AND org_id = (SELECT org_id FROM scanners WHERE ${key} = ?1)
+       AND ${staffUsableAs(`(SELECT mode FROM scanners WHERE ${key} = ?1)`, '', `(SELECT id FROM scanners WHERE ${key} = ?1)`)}`,
   `${RACE_EPOCH_SESSION} ${SESSION_SELECT} JOIN scanning_devices d ON d.session_id=s.id AND d.org_id=s.org_id AND d.mode=s.mode
      JOIN scanners device ON device.id=d.scanner_id AND device.org_id=d.org_id AND device.mode=d.mode
      WHERE device.${key} = ?`,

@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 type Db = D1Database;
 
@@ -41,13 +42,13 @@ export interface LinkStaffRow {
 }
 
 /** The person's live link in this org: the staff row a join binds. Null when the person has none, or the org does not take links. */
-export const liveLinkStaff = (db: Db, userId: string, orgId: string) =>
+export const liveLinkStaff = (db: Db, userId: string, orgId: string, mode: Mode) =>
   first<LinkStaffRow>(
     db,
     `SELECT st.id, st.auth_epoch FROM scan_staff st
      JOIN users u ON u.id = st.user_id AND u.status = 'active'
      JOIN orgs o ON o.id = st.org_id AND o.status = 'active' AND o.kind = 'standard' AND o.personal_user_id IS NULL
-     WHERE st.user_id = ? AND st.org_id = ? AND st.disabled_at IS NULL`,
+     WHERE st.user_id = ? AND st.org_id = ? AND st.disabled_at IS NULL AND ${staffUsableSql(mode, 'st')}`,
     [userId, orgId],
   );
 
