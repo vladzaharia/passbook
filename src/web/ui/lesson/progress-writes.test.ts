@@ -29,6 +29,11 @@ describe('progressFor', () => {
     expect(progressFor(def, ctx, IDLE, next)?.status).toBe('started');
     expect(progressFor(def, ctx, state({ phase: 'passed', chapter: 0, step: 0 }), next)).toBeNull();
   });
+  it('flags a fresh start, wherever the first reachable chapter is', () => {
+    const next = state({ phase: 'seeking', chapter: 1, step: 0 });
+    expect(progressFor(def, ctx, IDLE, next, true)?.restart).toBe(true);
+    expect(progressFor(def, ctx, IDLE, next)?.restart).toBeUndefined();
+  });
   it('writes nothing for a seek that did not move on', () => {
     const seeking = state({ phase: 'seeking', chapter: 0, step: 1 });
     expect(

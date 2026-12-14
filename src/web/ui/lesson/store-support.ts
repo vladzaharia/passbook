@@ -42,7 +42,14 @@ export interface StoreDeps {
 
 export interface StartOptions {
   /** Stored progress to resume from. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
+  resume?: {
+    step: number;
+    chapter: number;
+    version: number;
+    context: LessonContext | null;
+    /** The server's start of this run, in ms; the browser's kept stamp is only a cache of it. */
+    startedAt?: number | null;
+  };
   context?: LessonContext | null;
 }
 
@@ -81,6 +88,7 @@ export function buildSnapshot(
     made: readonly Made[];
     clicked: ReadonlySet<string>;
     next: boolean;
+    startedAt?: number;
   },
 ): Snapshot {
   const scope = deps.scope();
@@ -101,6 +109,7 @@ export function buildSnapshot(
       made: Object.fromEntries(from.made.map((m) => [m.name, m.id])),
     },
     next: from.next,
+    startedAt: from.startedAt,
   };
 }
 

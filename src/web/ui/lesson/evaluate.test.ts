@@ -104,6 +104,21 @@ describe('entity', () => {
     expect(ok({ entity: 'template', where: { name: 'Nope' }, min: 0 })).toBe(true);
   });
 
+  it('matches null, and with since drops rows before the lesson began', () => {
+    const rows = [
+      { id: 'a', at: 50, undoneAt: null },
+      { id: 'b', at: 150, undoneAt: 160 },
+      { id: 'c', at: 150, undoneAt: null },
+    ];
+    const withRows = (startedAt?: number) =>
+      ({ ...snap(), entities: { template: rows }, startedAt }) as ReturnType<typeof snap>;
+    const live = { entity: 'template', where: { undoneAt: null }, since: 'at' } as const;
+    expect(evaluate({ ...live, min: 2 }, withRows(100)).ok).toBe(false);
+    expect(evaluate(live, withRows(100)).ok).toBe(true);
+    expect(evaluate({ ...live, min: 2 }, withRows(undefined)).ok).toBe(true);
+    expect(evaluate({ ...live, where: { id: 'a', undoneAt: null } }, withRows(100)).ok).toBe(false);
+  });
+
   it('a kind with no rows never matches', () => {
     expect(ok({ entity: 'pass', where: { id: 'x' } })).toBe(false);
   });

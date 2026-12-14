@@ -1,10 +1,10 @@
 import type { LessonContext } from '../../../shared/contracts/tours.ts';
 import type { LessonDefinition, LessonStep } from '../../../shared/tours/lesson-types.ts';
-import { entityKinds, evaluate, type Mark, type Snapshot } from './evaluate.ts';
+import { evaluate, type Mark, type Snapshot } from './evaluate.ts';
 import { toView } from './lesson-view.ts';
 import { IDLE, type LessonAction, lessonReducer, type RouteRef } from './machine.ts';
-import { createObserver, type Observer } from './observe.ts';
-import { findTarget, labelOf, watchDom } from './probes.ts';
+import type { Observer } from './observe.ts';
+import { findTarget, labelOf } from './probes.ts';
 import { progressFor, rowAt } from './progress-writes.ts';
 import {
   afterClick,
@@ -14,6 +14,7 @@ import {
   seekGaveUp,
   wandered,
 } from './route-guard.ts';
+import { startStampOf, writeStamp } from './start-stamp.ts';
 import type { LessonView } from './store.ts';
 import {
   buildSnapshot,
@@ -26,6 +27,7 @@ import {
   resumeAt,
   type StoreDeps,
 } from './store-support.ts';
+import { startWatch } from './store-watch.ts';
 
 export type { LessonEngine, StoreDeps } from './store-support.ts';
 
@@ -52,6 +54,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   /** The page a click on the step's own control led to: seen as part of the step. */
   let reanchor: RouteRef | null = null;
   let pressedNext = false;
+  let startedAt: number | undefined;
+  let fresh = false;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
   let seekKey = '';
@@ -101,7 +105,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       pressedNext = false;
       hintOpen = false;
     }
-    const row = def ? progressFor(def, context, prev, state) : null;
+    const row = def ? progressFor(def, context, prev, state, fresh && prev.phase === 'idle') : null;
     if (def && row) deps.save(def.id, row);
     if (state.phase === 'finished' || state.phase === 'idle') unwatch();
     emit();
@@ -120,10 +124,20 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     const here = deps.route.current();
     if (state.phase === 'seeking' || state.phase === 'blocked') {
       // From `blocked` a late control brings the chapter back.
-      if (findTarget(current.target, root).length) dispatch({ type: 'found', route: here });
+      // An outside step has no control in the Console: there is nothing to find.
+      const outside = state.phase === 'seeking' && current.in === 'outside';
+      if (outside || findTarget(current.target, root).length)
+        dispatch({ type: 'found', route: here });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
-      const snap = buildSnapshot(deps, root, { check, context, made, clicked, next: pressedNext });
+      const snap = buildSnapshot(deps, root, {
+        check,
+        context,
+        made,
+        clicked,
+        next: pressedNext,
+        startedAt,
+      });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
         remember(verdict.marks, snap);
@@ -182,29 +196,13 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function watch() {
-    const current =
-      observer ??
-      createObserver({
-        qc: deps.qc,
-        adapters: deps.adapters,
-        kinds: () => entityKinds(step() ? checkOf(step() as LessonStep) : undefined),
-        scope: deps.scope,
-        onChange: settle,
-      });
-    observer = current;
-    watchers = [
-      watchDom(
-        {
-          onClick: (id) => {
-            clicked.add(id);
-            current.trigger();
-          },
-          onChange: current.trigger,
-        },
-        root,
-      ),
-      deps.route.subscribe(current.trigger),
-    ];
+    const started = startWatch(deps, root, observer, {
+      check: () => (step() ? checkOf(step() as LessonStep) : undefined),
+      onChange: settle,
+      onClick: (id) => clicked.add(id),
+    });
+    observer = started.observer;
+    watchers = started.watchers;
   }
 
   function reset() {
@@ -217,10 +215,18 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
+  function finish(done?: (lessonId: string) => void) {
+    if (def) {
+      writeStamp(def.id, undefined);
+      done?.(def.id);
+    }
+    reset();
+  }
+
   function endLesson() {
     if (def && state.phase !== 'idle' && state.phase !== 'finished')
       deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
-    reset();
+    finish();
   }
 
   return {
@@ -233,6 +239,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
+      fresh = !opts.resume;
+      startedAt = startStampOf(next.id, !!opts.resume, opts.resume?.startedAt);
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);
       dispatch({ type: 'start', lessonId: next.id, plan, at });
@@ -248,7 +256,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         const current = step();
         if (current) deps.spotlight?.(findTarget(current.target, root));
       },
-      toggleHint() {
+      toggleHint: () => {
         hintOpen = !hintOpen;
         emit();
       },
@@ -257,9 +265,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         else dispatch({ type: 'skip' });
         settle();
       },
-      pause() {
-        dispatch({ type: 'pause' });
-      },
+      pause: () => dispatch({ type: 'pause' }),
       resume() {
         dispatch({ type: 'resume' });
         settle();
@@ -274,7 +280,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         dispatch({ type: 'back' });
         settle();
       },
-      setCollapsed(next) {
+      setCollapsed: (next) => {
         collapsed = next;
         emit();
       },
@@ -282,14 +288,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         dispatch({ type: 'nextChapter' });
         settle();
       },
-      keep() {
-        if (def) deps.onKeep?.(def.id);
-        reset();
-      },
-      discard() {
-        if (def) deps.onDiscard?.(def.id);
-        reset();
-      },
+      keep: () => finish(deps.onKeep),
+      discard: () => finish(deps.onDiscard),
       end: endLesson,
       startNext() {
         if (def) deps.onStartNext?.(def.id, deps.upNext?.(def.id)?.id ?? null);
