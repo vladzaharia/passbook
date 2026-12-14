@@ -6,6 +6,9 @@ export const ENTITY_ADAPTERS = {
   "lobby-device": () => import('../web/ui/lesson/entities/lobby-device.ts'),
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "quickstart": () => import('../web/ui/lesson/entities/quickstart.ts'),
+  "scan-result": () => import('../web/ui/lesson/entities/scan-result.ts'),
+  "scanning-session": () => import('../web/ui/lesson/entities/scanning-session.ts'),
+  "session-status": () => import('../web/ui/lesson/entities/session-status.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),
   "template-version": () => import('../web/ui/lesson/entities/template-version.ts'),
 } as const;

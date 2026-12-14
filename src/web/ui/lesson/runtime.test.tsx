@@ -19,7 +19,7 @@ const h = vi.hoisted(() => ({
     keepMade: vi.fn(),
     discardMade: vi.fn(),
   },
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
   save: vi.fn(),
 }));
 
@@ -46,6 +46,7 @@ vi.mock('../../../generated/tour-loaders.ts', () => ({
 vi.mock('../../../generated/lesson-adapters.ts', () => ({ ENTITY_ADAPTERS: {} }));
 vi.mock('./practice-api.ts', () => h.api);
 vi.mock('../toaster.tsx', () => ({ toast: h.toast }));
+vi.mock('../../lib/session.ts', () => ({ useSession: () => ({ authed: { user: { id: 'u1' } } }) }));
 vi.mock('./progress.ts', () => ({ useSetLessonProgress: () => h.save }));
 vi.mock('./panel.tsx', () => ({ LessonPanel: () => <div>panel</div> }));
 vi.mock('../tour/engine/spotlight.tsx', () => ({ Spotlight: () => null }));
@@ -215,6 +216,37 @@ describe('LessonRuntime', () => {
     await flush();
     expect(h.toast.success).toHaveBeenCalledWith('Kept 2 items');
     expect(h.toast.success).toHaveBeenCalledWith('Discarded 1 item');
+  });
+
+  it('hands the mark promise to the store, and toasts when the server refuses', async () => {
+    h.api.markMade.mockRejectedValue(new Error('no'));
+    mount();
+    await flush();
+    const mark = { name: 'x', kind: 'pass', id: 'p1' };
+    await expect(dep('onMade')('rehearsal-sample', mark)).rejects.toThrow('no');
+    dep('onMarkFailed')('rehearsal-sample', new Error('no'));
+    expect(h.toast.error).toHaveBeenCalledWith(
+      expect.any(Error),
+      'Could not save that step. Try again',
+      undefined,
+      'lesson-mark-failed',
+    );
+  });
+
+  it('takes the error toast down when a mark saves', async () => {
+    mount();
+    await flush();
+    dep('onMarkSaved')('rehearsal-sample');
+    expect(h.toast.dismiss).toHaveBeenCalledWith('lesson-mark-failed');
+  });
+
+  it('shows one toast for a failing step: every failure replaces the same id', async () => {
+    mount();
+    await flush();
+    dep('onMarkFailed')('rehearsal-sample', new Error('a'));
+    dep('onMarkFailed')('rehearsal-sample', new Error('b'));
+    const ids = h.toast.error.mock.calls.map((c: unknown[]) => c[3]);
+    expect(ids).toEqual(['lesson-mark-failed', 'lesson-mark-failed']);
   });
 
   it('says so when a discard leaves items behind', async () => {

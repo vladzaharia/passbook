@@ -4,12 +4,15 @@ import {
   PracticeKitSchema,
 } from '../../../shared/contracts/rehearsal.ts';
 import { api } from '../../lib/api.ts';
+import { ApiError } from '../../lib/errors.ts';
 
 const BASE = '/api/v1/practice';
 const at = (path: string, orgId: string) => `${BASE}${path}?orgId=${encodeURIComponent(orgId)}`;
 
-/** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
-export async function makeKit(
+/** One kit call at a time: two chapters, or a remounted panel, naming one piece must not build it twice. */
+let kitQueue: Promise<unknown> = Promise.resolve();
+
+async function postKit(
   orgId: string,
   lessonId: string,
   pieces: readonly string[],
@@ -23,6 +26,31 @@ export async function makeKit(
     for (const [key, v] of Object.entries(res.pieces)) out[key] = v.id;
   }
   return out;
+}
+
+/** The wait before the one retry; tests replace it. */
+export const kitRetry = {
+  delayMs: 250,
+  sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+};
+
+/** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
+export function makeKit(
+  orgId: string,
+  lessonId: string,
+  pieces: readonly string[],
+): Promise<Record<string, string>> {
+  // A concurrent build may not have written its row yet; one retry then finds it.
+  const once = () =>
+    postKit(orgId, lessonId, pieces).catch((error: unknown) =>
+      error instanceof ApiError && error.status === 409
+        ? kitRetry.sleep(kitRetry.delayMs).then(() => postKit(orgId, lessonId, pieces))
+        : Promise.reject(error),
+    );
+  const made = kitQueue.then(once);
+  // The caller sees this call's failure; the next call starts regardless.
+  kitQueue = made.catch(() => undefined);
+  return made;
 }
 
 export const markMade = (orgId: string, lessonId: string, kind: string, id: string) =>
