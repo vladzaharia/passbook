@@ -161,6 +161,10 @@ POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard orgSso:undecided
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed orgSso:undecided
 ALL /api/v1/scanner-apps/*
 ALL /api/v1/scanner-apps/*
 GET /api/v1/scanner-apps

@@ -6,6 +6,10 @@ import type { BlockedUntil } from './tours/lesson-types.ts';
  */
 export const BLOCKED_MARKERS: ReadonlySet<string> = new Set([
   'rehearsal-sample',
+  // Call manager button and its status tab (#1349).
+  'call-manager-1349',
+  // The LiveCode pill on the scanner (CF6).
+  'livecode-pill-cf6',
   'workbench-lesson-host',
 ]);
 

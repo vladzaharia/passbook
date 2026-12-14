@@ -20,6 +20,8 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Practice observed (modules/rehearsal/repo-observed.ts): a message's or rule's own state column.
+  [/^rehearsal\.getPracticeObserved$/, /(^|\.)items\[\d+\]\.state$/, 'draft'],
   // The accepted passes feed (modules/scan/accepted-passes.ts): the org's brand and zone, and the clock the forms
   // draw their dates at.
   [/^scan\.getScanAcceptedPasses$/, /^org\.color$/, '#1f2937'],

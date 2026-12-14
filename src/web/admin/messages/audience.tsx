@@ -46,6 +46,7 @@ export function AudienceSection({
   count,
   error,
   scanError,
+  kitTemplateId,
 }: {
   orgId: string | undefined;
   state: ComposerState;
@@ -57,6 +58,8 @@ export function AudienceSection({
   count: Pick<UseQueryResult<BroadcastPreviewDto>, 'data' | 'isPlaceholderData'>;
   error?: string | undefined;
   scanError?: string | undefined;
+  /** The learner's own practice template, if any. */
+  kitTemplateId?: string | undefined;
 }) {
   const eventFilter = state.scanKind === 'checkedIn' || state.scanKind === 'notCheckedIn';
   const events = useScanEvents(orgId, Boolean(orgId) && eventFilter);
@@ -76,6 +79,7 @@ export function AudienceSection({
         needsMessage={state.kind === 'message'}
         onToggle={toggle}
         error={error}
+        kitTemplateId={kitTemplateId}
       />
       {state.version ? (
         <p className="text-sm text-fg-muted">

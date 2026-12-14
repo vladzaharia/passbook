@@ -31,6 +31,8 @@ export interface Snapshot {
   };
   /** The person pressed Next on a point step. */
   next: boolean;
+  /** When the lesson began (ms), for `since` checks; absent means no cut-off. */
+  startedAt?: number;
 }
 
 /** A row an entity check named with `mark`: the lesson keeps it as "made". */
@@ -55,8 +57,8 @@ export function resolveRef(ref: Ref, snap: Snapshot): string | undefined {
   return snap.refs.made[ref.made];
 }
 
-type Wanted = string | number | boolean | Ref;
-const isRef = (v: Wanted): v is Ref => typeof v === 'object';
+type Wanted = string | number | boolean | null | Ref;
+const isRef = (v: Wanted): v is Ref => typeof v === 'object' && v !== null;
 const resolve = (v: Wanted, snap: Snapshot) => (isRef(v) ? resolveRef(v, snap) : v);
 
 function checkRoute(c: Extract<Check, { route: string }>, snap: Snapshot): boolean {
@@ -89,8 +91,14 @@ function checkOpen(c: Extract<Check, { open: string }>, snap: Snapshot): boolean
 function checkEntity(c: Extract<Check, { entity: EntityKind }>, snap: Snapshot): Verdict {
   const wanted = Object.entries(c.where).map(([k, v]) => [k, resolve(v, snap)] as const);
   if (wanted.some(([, v]) => v === undefined)) return NO;
-  const hits = (snap.entities[c.entity] ?? []).filter((row) =>
-    wanted.every(([k, v]) => row[k] === v),
+  const field = c.since;
+  const hits = (snap.entities[c.entity] ?? []).filter(
+    (row) =>
+      wanted.every(([k, v]) => row[k] === v) &&
+      // With no start stamp the field must still be set (an undo happened); it never opens up.
+      (field === undefined ||
+        (row[field] != null &&
+          (snap.startedAt === undefined || Number(row[field]) >= snap.startedAt))),
   );
   if (hits.length < (c.min ?? 1)) return NO;
   const id = hits[0]?.id;

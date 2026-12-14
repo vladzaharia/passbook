@@ -568,6 +568,7 @@
   "quad-codes.getQuadCodesReset",
   "quad-codes.resetQuadCodes",
   "rehearsal.getPractice",
+  "rehearsal.getPracticeObserved",
   "rehearsal.postPracticeDiscard",
   "rehearsal.postPracticeItems",
   "rehearsal.postPracticeKeep",

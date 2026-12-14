@@ -13,6 +13,7 @@ import { methodScope } from '../../platform/auth.ts';
 import { defaultBodyLimit } from '../../platform/body-limit.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
+import { recordAudit } from '../audit/service.ts';
 import { registerPassChannelRoutes } from '../channels/routes.ts';
 import { registerEventRoutes } from '../events/routes.ts';
 import { registerGuestCodeRoutes } from '../kiosk/routes-guest-code.ts';
@@ -170,10 +171,11 @@ register(
     const ctx = svc(c);
     const id = c.req.valid('param').id;
     const { pass, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-    const { requestedAt } = await requestRefresh(
+    const actor = actorFor(c);
+    const refreshed = await requestRefresh(
       ctx,
       id,
-      actorFor(c),
+      actor,
       {
         orgId: pass.orgId,
         identityId: pass.identityId,
@@ -191,7 +193,17 @@ register(
       },
       authority,
     );
-    return c.json({ accepted: true as const, requestedAt }, 202);
+    // The Practice lessons read this row to tell a device update by the learner from anyone else's.
+    if (!refreshed.coalesced)
+      await recordAudit(ctx, {
+        orgId: pass.orgId,
+        actorType: actor.type,
+        actorId: actor.id,
+        action: 'pass.refresh',
+        targetType: 'pass',
+        targetId: id,
+      });
+    return c.json({ accepted: true as const, requestedAt: refreshed.requestedAt }, 202);
   },
 );
 
