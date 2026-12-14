@@ -7,11 +7,11 @@ const m = vi.hoisted(() => ({
   caps: ['org:read'] as string[],
   lessons: {} as Record<string, unknown>,
   settled: false,
-  scope: { kind: 'org', orgId: 'o1' } as { kind: string; orgId?: string },
   setMode: vi.fn(),
   request: null as null | { lessonId: string; context: unknown; nonce: number },
   control: { pauseForTour: vi.fn(() => true), resume: vi.fn() },
   onEnd: null as null | ((nonce: number) => void),
+  scope: { kind: 'org', orgId: 'o1' } as null | { kind: string; orgId?: string },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -144,6 +144,42 @@ describe('startLesson', () => {
     act(() => screen.getByText('tour').click());
     await flush();
     expect(m.control.pauseForTour).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the lesson through a bare link that has no scope for one render', async () => {
+    const view = mount();
+    act(() => screen.getByText('lesson').click());
+    await flush();
+    m.scope = null;
+    view.rerender(
+      <TourHost>
+        <Starter />
+      </TourHost>,
+    );
+    await flush();
+    expect(screen.getByText('lesson', { selector: 'div' })).toBeTruthy();
+    expect(active()).toBe('rehearsal-sample');
+  });
+
+  it('ends the lesson when the page stays unscoped past the grace', async () => {
+    vi.useFakeTimers();
+    try {
+      const view = mount();
+      act(() => screen.getByText('lesson').click());
+      await flush();
+      m.scope = null;
+      view.rerender(
+        <TourHost>
+          <Starter />
+        </TourHost>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(screen.queryByText('lesson', { selector: 'div' })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('resumes a started lesson on load, in Test, with its stored context', async () => {

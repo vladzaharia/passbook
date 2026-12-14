@@ -369,6 +369,10 @@ describe('route guards in the app', () => {
     expect(await screen.findByRole('heading', { name: 'Messages', level: 1 })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Admin' });
     expect(within(nav).getByRole('link', { name: 'Messages' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Messages' })).toHaveAttribute(
+      'data-tour',
+      'nav-reach',
+    );
     expect(within(nav).queryByRole('link', { name: 'Passes' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'New message' })).toBeNull();
     await waitFor(() => expect(scopes).toContain('o1'));

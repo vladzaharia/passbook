@@ -33,6 +33,23 @@ describe('readFields', () => {
   });
 });
 
+describe('readFields on native radios', () => {
+  const group = (checked: string) =>
+    `<div data-tour="g">${['A', 'B']
+      .map(
+        (n, i) =>
+          `<label><input type="radio" name="x" value="id${i}" ${n === checked ? 'checked' : ''}/><span>Card ${n}</span></label>`,
+      )
+      .join('')}</div>`;
+
+  it('reads a group as the picked tile label, empty when none is picked', () => {
+    html(group('B'));
+    expect(readFields().g).toEqual({ value: 'Card B', checked: true, raw: 'id1' });
+    html(group(''));
+    expect(readFields().g).toEqual({ value: '', checked: false, raw: '' });
+  });
+});
+
 describe('readFields on aria and data-state', () => {
   it('reads a switch, a checkbox, a tab and a radio from their attributes', () => {
     html(`

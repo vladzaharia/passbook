@@ -1,0 +1,35 @@
+/** Words of the issue-a-pass lesson. */
+export const COPY = {
+  title: 'Issue a pass',
+  area: 'Passes',
+  fill: {
+    chapter: 'Fill the details',
+    result: 'The holder step is filled in.',
+    newTitle: 'New pass',
+    newBody: 'Press **New pass** on **Passes**.',
+    templateTitle: 'Pick the template',
+    templateBody: 'Pick the **Corner Coffee kit** tile, then press **Next**.',
+    nameTitle: 'Holder name',
+    nameBody: 'Type **Alex Morgan** in **Name**; the card updates.',
+    cardTitle: 'Card number',
+    cardBody: 'Type **CARD-0001** in **Card number**.',
+    stampsTitle: 'Stamps',
+    stampsBody: 'Set **Stamps** to **3**, then press **Next**.',
+    emailTitle: 'Holder email',
+    emailBody: 'Type **alex@example.com** in **Holder email**.',
+  },
+  send: {
+    chapter: 'Send and check',
+    result: 'The pass email is open in the Test inbox.',
+    modeTitle: 'Test mode',
+    modeBody:
+      'Press **Review**. The **Mode** line reads **Test**, so the email stops in the **Test inbox**.',
+    createTitle: 'Create it',
+    createBody: 'Press **Create and send**.',
+    inboxTitle: 'Open the inbox',
+    inboxBody: 'Open **Test inbox** in the sidebar.',
+    readTitle: 'Read it',
+    readBody: 'Open the newest row in **Test emails**.',
+  },
+  email: 'alex@example.com',
+} as const;

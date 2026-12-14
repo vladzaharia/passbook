@@ -101,6 +101,10 @@ describe('gallery groups and search', () => {
       handlers: catalog(CATALOG),
     });
     await screen.findByRole('list', { name: 'Get people in' });
+    const tour = (id: string) => document.querySelectorAll(`[data-tour="${id}"]`);
+    expect(tour('bp-search')).toHaveLength(1);
+    expect(tour('bp-group')).toHaveLength(1);
+    expect(tour('bp-use-stamp')).toHaveLength(1);
     const heads = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(heads).toEqual(['Get people in2', 'Save and spend2', 'Membership and ID1']);
     const saved = screen.getByRole('list', { name: 'Save and spend' });
@@ -366,6 +370,8 @@ describe('quick setup', () => {
       logoFile(200, 60),
     );
     expect(await within(dialog).findByText('logo.png')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-tour="bp-logo"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-tour="bp-colour"]')).toHaveLength(1);
     fireColor(within(dialog).getByLabelText('Custom colour'), '#aa3311');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(
@@ -425,6 +431,7 @@ describe('quick setup', () => {
       logoFile(200, 60),
     );
     await within(dialog).findByText('logo.png');
+    expect(document.querySelectorAll('[data-tour="bp-details"]')).toHaveLength(1);
     fireColor(within(dialog).getByLabelText('Custom colour'), '#aa3311');
     await user.click(await within(dialog).findByRole('combobox', { name: 'Stamps for a reward' }));
     await user.click(await screen.findByRole('option', { name: '8' }));

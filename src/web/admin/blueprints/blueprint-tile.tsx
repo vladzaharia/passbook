@@ -139,6 +139,7 @@ export function BlueprintTile({
           variant="outline"
           className="relative z-10 @max-[14rem]:w-full"
           aria-label={`Use ${b.name}`}
+          data-tour={b.id.endsWith('stamp-card') ? 'bp-use-stamp' : undefined}
           onClick={() => onUse(b)}
         >
           Use

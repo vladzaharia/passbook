@@ -116,7 +116,7 @@ export function ReviewTop({
     )
     .map((w) => w.message);
   return (
-    <>
+    <div data-tour="np-review">
       {setup?.orgId ? (
         <PassChecks
           orgId={setup.orgId}
@@ -133,6 +133,6 @@ export function ReviewTop({
         />
       ) : null}
       {preview}
-    </>
+    </div>
   );
 }

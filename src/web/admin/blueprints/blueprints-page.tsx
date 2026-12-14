@@ -75,7 +75,11 @@ export function BlueprintsPage() {
         <StateView size="panel" art="template" title="No blueprints" />
       ) : (
         <>
-          <div data-art-host="" className="wl-buddy-room relative mb-6 pt-2 sm:w-72">
+          <div
+            data-art-host=""
+            data-tour="bp-search"
+            className="wl-buddy-room relative mb-6 pt-2 sm:w-72"
+          >
             <Buddy
               size="sm"
               at="end"
@@ -100,6 +104,7 @@ export function BlueprintsPage() {
                 <section key={g.id} aria-labelledby={`bp-group-${g.id}`}>
                   <h2
                     id={`bp-group-${g.id}`}
+                    data-tour={g.id === groups[0]?.id ? 'bp-group' : undefined}
                     className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-fg-strong"
                   >
                     {g.label}

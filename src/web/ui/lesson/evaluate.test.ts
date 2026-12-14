@@ -59,6 +59,18 @@ describe('clicked, next', () => {
   });
 });
 
+describe('field picks', () => {
+  const radios = (raw: string) =>
+    snap({ fields: { tile: { value: 'Corner Coffee kit abc123', checked: true, raw } } });
+  it('ticks only the tile whose id is the learner kit, not a colleague tile of the same name', () => {
+    const check: Check = { field: 'tile', picks: { kit: 'template' } };
+    expect(ok(check, radios('tk'))).toBe(true);
+    expect(ok(check, radios('colleague'))).toBe(false);
+    expect(ok(check, radios(''))).toBe(false);
+    expect(ok({ field: 'tile', picks: { kit: 'nothing' } }, radios('tk'))).toBe(false);
+  });
+});
+
 describe('field', () => {
   it.each([
     [{ field: 'missing' }, false],
@@ -102,6 +114,21 @@ describe('entity', () => {
     expect(ok({ entity: 'template', where: { archived: true, version: 1 } })).toBe(true);
     expect(ok({ entity: 'template', where: { name: 'Gym pass', version: 3 } })).toBe(false);
     expect(ok({ entity: 'template', where: { name: 'Nope' }, min: 0 })).toBe(true);
+  });
+
+  it('matches null, and with since drops rows before the lesson began', () => {
+    const rows = [
+      { id: 'a', at: 50, undoneAt: null },
+      { id: 'b', at: 150, undoneAt: 160 },
+      { id: 'c', at: 150, undoneAt: null },
+    ];
+    const withRows = (startedAt?: number) =>
+      ({ ...snap(), entities: { template: rows }, startedAt }) as ReturnType<typeof snap>;
+    const live = { entity: 'template', where: { undoneAt: null }, since: 'at' } as const;
+    expect(evaluate({ ...live, min: 2 }, withRows(100)).ok).toBe(false);
+    expect(evaluate(live, withRows(100)).ok).toBe(true);
+    expect(evaluate({ ...live, min: 2 }, withRows(undefined)).ok).toBe(true);
+    expect(evaluate({ ...live, where: { id: 'a', undoneAt: null } }, withRows(100)).ok).toBe(false);
   });
 
   it('a kind with no rows never matches', () => {
