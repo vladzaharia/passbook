@@ -1,0 +1,91 @@
+# Production architecture
+
+**Decision.** Issue one carrier that can host several independent credentials. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Make the programmable card the default for high-assurance multi-issuer use. Buy a combined card only for programs with a real native DESFire requirement.
+
+## Boundaries
+
+```mermaid
+flowchart TB
+  subgraph Issuance
+    P[Person and recovery] --> I[Carrier inventory]
+    O[Organization issuer] --> C[Scoped credential and bindings]
+    I --> C
+    K[Issuer HSM] --> C
+    C --> S[Personalization job]
+  end
+  S --> H[Physical carrier]
+  subgraph Venue
+    H --> R[Reader and signed intent]
+    R --> A[Verifier and entitlement selection]
+    A --> L[Local controller or venue authority]
+    A --> W[Card with exclusive allocation]
+    L --> D[Door relay or turnstile]
+  end
+  subgraph Cloud
+    R --> API[Worker and scan guard]
+    API --> G[Existing pass, scan and grant logic]
+    G --> DB[(D1)]
+    G --> F[Financial posting authority]
+    F --> PSP[Merchant processor]
+    DB --> Q[Outbox, jobs and webhooks]
+  end
+  L -->|signed journal| API
+  W -->|receipt via reader| API
+```
+
+The paths from the verifier to the cloud, venue or card are alternatives for a given write. No operation waits on two independent authorities to commit atomically. The physical actuator is downstream of the decision. The diagram omits the separate, user-initiated certificate client and processor-hosted checkout by design.
+
+| Responsibility | Source of truth | What can be copied |
+| --- | --- | --- |
+| Person, account recovery, possession history | Restricted PassBook recovery service | An audience-specific opaque subject, only with permission |
+| Membership, ticket terms, event, access policy | Existing tenant pass and scan modules, or a contracted partner | Signed, scoped facts or a time-bound delegated decision policy |
+| Current holder of a mutable right | Authority assignment and generation in the owning service | A read-only projection elsewhere. Only disjoint slices may be delegated. |
+| Admission, occupancy, route or spend decision | Designated writer during its generation | Authenticated receipt, reason and later projection |
+| Cash liabilities and merchant payables | Balanced ledger of the legally responsible program | Reconciled balance and separately labelled unsettled activity |
+| Bank authorization and payout | Provider records per merchant account | Idempotent intent, verified events and reconciliation references |
+| Card proof | Non-exportable key or issuer-verifiable MAC in its own domain | Public trust material and one transaction's evidence |
+
+## Sequence for a normal tap
+
+```mermaid
+sequenceDiagram
+  participant T as Staff terminal
+  participant V as Chosen authority
+  participant R as Trusted reader
+  participant C as Card
+  T->>V: Request admission at A, public skating
+  V-->>R: Bound intent, challenge, expiry and acceptable profiles
+  R->>C: Select authorized application and prove reader scope
+  C-->>R: Pairwise evidence for A
+  R->>V: Evidence and transaction ID
+  V->>V: Authenticate, select, recheck grant and commit
+  V-->>T: Approved with receipt
+  T->>T: Admit once and record actual passage if sensed
+```
+
+A session can preload a policy and a pool of one-use intents. An authorized offline verifier creates a fresh challenge from an approved local source, within its ceiling. A public tag has no reader-authentication step and can satisfy only the corresponding low-assurance policy. On a card-owned mutation the reader journals the intent, authenticates, selects, then obtains a committed card receipt before approval. A selection requiring a human pause can finish on a later tap. Do not keep a radio link open through a bank challenge.
+
+## Invariants that survive changes of technology
+
+1. **Scope before discovery.** A paired scanner or approved controller chooses tenant, mode, audience, event or place, action, assurance floor and allowed applications. An account appearing in four organizations creates no right to query the others.
+2. **Evidence before selection.** Bind the evidence to the expected profile and, when supported, the transaction. A failed secure operation is never retried as a UID. A named action is never substituted by the card or by ranking.
+3. **Selection before consent.** Identify the exact right and disclose consequences. Free entry cannot debit value. Reading the same card twice cannot implicitly select a second ticket, change a funding source or approve a document.
+4. **One writer per unit.** Ordinary replicated grants can prove nonexclusive facts such as monthly eligibility. A ride, seat, entry token, capacity slot or cent that must be conserved requires exclusive state. Transactions may consume multiple units only inside a single writer or through explicitly reserved and compensated steps.
+5. **No success by silence.** After a potentially committed write, the outcome is pending until the authorized result can be recovered. A new tap, radio reset, timeout, lost message or API retry cannot generate an independent debit.
+6. **Independent revocation.** Revoking organization B's credential must not alter A's pass, C's journey or the user's certificate. Carrier loss can fan out to all issuers. Propagation, proof of erasure and final financial settlement are distinct milestones.
+7. **Separate trust domains.** A reader's ability to verify a credential conveys no signing, load, refund, card-management or payment privilege. Ordinary scans never select PIV, FIDO or bank applications.
+
+## Why this replaces the block model
+
+Pure server references give excellent renewal and replacement but little disconnected assurance. User-editable blocks cannot authenticate the issuer, isolate updates, enforce offline debit limits or establish a transaction order. Fully self-contained copies of every pass make revocation, transfer, backup and cross-device money conservation harder. One applet per pass wastes code and provisioning capacity. One global card number gives every venue a correlation handle.
+
+Store only bounded, independently verifiable state on card. The standard presentation applet provides one common protocol with an independent key and grant per audience. Existing DESFire readers can instead select a contracted native application. Spendable offline money goes in an isolated, reviewed purse or an exclusive venue allocation. A conventional ticket needs its own record only for disconnected validation or redemption. The account can hold many more passes than any one carrier.
+
+## What must be true before committing to production
+
+- **Card.** A named build with controllable domains, verified install and recovery rights, measured usable memory, protected crypto, RF routing and lifecycle support. [Supply evidence](silicon.md) and [acceptance](procurement.md) distinguish an evaluation card from this configuration.
+- **Reader.** A supported transport can actually reach the chosen application, maintain the required secure session and recover a torn transaction. A phone may be excellent at membership and unsuitable as an isolated unattended financial terminal.
+- **Operator.** The operator assigns financial loss, stale revocation, controller outage and exception handling to named parties. No issuer may force another issuer to accept a weaker policy.
+- **Integration.** Existing digital passes, tags, API clients and old reader firmware retain their supported behavior. New features activate by version, entitlement and measured capability. No new action appears to an old reader as basic check-in.
+
+[Domain model](domain-model.md) defines ownership. [Offline architecture](offline-architecture.md) defines authority changes. [Backend integration](backend-integration.md) places them in the repository. [Decisions](decisions.md) records alternatives and reversal conditions.
