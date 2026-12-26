@@ -1,0 +1,129 @@
+# Enrollment, issuance and end of life
+
+**Decision.** Install approved applications and establish roots before distribution. A holder can use a phone to claim pre-personalized stock, add a consenting organization, refresh scoped grants and manage account links when the exact RF path qualifies. The issuer or its bureau controls card management. No applet download from a scanner web page.
+
+## Reuse and extension
+
+On [main](existing-system.md), preserve the following paths under `src/worker/modules/`.
+
+| Current function | Reuse | Extend |
+| --- | --- | --- |
+| `scan/tags-inspect.ts:inspectTag`, `tags-bind.ts:bindOnScanner`, `nfc/enrollments.ts:requestEnrollment` | Inspect, preview warnings and required approval before committing. A remote scanner request lasts 90 seconds. | A new enrollment intent may target an authenticated holder phone, a named staff scanner or a bureau station. Retain separate initiator and operator. |
+| `nfc/tag-jobs.ts:createTagJob`, `tag-jobs-actions.ts:{getTagJob,cancelTagJob,takeOverTagJob}`, `tag-job-start.ts:startJobTag` | A job owns the target, count and binding. The device supplies the read. Basic writes, spares and prepared SUN links remain there. | Reuse operator, progress, cancellation and audit concepts. Add a sibling personalization job with typed per-component steps. Do not append incompatible states to old enums. |
+| `nfc/tag-writes.ts:startWrite`, `tag-write-commit.ts:completeWrite`, `program.ts:startProgram`, `tag-job-start.ts:startRekeyJob` | Keep the 120-second write hold separate from secure programming. Preserve proof of keying, recovery of a torn change, authorized transport and targeting of the original tag on rekey. | Add digest, step, epoch, selected application, current key version and observed result to the new job, without persisting session secrets. |
+| `nfc/program-resume.ts:{probeProgram,reauthProgram,abortProgram}`, `program-prove.ts:verifyProof`, `program-commit.ts:resultProgram` | Require anchored read-back or a fresh proof before completion. | Extend proof types with issuer-verified job status, public-key possession, protected file digest and manifest component confirmation. |
+| `nfc/tags-assign.ts:assignTag`, `tags-rebind.ts:changeBinding`, `tags-retire.ts:retireTags`, `lent-window.ts` | Existing tag assignment, time windows and retirement | New versioned bindings and independent carrier, component, credential and assignment states. No user-wide grant based solely on scanning a card. |
+
+Use the existing `nfc_tag_jobs`, `nfc_tag_programs`, `nfc_tag_keying`, `nfc_tag_writes`, `tag_enrollments`, `nfc_tag_device_caps` and `tag_bindings` for their own workflows. The shared desk and native shell can display several job types, each with its own validator. On the supplied checkout some later paths do not exist. See the source comparison in [existing system](existing-system.md).
+
+## Stock and custody
+
+```mermaid
+stateDiagram-v2
+  [*] --> Ordered
+  Ordered --> Received: lot and manifest checked
+  Received --> Commissioning: custody recorded
+  Commissioning --> Stock: all required proofs accepted
+  Commissioning --> Quarantined: partial or inconsistent
+  Quarantined --> Commissioning: authorized recovery
+  Stock --> Claiming: one job reserves carrier
+  Claiming --> Assigned: owner and carrier verified
+  Assigned --> Active: required bindings enabled
+  Active --> Suspended: incident or loss
+  Suspended --> Active: authorized revalidation
+  Active --> Returning: temporary loan ends
+  Returning --> Commissioning: keys erased and units settled
+  Suspended --> Retired: replaced or destroyed
+  Quarantined --> Retired: evidence unavailable
+  Active --> Retired: end of service
+  Retired --> [*]
+```
+
+1. **Order.** Approve a signed configuration and bill of materials, key control, lifecycle, sample transcript, source traceability, secure delivery, rejected-stock handling and permitted artwork. [Procurement](procurement.md) defines the evidence. A change in mask, antenna, middleware or applet version creates a new qualification lot.
+2. **Receive.** Reconcile serial ranges, signed manifest, count, tamper evidence, lot and chain of custody. Generate opaque internal inventory IDs. Keep any manufacturer serial restricted. Verify authenticity evidence available on that product, plus proof of correct configuration. Sample destructive and nondestructive tests on segregated stock. Do not release unexplained overage, shortages or duplicated records.
+3. **Commission.** In an isolated fixture under two-person issuance controls, load approved signed code, configure interfaces, change transport keys, initialize issuer domains, create reserved native applications and pin the management identity. HSM verifies receipts and transition away from default custody. A one-use per-carrier claim credential is separate from all service keys. Lock forbidden management modes. Validate memory, contact and RF routes, failed and interrupted job recovery, and the association of [dual components](dual-card.md).
+4. **Store.** Stock has no live service grant, preloaded spendable amount, reusable activation URL or public person ID. Keep unopened inventory and activation material separately controlled. Inventory movements are individual or manifest-scoped audit events. Plain Basic stock has no chip-based claim proof.
+5. **Release.** Reserve one carrier to an authenticated fulfillment, pickup or temporary-issue order. Send a separate single-use handover code or use attended verification. A printed serial can locate an order but cannot authorize a claim. Reconcile every discarded or returned item.
+
+## Operation matrix
+
+`C` indicates a qualified, supported execution path, `Q` requires specific RF, vendor or product qualification, `R` relays an online protected operation and `—` means excluded from this design. None of the proposed smart-card operations is certified on a PassBook device yet.
+
+| Operation | iPhone | Android | ACR1555U via approved host | Other RF PC/SC | Contact ID-1 | Required authority |
+| --- | --- | --- | --- | --- | --- | --- |
+| Inspect and assign existing Basic or prepared TrueTag | C | C | Q | Q | — | Paired staff, or scoped online user claim with extra handover evidence |
+| NDEF write and read-back | Q | Q | Q | Q | — | Named write job, exact tag type and lock policy |
+| NTAG 424 secure keying or rekey | R | R | R | R | — | Existing authorized transport and verified program support. Restrict initial keying to supervised stock. |
+| Establish ISD and load CAP | — | — | — | — | C | Bureau and HSM, approved GP management and contact station |
+| Initialize PICC, DAM or SAM | — | — | Q | Q | SAM fixture only | Bureau tooling, HSM and authorized chip management rights |
+| Claim an installed Java credential | R | R | R | R | C | Authenticated holder or authorized issuer and trusted claim component |
+| Issue audience key and grant | R | R | R | R | C | Issuer-authorized protected management session |
+| Add or update native application | Q | Q | Q | Q | — | Issuer HSM relay or managed SAM under exact product policy |
+| Add online-only pass or saved method | C | C | — | — | — | Account portal and hosted provider. No card write. |
+| Allocate prepaid value | Q | Q | Q | Q | C | Financial issuer and assessed terminal or approved app with online HSM. No unreviewed relay. |
+| PIV issuance, PIN reset or certificate update | — | — | — | — | C | Approved issuer station. Standard contactless VCI does not provide these administrative operations. A permitted change with a known PIN is different. |
+| Disable, reclaim and destroy old keys | Q | Q | Q | Q | C | Issuer jobs. Absence of card allows logical revocation only. |
+
+RF support never implies that a bridge forwards management APDUs. The proposed relay requires enforced sequencing, response verification and a proven transport budget. An unqualified phone can still initiate a request and identify a desk for completion. The SAM slot of the ACR1555U cannot take a customer's full-size contact card.
+
+## Claim and add a service
+
+```mermaid
+sequenceDiagram
+  participant H as Holder or issuer clerk
+  participant B as Broker
+  participant K as Issuer HSM service
+  participant N as Trusted native reader
+  participant C as Installed credential
+  H->>B: Authenticate, choose issuer and approve scope
+  B->>B: Reserve inventory, binding and job revision
+  B-->>N: Signed target and single-use job lease
+  N->>C: Select authorized component
+  N->>K: Relay initial card proof and job ID
+  K->>B: Check job, actor, target and required permissions
+  K->>C: Protected commands relayed by native host
+  C-->>K: Key proof, staged digest and activation receipt
+  K-->>B: Verified component outcome
+  B->>B: Guarded activation and audit
+  B-->>H: Active scope or specific incomplete step
+```
+
+**Holder phone.** Sign in with fresh authentication, scan the private fulfillment code, review who will recognize the card and select one pass or a named set of benefits. The code resolves a pending order. The fresh authenticated job selects the preinstalled claim component without a public inventory directory. For Java use an issuer-only enrollment audience slot and pre-pinned attestation key or verified bureau key record. Budget one extra audience slot on unclaimed stock and reclaim it on handover or count it inside the chosen class. A signed holder enrollment or recovery request plus issuer authorization is required for all later administrations. For DESFire use the precreated issuer application and prove the scoped protected record. With Basic, require independent account and delivery evidence. With TrueTag verify a fresh SUN read. Neither UID nor possession of a found claim code authenticates the owner.
+
+The helper displays “Hold card here”, then progress through verify, save and check. Keep private data off the staff display. On iPhone choose the exact eligible AIDs and use the [qualified Core NFC route](ios.md). On Android arm one [reader-mode operation](android.md). If the management channel cannot be completed during a hold, stop at a verified job boundary and prompt for a fresh tap. Do not repeat the write on an unknown result. For PC/SC use the [authenticated host](desktop.md), a selected slot and exclusive card lease.
+
+**Issuer clerk.** An administrator targets a named scanner, issuer, pass, binding type and quantity. Pairing, live shift, scanner role, requester and acceptance checks apply independently. The holder proves account control or presents the approved guest handover. A manager authorizes reassignment or a wider scope. A receiving terminal confirms counts and stock identity. A switch of reader or actor cancels the old lease and requires explicit takeover with the latest digest. Staff cannot widen a pass-specific job.
+
+**Protected update.** Prefer an issuer-owned remote secure-channel endpoint. The host authenticates to the service, checks the signed job, obtains a per-step relay authorization and transfers only its expected opaque APDUs to the selected application. The HSM-backed service validates the card's authenticated responses, secure messaging state and receipt before releasing the next instruction. Require end-to-end management integrity, confidentiality and response authentication. Never release long-lived issuer keys to the phone. Test the full multi-command sequence, fragment length, latency and re-entry with the exact domain. [A commercial configuration](https://docs.cryptnox.com/cryptnox-id-cli/v1.3/troubleshooting.html) documents specific secure channel limitations. A generic SCP03 checkbox does not qualify a mobile job.
+
+For Java generate a fresh audience key and prove possession, sign the scoped credential, stage it under the target generation, verify and activate. For native DESFire allocate only under an issuer agreement and quota, authenticate the correct key set, write protected files, commit, read back and test the exact role. For dual cards require pre-established component association. An issuer can activate its component alone if the carrier was fully commissioned and the other component is independent. Never add a second chip to a carrier record based only on a second phone tap.
+
+**Activation ordering.** Stage with no offline rights and keep scanners unaware of pending references. The issuer verifies component proof, rechecks the assignment and tenant epochs, then commits the binding in the authoritative database. Only after this decision issue usable offline grants. For a grant that itself activates on card, reserve the units first and block competing writers. If backend acknowledgment is missing the card may already control them. Use [exclusive allocation recovery](offline-architecture.md). No global atomic operation spans the three systems.
+
+## Lifecycle decisions
+
+| Trigger | Required sequence and result |
+| --- | --- |
+| Another pass in the same program | Re-evaluate binding consent. A dynamic scoped subscription can include it without a write. Otherwise request approval. Issuing an offline right is a separate bounded job. |
+| Another organization | Show its separate terms, create a new pairwise subject, audience keys and issuer binding, check space and controller acceptance. No directory of existing organizations disclosed. |
+| Funding method | Use [hosted setup](payments.md) in the private account surface. Adding or changing one does not require rewriting the card. |
+| Renewal or entitlement change | Publish new terms and validity under the current issuer. Increment selection revision. Reissue expiring grants before cutoff. Freeze and settle any affected exclusive state before replacing it. |
+| Suspension or revocation | Suspend reversibly or revoke terminally at credential, binding, issuer or carrier scope. Increment deny series and invalidate outstanding intents. Push signed updates, record per-controller receipt and remaining exposure. Restore only after revalidation and a new generation when needed. |
+| Remove an issuer | Disable new decisions, settle leases, outstanding value and disputes, retire its keys and rights, delete its application only where independent, retain required evidence and erase private links when allowed. No bulk card format. |
+| Loan or temporary guest | Issue a separate time-bounded nonfinancial assignment or right with sponsor, return time and approved resources. Never lend the personal signing, recovery, staff login or payment key. Prefer dedicated loan stock. |
+| Return | Stop access locally, close open visits and reconcile equipment, allocations and keys. Confirm erase, regenerate trust and prove clean stock in a controlled fixture. Retire non-erasable stock. |
+| Transfer a pass | Use `holders/service-operations.ts:changeHolder` and `passes/credential-transfer.ts`. Fence the selected right and old evidence across every channel, then issue to the new subject. Existing customer, membership, payment, signing and holder delegations do not transfer. |
+| Change carrier owner | Recover the physical item. Disable all descendants, settle, erase and fully recommission with new identifiers. No administrative reassignment of an active personalized body. If irreversible correlation or unknown partner state remains, replace. |
+| Lost or stolen | Accept authenticated report or emergency suspension, fan out to issuers, partner systems, payment express grants, CA and enrolled authenticator services. Stop local authorities as they acknowledge. Show residual offline windows and restricted funds. |
+| Replace | Independently reverify the holder. Issue a fresh physical carrier with new component and audience keys. Move eligible nonexclusive benefits under new generations. Keep unresolved prior allocations reserved. An absent card is not physically frozen until the issuer has authenticated proof. Preserve transfer tombstones, disable old auto-use and renew personal certificates separately. |
+| Rotate or upgrade | Distribute trust first, stage signed successors, prove compatibility, freeze mutable work, collect receipts and re-personalize. Avoid destructive deletion until recoverability is established. Unsupported irreversible changes require replacement. |
+| Retire and dispose | Reconcile policy, provider, signer and financial dependencies. Revoke, erase where supported, physically destroy chip and antenna under custody, record witnessed count and disposition. Retain minimal nonreusable tombstones. |
+
+## Recovery decisions
+
+Store one active job per targeted component with a monotonically increasing lease version. Each step has an operation ID, expected prior state, target state digest, generation, attempt history and protected proof reference. `pending → leased → staged → verified → activated → reconciled` is the normal path. `uncertain` and `quarantined` block reassignment. Cancellation relinquishes only steps proven not to have run.
+
+- **RF loss after write.** Reauthenticate to the same component, query job status, compare observed key version, public point and image digest. If committed, finish the backend operation. If positively unchanged, retry the same step. On ambiguity, lock and escalate. Never alternate credentials blindly after a possible key change.
+- **Only one dual component answers.** During manufacture quarantine the whole item. Match both proofs to the original fixture manifest before releasing it. During later isolated service maintenance, block the affected component, keep unrelated services only when association and common controller remain trusted.
+- **Card ready, database commit failed.** Hold the staged component, allow only management recovery and resume under the current job owner. If a usable grant already exists, mark exposure active and deny competing allocations. If database active but expected card proof missing, suspend and resolve against the job journal.
+- **No trusted recovery.** Fence the generation, account for possible offline use and replace. A factory reset never counts as evidence of settlement.

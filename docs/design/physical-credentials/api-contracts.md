@@ -1,0 +1,218 @@
+# API, bridge and event contracts
+
+**Proposed additions.** Keep the published `/api/v1` API, scope boundaries, `src/shared/contracts/scan-act.ts:ScanInputSchema`, existing `TagReadSchema`, sealed code batch, badge sign-in and legacy bridge version intact. Give credential transactions their own typed routes and internal adapter to the same scan service. Avoid adding a union variant that an older reader could accidentally coerce to a UID.
+
+## Channel rules
+
+- `src/worker/platform/openapi.ts:register` owns request and response declarations. Apply the existing API version, origin, CSRF, key, test/live, SSO, native session, plan and rate guards. The actor derives mode and tenant. Compare the signed fields to those values. Do not select them from an untrusted payload.
+- Preserve `docs/api.md` conventions. New scan writes take a body `idempotencyKey` using `scan-base.ts:UuidV7Schema`. Other external writes take `Idempotency-Key`, 1–200 characters. Use `If-Match` for expected versions on administrative mutation. Issuance and settlement do not accept API keys from browsers.
+- Separate a business `transactionId` from a per-step idempotency key. Preallocate UUIDv7 operation IDs under signed reader authority if offline. Uniqueness is enforced at the owning writer. A retry reuses the same semantic input. Same principal, method, resource and key with a different semantic request returns `422 IDEMPOTENCY_KEY_REUSED`. Keep existing endpoint-specific differences unchanged. Cache only non-secret status and proof references. A lost secret-bearing enrollment response requires authenticated status or re-enrollment.
+- Scope a signed terminal request to endpoint and operation, reader generation, scanner, tenant, mode, session and transaction. Authorize the receiving endpoint independently of possession of an intent. Refuse a foreign ID with a scoped absence response and rate limit repeated invalid proofs. No client-supplied `assurance`, `approved`, `balance` or `cardType` claim determines a grant.
+- Validate encoded and decoded sizes before parsing nested records. For new scanner routes limit each proof envelope to 8 KiB decoded, batches to 32 items and 256 KiB encoded body, whichever comes first. Keep the existing scan code batch limit of 50 unchanged. Use separate upload throttles and bounded decompression. Secret-bearing responses require private no-store handling.
+- Keep personal signing separate. Use a fresh authenticated client and a single-purpose upload bound to request, proof role, approved digest, length and algorithm. Allow up to 256 KiB per detached CMS proof including chain and time evidence, up to three approved proofs per request. Reject excess before parsing. Larger archival documents remain in a separate encrypted store referenced by immutable digest and length. Never truncate a chain to fit a scanner field.
+
+## Proposed routes
+
+Paths relative to `/api/v1` unless marked. “Session” means the current organization-scoped authenticated caller with the named capability. “Fresh” adds strict session and recent step-up, independent of staff authority. Installations prove possession of a registered key in addition to required device credentials. These grants do not imply one another.
+
+| Method and path | Principal | Result |
+| --- | --- | --- |
+| `POST /platform/carrier-lots`, `GET /platform/carrier-lots/{id}` | Restricted inventory operator, fresh and bureau co-approval for release | Accepted manifest, component and quarantine counts. No tenant directory. |
+| `POST /credential-issuers`, `POST /credential-issuers/{id}/trust-revisions` | Issuer administrator, fresh plus independent trust approver | Stage issuer, pinned purposes and version. No raw roots. |
+| `GET /credentials`, `GET /credentials/{id}` | Session or new `credentials:read` | Scoped status, audience and pending work. No cross-issuer inventory. |
+| `POST /credential-jobs`, `GET /credential-jobs/{id}` | Fresh issuer operator or explicit `credentials:issue` for constrained issuer requests | Typed preparation, target and state. A key may request an allowed issue, never approve its own trust update. |
+| `POST /scan/credential-jobs/{id}/steps` | Assigned reader and current authorized scanner actor with job lease | One verified scanner job step |
+| `POST /credential-stations/{id}/steps` | Separately enrolled bureau station and operator with exclusive, signed job lease | One authorized relay step or verified status. No public APDU endpoint. |
+| `POST /credentials/{id}/bindings`, `POST /credentials/{id}/suspensions`, `POST /credentials/{id}/revocations` | Named issuer role or explicit `credentials:manage` within allowed issuer scope. Wider reassignment requires fresh human approval. | Versioned binding or revocation and delivery progress |
+| `POST /me/carrier-claims`, `GET /me/carriers`, `POST /me/carriers/{id}/loss-reports` | Authenticated holder. Fresh for claim. Emergency suspension remains available to an authenticated owner. | Private custody result and per-issuer propagation, no transfer by possession |
+| `GET /me/carrier-claims/{id}`, `POST /me/carrier-claims/{id}/steps` | Fresh holder, scoped temporary relay key and private claim lease tied to this fulfillment | Only the authorized claim, proof or update step. No general installation role. |
+| `POST /me/disclosure-consents`, `DELETE /me/disclosure-consents/{id}` | Strict account plus fresh approval | Consent receipt or withdrawal, no raw evidence |
+| `POST /credential-readers`, `POST /credential-readers/{id}/policies` | Fresh scanner administrator, trusted installation enrollment or signed policy review | Endorsement, service and firmware allow-list. Initial device possession alone insufficient. |
+| `POST /scan/credential-intents` | `requireScanActor` with approved reader, purpose and staff, including a commissioned terminal acting with a scanner credential | One short-lived signed intent, normally 30 seconds to present. Expired proof or changed consequences require a fresh challenge. |
+| `POST /scan/credential-transactions/{id}/presentations` | Same actor and reader, live intent | Verify and evaluate. For an authorized automatic action, commit once. Otherwise return choice, pending or refusal. |
+| `POST /scan/credential-transactions/{id}/choices` | Same scoped actor with valid continuation and required customer approval | Pin specific effects and authorization. Require fresh proof for retap or new consequence. |
+| `POST /scan/credential-transactions/{id}/receipts`, `POST /scan/credential-transactions/{id}/recoveries` | Restricted upload or reconciliation guard with original operation and authorized proof | Import evidence of an existing write or request an authenticated status instruction. Never renew a debit. |
+| `GET /scan/credential-transactions/{id}` | Authorized original installation or scoped recovery supervisor | Stable result or pending state. Only the original live actor and installation may read a private chooser. No new effect. |
+| `GET /scan/credential-transactions/{id}/choices?cursor=…` | Original live scanner actor, installation and unexpired signed scope | Up to 32 opaque choices, a signed continuation and optional `nextCursor`. No choices for recovery, display-only or legacy clients. |
+| `GET /scan/credential-bundles/{id}`, `POST /scan/credential-batches` | Commissioned installation with approved upload or local decision role | Authenticated policy bundle or per-item evidence dispositions and contiguous checkpoints |
+| `POST /credential-sites/{id}/allocations`, `POST /credential-allocations/{id}/closures` | Fresh venue operator plus signed receiving or closing authority | Fenced service delegation. No monetary balance mutation. |
+| `GET /me/value-wallets`, `POST /me/value-wallets/{id}/allocations` | Strict holder, fresh for monetary action plus financial authorization | Available, held and outstanding reserve. Allocation issues a controlled load job. |
+| `POST /payment-merchants`, `GET /payment-merchants/{id}` | Fresh seller administrator | Verified onboarding handoff and capabilities |
+| `POST /me/payment-setups`, `POST /me/payment-agreements`, `DELETE /me/payment-agreements/{id}` | Strict holder and fresh method or agreement approval | Hosted setup, versioned consent or revocation. No PSP credential returned to merchant. |
+| `POST /payment-orders`, `GET /payment-orders/{id}` | Authenticated merchant POS or `payments:orders` constrained to a seller | Fixed quote and status. Opening an order cannot collect it. |
+| `POST /me/payment-orders/{id}/confirmations` | Holder for this order, fresh as required | Record approval, return action handoff, provider state or receipt. Approved express decisions use an internal service. |
+| `POST /payment-orders/{id}/refunds`, `GET /settlements` | Fresh refund operator with approval thresholds, reporting session or `settlements:read` on GET only | Reserved refund or settlement view. Separate privileges for payout or payee change. |
+| `POST /hooks/payments/stripe` outside API prefix | Verified provider webhook only | Persist scoped event before success response |
+| `/access-control/controllers` and `/transit/networks/{id}` | See [controller](access-control.md) and [fare](transit.md) operations | Signed policy, observation and fare events. `transit:read` is aggregate reporting only. |
+| `/me/certificates` and `/me/signing-requests` | Fresh strict session and separate trusted signing client | [Approval and verification](signing.md). Never part of the ordinary scanner union. |
+
+### Mount before registering routes
+
+In `src/worker/modules/scan/routes-guards.ts:mountScanGuards` add explicit `router.use` entries for every new path and method. For live intent, presentation and choice require `requireScanActor` with the correct operation capability plus actor, device, reader, purpose and staff gates. Registration alone does not attach the guard. Update the closed native session inventories in `src/shared/contracts/app-session-{scope,routes}.ts` for authorized live flows. `scan-kiosk-api.ts:KIOSK_ALLOWED_ENDPOINTS` remains closed. A guest kiosk receives a minimal mediated result only, with no access to staff enrollment or recovery. Keep the POST allow-list in `guard-api-key.ts:KEY_ROUTE` and `routes-key-access.ts:tillKeyAccess` unchanged. A till needs an enrolled scanner credential and reader proof for these new operations. No new scan operation accepts an API key alone.
+
+For historical batches, receipts and recovery use a new inventoried `requireCredentialImport` guard. Require an independently enrolled submitter or recovery officer and proof under the historic reader and allocation at decision time, with site and tenant fences. Do not refresh scanner activity, require today's shift to be open, resurrect a terminal session, waive present revocation for a new use or broaden `guard-session-admits.ts` exceptions. Preserve the original actor. Never infer current staff approval from the upload. Review `guard-credential.ts`, `guard-type.ts` and `session-closed-retry.ts` interactions. A lost installation may submit only through a trusted recovery principal which quarantines uncertain evidence. Limit recovery instructions to STATUS and issuer-authorized read-back.
+
+### Transaction state
+
+Persist each version of the signed intent, challenge, choice, single-use write authorization and result in `credential_transaction_steps`. Bind the original semantic digest and stable child scan IDs to the parent. A later intent for the same order cannot change price or merchant. For a card writer, a successful presentation or choice only releases a narrowly bounded mutation authorization to the trusted reader. Mark the operation pending before release. The reader journals the fixed effect, executes it once and submits its verified receipt. Only that result can close the pending effect. Disconnected terminals follow the equivalent delegated state machine locally. A lost authorization reply, expired challenge or staff logout can lead to recovery, never a new write permission while the old one might still commit. A changed consequence requires a separate confirmed instruction after positive closure.
+
+## Typed intent and evidence
+
+Representative TypeScript and Zod for `src/shared/contracts/scan-credentials.ts`. Import `z` from Zod, `IdSchema`, `ModeSchema` and `TimestampSchema` from `common.ts`, and `UuidV7Schema` from `scan-base.ts`. The issuer validates scope-specific requirements in addition to shape. Internal IDs mapped onto the radio must be 16 bytes. Map legacy opaque IDs through a scoped wire reference without changing their persisted identity.
+
+```ts
+const Purpose = z.enum([
+  'admission', 'access', 'value', 'transit', 'purchase', 'identity', 'enroll'
+])
+const Profile = z.enum(['basic', 'sun', 'java', 'desfire'])
+const B64 = z.string().regex(/^[A-Za-z0-9_-]+$/)
+const U32 = z.number().int().min(0).max(4294967295)
+const Amount = z.number().int().min(1).max(2147483647)
+
+export const CredentialStartSchema = z.strictObject({
+  idempotencyKey: UuidV7Schema,
+  readerId: UuidV7Schema,
+  purpose: Purpose,
+  actionId: z.string().min(1).max(32),
+  resourceId: IdSchema,
+  quantity: z.number().int().min(1).max(10),
+  orderId: UuidV7Schema.optional()
+}).refine(x => (x.purpose === 'purchase') === (x.orderId !== undefined))
+
+export const CredentialIntentSchema = z.strictObject({
+  version: z.literal(1),
+  transactionId: UuidV7Schema,
+  orgId: IdSchema, mode: ModeSchema,
+  audienceId: UuidV7Schema, readerId: UuidV7Schema,
+  scannerId: IdSchema, sessionId: IdSchema,
+  purpose: Purpose, actionId: z.string().min(1).max(32), resourceId: IdSchema,
+  quantity: z.number().int().min(1).max(10),
+  policyVersion: U32, authorityGeneration: U32,
+  challenge: B64.length(22), intentSalt: B64.length(22), expiresAt: TimestampSchema,
+  policyDigest: B64.length(43), termsDigest: B64.length(43),
+  profiles: z.array(Profile).min(1).max(4),
+  purchase: z.strictObject({
+    orderId: UuidV7Schema, merchantId: UuidV7Schema,
+    amountMinor: Amount, currency: z.string().regex(/^[A-Z]{3}$/)
+  }).optional()
+}).refine(x => (x.purpose === 'purchase') === (x.purchase !== undefined))
+
+export const CredentialEvidenceSchema = z.strictObject({
+  idempotencyKey: UuidV7Schema,
+  transactionId: UuidV7Schema, readerId: UuidV7Schema,
+  profile: Profile, intentDigest: B64.length(43),
+  readerGeneration: U32, readerSequence: U32,
+  envelope: B64.max(10923)
+})
+export type CredentialIntent = z.infer<typeof CredentialIntentSchema>
+export type CredentialEvidence = z.infer<typeof CredentialEvidenceSchema>
+```
+
+Use a separate authorized origin schema for a holder enrollment or controller without a scanning session. Its signed authority and purpose must identify that origin instead of inventing scanner IDs. Never let the caller choose which origin guard to bypass. The start schema above is specific to `/scan`. The shared result and bridge interface are defined in [reader architecture](reader-architecture.md).
+
+**Intent encoding.** Keep the JSON DTO for validation. Sign the deterministic CBOR map of these exact property names and values using [the COSE profile](card-data-formats.md), without absent optionals, empty fields or unrecognized keys. Require canonical unpadded base64url fields and exactly 16 decoded bytes each for the challenge and the independent random `intentSalt`, and 32 digest bytes. Keep the salt inside the private signed intent. Only its enclosing intent digest goes over the public radio channel. Enforce positive active versions, supported currency, distinct allowed profiles in order and known product and purpose. Use Unix ms in this map. Round expiry down to seconds for the radio. Resolve `policyDigest` and `termsDigest` against signed, bounded local or online material. These objects specify the reader routes, evidence floor, resource, restrictions, approval policy, allowed direction, event, location, order lines and any fare terms. Refuse if missing. The NFC request commits to the exact signed payload digest. Never reserialize untrusted JSON to decide what was signed.
+
+**Evidence intake.** The host sends a signed device envelope sealed to the intended service. Bind endpoint, intent and reader generation/sequence in protected content. Require the profile-specific variant inside that signature. A Basic read carries the normalized tag input. SUN carries the original, unmodified dynamic read. Java carries the reader request and card-signed response, issuer certificate, relevant grants and committed receipt where applicable. DESFire carries the application identity and approved HSM verification result or SAM-backed terminal witness with needed protected commit evidence. Secure messaging keys and unrestricted protocol transcripts stay outside the page and logs. An ordinary reader signature alone cannot stand in for card evidence. Use the session validation procedure for each profile. Reject noncanonical base64url, mismatched inner and outer fields, excessive depth, duplicated keys, no-op extensions and an unmatched transaction path.
+
+### Example admission and selection
+
+Synthetic paired scanner starts the exact game admission. The server loads mode, audience and event from the paired session. The authenticated host receives the intent bytes separately. The submitted quantity can be reduced only by an explicit new approval and revised intent.
+
+```json
+{
+  "idempotencyKey": "019d6567-2020-7123-8000-000000000011",
+  "readerId": "019d6567-2020-7123-8000-000000000012",
+  "purpose": "admission",
+  "actionId": "entry",
+  "resourceId": "game-a",
+  "quantity": 1
+}
+```
+
+The terminal receives a display projection. Privately scoped authorized choice details are returned by authenticated status. The tokens are illustrative opaque references, usable only by this actor for the named transaction, version and expiry.
+
+```json
+{
+  "transactionId": "019d6567-2020-7123-8000-000000000013",
+  "state": "choice",
+  "reason": "SEAT_CHOICE",
+  "continuation": "synthetic-bound-continuation",
+  "expiresAt": 1798761660000,
+  "choices": [
+    {"token": "example_A12", "label": "Section A · Seat 12"},
+    {"token": "example_A13", "label": "Section A · Seat 13"}
+  ]
+}
+```
+
+```json
+{
+  "idempotencyKey": "019d6567-2020-7123-8000-000000000014",
+  "selection": ["example_A12"],
+  "continuation": "synthetic-bound-continuation"
+}
+```
+
+The service checks continuity, current reader and requester, holder version, policy and choice revision. A server-only choice may complete after removal within the verified scope and proof lifetime. An inline consume can finish in the authorized RF session. Require fresh authority and card proof for a new card session, expired proof or a change to the approved intent or consequences. A client cannot supply an alternate pass, price or AID. The final projection is `{"transactionId":"019d6567-2020-7123-8000-000000000013","state":"approved","receiptId":"019d6567-2020-7123-8000-000000000015"}`. A repeated status request returns that result, never a second authorization to operate a gate.
+
+### Batch reconciliation
+
+A batch has a scan-style key, authenticated installation, journal generation and bounded `items`. Each item has its own transaction ID, persistent reader sequence, exact signed decision, receipt or absence and encrypted evidence. Reject malformed or foreign envelopes before import. For a valid batch return per-item status and the highest durably accepted **contiguous** sequence. Separate delegated card-stream acknowledgements from reader upload custody. A response projection with proofs omitted for readability follows.
+
+```json
+{
+  "readerId": "019d6567-2020-7123-8000-000000000012",
+  "readerGeneration": 3,
+  "items": [
+    {"readerSequence": 40, "state": "duplicate"},
+    {"readerSequence": 42, "state": "pending_gap"}
+  ],
+  "through": 40,
+  "missing": [{"from": 41, "through": 41}]
+}
+```
+
+After recovering 41 the consumer verifies both effects and can advance to 42. A projection alone never frees the card log. Verify the signed issuer ACK for the precise stream. `received` is custody, `accepted` is the durable applied result, `duplicate` preserves original state, `pending_gap` is retained, `rejected` and `disputed` require the documented negative outcome or review. A valid historical debit is never discarded merely because a current credential expired.
+
+## SDK and webhook compatibility
+
+Add `credentials:read`, `credentials:issue`, `credentials:manage`, `payments:orders`, `settlements:read` and `transit:read` to the coordinated `ApiScopeSchema` change. Map to new role capabilities in `src/shared/contracts/org-membership.ts` and `platform/api-scopes.ts`. Update `api-keys.ts:MINTABLE_SCOPES`, `platform/api-scopes.ts:presetScope` exclusions, and `modules/api-keys/access.ts:CHILD_NEVER` for privileged scopes. Apply `CREDENTIAL_SCOPES` to the explicitly live-only organization issuance and management keys. Keep test issuance on independent test identities and simulated stations. Restrict issue, manage and order capabilities to explicitly named tenant keys and approved programs. No implicit inheritance from an admin preset or parent API key. Existing `scans:write` can identify an approved named till with `x-passbook-device` under current limits. It cannot impersonate the reader or a customer. Keep personal, operator and private service operations off public API keys.
+
+For key-callable operations add examples, named operations, replay behavior and error codes to OpenAPI. Generate TypeScript, Python and Go clients, review CLI and webhook helpers and preserve unknown event tolerance. A partner SDK can request a job, query status and verify a supported event. It cannot bypass the native host, HSM or site authority.
+
+Extend `src/shared/contracts/webhooks-events.ts:{WEBHOOK_EVENT_TYPES,WEBHOOK_DATA_SCHEMAS,WebhookEventSchema}`, labels, sample and replay paths. Explicitly exclude confidential types from the default `OutboundEventTypeSchema` connector expansion. Add opt-in tenant events such as `credential.suspended`, `credential.job_completed`, `credential.receipt_disputed` and `payment.order_changed` under an approved API version. No payment method, issuer key, raw identifier, subject profile or personal signing data. The sample version is proposed. Keep existing endpoint versions unchanged.
+
+```json
+{
+  "id": "019d6567-2020-7123-8000-000000000019",
+  "type": "payment.order_changed",
+  "apiVersion": "2026-12-26",
+  "createdAt": 1798761700000,
+  "orgId": "019d6567-2020-7123-8000-000000000020",
+  "mode": "test",
+  "pass": null,
+  "data": {
+    "orderId": "019d6567-2020-7123-8000-000000000021",
+    "revision": 4,
+    "status": "captured"
+  }
+}
+```
+
+Keep the 8,192-byte webhook limit and existing `x-passbook-event-id`, `x-passbook-event-type`, `x-passbook-timestamp` and `x-passbook-signature`. The timestamp is seconds for each delivery. Authenticate the raw body, tolerate key rotation and deduplicate event ID and business revision. An out-of-order observer retrieves current authorized state. A customer webhook cannot authorize passage, issue a key or post money.
+
+## Failure contract
+
+Normal refusal and choice are decision results. Return 202 when unresolved work has a durable status resource. A lost response is queried with the original identity. Reject auth, schema and state errors through `application/problem+json` and a stable code. Do not include personal or cryptographic material in `detail`.
+
+| Condition | Handling |
+| --- | --- |
+| Invalid principal or permission | 401 or 403. Foreign resource uses the scoped 404 policy. |
+| Stale choice or changed authority | 409 `CREDENTIAL_SELECTION_STALE`, refresh with new consent if needed. Administrative stale version uses 412 `VERSION_CONFLICT`. |
+| Unsupported proof or client | Refused `CREDENTIAL_READER_UNSUPPORTED`. Never retry at a weaker level. |
+| Previously submitted incomplete request | Return known status or current `409 IDEMPOTENCY_IN_PROGRESS` per operation. Never issue a new effect on receipt uncertainty. |
+| Invalid or oversized envelope | 422 `VALIDATION` or 413 at the size gate. No partial interpretation. |
+| Provider unavailable or local quota full | Consult existing operation status, respect `Retry-After` on 429, stop new mutations until safe. |
+| Conflicting counter | Durable disputed result and incident. Never choose the last arrival. |
+
+Register codes, API version changes, privacy classes, feature flags, route and operation inventories and the dated branch changelog together at implementation time. No endpoint above exists simply because it appears in this design.

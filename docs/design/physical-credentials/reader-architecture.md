@@ -1,0 +1,162 @@
+# One scan across five credential profiles
+
+**Decision.** The operator chooses a task. A paired scanner derives the acceptable credentials from that task, the venue and the authority available. Prefer the built-in reader. Alternate readers share the same transaction and the same decision rules. A dual card presents one application per action.
+
+One experience can cover all five profiles. One RF presentation is conditional. A door with the right application, a local decision and no holder interaction can finish in one hold. An OS that preselects an incompatible application, customer choice, verification after programming or recovery after a lost write can require a guided retap. No operator selects a protocol.
+
+## Existing path and integration points
+
+Paths below are relative to `src/`. The supplied checkout is `06cb6d6fc1`. The fetched main comparison is `0cea716cf5`. Both have the following path except where noted.
+
+| Boundary | Inspected source | Proposed change |
+| --- | --- | --- |
+| Native scanner | `web/scan/input/native-reader.ts` (`connectNativeReader`), `platform/native-runtime.ts` (`createNativeRuntime` relative to the scan app), `input/native-reader-schemas.ts` (`Scan`) | Negotiate a feature on wire v2. Add a distinct result parser. Legacy `nfc-tag` narrows to UID, random flag, technology and NDEF, losing richer chip or error information. Never squeeze an authenticated presentation into that shape. |
+| External reader | `web/scan/input/native-readers.ts` (`createNativeReaders`) exposes `ReaderSlot` to `input/reader/reader-source.ts` (`createReaderSource`). `read-tag.ts` reads ATR and `FF CA`, then Type 2 or Type 4 as applicable and always closes the card. | Dispatch at card arrival **before** `readTag`. Keep the existing adapter for legacy reads only. Move secure protocol execution inside the native reader or service. |
+| Browser | `web/scan/input/web-nfc-source.ts` (`createWebNfcSource`) reads a serial and first usable URL or text. `input/reader/keyboard-tag.ts` has the wedge rule. | Keep [Web NFC](https://developer.chrome.com/docs/capabilities/nfc) for NDEF on supporting browsers. A wedge conveys text only. Neither can host the smart-card protocols. |
+| Ownership | `web/scan/platform/reader-runtime.ts` (`createReaderRuntime`) supplies role defaults and `settings: null` to the keyboard rule. `shared/contracts/nfc-reader.ts` (`readerMayRead`) requires an enabled, staff-menu-pinned reader at a kiosk. | Wire through actual settings and epoch. In main, `worker/modules/scan/device-reader.ts` exposes `nfcReaderSettingsOf` and `nfcReaderStatusOf`, migration `0535_scan_nfc_reader.sql` adds `scanning_devices.nfc_reader` and `reader_epoch`. Status is telemetry. Enforce permission independently. |
+| Input and display | `web/scan/input/claim.ts` (`createInputClaims`), `input/bus.ts` (`createBus`), `input/normalize.ts` (`normalizeRead`, `tagSignature`), `input/types.ts`, `machine/types.ts`, `machine/commands-wire.ts` on main | Preserve badge ownership, barcode, camera, QR, bundle and manual paths. Add a mutually exclusive credential result. Route the final outcome through the same reducer. A completed action must never become another `read` that triggers `act` again. |
+| API | `shared/contracts/scan.ts` on the supplied checkout, `shared/contracts/scan-act.ts` on main (`ScanInputSchema`). `worker/modules/scan/guard.ts`, `authority-checks.ts`, `resolve.ts`, `act.ts`, `act-claim.ts`. | Use [the proposed contracts](api-contracts.md) to resolve proof to a scoped binding. Reuse the current resolver, action and authority machinery for pass actions. Keep payment and purse posting with their own authority. |
+| Programming | `shared/contracts/{reader-bridge,tag-program-bridge,nfc-tag-writes}.ts`, `web/scan/input/tag-write/`. Main adds `web/scan/platform/native-key-bridge*.ts` and `web/scan/tag-job/caps.ts`. | Preserve allow-lists and verification of the server-issued hold. Enrollment has an exclusive job and reader lease. A normal scan cannot arm a write job. |
+
+The scanner is the paired principal. The reader is the RF or contact endpoint acting for that principal. A `ReaderState` id such as `r-1234abcd` is a local display handle. Use a separate registered reader key and certificate for the reader service, bound to its scanner, site and allowed ports. A USB serial, Bluetooth address, attachment or ATR proves no authority.
+
+The current external source watches every permitted slot in parallel. Its reconnect rule suppresses a repeated UID for 2,000 ms. Keep parallel arrival detection, then award **one** lease before issuing any application commands. If multiple slots can win, bind the signed intent to the winning `readerId` before proof. A pre-issued intent for reader A is invalid on B. If a specific reader is named in advance, leave other slots unarmed for that action.
+
+Keep `shared/contracts/scan-device.ts`'s five legacy NFC format names and limit. Unknown enum entries can cause `web/scan/platform/native-capabilities.ts:setNativeCapabilities` to discard the snapshot. Advertise the new feature separately and request a versioned capability record only after negotiation. In main, `shared/contracts/reader-bridge.ts:transportAllows` permits Basic writes through built-in, USB or native Bluetooth. Both program and factory keying allow only built-in or USB. Neither rule proves that a particular shell implements the transport.
+
+## Proposed interface and authority
+
+Add `src/shared/contracts/credential-bridge.ts` alongside the current reader contracts. Coordinate the schema, feature budget, native operation inventories, locked-device policy and shared fixtures with the scanner contracts owner. Both parties must opt into `physicalCredentialsV1` in `hello` and `ready`. Main's `web/scan/platform/page-bridge.ts` (`connectPageBridge`) owns handover. A change of owner cancels a pending capture and leaves an uncertain commit recoverable by its original ID. The feature limit in `shared/contracts/native-shell.ts` rose from 16 to 32 between these revisions. A missing feature means unavailable.
+
+```ts
+// Proposed semantic interface. The native host owns the physical connection.
+interface CredentialReader {
+  capabilities(): Promise<ReaderCapabilities>
+  beginCredential(request: {
+    transactionId: string
+    signedIntent: string
+  }): Promise<CredentialResult>
+  cancelCredential(transactionId: string): Promise<void>
+}
+
+interface ReaderCapabilities {
+  readerId: string
+  transport: 'builtin' | 'usb' | 'bluetooth' | 'pcsc' | 'embedded'
+  profiles: ('basic' | 'sun' | 'java' | 'desfire')[]
+  maxCommandBytes: number
+  maxResponseBytes: number
+  canDetectRemoval: boolean
+  canResetField: boolean
+  trustedTime: boolean
+  secureModule: boolean
+  journalReady: boolean
+  firmwareProfile: string
+}
+
+interface CredentialResult {
+  transactionId: string
+  state: 'approved' | 'refused' | 'choice' | 'pending' | 'cancelled'
+  reason?: string
+  receiptId?: string
+}
+```
+
+The bridge uses ops `beginCredential`, `cancelCredential` and event `credentialResult`. The event is a display projection. The host verifies the authority's result and retains its evidence. The page can retrieve authorized choice details by transaction ID. It cannot supply a recipient URL, APDU, AID, key, PIN, amount override or arbitrary digest. A status read never initiates a new action. A `choice` or `pending` response settles that bridge call only. Resume through a signed continuation or a status refresh. The page must ignore stale projections after a terminal outcome.
+
+1. The cloud or delegated venue issues a signed `CredentialIntent`. For a disconnected device the signed policy must explicitly delegate minting to that enrolled device. Require `transactionId`, `orgId`, `mode`, `audienceId`, `readerId`, `purpose`, `actionId`, `policyVersion`, `challenge`, `intentSalt` and `expiresAt`. Keep the salt private. Apply the [complete intent schema](api-contracts.md) for each origin. Bind the scanner/session, applicable event, zone, direction, resource, quantity, merchant, amount and currency. Reject changed fields, reuse with a different request, stale grants and Test/Live mismatch.
+2. Intersect signed policy with measured capabilities and the local allow-list. Specify allowed profiles, exact application order, minimum evidence per operation, permitted legacy classes, terminal identity, consent, freshness, write permission, route per qualified card OS and allowed decision authority. Obtain an up-to-date signed time anchor where required. A software capability report can remove an option. It cannot elevate one.
+3. Acquire a single lease for the transaction across the built-in reader and allowed external slots. Competing card or barcode callbacks cannot create another transaction. Use a separate transaction per staffed lane. With multiple candidates already present at arbitration, clear the field and re-arm. Isolate the scanner from programming, badge sign-in and the [signing client](signing.md).
+4. A native driver produces `CredentialEvidence` for exactly one of `basic`, `sun`, `java`, `desfire`. Bind transport observations to the transaction using the registered device. Only a profile that can answer a challenge proves the card saw it. In particular a wrapped SUN URL does not authenticate the purchase amount.
+5. The designated authority authenticates the evidence, applies [entitlement selection](credential-selection.md) and checks rights at commit. On main this extends `scanActorChecks`, `scanCapabilityChecks`, `requestHashOf` and `claimOf` for scan actions. Where an action needs a second decision, issue a bounded continuation for the same transaction and step. Bind it to the selected beneficiary, credential generation, explicit choice and every amount. Use a fresh challenge. Never reuse an admission proof to authorize spending.
+
+## Discovery and route selection
+
+The rules below are ordered. Before sending the first command, include any command the OS or reader has already issued in the route state. An ATR, UID, NFC technology or `GetVersion` response may constrain the transport. None selects a person. The application list is issuer-configured and finite. Do not enumerate organizations or on-card applications.
+
+| Situation | Dispatch | Stop rule |
+| --- | --- | --- |
+| Payment, identity or enrollment purpose | Only a separately initiated, scoped purchase, disclosure or enrollment flow. Require trusted confirmation or an explicit applicable express agreement. | No policy, no session. Never probe EMV, PIV, FIDO or issuer management while checking membership. |
+| Known entry, transit or access policy | Try the prescribed application first. A rink using Java presentation targets `F050424B0101`. A DESFire door targets its provisioned DF or approved native route. | A selected application owns the attempt. Absent entitlement, unsupported version, revoked key, authentication error or incomplete exchange ends it. |
+| Mixed ISO-DEP lane | Use only a lab-qualified sequence. Example for an admission deployment is Java presentation → DESFire ISO DF → NDEF. A DESFire-first deployment may require a different first command. Honor a matching OS preselection. | Advance only after a definitive, side-effect-free **pre-authentication absence**, such as `6A82` for the exact initial ISO SELECT on a tested route. Any other status needs an explicit profile rule. No continuation after a proof starts. |
+| DESFire | ISO name `F050424B0201` or documented engine selection then native application `0x504201` (wire `01 42 50`). Use the provisioned file, key and communication mode. | The ISO name need not select a combined card's DESFire engine. A wrong initial route may require an RF reset. Preserve intent, ask for removal and retap, then use the qualified initial route. |
+| Type 4 NDEF or other eligible NDEF | Read the record once. Route a PassBook dynamic URL to SUN verification. Keep static record verification distinct. Do not open URLs. | A malformed protected record, missing fragment, broken read or failed MAC is terminal. Never convert the rejected bytes to a barcode or a Basic request. |
+| Positive Basic classification | Accept a stable canonical UID only under a policy explicitly allowing identifier-only credentials and an active Basic binding. A legacy UID-only ISO-DEP card needs an approved legacy profile and completed discovery, or a dedicated supervised lane. | No random ID, ambiguous card, protected binding, unknown secure state, partial read or silent enrollment. An unrecognized UID goes only to a separately authorized assignment flow. |
+
+These AIDs are lab examples. Production requires an allocated namespace and a tested selection matrix. The Java purse AID `F050424B0102` is outside ordinary discovery. No speculative read runs after the first positive match. If two eligible mechanisms are known for one carrier, a signed route fixes which one is authoritative for the action. A choice between *passes* happens after authentication. It never changes the application just used.
+
+For combined cards, require a deterministic first-SELECT contract or constrain enrollment to a single reachable route per purpose. The [French CPS V4 design, §3.6](https://esante.gouv.fr/sites/default/files/media/document/ANS_CPSV4_0010_desfire_v02_cp.pdf) uses the DESFire engine AID `D2760000850100`, distinct from the NDEF name ending in `01`. This applies to CPS V4 only. The [Cryptnox CLI compatibility notes](https://docs.cryptnox.com/cryptnox-id-cli/v1.3/troubleshooting.html) document a different product's first-command and reset dependencies. A failure after Java selection can mean the channel is still routed to Java. Never interpret it as proof that the DESFire environment is absent. See [dual cards](dual-card.md).
+
+### Legacy compatibility boundary
+
+Continue `worker/modules/nfc/systems/registry.ts` (`recogniseTag` tries SUN before UID), `systems/sun.ts` (`verifySunTap`, `sunStale`) and `scan/evaluate-tag.ts` (`tagReadOf`, `planTagReads`, stored-system match). These protect known tag bindings. They cannot reconstruct an ignored record or prove a client finished discovery. `shared/contracts/nfc-tag-read.ts:TagReadSchema` already defines `incomplete`. External `readTag` sets it on card loss after reading the ID and `tagReadOf` rejects it. Preserve it through the native adapters too. Carry a separate refusal for an ambiguous route. Block weak evidence at the server by binding and action policy. Never register the UID of a higher-assurance card as a Basic backup. A low-trust lane must tolerate copied identifiers. Blocking software fallback cannot make UID comparisons authentic.
+
+Keep the current Apple Wallet pass, QR and barcode paths. On both snapshots Android can capture a VAS cryptogram, yet `connectNativeReader` sends an error and calls `unsupported()` for `apple-vas`. iOS reports VAS unavailable. Future VAS and Google Smart Tap use dedicated terminal integrations, keys, merchant or collector configuration and verifier services. [WalletMate II](https://www.acs.com.hk/en/products/641/walletmate-ii-mobile-wallet-nfc-reader-apple-vas-google-smart-tap-certified/) advertises certification. [Apple's program](https://developer.apple.com/wallet/loyalty-passes/) and [Google's terminal requirements](https://developers.google.com/wallet/smart-tap/introduction/overview) still apply to the deployment. Certification alone supplies no PassBook verifier. Where phone-wallet polling conflicts with smart-card discovery, use a certified multiprotocol reader with proven ordering, a separate lane or a guided second presentation.
+
+**Never normalize evidence into a different credential.** In the supplied checkout, `web/scan/input/normalize.ts:normalizeRead` strips control characters from NDEF text. Main's `NDEF_REFUSED` drops the record on those characters and can leave a UID. Neither behavior proves that a protected record was absent. In the proposed driver, validate record type, bytes, framing, encoding and length before display or text cleanup. If an unexpected record precedes a protected one, do not use the first printable text as a substitute. Ignore ordinary unrelated records only under a documented multi-record format. Otherwise stop. Carry the distinction between absence, incomplete capture and invalid proof through every bridge.
+
+## One-hold qualification
+
+Each cell describes a proposed route after qualification. “Online” includes the round trip to the service. A card-holding step may finish before the screen shows a backend decision.
+
+| Credential | Built-in iPhone | Built-in Android | External PC/SC or embedded |
+| --- | --- | --- | --- |
+| Basic | One foreground hold for a reportable stable ID. | One hold with the allowed technology. | One hold or insertion with a supported UID command. |
+| TrueTag | One Type 4 read, then online verification. | One direct Type 4 read, then online verification. | One NDEF capture, then authorized verifier. Fresh verification after keying is a separate tap. |
+| Java | One hold if the declared AID routes correctly and the proof fits the deadline. | One hold with ISO-DEP and a qualified exchange size. | One hold or insertion with a verified SELECT route. |
+| DESFire | Conditional on exposed tag type, wrapped commands and reachable key service. | Conditional on wrapped commands and reachable key service. | Prefer a wired local SAM for isolated verification or mutation. |
+| Dual | Require a compatible discovery list. Change the list before a guided retap if supported. | Require control of first command and an explicit route. Retap for field reset if necessary. | Require control of host probes and field reset. One environment per action. |
+
+Advertise a single tap only for a qualified deployment with unambiguous routing. A retap after uncertainty requests the same transaction. On a remote choice, the existing proof can support a server-only operation within its authorized scope and validity. Require fresh proof for a changed intent or a new card session. A second paid unit, signature or personal disclosure always requires explicit scope.
+
+## State and recovery
+
+```mermaid
+stateDiagram-v2
+    [*] --> Armed: verify intent and policy
+    Armed --> Captured: one reader and target
+    Captured --> Selected: allowed route
+    Captured --> Retap: qualified route needs new field
+    Retap --> Armed: same intent, fresh attempt
+    Selected --> Verified: evidence accepted
+    Selected --> Refused: invalid or ambiguous
+    Verified --> Choice: confirmation required
+    Choice --> Armed: signed continuation, retap if needed
+    Verified --> Committing: authority reserved and journal durable
+    Committing --> Pending: outcome unknown
+    Committing --> Approved: commit and receipt verified
+    Committing --> Refused: definitive refusal
+    Pending --> Approved: committed receipt recovered
+    Pending --> Refused: definitive non-commit
+    Armed --> Cancelled: cancel before effect
+    Approved --> [*]
+    Cancelled --> [*]
+    Refused --> [*]
+```
+
+Before sending any command that might change state, store the transaction, step, expected counter or version, allocation and request digest in a durable journal. Persist the returned receipt before showing success. Card-local offline commits may be approved locally with upload outstanding under [offline policy](offline-architecture.md). An uncertain commit is always pending. Query the owning authority, recover the same authenticated receipt or inspect the card's bounded transaction history on retap. A later counter with no matching receipt requires reconciliation. Never send another debit on the assumption that the first failed.
+
+| Trigger | Reader response | Result and next action |
+| --- | --- | --- |
+| Multiple tags reported, competing readers or unstable target | “Present one card.” | No write. Clear and repoll. Many readers expose only the anticollision winner. Use field geometry, lane spacing and one-card prompts where multiple-card detection is unavailable. |
+| Missing app, unsupported version or insufficient capability | “Use a supported reader.” | Refuse unless a qualified same-assurance retap is available. |
+| Authentication, replay, scope or stale-policy failure | “Cannot verify this card. See staff.” | Refuse with a stable internal reason. Never disclose another organization's name. |
+| RF loss before any effect | “Hold the same card again.” | Discard session keys and partial evidence. Reauthenticate against the same intent and intended binding. |
+| More than one eligible pass or explicit consent needed | “Choose a ticket.” or “Confirm $12.50.” | Pause with `choice`. No paid unit consumed. Cancel or expire if the holder does not confirm. |
+| Reader crash, cancellation or RF loss after a possible effect | “Checking the last transaction.” | `pending`. Recover by ID after restart, display the single final receipt and require removal before a new action. |
+
+Suggested interaction limits, subject to measurement, are 15 seconds to present at a staffed station, 2.5 seconds per ordinary mobile exchange, one guided reselection and a separate 30-second choice window within signed expiry. Fixed validators use the stricter lane deadline. Use monotonic elapsed time and interruptible I/O. A timeout never resolves financial state. Existing `scanAck` confirms delivery to the page only. Deduplicate by durable transaction and action step, require removal or deliberate rearm for a second ticket, and keep legacy UID/time and reconnect filters for UI noise only.
+
+## Cross-platform qualification
+
+Extend `src/web/scan/input/{native-reader-tags,native-readers,normalize,claim,bus,web-nfc-source}.test.ts` and `reader/{read-tag,reader-source,keyboard-tag}.test.ts` with the same synthetic cases used by each shell. Main adds `native-reader-ownership.test.ts` and `native-reader-keying.test.ts`. Keep byte fixtures under the shared contract owner and exercise them through `tools/check-reader-vectors.ts`. Require the following traces before release.
+
+| Synthetic input and policy | Expected route | Forbidden outcome |
+| --- | --- | --- |
+| Java SELECT `6A82`, known side-effect-free route, allowed DESFire service | Select the configured DESFire route, authenticate its keys and resolve that right. | Enumerating additional tenants after the match. |
+| Java SELECT succeeds, later operation returns `6A82` | End the Java attempt and report the failed stage. | A second application or UID lookup. |
+| Stable UID, protected NDEF with bad encoding, missing fragment or invalid MAC | Refuse or request a complete fresh read before any effect. | Basic, barcode or assignment flow. |
+| Two slot arrivals, or camera capture while an effect is pending | One lease and at most one effect. Require a fresh presentation for the next action. | Double claim or a result attached to the next guest. |
+| Policy changes while a choice is open | Recheck binding, policy and current authority before committing. | Charging a different amount, credential or ticket silently. |
+| Old page, new shell or feature list over budget | Remain on explicitly allowed legacy operations. Surface an unsupported secure task. | Downgraded presentation for the secure task. |
+
+Platform details follow in [iOS](ios.md), [Android](android.md), [desktop](desktop.md) and [dedicated readers](embedded-readers.md).
