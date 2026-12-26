@@ -6,26 +6,29 @@
 erDiagram
   PERSON ||--o{ ACCOUNT_LINK : controls
   ACCOUNT ||--o{ ACCOUNT_LINK : authenticates
-  PERSON ||--o{ ASSIGNMENT : receives
+  PERSON |o--o{ ASSIGNMENT : receives
   CARRIER ||--o{ ASSIGNMENT : has_history
   CARRIER ||--|{ ENVIRONMENT : contains
-  ENVIRONMENT ||--o{ CREDENTIAL : protects
+  ENVIRONMENT |o--o{ CREDENTIAL : protects
   PERSON ||--o{ SUBJECT_LINK : consents
   ORGANIZATION ||--o{ SUBJECT : recognizes
   SUBJECT ||--o| SUBJECT_LINK : maps_privately
   SUBJECT ||--o{ MEMBERSHIP : holds
   ISSUER ||--o{ CREDENTIAL : issues
   CREDENTIAL ||--o{ BINDING : presents
-  SUBJECT o|--o{ BINDING : person_scope
-  PASS o|--o{ BINDING : pass_scope
-  MEMBERSHIP o|--o{ BINDING : membership_scope
+  SUBJECT |o--o{ BINDING : person_scope
+  PASS |o--o{ BINDING : pass_scope
+  MEMBERSHIP |o--o{ BINDING : membership_scope
   ORGANIZATION ||--o{ PASS : owns
-  ACCOUNT o|--o{ PASS : holder
-  PASS ||--o{ RIGHT : confers
+  ACCOUNT |o--o{ PASS : holder
+  PASS |o--o{ RIGHT : confers
+  SUBJECT |o--o{ RIGHT : beneficiary
   RIGHT ||--o{ ALLOCATION : delegates
   READER ||--o{ TRANSACTION : initiates
   TRANSACTION ||--o{ RECEIPT : evidences
 ```
+
+The diagram shows current relationships. A temporary loan can have custody without a linked person. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
 
 A binding targets exactly one of a pass, an issuer subject, or an explicitly named membership. Each credential belongs to one issuer, organization, mode and audience. One scoped credential can be bound to a subject for discovery and narrowed by an explicit allowed-pass set. Do not interpret the three optional binding-target edges as permission to union distinct owners.
 
@@ -40,7 +43,7 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 | Issuer | Organization or delegated trust service able to sign facts for a named namespace. May be distinct from the venue and merchant. | New `credential_issuers` and explicit trust policies |
 | Identity | Verified or asserted attributes plus evidence provenance. An Apple signing identity remains a pass-issuer object. | New `identity_claims`, separate from `signing_identities` |
 | Subject | Opaque party known to one organization. Can represent an unlinked visitor. | New `credential_subjects`, private `subject_links` |
-| Carrier | Physical stock item or registered digital device, with independent ownership episodes. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
+| Carrier | Physical stock item with independent custody episodes. Digital devices have a separate registration lifecycle. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
 | Environment | Individually provisionable execution or key domain, for example native DESFire inside a combined card. | New `carrier_environments`. No visible common serial required. |
 | Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `credentials` and issuer key references. Preserve existing wallet projections. |
 | Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for legacy, `credential_bindings` for richer scopes |
