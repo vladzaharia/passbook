@@ -291,26 +291,29 @@ The same claim and approval path calls `act-value.ts:commitValue`. `effects-valu
 erDiagram
   PERSON ||--o{ ACCOUNT_LINK : controls
   ACCOUNT ||--o{ ACCOUNT_LINK : authenticates
-  PERSON ||--o{ ASSIGNMENT : receives
+  PERSON |o--o{ ASSIGNMENT : receives
   CARRIER ||--o{ ASSIGNMENT : has_history
   CARRIER ||--|{ ENVIRONMENT : contains
-  ENVIRONMENT ||--o{ CREDENTIAL : protects
+  ENVIRONMENT |o--o{ CREDENTIAL : protects
   PERSON ||--o{ SUBJECT_LINK : consents
   ORGANIZATION ||--o{ SUBJECT : recognizes
   SUBJECT ||--o| SUBJECT_LINK : maps_privately
   SUBJECT ||--o{ MEMBERSHIP : holds
   ISSUER ||--o{ CREDENTIAL : issues
   CREDENTIAL ||--o{ BINDING : presents
-  SUBJECT o|--o{ BINDING : person_scope
-  PASS o|--o{ BINDING : pass_scope
-  MEMBERSHIP o|--o{ BINDING : membership_scope
+  SUBJECT |o--o{ BINDING : person_scope
+  PASS |o--o{ BINDING : pass_scope
+  MEMBERSHIP |o--o{ BINDING : membership_scope
   ORGANIZATION ||--o{ PASS : owns
-  ACCOUNT o|--o{ PASS : holder
-  PASS ||--o{ RIGHT : confers
+  ACCOUNT |o--o{ PASS : holder
+  PASS |o--o{ RIGHT : confers
+  SUBJECT |o--o{ RIGHT : beneficiary
   RIGHT ||--o{ ALLOCATION : delegates
   READER ||--o{ TRANSACTION : initiates
   TRANSACTION ||--o{ RECEIPT : evidences
 ```
+
+The diagram shows current relationships. A temporary loan can have custody without a linked person. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
 
 A binding targets exactly one of a pass, an issuer subject, or an explicitly named membership. Each credential belongs to one issuer, organization, mode and audience. One scoped credential can be bound to a subject for discovery and narrowed by an explicit allowed-pass set. Do not interpret the three optional binding-target edges as permission to union distinct owners.
 
@@ -325,7 +328,7 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 | Issuer | Organization or delegated trust service able to sign facts for a named namespace. May be distinct from the venue and merchant. | New `credential_issuers` and explicit trust policies |
 | Identity | Verified or asserted attributes plus evidence provenance. An Apple signing identity remains a pass-issuer object. | New `identity_claims`, separate from `signing_identities` |
 | Subject | Opaque party known to one organization. Can represent an unlinked visitor. | New `credential_subjects`, private `subject_links` |
-| Carrier | Physical stock item or registered digital device, with independent ownership episodes. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
+| Carrier | Physical stock item with independent custody episodes. Digital devices have a separate registration lifecycle. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
 | Environment | Individually provisionable execution or key domain, for example native DESFire inside a combined card. | New `carrier_environments`. No visible common serial required. |
 | Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `credentials` and issuer key references. Preserve existing wallet projections. |
 | Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for legacy, `credential_bindings` for richer scopes |
@@ -3151,6 +3154,7 @@ Names above are proposed. A new module owns a new responsibility. Do not move ex
 | `src/worker/index.ts`, `app.ts:createApp`, `app-routes-tenant.ts:tenantMounts`, `app-routes-platform.ts:platformMounts` and `app-routes-hooks.ts:hooksMounts` | Mount new routers by authority, use `platform/openapi.ts:{createRouter,register}`, preserve host, request, version, logging and body gates. Keep processor hooks outside authenticated user mounts with their own verification. |
 | `platform/auth.ts:{requireCaller,requireStrictSession,requireHolderSession}`, `platform/api-scopes.ts:scopeCapability`, `src/shared/contracts/{common,api-keys}.ts` | Introduce explicit narrowly scoped permissions, step-up and role checks. Add role/plan entries and capability tests. Existing `wallet:*`, `nfc:*`, `scans:write` and admin status do not authorize financial action. |
 | `modules/holders/service-operations.ts:{toHolder,changeHolder}`, `holders/service-attach.ts:attachWaitingPassesForEmail`, `me/routes.ts` | `identity-claims/link.ts:linkSubject` ties consenting private `people` to `credential_subjects`. Verified email attachment remains pass ownership only. Claim updates add consent and rotate affected assertions. |
+| `apple/service.ts:registerDevice`, `wallet-providers/instance.ts:{getWalletInstance,getWalletInstanceById}` and `wallet-availability.ts:walletAvailability` | Preserve `devices`, `registrations` and `wallet_provider_instances` as channel records. Validate the associated pass, provider generation, release and retirement state before resolving its presented evidence. A registration or push token cannot prove a live device key. Give each separately provisioned app key an independent `credentials` row, scoped key origin and revocation path. Only physical credentials use `credential_components`. |
 | `nfc/enrollments.ts:requestEnrollment`, `tag-jobs.ts:createTagJob`, `tag-job-start.ts:{startJobTag,startRekeyJob}`, `program-commit.ts:resultProgram` | Keep these for legacy jobs. `carriers/receive.ts:receiveLot`, `credential-jobs/advance.ts:advanceStep` and `carriers/assign.ts:claimCarrier` add `carrier_lots`, `carriers`, environments, job steps, proof references and assignment. Compare [enrollment](#19-enrollment-issuance-and-end-of-life). |
 | `nfc/systems/registry.ts:recogniseTag`, `scan/tags-sun.ts:verifiedSunId`, `scan/tags-bind.ts:bindOnScanner` | Keep legacy static/dynamic recognition. Introduce `credentials/verify.ts:verifyPresentation` with typed adapters and `credentials/bind.ts:bindCredential`. Store issuer-specific `credentials` and `credential_bindings`. No selection by Java UID. |
 | `passes/create-row.ts:createPassRowWithRelease`, `publish-flow-commit.ts:commitPublishArtifact`, `service-status.ts:setPassStatus`, `remove.ts`, `repo-credential-transfer.ts:startTransferBatch`, `repo-credential-transfer-finish.ts:finishTransferBatch` | `credentials/repo-rights.ts:rightStatements` maintains `service_rights` and increments affected selection revisions in the same grant. Source edition includes tenant, mode, membership, template policy and holder. An unresolved projection cannot authorize. Invalidate or fence delegated rights before destructive change. |
@@ -3247,8 +3251,8 @@ Extend `src/worker/jobs/types.ts:JobSchema` through an area-owned schema fragmen
 | `carrier_lots` | `supplier_ref, order_ref, sku, mask, os_build, route_profile, manifest_digest, acceptance_state` | Unique supplier/order/lot digest. Approved configuration required. |
 | `carriers` | `lot_id, inventory_ref, profile, custody_state, generation, suspended_at?, retired_at?` | Unique inventory reference per mode. Restricted fulfillment lookup. |
 | `carrier_environments` | `carrier_id, slot, system, route_profile, manifest_ref, key_ref, generation, state, measured_free_bytes` | Unique carrier/slot and verified component enrollment reference. No dual credential by serial inference. |
-| `carrier_assignments` | `carrier_id, person_id?, loan_ref?, starts_at, ends_at?, returned_at?, authority_generation` | One open custody episode per carrier. Check temporal overlap and loan bounds. |
-| `credential_components` | `environment_id, org_id, credential_id → credentials, assignment_id, generation, state` | One active component per physical credential. Prove same carrier and mode for environment and assignment. Per-environment fan-out index for loss. Digital credentials have their own authorized device origin. |
+| `carrier_assignments` | `carrier_id, person_id?, loan_ref?, starts_at, ends_at?, returned_at?, authority_generation` | One open custody episode per carrier. Require a person or accountable loan. Check temporal overlap and loan bounds. |
+| `credential_components` | `environment_id, org_id, credential_id → credentials, assignment_id, generation, state` | One active component per physical credential. Prove same carrier and mode for environment and assignment. Per-environment fan-out index for loss. Digital delivery stays in provider records. A separately provisioned digital key has its own credential and key origin. |
 | `personal_certificates` | `user_id, issuer, serial, role, generation, fingerprint, encrypted_chain_ref, valid_until, status` | Unique issuer/serial, indexed expiry. Require certificate-to-key possession evidence. |
 | `signing_requests` and `signature_receipts` | Request user, optional tenant purpose, certificate, payload reference, format, digest, challenge, expiry and decision. Receipt references request, signature digest, status evidence and time. | Unique request nonce and one final result per request. No raw document in audit. See [signing](#27-personal-signing-and-service-authentication). |
 | `signing_request_proofs` | Request ID, proof role, algorithm, certificate generation, immutable input digest, approval ID, signature reference, status evidence and verification time | Unique request/role/algorithm. Require one approval per private-key operation. A PDF revision and a detached manifest are distinct roles. Finalize only after the required set verifies. |
@@ -3258,13 +3262,13 @@ Extend `src/worker/jobs/types.ts:JobSchema` through an area-owned schema fragmen
 | Table | Required fields and links | Unique key or lookup |
 | --- | --- | --- |
 | `credential_issuers` | `namespace, authority_ref, program_ref, policy_version, state` | Namespace and program. Explicit federation trust per named relying party. |
-| `credential_key_refs` | `issuer_id, domain, purpose, algorithm, epoch, custody_ref, public_material_ref?, not_before, retires_at, state` | Issuer/domain/purpose/epoch, restricted custody reference, no secret material |
+| `credential_key_refs` | `issuer_id, domain, purpose, algorithm, epoch, custody_ref, public_material_ref?, origin_evidence_ref?, not_before, retires_at, state` | Issuer/domain/purpose/epoch, restricted custody reference, no secret material. For a device key use a per-device domain and proof of origin. No portable device serial. |
 | `credential_subjects` | `issuer_id, alias_digest, status, selection_revision` | Issuer/alias. Consent to a second organization yields a different alias. |
 | `program_memberships` | `subject_id, issuer_id, product_ref, membership_ref, valid_from, valid_until, status` | Issuer/membership reference. Permit multiple memberships per subject, including the same product. |
 | `credentials` | `issuer_id, audience_id, profile, handle_digest, key_ref?, generation, assurance_policy, state, valid_from, valid_until` | Unique issuer/audience/handle/generation. One active generation per handle, optionally retire aliases entirely. Independent key and generation for each dual component. |
 | `credential_bindings` | Credential, one target, binding version, validity, creator, target selection revision and state | One open binding per credential in this profile. A subject can have several credentials. Pin pass ownership and holder generation when applicable. |
 | `binding_passes` | `binding_id, pass_id → passes, credential_generation, owner_generation, status` | Binding/pass. If using a subset, an empty subset allows nothing. Explicit subscription mode is separate. |
-| `service_rights` | `issuer_id, subject_id?, membership_id?, pass_id?, audience_id, purpose, action_id, resource_id, event_id?, product_class, priority, valid_from, valid_until, remaining?, revision, source_version, state` | Unique immutable issuer source and unit reference. Index by subject, audience, purpose, resource, action, priority, expiry, issued time and ID. Seat, owner and type changes advance source revision. |
+| `service_rights` | `issuer_id, subject_id?, membership_id?, pass_id?, audience_id, purpose, action_id, resource_id, event_id?, product_class, priority, valid_from, valid_until, remaining?, revision, source_version, state` | Unique immutable issuer source and unit reference. Require a subject or pass, with beneficiary checks when both exist. Index by subject, audience, purpose, resource, action, priority, expiry, issued time and ID. Seat, owner and type changes advance source revision. |
 | `credential_revocations` | `issuer_id, audience_id, series, ordinal, target_kind, target_digest, generation, effective_at, reason_code` | Unique issuer/audience/series/ordinal. Monotonic distribution and reproducible deltas. Restoration uses an explicit signed superseding state. |
 | `credential_jobs` | `operation, target_ref, requester_id, operator_ref?, reader_id?, expected_epoch, lease_version, lease_until?, status, idem, request_hash` | Unique requester/idem and one open job per affected component. Bureau jobs use a restricted issuer scope. |
 | `credential_job_steps` | `job_id, ordinal, operation_id, expected_revision?, observed_revision?, expected_digest, desired_digest, observed_digest?, state, receipt_ref?, attempt_count` | Unique job/ordinal and operation ID. Record authenticated completion before the next step. |
