@@ -24,7 +24,8 @@ export interface OfflineJournal {
 }
 
 const headKey = (name: string) => `journal:${name}`;
-export const PACK_KEY = 'credential:active';
+// Read only the active pin inside a write transaction, never clone the entire roster per tap.
+export const PIN_KEY = 'credential:anchor';
 export const UNIT_KEY = 'unit:active';
 
 export function activeMarker(c: JournalChange, marker?: { id?: string }) {
@@ -78,7 +79,7 @@ export function createJournal(db: IDBDatabase): OfflineJournal {
         const marker = seenKey(c.namespace, c.marker);
         const current = meta.get(head);
         const seen = meta.get(marker);
-        const download = meta.get(c.unitId === undefined ? PACK_KEY : UNIT_KEY);
+        const download = meta.get(c.unitId === undefined ? PIN_KEY : UNIT_KEY);
         let result: JournalResult = 'stale';
         tx.oncomplete = () => resolve(result);
         tx.onabort = () => reject(tx.error ?? new Error('Journal write aborted'));
