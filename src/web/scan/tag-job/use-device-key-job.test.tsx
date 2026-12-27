@@ -136,7 +136,7 @@ describe('the device key job, mounted', () => {
     await tick();
     expect(t.compact).not.toHaveBeenCalled();
     expect(screen.getByTestId('scan-capsule').textContent).toContain('Writing Test tag');
-    fireEvent.click(screen.getByRole('button', { name: 'Write Test tag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write or renew' }));
     await tick();
     expect(t.compact).toHaveBeenCalledOnce();
     expect(t.api.cancelTagJob).toHaveBeenCalled();

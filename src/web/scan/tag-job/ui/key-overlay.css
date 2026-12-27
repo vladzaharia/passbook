@@ -9,6 +9,11 @@
   color: var(--sd-strong);
   font: 600 15px / 20px var(--pk-font-sans);
 }
+@media (max-width: 380px) {
+  .scan-key-overlay .scan-sheet-actions .scan-key-renew {
+    flex: 1.6;
+  }
+}
 .scan-key-head {
   display: flex;
   align-items: center;

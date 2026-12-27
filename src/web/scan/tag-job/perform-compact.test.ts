@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type { ScanTagJob } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { card, image, tag } from '../input/tag-write/compact-type2.test-support.ts';
+import { programCompact } from '../input/tag-write/compact-type2.ts';
 import { performCompact } from './perform-compact.ts';
 import type { PerformContext } from './runner-types.ts';
 
@@ -75,3 +76,61 @@ it.each(['explicit refusal', 'cancelled', 'second network failure'] as const)(
     expect(f.end).toHaveBeenCalledOnce();
   },
 );
+
+it('sends the held predecessor once and completes only with its verified successor', async () => {
+  const f = setup();
+  const read = await programCompact(tag, image(), f.c.relay);
+  f.c.writes.length = 0;
+  f.open.mockResolvedValueOnce({ type: 'tag', session: 'session', read });
+  f.startTagJobItem.mockResolvedValueOnce(image(1, 2));
+  expect(await f.run()).toEqual({ type: 'written' });
+  expect(f.startTagJobItem).toHaveBeenCalledExactlyOnceWith('job', {
+    compact: true,
+    idem: 'operation',
+    read,
+  });
+  expect(f.completeTagWrite.mock.calls[0]?.[1].readback.record.bytes).toBe(
+    image(1, 2).record?.bytes,
+  );
+  expect(f.end).toHaveBeenCalledExactlyOnceWith('session');
+});
+
+it('rejects malformed or partial captures before requesting a hold', async () => {
+  const f = setup();
+  const read = await programCompact(tag, image(), f.c.relay);
+  f.c.writes.length = 0;
+  for (const initial of [
+    { ...read, incomplete: true },
+    { ...read, record: undefined },
+    { ...read, ndef: undefined },
+    { ...read, ndef: { type: 'T' as const, value: read.ndef?.value ?? '' } },
+    { ...read, ndef: { type: 'U' as const, value: 'https://passbook.mobile/t/short' } },
+    { ...read, record: { state: 'malformed' as const, location: 'type2' as const } },
+    {
+      ...read,
+      record: { state: 'present' as const, location: 'type2' as const, bytes: 'invalid' },
+    },
+  ]) {
+    f.open.mockResolvedValueOnce({ type: 'tag', session: 'session', read: initial });
+    expect(await f.run()).toEqual({ type: 'failed', code: 'TAG_JOB_MISMATCH' });
+  }
+  expect(f.startTagJobItem).not.toHaveBeenCalled();
+  expect(f.completeTagWrite).not.toHaveBeenCalled();
+  expect(f.c.writes).toHaveLength(0);
+  expect(f.end).toHaveBeenCalledTimes(7);
+});
+
+it('does not write or complete if the held old bytes change during authorization', async () => {
+  const f = setup();
+  const read = await programCompact(tag, image(), f.c.relay);
+  f.c.writes.length = 0;
+  f.open.mockResolvedValueOnce({ type: 'tag', session: 'session', read });
+  f.startTagJobItem.mockImplementationOnce(async () => {
+    f.c.data[158] = 0;
+    return image(1, 2);
+  });
+  expect(await f.run()).toMatchObject({ type: 'failed', code: 'TAG_READBACK_MISMATCH' });
+  expect(f.completeTagWrite).not.toHaveBeenCalled();
+  expect(f.c.writes).toHaveLength(0);
+  expect(f.end).toHaveBeenCalledOnce();
+});

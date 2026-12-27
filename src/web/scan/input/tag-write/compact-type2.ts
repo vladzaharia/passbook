@@ -1,10 +1,16 @@
-import type { TagRead } from '../../../../shared/contracts/nfc-tag-read.ts';
+import { type TagRead, TagReadSchema } from '../../../../shared/contracts/nfc-tag-read.ts';
 import type { TagWriteStarted } from '../../../../shared/contracts/nfc-tag-writes.ts';
 import {
   TYPE2_CHIPS,
   type2ChipFromVersion,
 } from '../../../../shared/contracts/reader-allow-write.ts';
-import { hexToBytes, parseTagRecord, recordFromBase64Url } from '../../../../shared/tag-record.ts';
+import {
+  hexToBytes,
+  issuedToMs,
+  parseTagRecord,
+  recordExpiresMs,
+  recordFromBase64Url,
+} from '../../../../shared/tag-record.ts';
 import {
   LINK_RECORD_BYTES,
   recordFits,
@@ -66,37 +72,82 @@ async function inspect(tag: TagRead, relay: Relay) {
   return { chip, data: await pages(chip, relay) };
 }
 
-export function planCompact(chip: Chip, data: number[], image: TagWriteStarted) {
-  const { payload, record } = image;
+/** A prior image must come from this session's complete Type 2 capture. */
+export function compactPredecessor(read: TagRead) {
   if (
-    !payload ||
-    !record ||
-    image.lock !== 'none' ||
-    image.tier !== 'basic' ||
-    image.password ||
-    !/^https:\/\/passbook\.mobile\/t\/[A-Za-z0-9_-]{22}$/.test(payload.value)
+    !TagReadSchema.safeParse(read).success ||
+    read.tech !== 'a' ||
+    read.type !== 'type2' ||
+    read.uid?.length !== 14 ||
+    read.uidRandom ||
+    read.locked ||
+    read.incomplete ||
+    (read.source !== 'native' && read.source !== 'reader') ||
+    (read.record && read.record.location !== 'type2')
   )
     throw fail();
-  const bytes = recordFromBase64Url(record.bytes);
-  const { entries } = parseTagRecord(bytes);
-  const prefix = chip === 'ntag213' ? LOCK_PREFIX : [];
+  if (!read.ndef && (!read.record || read.record.state === 'absent')) return undefined;
+  if (read.ndef?.type !== 'U' || read.record?.state !== 'present') throw fail();
+  const bytes = recordFromBase64Url(read.record.bytes);
+  const record = parseTagRecord(bytes);
+  if (record.serial === 0) throw fail();
+  return { uri: read.ndef.value, bytes, record };
+}
+
+function compactTlv(chip: Chip, prefix: number[], uri: string, bytes: Uint8Array, count: number) {
   const layout = {
     chip,
     linkBytes: LINK_RECORD_BYTES,
     preservedBytes: prefix.length,
     availableBytes: ccSize[chip] * 8,
   };
-  if (!recordFits(layout, entries.length) || data.length !== type2UserBytes(chip)) throw fail();
-  const old = data.slice(prefix.length);
+  if (!recordFits(layout, count)) throw fail();
+  return ndefTlv([uriRecord(uri), { tnf: 5, type: [], payload: [...bytes] }]);
+}
+
+export function planCompact(chip: Chip, data: number[], image: TagWriteStarted, read?: TagRead) {
+  const { payload, record } = image;
   if (
-    hex(data.slice(0, prefix.length)) !== hex(prefix) ||
+    payload?.type !== 'U' ||
+    !record ||
+    image.lock !== 'none' ||
+    image.tier !== 'basic' ||
+    image.password ||
+    !/^https:\/\/passbook\.mobile\/t\/[A-Za-z0-9_-]{22}$/.test(payload.value) ||
+    data.length !== type2UserBytes(chip)
+  )
+    throw fail();
+  const bytes = recordFromBase64Url(record.bytes);
+  const next = parseTagRecord(bytes);
+  const prefix = chip === 'ntag213' ? LOCK_PREFIX : [];
+  if (hex(data.slice(0, prefix.length)) !== hex(prefix)) throw fail();
+  const old = data.slice(prefix.length);
+  const prior = read && compactPredecessor(read);
+  const tlv = compactTlv(chip, prefix, payload.value, bytes, next.entries.length);
+  let span = tlv.length;
+  if (prior) {
+    if (
+      prior.uri !== payload.value ||
+      prior.record.handle !== next.handle ||
+      next.serial !== prior.record.serial + 1 ||
+      issuedToMs(next.issued) < recordExpiresMs(prior.record)
+    )
+      throw fail();
+    const previous = compactTlv(chip, prefix, prior.uri, prior.bytes, prior.record.entries.length);
+    if (
+      hex(old.slice(0, previous.length)) !== hex(previous) ||
+      old.slice(previous.length).some(Boolean)
+    )
+      throw fail();
+    span = Math.max(span, previous.length);
+  } else if (
+    next.serial !== 1 ||
     !(
       old.every((b) => b === 0) ||
       (hex(old.slice(0, 3)) === '0300FE' && old.slice(3).every((b) => b === 0))
     )
   )
     throw fail();
-  const tlv = ndefTlv([uriRecord(payload.value), { tnf: 5, type: [], payload: [...bytes] }]);
   const want = [...prefix, ...tlv];
   const page = 4 + Math.floor(prefix.length / 4);
   const offset = (page - 4) * 4;
@@ -104,7 +155,7 @@ export function planCompact(chip: Chip, data: number[], image: TagWriteStarted) 
   while (empty.length < 4) empty.push(0);
   while (want.length < data.length) want.push(0);
   const frames = [writeFrame(page, empty)];
-  for (let i = offset + 4; i < prefix.length + tlv.length; i += 4)
+  for (let i = offset + 4; i < prefix.length + span; i += 4)
     frames.push(writeFrame(4 + i / 4, want.slice(i, i + 4)));
   frames.push(writeFrame(page, want.slice(offset, offset + 4)));
   return { frames, want, offset: prefix.length };
@@ -116,13 +167,17 @@ export async function programCompact(
   relay: Relay,
 ): Promise<TagRead> {
   const { chip, data } = await inspect(tag, relay);
-  const { frames, want, offset } = planCompact(chip, data, image);
-  for (let i = 0; i < frames.length; i += 32) {
-    const batch = frames.slice(i, i + 32);
+  const { frames, want, offset } = planCompact(chip, data, image, tag);
+  async function send(batch: string[]) {
     const result = await relay(batch);
     if (result?.length !== batch.length || result.some((v) => v.toUpperCase() !== '0A'))
       throw fail();
   }
+  // Keep the new header out of the payload batches until every page has acknowledged.
+  const publish = frames.pop();
+  if (!publish) throw fail();
+  for (let i = 0; i < frames.length; i += 32) await send(frames.slice(i, i + 32));
+  await send([publish]);
   const after = await inspect(tag, relay);
   if (after.chip !== chip || hex(after.data) !== hex(want)) throw fail();
   const read: TagRead = { ...tag };

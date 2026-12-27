@@ -8,15 +8,20 @@ import {
 } from '../../../../shared/tag-record.ts';
 import { hex } from './write-type2.ts';
 
-export function image(n = 1): TagWriteStarted {
+export function image(
+  n = 1,
+  serial = 1,
+  issued = 123 + (serial - 1) * 60,
+  handle = '0123456789abcdef',
+): TagWriteStarted {
   const bytes = encodeTagRecord(
     {
       alg: ALG_P256,
       kid: 1,
-      issued: 123,
+      issued,
       ttlHours: 1,
-      serial: 1,
-      handle: '0123456789abcdef',
+      serial,
+      handle,
       entries: Array.from({ length: n }, (_, index) => ({
         catalog: 42,
         product: 1,
@@ -45,15 +50,22 @@ export const tag: TagRead = {
   source: 'native',
   chip: 'NTAG213',
 };
-export function card() {
-  const data = new Uint8Array(180);
-  data.set(hexToBytes('04AABB00CCDDEEFF00000000E11012000103A00C340300FE'));
-  data[167] = 0xff;
+export function card(chip: 'ntag213' | 'ntag215' = 'ntag213') {
+  const small = chip === 'ntag213';
+  const data = new Uint8Array(small ? 180 : 540);
+  data.set(
+    hexToBytes(
+      small
+        ? '04AABB00CCDDEEFF00000000E11012000103A00C340300FE'
+        : '04AABB00CCDDEEFF00000000E1103E000300FE',
+    ),
+  );
+  data[data.length - 13] = 0xff;
   const writes: string[] = [];
   const relay = async (frames: string[]) =>
     frames.map((frame) => {
       const bytes = hexToBytes(frame);
-      if (frame === '60') return '0004040201000F03';
+      if (frame === '60') return small ? '0004040201000F03' : '0004040201001103';
       const start = (bytes[1] ?? 0) * 4;
       if (bytes[0] === 0x30) return hex([...data.slice(start, start + 16)]);
       writes.push(frame);

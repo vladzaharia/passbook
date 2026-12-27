@@ -1,5 +1,9 @@
 import type { TagRead } from '../../../shared/contracts/nfc-tag-read.ts';
-import { programCompact, type Relay } from '../input/tag-write/compact-type2.ts';
+import {
+  compactPredecessor,
+  programCompact,
+  type Relay,
+} from '../input/tag-write/compact-type2.ts';
 import type { ItemSession } from './api.ts';
 import type { Perform, PerformResult } from './runner-types.ts';
 
@@ -16,18 +20,13 @@ export function performCompact(bridge: CompactBridge): Perform {
   return async (job, ctx): Promise<PerformResult> => {
     const opened = await bridge.open(ctx.signal);
     if (opened.type !== 'tag') return { type: opened.type === 'aborted' ? 'cancelled' : 'timeout' };
-    const { session, read } = opened;
+    const { session } = opened;
     let write: ItemSession | undefined;
     try {
       if (ctx.signal.aborted) return { type: 'cancelled' };
-      if (
-        !job.compact ||
-        job.kind !== 'write' ||
-        read.ndef ||
-        read.incomplete ||
-        (read.record && read.record.state !== 'absent')
-      )
-        return { type: 'failed', code: 'TAG_JOB_MISMATCH' };
+      if (!job.compact || job.kind !== 'write') return { type: 'failed', code: 'TAG_JOB_MISMATCH' };
+      const read = structuredClone(opened.read);
+      compactPredecessor(read);
       ctx.onHolding();
       const image = await ctx.api.startTagJobItem(job.id, { idem: ctx.id(), read, compact: true });
       if ('linked' in image) return { type: 'failed', code: 'TAG_JOB_MISMATCH' };

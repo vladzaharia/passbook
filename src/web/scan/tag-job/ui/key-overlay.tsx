@@ -75,8 +75,8 @@ export function KeyOverlay({
       {view.actions.length ? (
         <div className="scan-sheet-actions scan-dock-row" ref={actionsRef}>
           {accept && state.job?.compact && state.phase === 'waitingTag' ? (
-            <ActionButton variant="filled" onClick={accept}>
-              Write Test tag
+            <ActionButton variant="filled" className="scan-key-renew" onClick={accept}>
+              Write or renew
             </ActionButton>
           ) : null}
           {view.actions.map((a, i) => (
