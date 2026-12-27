@@ -5,7 +5,7 @@ import { toFail } from '../api/to-fail.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
-import { beginProtectedTap } from '../input/protected-tap.ts';
+import { protectedTapFor } from '../input/protected-tap.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -263,13 +263,7 @@ export async function createRuntime(
     },
     announce: notice,
     claims,
-    protectedTap(
-      operation: { idempotencyKey: string; actionId: string },
-      signal: AbortSignal,
-      ready: () => void,
-    ) {
-      return beginProtectedTap(claims, api, operation, signal, ready);
-    },
+    protectedTap: protectedTapFor(claims, api),
     hold(on: boolean) {
       held = on;
     },

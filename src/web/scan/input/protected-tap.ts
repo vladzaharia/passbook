@@ -11,6 +11,13 @@ type CaptureApi = Pick<
   'presentationIntent' | 'reservePresentation' | 'presentationStatus'
 >;
 
+type TapOperation = { idempotencyKey: string; actionId: string };
+
+export function protectedTapFor(claims: InputClaims, api: CaptureApi) {
+  return (operation: TapOperation, signal: AbortSignal, ready: () => void) =>
+    beginProtectedTap(claims, api, operation, signal, ready);
+}
+
 export interface SharedTap {
   /** From a separately qualified phone, with a pinned private issuer. */
   capture(intent: PresentationIntent, signal: AbortSignal): Promise<SharedReaderEnvelope>;
@@ -21,7 +28,7 @@ export interface SharedTap {
 export function beginProtectedTap(
   claims: InputClaims,
   api: CaptureApi,
-  operation: { idempotencyKey: string; actionId: string },
+  operation: TapOperation,
   signal: AbortSignal,
   ready: () => void,
   shared?: SharedTap,
