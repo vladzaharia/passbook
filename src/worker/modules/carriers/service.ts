@@ -1,8 +1,8 @@
 import type {
-  CardControl,
   ClaimCarrier,
   Commission,
   Handoff,
+  HolderAction,
   Issue,
 } from '../../../shared/contracts/carriers.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -12,7 +12,13 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { commissionStock, issueAnonymous, saveHandoff } from './repo.ts';
 import { claimRegistered } from './repo-assignment.ts';
-import { beneficiaryPasses, changeCard, holderControl, listHolderCards } from './repo-holder.ts';
+import {
+  beneficiaryPasses,
+  changeCard,
+  changeSharedCard,
+  holderControl,
+  listHolderCards,
+} from './repo-holder.ts';
 import { availableStock } from './repo-stock.ts';
 
 function authorize(authority: TenantPassWrite) {
@@ -94,9 +100,13 @@ export async function controlCard(
   ctx: ServiceContext,
   session: SessionAuth,
   passId: string,
-  input: CardControl,
+  input: HolderAction,
 ) {
   if (input.expectedUserId !== session.userId) throw new ForbiddenError();
+  if (!('assignmentId' in input)) {
+    await changeSharedCard(ctx, session, passId, input);
+    return { ok: true as const };
+  }
   const target = await holderControl(ctx, session, passId, input);
   if (input.operation === 'replace')
     await claimRegistered(ctx, session, passId, await sha256Hex(input.handoff), target.control);

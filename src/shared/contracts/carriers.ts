@@ -86,6 +86,13 @@ export const HolderCardsSchema = z.strictObject({
   canInvite: z.boolean(),
   preferenceRevision: z.number().int().nonnegative().safe(),
   cards: z.array(HolderCardSchema),
+  sharedCard: z
+    .strictObject({
+      bindingId: IdSchema,
+      linkedAt: TimestampSchema,
+      usable: z.boolean(),
+    })
+    .optional(),
 });
 const Selection = {
   expectedUserId: IdSchema,
@@ -98,6 +105,17 @@ export const CardControlSchema = z.discriminatedUnion('operation', [
   z.strictObject({ ...Selection, operation: z.enum(['primary', 'lost', 'unbind', 'return']) }),
   z.strictObject({ ...Selection, operation: z.literal('replace'), handoff: Token }),
 ]);
+export const SharedCardControlSchema = z.strictObject({
+  expectedUserId: IdSchema,
+  bindingId: IdSchema,
+  operation: z.enum(['shared_lost', 'shared_unlink']),
+});
+export type SharedCardControl = z.infer<typeof SharedCardControlSchema>;
+export const HolderActionSchema = z.discriminatedUnion('operation', [
+  ...CardControlSchema.options,
+  SharedCardControlSchema,
+]);
+export type HolderAction = z.infer<typeof HolderActionSchema>;
 export type HolderCard = z.infer<typeof HolderCardSchema>;
 export type HolderCards = z.infer<typeof HolderCardsSchema>;
 export type CardControl = z.infer<typeof CardControlSchema>;

@@ -1,8 +1,8 @@
 import {
   AssignedCarrierSchema,
   BeneficiaryCardPassesSchema,
-  CardControlSchema,
   ClaimCarrierSchema,
+  HolderActionSchema,
   HolderCardsSchema,
 } from '../../../shared/contracts/carriers.ts';
 import { IdParamSchema, OkSchema } from '../../../shared/contracts/index.ts';
@@ -72,7 +72,7 @@ export function registerCarrierClaims(routes: ReturnType<typeof createRouter>) {
       path: '/{id}/cards',
       auth: PROFILE_WRITE,
       params: IdParamSchema,
-      body: CardControlSchema,
+      body: HolderActionSchema,
       response: OkSchema,
       summary: 'Manage a registered Test card',
     },

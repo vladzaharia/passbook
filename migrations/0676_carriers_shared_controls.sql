@@ -1,0 +1,58 @@
+-- Holder custody survives a disabled verifier. Never expose an issuer-wide assignment in a pass view.
+CREATE VIEW shared_sun_holder_links AS
+SELECT h.org_id,h.mode,h.id AS binding_id,h.pass_id,h.relationship_id,h.relationship_generation,
+  h.owner_generation,h.subject_id,r.subject_link_id,person.id AS profile_id,person.user_id,h.created_at
+FROM shared_sun_handles h
+  JOIN shared_sun_components c ON c.handle_id=h.id
+  JOIN shared_sun_assignments a ON a.id=c.assignment_id
+  JOIN shared_sun_media m ON m.id=a.media_id AND m.state='assigned'
+  JOIN profile_relationships r ON r.id=h.relationship_id AND r.relationship_generation=h.relationship_generation
+    AND r.subject_id=h.subject_id AND r.ended_at IS NULL AND r.owner_generation=h.owner_generation
+  JOIN subject_links l ON l.id=r.subject_link_id AND l.subject_id=h.subject_id AND l.ended_at IS NULL
+  JOIN test_people person ON person.id=l.test_person_id AND person.user_id=a.user_id AND person.status='active'
+  JOIN credential_subjects s ON s.id=h.subject_id AND s.status='active'
+  JOIN passes p ON p.id=h.pass_id AND p.owner_generation=h.owner_generation AND p.credential_generation=h.credential_generation
+  JOIN orgs org ON org.id=h.org_id AND org.status='active'
+WHERE h.mode='test' AND h.ended_at IS NULL AND p.status='active' AND p.removed_at IS NULL
+  AND p.deleted_at IS NULL AND p.test_data_quarantined=0
+  AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=h.pass_id AND t.state='pending');
+
+CREATE TABLE shared_sun_holder_actions (
+  id TEXT NOT NULL PRIMARY KEY,
+  org_id TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK(mode='test'),
+  profile_id TEXT NOT NULL,
+  pass_id TEXT NOT NULL,
+  binding_id TEXT NOT NULL UNIQUE,
+  operation TEXT NOT NULL CHECK(operation IN ('shared_unlink','shared_lost')),
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY(org_id,mode,profile_id) REFERENCES test_people(org_id,mode,id) ON DELETE CASCADE,
+  FOREIGN KEY(org_id,mode,pass_id) REFERENCES passes(org_id,mode,id) ON DELETE CASCADE,
+  FOREIGN KEY(org_id,mode,binding_id) REFERENCES shared_sun_handles(org_id,mode,id) ON DELETE CASCADE
+);
+CREATE INDEX shared_sun_holder_actions_profile ON shared_sun_holder_actions(org_id,mode,profile_id);
+
+CREATE TRIGGER shared_sun_holder_current BEFORE INSERT ON shared_sun_holder_actions
+WHEN NOT EXISTS (
+  SELECT 1 FROM shared_sun_holder_links link WHERE link.org_id=NEW.org_id AND link.mode=NEW.mode
+    AND link.pass_id=NEW.pass_id AND link.profile_id=NEW.profile_id AND link.binding_id=NEW.binding_id
+    AND link.created_at<=NEW.created_at)
+BEGIN SELECT RAISE(ABORT,'card control changed'); END;
+
+CREATE TRIGGER shared_sun_holder_unlink AFTER INSERT ON shared_sun_holder_actions
+WHEN NEW.operation='shared_unlink'
+BEGIN
+  UPDATE shared_sun_handles SET ended_at=NEW.created_at WHERE id=NEW.binding_id AND ended_at IS NULL;
+END;
+
+-- Only the assigned account may report the physical card lost. End each link so a replacement can be claimed.
+CREATE TRIGGER shared_sun_holder_loss AFTER INSERT ON shared_sun_holder_actions
+WHEN NEW.operation='shared_lost'
+BEGIN
+  UPDATE shared_sun_media SET state='lost' WHERE id=(
+    SELECT a.media_id FROM shared_sun_assignments a JOIN shared_sun_components c ON c.assignment_id=a.id
+    WHERE c.handle_id=NEW.binding_id) AND state='assigned';
+  UPDATE shared_sun_handles SET ended_at=max(created_at,NEW.created_at) WHERE ended_at IS NULL AND id IN (
+    SELECT handle_id FROM shared_sun_components WHERE assignment_id=(
+      SELECT assignment_id FROM shared_sun_components WHERE handle_id=NEW.binding_id));
+END;

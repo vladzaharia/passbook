@@ -19,8 +19,11 @@ import { claimSharedCard, handoverPacket } from './shared-holder-claim.ts';
 type Action = CardControl['operation'];
 export type Prompt =
   | { operation: 'claim' | 'invite' | 'add' }
+  | { operation: 'shared_lost' | 'shared_unlink'; bindingId: string }
   | { operation: Action; card: HolderCard };
 const labels = {
+  shared_lost: 'Report lost',
+  shared_unlink: 'Unlink from this pass',
   primary: 'Make primary',
   lost: 'Report lost',
   unbind: 'Unlink card',
@@ -49,7 +52,7 @@ export function HolderDialogs({
   const [draft, setDraft] = useState('');
   const [invite, setInvite] = useState<{ invitation: string; expiresAt: number } | null>(null);
   const { operation } = prompt;
-  const reader = useManagedHolderReader(operation === 'add', userId, passId);
+  const reader = useManagedHolderReader(operation === 'add' && !view.sharedCard, userId, passId);
   const [shared, setShared] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useLayoutEffect(() => {
@@ -192,6 +195,32 @@ export function HolderDialogs({
         }
       />
     );
+  if ('bindingId' in prompt) {
+    const lost = prompt.operation === 'shared_lost';
+    return (
+      <ConfirmDialog
+        open
+        destructive
+        title={lost ? 'Report shared TrueTag lost?' : 'Unlink shared TrueTag?'}
+        description={
+          lost
+            ? 'This stops the card for every linked pass.'
+            : 'Other passes on this card will keep working.'
+        }
+        confirmLabel={labels[prompt.operation]}
+        onOpenChange={onOpenChange}
+        onConfirm={() =>
+          submit((signal) =>
+            changeCard(
+              passId,
+              { operation: prompt.operation, bindingId: prompt.bindingId, expectedUserId: userId },
+              signal,
+            ),
+          )
+        }
+      />
+    );
+  }
   if (!('card' in prompt)) return null;
   const { assignmentId, bindingId, generation, hint } = prompt.card;
   return (

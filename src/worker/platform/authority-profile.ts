@@ -1,7 +1,11 @@
 import type { Mode } from '../../shared/contracts/common.ts';
 import { STEP_UP_SECONDS } from '../../shared/sign-in.ts';
 import { admissionBeneficiaryProof } from './authority-admission.ts';
-import { type CardControlAuthority, cardControlProof } from './authority-card-control.ts';
+import {
+  type CardControlAuthority,
+  cardControlProof,
+  type SharedControlAuthority,
+} from './authority-card-control.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Binds, GrantScope, Principal } from './authority-principal.ts';
 import { relationshipProof } from './authority-profile-relationship.ts';
@@ -32,7 +36,7 @@ export interface ProfilePrincipal {
   };
   identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
   delegation?: { id: string; relationshipId: string; requestId: string; tokenHash?: string };
-  cardControl?: CardControlAuthority;
+  cardControl?: CardControlAuthority | SharedControlAuthority;
   carrier?: {
     id: string;
     handoffId: string;
@@ -45,6 +49,7 @@ export interface ProfilePrincipal {
 }
 
 const TABLES = {
+  'org_mode.carrier.shared_control': ['shared_sun_holder_actions'],
   'org_mode.carrier.control': ['carrier_holder_actions'],
   'org_mode.carrier.replace': [
     'carrier_holder_actions',
@@ -148,7 +153,9 @@ export function assertProfileGrant(
   if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
     throw denied();
   const replacing = input.purpose === 'org_mode.carrier.replace';
-  if ((input.purpose === 'org_mode.carrier.control' || replacing) !== !!p.cardControl)
+  const shared = input.purpose === 'org_mode.carrier.shared_control';
+  if (shared !== (!!p.cardControl && !('assignmentId' in p.cardControl))) throw denied();
+  if ((input.purpose === 'org_mode.carrier.control' || shared || replacing) !== !!p.cardControl)
     throw denied();
   if ((input.purpose === 'org_mode.carrier.claim' || replacing) !== !!p.carrier) throw denied();
   if (

@@ -50,6 +50,7 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   shared_sun_handles: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   carriers: { org: 'org_id', mode: 'mode' },
   carrier_environments: { org: 'org_id', mode: 'mode' },
+  shared_sun_holder_actions: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   carrier_holder_actions: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   person_card_preferences: { org: 'org_id', mode: 'mode' },
   carrier_handoffs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

@@ -218,7 +218,11 @@ it('claims a prepared private handoff only after an explicit signed-intent tap',
         writes.push(JSON.parse(String(init.body)));
         return reply({ assignmentId: 'assigned', bindingId: 'binding', generation: 1 });
       }
-      return reply(view);
+      return reply(
+        writes.length
+          ? { ...view, sharedCard: { bindingId: 'local', linkedAt: card.assignedAt, usable: true } }
+          : view,
+      );
     }),
   );
   const { userId } = mount();
@@ -258,6 +262,48 @@ it('claims a prepared private handoff only after an explicit signed-intent tap',
       { expectedUserId: userId, handoff: packet.handoff, sharedProof: { intent, sealed } },
     ]),
   );
+  await screen.findByRole('button', { name: 'Manage shared TrueTag' });
   expect(sent.filter((frame) => frame.op === 'sharedSunCapture')).toHaveLength(1);
   expect(sent.some((frame) => frame.op === 'tagRead')).toBe(false);
 });
+it.each([
+  ['Report lost', 'shared_lost', 'This stops the card for every linked pass.'],
+  ['Unlink from this pass', 'shared_unlink', 'Other passes on this card will keep working.'],
+])(
+  'confirms %s with the exact scope and updates the correct row',
+  async (label, operation, scope) => {
+    const user = userEvent.setup();
+    const writes: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          writes.push(JSON.parse(String(init.body)));
+          return reply({ ok: true });
+        }
+        return reply(
+          writes.length
+            ? view
+            : {
+                ...view,
+                sharedCard: { bindingId: 'local', linkedAt: card.assignedAt, usable: false },
+              },
+        );
+      }),
+    );
+    const { userId } = mount();
+    const manage = () => screen.findByRole('button', { name: 'Manage shared TrueTag' });
+    await user.click(await manage());
+    await user.click(await screen.findByRole('menuitem', { name: label }));
+    await screen.findByText(scope);
+    expect(writes).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: label }));
+    await waitFor(() =>
+      expect(writes).toEqual([{ operation, expectedUserId: userId, bindingId: 'local' }]),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Manage shared TrueTag' })).toBeNull(),
+    );
+    await screen.findByRole('button', { name: 'Manage card 4821' });
+  },
+);

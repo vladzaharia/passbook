@@ -83,12 +83,42 @@ export function HolderCardsPanel({ userId, passId, onClaim, canAdd }: Props) {
       </Button>
     );
   if (!view) return null;
+  const shared = view.sharedCard;
   return (
     <Card>
       <CardHeader title="Test cards" />
       <CardBody className="flex min-w-0 flex-col gap-3">
-        {view.cards.length ? (
+        {view.cards.length || shared ? (
           <ListRows label="Registered cards">
+            {shared ? (
+              <ListRow
+                rowId={shared.bindingId}
+                leading={<CreditCard aria-hidden />}
+                title="Shared TrueTag"
+                meta={shared.usable ? formatShortDate(shared.linkedAt) : 'Unavailable'}
+                trailing={
+                  <RowActions
+                    label="Manage shared TrueTag"
+                    actions={[
+                      {
+                        label: 'Unlink from this pass',
+                        icon: CircleOff,
+                        destructive: true,
+                        onSelect: () =>
+                          setPrompt({ operation: 'shared_unlink', bindingId: shared.bindingId }),
+                      },
+                      {
+                        label: 'Report lost',
+                        icon: ShieldX,
+                        destructive: true,
+                        onSelect: () =>
+                          setPrompt({ operation: 'shared_lost', bindingId: shared.bindingId }),
+                      },
+                    ]}
+                  />
+                }
+              />
+            ) : null}
             {view.cards.map((card) => {
               const name = card.label ?? (card.profile === 'sun' ? 'TrueTag' : 'Basic card');
               return (

@@ -174030,6 +174030,29 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "sharedCard": {
+                      "type": "object",
+                      "properties": {
+                        "bindingId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "linkedAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "usable": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "bindingId",
+                        "linkedAt",
+                        "usable"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -174227,6 +174250,34 @@
                       "preferenceRevision",
                       "operation",
                       "handoff"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "expectedUserId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "bindingId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "operation": {
+                        "type": "string",
+                        "enum": [
+                          "shared_lost",
+                          "shared_unlink"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "expectedUserId",
+                      "bindingId",
+                      "operation"
                     ],
                     "additionalProperties": false
                   }

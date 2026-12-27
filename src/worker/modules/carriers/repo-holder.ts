@@ -3,6 +3,7 @@ import type {
   CardControl,
   HolderCard,
   HolderCards,
+  SharedCardControl,
 } from '../../../shared/contracts/carriers.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
@@ -109,7 +110,18 @@ export async function listHolderCards(
         [h.orgId, passId, session.userId, h.ownerGeneration, ...guard.params],
       )
     : [];
+  const shared = h.relationshipId
+    ? await first<{ bindingId: string; linkedAt: number; usable: number }>(
+        ctx.env.DB,
+        `SELECT h.binding_id AS bindingId,h.created_at AS linkedAt,
+        EXISTS(SELECT 1 FROM shared_sun_active_handles a WHERE a.handle_id=h.binding_id) AS usable
+      FROM shared_sun_holder_links h WHERE h.org_id=? AND h.mode='test' AND h.pass_id=?
+        AND h.relationship_id=? AND h.owner_generation=? AND h.user_id=? AND ${guard.sql}`,
+        [h.orgId, passId, h.relationshipId, h.ownerGeneration, session.userId, ...guard.params],
+      )
+    : null;
   return {
+    ...(shared ? { sharedCard: { ...shared, usable: !!shared.usable } } : {}),
     ...(h.owner && h.canClaim ? await issuedConditions(ctx, passId, h.ownerGeneration) : {}),
     ownerGeneration: h.ownerGeneration,
     beneficiary: !!h.relationshipId,
@@ -174,5 +186,49 @@ export async function changeCard(
     checks: [rawCheck('actor', guard.sql, guard.params)],
   });
   writeControl(g, ctx, passId, details.identity.profileId, details.control, now, null);
+  await commitCustody(g);
+}
+export async function changeSharedCard(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  passId: string,
+  input: SharedCardControl,
+) {
+  const h = await holder(ctx, session, passId, true);
+  if (!h.profileId || !h.relationshipId || !h.subjectId || !h.linkId || !h.relationshipGeneration)
+    throw missing();
+  const now = ctx.clock.now();
+  const guard = personalSessionGuard(session, now, true);
+  const g = grant(ctx, {
+    purpose: 'org_mode.carrier.shared_control',
+    target: passId,
+    tables: ['shared_sun_holder_actions'],
+    principal: {
+      kind: 'profile',
+      mode: 'test',
+      orgId: h.orgId,
+      userId: session.userId,
+      sessionIdHash: session.sessionId,
+      passId,
+      ownerGeneration: h.ownerGeneration,
+      identity: {
+        profileId: h.profileId,
+        subjectId: h.subjectId,
+        linkId: h.linkId,
+        relationshipId: h.relationshipId,
+      },
+      cardControl: {
+        bindingId: input.bindingId,
+        operation: input.operation,
+        relationshipGeneration: h.relationshipGeneration,
+      },
+    },
+    checks: [rawCheck('actor', guard.sql, guard.params)],
+  });
+  g.insertSelect(
+    'shared_sun_holder_actions',
+    ['id', 'profile_id', 'pass_id', 'binding_id', 'operation', 'created_at'],
+    [ctx.ids.id(), h.profileId, passId, input.bindingId, input.operation, now],
+  );
   await commitCustody(g);
 }

@@ -1,7 +1,7 @@
 import {
   AssignedCarrierSchema,
   BeneficiaryCardPassesSchema,
-  type CardControl,
+  type HolderAction,
   HolderCardsSchema,
 } from '@/shared/contracts/carriers.ts';
 import { OkSchema } from '@/shared/contracts/common.ts';
@@ -33,7 +33,7 @@ export function guestCardPasses(userId: string, signal: AbortSignal) {
 export function readCards(passId: string, userId: string, signal: AbortSignal) {
   return api.get(`${passPath(passId)}/cards`, HolderCardsSchema, holderOptions(userId, signal));
 }
-export function changeCard(passId: string, input: CardControl, signal: AbortSignal) {
+export function changeCard(passId: string, input: HolderAction, signal: AbortSignal) {
   return api.post(
     `${passPath(passId)}/cards`,
     OkSchema,

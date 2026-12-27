@@ -31,7 +31,8 @@ export function profileBind(
 ) {
   if (p.kind !== 'profile') return;
   if (verb && !profileUpdateAllowed(verb, table)) throw denied();
-  if (table === 'carrier_holder_actions') return bindCardControl(p, named, verb);
+  if (table === 'carrier_holder_actions' || table === 'shared_sun_holder_actions')
+    return bindCardControl(p, named, verb, table);
   if (p.admission) return bindPreselection(p, table, named, verb);
   if (p.existingRelationship) {
     const rel = p.existingRelationship;
