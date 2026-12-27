@@ -78,7 +78,7 @@ export async function approvedPolicy(ctx: ServiceContext, scope: CredentialOffli
   if (!head) throw changed();
   const snapshot = await verifyRecordSnapshot(JSON.parse(head.snapshot), trust, ctx.clock.now(), 0);
   if (!snapshot) throw changed();
-  return { row, head, snapshot };
+  return { row, head, snapshot, trust };
 }
 
 export async function approvedSnapshot(ctx: ServiceContext, scope: CredentialOfflineScope) {

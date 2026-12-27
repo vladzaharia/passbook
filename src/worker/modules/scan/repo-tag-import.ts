@@ -22,6 +22,7 @@ export async function installSeal(
   point: string,
   envelope: Envelope,
   validUntil: number,
+  purpose: 'seal' | 'roster' = 'seal',
 ) {
   const g = recordGrant(ctx, admin, 'seal', []);
   g.insertSelect(
@@ -30,6 +31,7 @@ export async function installSeal(
       'id',
       'kid',
       'public_key',
+      'purpose',
       'kek_version',
       'iv',
       'wrapped_dek',
@@ -41,6 +43,7 @@ export async function installSeal(
       id,
       kid,
       point,
+      purpose,
       envelope.kekVersion,
       envelope.iv,
       envelope.wrappedDek,
@@ -56,7 +59,7 @@ export function activeKey(db: D1Database, org: string, kid: number, clientTs: nu
   return first<SealRow>(
     db,
     `SELECT * FROM scan_tag_seal_keys WHERE org_id = ? AND mode = 'test'
-    AND kid = ? AND revoked_at IS NULL AND valid_from <= ? AND valid_until > ?`,
+    AND purpose = 'seal' AND kid = ? AND revoked_at IS NULL AND valid_from <= ? AND valid_until > ?`,
     [org, kid, clientTs, now],
   );
 }

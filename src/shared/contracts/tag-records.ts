@@ -74,7 +74,7 @@ export const RosterSubjectSchema = z.strictObject({
   k: Hex(16),
   r: Hex(32),
   until: TimestampSchema,
-  p: z.array(z.strictObject({ h: Hex(16), t: z.number().int().min(0).max(255) })).max(8),
+  p: z.array(z.strictObject({ h: Hex(16), t: z.number().int().min(0).max(255) })).max(96),
 });
 export type RosterSubject = z.infer<typeof RosterSubjectSchema>;
 

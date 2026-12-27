@@ -1,4 +1,4 @@
-import { sealKind } from '../../../shared/credential-tag-seal.ts';
+import { rosterKind, sealKind } from '../../../shared/credential-tag-seal.ts';
 import { credentialAad } from '../../platform/crypto.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
@@ -215,7 +215,8 @@ export const PLACES: readonly Place[] = [
   },
   {
     table: 'scan_tag_seal_keys',
-    aad: (r) => credentialAad(r.pk, text(r.x1), sealKind(Number(r.x2))),
+    aad: (r) =>
+      credentialAad(r.pk, text(r.x1), (r.x3 === 'roster' ? rosterKind : sealKind)(Number(r.x2))),
   },
   {
     // The device's private seal key (scan/offline-seal.ts): x1 org; the scanner id is the AAD id.

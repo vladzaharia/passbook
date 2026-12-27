@@ -15,6 +15,7 @@ import { resetEpoch } from '../quad-codes/repo-reset.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
+import { credentialDownload } from './credential-roster.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import {
   acceptedCodesChangedSince,
@@ -260,8 +261,13 @@ export async function rosterFor(
     );
   const validUntil = now + ROSTER_TTL_MS;
   const last = rows[rows.length - 1];
+  const subjects =
+    cursor === null && actor.mode === 'test' && actor.principal === 'scanner'
+      ? await credentialDownload(ctx, actor, now, scopeKeyOf(actor), gateScopes(actor, now), daily)
+      : null;
   return {
     entries,
+    ...(subjects ? { credentialDownload: subjects } : {}),
     cursor: rows.length === PAGE && last ? `${last.id}.${count}` : null,
     asOf: now,
     validUntil,

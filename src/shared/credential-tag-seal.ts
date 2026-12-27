@@ -1,5 +1,6 @@
 import { type TagEvidence, TagEvidenceSchema } from './contracts/scan-batch-item.ts';
 
+export const rosterKind = (kid: number) => `scan_tag_roster:test:${kid}`;
 export const sealKind = (kid: number) => `scan_tag_seal:test:${kid}`;
 export const TAG_SEAL = 'PBTR-EVIDENCE-1';
 export const ECDH_TAG = { name: 'ECDH', namedCurve: 'P-256' } as const;
