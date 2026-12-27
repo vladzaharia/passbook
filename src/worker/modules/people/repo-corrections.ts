@@ -43,8 +43,13 @@ export async function createCorrection(
     ),
     stmt(
       db,
-      `INSERT INTO person_corrections (id,person_id,revision,recovery_epoch,request_key,proposal_digest,created_at,expires_at)
-      SELECT ?,?,?,?,?,?,?,? WHERE ${guard.sql}
+      // Editing another field invalidates the proposal. It cannot release the second-review requirement.
+      `INSERT INTO person_corrections (id,person_id,revision,recovery_epoch,request_key,proposal_digest,created_at,expires_at,state,first_review)
+      SELECT ?,?,?,?,?,?,?,?, CASE WHEN previous IS NULL THEN 'pending' ELSE 'disputed' END, previous
+      FROM (SELECT (SELECT CASE WHEN state='expired' THEN first_review END
+        FROM person_corrections WHERE person_id=? AND recovery_epoch=?
+        ORDER BY revision DESC,created_at DESC,id DESC LIMIT 1) AS previous)
+      WHERE ${guard.sql}
       AND EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?)
       ON CONFLICT DO NOTHING`,
       [
@@ -56,6 +61,8 @@ export async function createCorrection(
         c.proposal,
         now,
         c.expires,
+        profile.id,
+        profile.recoveryEpoch,
         ...guard.params,
         profile.id,
       ],
