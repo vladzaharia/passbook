@@ -14,6 +14,7 @@ export interface JournalChange {
   usableUntil: number;
   now: number;
   downloadId?: string;
+  unitId?: string;
 }
 export type JournalResult = 'saved' | 'repeat' | 'stale';
 export interface OfflineJournal {
@@ -24,6 +25,18 @@ export interface OfflineJournal {
 
 const headKey = (name: string) => `journal:${name}`;
 export const PACK_KEY = 'credential:active';
+export const UNIT_KEY = 'unit:active';
+
+export function activeMarker(c: JournalChange, marker?: { id?: string }) {
+  if (c.unitId !== undefined || c.namespace.startsWith('unit:'))
+    return (
+      !!c.unitId &&
+      c.downloadId === undefined &&
+      marker?.id === c.unitId &&
+      c.namespace.endsWith(`:${c.unitId}`)
+    );
+  return c.downloadId === undefined || (!!c.downloadId && marker?.id === c.downloadId);
+}
 const seenKey = (name: string, marker: string) => `seen:${name}:${marker}`;
 
 export function validateHead(current: JournalHead | null, c: JournalChange) {
@@ -65,12 +78,12 @@ export function createJournal(db: IDBDatabase): OfflineJournal {
         const marker = seenKey(c.namespace, c.marker);
         const current = meta.get(head);
         const seen = meta.get(marker);
-        const download = meta.get(PACK_KEY);
+        const download = meta.get(c.unitId === undefined ? PACK_KEY : UNIT_KEY);
         let result: JournalResult = 'stale';
         tx.oncomplete = () => resolve(result);
         tx.onabort = () => reject(tx.error ?? new Error('Journal write aborted'));
         download.onsuccess = () => {
-          if (c.downloadId !== undefined && download.result?.v?.id !== c.downloadId) return;
+          if (!activeMarker(c, download.result?.v)) return;
           if (!validateHead(current.result?.v ?? null, c)) return;
           if (seen.result?.v > c.now) {
             result = 'repeat';
