@@ -24,7 +24,19 @@ export interface QueueRow {
 }
 
 /** What is kept: the sealed code and its last four characters, or `code` for a memory-only queue. */
-export type StoredRow = Omit<QueueRow, 'code'> & { tail: string; sealed?: Sealed; code?: string };
+export interface QueuedTag {
+  recordId: string;
+  sealed: string;
+  entryHash: string;
+  sequence: number;
+  stamp: { asOf: number; validUntil: number; sig: string };
+}
+export type StoredRow = Omit<QueueRow, 'code'> & {
+  tail: string;
+  sealed?: Sealed;
+  code?: string;
+  tag?: QueuedTag;
+};
 
 export interface QueueStore {
   add(row: QueueRow): Promise<void>;
@@ -45,7 +57,8 @@ export const tailOf = (code: string) =>
   code.trim().length >= 12 ? code.trim().slice(-4).toUpperCase() : '';
 
 /** `all` newest-last by read time, as both stores return it. */
-const byTime = (rows: StoredRow[]) => rows.sort((a, b) => a.clientTs - b.clientTs);
+const byTime = (rows: StoredRow[]) =>
+  rows.sort((a, b) => a.clientTs - b.clientTs || (a.tag?.sequence ?? 0) - (b.tag?.sequence ?? 0));
 
 /**
  * The queue on disk. `sealer` null refuses every add. A row with a plaintext `code` (from a build that

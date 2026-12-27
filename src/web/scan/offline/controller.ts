@@ -12,6 +12,7 @@ import type { OfflineLook } from '../machine/identify-state.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
+import type { CredentialReader } from './credential-reader.ts';
 import { decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
@@ -41,6 +42,7 @@ export interface OfflineDeps {
   api: RosterApi & BatchApi;
   queue: QueueStore;
   roster: RosterStore;
+  credentials?: CredentialReader;
   meta: KeyValue<number>;
   clock: ClockPort;
   online(): boolean;
@@ -169,6 +171,32 @@ export function createOfflineController(d: OfflineDeps) {
     async decide(key: string, input: ScanInput, unverified: boolean, origin?: 'identify') {
       const code = input.code?.trim() ?? '';
       const now = d.clock.now();
+      if (input.tag) {
+        let result: 'saved' | 'repeat' | 'online' = 'online';
+        if (d.credentials && d.mode === 'list' && !unverified && !origin && !stopped) {
+          try {
+            result = await d.credentials.decide(key, input, d.staffId?.() ?? null);
+          } catch {
+            // Storage, validation and seal errors all require an online review.
+            result = 'online';
+          }
+        }
+        const answer =
+          result === 'online'
+            ? localOutcome('system', 'network', d.counts())
+            : decide({
+                mode: 'list',
+                unverified: false,
+                method: 'nfc',
+                now,
+                counts: d.counts(),
+                listAt: now,
+                entry: { status: 'active', state: result === 'saved' ? null : 'in' },
+              }).outcome;
+        d.emit.outcome(key, answer);
+        if (result === 'saved') await publish();
+        return;
+      }
       // A card picked from a search has no code to hash or send: it needs a connection.
       if (!code) {
         d.emit.outcome(key, localOutcome('system', 'network', d.counts()));

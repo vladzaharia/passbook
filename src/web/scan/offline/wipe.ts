@@ -50,6 +50,7 @@ export function createIdbKeyValue<T>(
 }
 
 export interface LocalStores {
+  journal?: import('./journal.ts').OfflineJournal;
   unsure: UnsureStorePort;
   queue: KeyValue;
   roster: KeyValue;

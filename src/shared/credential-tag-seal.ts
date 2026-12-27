@@ -48,7 +48,7 @@ export async function sealTagEvidence(pub: CryptoKey, to: TagRecipient, evidence
   const pair = await crypto.subtle.generateKey(ECDH_TAG, false, ['deriveBits']);
   if (!('publicKey' in pair)) throw new Error('A key pair is required.');
   const raw = await crypto.subtle.exportKey('raw', pair.publicKey);
-  if (!(raw instanceof ArrayBuffer)) throw new Error('A raw point is required.');
+  if (!('byteLength' in raw) || raw.byteLength !== 65) throw new Error('A raw point is required.');
   const key = await tagSealKey(pair.privateKey, pub, to, 'encrypt');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const plaintext = utf8.encode(JSON.stringify(TagEvidenceSchema.parse(evidence)));
