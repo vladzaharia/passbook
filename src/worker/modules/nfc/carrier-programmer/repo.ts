@@ -192,6 +192,6 @@ export const replaceWrap = (db: D1Database, row: RawSeal, value: Envelope) =>
       row.kind,
       row.revision,
       row.kek_version,
-      row.wrapped_dek,
+      envelopeOf(row).wrappedDek,
     ],
   );

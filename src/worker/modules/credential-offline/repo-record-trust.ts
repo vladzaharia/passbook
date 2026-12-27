@@ -4,6 +4,7 @@ import type {
 } from '../../../shared/contracts/credential-offline.ts';
 import { grant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
@@ -85,12 +86,12 @@ export const approvalChecks = (
   row: ApprovalRow,
 ) => [
   rowIs(table, row.id, { approved_at: null, digest: row.digest, author: row.author }),
-  rawCheck(
+  tenantCheck(
     'actor',
     `EXISTS (SELECT 1 FROM org_memberships m JOIN users u ON u.id = m.user_id
-    JOIN orgs o ON o.id = m.org_id WHERE m.id = ? AND m.user_id = ? AND m.org_id = a.org_id
-    AND m.revoked_at IS NULL AND u.status = 'active' AND o.access_revision = ?)`,
-    [row.author_membership, row.author, row.author_revision],
+    WHERE m.id = ? AND m.user_id = ? AND m.org_id = {org}
+    AND m.revoked_at IS NULL AND u.status = 'active')`,
+    [row.author_membership, row.author],
   ),
 ];
 
@@ -103,10 +104,10 @@ export async function stageTrust(
 ) {
   const { audience, profile, epoch } = proposal.scope;
   const g = recordGrant(ctx, admin, 'propose_trust', [
-    rawCheck(
+    tenantCheck(
       'stale',
-      `NOT EXISTS (SELECT 1 FROM tag_record_trust
-      WHERE org_id = a.org_id AND mode = a.mode AND audience = ? AND profile = ? AND epoch = ?)`,
+      `NOT EXISTS (SELECT 1 FROM tag_record_trust t
+      WHERE t.org_id = {org} AND t.mode = {mode} AND audience = ? AND profile = ? AND epoch = ?)`,
       [audience, profile, epoch],
     ),
   ]);

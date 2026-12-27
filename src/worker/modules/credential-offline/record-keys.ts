@@ -34,7 +34,12 @@ export function requireAdministrator(admin: repo.Administrator, orgId: string) {
 export function independent(admin: repo.Administrator, row: repo.ApprovalRow, digest: string) {
   if (row.author === admin.userId)
     throw new ForbiddenError('A different administrator must approve this.');
-  if (row.digest !== digest || row.approved_at !== null) throw changed();
+  if (
+    row.digest !== digest ||
+    row.approved_at !== null ||
+    row.author_revision !== admin.orgAccessRevision
+  )
+    throw changed();
 }
 
 async function approved(ctx: ServiceContext, scope: CredentialOfflineScope) {

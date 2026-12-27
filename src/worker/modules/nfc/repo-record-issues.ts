@@ -1,5 +1,5 @@
 import type { RecordSnapshot } from '../../../shared/contracts/credential-offline.ts';
-import { rawCheck } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
@@ -33,20 +33,20 @@ export const latestCatalog = (db: D1Database, orgId: string, trustId: string) =>
   );
 
 const current = (trust: TrustRow, prior: CatalogRow | null) => [
-  rawCheck(
+  tenantCheck(
     'stale',
     `EXISTS(SELECT 1 FROM tag_record_trust t WHERE t.id = ?
-    AND t.org_id = a.org_id AND t.mode = a.mode AND t.approved_at IS NOT NULL
+    AND t.org_id = {org} AND t.mode = {mode} AND t.approved_at IS NOT NULL
     AND t.compromised_at IS NULL AND NOT EXISTS (
-      SELECT 1 FROM tag_record_trust n WHERE n.org_id = t.org_id AND n.mode = t.mode
+      SELECT 1 FROM tag_record_trust n WHERE n.org_id = {org} AND n.mode = {mode}
         AND n.audience = t.audience AND n.profile = t.profile AND n.approved_at IS NOT NULL
         AND n.epoch > t.epoch))`,
     [trust.id],
   ),
-  rawCheck(
+  tenantCheck(
     'stale',
-    `(SELECT max(issued_at) FROM tag_record_catalogs WHERE trust_id = ?
-    AND org_id = a.org_id AND mode = a.mode AND approved_at IS NOT NULL) IS ?`,
+    `(SELECT max(c.issued_at) FROM tag_record_catalogs c WHERE c.trust_id = ?
+    AND c.org_id = {org} AND c.mode = {mode} AND approved_at IS NOT NULL) IS ?`,
     [trust.id, prior?.issued_at ?? null],
   ),
 ];

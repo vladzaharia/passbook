@@ -84,7 +84,7 @@ export async function verifyIssuerImage(
   const image = expectSw(splitResponse(ndefResponse), 0x9000).data;
   const template = sunTemplate(host, slug);
   if (image.length !== template.file.length) throw invalid();
-  const url = `https://${new TextDecoder('utf-8', { fatal: true }).decode(image.slice(7))}`;
+  const url = `https://${new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(image.slice(7))}`;
   const tap = parseSunUrl(url);
   if (!tap || tap.host !== host || tap.slug !== slug) throw invalid();
   const expected = template.file.slice();
