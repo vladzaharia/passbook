@@ -6,6 +6,7 @@
 
 | Boundary | Proposed integration in this repository |
 | --- | --- |
+| `src/passkit/template/scan.ts:scanIssues`, `src/worker/modules/{passes/create-records,join/issue,holders/service-attach,scan/act-check-in-statements}.ts` | Pin [requirement and timing](pass-sharing.md) in the issue grant. At addition open private requests for verified beneficiaries. At first qualifying scan enforce required checks and leave optional delivery to a job after success. |
 | `src/worker/app-routes-tenant.ts:tenantMounts`, `modules/me/routes-profile.ts` | Mount the private profile router before the general account router. Mount [issued-pass sharing](pass-sharing.md) in private pass details. Provide an account inbox, card filter and separate card order preference backed by the [field catalog](profile-catalog.md). Keep account sign-in and public display identity separate. |
 | `src/worker/modules/people/{check,decision,desk,release}.ts` | Purpose policy, decision history, alternate proofs, scoped release and one-use results. All scanner surfaces call the same services. The [protocol](consent-protocol.md) defines routes, service principals and checked writes. |
 | `src/worker/modules/scan/{routes-override,override-start,override-grant,repo-override,repo-override-grant}.ts` | Add one scoped profile purpose to the existing in-person override. Keep grant limits, personal PIN, badge checks, receipt and disown. Require exact purpose on every spend. |

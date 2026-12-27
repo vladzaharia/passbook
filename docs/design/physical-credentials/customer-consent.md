@@ -1,6 +1,12 @@
 # Customer consent on a scanner, kiosk and the web
 
-**Proposed experience.** A customer can decide what to share at enrollment, at a staffed scanner, in Lobby or in their account. The same request has the same fields, recipient and effect in every place. An eligible tap with existing permission gets the ordinary verdict. A previous refusal goes straight to **Please see the desk**. Authorized staff can use the three [desk choices](staff-exceptions.md) at the counter or [call a manager to the same device](on-device-manager.md).
+**Proposed experience.** A customer can decide what to share at enrollment, at a staffed scanner, in Lobby or in their account. The same request has the same fields, recipient and effect in every place. An eligible tap with existing permission gets the ordinary verdict. A previous refusal of a required check goes straight to **Please see the desk**. Authorized staff can use the three [desk choices](staff-exceptions.md) at the counter or [call a manager to the same device](on-device-manager.md).
+
+## Timing and choice
+
+An issuer sets [Required or Optional and when to ask](pass-sharing.md) for each purpose. Start the screen with the pass and issuer. Use a separate labeled section and **Decline** and **Accept** pair for each request. The customer can leave the optional section untouched. Focus stays on the decision just made. Changing one row must never cause the next button to move under the same finger.
+
+Before a shared scanner commits an action, ask only the required question for that action. If an optional first-scan offer is eligible, put it in the private account after success. Never prolong a public interaction to collect email or interrupt a subsequent visitor. For this example, declining eligibility and declining a receipt have different consequences.
 
 ## The question
 
@@ -43,6 +49,16 @@ The step lives between matching the specific pass and the protected action. Reta
 
 Use this same desk result on a refusal or matching prior decline of the required check. A device that cannot safely decide may also refer to the desk. Never show the reason to bystanders, the mirror, the activity rail or the next person. **Get help** can bring a [manager to this device](on-device-manager.md). **Done** returns to the empty home state. No “Admit anyway” on this path.
 
+## Optional service after a successful scan
+
+![The customer opens an optional receipt on the staff handset.](consent/optional-scanner.png) ![The same optional choice in the Lobby panel.](consent/optional-kiosk.png)
+
+Ordinary gates finish immediately. In an attended session the customer can deliberately open **Visit receipt** on the same device after admission. The choice is available only in the current, authenticated interaction and where a quick exit is possible. Omit it on express lanes, unresolved groups, offline readers, unknown sessions and after an equivalent refusal. Never display an email, even masked, in this request. Do not infer permission from a previous eligibility check.
+
+- In Lobby, put the action alongside **Done** on `kiosk/screens/kiosk-greeting-card.tsx:ResultCard` without extending its existing hold. Keep Done primary in reading order. On a staffed handheld, open the customer panel from the successful result on request. Honor the same [input ownership and return rules](on-device-manager.md).
+- When selected, route through `kiosk/reduce-flow.ts:reduceInput` and `screens/guest-panel.tsx:GuestPanel` or the handheld equivalent. Acquire the input claim. Bind the screen to that visit and customer proof. Use the same independent confirmation requirements as for other shared decisions. A public tap alone cannot authorize sending mail.
+- Decline, Back, idle expiry, loss of session and an unverified choice never send mail or change entry. Only a verified Decline suppresses the request across channels. Close the optional interaction and erase the visit. No staff case or return to the old admission attempt. If the private account already answered, show no further question.
+
 ## Existing customer inputs
 
 Use the current guest panel on both shared surfaces. The handheld presents it in the scanner shell. Lobby presents it within its existing journey. The customer chooses **Accept** or **Decline**. No typing is necessary to share an existing field. **Back** exits without either decision. Where a purpose needs a separate signed waiver, keep the existing waiver step and its own result.
@@ -83,10 +99,10 @@ Use the current guest panel on both shared surfaces. The handheld presents it in
 
 The shared device can collect the customer's choice. A reader cannot prove control of the account by reporting a button press. A genuine TrueTag can also be carried by another person.
 
-- **Private session.** A signed-in customer can authorize the exact request directly. For a new request at a counter, a short-lived QR or link opens that request after sign-in. The customer's device shows the verified venue, key terms and matching context. Confirm on that device, then return only success or referral to the shared surface. Never ask the holder to type their PassBook password or a staff PIN on the scanner.
+- **Private session.** A signed-in customer can authorize the exact request directly. For a new request at a counter, a short-lived QR or link opens that request after sign-in. The customer's device shows the verified venue, key terms and matching context. Confirm on that device, then return only the permitted next step to the shared surface. Never ask the holder to type their PassBook password or a staff PIN on the scanner.
 - **Already verified customer session.** The two buttons can finish an eligible low-risk, one-time interaction when an independently verified customer has deliberately authorized this precise transaction and delegated the final choice to the identified, supervised display. Bind the delegation to its purpose, outputs, revisions, recipient and short lease. This trusts that terminal for the final gesture. Record the method. Disable it on untrusted devices, a general kiosk without such a session and for sensitive or continuing disclosure. Prefer a private confirmation in those cases.
-- **No phone or no account proof.** Provide the same desk route. Staff can offer an attended alternative. They cannot impersonate the holder, grant a subscription or use a copied UID to see central fields.
-- **Decline.** Do not require authentication to stop this interaction. Remember an authenticated refusal across channels. A refusal with only presentation evidence creates a bounded referral on this card and check. It cannot disable the whole person's account. See [scope and reset](staff-exceptions.md).
+- **No phone or no account proof.** For required checks offer the same desk route. Close optional interactions without referral. Staff can offer an attended alternative for eligibility. They cannot impersonate the holder, grant a subscription or use a copied UID to see central fields.
+- **Decline.** Do not require authentication to stop this interaction. Remember an authenticated refusal across channels. With presentation evidence alone, close an optional offer without recording a global refusal. Only a required check creates a bounded referral for this presentation. It cannot disable the whole person's account. See [scope and reset](staff-exceptions.md).
 
 This extra work occurs at an actual new decision. Encourage review at enrollment and before arrival. No paired phone or repeated approval is needed for routine taps covered by a current, qualifying grant.
 
@@ -104,7 +120,8 @@ The star identifies the display preference. The check mark identifies the select
 | --- | --- |
 | Requested | Review the verified request, private values or derivations, whether values are verified, expiry, effect of declining, any storage and use of earlier versions. Decide once. |
 | Active | See who can receive what, which issued pass and presentations are covered, last access, scope of history, changes, offline copies and end date. **Manage** can stop future sharing. |
-| At the desk | A previously declined check has no repeat Accept control. Show the responsible desk and the customer's decision history. Display a new request only after authorized reset. |
+| Optional | A declined or ignored extra is absent from the next scan. The customer can deliberately open a new private request if the purpose still applies. No desk referral. |
+| At the desk | A previously declined required check has no repeat Accept control. Show the responsible desk and the customer's decision history. Display a new request only after authorized reset. |
 | This card only | A manual record is labeled with source, purpose and expiry. Offer correction or removal through the issuer. Keep it out of “Active” profile permissions. |
 | Previous | Expired, withdrawn, refused, superseded, used once and staff-resolved records have separate labels and dates. Never imply that a used-once receipt grants another view. |
 

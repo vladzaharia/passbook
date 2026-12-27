@@ -56,21 +56,21 @@ Arc Fitness issues one day pass. Alex can present it with either linked card and
 
 ![Arc Fitness day pass with one request and two linked cards.](consent/pass-detail.png)
 
-**One decision.** Arc asks for one view. Opening the same request from two cards never gives Arc a second view. A second pass has its own permissions.
+**One decision per request.** Arc can see the approved details once across both cards. Alex can manage sharing from the pass or see which permissions apply to each card.
 
-**One place to manage it.** Alex can check the terms or stop sharing on the pass. Under Account, selecting a card shows what applies there, including details saved only for that card.
+**Two settings.** For each request, the issuer chooses Required or Optional and asks when the pass is added or at the first eligible scan. Collect required checks early at large events.
 
 [Issued pass](pass-sharing.md) · [Sharing rules](customer-consent.md) · [Protocol](consent-protocol.md)
 
 ## Hand the choice to the customer
 
-Hand over the scanner upright or turn the entire view 180° for someone standing across the counter. Both buttons face the customer.
+Alex can approve the eligibility check and decline the email receipt. Both choices belong to this day pass.
 
-![The staff scanner in upright mode.](consent/scanner.png) ![The full scanner consent view rotated 180 degrees.](consent/rotated.png)
+![The two choices when adding the day pass.](consent/when-added.png) ![The staff scanner in upright mode.](consent/scanner.png) ![The full scanner consent view rotated 180 degrees.](consent/rotated.png)
 
-**Share precisely.** Arc’s day pass requests a full name, age range and city for this visit. It receives neither a birth date nor a street address. Other services can request different fields.
+**When added.** Alex sees the actual values privately. Declining the receipt keeps the email private and the pass usable.
 
-**Keep values private.** The shared screen lists the request. To release details, verify the customer separately, usually on their own device. Decline always stops the interaction.
+**At first scan.** Show only the required check, upright or rotated 180°. Keep values private. Verify the customer before release. An optional receipt can wait in the account until after entry.
 
 [Customer review](customer-consent.md) · [Reader handoff](reader-architecture.md)
 
@@ -82,13 +82,13 @@ The same choice appears inside the existing check-in flow. The kiosk pauses befo
 
 **Accept.** For this request, only a named desk reviewer may see the three approved details once. If a human check is still needed, the kiosk waits or directs Alex to staff.
 
-**Decline.** Show “Please see the desk.” On a later visit with the same declined request, go straight there. Keep the reason private. Alex can use **Get help** to bring a manager over or **Done** to leave.
+**Decline a required check.** Show “Please see the desk.” On a later visit with the same declined request, go straight there. Keep the reason private. Alex can use **Get help** to bring a manager over or **Done** to leave.
 
 [Lobby and dedicated readers](embedded-readers.md) · [Choice and proof](consent-protocol.md)
 
 ## Three choices at the desk
 
-A staff member can help after a decline. The customer’s central profile stays private. No staff action grants permission to see it.
+A staff member can help after a required check is declined. The customer’s central profile stays private. No staff action grants permission to see it.
 
 ![Operator shows the scoped sharing case, three staff actions and no central profile details.](consent/operator.png)
 

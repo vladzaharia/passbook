@@ -186,7 +186,7 @@ A verified read can require a choice. Bind the signed continuation to this attem
 stateDiagram-v2
     Verified --> Sharing: new request
     Sharing --> Ready: current grant
-    Sharing --> Desk: decline
+    Sharing --> Desk: required check declined
     Sharing --> AwaitAnswer: reply lost
     AwaitAnswer --> Ready: confirmed
     AwaitAnswer --> Desk: declined

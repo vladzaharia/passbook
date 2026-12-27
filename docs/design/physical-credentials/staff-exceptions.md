@@ -1,6 +1,6 @@
 # A previous decline at the desk
 
-**Rule.** When the same check is needed again, show **Please see the desk** immediately. Do not ask again at the gate, in the kiosk, by email or in the account. Only authorized staff decide whether to add details for this card, reopen the question, or skip the check for this person. None of those actions records customer consent.
+**Required checks only.** A declined optional request never creates a desk case, calls a manager or needs a staff reset. When the same required check is needed again, show **Please see the desk** immediately. Do not ask again at the gate, in the kiosk, by email or in the account. Only authorized staff decide whether to add details for this card, reopen the question, or skip the check for this person. None of those actions records customer consent.
 
 ![Arc Fitness in the Operator workspace. The private record shows Sharing declined, Card 4821, the requested outputs and the three staff choices. No name or portrait appears on the referral.](consent/operator.png)
 

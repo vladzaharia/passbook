@@ -2,7 +2,9 @@
 
 **Decision.** Issue an identifier or authenticated tag with independent issuer relationships. Keep the person at the account boundary and the credential bindings at each issuer. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Issue the [shared retail TrueTag](public-supply.md) for everyday participation. [Programmable and DESFire options are on hold](hardware-hold.md).
 
-**A first visit.** Alex presents a card for a day pass. The scanner sends the evidence once. The scan service finds the right enrollment and checks its policy. If a current consent covers the exact fields, the named viewer can redeem the permitted view. Otherwise the next step is customer review or help. Several minutes of conversation can follow a read. Keep the RF session short and never hold a place or a database lock during the conversation.
+**Before arrival.** An issuer pins [the time and consequence of each request](pass-sharing.md) to the pass. Ask at addition where practical. An advance decision can authorize one later view. Optional service never delays the protected action.
+
+**A first visit.** Alex presents a card for a day pass. The scanner sends the evidence once. The scan service finds the right enrollment and checks any required policy. If a current consent covers the exact fields, the named viewer can redeem the permitted view. Otherwise the next step is customer review or help. Several minutes of conversation can follow a read. Keep the RF session short and never hold a place or a database lock during the conversation.
 
 **A return visit.** The scanner uses the same pass and staff policy. Ordinary profile changes propagate to authorized views. Previously declined requests remain suppressed. At a busy event with no profile requirement the scanner skips this entire disclosure branch.
 

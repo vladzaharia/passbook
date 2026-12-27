@@ -6,6 +6,7 @@
 | --- | --- |
 | One [Person](person-profile.md) per account, field-specific sharing | A change reaches all authorized live views. Freeze evidence and historical receipts. Treat a household or delegated guardian as separate people with explicit authority. |
 | [Consent](customer-consent.md) follows the [issued pass](pass-sharing.md), beneficiary, recipient, purpose and exact outputs | A card can narrow a permission. It cannot grant one. A second pass or new beneficiary needs an independent decision. |
+| Set requirement and timing [per request](pass-sharing.md) | Ask early for high-volume entry. Reserve first scan for context known only at use. Optional requests never block or trigger desk work. Reconsider the timing if advance decisions frequently expire before use. |
 | One [staff decision service](staff-exceptions.md) on Operator and [the original device](on-device-manager.md) | Reuse call and staff controls. Re-present the credential after authentication. Enforce identical limits. Disable local handling without trusted input, privacy or a live service. |
 | Keep the routine lane short | No Person lookup for a ticket that needs none. Pre-clear decisions and route exceptions out of the fast lane. Measure detection through durable result. |
 

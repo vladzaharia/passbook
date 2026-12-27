@@ -4,7 +4,7 @@
 
 ## A normal tap and a protected tap
 
-A program with no personal check takes the existing path. For a configured check, read the effective authorization with the candidate and binding, at the same consistency boundary. A valid, pre-existing decision adds no prompt or extra network hop on the normal path. Branch to an interaction only if needed. Do not add a consent web service dependency to every tap.
+A program with no personal check takes the existing path. For a required check, read the effective authorization with the candidate and binding, at the same consistency boundary. A valid, pre-existing decision adds no prompt or extra network hop on the normal path. Branch to an interaction only if needed. Do not add a consent web service dependency to every tap.
 
 ```mermaid
 sequenceDiagram
@@ -18,7 +18,7 @@ sequenceDiagram
   W->>P: Evaluate current scope at the writer
   alt Existing right or permitted exception
     P-->>W: Scoped decision reference
-  else Previous decline
+  else Required check declined
     W-->>S: Please see the desk
     D->>W: Re-present at the paired desk
     W-->>D: Authorized choices only
@@ -38,6 +38,12 @@ sequenceDiagram
 
 A fresh question after reset re-enters the new-request branch. A referral ends the public interaction. An authorized desk operator or [manager at the original device](on-device-manager.md) gets an independent attempt against the same subject and stable check. Do not keep a radio connection, database lock or capacity reservation open during review. Recompute eligibility and remaining places before recording an action.
 
+### When to open the question
+
+Take `required` and `askAt` from the [pinned pass policy](pass-sharing.md). Only required checks enter the diagram. A pending `when_added` check can be completed at first use. A `first_scan` check can be completed early on the customer’s initiative. Neither transition creates another request. For optional checks never return `desk`, `wait` or a continuation to the admission client. A rejected or missing optional decision suppresses the extra use only. The [customer-initiated receipt](customer-consent.md) is a separate interaction after success.
+
+Apply the automatic prompt limit across channels. A user can return to an unanswered question inside My passes. A customer who deliberately changes an optional refusal starts a new, independently verified private decision showing the previous refusal. Resolve that specific suppression record only in the successful replacement transaction. Keep the receipt. No issuer, staff member, release or unsolicited notification can perform this action. A refusal of a required check still needs the [desk process](staff-exceptions.md).
+
 ### Stable check identity and precedence
 
 Apply the following state machine to a check required by the service. Omit declined optional fields and continue without them. Never divert an admission over an optional question, present the same question again, or combine an optional use with the required field set. A desk referral signals an unresolved required check only.
@@ -45,7 +51,7 @@ Apply the following state machine to a check required by the service. Omit decli
 The policy registry assigns a stable family to an issuer, actual data recipient, purpose and use. For positive decisions pin the [issued pass](pass-sharing.md), its beneficiary relationship generation, policy version and permitted presentation channels. Never use the program, tag or template as a wildcard. Private suppression covers the same recipient, subject and check family across cards and equivalent channels. It can suppress duplicate demands for the identical use across a reissued pass. It can never grant, deny an unrelated use or identify another pass to staff. Never key a refusal solely by a random request ID, reader, site or schema version. Keep a continuity mapping when a membership renews or aliases rotate. Prevent a new issuer-configured label from defeating the mapping. On uncertain continuity with a previously declined check, refer to staff.
 
 1. Authenticate device, actor, session, site and mode. Resolve and select the issued pass before asking. Verify the evidence, presentation authority and assignment where applicable. For a bearer, borrower, gifted ticket, guardian or group resolve the actual authorized subject first. No account link means no Person lookup. A gate that does not require this check does not query its state.
-2. Reject stale policy, invalid pass or binding, unproven presenter where proof is required, program closure, suspensions and non-waivable restrictions. A refusal without holder proof may stop a visit and mark the specific presentation for **staff review**. It cannot invalidate other effective grants or extend to siblings. Consult the same short hold on every surface, including the account, before asking again. A tap cannot renew its deadline. Rate-limit repeat holds and let staff resolve abuse. Do not describe this as “you declined” without proof. On a stop, atomically close all pending attempts for the same presentation, including a private link already opened on a phone. Bump the interaction revision before releasing the UI. Reject a late acceptance for that revision, even from the account. Preserve independent grants and other cards. If an approval committed first, cancel this terminal attempt and deny further display on it. Only an authorized holder may withdraw a previously effective grant. Never offer the question again in the same visit.
+2. Reject stale policy, invalid pass or binding, unproven presenter where proof is required, program closure, suspensions and non-waivable restrictions. A refusal without holder proof may stop a visit and mark the specific presentation for **staff review**. It cannot invalidate other effective grants or extend to siblings. Consult the same short hold on every surface, including the account, before asking again. A tap cannot renew its deadline. Rate-limit repeat holds and let staff resolve abuse. Do not describe this as “you declined” without proof. On a stop, atomically close all pending attempts for the same presentation, including a private link already opened on a phone. Bump the interaction revision before releasing the UI. Reject a late acceptance for that revision, even from the account. Preserve independent grants and other cards. If an approval committed first, cancel this terminal attempt and deny further display on it. Only a beneficiary or a delegate with withdrawal rights may withdraw a previously effective grant. Never offer the question again in the same visit.
 3. For the current check evaluate an unexpired **skip** for that pass and beneficiary first, then an exact matching card-only set. Both return only a local decision or separately authorized staff view. Never invoke the central field resolver in either branch. If a local alternative fails its proof requirement, refer to staff. Disallow simultaneous overlapping exceptions in the effective state.
 4. Use a valid, authenticated current grant only if it covers the exact issued pass, beneficiary, requested output set, audience, terms, presentation and current evidence. A decline on a new expansion blocks that request. Never construct the expanded answer from older grants. A still-valid grant for its narrower use remains under its original limits. Declining a renewal cannot extend an expiring grant.
 5. A matching decline or withdrawn check with no covering right returns **desk**, except for the single staff-issued reset invitation on its bound presentation. No background push, alternate reader, counter change or API-key request may reopen it. If there is no prior decision, prepare the eligible request. Reuse the active attempt for retries. A customer who wants to stop can always do so.
@@ -96,11 +102,11 @@ Use the existing [proposed Person tables](person-profile.md), [carrier assignmen
 
 | Proposed record | Key and invariant |
 | --- | --- |
-| `profile_check_policies` | Tenant, mode, issuer, purpose family, version, purpose, audience, program, disclosure terms digest, permitted outputs, minimum proofs, allowed alternatives and hard end. Immutable versions, unique family/version. Effective time index. |
+| `profile_check_policies` | Tenant, mode, issuer, purpose family, version, purpose, audience, program, disclosure terms digest, permitted outputs, allowed `required` and `askAt` settings, minimum proofs, allowed alternatives and hard end. Immutable versions, unique family/version. Effective time index. |
 | `profile_checks` | Restricted mapping of organization, mode, recipient, subject link and family for refusal suppression. Unique active check per stable scope. Current revision and refusal reference. Archive mapping for lawful rotation. No cross-tenant search. |
-| `profile_check_scopes` | Pin the check, exact pass, beneficiary relationship, policy version and action. Unique base row for `kind=pass`. A `card` row additionally pins the assignment and binding versions. A `digital` row binds a channel and credential version. Use partial unique keys per kind. No cross-pass authorization. |
+| `profile_check_scopes` | Pin the check, exact pass, beneficiary relationship, policy version and action. Unique base row for `kind=pass`. Store the current request reference, revision, trigger time and first qualifying operation on that row. Set each first occurrence once under comparison and swap. A `card` row additionally pins the assignment and binding versions. A `digital` row binds a channel and credential version. Use partial unique keys per kind. No cross-pass authorization. |
 | `profile_review_attempts` | Purpose (customer decision, staff review or receipt only), check scope, selected presentation if required, request, transaction, actor and device generation, attempt epoch, evidence handle, reset revision if present, nonce hash, lease and state. A staff attempt pins the current case revision and one authority. A receipt attempt pins the operation. Single use within that purpose. Index open attempts by check, device and expiry. |
-| `profile_decisions` | Append-only holder decision or withdrawal with grant reference if applicable, exact snapshot digest, request ID, method, proof reference, time, revision and consent notice version. One final holder choice per attempt. Store receipts without field values. |
+| `profile_decisions` | Append-only holder decision or withdrawal with grant reference if applicable, exact snapshot digest, request ID, method, proof reference, time, revision and consent notice version. One final choice per attempt. Advance approvals pin field revisions and a future-use condition. Bind at most once through `profile_decision_uses`. Store receipts without field values. |
 | `profile_review_holds` | Unique current presentation scope, beneficiary generation, check family, issued pass, org and mode. First stop time, immutable deadline at most 15 minutes later and resolution. Use one conditional insert with no deadline extension or account decision. |
 | `profile_desk_cases` | Tenant-local case with opaque scoped check, relationship generation, channel and matching card assignment or digital presentation alias, required outputs, state, reason code and revision. One open case per scope. Staff permissions filter this object. |
 | `card_local_fields` | Encrypted small output set bound to exactly one active scope, typed local provenance, policy end and erasure deadline. Excludes proof images and profile versions. One live set per scope. |
@@ -175,6 +181,7 @@ const Summary = z.strictObject({
   termsDigest: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   passLabel: PlainLineSchema(64), recipient: PlainLineSchema(80),
   purpose: z.literal('day_pass_eligibility'),
+  required: z.literal(true), askAt: z.enum(['when_added','first_scan']),
   outputs: z.tuple([z.literal('full_name'), z.literal('age_range'), z.literal('city')]),
   use: z.literal('once'),
   expiresAt: TimestampSchema,
@@ -189,6 +196,13 @@ const PresentationStep = z.discriminatedUnion('step', [
 const SharedDecision = z.strictObject({
   attemptId: IdSchema, termsDigest: Summary.shape.termsDigest,
   decision: z.enum(['accept','decline']), idempotencyKey: UuidV7Schema,
+})
+const PrivateWithdrawal = z.strictObject({
+  decision: z.literal('withdraw'), decisionRevision: z.number().int().positive(),
+})
+const ReceiptOffer = Summary.extend({
+  purpose: z.literal('visit_receipt'), required: z.literal(false),
+  askAt: z.literal('first_scan'), outputs: z.tuple([z.literal('email')]),
 })
 // Staff-only reference after returning to a signed-in scanner.
 const StaffReview = z.strictObject({
@@ -231,10 +245,10 @@ Paths below are proposed under `/api/v1`. Apply [channel-specific idempotency an
 
 | Method and route | Principal and required effect |
 | --- | --- |
-| `GET /me/profile/passes/{id}/sharing` | Strict personal session. Resolve the actual beneficiary or delegated action. Multiple matches return only the [authorized chooser](pass-sharing.md). Select with an account-local `relationshipId` and `relationshipGeneration`. Validate them and the delegation at every step. No new pass access, card inventory or additional redemption. |
+| `GET /me/profile/passes/{id}/sharing` | Strict personal session. Return [PassQuestion](pass-sharing.md) summaries from the server. Resolve the actual beneficiary or delegated action. Multiple matches return only the [authorized chooser](pass-sharing.md). Select with an account-local `relationshipId` and `relationshipGeneration`. Validate them and the delegation at every step. No new pass access, card inventory or additional redemption. |
 | `GET /me/profile/sharing`, `GET /me/profile/cards/{id}/sharing` | Account inbox, optionally filtered by an owner-only assignment alias. Project the same pass results and any permitted card-only records after rechecking control and current generation. Keep ended receipts separate. |
 | `GET /me/carriers`, `PUT /me/profile/primary-card`, `DELETE /me/profile/primary-card` | Personal inventory and preference. Strict owner. PUT accepts `PreferredCard`. Use CSRF, revision `If-Match` and idempotency on both writes. Reject stale or unowned rows. Return only the new preference and revision. |
-| `GET /me/profile/requests/{id}`, `POST /me/profile/requests/{id}/decisions` | Beneficiary or delegate with explicit authority for this relationship generation, field set and action. Check preview and decision separately. Bind the exact revision and snapshot. Require fresh step-up for release. Header `Idempotency-Key` on writes. |
+| `GET /me/profile/requests/{id}`, `POST /me/profile/requests/{id}/decisions` | Beneficiary or delegate with explicit authority for this relationship generation, field set and action. Authorize preview, accept, decline and withdraw separately. `PrivateWithdrawal` also applies before there is a grant. Require `If-Match` for the request revision. Fence [later binding and use](pass-sharing.md) against the current decision revision. Require fresh step-up for release. Header `Idempotency-Key` on writes. |
 | `POST /me/disclosure-consents` and `DELETE /me/disclosure-consents/{id}` | Same beneficiary or [authorized delegate](pass-sharing.md). Check direct creation and withdrawal separately. Recheck exact generation, fields, policy, version, epoch and action even without a request. Enforce any prior-refusal lock. A direct create cannot bypass the desk. |
 | `POST /scan/profile-checks` | Paired staff device, exact pass context and access policy. Evaluate without publishing a scan. Return the next customer step, or the dedicated staff continuation after authenticated staff return. |
 | `POST /scan/profile-checks/{id}/decisions` and `POST /scan/profile-checks/{id}/resume` | Same paired device, session, presentation attempt and audience. Record intent or refusal. Resume an existing attempt, without an arbitrary search or sensitive response. |
@@ -246,6 +260,8 @@ Paths below are proposed under `/api/v1`. Apply [channel-specific idempotency an
 | `POST /scan/profile-desk/cancel` | Cancel this pending staff attempt or presentation with its original binding. Lose local authority immediately even if the acknowledgment is lost. No effect on completed work. |
 | `POST /scan/kiosk/staff/profile-desk/` + `open`, `resolve`, `receipt` or `cancel` | Four exact allowlisted staff-only paths, `paused: 'refuse'`. Require the fresh personal-PIN BadgeIn binding and a single case. Never accept a visiting override or a public guest credential as authority. |
 | Existing scan commit routes | Include an optional versioned continuation when required. Missing on a protected case, wrong session, policy drift or reuse for a different action must reject or route to the desk. A server-minted continuation is only a lookup reference. |
+
+Private review reads return current terms and the two policy settings. Require `If-Match` on a private decision and the caller’s authenticated context plus request ID and matching notice digest. Recompute both settings at the writer. Never allow the decision body to supply them. Legacy clients with no understanding of these terms cannot answer. For a voluntary receipt after admission reuse the staff or Lobby `profile-checks` routes with a strict `visit_receipt` start variant and a short-lived server-issued result handle. Require a completed online operation, same device, audience, authenticated visit and current request. At offer and decision, match the authenticated result’s operation and line to the valid `profile_check_scopes.first_operation_id` and `first_line_ref` and verify the recorded channel, credential and binding versions. A later visit, reversal or mismatch closes the interaction without exposing the reason. Permit `ReceiptOffer` or a generic closed result only. On acceptance the writer can issue a delivery intent, never a scan continuation, exception or gate result. A decision on the eligibility request cannot authorize this purpose.
 
 A customer decision can complete in the portal while the terminal waits. Poll with the same attempt and terminal session or deliver a content-free change signal. Never send an account or grant token to the shared device. A stale device receives only a neutral result.
 

@@ -18,9 +18,11 @@
 | Corner study | [E1–E8](symbols/corner/nfc-concepts.pdf) | [Dark](symbols/corner/nfc-concepts.png) · [Light](symbols/corner/nfc-concepts-light.png) |
 | Buddy study | [B1–B8](symbols/buddy/nfc-concepts.pdf) | [Dark](symbols/buddy/nfc-concepts.png) · [Light](symbols/buddy/nfc-concepts-light.png) |
 
-**One profile per account. Sharing belongs to the issued pass.** A customer reviews a request once for the pass, sees where the permission applies, and can withdraw it. A physical card can present several passes. Name or photo edits reach active, authorized views immediately. A previous refusal sends the customer to the desk. A manager can come to the same scanner or kiosk and resolve the check there.
+**One profile per account. Sharing belongs to the issued pass.** A customer reviews a request once for the pass, sees where the permission applies, and can withdraw it. A physical card can present several passes. Name or photo edits reach active, authorized views immediately. Each request can be required or optional and appear when the pass is added or at first scan. Declining a required check directs the customer to staff. An optional choice never holds up entry. A manager can come to the same scanner or kiosk and resolve the check there.
 
-[Customer and staff screens · 23 pages](consent/screens.pdf) · [Account](consent/profile.png) · [Issued pass](consent/pass-detail.png) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Card filter](consent/sharing.png) · [Operator](consent/operator.png)
+[Issuer settings](consent/timing.png) · [When the pass is added](consent/when-added.png) · [After the decision](consent/added.png) · [At first scan](consent/first-use.png) · [Optional receipt](consent/receipt.png) · [On a scanner](consent/optional-scanner.png) · [In Lobby](consent/optional-kiosk.png)
+
+[Customer and staff screens · 27 pages](consent/screens.pdf) · [Account](consent/profile.png) · [Issued pass](consent/pass-detail.png) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Card filter](consent/sharing.png) · [Operator](consent/operator.png)
 
 [Manager handoff in four screens](consent/manager.png) · [Approval layouts](consent/approvals.png) · [Lobby PIN](consent/kpin.png) · [Manager on the kiosk](consent/kchoice.png) · [Lobby guest entry](consent/guest-input.png) · [Call, verify and return the device](on-device-manager.md)
 
