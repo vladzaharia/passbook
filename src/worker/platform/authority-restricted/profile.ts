@@ -2,7 +2,12 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
-    profile_review_attempts: ['org_mode.scan.profile_check'],
+    profile_review_attempts: [
+      'org_mode.scan.profile_check',
+      'org_mode.scan.profile_outcome',
+      'org_mode.scan.check_in',
+    ],
+    profile_viewer_receipts: ['org_mode.scan.profile_outcome'],
     shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
     shared_sun_assignments: ['platform.carrier.assign'],
     shared_sun_components: ['platform.carrier.link'],
@@ -30,6 +35,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.profile.claim',
       'org_mode.pass.profile_policy_attach',
       'org_mode.profile.decision',
+      'org_mode.scan.check_in',
     ],
   },
   insertOnly: {
@@ -54,6 +60,14 @@ export const profileRestricted: RestrictedEntries = {
     profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'org_mode.scan.profile_outcome': {
+      profile_viewer_receipts: ['outcome', 'outcome_key', 'recorded_at'],
+      profile_review_attempts: ['state'],
+    },
+    'org_mode.scan.check_in': {
+      profile_review_attempts: ['state'],
+      profile_requests: ['state', 'revision'],
+    },
     'org_mode.profile.decision': {
       profile_requests: ['state', 'revision'],
       profile_checks: ['suppressed', 'required_lock', 'revision', 'updated_at'],

@@ -62,6 +62,7 @@ export async function openCheckInGrant(
       },
     },
     approver: i.approver,
+    profileAdmission: req.profileAdmission,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
     ...originOpts(req, [
       effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw, i.specHold),

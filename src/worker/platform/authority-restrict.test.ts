@@ -590,6 +590,7 @@ describe('the corpus: every table with a template column is covered', () => {
     shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
+    profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',
     profile_review_attempts: 'only a paired scanner may prepare a private profile check',
     profile_requests: 'only a personal profile grant may initialize a request',
     profile_decisions: 'private beneficiary decision for an exact request',

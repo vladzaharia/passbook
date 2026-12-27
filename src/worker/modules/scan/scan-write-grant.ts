@@ -2,6 +2,7 @@ import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { exists, type GrantCond, not } from '../../platform/authority-cond.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
@@ -54,7 +55,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'profile_check' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
+  purpose: `org_mode.scan.${'profile_check' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;
@@ -67,6 +68,8 @@ export interface ScanWriteInput {
   holder?: { passId: string; actionId: string; scope: string; lastScanId: string } | null;
   /** None of the presented credential's references may be retired by a transfer in this mode. */
   credentialRefs?: readonly string[];
+  /** A current, viewer-confirmed preflight. Its exact checks are included at admission. */
+  profileAdmission?: import('./profile-admission.ts').ProfileAdmission | undefined;
   /** Further checks of the operation itself (a value action's pass write adds its row version). */
   checks?: readonly Check[];
   target?: string;
@@ -82,6 +85,8 @@ export interface ScanWriteInput {
  * binding a tag read chose it by and, when present, the approving manager. Refusals keep the device paired except `actor` (a re-pair).
  */
 export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWriteInput): Grant {
+  if (i.profileAdmission && i.profileAdmission.passId !== i.pass?.id)
+    throw new ConflictError('This presentation requires a fresh check.', 'PROFILE_REVIEW_REQUIRED');
   const templateId = i.templateId ?? i.pass?.facts.pass.templateId;
   const g = grant(ctx, {
     purpose: i.purpose,
@@ -97,7 +102,9 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       }),
       ...(i.pass ? scanPassChecks(i.pass.id, i.pass.facts) : []),
       ...(i.pass && actor.mode === 'test' && i.purpose === 'org_mode.scan.check_in'
-        ? [rowIs('passes', i.pass.id, { profile_required: 0 })]
+        ? i.profileAdmission?.passId === i.pass.id
+          ? i.profileAdmission.checks
+          : [rowIs('passes', i.pass.id, { profile_required: 0 })]
         : []),
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag, i.now)] : []),

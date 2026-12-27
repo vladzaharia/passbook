@@ -8,15 +8,25 @@ import type { Found } from './resolve.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';
 
 /** The ordinary grant must never open a ledger claim for a gated candidate, even on a stale cache hit. */
-export function ordinaryClaim(actor: ScanActor, input: CandidateMatchInput | null) {
-  if (!input || actor.mode !== 'test') return [];
+export function profileCandidateChecks(
+  actor: ScanActor,
+  input: CandidateMatchInput | null,
+  expectedPass?: string,
+) {
+  if (!input || actor.mode !== 'test')
+    return expectedPass ? [tenantCheck('lineage', '0=1', [])] : [];
   const match = candidateMatchPredicate(input);
+  const predicate = match.sql.replace(
+    'org_id=p.org_id AND mode=p.mode',
+    'pass_quad_codes.org_id={org} AND pass_quad_codes.mode={mode}',
+  );
   return [
     tenantCheck(
       'lineage',
-      `NOT EXISTS (SELECT 1 FROM passes p WHERE p.org_id={org} AND p.mode={mode}
-      AND p.profile_required=1 AND p.deleted_at IS NULL AND (${match.sql.replace('org_id=p.org_id AND mode=p.mode', 'pass_quad_codes.org_id={org} AND pass_quad_codes.mode={mode}')}))`,
-      match.params,
+      `${expectedPass ? '' : 'NOT '}EXISTS (SELECT 1 FROM passes p WHERE p.org_id={org} AND p.mode={mode}
+      AND p.profile_required=1 AND p.deleted_at IS NULL AND (${predicate})
+      ${expectedPass ? 'AND p.id=?' : ''})`,
+      expectedPass ? [...match.params, expectedPass] : match.params,
     ),
   ];
 }
@@ -25,6 +35,10 @@ export interface Review {
   passId: string;
   policyEpoch: number;
   requestId: string;
+  passPolicyId: string;
+  profileId: string;
+  linkId: string;
+  userAccessRevision: number;
   relationshipId: string;
   relationshipGeneration: number;
   ownerGeneration: number;
@@ -74,6 +88,7 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
     `SELECT p.id AS passId,e.epoch AS policyEpoch,req.id AS requestId,
     r.id AS relationshipId,r.relationship_generation AS relationshipGeneration,p.owner_generation AS ownerGeneration,
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,r.subject_id AS subjectId,
+    req.pass_policy_id AS passPolicyId,person.id AS profileId,l.id AS linkId,u.access_revision AS userAccessRevision,
     req.revision AS requestRevision, req.state, pin.terms_json AS terms,pin.ask_at AS askAt,
     d.id AS decisionId,c.revision AS checkRevision,c.suppressed,d.created_at AS approvedAt,
     person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId
@@ -83,7 +98,7 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
   return rows.length === 1 ? rows[0] : null;
 }
 
-const reviewScope = scope
+export const reviewScope = scope
   .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
   .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
   .replace('p.org_id=? AND p.mode=?', 'p.org_id={org} AND p.mode={mode}');
@@ -107,6 +122,9 @@ export function currentReview(row: Review) {
     row.profileRevision,
     row.recoveryEpoch,
     row.actorUserId,
+    row.userAccessRevision,
+    row.profileId,
+    row.linkId,
     row.terms,
   ];
   return tenantCheck(
@@ -115,7 +133,7 @@ export function currentReview(row: Review) {
     AND e.epoch=? AND req.id=? AND req.revision=? AND req.state=?
     AND r.id=? AND r.relationship_generation=? AND p.owner_generation=? AND p.credential_generation=?
     AND p.lifecycle_generation=? AND r.subject_id=? AND c.revision IS ? AND c.suppressed IS ? AND d.id IS ?
-    AND person.profile_revision=? AND person.recovery_epoch=? AND u.id=? AND pin.terms_json=?)`,
+    AND person.profile_revision=? AND person.recovery_epoch=? AND u.id=? AND u.access_revision=? AND person.id=? AND l.id=? AND pin.terms_json=?)`,
     params,
   );
 }

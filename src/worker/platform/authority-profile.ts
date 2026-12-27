@@ -162,6 +162,7 @@ export function profileBind(
     )
       return;
     if (named.pass_id !== p.passId) throw denied();
+    if (table === 'profile_decisions' && named.session_id_hash !== p.sessionIdHash) throw denied();
     if (table === 'profile_requests' && verb && named.id === rel.requestId) return;
     if (
       ['profile_decisions', 'profile_grant_fields'].includes(table) &&

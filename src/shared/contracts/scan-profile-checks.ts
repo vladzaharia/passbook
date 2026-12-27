@@ -45,3 +45,11 @@ export const ProfilePreflightResultSchema = z.discriminatedUnion('step', [
 ]);
 export type ProfilePreflight = z.infer<typeof ProfilePreflightSchema>;
 export type ProfilePreflightResult = z.infer<typeof ProfilePreflightResultSchema>;
+
+export const ProfileOutcomeSchema = z.strictObject({
+  receiptId: IdSchema,
+  outcome: z.enum(['matched', 'mismatch']),
+  idempotencyKey: UuidV7Schema,
+});
+export const ProfileOutcomeResultSchema = z.strictObject({ step: z.enum(['recorded', 'desk']) });
+export type ProfileOutcome = z.infer<typeof ProfileOutcomeSchema>;

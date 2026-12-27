@@ -107,8 +107,10 @@ export async function profilePreflight(
       current.state === 'used'
     )
       throw invalid();
-    if (current.state === 'ready') return { step: 'continue', continuation: current.id };
-    return checkStep(row, current.id, current.expiresAt, now);
+    const step = await checkStep(row, current.id, current.expiresAt, now);
+    if (current.state === 'ready' && step.step === 'wait')
+      return { step: 'continue', continuation: current.id };
+    return step;
   }
   const attempt: Attempt = {
     ...device,

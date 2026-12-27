@@ -58,6 +58,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   // The action's claim grant re-checks the scanner and org in SQL, so a cached guard reads nothing first.
   const actionActor = requireScanActor({ capability: 'passes:operate', grant: true });
   router.use('/profile-checks', operateActor);
+  router.use('/profile-checks/:id/outcome', operateActor);
   router.use('/actions', (c, next) =>
     (c.req.method === 'POST' ? actionActor : manageActor)(c, next),
   );

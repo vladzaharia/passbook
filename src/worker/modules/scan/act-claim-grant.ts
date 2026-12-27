@@ -13,7 +13,7 @@ import {
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { ScanActor } from './guard.ts';
 import { RACE_SCAN_CLAIM } from './race-tags.ts';
-import { ordinaryClaim } from './repo-profile-checks.ts';
+import { profileCandidateChecks } from './repo-profile-checks.ts';
 import type { CandidateMatchInput } from './repo-resolve-candidates.ts';
 import type { Claim } from './repo-scans.ts';
 import { capturedStatement, capturingDb } from './scan-capture.ts';
@@ -31,6 +31,7 @@ export function claimGrant(
   actor: ScanActor,
   claim: Claim,
   input: CandidateMatchInput | null = null,
+  admission?: import('./profile-admission.ts').ProfileAdmission,
 ): Grant {
   const sun = claim.tagId && claim.sun ? { tagId: claim.tagId, seen: claim.sun } : null;
   return scanWriteGrant(ctx, actor, {
@@ -42,7 +43,8 @@ export function claimGrant(
       ...(sun ? ['nfc_tag_sun'] : []),
     ],
     checks: [
-      ...ordinaryClaim(actor, input),
+      ...profileCandidateChecks(actor, input, admission?.passId),
+      ...(admission?.checks ?? []),
       ...(sun
         ? sun.seen.followUp
           ? sunFollowCheck(sun.tagId, sun.seen, actor.actorKey, claim.now - FOLLOW_UP_MS)

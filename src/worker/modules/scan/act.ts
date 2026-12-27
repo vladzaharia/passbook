@@ -43,6 +43,7 @@ import type { ScanActor } from './guard.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
 import { unknownOutcome } from './outcome.ts';
+import { authorizeProfileAdmission } from './profile-admission.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { planClaimSettings } from './repo-claim-settings.ts';
 import { approverForRequest } from './repo-staff.ts';
@@ -111,7 +112,7 @@ async function actOnce(
     // The door fast path (no tag, one event) skips the first batch: the claim's grant is the same
     // authority check, and settings, entitlements, the replay and the tombstone clear ride its reads.
     const direct = 'tag' in request.input ? null : request.input;
-    const fast = denied === null && direct !== null && !actor.events;
+    const fast = denied === null && direct !== null && !actor.events && !request.continuation;
     let initial: D1Result[] = [];
     let req: ActRequest;
     // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
@@ -166,6 +167,7 @@ async function actOnce(
         row: previous,
         credentialsClear: !!initial[3]?.results?.length,
       });
+    if (req.continuation) await authorizeProfileAdmission(ctx, actor, req);
     const scanId = ctx.ids.ordered();
     const claimBase = claimOf(ctx, actor, req, scanId, hash);
     const plan = await planCandidateReads(
@@ -184,7 +186,7 @@ async function actOnce(
       ...(actor.tag?.sun ? { sun: actor.tag.sun } : {}),
     };
     const overrideQuery = overrideEvidenceStmt(ctx, actor, req);
-    const g = claimGrant(ctx, actor, claim, plan.matchInput);
+    const g = claimGrant(ctx, actor, claim, plan.matchInput, req.profileAdmission);
     // A fast claim, on a credential of its own, reads the preflight of the pass it names in the same trip.
     const spec =
       fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag

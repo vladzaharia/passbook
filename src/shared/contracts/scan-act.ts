@@ -44,6 +44,7 @@ export const ScanResolveRequestSchema = z.strictObject(request);
 export type ScanResolveRequest = z.infer<typeof ScanResolveRequestSchema>;
 export const ScanActRequestBaseSchema = z.strictObject({
   ...request,
+  continuation: IdSchema.optional(),
   actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
   amount: z.number().finite().optional(),
   value: JsonSchema.optional(),
