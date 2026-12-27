@@ -7,6 +7,9 @@ import type { Envelope } from '../../platform/crypto.ts';
 import { first, stmt } from '../../platform/db.ts';
 import { type EnvelopeRaw, envelopeOf } from './keyset-seal.ts';
 
+// Ordinary keysets are eight lowercase letters or digits. A shared slug is never a tenant key selector.
+export const isSharedSunSlug = (slug: string) => slug.startsWith('pb-');
+
 /** What a SUN tag's side row holds: the keyset and key version of its last read, and that read's counter. */
 export interface SunStored {
   tagId: string;

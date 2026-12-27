@@ -6,7 +6,13 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { openTagKey } from '../keyset-seal.ts';
 import { verifyingKeys } from '../keysets.ts';
 import { type KeysetRow, keysetBySlug } from '../repo-keysets.ts';
-import { type SunSeen, type SunStored, sunStoredByRef, sunTagKeyByRef } from '../repo-sun.ts';
+import {
+  isSharedSunSlug,
+  type SunSeen,
+  type SunStored,
+  sunStoredByRef,
+  sunTagKeyByRef,
+} from '../repo-sun.ts';
 import { verifySun } from '../sun.ts';
 import { parseSunUrl, type SunUrl } from '../sun-url.ts';
 import { tagRef } from '../tag-ref.ts';
@@ -112,7 +118,7 @@ export async function verifySunTap(
   read: TagRead,
 ): Promise<SunVerified> {
   const tap = sunTapOf(read, ctx.env);
-  if (!tap) return refuse('TAG_SUN_KEYSET');
+  if (!tap || isSharedSunSlug(tap.slug)) return refuse('TAG_SUN_KEYSET');
   const keyset = await keysetBySlug(ctx.env.DB, tap.slug);
   if (!keyset || keyset.orgId !== orgId || keyset.disabledAt !== null)
     return refuse('TAG_SUN_KEYSET');

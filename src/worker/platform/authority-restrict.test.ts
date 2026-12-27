@@ -587,6 +587,7 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_relationships: 'only a personal profile grant may link a beneficiary',
     person_delegations: 'private delegation for an exact beneficiary and request',
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
+    shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
     profile_requests: 'only a personal profile grant may initialize a request',

@@ -2,6 +2,10 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
+    shared_sun_assignments: ['platform.carrier.assign'],
+    shared_sun_components: ['platform.carrier.link'],
+    shared_sun_handles: ['platform.carrier.link', 'org_mode.carrier.unlink'],
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
     carrier_handoffs: ['org_mode.carrier.handoff', 'org_mode.carrier.claim'],
@@ -20,6 +24,10 @@ export const profileRestricted: RestrictedEntries = {
     profile_requests: ['org_mode.profile.claim', 'org_mode.pass.profile_policy_attach'],
   },
   insertOnly: {
+    shared_sun_media: ['platform.carrier.stock'],
+    shared_sun_assignments: ['platform.carrier.assign'],
+    shared_sun_components: ['platform.carrier.link'],
+    shared_sun_handles: ['platform.carrier.link'],
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
     carrier_handoffs: ['org_mode.carrier.handoff'],
@@ -34,6 +42,8 @@ export const profileRestricted: RestrictedEntries = {
     profile_requests: ['org_mode.profile.claim', 'org_mode.pass.profile_policy_attach'],
   },
   onlyColumns: {
+    'platform.carrier.loss': { shared_sun_media: ['state'] },
+    'org_mode.carrier.unlink': { shared_sun_handles: ['ended_at'] },
     'org_mode.carrier.claim': { carrier_handoffs: ['used_at'] },
     'org_mode.profile.accept_delegation': {
       person_delegations: ['accepted_at', 'delegate_user_id', 'revision'],
