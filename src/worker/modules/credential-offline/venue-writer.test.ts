@@ -83,9 +83,9 @@ async function fixture() {
     'verify',
   ]);
   if (!('privateKey' in pair)) throw new Error('Missing reader key.');
-  const readerKey = toBase64Url(
-    new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)),
-  );
+  const exported = await crypto.subtle.exportKey('raw', pair.publicKey);
+  if (!(exported instanceof ArrayBuffer)) throw new Error('Missing reader public key.');
+  const readerKey = toBase64Url(new Uint8Array(exported));
   const request = {
     idempotencyKey: key(),
     ticketId,
