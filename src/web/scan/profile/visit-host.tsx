@@ -1,6 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { CallManagerHandle } from '../help/use-call-manager.ts';
+import { TrayContainer } from '../ui/tray-container.ts';
 import type { VisitController } from './visit-controller.ts';
 import './visit-host.css';
 
@@ -10,7 +11,9 @@ export function VisitHost({
   visit,
   api,
   manager,
+  canApprove = false,
 }: {
+  canApprove?: boolean;
   visit: VisitController;
   api: ScanApi;
   manager?: CallManagerHandle | undefined;
@@ -24,6 +27,7 @@ export function VisitHost({
     dialog.showModal();
     const intercept = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (dialog.querySelector('[data-scan-tray]')) return;
         event.preventDefault();
         visit.cancel();
       }
@@ -33,9 +37,16 @@ export function VisitHost({
     // The operator's shortcuts are global, even when all of the underlying controls are inert.
     window.addEventListener('keydown', intercept, true);
     const cancel = () => visit.cancel();
+    const hidden = () => {
+      if (document.hidden) cancel();
+    };
     window.addEventListener('pagehide', cancel);
+    document.addEventListener('visibilitychange', hidden);
+    window.addEventListener('offline', cancel);
     return () => {
       window.removeEventListener('pagehide', cancel);
+      window.removeEventListener('offline', cancel);
+      document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('keydown', intercept, true);
       dialog.close();
     };
@@ -52,7 +63,15 @@ export function VisitHost({
       }}
     >
       <Suspense fallback={<span role="status">Checking…</span>}>
-        <VisitPanel manager={manager} api={api} visit={visit} screen={screen} />
+        <TrayContainer.Provider value={ref}>
+          <VisitPanel
+            canApprove={canApprove}
+            manager={manager}
+            api={api}
+            visit={visit}
+            screen={screen}
+          />
+        </TrayContainer.Provider>
       </Suspense>
     </dialog>
   );

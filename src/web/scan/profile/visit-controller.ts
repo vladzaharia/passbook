@@ -9,6 +9,7 @@ import type { InputClaims } from '../input/claim.ts';
 import { beginProtectedTap } from '../input/protected-tap.ts';
 import type { ActBody, ClockPort } from '../machine/ports.ts';
 
+import { createVisitApproval, type VisitApproval } from './visit-approval.ts';
 import { type ReferralApi, visitReferral } from './visit-referral.ts';
 
 type Customer = Extract<ProfilePreflightResult, { step: 'review' }>;
@@ -16,7 +17,7 @@ export type VisitScreen =
   | Customer
   | { step: 'opening' | 'desk' | 'retap' | 'tap' }
   | { step: 'staff' | 'wait'; attemptId: string };
-export type Resume = { continuation: string; presentation?: string };
+export type Resume = { continuation: string; presentation?: string; actionId?: string };
 type VisitApi = ReferralApi &
   Pick<
     ScanApi,
@@ -57,6 +58,7 @@ export function visitForSession(
 }
 export function createVisitController(api: VisitApi, claims: InputClaims, clock: ClockPort) {
   let generation = 0;
+  let approval: VisitApproval | null = null;
   let referral: ReturnType<typeof visitReferral> | null = null;
   const listeners = new Set<() => void>();
   let screen: VisitScreen | null = null;
@@ -73,6 +75,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     const operation = { actionId, idempotencyKey };
     let preflight: ProfilePreflight = { ...operation, input: body.input };
     let activeId: string | undefined;
+    let delegated = false;
     let presentation: string | undefined;
     let timeout: unknown;
     function finish(resume: Resume | null) {
@@ -93,6 +96,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       presentation = undefined;
       respond = null;
       referral = null;
+      approval = null;
       publish(null);
       end(resume);
     }
@@ -103,6 +107,23 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     referral = visitReferral(api, clock, signal, () =>
       screen?.step === 'desk' ? activeId : undefined,
     );
+    approval = createVisitApproval({
+      operation,
+      claims,
+      signal,
+      finish,
+      now: () => clock.now(),
+      presentation: () => presentation,
+      attempt: () => (screen?.step === 'desk' && delegated ? activeId : undefined),
+      yieldToBadge() {
+        release?.();
+        release = null;
+      },
+      resume() {
+        release = hold();
+        if (!release) cancel();
+      },
+    });
     timeout = clock.setTimeout(cancel, 90_000);
     const desk = () => {
       if (!signal.aborted) publish({ step: 'desk' });
@@ -128,6 +149,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
         if (step.step === 'desk' && step.attemptId && source !== 'matched') {
           if (activeId && activeId !== step.attemptId) return cancel();
           activeId = step.attemptId;
+          delegated = true;
           return desk();
         }
         if (step.step === 'review' && source !== 'matched') {
@@ -210,6 +232,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     start,
     generation: () => generation,
     referral: () => referral?.() ?? null,
+    approval: () => (approval?.available() ? approval : null),
     invalidate() {
       generation++;
       respond?.('cancel');

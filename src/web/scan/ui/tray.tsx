@@ -1,7 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type ReactNode, useContext, useEffect, useState } from 'react';
 import { focusInitial, restoreOpener, useOpener } from '../../ui/overlay.tsx';
 import { useSnapDrag } from './sheet-frame.tsx';
+import { TrayContainer } from './tray-container.ts';
 import './scan-sheet.css';
 import './tray.css';
 
@@ -57,6 +58,7 @@ export function Tray({
   className,
   onEscapeKeyDown,
 }: TrayProps) {
+  const root = useContext(TrayContainer);
   const opener = useOpener(true);
   const swipe = useSnapDrag('half', () => undefined, onClose);
   const view = useVisibleViewport();
@@ -67,7 +69,7 @@ export function Tray({
   } as CSSProperties;
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
+      <Dialog.Portal container={root?.current}>
         <Dialog.Content
           ref={swipe.ref}
           aria-describedby={undefined}

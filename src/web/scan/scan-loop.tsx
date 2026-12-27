@@ -100,12 +100,9 @@ export function ScanLoop({
   const verdictKey = verdictKeyOf(l);
   const hub = useHub(s.online && s.started);
   const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
-  const manager = useHandheldManager(
-    help,
-    session,
-    handheld && !workspace && s.online && s.started,
-    runtime.visit,
-  );
+  const handheldOnline = handheld && !workspace && s.online && s.started;
+  const manager = useHandheldManager(help, session, handheldOnline, runtime.visit);
+  const canApprove = handheldOnline && !!session.staff && session.badges === true;
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
@@ -313,7 +310,7 @@ export function ScanLoop({
       ) : (
         appView
       )}
-      {runtime.visit ? <VisitHost visit={runtime.visit} api={api} manager={manager} /> : null}
+      {runtime.visit ? <VisitHost visit={runtime.visit} {...{ api, manager, canApprove }} /> : null}
       {access.layer}
       {practice.layer}
       {acc.layer}

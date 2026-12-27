@@ -159,8 +159,14 @@ export function createRunner(deps: ScanDeps, host: Host) {
         sweep();
         return;
       }
-      bodies.set(key, { ...body, ...proof, generation: deps.visit?.generation() });
-      const authorized = { ...original, continuation: proof.continuation };
+      const { actionId = original.actionId, ...receipt } = proof;
+      bodies.set(key, {
+        ...body,
+        draft: { ...body.draft, actionId },
+        ...receipt,
+        generation: deps.visit?.generation(),
+      });
+      const authorized = { ...original, actionId, continuation: proof.continuation };
       send(key, (signal) => afterSync(() => submit(authorized, signal)), answerOf(key));
     });
     if (started) inflight.add(key);

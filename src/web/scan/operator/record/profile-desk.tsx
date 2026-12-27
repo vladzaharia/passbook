@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ProfilePreflight } from '../../../../shared/contracts/scan-profile-checks.ts';
 import type {
@@ -13,21 +13,42 @@ import type { ScanApi } from '../../api/scan-api.ts';
 import { CardOnlyDesk } from '../../card-only/card-only-desk.tsx';
 import type { InputClaims } from '../../input/claim.ts';
 import { scanId } from '../../platform/id.ts';
+import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
 import { ProfileDeskReview } from './profile-desk-review.tsx';
+import { useDeskSession } from './use-desk-session.ts';
 import './profile-desk.css';
 
 type Challenge = z.infer<typeof DeskChallengeResultSchema>;
 type DeskCase = z.infer<typeof DeskCaseSchema>;
 type Result = { step: 'continue'; continuation: string } | { step: 'cancel' };
 
+function ReviewButton({
+  children,
+  disabled,
+  onClick,
+  variant,
+}: {
+  children: ReactNode;
+  disabled: boolean;
+  onClick: () => void;
+  variant?: 'outline';
+}) {
+  return (
+    <SheetButton tone={variant ? 'quiet' : 'primary'} disabled={disabled} onClick={onClick}>
+      {children}
+    </SheetButton>
+  );
+}
 export function ProfileDesk({
   api,
   preflight,
+  approval,
   claims,
   onFinish,
 }: {
   api: ScanApi;
-  preflight: ProfilePreflight;
+  preflight: Pick<ProfilePreflight, 'actionId' | 'idempotencyKey'>;
+  approval?: { overrideId: string };
   claims?: InputClaims;
   onFinish: (result: Result) => void;
 }) {
@@ -37,59 +58,76 @@ export function ProfileDesk({
   const [busy, setBusy] = useState(false);
   const [invitationId, setInvitationId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const panel = useRef<HTMLElement>(null);
+  const stage = !approval
+    ? null
+    : invitationId
+      ? 'New sharing request'
+      : deskCase
+        ? 'Review choices'
+        : challenge
+          ? 'Customer confirmation'
+          : 'Manager approved';
+  useLayoutEffect(() => {
+    if (stage) panel.current?.focus({ preventScroll: true });
+  }, [stage]);
   const challengeKey = useRef(scanId());
   const openKey = useRef(scanId());
   const resolveKey = useRef(scanId());
-  const abort = useRef(new AbortController());
-  useEffect(() => {
-    const controller = new AbortController();
-    abort.current = controller;
-    return () => controller.abort();
-  }, []);
+  const { session, watch, finish, cancel: close } = useDeskSession(api, onFinish);
+  const Action = approval ? ReviewButton : Button;
   async function start() {
     setBusy(true);
     setMessage('');
+    const { signal } = session.current;
     try {
       const value = await api.createProfileDeskChallenge(
         {
+          ...(approval ? { approval } : {}),
           idempotencyKey: challengeKey.current,
           actionId: preflight.actionId,
           admissionOperationKey: preflight.idempotencyKey,
         },
-        { signal: abort.current.signal },
+        { signal },
       );
-      if (!abort.current.signal.aborted) setChallenge(value);
+      if (watch({ challengeId: value.challengeId }, signal)) setChallenge(value);
     } catch {
-      if (!abort.current.signal.aborted) setMessage('Could not start the desk request.');
+      if (!signal.aborted) setMessage('Could not start the desk request.');
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
   async function open() {
     if (!challenge) return;
     setBusy(true);
     setMessage('');
+    const { signal } = session.current;
     try {
       const value = await api.openProfileDesk(
-        { challengeId: challenge.challengeId, idempotencyKey: openKey.current },
-        { signal: abort.current.signal },
+        {
+          challengeId: challenge.challengeId,
+          idempotencyKey: openKey.current,
+          ...(approval ? { approval } : {}),
+        },
+        { signal },
       );
-      if (!abort.current.signal.aborted) setDeskCase(value);
+      if (watch(value, signal)) setDeskCase(value);
     } catch (error) {
-      if (!abort.current.signal.aborted)
+      if (!signal.aborted)
         setMessage(
           error instanceof ScanApiError && error.status === 404
             ? 'Waiting for confirmation.'
             : 'Could not open the desk request.',
         );
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
   async function resolve(action: 'reset' | 'skip') {
     if (!deskCase) return;
     setBusy(true);
     setMessage('');
+    const { signal } = session.current;
     try {
       const value = await api.resolveProfileDesk(
         {
@@ -102,43 +140,29 @@ export function ProfileDesk({
               ? { action, reason: 'checked_in_person' }
               : { action, reason: 'reconsider' },
         },
-        { signal: abort.current.signal },
+        { signal },
       );
-      if (abort.current.signal.aborted) return;
-      if (value.step === 'continue') onFinish(value);
-      else if (value.step === 'reopen') {
+      if (value.step === 'continue') {
+        if (!signal.aborted) finish(value);
+      } else if (value.step === 'reopen') {
+        if (!watch({ invitationId: value.invitationId }, signal)) return;
         setInvitationId(value.invitationId);
         setDeskCase(null);
         setMessage('');
-      } else onFinish({ step: 'cancel' });
+      } else if (!signal.aborted) finish({ step: 'cancel' });
     } catch {
-      if (!abort.current.signal.aborted) setMessage('Could not resolve the desk request.');
+      if (!signal.aborted) setMessage('Could not resolve the desk request.');
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
   async function cancel() {
     setBusy(true);
+    const { signal } = session.current;
     try {
-      if (invitationId) {
-        await api.cancelProfileReset({ invitationId }, { signal: abort.current.signal });
-        onFinish({ step: 'cancel' });
-        return;
-      }
-      if (deskCase)
-        await api.cancelProfileDesk({
-          caseId: deskCase.caseId,
-          presentationId: deskCase.presentationId,
-          expectedRevision: deskCase.revision,
-          idempotencyKey: scanId(),
-        });
-      else if (challenge)
-        await api.cancelProfileDeskChallenge({
-          challengeId: challenge.challengeId,
-          idempotencyKey: scanId(),
-        });
-      onFinish({ step: 'cancel' });
+      await close();
     } catch {
+      if (signal.aborted) return;
       setMessage('Could not cancel the desk request.');
       setBusy(false);
     }
@@ -151,17 +175,22 @@ export function ProfileDesk({
           claims={claims}
           actionId={preflight.actionId}
           scope={deskCase}
-          onFinish={onFinish}
+          onFinish={finish}
         />
       </section>
     );
   return (
-    <section className="profile-desk" aria-label="Desk request">
-      <h3>Desk request</h3>
+    <section
+      className="profile-desk"
+      ref={panel}
+      tabIndex={approval ? -1 : undefined}
+      aria-label={stage ?? 'Desk request'}
+    >
+      {approval ? null : <h3>Desk request</h3>}
       {!challenge ? (
-        <Button disabled={busy} onClick={() => void start()}>
-          Start
-        </Button>
+        <Action disabled={busy} onClick={() => void start()}>
+          {approval ? 'Get customer confirmation' : 'Start'}
+        </Action>
       ) : null}
       {challenge && !deskCase && !invitationId ? (
         <>
@@ -171,8 +200,12 @@ export function ProfileDesk({
               label="Open sharing review"
             />
           </div>
-          <p>Desk code</p>
-          <code className="profile-desk-code">{challenge.locator}</code>
+          {approval ? null : (
+            <>
+              <p>Desk code</p>
+              <code className="profile-desk-code">{challenge.locator}</code>
+            </>
+          )}
           <p>
             Expires{' '}
             {new Date(challenge.expiresAt).toLocaleTimeString([], {
@@ -180,9 +213,9 @@ export function ProfileDesk({
               minute: '2-digit',
             })}
           </p>
-          <Button disabled={busy} onClick={() => void open()}>
+          <Action disabled={busy} onClick={() => void open()}>
             Check confirmation
-          </Button>
+          </Action>
         </>
       ) : null}
       {deskCase ? (
@@ -196,30 +229,30 @@ export function ProfileDesk({
           </p>
           <div className="profile-desk-actions">
             {claims && deskCase.choices.includes('card') ? (
-              <Button disabled={busy} onClick={() => setCardReview(true)}>
+              <Action disabled={busy} onClick={() => setCardReview(true)}>
                 Add to this card only
-              </Button>
+              </Action>
             ) : null}
             {deskCase.choices.includes('reset') ? (
-              <Button disabled={busy} onClick={() => void resolve('reset')}>
+              <Action disabled={busy} onClick={() => void resolve('reset')}>
                 Ask again
-              </Button>
+              </Action>
             ) : null}
             {deskCase.choices.includes('skip') ? (
-              <Button disabled={busy} onClick={() => void resolve('skip')}>
+              <Action disabled={busy} onClick={() => void resolve('skip')}>
                 Skip once
-              </Button>
+              </Action>
             ) : null}
           </div>
         </>
       ) : null}
       {invitationId && !busy ? (
-        <ProfileDeskReview api={api} invitationId={invitationId} onFinish={onFinish} />
+        <ProfileDeskReview api={api} invitationId={invitationId} onFinish={finish} />
       ) : null}
       {message ? <p role="status">{message}</p> : null}
-      <Button variant="outline" disabled={busy} onClick={() => void cancel()}>
+      <Action variant="outline" disabled={busy} onClick={() => void cancel()}>
         Cancel
-      </Button>
+      </Action>
     </section>
   );
 }

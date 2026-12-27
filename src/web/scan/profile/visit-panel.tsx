@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { type CallManagerHandle, callLine } from '../help/use-call-manager.ts';
@@ -6,11 +7,13 @@ import { ProfileReview } from '../operator/record/profile-review.tsx';
 import { SheetButton } from '../staff-sheet/sheet-frame.tsx';
 import { ProfileCustomer } from './profile-customer.tsx';
 import type { VisitController, VisitScreen } from './visit-controller.ts';
+import { VisitManager } from './visit-manager.tsx';
 
 interface Props {
   api: ScanApi;
   visit: VisitController;
   screen: VisitScreen;
+  canApprove?: boolean;
   manager?: CallManagerHandle | undefined;
 }
 const titles = {
@@ -22,11 +25,11 @@ const titles = {
   wait: 'Check details',
 };
 
-function DeskCall({ manager: m }: { manager: CallManagerHandle }) {
+function DeskCall({ manager: m, secondary }: { manager: CallManagerHandle; secondary: boolean }) {
   const copy = SCAN_HELP_COPY.requester;
   if (m.status === 'idle')
     return (
-      <SheetButton disabled={m.busy} onClick={m.call}>
+      <SheetButton tone={secondary ? 'quiet' : 'primary'} disabled={m.busy} onClick={m.call}>
         {copy.callManager}
       </SheetButton>
     );
@@ -34,15 +37,24 @@ function DeskCall({ manager: m }: { manager: CallManagerHandle }) {
     <>
       <div role="status">{callLine(m.status, m.name)}</div>
       {m.status !== 'none' ? (
-        <SheetButton disabled={m.busy} onClick={() => void m.cancel()}>
+        <SheetButton
+          tone={secondary ? 'quiet' : 'primary'}
+          disabled={m.busy}
+          onClick={() => void m.cancel()}
+        >
           {copy.cancel}
         </SheetButton>
       ) : null}
     </>
   );
 }
-export function VisitPanel({ api, visit, screen, manager }: Props) {
+export function VisitPanel({ api, visit, screen, manager, canApprove }: Props) {
   const { respond } = visit;
+  const allowed = useRef(canApprove);
+  useLayoutEffect(() => {
+    if (allowed.current && !canApprove && visit.approval()) visit.cancel();
+    allowed.current = canApprove;
+  }, [visit, canApprove]);
   if (screen.step === 'review')
     return (
       <ProfileCustomer
@@ -53,10 +65,26 @@ export function VisitPanel({ api, visit, screen, manager }: Props) {
         onFinish={respond}
       />
     );
+  const approval = screen.step === 'desk' && canApprove ? visit.approval() : null;
+  const deskActions =
+    screen.step === 'desk' ? (
+      <>
+        {manager ? <DeskCall manager={manager} secondary={!!approval} /> : null}
+        <SheetButton tone="quiet" onClick={visit.cancel}>
+          Back to scanning
+        </SheetButton>
+      </>
+    ) : null;
   return (
     <div className="profile-customer">
       <PanelShell
-        title={titles[screen.step]}
+        title={
+          approval
+            ? 'Desk review'
+            : screen.step === 'desk' && manager && manager.status !== 'idle'
+              ? 'Manager help'
+              : titles[screen.step]
+        }
         testId="visit-step"
         onBack={visit.cancel}
         focusKey={screen.step}
@@ -70,12 +98,13 @@ export function VisitPanel({ api, visit, screen, manager }: Props) {
         {screen.step === 'wait' ? (
           <ProfileReview api={api} attemptId={screen.attemptId} onFinish={respond} />
         ) : null}
-        {screen.step === 'desk' && manager ? <DeskCall manager={manager} /> : null}
-        {screen.step === 'desk' ? (
-          <SheetButton tone="quiet" onClick={visit.cancel}>
-            Back to scanning
-          </SheetButton>
-        ) : null}
+        {approval ? (
+          <VisitManager key={approval.key} visit={approval} api={api}>
+            {deskActions}
+          </VisitManager>
+        ) : (
+          deskActions
+        )}
       </PanelShell>
     </div>
   );
