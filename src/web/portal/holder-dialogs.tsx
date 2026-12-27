@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CardControl, HolderCard, HolderCards } from '@/shared/contracts/carriers.ts';
 import { conditionText } from '@/shared/copy/profile-sharing.ts';
 import { formatDateTime } from '../lib/format.ts';
 import {
+  Button,
   ConfirmDialog,
   CopyButton,
   Dialog,
@@ -12,6 +13,8 @@ import {
   Input,
 } from '../ui/index.ts';
 import { changeCard, claimCard, claimSeat, inviteSeat } from './holder-api.ts';
+import { useManagedHolderReader } from './managed-holder-reader.ts';
+import { claimSharedCard, handoverPacket } from './shared-holder-claim.ts';
 
 type Action = CardControl['operation'];
 export type Prompt =
@@ -46,6 +49,25 @@ export function HolderDialogs({
   const [draft, setDraft] = useState('');
   const [invite, setInvite] = useState<{ invitation: string; expiresAt: number } | null>(null);
   const { operation } = prompt;
+  const reader = useManagedHolderReader(operation === 'add', userId, passId);
+  const [shared, setShared] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useLayoutEffect(() => {
+    if (!reader) pending.current?.abort();
+    return () => pending.current?.abort();
+  }, [reader]);
+  function submitShared(signal: AbortSignal) {
+    const current = new AbortController();
+    pending.current?.abort();
+    pending.current = current;
+    const abort = () => current.abort();
+    signal.addEventListener('abort', abort, { once: true });
+    if (signal.aborted) abort();
+    return claimSharedCard(passId, userId, draft.trim(), reader, current.signal).finally(() => {
+      signal.removeEventListener('abort', abort);
+      if (pending.current === current) pending.current = null;
+    });
+  }
   const onOpenChange = (open: boolean) => {
     if (!open) close();
   };
@@ -62,13 +84,17 @@ export function HolderDialogs({
       </Dialog>
     );
   if (operation === 'invite' || operation === 'add' || operation === 'replace') {
-    const label = operation === 'invite' ? 'Seat label' : 'Card handoff code';
+    const label = shared
+      ? 'Private handoff'
+      : operation === 'invite'
+        ? 'Seat label'
+        : 'Card handoff code';
     return (
       <FormDialog
         open
-        title={labels[operation]}
+        title={shared ? 'Shared TrueTag' : labels[operation]}
         onOpenChange={onOpenChange}
-        submitLabel={labels[operation]}
+        submitLabel={shared ? 'Tap and claim' : labels[operation]}
         onSubmit={async () => {
           if (operation === 'invite') {
             await submit(async (signal) => {
@@ -82,7 +108,10 @@ export function HolderDialogs({
               if (!signal.aborted && value) setInvite(value);
             });
           } else if (operation === 'add') {
-            await submit((signal) => claimCard(passId, userId, draft.trim(), signal));
+            if (shared) {
+              if (!reader || !handoverPacket(draft.trim())) throw new Error('Check your handoff.');
+              await submit(submitShared);
+            } else await submit((signal) => claimCard(passId, userId, draft.trim(), signal));
           } else if ('card' in prompt) {
             const { assignmentId, bindingId, generation } = prompt.card;
             await submit((signal) =>
@@ -103,14 +132,33 @@ export function HolderDialogs({
           }
         }}
       >
+        {operation === 'add' && reader && !shared ? (
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => {
+              setDraft('');
+              setShared(true);
+            }}
+          >
+            Shared TrueTag
+          </Button>
+        ) : null}
         <FormField label={label}>
           {(props) => (
             <Input
               {...props}
               required
               value={draft}
-              maxLength={operation === 'invite' ? 64 : 128}
-              pattern={operation === 'invite' ? '[a-zA-Z0-9_\\-]{1,64}' : '[a-zA-Z0-9_\\-]{32,128}'}
+              type={shared ? 'password' : 'text'}
+              maxLength={shared ? 512 : operation === 'invite' ? 64 : 128}
+              pattern={
+                shared
+                  ? undefined
+                  : operation === 'invite'
+                    ? '[a-zA-Z0-9_\\-]{1,64}'
+                    : '[a-zA-Z0-9_\\-]{32,128}'
+              }
               spellCheck={false}
               autoComplete="off"
               onChange={(e) => setDraft(e.target.value)}

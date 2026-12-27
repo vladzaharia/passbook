@@ -4,12 +4,16 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sessionQuery } from '../lib/session.ts';
 import { sessionFixture } from '../lib/test-utils.tsx';
+import { resetPageShell } from '../scan/platform/page-shell.ts';
 import { BeneficiaryClaim } from './beneficiary-claim.tsx';
 import { HolderCardsPanel } from './holder-cards.tsx';
 
 const reply = (value: unknown) =>
   new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  resetPageShell();
+  vi.unstubAllGlobals();
+});
 function mount() {
   const session = sessionFixture('user');
   if (!session.authenticated) throw new Error('missing session');
@@ -197,4 +201,63 @@ it('only opens a private invited card list on request', async () => {
   await user.click(await screen.findByRole('button', { name: 'Guest ticket · Arc' }));
   await waitFor(() => expect(paths.some((path) => path.endsWith('/guest-pass/cards'))).toBe(true));
   expect(paths.some((path) => path.includes('/api/v1/me/passes/guest-pass'))).toBe(false);
+});
+
+it('claims a prepared private handoff only after an explicit signed-intent tap', async () => {
+  const sent: Record<string, unknown>[] = [];
+  const bridge = {
+    postMessage: (message: string) => sent.push(JSON.parse(message)),
+    onmessage: null as ((event: { data: string }) => void) | null,
+  };
+  vi.stubGlobal('PassBookNative', bridge);
+  const writes: unknown[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        writes.push(JSON.parse(String(init.body)));
+        return reply({ assignmentId: 'assigned', bindingId: 'binding', generation: 1 });
+      }
+      return reply(view);
+    }),
+  );
+  const { userId } = mount();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Add card' }));
+  expect(screen.queryByRole('button', { name: 'Shared TrueTag' })).toBeNull();
+  const emit = (value: object) =>
+    bridge.onmessage?.({ data: JSON.stringify({ version: 2, ...value }) });
+  emit({ event: 'ready', features: ['sharedSunCapture'] });
+  await user.click(await screen.findByRole('button', { name: 'Shared TrueTag' }));
+  const intent = {
+    idempotencyKey: '01900000-0000-7000-8000-000000000001',
+    actionId: 'handover',
+    signature: 'A'.repeat(43),
+    expiresAt: Date.now() + 60_000,
+  };
+  const packet = { handoff: intent.signature, intent };
+  await user.click(screen.getByLabelText('Private handoff'));
+  await user.paste(JSON.stringify(packet));
+  expect(writes).toHaveLength(0);
+  await user.click(screen.getByRole('button', { name: 'Tap and claim' }));
+  const capture = sent.find((frame) => frame.op === 'sharedSunCapture');
+  expect(capture).toMatchObject({ intent });
+  expect(writes).toHaveLength(0);
+  const sealed = {
+    version: 1,
+    readerId: 'managed',
+    readerGeneration: 1,
+    ephemeral: `B${'A'.repeat(86)}`,
+    iv: 'A'.repeat(16),
+    ciphertext: 'A'.repeat(24),
+    signature: 'A'.repeat(86),
+  };
+  emit({ event: 'sharedSunCapture', id: capture?.id, sealed });
+  await waitFor(() =>
+    expect(writes).toEqual([
+      { expectedUserId: userId, handoff: packet.handoff, sharedProof: { intent, sealed } },
+    ]),
+  );
+  expect(sent.filter((frame) => frame.op === 'sharedSunCapture')).toHaveLength(1);
+  expect(sent.some((frame) => frame.op === 'tagRead')).toBe(false);
 });

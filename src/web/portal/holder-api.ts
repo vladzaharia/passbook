@@ -11,6 +11,7 @@ import {
   type SeatPreview,
   SeatPreviewSchema,
 } from '@/shared/contracts/pass-beneficiaries.ts';
+import type { SharedPresentation } from '@/shared/contracts/shared-sun-presentation.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../lib/api.ts';
 
 const root = '/api/v1/me/profile/passes';
@@ -40,11 +41,17 @@ export function changeCard(passId: string, input: CardControl, signal: AbortSign
     holderOptions(input.expectedUserId, signal),
   );
 }
-export function claimCard(passId: string, userId: string, handoff: string, signal: AbortSignal) {
+export function claimCard(
+  passId: string,
+  userId: string,
+  handoff: string,
+  signal: AbortSignal,
+  sharedProof?: SharedPresentation,
+) {
   return api.post(
     `${passPath(passId)}/carriers`,
     AssignedCarrierSchema,
-    { expectedUserId: userId, handoff },
+    { expectedUserId: userId, handoff, ...(sharedProof ? { sharedProof } : {}) },
     holderOptions(userId, signal),
   );
 }
