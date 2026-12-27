@@ -9,6 +9,7 @@ import { memberInitials } from './group-members.ts';
 import type { ScanActor } from './guard.ts';
 import { publishScan } from './live.ts';
 import { notAcceptedOutcome } from './outcome.ts';
+import { hasAdmissionScope } from './repo-admission-units.ts';
 import {
   bundleOf,
   checkedInCount,
@@ -101,6 +102,8 @@ export async function actGroup(
   actor: ScanActor,
   req: ActRequestInput,
 ): Promise<ScanEvaluation> {
+  if (req.group === 'bundle' && (await hasAdmissionScope(ctx.env.DB, actor)))
+    return notAcceptedOutcome();
   if (req.group !== 'bundle' || 'tag' in req.input) return act(ctx, actor, req);
   if (actor.settings.direction === 'out')
     throw new ValidationError('Check in all is for entry scanners.', [], 'GROUP_ENTRY_ONLY');

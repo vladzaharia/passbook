@@ -78,6 +78,13 @@ export function openUndoGrant(
       ...scanActorChecks(actor, { now, event, templateId: target.templateId ?? undefined }),
       ...notQuarantined(target),
       currentHolder(target),
+      ...(target.eventId && actor.mode === 'test'
+        ? [
+            rawCheck('lineage', 'NOT EXISTS (SELECT 1 FROM admission_scopes WHERE id=?)', [
+              target.eventId,
+            ]),
+          ]
+        : []),
       ...(actor.mode === 'test' && target.passId
         ? [rowIs('passes', target.passId, { profile_required: 0 })]
         : []),

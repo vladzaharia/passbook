@@ -201,7 +201,11 @@ const eventFields = {
 const closesAfterOpens = (v: { opensAt?: number; closesAt?: number }) =>
   v.opensAt === undefined || v.closesAt === undefined || v.closesAt > v.opensAt;
 export const CreateScanEventSchema = z
-  .object({ orgId: IdSchema, ...eventFields })
+  .object({
+    orgId: IdSchema,
+    ...eventFields,
+    unitAdmission: z.strictObject({ arrivals: z.number().int().min(1).max(1_000_000) }).optional(),
+  })
   .refine(closesAfterOpens, { path: ['closesAt'], message: 'Closing must be after opening.' });
 export const UpdateScanEventSchema = z
   .object(eventFields)

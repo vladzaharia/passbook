@@ -16,6 +16,7 @@ export interface ScanEventRow {
   capacity: number | null;
   reentry: boolean;
   hardLimit?: boolean;
+  unitAdmission?: boolean;
   /** The event's own accepted codes; null inherits. */
   acceptedCodes?: AcceptedCodes | null;
   note: string | null;
@@ -36,6 +37,7 @@ export interface Raw {
   capacity: number | null;
   reentry: number;
   hard_limit: number;
+  unit_admission?: number;
   accepted_codes?: string | null;
   note: string | null;
   updated_at: number;
@@ -43,7 +45,7 @@ export interface Raw {
 }
 
 export const EVENT_SQL = `${RACE_EVENT_BY_ID} SELECT id, org_id, mode, name, match_input, match_values, opens_at, closes_at, time_zone,
-            capacity, reentry, hard_limit, accepted_codes, note, updated_at, archived_at FROM scan_events WHERE id = ? AND org_id = ?`;
+            capacity, reentry, hard_limit, accepted_codes, note, updated_at, archived_at, EXISTS (SELECT 1 FROM admission_scopes a WHERE a.id=scan_events.id) AS unit_admission FROM scan_events WHERE id = ? AND org_id = ?`;
 
 export const toEvent = (r: Raw): ScanEventRow => ({
   id: r.id,
@@ -58,6 +60,7 @@ export const toEvent = (r: Raw): ScanEventRow => ({
   capacity: r.capacity,
   reentry: r.reentry === 1,
   hardLimit: r.hard_limit === 1,
+  ...(r.unit_admission ? { unitAdmission: true } : {}),
   acceptedCodes: parseAcceptedCodes(r.accepted_codes),
   note: r.note,
   updatedAt: r.updated_at,

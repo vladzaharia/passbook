@@ -26,6 +26,7 @@ export function capacityOf(claim: gates.GateClaim) {
       claim.capacity.max,
       claim.capacity.reentry,
       claim.passId,
+      claim.authority.event?.unitAdmission,
     ),
   );
 }

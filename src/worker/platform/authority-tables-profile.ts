@@ -1,6 +1,15 @@
 import type { TableScope } from './authority-tables.ts';
 
 export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
+  admission_scopes: { org: 'org_id', mode: 'mode' },
+  admission_capacity: { org: 'org_id', mode: 'mode' },
+  membership_admission_rules: { org: 'org_id', mode: 'mode' },
+  membership_allowances: { org: 'org_id', mode: 'mode' },
+  admission_unit_debits: { org: 'org_id', mode: 'mode' },
+  admission_units: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  admission_visits: { org: 'org_id', mode: 'mode' },
+  event_seats: { org: 'org_id', mode: 'mode' },
+  ticket_reservations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   test_people: { org: 'org_id', mode: 'mode' },
   credential_subjects: { org: 'org_id', mode: 'mode' },
   subject_links: { org: 'org_id', mode: 'mode' },
