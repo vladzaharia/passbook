@@ -6,6 +6,7 @@ import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { expireHistory, HISTORY_MS } from '../people/repo-retention.ts';
+import { updateProfileSample } from '../people/sample.ts';
 import { reviewed } from './profile-checks-fixture.ts';
 import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
@@ -43,12 +44,54 @@ async function setup(history: string = terms.history) {
       f.kit.post(other.headers, `/profile-checks/${step.attemptId}/view`, operation);
     const view = StaffProfileViewSchema.parse(await (await request({ operation: 'open' })).json());
     if (view.step !== 'display') throw new Error(`display: ${view.step}`);
-    return { view, history: () => request({ operation: 'history', receiptId: view.receiptId }) };
+    return {
+      view,
+      history: () => request({ operation: 'history', receiptId: view.receiptId }),
+      refresh: () => request({ operation: 'refresh', receiptId: view.receiptId }),
+      path: `/profile-checks/${step.attemptId}/view`,
+    };
   }
   return { ...visit, edit, count, open };
 }
 
 describe('private visit history', () => {
+  it('renders the latest portrait independently on two authorized readers before projection while refusing a third', async () => {
+    const f = await setup();
+    const one = await f.open();
+    const two = await f.open();
+    const other = await f.device();
+    const { headers } = other;
+    await Promise.all(
+      [one, two].map(async ({ view, path }) => {
+        expect(view.outputs).toContainEqual({ output: 'portrait', version: 'sample-1' });
+        const refused = await f.kit.post(headers, path, {
+          operation: 'refresh',
+          receiptId: view.receiptId,
+        });
+        expect(refused.status).toBe(200);
+        expect(await refused.json()).toEqual({ step: 'desk' });
+      }),
+    );
+    for (const sampleRevision of [1, 2]) {
+      await updateProfileSample(f.ctx, f.owner.principal, f.request.id, {
+        expectedUserId: f.owner.owner.id,
+        expectedRevision: 2,
+        sampleRevision,
+      });
+    }
+    for (const { view, refresh } of [one, two]) {
+      const response = await refresh();
+      expect(response.status).toBe(200);
+      const result = StaffProfileViewSchema.parse(await response.json());
+      expect(result).toMatchObject({ step: 'display', expiresAt: view.expiresAt });
+      if (result.step !== 'display') throw new Error('No active display');
+      expect(result.outputs).toContainEqual({ output: 'portrait', version: 'sample-3' });
+      expect(result.receiptId).not.toBe(view.receiptId);
+      expect(result).not.toHaveProperty('earlierPortraits');
+      expect(await (await refresh()).text()).not.toMatch(/sample-|Alex/);
+    }
+    expect(await f.count()).toEqual({ n: 0 });
+  });
   it('expires the visit baseline and its dependent history without touching the current approval', async () => {
     const f = await setup();
     expect((await f.outcome()).status).toBe(200);
