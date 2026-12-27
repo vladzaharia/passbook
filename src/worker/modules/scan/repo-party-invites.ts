@@ -40,7 +40,41 @@ export async function issueInvite(
         approvalId: invite.id,
       },
     },
-    checks: participantChecks(session, input, target, now),
+    checks: [
+      ...participantChecks(session, input, target, now),
+      tenantCheck(
+        'lineage',
+        `NOT EXISTS(SELECT 1 FROM admission_guest_invites existing
+        WHERE existing.org_id={org} AND existing.mode={mode} AND existing.scope_id=?
+          AND existing.scanner_id=? AND existing.session_id=? AND existing.operation_key=? AND existing.slot=?)`,
+        [input.scopeId, input.scannerId, input.sessionId, input.operationKey, input.slot ?? 1],
+      ),
+      ...(input.slot === 2
+        ? [
+            tenantCheck(
+              'lineage',
+              `EXISTS(SELECT 1 FROM admission_guest_invites firstInvite
+        JOIN admission_preselections guest ON guest.invite_id=firstInvite.id AND guest.org_id={org} AND guest.mode={mode}
+          AND guest.role='guest' AND guest.revoked_at IS NULL AND guest.consumed_by IS NULL AND guest.expires_at>?
+        WHERE firstInvite.org_id={org} AND firstInvite.mode={mode} AND firstInvite.slot=1
+          AND firstInvite.scope_id=? AND firstInvite.scanner_id=? AND firstInvite.session_id=?
+          AND firstInvite.pass_id=? AND firstInvite.user_id=? AND firstInvite.session_id_hash=?
+          AND firstInvite.operation_key=? AND firstInvite.expires_at>?)`,
+              [
+                now,
+                input.scopeId,
+                input.scannerId,
+                input.sessionId,
+                input.passId,
+                session.userId,
+                session.sessionId,
+                input.operationKey,
+                now,
+              ],
+            ),
+          ]
+        : []),
+    ],
   });
   g.insertSelect(
     'admission_guest_invites',
@@ -64,6 +98,7 @@ export async function issueInvite(
       'session_generation',
       'event_generation',
       'operation_key',
+      'slot',
       'token_hash',
       'created_at',
       'expires_at',
@@ -88,6 +123,7 @@ export async function issueInvite(
       target.sessionGeneration,
       target.eventGeneration,
       input.operationKey,
+      input.slot ?? 1,
       invite.tokenHash,
       now,
       invite.expiresAt,

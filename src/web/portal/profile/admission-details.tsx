@@ -147,7 +147,11 @@ function Choices({ userId, reset }: { userId: string; reset: () => void }) {
             preview.role === 'guest'
               ? 'Separate ticket'
               : review.selection.role === 'member' && review.selection.guestApprovals.length
-                ? `1 ticket · ${preview.included} included`
+                ? review.selection.guestApprovals.length === 2
+                  ? '2 tickets'
+                  : preview.included
+                    ? '1 ticket · 1 included'
+                    : '1 ticket'
                 : `${preview.included} included · ${preview.remaining} left`
           }
           trailing={

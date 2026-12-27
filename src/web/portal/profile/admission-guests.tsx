@@ -124,7 +124,7 @@ export function InviteTicket({
   onClose,
 }: Props & { choice: Choice }) {
   const [invite, setInvite] = useState<Invite>();
-  const [guestId, setGuestId] = useState<string>();
+  const [tickets, setTickets] = useState<{ id: string; expiresAt: number }[]>([]);
   const [checking, setChecking] = useState(false);
   const [expired, setExpired] = useState(false);
   const headers = { 'x-passbook-account': userId };
@@ -136,30 +136,31 @@ export function InviteTicket({
     operationKey: choice.operationKey,
     expectedUserId: userId,
   };
+  const deadline = Math.min(invite?.expiresAt ?? Infinity, ...tickets.map((t) => t.expiresAt));
   useEffect(() => {
-    if (!invite) return;
+    if (!Number.isFinite(deadline)) return;
     const timer = setTimeout(
       () => {
         setExpired(true);
         setInvite(undefined);
-        setGuestId(undefined);
+        setTickets([]);
       },
-      Math.max(0, invite.expiresAt - Date.now()),
+      Math.max(0, deadline - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [invite]);
+  }, [deadline]);
   async function check() {
-    if (checking || expired) return;
+    if (checking || expired || deadline <= Date.now() || tickets.length >= choice.maxGuests) return;
     setChecking(true);
     try {
       if (!invite) {
         const result = await api.post(
           '/api/v1/me/admission-preselections/invite',
           GuestInvitationSchema,
-          base,
+          tickets.length ? { ...base, slot: 2 } : base,
           { headers, signal },
         );
-        if (!signal.aborted) setInvite(result);
+        if (!signal.aborted && Date.now() < deadline) setInvite(result);
       } else {
         const state = await api.post(
           '/api/v1/me/admission-preselections/invite-status',
@@ -167,9 +168,9 @@ export function InviteTicket({
           { id: invite.id },
           { headers, signal },
         );
-        if (!signal.aborted && state.status === 'approved') {
-          setInvite({ ...invite, expiresAt: state.expiresAt });
-          setGuestId(state.approvalId);
+        if (!signal.aborted && Date.now() < deadline && state.status === 'approved') {
+          setInvite(undefined);
+          setTickets([...tickets, { id: state.approvalId, expiresAt: state.expiresAt }]);
         }
       }
     } catch (error) {
@@ -182,40 +183,59 @@ export function InviteTicket({
     <div className="grid min-w-0 gap-3">
       <ListRows label="Ticket invitation">
         <ListRow title={choice.title} meta={`${choice.event} · ${choice.device}`} />
-        {invite && !guestId ? (
+        {invite ? (
           <ListRow
             title="Guest invitation code"
             trailing={<CopyButton label="Copy invitation code" value={invite.code} />}
           />
         ) : null}
       </ListRows>
-      {invite && !guestId ? <code className="break-all text-sm">{invite.code}</code> : null}
-      {guestId ? (
-        <span role="status">Ticket approved</span>
-      ) : invite ? (
-        <span role="status">Waiting for approval</span>
+      {invite ? <code className="break-all text-sm">{invite.code}</code> : null}
+      {tickets.length ? (
+        <span role="status">
+          {tickets.length === 1 ? 'Ticket 1 approved' : 'Two tickets approved'}
+        </span>
+      ) : null}
+      {invite ? (
+        <span role="status">{tickets.length ? 'Ticket 2 pending' : 'Waiting for approval'}</span>
       ) : null}
       {expired ? <span role="status">Invitation expired</span> : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" disabled={busy || checking} onClick={onClose}>
           Back
         </Button>
-        {guestId ? (
-          [0, 1].map((included) => (
-            <Button
-              key={included}
-              size="sm"
-              disabled={busy}
-              onClick={() =>
-                void onReview(
-                  { ...base, role: 'member', guestApprovals: [guestId], included },
-                  choice.title,
-                )
-              }
-            >
-              {included ? 'Ticket + 1 included' : 'Ticket only'}
-            </Button>
-          ))
+        {tickets.length && !invite ? (
+          <>
+            {(tickets.length === 1 && choice.maxGuests === 2 ? [0, 1] : [0]).map((included) => (
+              <Button
+                key={included}
+                size="sm"
+                disabled={busy || checking}
+                onClick={() =>
+                  void onReview(
+                    { ...base, role: 'member', guestApprovals: tickets.map((t) => t.id), included },
+                    choice.title,
+                  )
+                }
+              >
+                {tickets.length === 2
+                  ? 'Review two tickets'
+                  : included
+                    ? 'Ticket + 1 included'
+                    : 'Ticket only'}
+              </Button>
+            ))}
+            {tickets.length < choice.maxGuests ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={checking || busy}
+                onClick={() => void check()}
+              >
+                Invite another ticket holder
+              </Button>
+            ) : null}
+          </>
         ) : expired ? null : (
           <Button size="sm" disabled={checking} onClick={() => void check()}>
             {invite ? 'Check approval' : 'Create invitation'}

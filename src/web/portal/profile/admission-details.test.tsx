@@ -113,3 +113,69 @@ it('makes an independent guest approve only their own reserved ticket at the exa
   );
   expect(screen.queryByText(code)).toBeNull();
 });
+
+it('keeps two tickets independent and confirms only their own approvals', async () => {
+  const user = userEvent.setup();
+  const next = 'B'.repeat(43);
+  vi.mocked(api.get).mockResolvedValue([choice]);
+  vi.mocked(api.post)
+    .mockResolvedValueOnce({ id: 'invite', code, expiresAt: expiry })
+    .mockResolvedValueOnce({ status: 'approved', approvalId: 'first', expiresAt: expiry })
+    .mockResolvedValueOnce({ id: 'invite2', code: next, expiresAt: expiry })
+    .mockResolvedValueOnce({ status: 'approved', approvalId: 'second', expiresAt: expiry })
+    .mockResolvedValueOnce({ ...memberPreview, included: 0, remaining: null })
+    .mockResolvedValueOnce(approve);
+  render(<AdmissionDetails userId="member-user" />);
+  const click = async (name: string) => user.click(await screen.findByRole('button', { name }));
+  await click('Show');
+  await click('Invite ticket holder');
+  await click('Create invitation');
+  await click('Check approval');
+  await click('Invite another ticket holder');
+  expect(await screen.findByText(next)).toBeVisible();
+  expect(screen.queryByText(code)).toBeNull();
+  expect(api.post).toHaveBeenLastCalledWith(
+    `${path}/invite`,
+    expect.anything(),
+    expect.objectContaining({
+      slot: 2,
+      operationKey: choice.operationKey,
+      passId: choice.passId,
+      expectedUserId: 'member-user',
+    }),
+    expect.anything(),
+  );
+  await click('Check approval');
+  await click('Review two tickets');
+  expect(await screen.findByText('2 tickets')).toBeVisible();
+  expect(screen.queryByText(next)).toBeNull();
+  await click('Approve');
+  expect(await screen.findByText('Approved')).toBeVisible();
+  expect(api.post).toHaveBeenLastCalledWith(
+    path,
+    expect.anything(),
+    {
+      selection: expect.objectContaining({
+        included: 0,
+        guestApprovals: ['first', 'second'],
+        passId: 'member',
+      }),
+      digest: memberPreview.digest,
+    },
+    expect.anything(),
+  );
+});
+
+it('does not offer a second invitation or an included guest at a one-guest limit', async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.get).mockResolvedValue([{ ...choice, maxGuests: 1 }]);
+  vi.mocked(api.post)
+    .mockResolvedValueOnce({ id: 'invite', code, expiresAt: expiry })
+    .mockResolvedValueOnce({ status: 'approved', approvalId: 'first', expiresAt: expiry });
+  render(<AdmissionDetails userId="member-user" />);
+  for (const name of ['Show', 'Invite ticket holder', 'Create invitation', 'Check approval'])
+    await user.click(await screen.findByRole('button', { name }));
+  expect(await screen.findByRole('button', { name: 'Ticket only' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Invite another ticket holder' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Ticket + 1 included' })).toBeNull();
+});

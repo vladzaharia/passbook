@@ -34,7 +34,12 @@ async function plan(ctx: ServiceContext, session: SessionAuth, input: AdmissionP
   const guests = input.role === 'member' ? input.guestApprovals : [];
   if (new Set(guests).size !== guests.length) throw invalid();
   const participants = await consentedGuests(ctx.env.DB, target, input, guests, now);
-  if (participants.length !== guests.length) throw invalid();
+  if (
+    participants.length !== guests.length ||
+    new Set(participants.map((guest) => guest.userId)).size !== guests.length
+  )
+    throw invalid();
+  if (input.role === 'member' && target.visitLimit < included + guests.length) throw invalid();
   if (
     included > 0 &&
     (!target.allowanceId || target.remaining < included || target.visitLimit < included)

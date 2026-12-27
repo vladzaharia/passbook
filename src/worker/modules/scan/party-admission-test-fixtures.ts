@@ -118,7 +118,7 @@ export async function partyFixture(fromConsole = false) {
     { scopeId: event.id, sessionId, scannerId: entry.id, passId: ticket.id, maxGuests: 2 },
   ]);
   const preview = await previewAdmission(ctx, member.principal, selection);
-  const mixed = async () => {
+  const invite = async (slot: 1 | 2 = 1) => {
     const { member: guest, ticket: paid, user: holder } = await admitMember();
     const reservation = ctx.ids.id();
     await run(
@@ -135,6 +135,7 @@ export async function partyFixture(fromConsole = false) {
       operationKey,
       passId: ticket.id,
       expectedUserId: user.id,
+      slot,
     });
     expect(await guestTicketOptions(ctx, member.principal, invitation.code)).toEqual([]);
     expect(await guestTicketOptions(ctx, guest.principal, invitation.code)).toMatchObject([
@@ -164,22 +165,17 @@ export async function partyFixture(fromConsole = false) {
       approvalId: guestApproval.id,
       expiresAt: guestApproval.expiresAt,
     });
-    const mixedSelection = { ...selection, included: 1, guestApprovals: [guestApproval.id] };
+    return { guest, guestApproval, paid, reservation, invitation, guestSelection };
+  };
+  const mixed = async () => {
+    const guest = await invite();
+    const mixedSelection = { ...selection, included: 1, guestApprovals: [guest.guestApproval.id] };
     const result = await previewAdmission(ctx, member.principal, mixedSelection);
     const approval = await confirmAdmission(ctx, member.principal, {
       selection: mixedSelection,
       digest: result.digest,
     });
-    return {
-      approval,
-      guest,
-      guestApproval,
-      paid,
-      reservation,
-      result,
-      invitation,
-      guestSelection,
-    };
+    return { ...guest, approval, result };
   };
   const confirm = () =>
     confirmAdmission(ctx, member.principal, { selection, digest: preview.digest });
@@ -198,6 +194,7 @@ export async function partyFixture(fromConsole = false) {
     ctx,
     member,
     mixed,
+    invite,
     selection,
     allowance,
     preview,

@@ -21,10 +21,11 @@ CREATE TABLE admission_guest_invites (
   session_generation INTEGER NOT NULL,
   event_generation INTEGER NOT NULL,
   operation_key TEXT NOT NULL,
+  slot INTEGER NOT NULL DEFAULT 1 CHECK(slot IN (1,2)),
   token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash)=64),
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL CHECK(expires_at>created_at AND expires_at<=created_at+120000),
-  UNIQUE(org_id,mode,scope_id,scanner_id,session_id,operation_key),
+  UNIQUE(org_id,mode,scope_id,scanner_id,session_id,operation_key,slot),
   FOREIGN KEY(org_id,mode,scope_id) REFERENCES admission_scopes(org_id,mode,id),
   FOREIGN KEY(org_id,mode,pass_id,relationship_id,relationship_generation)
     REFERENCES profile_relationships(org_id,mode,pass_id,id,relationship_generation) ON DELETE CASCADE

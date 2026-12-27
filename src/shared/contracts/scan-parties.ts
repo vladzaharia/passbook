@@ -26,7 +26,10 @@ const partyFields = {
   operationKey: UuidV7Schema,
   expectedUserId: IdSchema,
 };
-export const GuestInviteSchema = z.strictObject(partyFields);
+export const GuestInviteSchema = z.strictObject({
+  ...partyFields,
+  slot: z.union([z.literal(1), z.literal(2)]).optional(),
+});
 export const GuestOptionsSchema = z
   .array(
     z.strictObject({

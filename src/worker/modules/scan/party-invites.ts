@@ -14,9 +14,9 @@ export async function inviteGuest(ctx: ServiceContext, session: SessionAuth, inp
   if (
     !target?.allowanceId ||
     target.remaining < 1 ||
-    target.visitLimit < 1 ||
-    target.places < 2 ||
-    target.arrivals < 2
+    target.visitLimit < (input.slot ?? 1) ||
+    target.places < 1 + (input.slot ?? 1) ||
+    target.arrivals < 1 + (input.slot ?? 1)
   )
     throw changed();
   const code = ctx.ids.token();

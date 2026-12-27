@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first } from '../../platform/db.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
-import { invitationStatus } from './party-invites.ts';
+import { invitationStatus, inviteGuest } from './party-invites.ts';
 import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { key, startScanCredentialTransfer } from './test-kit.ts';
 
@@ -244,4 +244,85 @@ describe('a member, one included guest and a separate ticket', () => {
       ]),
     ).toEqual({ consumed_by: null });
   });
+});
+
+it('admits two separately approved guest tickets and spends no included allowance', async () => {
+  const f = await partyFixture();
+  const { scopeId, scannerId, sessionId, passId, expectedUserId, operationKey } = f.selection;
+  const invitation = { scopeId, scannerId, sessionId, passId, expectedUserId, operationKey };
+  await expect(
+    inviteGuest(f.ctx, f.member.principal, { ...invitation, slot: 2 }),
+  ).rejects.toMatchObject({ status: 409 });
+  const a = await f.invite();
+  await expect(inviteGuest(f.ctx, f.member.principal, invitation)).rejects.toMatchObject({
+    status: 409,
+  });
+  const b = await f.invite(2);
+  expect(a.invitation.code).not.toBe(b.invitation.code);
+  expect(a.guestApproval.id).not.toBe(b.guestApproval.id);
+  await expect(
+    inviteGuest(f.ctx, f.member.principal, { ...invitation, slot: 2 }),
+  ).rejects.toMatchObject({ status: 409 });
+  const selection = {
+    ...f.selection,
+    included: 0,
+    guestApprovals: [a.guestApproval.id, b.guestApproval.id],
+  };
+  const preview = await previewAdmission(f.ctx, f.member.principal, selection);
+  expect(preview).toMatchObject({ entrants: 3, included: 0 });
+  const approval = await confirmAdmission(f.ctx, f.member.principal, {
+    selection,
+    digest: preview.digest,
+  });
+  const res = await f.redeem(approval.id);
+  expect(res.status, await res.clone().text()).toBe(200);
+  const receipt = await res.json<{ receiptId: string }>();
+  expect(receipt).toMatchObject({ admitted: 3, replay: false });
+  expect(await (await f.redeem(approval.id)).json()).toMatchObject({
+    admitted: 3,
+    replay: true,
+    receiptId: receipt.receiptId,
+  });
+  expect(
+    await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+  ).toEqual({ used: 0 });
+  expect(
+    await first(
+      f.db,
+      "SELECT COUNT(*) n FROM ticket_reservations WHERE id IN (?,?) AND state='used'",
+      [a.reservation, b.reservation],
+    ),
+  ).toEqual({ n: 2 });
+  expect(
+    await first(
+      f.db,
+      "SELECT COUNT(*) n FROM admission_party_lines WHERE party_id=? AND role='guest'",
+      [receipt.receiptId],
+    ),
+  ).toEqual({ n: 2 });
+});
+it('rolls back the complete party when the second ticket holder revokes', async () => {
+  const f = await partyFixture();
+  const a = await f.invite();
+  const b = await f.invite(2);
+  const selection = {
+    ...f.selection,
+    included: 0,
+    guestApprovals: [a.guestApproval.id, b.guestApproval.id],
+  };
+  const preview = await previewAdmission(f.ctx, f.member.principal, selection);
+  const approval = await confirmAdmission(f.ctx, f.member.principal, {
+    selection,
+    digest: preview.digest,
+  });
+  await cancelAdmission(f.ctx, b.guest.principal, b.guestApproval.id);
+  expect((await f.redeem(approval.id)).status).toBe(409);
+  expect(await f.totals()).toMatchObject([{ committed: 0 }, { committed: 0 }]);
+  expect(
+    await first(
+      f.db,
+      "SELECT COUNT(*) n FROM ticket_reservations WHERE id IN (?,?) AND state='held'",
+      [a.reservation, b.reservation],
+    ),
+  ).toEqual({ n: 2 });
 });

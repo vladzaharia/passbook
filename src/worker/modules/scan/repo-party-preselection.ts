@@ -17,9 +17,9 @@ export async function consentedGuests(
   now: number,
 ) {
   if (!ids.length) return [];
-  return all<{ id: string; expiresAt: number; passId: string }>(
+  return all<{ id: string; expiresAt: number; passId: string; userId: string }>(
     db,
-    `SELECT x.id,x.expires_at AS expiresAt,x.pass_id AS passId
+    `SELECT x.id,x.expires_at AS expiresAt,x.pass_id AS passId,x.user_id AS userId
     FROM admission_preselections x JOIN admission_guest_invites invite ON invite.id=x.invite_id AND invite.pass_id=?
       JOIN ticket_reservations ticket ON ticket.scope_id=x.scope_id AND ticket.pass_id=x.pass_id
       AND ticket.state='held' AND (ticket.expires_at IS NULL OR ticket.expires_at>?)
