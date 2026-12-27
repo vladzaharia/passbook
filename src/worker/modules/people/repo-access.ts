@@ -29,6 +29,8 @@ export function personalSessionGuard(session: SessionAuth, now: number, write: b
         AND ps.revoked_at IS NULL AND ps.client = 'web' AND ps.amr = 'oidc'
         AND ps.scope_org_id IS NULL AND ps.expires_at > ? AND ps.idle_expires_at > ?
         AND ps.created_at > ? AND ps.last_seen_at > ?
+        AND EXISTS(SELECT 1 FROM auth_identities pi WHERE pi.user_id=ps.user_id
+          AND pi.provider='pocketid' AND pi.created_at<=ps.created_at)
         ${write ? 'AND ps.auth_time = ? AND ps.auth_time BETWEEN ? AND ?' : ''}
     )`,
     params: [

@@ -17,6 +17,11 @@ let profile: ProfileAccess;
 let clock: ManualClock;
 async function signIn(email: string) {
   const user = await createUser(ctx, email, null);
+  await run(
+    ctx.env.DB,
+    "INSERT INTO auth_identities(provider,subject,user_id,created_at) VALUES('pocketid',?,?,?)",
+    [user.id, user.id, clock.now()],
+  );
   const token = await createSession(ctx, {
     userId: user.id,
     roles: ['user'],
@@ -30,7 +35,7 @@ async function signIn(email: string) {
 beforeEach(async () => {
   clock = new ManualClock(TEST_NOW);
   ctx = createServiceContext(await makeEnv(), { clock });
-  session = await signIn('owner@example.test');
+  session = await signIn(`owner-${ctx.ids.id()}@example.test`);
   profile = await profileAccess(ctx, session, true);
 });
 async function canEdit(s: SessionAuth = session) {
@@ -46,6 +51,12 @@ describe('private profile write authority', () => {
     expect(await canEdit(other)).toBe(false);
     expect(await canEdit({ ...other, userId: session.userId })).toBe(false);
     expect(await canEdit()).toBe(true);
+  });
+  it('does not let an unlinked identity read current fields with a prior cookie', async () => {
+    await run(ctx.env.DB, 'DELETE FROM auth_identities WHERE user_id=?', [session.userId]);
+    await expect(profileAccess(ctx, session)).rejects.toMatchObject({
+      code: 'PROFILE_UNAVAILABLE',
+    });
   });
   it('rejects an intervening disable even after reactivation', async () => {
     await run(ctx.env.DB, "UPDATE users SET status='disabled' WHERE id=?", [session.userId]);
