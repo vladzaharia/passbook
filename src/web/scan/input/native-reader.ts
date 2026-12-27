@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
+import { canReadRecord, TAG_READ_RECORD } from '../../../shared/contracts/tag-record-capture.ts';
 import { createNativeKeyBridge, KEY_PAGE_FEATURES } from '../platform/native-key-bridge.ts';
 import type { NativeShellHooks } from '../platform/native-shell.ts';
 import {
@@ -9,7 +9,7 @@ import {
   type PageBridgeReader,
 } from '../platform/page-bridge.ts';
 import { createNativeCustomerDisplay } from './native-customer-display.ts';
-import { Scan } from './native-reader-schemas.ts';
+import { parseNativeTag, Scan } from './native-reader-schemas.ts';
 import { createNativeReaders, type NativeReadersDeps } from './native-readers.ts';
 import {
   createNativeSettle,
@@ -119,14 +119,11 @@ export function connectNativeReader(
    * haptic (feedback for those answers) and brightness (the page shell's, not a reader's).
    */
   const reader: PageBridgeReader = {
-    ...(readers || keys
-      ? {
-          features: () => [
-            ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
-            ...(keys ? KEY_PAGE_FEATURES : []),
-          ],
-        }
-      : {}),
+    features: () => [
+      TAG_READ_RECORD,
+      ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+      ...(keys ? KEY_PAGE_FEATURES : []),
+    ],
     /** The app drops the reads it was gating on hello and never answers them; settling them later would be wrong. */
     hello() {
       settle.clear();
@@ -193,14 +190,15 @@ export function connectNativeReader(
           return true;
         }
         tagPending = null;
-        const tag: TagRead = {
-          ...(scan.tag.uid ? { uid: scan.tag.uid.toLowerCase() } : {}),
-          ...(scan.tag.uidRandom !== undefined ? { uidRandom: scan.tag.uidRandom } : {}),
-          ...(scan.tag.incomplete ? { incomplete: true } : {}),
-          tech: scan.tag.tech,
-          ...(scan.tag.ndef ? { ndef: scan.tag.ndef } : {}),
-          source: 'native',
-        };
+        const tag = parseNativeTag(scan.tag);
+        if (
+          !tag ||
+          (tag.record &&
+            (tag.record.location !== 'type2' || !canReadRecord(appFeatures, tag.record.location)))
+        ) {
+          sendResult(scan.id, 'error');
+          return true;
+        }
         answerRead(scan.id, options.read({ method: 'nfc', tag }));
         return true;
       }
