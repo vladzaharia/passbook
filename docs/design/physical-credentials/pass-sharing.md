@@ -96,6 +96,10 @@ The signed-in pass page and the public pass share rendering code. Mount sharing 
 
 For a non-owner acting for a beneficiary, open the scoped sharing route from the private inbox. Never grant ordinary `/passes/{id}` access or infer management rights from the payer. Resolve exactly one matching relationship. Pin its generation to preview, decision and withdrawal. Require fresh context after a change. Omit `linkedCards` unless the viewer independently controls the inventory. Separate per-owner card filters cannot enumerate another holder's account.
 
+Use separate rights for listing the request, previewing values, accepting, declining, granting directly and withdrawing. To accept, require a permitted preview and the confirmed snapshot. A withdrawal needs no preview of personal values. Check the actor, beneficiary, relationship generation, purpose, audience, outputs and delegation revision again at commit. Neither a staff role nor the ability to edit a card preference authorizes a decision.
+
+Bind a delegated grant to its authority record. Cap it at the delegation’s expiry and check for revocation on each release or delivery. Require an online decision for delegated disclosures. Exclude them from venue leases and offline caches. Revocation blocks pending work and future disclosure under that delegation. Keep lawful receipts and previous refusals or withdrawals effective. A new delegation cannot revive an old grant. The beneficiary retains the right to stop sharing.
+
 Proposed private account projection. Counts are distinct presentable issued passes in the viewer's scope. A card without a permission can still have a count. Counts reveal no organization to another issuer.
 
 ```ts

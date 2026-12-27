@@ -63,7 +63,7 @@ stateDiagram-v2
   Checking --> Desk: prior refusal
   Pending --> Confirm: shared screen
   Confirm --> Granted: holder proof
-  Pending --> Granted: direct owner
+  Pending --> Granted: private approval
   Pending --> Desk: decline
   Confirm --> Desk: refusal
   Desk --> Local: card only
@@ -80,7 +80,7 @@ Proposed starting limits, subject to operational and accessibility review:
 | Object | Limit and recovery |
 | --- | --- |
 | Shared-device interaction | 90 s idle, prompt 20 s before expiry, allow at least ten reading extensions. Rotate the continuation token and keep just the summary. Re-authenticate independently when needed. |
-| Private handoff | One random, hashed locator, single redemption to the exact signed-in beneficiary, five minutes. No fields in URL, QR, analytics, referrer, crash report or page title. Use a private POST exchange after sign-in. |
+| Private handoff | One random, hashed locator, single redemption to the exact signed-in beneficiary, five minutes. Delegates use their own inbox. No fields in URL, QR, analytics, referrer, crash report or page title. Use a private POST exchange after sign-in. |
 | Supervised terminal delegation | One approved request, terminal key, screen session, beneficiary, selected outputs and transaction. At most two minutes after the holder's own authorization. Revoke on exit or change. Never delegate broad profile access. |
 | Reset invitation | Current case and verified presentation, one authorized attempt initiated within five minutes. A claim before the deadline can continue through accessible review. Loss of that bound visit closes it. Reopening requires staff. |
 | Short display or result | One redemption for a one-time view. Maximum 15 s for staff display, subject to the shorter existing cap. Acknowledgment identifies the same view, with no additional data. A fresh check can require a new presentation. |
@@ -234,8 +234,8 @@ Paths below are proposed under `/api/v1`. Apply [channel-specific idempotency an
 | `GET /me/profile/passes/{id}/sharing` | Strict personal session. Resolve the actual beneficiary or delegated action. Multiple matches return only the [authorized chooser](pass-sharing.md). Select with an account-local `relationshipId` and `relationshipGeneration`. Validate them and the delegation at every step. No new pass access, card inventory or additional redemption. |
 | `GET /me/profile/sharing`, `GET /me/profile/cards/{id}/sharing` | Account inbox, optionally filtered by an owner-only assignment alias. Project the same pass results and any permitted card-only records after rechecking control and current generation. Keep ended receipts separate. |
 | `GET /me/carriers`, `PUT /me/profile/primary-card`, `DELETE /me/profile/primary-card` | Personal inventory and preference. Strict owner. PUT accepts `PreferredCard`. Use CSRF, revision `If-Match` and idempotency on both writes. Reject stale or unowned rows. Return only the new preference and revision. |
-| `GET /me/profile/requests/{id}`, `POST /me/profile/requests/{id}/decisions` | Same owner, selected revision, fresh step-up for release. The first returns a private value preview. The second accepts or declines the exact snapshot. Header `Idempotency-Key` on writes. |
-| `POST /me/disclosure-consents` and `DELETE /me/disclosure-consents/{id}` | Same decision service for direct grants and withdrawals. Recheck beneficiary, delegation and exact effective pass policy, version, epoch and action even with no originating request. Enforce any prior-refusal lock. A direct create cannot bypass the desk. |
+| `GET /me/profile/requests/{id}`, `POST /me/profile/requests/{id}/decisions` | Beneficiary or delegate with explicit authority for this relationship generation, field set and action. Check preview and decision separately. Bind the exact revision and snapshot. Require fresh step-up for release. Header `Idempotency-Key` on writes. |
+| `POST /me/disclosure-consents` and `DELETE /me/disclosure-consents/{id}` | Same beneficiary or [authorized delegate](pass-sharing.md). Check direct creation and withdrawal separately. Recheck exact generation, fields, policy, version, epoch and action even without a request. Enforce any prior-refusal lock. A direct create cannot bypass the desk. |
 | `POST /scan/profile-checks` | Paired staff device, exact pass context and access policy. Evaluate without publishing a scan. Return the next customer step, or the dedicated staff continuation after authenticated staff return. |
 | `POST /scan/profile-checks/{id}/decisions` and `POST /scan/profile-checks/{id}/resume` | Same paired device, session, presentation attempt and audience. Record intent or refusal. Resume an existing attempt, without an arbitrary search or sensitive response. |
 | `POST /scan/kiosk/profile-checks`, `POST /scan/kiosk/profile-checks/{id}/decisions` and `POST /scan/kiosk/profile-checks/{id}/resume` | Explicitly allowlisted guest-only equivalents, bound to a current interaction and check-in-enabled device. Exact method and pattern, `paused: 'refuse'`. No desk or profile values. |
@@ -287,13 +287,14 @@ All paths below are relative to `src/` on [the inspected application revision](e
 | `web/portal/account-page.tsx`, `web/portal/approvals-card.tsx` | Keep personal manager approval receipts intact. Add an inbox and card filter. Mount review in private `pass-detail-page.tsx:Detail` only. Invalidate on decision, withdrawal, assignment change, account recovery or eligibility change. |
 | `scan/batch.ts:syncBatch` and `shared/scan-offline.ts` | Do not add private claims to the sealed scan queue. Deny protected service without a still-valid pre-issued decision within the leased writer's explicit scope. An independent offline reader cannot infer absence of a refusal from its cache. |
 
-Add the owner and scan contracts through the coordinated shared-contract process, version changes, changelog, surface and authority inventories, client capability gate, generated OpenAPI and SDKs. No public SDK method reads personal grants, preferences or inventory. Extend job kinds for expiration, delivery repair and erasure. Metrics count outcomes, retries and latencies by policy cohort only. Suppress small cells. Keep raw terms, personal values, decisions, stable aliases, card identifiers and QR material out of general logs and analytics. No default external webhook for an individual decision.
+Add the personal and scan contracts through the coordinated shared-contract process, version changes, changelog, surface and authority inventories, client capability gate, generated OpenAPI and SDKs. No public SDK method reads personal grants, preferences or inventory. Extend job kinds for expiration, delivery repair and erasure. Metrics count outcomes, retries and latencies by policy cohort only. Suppress small cells. Keep raw terms, personal values, decisions, stable aliases, card identifiers and QR material out of general logs and analytics. No default external webhook for an individual decision.
 
 ## Races and acceptance
 
 | Reproduction | Pass condition |
 | --- | --- |
-| One offered invitation on two phones and a kiosk | First authorized final choice wins. Others see a closed interaction. Unauthenticated shared intent cannot overwrite an owner decision. |
+| One offered invitation on two phones and a kiosk | First authorized final choice wins. Others see a closed interaction. Unauthenticated shared intent cannot overwrite a verified decision. |
+| Delegate can preview one of two family members, then tries Accept or a sibling’s URL | Refuse both. No sibling details, inventory or action. With a separate decision right, revoke it between preview and commit. The stale commit must fail. |
 | Same dynamic URL reaches two readers, or is replayed after refusal | One fresh reservation. No second presentation, admission or counter rollback. |
 | Delayed retap on a superseded assignment or stale epoch | Reject. A valid new tap starts a new check on the current binding. |
 | Two desk operators select save and skip | One fenced revision. No residual live local set alongside the new waiver. Loser refreshes. |
