@@ -91,7 +91,13 @@ const SEALS = ['pass_token_seals', 'pass_auth_seals', 'bundle_token_seals', 'joi
 // File (under src/worker) -> the call counts it may have, and the places those calls write. `ephemeral`
 // envelopes are opened within a day or one call and never stored. A new call site, in a new file or a
 // listed one, fails until it is counted here with its table.
-const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 'ephemeral' }> = {
+// carrier_seals belongs to the isolated programmer. Its private ring is rotated by rotateCustody.
+const CUSTODY_SITE = 'modules/nfc/carrier-programmer/service.ts';
+const SITES: Record<
+  string,
+  { calls: Record<string, number>; tables: string[] | 'ephemeral' | 'carrier_seals' }
+> = {
+  [CUSTODY_SITE]: { calls: { encryptSecret: 5 }, tables: 'carrier_seals' },
   'platform/capability-token.ts': { calls: { encryptSecret: 1, sealToken: 1 }, tables: SEALS },
   'modules/apple/personalize.ts': {
     calls: { encryptSecret: 1 },
@@ -312,7 +318,8 @@ describe('every call that seals a value', () => {
 
   it('writes only places the job moves', () => {
     for (const [file, site] of Object.entries(SITES))
-      if (site.tables !== 'ephemeral')
+      if (site.tables === 'carrier_seals') expect(file).toBe(CUSTODY_SITE);
+      else if (site.tables !== 'ephemeral')
         for (const table of site.tables)
           expect(ENVELOPE_TABLES, `${file}: ${table}`).toContain(table);
   });
