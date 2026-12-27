@@ -10,6 +10,7 @@ import { runFresh } from '../../lib/step-up.ts';
 import { Button, FormField, Input, toast } from '../../ui/index.ts';
 
 type Preview = typeof DeskPreviewResultSchema._output;
+type Invitation = typeof ProfileResetPreviewSchema._output & { attemptKey: string };
 export function DeskHandoff({
   requestId,
   expectedRevision,
@@ -34,9 +35,8 @@ export function DeskHandoff({
   const [expired, setExpired] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [reset, setReset] = useState<typeof ProfileResetPreviewSchema._output | null>(null);
+  const [reset, setReset] = useState<Invitation | null>(null);
   const [accepted, setAccepted] = useState(false);
-  const resetKey = useRef(crypto.randomUUID());
   const pending = useRef<AbortController | null>(null);
   const mounted = useRef(false);
   useLayoutEffect(() => {
@@ -46,17 +46,23 @@ export function DeskHandoff({
       pending.current?.abort();
     };
   }, []);
+  const deadline = preview?.expiresAt ?? reset?.expiresAt;
   useEffect(() => {
-    if (!preview) return;
+    if (deadline === undefined) return;
+    const controller = pending.current;
     const timer = window.setTimeout(
       () => {
+        if (controller?.signal.aborted) return;
+        controller?.abort();
         setPreview(null);
+        setReset(null);
         setExpired(true);
+        setBusy(false);
       },
-      Math.max(0, preview.expiresAt - Date.now()),
+      Math.max(0, deadline - Date.now()),
     );
     return () => window.clearTimeout(timer);
-  }, [preview]);
+  }, [deadline]);
   const matches = (value: Preview) =>
     value.noticeDigest === noticeDigest && value.requestRevision === expectedRevision;
   const path = `/api/v1/me/profile/sharing/${encodeURIComponent(requestId)}`;
@@ -132,6 +138,7 @@ export function DeskHandoff({
     );
   }
   async function reviewReset() {
+    if (!mounted.current || !current()) return;
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -141,7 +148,11 @@ export function DeskHandoff({
         headers: { 'x-passbook-account': userId },
         signal: controller.signal,
       });
-      if (!controller.signal.aborted && current()) setReset(value);
+      if (!controller.signal.aborted && current()) {
+        const live = value.expiresAt > Date.now();
+        setExpired(!live);
+        if (live) setReset({ ...value, attemptKey: crypto.randomUUID() });
+      }
     } catch (error) {
       if (!controller.signal.aborted && current()) toast.error(error, 'No new request yet');
     } finally {
@@ -151,12 +162,18 @@ export function DeskHandoff({
   function allowReset() {
     if (!reset || reset.noticeDigest !== noticeDigest || reset.revision !== expectedRevision)
       return;
+    const controller = pending.current;
     void runFresh(
       async () => {
-        if (!current()) return;
+        if (!mounted.current || !current() || !controller || controller.signal.aborted) return;
+        if (reset.expiresAt <= Date.now()) {
+          setExpired(true);
+          setReset(null);
+          return;
+        }
         setBusy(true);
         try {
-          await api.post(
+          const result = await api.post(
             `${path}/desk-reset`,
             ProfileResetReceiptSchema,
             {
@@ -164,16 +181,21 @@ export function DeskHandoff({
               expectedRevision: reset.revision,
               noticeDigest: reset.noticeDigest,
             },
-            { headers: { 'x-passbook-account': userId, 'idempotency-key': resetKey.current } },
+            {
+              headers: { 'x-passbook-account': userId, 'idempotency-key': reset.attemptKey },
+              signal: controller.signal,
+            },
           );
-          if (current()) {
-            setAccepted(true);
+          if (!controller.signal.aborted && current()) {
+            if (Math.min(result.expiresAt, reset.expiresAt) <= Date.now()) setExpired(true);
+            else setAccepted(true);
             setReset(null);
           }
         } catch (error) {
-          if (current()) toast.error(error, 'Could not allow sharing');
+          if (!controller.signal.aborted && current())
+            toast.error(error, 'Could not allow sharing');
         } finally {
-          if (current()) setBusy(false);
+          if (!controller.signal.aborted && current()) setBusy(false);
         }
       },
       { label: 'Allow sharing for this visit' },
@@ -183,7 +205,13 @@ export function DeskHandoff({
     return (
       <div className="mt-4 space-y-2">
         <p className="text-sm" role="status">
-          {accepted ? 'Continue with staff' : resetPending ? 'Request ready' : 'Desk confirmed'}
+          {expired
+            ? 'Desk request expired.'
+            : accepted
+              ? 'Continue with staff'
+              : resetPending
+                ? 'Request ready'
+                : 'Desk confirmed'}
         </p>
         {!accepted && !reset ? (
           <Button size="sm" variant="outline" disabled={busy} onClick={() => void reviewReset()}>

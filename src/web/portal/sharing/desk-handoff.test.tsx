@@ -1,9 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DeskHandoff } from './desk-handoff.tsx';
 
-vi.mock('../../lib/step-up.ts', () => ({ runFresh: (action: () => Promise<void>) => action() }));
+const fresh = vi.hoisted(() => vi.fn((action: () => Promise<void>) => action()));
+vi.mock('../../lib/step-up.ts', () => ({ runFresh: fresh }));
+const now = 1800000000000;
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now });
+});
 const locator = 'A'.repeat(43);
 const policy = {
   policyId: 'policy',
@@ -47,17 +52,17 @@ it('requires the displayed terms, confirms the named desk, and asks the benefici
           challengeId: 'challenge',
           device: 'Front device',
           site: 'Main site',
-          expiresAt: 1800000000000,
+          expiresAt: now + 30000,
           requestRevision: 2,
           noticeDigest: 'digest',
         });
-      if (url.endsWith('desk-authorize')) return reply({ ok: true, expiresAt: 1800000000000 });
+      if (url.endsWith('desk-authorize')) return reply({ ok: true, expiresAt: now + 30000 });
       if (url.endsWith('desk-reset') && init?.method === 'POST')
-        return reply({ approvalId: 'approval', expiresAt: 1800000000000 });
+        return reply({ approvalId: 'approval', expiresAt: now + 30000 });
       if (url.endsWith('desk-reset'))
         return reply({
           invitationId: 'invitation',
-          expiresAt: 1800000000000,
+          expiresAt: now + 30000,
           revision: 2,
           noticeDigest: 'digest',
           policy,
@@ -103,7 +108,7 @@ it.each(['terms', 'revision'])('does not confirm a desk with a different %s', as
         challengeId: 'challenge',
         device: 'Front device',
         site: 'Main site',
-        expiresAt: 1800000000000,
+        expiresAt: now + 30000,
         requestRevision: mismatch === 'revision' ? 3 : 2,
         noticeDigest: mismatch === 'terms' ? 'changed' : 'digest',
       }),
@@ -128,10 +133,10 @@ it.each(['terms', 'revision'])('does not confirm a desk with a different %s', as
 it('opens a pending reset only for an explicit owner decision', async () => {
   const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) =>
     init?.method === 'POST'
-      ? reply({ approvalId: 'approval', expiresAt: 1800000000000 })
+      ? reply({ approvalId: 'approval', expiresAt: now + 30000 })
       : reply({
           invitationId: 'invitation',
-          expiresAt: 1800000000000,
+          expiresAt: now + 30000,
           revision: 2,
           noticeDigest: 'digest',
           policy,
@@ -192,3 +197,66 @@ it('removes a preview at expiry without issuing any authorization', async () => 
   expect(screen.queryByRole('button', { name: 'Confirm desk' })).toBeNull();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+it.each(['on receipt', 'while open', 'during sign-in', 'before reply'])(
+  'closes a reset that expires %s and allows another check',
+  async (when) => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now });
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        vi.setSystemTime(now + 30000);
+        return reply({ approvalId: 'approval', expiresAt: now + 30000 });
+      }
+      return reply({
+        invitationId: 'invitation',
+        expiresAt: when === 'on receipt' ? now : now + 30000,
+        revision: 2,
+        noticeDigest: 'digest',
+        policy,
+        fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+      });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    render(
+      <DeskHandoff
+        requestId="request"
+        expectedRevision={2}
+        userId="user"
+        current={() => true}
+        noticeDigest="digest"
+        resetPending
+      />,
+    );
+    const check = () => screen.getByRole('button', { name: 'Check for request' });
+    const allow = () => screen.queryByRole('button', { name: 'Allow for this visit' });
+    await act(async () => {
+      fireEvent.click(check());
+    });
+    if (when !== 'on receipt') {
+      const action = allow();
+      if (!action) throw new Error('Missing reset invitation');
+      if (when === 'while open') {
+        act(() => vi.advanceTimersByTime(30000));
+      } else if (when === 'during sign-in') {
+        let resume: (() => Promise<void>) | undefined;
+        fresh.mockImplementationOnce(async (retry) => {
+          resume = retry;
+        });
+        fireEvent.click(action);
+        expect(resume).toBeDefined();
+        vi.setSystemTime(now + 30000);
+        await act(async () => {
+          await resume?.();
+        });
+      } else {
+        await act(async () => {
+          fireEvent.click(action);
+        });
+      }
+    }
+    expect(screen.getByText('Desk request expired.')).toBeInTheDocument();
+    expect(allow()).toBeNull();
+    expect(check()).toBeEnabled();
+    expect(screen.queryByText('Continue with staff')).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(when === 'before reply' ? 2 : 1);
+  },
+);
