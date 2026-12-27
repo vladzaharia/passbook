@@ -25,7 +25,7 @@ const KEY_JOB = {
   takeOver: false,
   targetCount: 10,
   doneCount: 2,
-  expiresAt: 9e12,
+  expiresAt: Date.now() + 120_000,
   binding: null,
 };
 const bridgeView = {
