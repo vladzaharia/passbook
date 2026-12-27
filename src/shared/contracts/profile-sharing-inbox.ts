@@ -16,7 +16,21 @@ export const ProfileSharingItemSchema = z.strictObject({
 });
 export const ProfileSharingReviewSchema = z.union([
   ProfileDecisionNoticeSchema,
-  ProfileSharingItemSchema.extend({ delegation: z.literal('preview') }),
+  ProfileSharingItemSchema.extend({
+    delegation: z.literal('preview'),
+    decision: z
+      .strictObject({
+        revision: z.number().int().positive(),
+        noticeDigest: z.string().min(1).max(128),
+        actions: z
+          .array(
+            z.strictObject({ operation: z.enum(['accept', 'decline']), delegationId: IdSchema }),
+          )
+          .min(1)
+          .max(2),
+      })
+      .optional(),
+  }),
 ]);
 export const ProfileSharingListSchema = pageOf(ProfileSharingItemSchema);
 export type ProfileSharingItem = z.infer<typeof ProfileSharingItemSchema>;

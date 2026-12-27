@@ -95,7 +95,7 @@ const scope = `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id
   LEFT JOIN profile_checks c ON c.subject_id=r.subject_id AND c.family_id=pin.family_id AND c.action=pin.action
     AND c.recipient_id=json_extract(pin.terms_json,'$.recipientId') AND c.org_id=p.org_id AND c.mode=p.mode
   LEFT JOIN profile_decisions d ON d.request_id=req.id AND d.request_revision=req.revision AND d.operation='accept'
-    AND d.check_revision<=c.revision AND d.actor_user_id=u.id
+    AND d.check_revision<=c.revision AND COALESCE(d.beneficiary_user_id,d.actor_user_id)=u.id
     AND EXISTS(SELECT 1 FROM profile_view_outbox dest WHERE dest.id=d.id AND dest.check_id=c.id
       AND dest.org_id=p.org_id AND dest.mode=p.mode AND dest.pass_id=p.id AND dest.request_id=req.id
       AND dest.owner_generation=p.owner_generation AND dest.policy_epoch=e.epoch AND dest.relationship_id=r.id

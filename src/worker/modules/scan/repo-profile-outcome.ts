@@ -109,10 +109,10 @@ export function receiptConditions(
       ${
         once
           ? `AND EXISTS (SELECT 1 FROM sessions customer WHERE customer.id_hash=d.session_id_hash
-        AND customer.user_id=u.id AND customer.amr='oidc' AND customer.client='web'
+        AND customer.user_id=d.actor_user_id AND customer.amr='oidc' AND customer.client='web'
         AND customer.scope_org_id IS NULL AND customer.revoked_at IS NULL
         AND customer.expires_at>? AND customer.idle_expires_at>?
-        AND EXISTS (SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id AND identity.provider='pocketid'
+        AND EXISTS (SELECT 1 FROM auth_identities identity WHERE identity.user_id=d.actor_user_id AND identity.provider='pocketid'
           AND identity.created_at<=customer.created_at))`
           : ''
       }

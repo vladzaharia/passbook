@@ -93,7 +93,7 @@ BEGIN
   JOIN users u ON u.id=person.user_id AND u.status='active'
   LEFT JOIN profile_checks c ON c.org_id=q.org_id AND c.mode=q.mode AND c.subject_id=r.subject_id
     AND c.family_id=t.family_id AND c.recipient_id=json_extract(t.terms_json,'$.recipientId') AND c.action=t.action
-  LEFT JOIN profile_decisions d ON d.request_id=q.id AND d.operation='accept' AND d.actor_user_id=u.id
+  LEFT JOIN profile_decisions d ON d.request_id=q.id AND d.operation='accept' AND COALESCE(d.beneficiary_user_id,d.actor_user_id)=u.id
     AND d.request_revision=q.revision AND d.check_revision=c.revision AND c.suppressed=0
   WHERE q.org_id=NEW.org_id AND q.mode=NEW.mode AND q.pass_id=NEW.pass_id
     AND q.state IN ('upcoming','approved') AND COALESCE(c.suppressed,0)=0

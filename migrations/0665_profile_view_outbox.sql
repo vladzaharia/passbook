@@ -57,7 +57,7 @@ BEGIN
     AND c.family_id=pin.family_id AND c.action=pin.action AND c.recipient_id=json_extract(pin.terms_json,'$.recipientId')
     AND c.revision=NEW.check_revision AND c.suppressed=0
   JOIN subject_links l ON l.id=r.subject_link_id AND l.ended_at IS NULL
-  JOIN test_people person ON person.id=l.test_person_id AND person.user_id=NEW.actor_user_id
+  JOIN test_people person ON person.id=l.test_person_id AND person.user_id=COALESCE(NEW.beneficiary_user_id,NEW.actor_user_id)
     AND person.status='active' AND person.org_id=q.org_id AND person.mode=q.mode
   WHERE q.id=NEW.request_id AND q.pass_id=NEW.pass_id AND q.org_id=NEW.org_id AND q.mode=NEW.mode
     AND q.revision=NEW.request_revision AND q.state='approved';
@@ -124,7 +124,7 @@ JOIN credential_subjects subject ON subject.id=link.subject_id AND subject.statu
 JOIN test_people person ON person.id=link.test_person_id AND person.id=dest.person_id
   AND person.status='active' AND person.profile_revision=dest.desired_revision
   AND person.recovery_epoch=dest.recovery_epoch
-JOIN users u ON u.id=person.user_id AND u.id=d.actor_user_id AND u.status='active'
+JOIN users u ON u.id=person.user_id AND u.id=COALESCE(d.beneficiary_user_id,d.actor_user_id) AND u.status='active'
 WHERE dest.closed=0 AND dest.mode='test'
   AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
   AND (SELECT count(*) FROM profile_grant_fields f WHERE f.decision_id=d.id)=json_array_length(pin.terms_json,'$.outputs')

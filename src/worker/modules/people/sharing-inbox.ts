@@ -1,8 +1,10 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
+import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { profileDecisionNotice } from './decision.ts';
+import { profileDecisionNotice, profileNoticeDigest } from './decision.ts';
 import { promptOrganizations } from './profile-rollout.ts';
+import { decisionRequest } from './repo-decision-read.ts';
 import { sharingRows } from './repo-sharing-inbox.ts';
 
 export async function profileSharingInbox(
@@ -23,6 +25,8 @@ function sharingItem({
   termsJson,
   required,
   delegation,
+  allowBy: _allow,
+  declineBy: _decline,
   ...row
 }: Awaited<ReturnType<typeof sharingRows>>[number]) {
   return {
@@ -45,6 +49,28 @@ export async function reviewSharingRequest(
     { previewId: requestId, limit: 1 },
     promptOrganizations(ctx),
   );
-  if (row?.delegation === 'preview') return { ...sharingItem(row), delegation: 'preview' as const };
+  if (row?.delegation === 'preview') {
+    const item = { ...sharingItem(row), delegation: 'preview' as const };
+    if (!['upcoming', 'pending'].includes(row.state)) return item;
+    const actions = [
+      ...(row.allowBy ? [{ operation: 'accept' as const, delegationId: row.allowBy }] : []),
+      ...(row.declineBy ? [{ operation: 'decline' as const, delegationId: row.declineBy }] : []),
+    ];
+    const choice = actions[0];
+    if (!choice) return item;
+    const request = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, false, {
+      id: choice.delegationId,
+      operation: choice.operation,
+    });
+    if (!request || request.state !== row.state) throw new NotFoundError();
+    return {
+      ...item,
+      decision: {
+        actions,
+        revision: request.revision,
+        noticeDigest: await profileNoticeDigest(request),
+      },
+    };
+  }
   return profileDecisionNotice(ctx, session, requestId);
 }

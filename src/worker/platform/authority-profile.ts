@@ -19,6 +19,7 @@ export interface ProfilePrincipal {
   existingRelationship?: {
     id: string;
     requestId: string;
+    decisionFor?: { id: string; beneficiaryUserId: string; operation: 'accept' | 'decline' };
     deskChallengeId?: string;
     resetInvitationId?: string;
     familyId: string;
@@ -135,6 +136,15 @@ export function assertProfileGrant(
     !!p.existingRelationship?.resetInvitationId
   )
     throw denied();
+  const decisionFor = p.existingRelationship?.decisionFor;
+  if (
+    decisionFor &&
+    (input.purpose !== 'org_mode.profile.decision' ||
+      p.mode !== 'test' ||
+      decisionFor.beneficiaryUserId === p.userId ||
+      !['accept', 'decline'].includes(decisionFor.operation))
+  )
+    throw denied();
   if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
     throw denied();
   const replacing = input.purpose === 'org_mode.carrier.replace';
@@ -184,7 +194,7 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
     : p.admission
       ? admissionBeneficiaryProof(p, b)
       : p.existingRelationship
-        ? relationshipProof(p, b)
+        ? relationshipProof(p, b, now)
         : p.carrier
           ? carrierProof(p, now, b)
           : p.delegation

@@ -104,7 +104,20 @@ export async function decideProfileRequest(
 ) {
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   assertKeyNotReserved(key);
-  const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, true);
+  if (input.delegationId && (returnAttempt || input.operation === 'withdraw'))
+    throw new NotFoundError();
+  const delegated =
+    input.delegationId && input.operation !== 'withdraw'
+      ? { id: input.delegationId, operation: input.operation }
+      : undefined;
+  const row = await decisionRequest(
+    ctx.env.DB,
+    session,
+    ctx.clock.now(),
+    requestId,
+    true,
+    delegated,
+  );
   if (!row) throw new NotFoundError();
   const keyHash = await sha256Base64Url(
     JSON.stringify(['profile-decision-key', session.userId, key]),
@@ -117,6 +130,7 @@ export async function decideProfileRequest(
       input.expectedRevision,
       input.noticeDigest,
       ...(returnAttempt ? [returnAttempt] : []),
+      ...(delegated ? ['delegated', delegated.id] : []),
     ]),
   );
   const receipt = await decisionReceipt(ctx.env.DB, session, ctx.clock.now(), row, keyHash);
@@ -140,6 +154,7 @@ export async function decideProfileRequest(
   )
     throw unavailable();
   if (
+    (delegated && !['upcoming', 'pending'].includes(row.state)) ||
     input.expectedRevision !== row.revision ||
     ['used', 'expired'].includes(row.state) ||
     (input.operation === 'withdraw' && row.state !== 'approved') ||
@@ -187,6 +202,7 @@ export async function decideProfileRequest(
         keyHash,
         fields,
         ...(returnAttempt ? { returnAttempt } : {}),
+        ...(delegated ? { delegated } : {}),
       },
       prior,
       n.outputs.checks,
@@ -205,7 +221,14 @@ export async function decideProfileRequest(
     return written;
   } catch (error) {
     if (!(error instanceof ConflictError)) throw error;
-    const current = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, true);
+    const current = await decisionRequest(
+      ctx.env.DB,
+      session,
+      ctx.clock.now(),
+      requestId,
+      true,
+      delegated,
+    );
     if (!current) throw error;
     const replay = await decisionReceipt(ctx.env.DB, session, ctx.clock.now(), current, keyHash);
     if (!replay) throw error;

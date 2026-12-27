@@ -5,6 +5,8 @@ import { personalSessionGuard } from './repo-access.ts';
 interface SharingRow {
   requestId: string;
   delegation: 'list' | 'preview' | null;
+  allowBy: string | null;
+  declineBy: string | null;
   passId: string;
   templateName: string;
   state: 'upcoming' | 'pending' | 'approved' | 'declined' | 'withdrawn' | 'used' | 'expired';
@@ -31,14 +33,17 @@ export function sharingRows(
     `WITH rights AS (
       SELECT d.org_id,d.mode,d.pass_id,d.request_id,d.relationship_id,d.relationship_generation,
         max(d.action='list') AS listed,max(d.action='preview') AS preview,
+        max(CASE WHEN d.action='accept' THEN d.id END) AS allow_by,
+        max(CASE WHEN d.action='decline' THEN d.id END) AS decline_by,
         d.purpose,d.audience_ref,d.outputs_json
       FROM person_delegations d
       WHERE d.delegate_user_id=? AND d.accepted_at IS NOT NULL AND d.revoked_at IS NULL
-        AND d.expires_at>? AND d.action IN ('list','preview')
+        AND d.expires_at>? AND d.action IN ('list','preview','accept','decline')
       GROUP BY d.org_id,d.mode,d.pass_id,d.request_id,d.relationship_id,d.relationship_generation,
                d.purpose,d.audience_ref,d.outputs_json
     )
     SELECT CASE WHEN p.user_id=? THEN NULL WHEN rights.preview=1 THEN 'preview' ELSE 'list' END AS delegation,
+      rights.allow_by AS allowBy,rights.decline_by AS declineBy,
       q.id AS requestId,q.pass_id AS passId,template.name AS templateName,q.state,t.required,t.ask_at AS askAt,t.terms_json AS termsJson
     FROM profile_requests q
     JOIN profile_relationships r ON r.org_id=q.org_id AND r.mode=q.mode AND r.pass_id=q.pass_id

@@ -47,7 +47,7 @@ const stillCurrent = `AND NOT EXISTS(SELECT 1 FROM profile_deliveries outbox WHE
 const current = `${eligible}
   JOIN profile_checks family ON family.subject_id=r.subject_id AND family.family_id=mark.family_id
     AND family.recipient_id=mark.recipient_id AND family.action=mark.action AND family.suppressed=0
-  JOIN profile_decisions d ON d.request_id=req.id AND d.actor_user_id=u.id AND d.operation='accept'
+  JOIN profile_decisions d ON d.request_id=req.id AND COALESCE(d.beneficiary_user_id,d.actor_user_id)=u.id AND d.operation='accept'
     AND d.request_revision=req.revision AND d.check_revision=family.revision AND (mark.decision_id IS NULL OR mark.decision_id=d.id)
   JOIN profile_grant_fields field ON field.decision_id=d.id AND field.request_id=req.id AND field.output='email'
     AND field.assurance='endpoint'

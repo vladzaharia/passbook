@@ -55,7 +55,16 @@ export function profileBind(
     )
       return;
     if (named.pass_id !== p.passId) throw denied();
-    if (table === 'profile_decisions' && named.session_id_hash !== p.sessionIdHash) throw denied();
+    if (
+      table === 'profile_decisions' &&
+      (named.session_id_hash !== p.sessionIdHash ||
+        named.actor_user_id !== p.userId ||
+        (named.delegation_id ?? null) !== (rel.decisionFor?.id ?? null) ||
+        (named.beneficiary_user_id ?? null) !== (rel.decisionFor?.beneficiaryUserId ?? null) ||
+        (rel.decisionFor &&
+          (named.operation !== rel.decisionFor.operation || named.return_attempt != null)))
+    )
+      throw denied();
     if (
       table === 'profile_desk_proofs' &&
       !verb &&

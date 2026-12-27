@@ -116,11 +116,18 @@ export function useProfileSharing(userId: string, passId?: string) {
     }
   }
   async function decide(operation: ProfileDecisionInput['operation']) {
-    if (!notice || 'delegation' in notice || !current()) return;
+    if (!notice || !current()) return;
+    const delegated = 'delegation' in notice;
+    const proof = delegated ? notice.decision : notice;
+    const choice = delegated
+      ? notice.decision?.actions.find((a) => a.operation === operation)
+      : null;
+    if (!proof || (delegated && !choice)) return;
     const body = {
       operation,
-      expectedRevision: notice.revision,
-      noticeDigest: notice.noticeDigest,
+      ...(choice ? { delegationId: choice.delegationId } : {}),
+      expectedRevision: proof.revision,
+      noticeDigest: proof.noticeDigest,
     };
     const identity = JSON.stringify([notice.requestId, body]);
     if (retry.current?.body !== identity)
@@ -140,6 +147,12 @@ export function useProfileSharing(userId: string, passId?: string) {
       retry.current = null;
       setNotice(null);
       await refresh();
+    } catch (error) {
+      if (current() && delegated) {
+        setNotice(null);
+        await refresh();
+      }
+      throw error;
     } finally {
       if (current()) setBusy(false);
     }

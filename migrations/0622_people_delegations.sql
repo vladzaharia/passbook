@@ -56,3 +56,33 @@ BEGIN
   UPDATE person_delegations SET revoked_at = max(created_at, NEW.ended_at), revision = revision + 1
   WHERE org_id = NEW.org_id AND mode = NEW.mode AND relationship_id = NEW.id AND revoked_at IS NULL;
 END;
+-- Record the acting account separately from the beneficiary of a delegated choice.
+-- The decision is immutable. Expiry ends the right to make further decisions.
+ALTER TABLE profile_decisions ADD COLUMN delegation_id TEXT;
+ALTER TABLE profile_decisions ADD COLUMN beneficiary_user_id TEXT REFERENCES users(id);
+
+CREATE TRIGGER profile_decisions_delegated BEFORE INSERT ON profile_decisions
+WHEN (NEW.delegation_id IS NULL) <> (NEW.beneficiary_user_id IS NULL)
+ OR (NEW.delegation_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM person_delegations d
+  JOIN profile_requests q ON q.id=d.request_id AND q.relationship_id=d.relationship_id
+    AND q.relationship_generation=d.relationship_generation AND q.revision=NEW.request_revision
+  JOIN pass_profile_policies pin ON pin.id=q.pass_policy_id AND pin.pass_id=d.pass_id
+    AND json_extract(pin.terms_json,'$.purpose')=d.purpose
+    AND json_extract(pin.terms_json,'$.recipientId')=d.audience_ref
+    AND json_extract(pin.terms_json,'$.outputs')=d.outputs_json
+  JOIN profile_relationships rel ON rel.id=d.relationship_id AND rel.ended_at IS NULL
+  JOIN subject_links l ON l.id=rel.subject_link_id AND l.ended_at IS NULL
+  JOIN test_people beneficiary ON beneficiary.id=l.test_person_id AND beneficiary.status='active'
+  JOIN users u ON u.id=beneficiary.user_id AND u.status='active'
+  JOIN person_delegations preview ON preview.request_id=d.request_id AND preview.relationship_id=d.relationship_id
+    AND preview.relationship_generation=d.relationship_generation AND preview.action='preview'
+    AND preview.delegate_user_id=d.delegate_user_id AND preview.revoked_at IS NULL
+    AND preview.accepted_at<=NEW.created_at AND preview.expires_at>NEW.created_at
+  WHERE d.org_id=NEW.org_id AND d.mode=NEW.mode AND d.pass_id=NEW.pass_id AND d.request_id=NEW.request_id
+    AND d.id=NEW.delegation_id AND d.action=NEW.operation AND d.action IN ('accept','decline')
+    AND d.delegate_user_id=NEW.actor_user_id AND d.accepted_at<=NEW.created_at
+    AND d.revoked_at IS NULL AND d.expires_at>NEW.created_at
+    AND u.id=NEW.beneficiary_user_id AND u.id<>NEW.actor_user_id
+ ))
+BEGIN SELECT RAISE(ABORT,'invalid delegated decision'); END;

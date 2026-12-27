@@ -33,6 +33,7 @@ export async function writeDecision(
     noticeDigest: string;
     bodyDigest: string;
     returnAttempt?: string;
+    delegated?: { id: string; operation: 'accept' | 'decline' };
     keyHash: string;
     fields: { output: string; version: string; assurance: 'self' | 'endpoint' | 'verified' }[];
   },
@@ -48,6 +49,12 @@ export async function writeDecision(
         ? 'declined'
         : 'withdrawn';
   const sessionCheck = personalSessionGuard(session, now, true);
+  const decisionFor =
+    input.delegated && row.beneficiaryUserId
+      ? { ...input.delegated, beneficiaryUserId: row.beneficiaryUserId }
+      : undefined;
+  if (input.delegated && !decisionFor)
+    throw new Error('Missing beneficiary for delegated decision.');
   const g = grant(ctx, {
     purpose: 'org_mode.profile.decision',
     target: row.passId,
@@ -61,6 +68,7 @@ export async function writeDecision(
       ownerGeneration: row.ownerGeneration,
       existingRelationship: {
         id: row.relationshipId,
+        ...(decisionFor ? { decisionFor } : {}),
         requestId: row.id,
         familyId: policy.familyId,
         recipientId: policy.recipientId,
@@ -168,6 +176,8 @@ export async function writeDecision(
       'pass_id',
       'request_id',
       'actor_user_id',
+      'delegation_id',
+      'beneficiary_user_id',
       'session_id_hash',
       'operation',
       'notice_digest',
@@ -183,6 +193,8 @@ export async function writeDecision(
       row.passId,
       row.id,
       session.userId,
+      decisionFor?.id ?? null,
+      decisionFor?.beneficiaryUserId ?? null,
       session.sessionId,
       input.operation,
       input.noticeDigest,

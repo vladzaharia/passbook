@@ -49,6 +49,7 @@ export function Sharing({
   if (view.state === 'failed')
     return <QueryFailed subject="Sharing" error={view.error} onRetry={() => refresh()} compact />;
   const decision = notice && !('delegation' in notice) ? notice : null;
+  const delegated = notice && 'delegation' in notice ? notice.decision : undefined;
   const reviewed = notice
     ? view.items.find((item) => item.requestId === notice.requestId)
     : undefined;
@@ -169,13 +170,28 @@ export function Sharing({
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-semibold">
               {notice.policy.recipient}
-              {decision ? '' : ' · Read only'}
+              {decision ? '' : delegated ? ' · Delegated decision' : ' · Read only'}
             </h3>
             <Button size="sm" variant="ghost" onClick={close}>
               Close
             </Button>
           </div>
           <SharingTerms notice={notice} reviewed={reviewed} />
+          {delegated ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {delegated.actions.map(({ operation }) => (
+                <Button
+                  size="sm"
+                  key={operation}
+                  variant={operation === 'decline' ? 'outline' : 'primary'}
+                  disabled={busy}
+                  onClick={() => act(operation)}
+                >
+                  {operation === 'accept' ? 'Allow' : 'Decline'}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           {decision ? (
             <>
               {decision.sample && !decision.deskRequired ? (

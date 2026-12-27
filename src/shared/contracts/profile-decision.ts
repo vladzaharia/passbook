@@ -4,6 +4,7 @@ import { ProfileSharingPolicySchema } from './profile-sharing.ts';
 
 export const ProfileDecisionInputSchema = z.strictObject({
   operation: z.enum(['accept', 'decline', 'withdraw']),
+  delegationId: IdSchema.optional(),
   expectedRevision: z.number().int().positive(),
   noticeDigest: z.string().min(1).max(128),
 });

@@ -255,3 +255,48 @@ it('clears an inbox item when the server refuses a withdrawn preview', async () 
   expect(await screen.findByText('No sharing requests')).toBeInTheDocument();
   expect(screen.queryByText('Arc')).toBeNull();
 });
+it.each(['accept', 'decline'])(
+  'offers only a specifically delegated %s choice',
+  async (operation) => {
+    const writes: RequestInit[] = [];
+    const preview = { ...item, delegation: 'preview' };
+    const delegationId = 'permission';
+    const decision = { actions: [{ operation, delegationId }], revision: 1, noticeDigest: 'one' };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          writes.push(init);
+          return reply({
+            decisionId: 'decision',
+            requestId: 'request',
+            state: operation === 'accept' ? 'approved' : 'declined',
+            revision: 2,
+          });
+        }
+        return String(input).endsWith('/request')
+          ? reply({ ...preview, decision })
+          : reply({ items: [preview], nextCursor: null });
+      }),
+    );
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: 'Review' }));
+    const action = await screen.findByRole('button', {
+      name: operation === 'accept' ? 'Allow' : 'Decline',
+    });
+    expect(
+      screen.queryByRole('button', { name: operation === 'accept' ? 'Decline' : 'Allow' }),
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: /Withdraw|Change Test profile/ })).toBeNull();
+    expect(writes).toHaveLength(0);
+    await user.click(action);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(JSON.parse(String(writes[0]?.body))).toEqual({
+      operation,
+      delegationId,
+      expectedRevision: 1,
+      noticeDigest: 'one',
+    });
+  },
+);
