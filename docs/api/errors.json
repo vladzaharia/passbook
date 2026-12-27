@@ -6513,6 +6513,15 @@
       ]
     },
     {
+      "code": "PASSAGE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "credential-offline"
+      ]
+    },
+    {
       "code": "PASSKEY_REQUIRED",
       "statuses": [
         403
@@ -7490,6 +7499,15 @@
       "code": "PROFILE_PROOF_EXPIRED",
       "statuses": [
         400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_RESET_UNAVAILABLE",
+      "statuses": [
+        404
       ],
       "modules": [
         "people"
@@ -11180,6 +11198,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "UNIT_ALLOCATION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "credential-offline"
       ]
     },
     {

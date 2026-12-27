@@ -3120,6 +3120,7 @@ __all__ = [
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
+    "ScanSessionUnitAuthority",
     "ScanSetupAnswer",
     "ScanSetupAnswer1",
     "ScanSetupAnswer1ChecksItem",
@@ -23586,6 +23587,7 @@ class ScanRosterCredentialDownloadRosterManifest(_Model):
     version: _Literal[1]
     scope: ScanRosterCredentialDownloadRosterManifestScope
     purpose: _Literal["admission"] | str
+    standalone: _Literal[True] | None = None
     scannerId: str
     generation: int
     scopeKey: str
@@ -23658,6 +23660,7 @@ class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem(
     purpose: _Literal["admission", "eligibility"] | str
     action: str
     rosterRequired: bool
+    exposureCap: int | None = None
     risk: _Literal["repeatable", "staffed"] | str
     minimumProof: _Literal["record", "record-and-sun"] | str
     validFrom: int
@@ -23717,6 +23720,7 @@ class ScanRosterSubjectsItemPItem(_Model):
     t: int
 
 class ScanSession(_Model):
+    unitAuthority: ScanSessionUnitAuthority | None = None
     workspace: ScanWorkspace | None = None
     offlineSeal: ScanSessionOfflineSeal | None = None
     principal: _Literal["scanner", "admin"] | str
@@ -23806,6 +23810,20 @@ class ScanSessionTemplatesItemActionsItem(_Model):
     id: str
     label: str
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
+
+class ScanSessionUnitAuthority(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    scopeId: str
+    scannerId: str
+    sessionId: str
+    staffId: str
+    staffGeneration: int
+    scannerGeneration: int
+    configGeneration: int
+    sessionGeneration: int
+    eventGeneration: int
+    issuerKey: str
 
 class ScanSetupAnswer1(_Model):
     replayed: bool

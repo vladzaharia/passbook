@@ -23436,6 +23436,7 @@ type ScanRosterCredentialDownloadRosterManifest struct {
 	Version      int64                                           `json:"version"`
 	Scope        ScanRosterCredentialDownloadRosterManifestScope `json:"scope"`
 	Purpose      string                                          `json:"purpose"`
+	Standalone   *bool                                           `json:"standalone,omitempty"`
 	ScannerID    string                                          `json:"scannerId"`
 	Generation   int64                                           `json:"generation"`
 	ScopeKey     string                                          `json:"scopeKey"`
@@ -23517,6 +23518,7 @@ type ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem s
 	Purpose        string `json:"purpose"`
 	Action         string `json:"action"`
 	RosterRequired bool   `json:"rosterRequired"`
+	ExposureCap    *int64 `json:"exposureCap,omitempty"`
 	Risk           string `json:"risk"`
 	MinimumProof   string `json:"minimumProof"`
 	ValidFrom      int64  `json:"validFrom"`
@@ -23585,6 +23587,7 @@ type ScanRosterSubjectsItemPItem struct {
 }
 
 type ScanSession struct {
+	UnitAuthority     *ScanSessionUnitAuthority  `json:"unitAuthority,omitempty"`
 	Workspace         ScanWorkspace              `json:"workspace,omitempty"`
 	OfflineSeal       *ScanSessionOfflineSeal    `json:"offlineSeal,omitempty"`
 	Principal         string                     `json:"principal"`
@@ -23688,6 +23691,21 @@ type ScanSessionTemplatesItemActionsItem struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
 	Kind  string `json:"kind"`
+}
+
+type ScanSessionUnitAuthority struct {
+	OrgID             string `json:"orgId"`
+	Mode              string `json:"mode"`
+	ScopeID           string `json:"scopeId"`
+	ScannerID         string `json:"scannerId"`
+	SessionID         string `json:"sessionId"`
+	StaffID           string `json:"staffId"`
+	StaffGeneration   int64  `json:"staffGeneration"`
+	ScannerGeneration int64  `json:"scannerGeneration"`
+	ConfigGeneration  int64  `json:"configGeneration"`
+	SessionGeneration int64  `json:"sessionGeneration"`
+	EventGeneration   int64  `json:"eventGeneration"`
+	IssuerKey         string `json:"issuerKey"`
 }
 
 type ScanSetupAnswer = any

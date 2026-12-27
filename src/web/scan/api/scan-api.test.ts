@@ -276,6 +276,8 @@ describe('createScanApi', () => {
         'preflightPresentation',
         'profilePreflight',
         'profileCustomer',
+        'reserveUnit',
+        'closeUnit',
         'profileView',
         'profileOutcome',
         'redeemPresentation',

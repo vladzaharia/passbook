@@ -50,6 +50,8 @@ export async function checkStep(
       updates: policy.updates,
       durationSeconds: policy.durationSeconds,
       retention: policy.retention,
+      ...(policy.necessity ? { necessity: policy.necessity } : {}),
+      ...(policy.alternative ? { alternative: policy.alternative } : {}),
       ...(policy.ageThreshold === undefined ? {} : { ageThreshold: policy.ageThreshold }),
     },
   };

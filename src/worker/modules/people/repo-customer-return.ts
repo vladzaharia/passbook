@@ -9,6 +9,8 @@ export function privateReturn(db: D1Database, session: SessionAuth, hash: string
     attemptId: string;
     requestId: string;
     revision: number;
+    passId: string;
+    templateName: string;
     device: string;
     site: string;
     expiresAt: number;
@@ -16,7 +18,7 @@ export function privateReturn(db: D1Database, session: SessionAuth, hash: string
   }>(
     db,
     `SELECT a.id AS attemptId,a.request_id AS requestId,h.request_revision AS revision,
-   s.name AS device,ss.name AS site,a.expires_at AS expiresAt,
+   p.id AS passId,template.name AS templateName,s.name AS device,ss.name AS site,a.expires_at AS expiresAt,
    EXISTS(SELECT 1 FROM profile_decisions done WHERE done.return_attempt=h.id) AS decided
  FROM profile_customer_returns h JOIN profile_review_attempts a ON a.id=h.id AND a.request_id=h.request_id
  JOIN profile_relationships r ON r.id=a.relationship_id AND r.ended_at IS NULL
@@ -30,6 +32,7 @@ export function privateReturn(db: D1Database, session: SessionAuth, hash: string
  JOIN scanning_sessions ss ON ss.id=d.session_id AND ss.config_epoch=h.session_epoch AND ss.status='active'
  JOIN passes p ON p.id=h.pass_id AND p.credential_generation=a.credential_generation
    AND p.owner_generation=a.owner_generation AND p.lifecycle_generation=a.lifecycle_generation
+ JOIN templates template ON template.id=p.template_id
  JOIN pass_profile_policy_epochs ep ON ep.pass_id=p.id AND ep.epoch=a.policy_epoch
  WHERE h.locator_hash=? AND h.mode='test' AND a.state='waiting' AND a.expires_at>?
   AND (h.staff_id IS NULL OR EXISTS(SELECT 1 FROM scan_staff st WHERE st.id=h.staff_id AND st.auth_epoch=h.staff_epoch))

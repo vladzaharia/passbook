@@ -4920,5 +4920,65 @@
     "method": "receipt",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.getMeProfileSharingByIdDeskReset": {
+    "resource": "me.profileSharing",
+    "method": "previewReset",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskReset": {
+    "resource": "me.profileSharing",
+    "method": "approveReset",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingVisitDecision": {
+    "resource": "me.profileSharing",
+    "method": "decideVisit",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingVisitPreview": {
+    "resource": "me.profileSharing",
+    "method": "previewVisit",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileChecksByIdCustomer": {
+    "resource": "scan.profileChecks",
+    "method": "customer",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetOutcome": {
+    "resource": "scan.profileDesk",
+    "method": "resetOutcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetView": {
+    "resource": "scan.profileDesk",
+    "method": "resetView",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResolve": {
+    "resource": "scan.profileDesk",
+    "method": "resolve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanUnitAllocations": {
+    "resource": "scan.unitAllocations",
+    "method": "reserve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanUnitAllocationsClose": {
+    "resource": "scan.unitAllocations",
+    "method": "close",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

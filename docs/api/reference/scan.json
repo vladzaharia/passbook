@@ -866,6 +866,20 @@
       "code": "7K3M9QX2TA"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-2f6ec764222e",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "Bdc5cc934722c87afc44297c69e26c0081a1bcb5d8c9eaf9b4f3f2e3cd2761d566b015570feed34da1ce7fA"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -1253,24 +1267,25 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.getScanSession": {
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-50cbbc8a5255",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "Bfcabc8e336338c6125436f2b8b092c466b74b768390ae2e22a40ce9e7155a1dbd8afebe413a671a1c723eA"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -1658,20 +1673,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.getScanStaff": {
@@ -1697,6 +1699,20 @@
       "pin": "762787"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-035bbaa74595",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "Bfac02d97c1d01df244656b1ab3a5a554a322a25cfbd3a5fbd2367242bcbf957581dce7fcefad97c8535acA"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -2084,24 +2100,25 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-108d25dad527",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.deleteScanStaff": {
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-91c5ed2650ba",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "B0615d97c9d50a7e4f818eceab35d10e4928c7f47bfa32ae5e3404717f1c9849d855365fbf5a25c56256aeA"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -2489,26 +2506,27 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-98524b531238",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.postScanStaffPin": {
     "response": {
       "pin": "221349",
       "session": {
+        "unitAuthority": {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "mode": "test",
+          "scopeId": "0193a1b2-7c00-7000-8000-be73b8eadbe2",
+          "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+          "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "staffGeneration": 3,
+          "scannerGeneration": 6,
+          "configGeneration": 9,
+          "sessionGeneration": 12,
+          "eventGeneration": 15,
+          "issuerKey": "B535d16afcff649e181f9faad503a17c010afe8bc502032dfb05206eaa42ffea7a81b1f45b34913ddffc31A"
+        },
         "workspace": {
           "session": {
             "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -2896,20 +2914,7 @@
           "nfc": false,
           "externalReaders": false
         },
-        "screenInfo": {},
-        "linked": [
-          {
-            "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
-            "name": "Front door",
-            "role": "scanner",
-            "online": false,
-            "lastScan": {
-              "verdict": "ok",
-              "reason": null,
-              "at": 1795570500000
-            }
-          }
-        ]
+        "screenInfo": {}
       }
     }
   },
@@ -5245,6 +5250,20 @@
       "pin": "440125"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-0de259078c15",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "B80efe9e6d82eb67ca0c4bf2cf4fc4c38c70f2d4bc190d9feef702f7bb1bf4651c6840870cb1385097eb60A"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -5632,20 +5651,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6310,6 +6316,20 @@
       }
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-b35eb4dcdd22",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "Be44cfe5559bee6acabfb85342486980f0b6ec4f82b9d4339c1ebabc48e0c8aaac88a99975b8d3b34fa83bA"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -6697,20 +6717,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6719,6 +6726,20 @@
       "pin": "176784"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-ec524335e29e",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "B4a7307e6c6099a16fe34ea40171cd4ebbff3c75112dba15ffc392058bce815bd332ab0a66c79f242a6a86A"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -7106,20 +7127,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7127,6 +7135,20 @@
       "pin": "835601"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-7683ec495509",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "B717f64b5b8dcdfb3c60d10aaba7197017d2e5df6358cbcd174037061ebb6d53c22309b37b781705930c84A"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -7514,20 +7536,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
-          "name": "Front door",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scan.postScanApprovalsOverride": {
@@ -7871,7 +7880,8 @@
         "doneCount": 16,
         "requestedByName": "Sam Rivera",
         "expiresAt": 1798790399999,
-        "takeOver": false
+        "takeOver": false,
+        "compact": true
       }
     }
   },
@@ -7889,7 +7899,8 @@
       "doneCount": 16,
       "requestedByName": "Sam Rivera",
       "expiresAt": 1798790399999,
-      "takeOver": false
+      "takeOver": false,
+      "compact": true
     }
   },
   "scan.postScanTagJobsByIdCancel": {
@@ -7906,7 +7917,8 @@
       "doneCount": 16,
       "requestedByName": "Sam Rivera",
       "expiresAt": 1798790399999,
-      "takeOver": false
+      "takeOver": false,
+      "compact": true
     }
   },
   "scan.getScanTagsWritesByIdHold": {
@@ -7955,7 +7967,8 @@
         "uidRandom": false,
         "tech": "a",
         "source": "native"
-      }
+      },
+      "compact": true
     },
     "response": {
       "linked": true,
@@ -8313,7 +8326,9 @@
           "output": "full_name",
           "value": "Day pass"
         }
-      ]
+      ],
+      "nameChanged": true,
+      "earlierPortraits": ["earlierPortrait"]
     }
   },
   "scan.postScanProfileChecks": {
@@ -8763,6 +8778,122 @@
           "refused": null
         }
       }
+    }
+  },
+  "scan.postScanUnitAllocations": {
+    "request": {
+      "ticketId": "0193a1b2-7c00-7000-8000-0061aa6dba36",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "readerKey": "Bc1298f796327538e5947e012feacbd36ad688810b44ae289886fda732810eb46770206d02f47fb6041183A",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "manifest": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-3052b720af6f",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "B90dc3a19d2dc01e9fc217ef15029bf5bf78eb953c17f0d338158697f66897f5cba611ac7bbf139690c3feA",
+        "id": "0193a1b2-7c00-7000-8000-a00045a2a082",
+        "generation": 18,
+        "policyDigest": "be40d035145df5275c2b7080d5e55849283cb461d05eeed0cdf9e4e4279c167f",
+        "readerKey": "B753c2d7d1a109cd59e371003afd59b150eac74aefbbc3aca5fa4be22b1353dc7c02fa1cd15dafb0cf2507A",
+        "unitDigest": "130a21388654c3848efa64349bc1602f913f8fe0a09fd4e1d6d2ec8016ba1161",
+        "issuedAt": 1795570500000,
+        "expiresAt": 1798790399999,
+        "action": "check_in",
+        "quantity": 1,
+        "source": "camera"
+      },
+      "signature": "d7bb81158f9bf6f731c05e1ad761e6a186228063df8a84f1a424694f9473f0b4f528e03c7c4cbe5218a569e1aa7433085a2e038c14b424661324ffb3beda427f"
+    }
+  },
+  "scan.postScanUnitAllocationsClose": {
+    "request": {
+      "allocationId": "0193a1b2-7c00-7000-8000-0a7da6390e21",
+      "generation": 3,
+      "sequence": 1,
+      "frozenAt": 1795570500000,
+      "receipt": {
+        "allocationId": "0193a1b2-7c00-7000-8000-e8c0c65ca11e",
+        "generation": 3,
+        "sequence": 1,
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "at": 1795570500000,
+        "unitDigest": "098c7eed081038eea1ed288010d46e40147a3bb2cfb388de644bf5429d6e4e46",
+        "signature": "6272c753852cde2020d25a6679076e170ac4395bd0abdef0c7d56313ed25d0cfd9dcb3df9dfd1f52516c3e8f6c5f9f3de163faaa2c2b7cefef6c167fe4e4fff9"
+      },
+      "signature": "5be87e20b6ef82e9a5a7afe2bec62b3c55279c918d0c3534a2590b2549c88e0e22376f2c9fa16d3f3563121494674982592c131a88f9ee19636623acb6c68f0c"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "spent": false,
+      "replay": false
+    }
+  },
+  "scan.postScanProfileChecksByIdCustomer": {
+    "request": {
+      "operation": "handoff",
+      "termsDigest": "demo-token-northwind-0111a1832f0665bf862d26"
+    },
+    "response": {
+      "step": "stopped"
+    }
+  },
+  "scan.postScanProfileDeskResolve": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-7d7365dd298e",
+      "presentationId": "0193a1b2-7c00-7000-8000-03cc989d5cf3",
+      "expectedRevision": 3,
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "choice": {
+        "action": "reset",
+        "reason": "reconsider"
+      }
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-7d7365dd298e",
+      "revision": 3,
+      "step": "reopen",
+      "invitationId": "0193a1b2-7c00-7000-8000-436a6b4f0e30"
+    }
+  },
+  "scan.postScanProfileDeskResetView": {
+    "request": {
+      "invitationId": "0193a1b2-7c00-7000-8000-65122da3214b"
+    },
+    "response": {
+      "step": "display",
+      "receiptId": "0193a1b2-7c00-7000-8000-d3a37f9dea3a",
+      "expiresAt": 1798790399999,
+      "use": "once",
+      "outputs": [
+        {
+          "output": "full_name",
+          "value": "Day pass"
+        }
+      ],
+      "nameChanged": true,
+      "earlierPortraits": ["earlierPortrait"]
+    }
+  },
+  "scan.postScanProfileDeskResetOutcome": {
+    "request": {
+      "invitationId": "0193a1b2-7c00-7000-8000-adcd4995091d",
+      "receiptId": "0193a1b2-7c00-7000-8000-7b9347b55a87",
+      "outcome": "matched",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "step": "continue",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091"
     }
   }
 }

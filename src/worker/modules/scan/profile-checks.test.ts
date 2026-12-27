@@ -65,6 +65,7 @@ describe('private scan review', () => {
       clientTs: kit.clock.now(),
     });
     expect(action.status).toBe(409);
+    expect(await action.json()).toMatchObject({ code: 'SCAN_PASS_CHANGED' });
     expect(
       await first(db, 'SELECT id FROM scans WHERE actor_key=?', [`s:${scanner.id}`]),
     ).toBeNull();

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlainLineSchema, TimestampSchema } from './common.ts';
+import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { ProfileDecisionInputSchema, ProfileDecisionNoticeSchema } from './profile-decision.ts';
 
 const opaque = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
@@ -16,6 +16,8 @@ export const CustomerReviewResultSchema = z.discriminatedUnion('step', [
 export type CustomerReviewResult = z.infer<typeof CustomerReviewResultSchema>;
 export const CustomerReturnSchema = z.strictObject({ locator: opaque });
 export const CustomerVisitNoticeSchema = z.strictObject({
+  passId: IdSchema,
+  templateName: PlainLineSchema(200),
   device: PlainLineSchema(120),
   site: PlainLineSchema(120),
   expiresAt: TimestampSchema,

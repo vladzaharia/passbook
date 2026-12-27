@@ -20113,6 +20113,7 @@ export type ScanRoster = {
           epoch: number;
         };
         purpose: "admission";
+        standalone?: true;
         scannerId: string;
         generation: number;
         scopeKey: string;
@@ -20176,6 +20177,7 @@ export type ScanRoster = {
               purpose: "admission" | "eligibility";
               action: string;
               rosterRequired: boolean;
+              exposureCap?: number;
               risk: "repeatable" | "staffed";
               minimumProof: "record" | "record-and-sun";
               validFrom: number;
@@ -20206,6 +20208,20 @@ export type ScanRoster = {
 };
 
 export type ScanSession = {
+  unitAuthority?: {
+    orgId: string;
+    mode: "test";
+    scopeId: string;
+    scannerId: string;
+    sessionId: string;
+    staffId: string;
+    staffGeneration: number;
+    scannerGeneration: number;
+    configGeneration: number;
+    sessionGeneration: number;
+    eventGeneration: number;
+    issuerKey: string;
+  };
   workspace?: ScanWorkspace;
   offlineSeal?: {
     kid: string;

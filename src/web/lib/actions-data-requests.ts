@@ -18,6 +18,8 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 /** The life of a holder's data request, and of a request to join PassBook (the same queue shape). */
 export const DATA_REQUEST_ACTIONS = {
   ...ACCESS_REQUEST_ACTIONS,
+  'profile.reset_approved': a('Sharing reset approved', ShieldCheck, 'success'),
+  'profile.reset_viewed': a('Sharing reset reviewed', UserCheck, 'info'),
   'pass.profile_policy_attach': a('Sharing policy attached', ShieldCheck, 'info'),
   'scan.profile_desk.cancelled': a('Sharing review cancelled', Undo2, 'neutral'),
   'scan.profile_desk.opened': a('Sharing review opened', UserCheck, 'info'),

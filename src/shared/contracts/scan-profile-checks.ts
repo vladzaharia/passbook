@@ -48,6 +48,8 @@ export const ProfileReviewSchema = z.strictObject({
   updates: z.enum(['reauthorize', 'follow_updates']),
   durationSeconds: z.number().int().positive().max(31536000),
   retention: PlainLineSchema(240),
+  necessity: PlainLineSchema(240).optional(),
+  alternative: PlainLineSchema(240).optional(),
   ageThreshold: z.number().int().min(0).max(120).optional(),
   expiresAt: TimestampSchema,
 });

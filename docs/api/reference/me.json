@@ -956,5 +956,119 @@
       "ok": true,
       "expiresAt": 1798790399999
     }
+  },
+  "me.postMeProfileSharingVisitPreview": {
+    "request": {
+      "locator": "demo-token-northwind-cfd7cda1554800b6043af0"
+    },
+    "response": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Weekend pass",
+      "device": "West entrance",
+      "site": "Northwind Ice Arena",
+      "expiresAt": 1796083200000,
+      "notice": {
+        "requestId": "0193a1b2-7c00-7000-8000-aa19d3db6591",
+        "state": "pending",
+        "revision": 1,
+        "required": true,
+        "deskRequired": false,
+        "askAt": "first_scan",
+        "policy": {
+          "policyId": "rink-entry",
+          "version": 1,
+          "familyId": "rink-check-in",
+          "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "recipient": "Northwind Ice Arena",
+          "audienceId": "front-desk",
+          "audience": "Front desk",
+          "action": "check_in",
+          "beneficiary": "pass_beneficiary",
+          "assurance": "self",
+          "use": "once",
+          "channel": "staff_view",
+          "durationSeconds": 300,
+          "history": "none",
+          "retention": "Until checkout",
+          "updates": "reauthorize",
+          "alternative": "Show ID at the desk",
+          "allowedAskAt": ["when_added", "first_scan"],
+          "purpose": "day_pass_eligibility",
+          "outputs": ["full_name"],
+          "allowedRequired": [true]
+        },
+        "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+        "fields": [
+          {
+            "output": "full_name",
+            "available": true,
+            "assurance": "self"
+          }
+        ]
+      }
+    }
+  },
+  "me.postMeProfileSharingVisitDecision": {
+    "request": {
+      "operation": "accept",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "locator": "demo-token-northwind-3356537afc1583a5ce1ca3"
+    },
+    "response": {
+      "decisionId": "0193a1b2-7c00-7000-8000-88635f0c3238",
+      "requestId": "0193a1b2-7c00-7000-8000-1e18536393c4",
+      "state": "approved",
+      "revision": 3
+    }
+  },
+  "me.getMeProfileSharingByIdDeskReset": {
+    "response": {
+      "invitationId": "0193a1b2-7c00-7000-8000-28cd653cbaa4",
+      "expiresAt": 1796083200000,
+      "revision": 2,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfileSharingByIdDeskReset": {
+    "request": {
+      "invitationId": "0193a1b2-7c00-7000-8000-714e5a1f0132",
+      "expectedRevision": 2,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "approvalId": "0193a1b2-7c00-7000-8000-738f61dee652",
+      "expiresAt": 1798790399999
+    }
   }
 }

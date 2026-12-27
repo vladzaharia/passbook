@@ -1,4 +1,5 @@
 import { type Allowed, meta, once, typed } from './openapi-secret-allowlist.ts';
+import { PROFILE_METADATA } from './openapi-secret-allowlist-profiles.ts';
 
 const SESSION_OPS = [
   'scan.deleteScanStaff',
@@ -45,31 +46,7 @@ const CONFIG_KEY_LIST_OPS = [
 ];
 
 export const PUBLIC: readonly Allowed[] = [
-  meta('postalCode', 'postal address field visible to its owner or via the approved staff view', {
-    at: ['address', 'mailingAddress'],
-    ops: ['me.getMeProfile', 'me.getMeDataRequestsProfileExport'],
-  }),
-  meta('postalCode', 'the address in an expressly authorized private staff display', {
-    at: ['value'],
-    ops: ['scan.postScanProfileChecksByIdView'],
-  }),
-  meta('scopeKey', 'the scanner session and credential revision stamps for this roster', {
-    at: ['manifest'],
-    ops: ['scan.getScanRoster'],
-  }),
-  meta('signingKey', 'public verification key and algorithm for checking the roster signature', {
-    at: ['anchor'],
-    types: ['object'],
-    ops: ['scan.getScanRoster'],
-  }),
-  meta('operationKey', 'public operation UUID for party selection, never an authorization', {
-    at: [''],
-    ops: ['me.getMeAdmissionPreselections'],
-  }),
-  meta('idempotencyKey', 'retry UUID matching the submitted visit', {
-    at: [''],
-    ops: ['scan.postScanPartiesReview', 'scan.postScanPresentationsIntent'],
-  }),
+  ...PROFILE_METADATA,
   // Sessions, receipts, public values and descriptors.
   once(
     'csrfToken',

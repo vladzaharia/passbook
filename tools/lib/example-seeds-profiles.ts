@@ -87,7 +87,43 @@ const event = 'Public skating';
 const idempotencyKey = IDS.idem;
 const actionId = 'check_in';
 const expiresAt = validity.validUntil;
+const fields = [{ output: 'full_name', available: true, assurance: 'self' }];
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'me.postMeProfileSharingVisitPreview response': {
+    device,
+    site: 'Northwind Ice Arena',
+    passId: IDS.pass,
+    templateName: 'Weekend pass',
+    expiresAt,
+    notice: {
+      deskRequired: false,
+      policy,
+      noticeDigest,
+      state: 'pending',
+      required: true,
+      askAt: 'first_scan',
+      revision: 1,
+      fields,
+    },
+  },
+  'me.postMeProfileSharingVisitDecision request': {
+    operation: 'accept',
+    expectedRevision: 1,
+    noticeDigest,
+  },
+  'me.getMeProfileSharingByIdDeskReset response': {
+    expiresAt,
+    noticeDigest,
+    policy,
+    fields,
+    revision: 2,
+  },
+  'me.postMeProfileSharingByIdDeskReset request': { expectedRevision: 2, noticeDigest },
+  'scan.postScanUnitAllocationsClose request': {
+    sequence: 1,
+    receipt: { operationKey: idempotencyKey, sequence: 1 },
+  },
+  'scan.postScanProfileDeskResetOutcome response': { continuation: IDS.session },
   'me.getMeAdmissionPreselections response': [
     { ...selectionKey, event, device, title: 'Season membership', maxGuests: 2 },
   ],

@@ -192,6 +192,16 @@ GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history orgSso:undecided
 ALL /api/v1/me/profile/sharing/*
+POST /api/v1/me/profile/sharing/visit/preview
+POST /api/v1/me/profile/sharing/visit/preview
+POST /api/v1/me/profile/sharing/visit/preview
+POST /api/v1/me/profile/sharing/visit/preview
+POST /api/v1/me/profile/sharing/visit/preview orgSso:undecided
+POST /api/v1/me/profile/sharing/visit/decision
+POST /api/v1/me/profile/sharing/visit/decision
+POST /api/v1/me/profile/sharing/visit/decision
+POST /api/v1/me/profile/sharing/visit/decision
+POST /api/v1/me/profile/sharing/visit/decision orgSso:undecided
 GET /api/v1/me/profile/sharing
 GET /api/v1/me/profile/sharing
 GET /api/v1/me/profile/sharing
@@ -219,6 +229,16 @@ POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize orgSso:undecided
+GET /api/v1/me/profile/sharing/:id/desk-reset
+GET /api/v1/me/profile/sharing/:id/desk-reset
+GET /api/v1/me/profile/sharing/:id/desk-reset
+GET /api/v1/me/profile/sharing/:id/desk-reset orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/desk-reset
+POST /api/v1/me/profile/sharing/:id/desk-reset
+POST /api/v1/me/profile/sharing/:id/desk-reset
+POST /api/v1/me/profile/sharing/:id/desk-reset
+POST /api/v1/me/profile/sharing/:id/desk-reset
+POST /api/v1/me/profile/sharing/:id/desk-reset orgSso:undecided
 ALL /api/v1/me/*
 ALL /api/v1/me/*
 ALL /api/v1/me/*
@@ -2993,10 +3013,13 @@ ALL /api/v1/scan/staff/step-up
 ALL /api/v1/scan/staff/extend
 ALL /api/v1/scan/presentations
 ALL /api/v1/scan/presentations/*
+ALL /api/v1/scan/unit-allocations
+ALL /api/v1/scan/unit-allocations/close
 ALL /api/v1/scan/parties
 ALL /api/v1/scan/parties/review
 ALL /api/v1/scan/profile-checks
 ALL /api/v1/scan/profile-desk/*
+ALL /api/v1/scan/profile-checks/:id/customer
 ALL /api/v1/scan/profile-checks/:id/view
 ALL /api/v1/scan/profile-checks/:id/outcome
 ALL /api/v1/scan/actions
@@ -3335,12 +3358,22 @@ GET /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
+POST /api/v1/scan/unit-allocations
+POST /api/v1/scan/unit-allocations
+POST /api/v1/scan/unit-allocations
+POST /api/v1/scan/unit-allocations/close
+POST /api/v1/scan/unit-allocations/close
+POST /api/v1/scan/unit-allocations/close
 POST /api/v1/scan/parties/review
 POST /api/v1/scan/parties/review
 POST /api/v1/scan/parties/review
 POST /api/v1/scan/parties
 POST /api/v1/scan/parties
 POST /api/v1/scan/parties
+POST /api/v1/scan/profile-checks/:id/customer
+POST /api/v1/scan/profile-checks/:id/customer
+POST /api/v1/scan/profile-checks/:id/customer
+POST /api/v1/scan/profile-checks/:id/customer
 POST /api/v1/scan/profile-checks/:id/view
 POST /api/v1/scan/profile-checks/:id/view
 POST /api/v1/scan/profile-checks/:id/view
@@ -3367,6 +3400,15 @@ POST /api/v1/scan/profile-desk/receipt
 POST /api/v1/scan/profile-desk/challenge/cancel
 POST /api/v1/scan/profile-desk/challenge/cancel
 POST /api/v1/scan/profile-desk/challenge/cancel
+POST /api/v1/scan/profile-desk/resolve
+POST /api/v1/scan/profile-desk/resolve
+POST /api/v1/scan/profile-desk/resolve
+POST /api/v1/scan/profile-desk/reset-view
+POST /api/v1/scan/profile-desk/reset-view
+POST /api/v1/scan/profile-desk/reset-view
+POST /api/v1/scan/profile-desk/reset-outcome
+POST /api/v1/scan/profile-desk/reset-outcome
+POST /api/v1/scan/profile-desk/reset-outcome
 POST /api/v1/scan/presentations/shared
 POST /api/v1/scan/presentations/shared
 POST /api/v1/scan/presentations/shared

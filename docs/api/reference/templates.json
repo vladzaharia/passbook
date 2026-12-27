@@ -3442,7 +3442,8 @@
           "outputs": ["full_name"],
           "allowedRequired": [true]
         }
-      ]
+      ],
+      "nextCursor": "c1.4812"
     }
   },
   "templates.postTemplatesProfilePolicies": {
