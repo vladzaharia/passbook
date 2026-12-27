@@ -300,3 +300,115 @@ it.each(['accept', 'decline'])(
     });
   },
 );
+
+it('issues an account-bound preview code and revokes its current accepted revision', async () => {
+  const invitation = 'A'.repeat(43);
+  const writes: { path: string; body: unknown }[] = [];
+  let grant: Record<string, unknown> | undefined;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input), 'https://wallet.test').pathname;
+      if (init?.method === 'POST') {
+        const body = JSON.parse(String(init.body));
+        writes.push({ path, body });
+        if (path.endsWith('/revoke')) {
+          grant = undefined;
+          return reply({ ok: true });
+        }
+        const result = {
+          requestId: 'request',
+          action: 'preview',
+          id: 'right',
+          revision: 1,
+          expiresAt: body.expiresAt,
+          invitation,
+        };
+        const { invitation: _ignored, ...sensitiveFree } = result;
+        grant = { ...sensitiveFree, revision: 2, accepted: true };
+        return reply(result);
+      }
+      return path.endsWith('/request')
+        ? reply({ ...notice, delegations: grant ? [grant] : [] })
+        : reply({ items: [item], nextCursor: null });
+    }),
+  );
+  const user = userEvent.setup();
+  const { session } = mount();
+  await user.click(await screen.findByRole('button', { name: 'Review' }));
+  await user.click(await screen.findByRole('button', { name: 'Delegate' }));
+  await user.click(await screen.findByRole('button', { name: 'Create invitation' }));
+  expect(await screen.findByText(`pass.${invitation}`)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Close invitation' }));
+  await user.click(await screen.findByRole('button', { name: 'Revoke' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull());
+  expect(screen.queryByText(`pass.${invitation}`)).toBeNull();
+  expect(writes).toEqual([
+    {
+      path: '/api/v1/me/profile/passes/pass/delegations',
+      body: {
+        expectedUserId: session.user.id,
+        requestId: 'request',
+        action: 'preview',
+        expiresAt: expect.any(Number),
+      },
+    },
+    {
+      path: '/api/v1/me/profile/passes/pass/delegations/right/revoke',
+      body: {
+        expectedUserId: session.user.id,
+        revision: 2,
+      },
+    },
+  ]);
+});
+
+it('opens only the redeemed preview without acquiring a listing or another decision right', async () => {
+  const invitation = 'B'.repeat(43);
+  const writes: unknown[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input), 'https://wallet.test').pathname;
+      if (init?.method === 'POST') {
+        writes.push({ path, body: JSON.parse(String(init.body)) });
+        return reply({
+          requestId: 'request',
+          action: 'preview',
+          id: 'right',
+          revision: 2,
+          expiresAt: Date.now() + 60000,
+        });
+      }
+      return path.endsWith('/request')
+        ? reply({ ...item, delegation: 'preview' })
+        : reply({ items: [], nextCursor: null });
+    }),
+  );
+  const user = userEvent.setup();
+  const { session } = mount();
+  await user.click(await screen.findByRole('button', { name: 'Use invitation' }));
+  const submit = screen.getByRole('button', { name: 'Accept invitation' });
+  expect(submit).toBeDisabled();
+  await user.type(
+    screen.getByRole('textbox', { name: 'Sharing invitation code' }),
+    `pass.${invitation}`,
+  );
+  await user.click(submit);
+  expect(await screen.findByText('Day ticket · PASS')).toBeVisible();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Delegate|Allow|Decline|Withdraw|Change Test profile/ }),
+  ).toBeNull();
+  expect(writes).toEqual([
+    {
+      path: '/api/v1/me/profile/passes/pass/delegations/accept',
+      body: {
+        expectedUserId: session.user.id,
+        invitation,
+      },
+    },
+  ]);
+  await user.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText('Day ticket · PASS')).toBeNull();
+});

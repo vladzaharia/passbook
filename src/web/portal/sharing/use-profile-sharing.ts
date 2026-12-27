@@ -76,7 +76,7 @@ export function useProfileSharing(userId: string, passId?: string) {
       retry.current = null;
     };
   }, [refresh]);
-  async function review(id: string) {
+  async function review(id: string, redeemedPass?: string) {
     if (!current()) return;
     pending.current?.abort();
     const run = new AbortController();
@@ -96,8 +96,10 @@ export function useProfileSharing(userId: string, passId?: string) {
         if (
           value.requestId !== id ||
           ('delegation' in value
-            ? selected?.delegation !== 'preview' || value.passId !== selected.passId
-            : selected?.delegation)
+            ? redeemedPass
+              ? value.passId !== redeemedPass
+              : selected?.delegation !== 'preview' || value.passId !== selected.passId
+            : redeemedPass || selected?.delegation)
         )
           throw new Error('Different sharing request');
         setNotice(value);
@@ -107,7 +109,7 @@ export function useProfileSharing(userId: string, passId?: string) {
         !run.signal.aborted &&
         current() &&
         view.state === 'ready' &&
-        view.items.some((item) => item.requestId === id && item.delegation)
+        (redeemedPass || view.items.some((item) => item.requestId === id && item.delegation))
       )
         await refresh();
       throw error;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { DelegationAction } from '@/shared/contracts/person-delegations.ts';
 import type { ProfileDecisionInput } from '@/shared/contracts/profile-decision.ts';
 import type { ProfileSharingItem } from '@/shared/contracts/profile-sharing-inbox.ts';
 import { isApiError } from '../../lib/errors.ts';
@@ -15,6 +16,7 @@ import {
   SkeletonRows,
   toast,
 } from '../../ui/index.ts';
+import { ManageDelegations, UseInvitation } from './delegations.tsx';
 import { DeskHandoff } from './desk-handoff.tsx';
 import { assuranceRank, passLabel, purpose, SharingTerms } from './sharing-terms.tsx';
 import { useProfileSharing } from './use-profile-sharing.ts';
@@ -50,24 +52,21 @@ export function Sharing({
     return <QueryFailed subject="Sharing" error={view.error} onRetry={() => refresh()} compact />;
   const decision = notice && !('delegation' in notice) ? notice : null;
   const delegated = notice && 'delegation' in notice ? notice.decision : undefined;
-  const reviewed = notice
-    ? view.items.find((item) => item.requestId === notice.requestId)
-    : undefined;
-  if (!view.items.length && embedded)
-    return (
-      <CardBody>
-        <p className="text-sm text-fg-muted">No sharing requests</p>
-      </CardBody>
-    );
-  if (!view.items.length)
-    return passId ? null : (
-      <Card>
-        <CardHeader title="Test sharing" />
-        <CardBody>
-          <p className="text-sm text-fg-muted">No sharing requests</p>
-        </CardBody>
-      </Card>
-    );
+  const reviewed =
+    notice && 'delegation' in notice
+      ? notice
+      : view.items.find((item) => item.requestId === notice?.requestId);
+  if (!view.items.length && passId) return null;
+  async function redeemed(requestId: string, scopedPass: string, action: DelegationAction) {
+    if (action === 'list') return refresh();
+    // A preview is separate from a listing. A direct review stays within the redeemed request.
+    try {
+      await review(requestId, scopedPass);
+    } catch (error) {
+      if (!isApiError(error) || error.status !== 404 || action === 'preview') throw error;
+      if (current()) toast.success('Invitation accepted');
+    }
+  }
   const open = async (id: string) => {
     setOpening(id);
     try {
@@ -125,6 +124,10 @@ export function Sharing({
   };
   const content = (
     <CardBody>
+      {!passId ? <UseInvitation userId={userId} current={current} onRedeem={redeemed} /> : null}
+      {!view.items.length && !notice ? (
+        <p className="text-sm text-fg-muted">No sharing requests</p>
+      ) : null}
       <ListRows label="Sharing requests">
         {view.items.map((item) => (
           <ListRow
@@ -194,6 +197,20 @@ export function Sharing({
           ) : null}
           {decision ? (
             <>
+              {reviewed ? (
+                <ManageDelegations
+                  key={decision.requestId}
+                  userId={userId}
+                  current={current}
+                  passId={reviewed.passId}
+                  requestId={decision.requestId}
+                  grants={decision.delegations ?? []}
+                  canInvite={
+                    !decision.deskRequired && ['pending', 'upcoming'].includes(decision.state)
+                  }
+                  reload={() => open(decision.requestId)}
+                />
+              ) : null}
               {decision.sample && !decision.deskRequired ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span role="status">
