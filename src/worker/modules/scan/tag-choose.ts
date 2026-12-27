@@ -64,6 +64,9 @@ export async function chooseTagPass(
       passId: chosen.pass.id,
       ownerGeneration: chosen.pass.ownerGeneration,
       selectionRevision: tag.binding.revision,
+      tagRef: tag.ref,
+      system: tag.system,
+      expiresAt: tag.binding.expiresAt,
       assurance: assuranceOfSystem(tag.system),
       type: tag.type,
       confirm: doorConfirm(

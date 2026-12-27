@@ -12,6 +12,7 @@ import { tagSelectionRevision } from './repo-tag-selection.ts';
 export interface TagState {
   id: string;
   system: TagSystemId;
+  ref: string;
   status: string;
   hint: string;
   lostAt: number | null;
@@ -54,7 +55,7 @@ function tagPassIds(orgId: string, mode: Mode, ref: string): { sql: string; para
 export const tagStateStmt = (db: D1Database, orgId: string, mode: Mode, ref: string) =>
   stmt(
     db,
-    `SELECT t.id, t.system, t.status, t.hint, t.lost_at, b.id AS binding_id, b.scope, b.pass_id, b.user_id,
+    `SELECT t.id, t.tag_ref AS ref, t.system, t.status, t.hint, t.lost_at, b.id AS binding_id, b.scope, b.pass_id, b.user_id,
       CASE WHEN b.scope = 'user' THEN ${tagSelectionRevision('t', 'b')} END AS selection_revision,
       b.expires_at, (SELECT u.status FROM users u WHERE u.id = b.user_id) AS user_status,
       y.id AS type_id, y.name AS type_name, y.use AS type_use, y.confirm AS type_confirm,
@@ -115,6 +116,7 @@ export const overriddenPassStmt = (db: D1Database, orgId: string, mode: Mode, sc
 interface RawTag {
   id: string;
   system: TagSystemId;
+  ref: string;
   status: string;
   hint: string;
   lost_at: number | null;
@@ -139,6 +141,7 @@ export function tagStateOf(result: D1Result | undefined): TagState | null {
   return {
     id: row.id,
     system: row.system,
+    ref: row.ref,
     status: row.status,
     hint: row.hint,
     lostAt: row.lost_at,
@@ -193,7 +196,7 @@ export const passIdsOf = (result: D1Result | undefined): Set<string> =>
  * active and not lost, the binding active, and the pass is the bound pass or one the bound user still owns
  * in the tag's org and mode with an active account. A transfer or a lost report racing the scan refuses it.
  */
-export function tagBindingCheck(tag: ScanTagAuthority): Check {
+export function tagBindingCheck(tag: ScanTagAuthority, now: number): Check {
   return {
     reason: 'lineage',
     ok: (b, scope) =>
@@ -201,6 +204,9 @@ export function tagBindingCheck(tag: ScanTagAuthority): Check {
         JOIN passes tp ON tp.id = ${b.bind(tag.passId)}
         WHERE tb.id = ${b.bind(tag.bindingId)} AND tb.tag_id = ${b.bind(tag.tagId)}
           AND tb.ended_at IS NULL AND tb.scope = ${b.bind(tag.scope)}
+          AND tb.expires_at IS ${b.bind(tag.expiresAt)} AND (tb.expires_at IS NULL OR tb.expires_at > ${b.bind(now)})
+          AND t.tag_ref = ${b.bind(tag.tagRef)} AND t.system = ${b.bind(tag.system)}
+          AND t.type_id IS ${b.bind(tag.type?.id ?? null)}
           AND t.status = 'active' AND t.lost_at IS NULL AND ${tenantMatch('nfc_tags', 't', scope)}
           AND tp.org_id = t.org_id AND tp.mode = t.mode AND tp.deleted_at IS NULL
           AND tp.owner_generation = ${b.bind(tag.ownerGeneration)}

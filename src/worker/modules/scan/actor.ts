@@ -172,6 +172,9 @@ export interface ScanTagAuthority {
   passId: string;
   ownerGeneration: number;
   selectionRevision: string | null;
+  tagRef: string;
+  system: 'uid' | 'sun';
+  expiresAt: number | null;
   /** What the tag proves: a template that asks for more refuses it at commit too. */
   assurance: TagAssurance;
   /** The tag's type (null: Standard): the template and its uses are re-checked against it at commit. */

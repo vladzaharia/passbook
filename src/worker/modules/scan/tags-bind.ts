@@ -4,6 +4,7 @@ import type {
   ScanTagBindResultSchema,
   ScanTagWarningSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import {
@@ -269,7 +270,14 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
       pass: { id: pass.id, facts: { pass, credential: {} } },
       credentialRefs: refs.credentialTombstoneRefs,
       approver,
-      checks: [...bindChecks(plan), ...(plan.userId ? [ownerActiveCheck(plan.userId)] : [])],
+      checks: [
+        ...bindChecks(plan),
+        rowIs('passes', pass.id, { owner_generation: pass.ownerGeneration }, 'lineage'),
+        ...(tag
+          ? [rowIs('nfc_tags', tag.id, { tag_ref: ref, system: identity.system }, 'lineage')]
+          : []),
+        ...(plan.userId ? [ownerActiveCheck(plan.userId)] : []),
+      ],
       codes: CODES,
       tables: TABLES,
     });

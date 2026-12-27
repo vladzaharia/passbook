@@ -4,10 +4,11 @@ import { first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { expireBindings } from '../nfc/expiry.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
-import { RACE_TAG_BIND } from './race-tags.ts';
+import { RACE_SCAN_CLAIM, RACE_TAG_BIND } from './race-tags.ts';
 import { TAG_UNDO_MS } from './tags-bind-replay.ts';
 import { addType, clearTypes } from './tags-policy-test-fixtures.ts';
 import { type TagScanFixture, tagScanFixture } from './tags-scan-test-fixtures.ts';
+import { key } from './test-kit.ts';
 
 let f: TagScanFixture;
 beforeAll(async () => {
@@ -84,6 +85,38 @@ describe('user scope', () => {
         moved.pass.id,
       ]),
     ).toBe(0);
+  });
+});
+
+describe('Basic tags at admission', () => {
+  it('refuses a binding that expires between selection and the admission grant', async () => {
+    const typeId = await addType(f, { bindingDays: 1 });
+    const s = await f.desk({ tags: { confirmBasic: 'none' } });
+    const { pass, card } = await f.pass();
+    const tag = f.read();
+    expect((await f.bind(s, { card, tag, typeId })).status).toBe(200);
+    const { result, fired } = await beforeBatch(
+      f.kit.env,
+      RACE_SCAN_CLAIM,
+      async () => {
+        f.kit.clock.advance(24 * 60 * 60 * 1000);
+      },
+      () =>
+        f.kit.post(s.headers, '/actions', {
+          idempotencyKey: key(),
+          actionId: 'auto',
+          clientTs: f.kit.clock.now(),
+          input: { method: 'nfc', tag },
+        }),
+    );
+    expect(fired).toBe(true);
+    if (result.status === 200) expect((await json(result)).kind).not.toBe('ok');
+    expect(
+      await f.count("SELECT COUNT(*) AS n FROM scans WHERE pass_id = ? AND outcome = 'ok'", [
+        pass.id,
+      ]),
+    ).toBe(0);
+    await clearTypes(f);
   });
 });
 

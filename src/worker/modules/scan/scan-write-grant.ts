@@ -97,7 +97,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       }),
       ...(i.pass ? scanPassChecks(i.pass.id, i.pass.facts) : []),
       ...credentialRefChecks(i.credentialRefs),
-      ...(actor.tag ? [tagBindingCheck(actor.tag)] : []),
+      ...(actor.tag ? [tagBindingCheck(actor.tag, i.now)] : []),
       ...(i.checks ?? []),
       ...(i.approver?.approvedFor ? approveAsFences(actor, i.approver.approvedFor, i.now) : []),
       ...(i.approver?.override
