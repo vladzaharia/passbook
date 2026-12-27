@@ -1,12 +1,16 @@
 # How one card works across organizations
 
-**Issue an ordinary, publicly sold NTAG 424 DNA card as a PassBook TrueTag.** It can represent a season membership, two game tickets and a gym subscription at the same time. The card produces a new authenticated message on each qualifying read. PassBook verifies that message and connects it to the relationship the holder approved for this organization. Each issuer still controls its own passes. A new membership usually needs no card write.
+**The account holds the person’s details. The card identifies a set of possible passes. Each organization decides what its passes permit.** A customer can join a second gym, change a photo or renew a membership without replacing the physical card. An anonymous ticket can remain anonymous.
 
-This shared-card service is proposed. Today's secure tags belong to one organization. The standard card suits ordinary admission where the operator accepts a dynamic message as evidence. It cannot prove who is holding it or sign a reader's challenge.
+Keep the existing Basic and TrueTag formats. Use publicly sold NTAG 424 DNA stock for the standard registered card. A fresh, verified dynamic read gives evidence about the tag. It cannot establish who is holding it. Today's secure tags belong to one organization. The proposed shared service adds central verification, issuer-specific references and independent bindings.
 
 ## One profile, separate permissions
 
-**One PassBook account represents one person.** Change your photo once under Account. A gym sees the current photo and the one from your last visit there, without another approval. Staff can open **Name** to see a permitted change. A venue asking only about age sees neither. Set your birth date once. Later corrections require verified evidence and a PassBook administrator. Review what each organization sees and stop future sharing from [your profile](person-profile.md).
+A customer enters personal details once under Account. A request names the organization, purpose, duration and exact information. City can be shared without an address. “18 or over” can be checked without sharing a birth date. Review requests and active permissions for each card.
+
+- **Accept or Decline.** Show the same choice online, in Lobby or on a scanner held upright or turned 180° toward the customer. Protect shared displays. Authenticate the customer independently before releasing private facts.
+- **After a decline.** Show “Please see the desk” instead of asking again. Call a manager to the device if needed. Authorized staff can add information to that card alone, reset the question once, or skip a waivable check for that person’s enrollment. Only the customer can grant access.
+- **When information changes.** Show the current photo prominently and permitted earlier ones beside it. Changes since the previous visit to this location are clickable. Ordinary edits need no further approval. A saved birth date requires an administrator and verified evidence to correct.
 
 ## At the gate
 
@@ -28,7 +32,7 @@ A normal tap admits **one**. A member bringing a friend chooses **Member + 1 gue
 
 ## At a busy venue
 
-Prepare the event, allowed cards and eligible benefits before the crowd arrives. A fixed reader captures the message and releases the card immediately. The green signal waits for verification and a recorded admission. On qualified lanes the proposed targets for 95% of routine taps are **100 ms to remove the card, 200 ms to verify it and 250 ms to decide**. All three clocks start at detection. These are design goals. The line also depends on people, staff, barriers and exception handling.
+Prepare the event, allowed cards and eligible benefits before the crowd arrives. A fixed reader captures the message and releases the card immediately. The green signal waits for verification and a recorded admission. On qualified lanes the proposed targets for 95% of routine taps are **100 ms to signal that the card can leave, 200 ms to verify it and 250 ms to return the recorded decision**. All three clocks start at detection. These are design goals. The line also depends on people, staff, barriers and exception handling.
 
 ## Where decisions live
 
@@ -36,16 +40,16 @@ Prepare the event, allowed cards and eligible benefits before the crowd arrives.
 | --- | --- |
 | Connected | A smaller venue can use cloud check-in. A busy event assigns its inventory and occupancy to a local service before gates open. |
 | Venue network only | The assigned venue can keep admitting where proof is also verifiable locally. A shared TrueTag requires the central verifier for a fresh dynamic verdict. Offer a separately issued local credential or an attended exception path when that link is down. |
-| Fully isolated | A reader needs exclusive tickets or an approved card that can consume protected rights. A capacity limit always needs its own allocation. Two isolated copies of the same list cannot guarantee a single redemption. |
+| Fully isolated | Assign exclusive tickets and capacity in advance or refuse a scarce action. Two isolated copies of the same list cannot guarantee single use. |
 
 ## What belongs on the card
 
 - Keep passes, ownership, guest limits and recovery online. Basic tags can carry [signed terms](offline-tags.md) for low-risk checks. Copies can still verify.
-- Qualify Java Card for private challenges and DESFire for compatible operators. A combined card keeps separate keys and transactions.
+- Keep personal data and permissions off NFC. [Java Card, DESFire and combined media](hardware-hold.md) remain on hold. Existing tags cannot enforce a purse.
 - Reserve funds before offline spending. A saved card reference cannot guarantee bank approval. Require independent purchase approval or personal signing consent.
 
 ## What can be bought
 
-With existing phones and the ACR1555U, ten TrueTags add **USD 8**, ten Basic samples bring it to **USD 11**, and two development benches covering all five profiles total **USD 267** before tax, shipping or labor. No retail build proved every desired capability.
+Use existing devices for the profile trial at **USD 0** incremental hardware. With the owned ACR1555U, ten TrueTag blanks add **USD 8**. Add ten Basic blanks for **USD 11** total. With a second RF reader the total becomes **USD 79** before delivery, taxes, personalization or labor.
 
 Compare [five card diagrams](card-layers.md), [public purchasing limits](public-supply.md) and [30 decisions](decisions.md), or follow [one person through four organizations](credential-selection.md).

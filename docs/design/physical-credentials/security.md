@@ -26,6 +26,16 @@ The proposed verifier returns individual facts. Keep `identifierMatched`, `stati
 
 An exception opens a new, identified supervisory transaction where allowed. A scanner override cannot waive a failed proof, disabled issuer, hard cap, payment consent, safety rule, revoked key or incompatible profile. A failed strong proof is a terminal result for that presentation. A legitimate holder can start a separate recovery route.
 
+### Public terminals and representatives
+
+| Threat | Mandatory control |
+| --- | --- |
+| A copy of an identifier, stolen card or operator tap impersonates a customer | [Proof of control](customer-consent.md) separate from the credential. No release or withdrawal on a staff assertion. A stop on an unauthenticated device ends that visit and triggers only a short, rate-limited review hold. |
+| A new purpose label, reader, account prompt or alternate card evades refusal | Stable issuer, recipient, purpose family, actual beneficiary and continuity across channels. No prompt after a matching verified refusal except a single [staff-authorized reset](staff-exceptions.md). Log resets and detect pressure or repetition. |
+| Manager pages reveal sensitive facts or elevate staff | Use location-only dispatch. Server-derived rank, independent local badge and PIN, re-presentation, narrow one-use grant, current roles and audit. An approval PIN for an admission cannot authorize disclosure. [Handoff](on-device-manager.md). |
+| A field change becomes a history leak | Independent per-field history permission. No identifying deltas on public screens. Show history only to active viewers with live purpose checks. Invalidate field, thumbnail and view handles on withdrawal. No cross-site baselines. |
+| A terminal holds the previous visitor's form | Separate capture generations for customer, staff and re-presentation. Erase on close, timeout, lock, background, network loss or reassignment. Reject late results. Exclude form data from storage, status API, print queues, crash reports and analytics. |
+
 ## Key ownership and custody
 
 | Boundary | Material and isolation | Recovery policy |

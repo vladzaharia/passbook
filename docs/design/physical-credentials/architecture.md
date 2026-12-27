@@ -1,41 +1,47 @@
 # Production architecture
 
-**Decision.** Issue one carrier that can host several independent credentials. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Issue the [shared retail TrueTag](public-supply.md) for everyday participation. Qualify a programmable card for programs needing private challenge proofs or card-enforced rights. Choose a combined card only for an actual native DESFire requirement after both sides pass independently.
+**Decision.** Issue an identifier or authenticated tag with independent issuer relationships. Keep the person at the account boundary and the credential bindings at each issuer. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Issue the [shared retail TrueTag](public-supply.md) for everyday participation. [Programmable and DESFire options are on hold](hardware-hold.md).
+
+**A first visit.** Alex presents a card for a day pass. The scanner sends the evidence once. The scan service finds the right enrollment and checks its policy. If a current consent covers the exact fields, the named viewer can redeem the permitted view. Otherwise the next step is customer review or help. Several minutes of conversation can follow a read. Keep the RF session short and never hold a place or a database lock during the conversation.
+
+**A return visit.** The scanner uses the same pass and staff policy. Ordinary profile changes propagate to authorized views. Previously declined requests remain suppressed. At a busy event with no profile requirement the scanner skips this entire disclosure branch.
 
 ## Boundaries
 
 ```mermaid
 flowchart TB
-  subgraph Issuance
-    P[Person and recovery] --> I[Carrier inventory]
-    O[Organization issuer] --> C[Scoped credential and bindings]
-    I --> C
-    K[Issuer key service] --> C
-    C --> S[Personalization job]
-  end
+  P[Account and Person] --> I[Assignment]
+  O[Issuer] --> C[Credential and binding]
+  I --> C
+  C --> S[Personalization job]
+  K[Issuer key service] --> S
   S --> H[Physical carrier]
-  subgraph Venue
-    H --> R[Reader and signed intent]
-    R --> A[Verifier and entitlement selection]
-    A --> L[Local controller or venue authority]
-    A --> W[Card with exclusive allocation]
-    L --> D[Door relay or turnstile]
-  end
-  subgraph Cloud
-    R --> API[Worker and scan guard]
-    API --> G[Existing pass, scan and grant logic]
-    G --> DB[(D1)]
-    G --> F[Financial posting authority]
-    F --> PSP[Merchant processor]
-    DB --> Q[Outbox, jobs and webhooks]
-  end
-  L -->|signed journal| API
-  W -->|receipt via reader| API
+  H --> R[Reader and signed intent]
+  R --> V[Central TrueTag verifier]
+  V -->|Scoped evidence| A[Assigned admission writer]
+  A -->|If required| D[Consent or staff case]
+  A -->|Durable result| G[Scanner or local controller]
+  G --> L[Gate and passage record]
+```
+
+A separate organization-specific Basic path provides an identifier match, with its own evidence floor. The diagram shows a registered shared TrueTag. Existing anonymous stock bypasses account linkage.
+
+```mermaid
+flowchart TB
+  R[Paired reader] --> API[Worker and scan guard]
+  API --> G[Pass and scan services]
+  G --> DB[(D1)]
+  G -->|If required| P[Profile check]
+  P --> DB
+  P --> D[Desk or manager]
+  DB --> Q[Outbox and jobs]
+  R -->|Delegated inventory| L[Local writer]
+  L -->|Signed journal| API
 ```
 
 For the retail TrueTag, a trusted host sends a sealed message through the assigned writer to the central verifier. Only that verifier resolves the physical carrier. The organizational writer checks one scoped verdict before deciding. See the [fast lane sequence](venue-speed.md) and [five layer diagrams](card-layers.md).
 
-The paths from the verifier to the cloud, venue or card are alternatives for a given write. No operation waits on two independent authorities to commit atomically. The physical actuator is downstream of the decision. The diagram omits the separate, user-initiated certificate client and processor-hosted checkout by design.
+The cloud and venue are alternative writers for a given right. Shared verification can be central even when the admission decision is local. No operation waits on two independent authorities to commit atomically. The physical actuator is downstream of the decision. The diagram omits the separate, user-initiated certificate client and processor-hosted checkout by design.
 
 | Responsibility | Source of truth | What can be copied |
 | --- | --- | --- |
@@ -47,7 +53,11 @@ The paths from the verifier to the cloud, venue or card are alternatives for a g
 | Bank authorization and payout | Provider records per merchant account | Idempotent intent, verified events and reconciliation references |
 | Card proof | Non-exportable key or issuer-verifiable MAC in its own domain | Public trust material and one transaction's evidence |
 
-## Sequence for a programmable credential
+## A protected visit
+
+Resolve one eligible pass before requesting any profile data. The existing [ordinary scan](existing-system.md) remains the path for an admission that needs none. A protected transaction calls the [check service](consent-protocol.md). A current authority can return an allowed, purpose-specific result, ask the customer to decide, or refer to staff. A previous refusal suppresses the question until an authorized reset. Staff can also record a [card-only alternative or limited exception](staff-exceptions.md). The device can [call a manager](on-device-manager.md) through Help. Neither Help nor an admission override can release personal details. Revalidate all required decisions in the business commit.
+
+## Deferred comparison for a programmable credential
 
 ```mermaid
 sequenceDiagram
@@ -81,11 +91,11 @@ A session can preload a policy and a pool of one-use intents. An authorized offl
 
 Pure server references give excellent renewal and replacement but little disconnected assurance. User-editable blocks cannot authenticate the issuer, isolate updates, enforce offline debit limits or establish a transaction order. Fully self-contained copies of every pass make revocation, transfer, backup and cross-device money conservation harder. One applet per pass wastes code and provisioning capacity. One global card number gives every venue a correlation handle.
 
-Store only bounded, independently verifiable state on card. The standard presentation applet provides one common protocol with an independent key and grant per audience. Existing DESFire readers can instead select a contracted native application. Spendable offline money goes in an isolated, reviewed purse or an exclusive venue allocation. A conventional ticket needs its own record only for disconnected validation or redemption. The account can hold many more passes than any one carrier.
+Store only bounded references and optional [signed low-risk terms](offline-tags.md) on existing media. Spendable offline money requires an exclusive allocation to a trusted writer. Applets, native applications and card purses are [deferred](hardware-hold.md). A conventional ticket needs its own record only for disconnected validation or redemption. The account can hold many more passes than any one carrier.
 
 ## What must be true before committing to production
 
-- **Card.** A named build with controllable domains, verified install and recovery rights, measured usable memory, protected crypto, RF routing and lifecycle support. [Supply evidence](silicon.md) and [acceptance](procurement.md) distinguish an evaluation card from this configuration.
+- **Card.** A named public SKU, stock verification, privacy review, qualified reader matrix, programming, key custody, anti-replay, replacement and disposal tests under the applicable [acceptance plan](procurement.md).
 - **Reader.** A supported transport can actually reach the chosen application, maintain the required secure session and recover a torn transaction. A phone may be excellent at membership and unsuitable as an isolated unattended financial terminal.
 - **Operator.** The operator assigns financial loss, stale revocation, controller outage and exception handling to named parties. No issuer may force another issuer to accept a weaker policy.
 - **Integration.** Existing digital passes, tags, API clients and old reader firmware retain their supported behavior. New features activate by version, entitlement and measured capability. No new action appears to an old reader as basic check-in.

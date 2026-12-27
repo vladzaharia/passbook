@@ -11,6 +11,10 @@
 - Validate encoded and decoded sizes before parsing nested records. For new scanner routes limit each proof envelope to 8 KiB decoded, batches to 32 items and 256 KiB encoded body, whichever comes first. Keep the existing scan code batch limit of 50 unchanged. Use separate upload throttles and bounded decompression. Secret-bearing responses require private no-store handling.
 - Keep personal signing separate. Use a fresh authenticated client and a single-purpose upload bound to request, proof role, approved digest, length and algorithm. Allow up to 256 KiB per detached CMS proof including chain and time evidence, up to three approved proofs per request. Reject excess before parsing. Larger archival documents remain in a separate encrypted store referenced by immutable digest and length. Never truncate a chain to fit a scanner field.
 
+## Customer and manager contracts
+
+The authoritative [profile check wire contract](consent-protocol.md) and [manager route table](on-device-manager.md) extend the same scan API. The staff and Lobby bodies are separate strict schemas. Negotiate a new profile-check capability before returning referral dispatch references. Incompatible clients receive a neutral referral without authority. Existing act, kiosk confirmation, batch and group routes must enforce the policy even if a client omits preflight. Keep media-specific Java and DESFire variants below disabled unless [separately qualified](hardware-hold.md).
+
 ## Proposed routes
 
 Paths relative to `/api/v1` unless marked. “Session” means the current organization-scoped authenticated caller with the named capability. “Fresh” adds strict session and recent step-up, independent of staff authority. Installations prove possession of a registered key in addition to required device credentials. These grants do not imply one another.
@@ -118,6 +122,11 @@ export const CredentialStartSchema = z.strictObject({
 }).refine(validParty)
   .refine(x => (x.purpose === 'purchase') === (x.orderId !== undefined))
 
+```
+
+Issue a signed intent only after the reader and current policy intersect. Return Basic and SUN only where explicitly authorized. The reserved Java and DESFire enum members cannot be negotiated while those studies are on hold. A combined carrier would select one protocol per operation.
+
+```ts
 export const CredentialIntentSchema = z.strictObject({
   version: z.literal(1),
   transactionId: UuidV7Schema,

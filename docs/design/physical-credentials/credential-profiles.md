@@ -1,11 +1,11 @@
 # Physical credential profiles
 
-A profile describes evidence a reader can collect. It does not decide whom to admit. The first two rows describe today's tag systems. The last three are design targets. Prices and orderability are separated in [costs](costs.md).
+A profile describes evidence a reader can collect. It does not decide whom to admit. The first two rows describe today's tag systems. The last three are [comparison research on hold](hardware-hold.md). Prices and orderability are separated in [costs](costs.md).
 
 | Profile | Evidence after successful read | Local decision ceiling without a network | Preferred use |
 | --- | --- | --- | --- |
 | Basic | Identifier. A matching written link adds consistency only. | Assisted list match or [signed, low-risk terms](offline-tags.md) under a current policy | Library lookup, low-risk check-in, assisted loan |
-| TrueTag | NTAG 424 DNA SDM with authenticated tag data and accepted counter at the verifier | Existing raw-tag path stops. A provisioned venue verifier could check SDM inside its own counter domain. | Online membership, staffed ticket gates |
+| TrueTag | NTAG 424 DNA SDM with authenticated tag data and accepted counter at the verifier | Existing raw-tag path stops. Shared stock requires central verification. Only dedicated stock with a separate fenced counter authority could use a local verifier. | Online membership, staffed ticket gates |
 | Java Card | Proof from a non-exportable audience key bound to the transaction, plus issuer grant when needed | Offline public verification, bounded mutable rights with an approved applet | Multi-issuer membership, tickets and private identity claims |
 | DESFire EV3 | Application-specific AES authentication and protected file response | Local SAM or equivalent approved verifier, with protected state when authorized | Doors, lockers, transport and high-throughput gates |
 | Dual | Exactly one of the previous two secure environments per action | Selected environment's ceiling | One carrier where existing infrastructure needs native DESFire |
@@ -59,4 +59,4 @@ Main's `tag-writes.ts:startedOf` returns `record: null`. The built-in bridge nor
 - Keep `nfc_tags`, historical bindings, keysets and counters intact. There is one active binding per tag row. `0128` limits active pass bindings to four per pass, active user bindings to four per user per organization and mode, with type-specific limits of one to four. `nfc/tags.ts:TAGS_PER_ORG_MODE` is 50,000. These are distinct from selection limits.
 - Preserve existing test/live separation, tag-type policy, loan windows, holder loss reports, import, remote enrollment, read-back verification and refusal codes. A rebinding never upgrades evidence.
 - Basic can represent unrelated tenant rows if independently enrolled, with radio-level correlation. The present SUN URL identifies one keyset. Do not distribute its key among unrelated tenants. Use [PassBook as the shared physical issuer](public-supply.md) on new stock or keep each existing organization as its own physical issuer. Cross-organization use always requires distinct audience credentials.
-- Add richer profiles through [typed evidence](api-contracts.md). Keep legacy `TagReadSchema` and tier enums compatible. Move effective decisions to the [same selector](credential-selection.md) for online and delegated modes.
+- Only if that review reopens, add richer profiles through [typed evidence](api-contracts.md). Keep legacy `TagReadSchema` and tier enums compatible. Move effective decisions to the [same selector](credential-selection.md) for online and delegated modes.

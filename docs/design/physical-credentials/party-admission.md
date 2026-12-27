@@ -2,6 +2,8 @@
 
 **Decision.** Model the people entering separately from the benefits paying for their entry. A single membership can cover several people. A member can also use a separate guest pass alongside the membership. The operator may combine both in one confirmed transaction when one writer controls every effect. Keep one receipt, one admission for each person and one independently redeemable permission to pass per admission.
 
+**Per person.** Resolve named guest checks independently under [customer consent](customer-consent.md). A sponsor cannot donate their identity or answer for a guest without documented authority. An anonymous guest consumes an allowed unit without creating a Person. A declined required check goes to the desk or [manager on the scanner](on-device-manager.md) before any reservation. If the party changes, re-price the plan, show the new quantity and obtain a fresh confirmation. Keep the customer mirror passive.
+
 ## What the scanner shows
 
 ![Proposed expanded review on the scanner. Alex already confirmed membership, one included guest visit and guest pass G. Staff can check in three or cancel.](guide/party-review.png) ![Successful scanner result with three independent entry units for Alex, Guest 1 and Guest 2.](guide/party-done.png)

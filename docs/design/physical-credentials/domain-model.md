@@ -2,10 +2,24 @@
 
 **Proposed extension.** Keep account, holder, pass, organization and staff records. Add a protected person and carrier registry, tenant-scoped credential bindings and explicit rights for the cases a pass alone cannot express. This is a logical model. [Database](database.md) defines storage boundaries.
 
+### People and issuer subjects
+
 ```mermaid
 erDiagram
   ACCOUNT ||--|| PERSON : owns
   PERSON ||--o{ PROFILE_FIELD : maintains
+  PERSON ||--o{ SUBJECT_LINK : consents
+  ORGANIZATION ||--o{ SUBJECT : recognizes
+  SUBJECT ||--o| SUBJECT_LINK : maps_privately
+  SUBJECT ||--o{ MEMBERSHIP : holds
+```
+
+No issuer can use its own subject reference to enumerate a person's other memberships. A field is disclosed only under its own scope. An anonymous visit requires no subject link.
+
+### Assignment and physical issue
+
+```mermaid
+erDiagram
   PERSON |o--o{ ASSIGNMENT : receives
   CARRIER ||--o{ ASSIGNMENT : has_history
   BEARER_ISSUE |o--o| ASSIGNMENT : limits
@@ -13,15 +27,25 @@ erDiagram
   PASS ||--o{ BEARER_ISSUE : restricts
   CARRIER ||--|{ ENVIRONMENT : contains
   ENVIRONMENT |o--o{ CREDENTIAL : protects
-  PERSON ||--o{ SUBJECT_LINK : consents
-  ORGANIZATION ||--o{ SUBJECT : recognizes
-  SUBJECT ||--o| SUBJECT_LINK : maps_privately
-  SUBJECT ||--o{ MEMBERSHIP : holds
+```
+
+The same carrier can have several successive custodians. Close the prior assignment before the next one begins. Printed information is a dated impression.
+
+### Credential and binding
+
+```mermaid
+erDiagram
   ISSUER ||--o{ CREDENTIAL : issues
   CREDENTIAL ||--o{ BINDING : presents
   SUBJECT |o--o{ BINDING : person_scope
   PASS |o--o{ BINDING : pass_scope
   MEMBERSHIP |o--o{ BINDING : membership_scope
+```
+
+### Rights and transaction evidence
+
+```mermaid
+erDiagram
   ORGANIZATION ||--o{ PASS : owns
   ACCOUNT |o--o{ PASS : holder
   PASS |o--o{ RIGHT : confers
@@ -31,7 +55,7 @@ erDiagram
   TRANSACTION ||--o{ RECEIPT : evidences
 ```
 
-The diagram shows proposed relationships, including the one-to-one link for every personal account. A time-bounded loan or a temporary bearer issue can have custody without a linked person. Each assignment has exactly one of a personal account link through the person, a loan or a bearer issue. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
+The diagrams show proposed relationships, including the one-to-one link for every personal account. A time-bounded loan or a temporary bearer issue can have custody without a linked person. Each assignment has exactly one of a personal account link through the person, a loan or a bearer issue. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
 
 A binding targets exactly one of a pass, an issuer subject, or an explicitly named membership. Each credential belongs to one issuer, organization, mode and audience. One scoped credential can be bound to a subject for discovery and narrowed by an explicit allowed-pass set. Do not interpret the three optional binding-target edges as permission to union distinct owners.
 

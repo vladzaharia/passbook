@@ -2,6 +2,8 @@
 
 **Release rule.** Certify a configuration, including the card order code and mask, personalized options, applet hashes, transport, firmware, driver, OS build, verifier policy and service. Unsupported combinations must fail with the specified user outcome. No hardware, licensed application, processor or operating authority has been qualified by this design.
 
+**Separate releases.** Profile and consent need no new card or reader. Exercise the existing scanner and Lobby on their supported inputs. Qualify Basic and TrueTag independently for physical use. Java, EV3, dual, purse and special signing rows are [deferred experiments](hardware-hold.md). No active launch depends on their equipment, firmware or approval.
+
 ## Fixtures and test boundaries
 
 | Suite | Where | What passes |
@@ -72,6 +74,22 @@ Pin the exact [public order codes](public-supply.md) and delivery terms. Repeat 
 | S/H/V · PDF417 separators, unsupported versions, duplicate symbol, TD3 ambiguity, passport RF loss, stale roots, altered data group | Preserve bytes on device. Reject ambiguous fields. Optical parsing and chip access confer no issuer verification. Require authorized current trust and integrity for every used group. No automatic weaker retry. |
 | S/I/H · Synthetic markers during separate document capture | No raw ID data in normal camera, badge, wedge, kiosk, native bridge, browser, pending or offline queue, telemetry, crash report, public API or webhook. Only approved correction fields and minimized case evidence reach the private service. |
 
+## Customer choice and manager acceptance
+
+Use synthetic beneficiaries with two registered cards and one unrelated bearer. Run the same cases against handheld, Operator, Lobby and the private portal wherever permitted. No step grants authority simply because the interface renders. The [screen proofs](consent/screens.pdf) set the visual reference.
+
+| Boundary | Exercise and required result |
+| --- | --- |
+| Software, terms | Exact name, age range, age, threshold, birth date, email, address and city are different outputs. Prevent inference by repeated thresholds. Test birthdays in the policy zone. No grant expands after a profile edit. |
+| Browser and real devices | Upright and 180°, safe areas, portrait and landscape, 320 CSS px, zoom, screen reader, switch and keyboard. Same recipient, retention, fields and reachable Accept and Decline. No public values, staff actions, auto-accept, competing input or leaked keystrokes. |
+| API and shared-device interaction | Copied Basic or a genuine stolen tag plus Accept alone releases nothing. Private confirmation, or a current limited delegation where allowed, binds the exact output revision. Verify a one-time private display, outcome and lost response. |
+| API and race tests | Stop without login. Test bounded hold across surfaces. Decline as holder, rotate aliases, change reader, use second card, change policy label and try again. No new question for the same check. Reset once, decline again or let it expire. No automatic re-prompt. |
+| Staff alternatives | On both Operator and manager sheet, verify action parity, blank manual entry, assignment-only retrieval, renewal, transfer, skip across eligible cards only, audit and mandatory check refusal. No chip or Person changes. |
+| Two paired devices | Call, fold, claim, arrive, cancel, release, late response, notification failure and duplicate submission. Desk-only staff and requester cannot claim manager dispatch. No arrival promise on availability alone. Reject note injection and key collisions. |
+| Staff privacy | Enter through the hotspot after calling. Preserve the independent case across guest wipe. Challenge badge-only sessions for PIN. Customer card after badge goes only to case-open. End staff privileges, restore the requester or empty Lobby and verify clean home. |
+| Failure and expiry | Disconnect during review, change device binding, transfer card, revoke manager mid-form, crash after grant spend, race desk save against skip. One authorized receipt or no write. No private pending data in offline scans, logs, public feeds or mirrors. |
+| Reader qualification | Use two real cards and an authorized test verifier to exercise one-use SUN reservation, second-reader replay, cancellation, late counters and clean retap. No consumption of the same read by both presentation and admission. |
+
 ## Physical issue and identity cards
 
 | Fixture | Required outcome |
@@ -87,7 +105,7 @@ Pin the exact [public order codes](public-supply.md) and delivery terms. Repeat 
 
 ## Transport and provisioning
 
-Run the five profiles through each proposed transport for which a capability is claimed. Also test a profile that the transport does not support. Use the oldest and newest supported builds and a firmware below the minimum. For the two combined environments capture the first selection visible to the host, explicit reselection, order reversal, field reset and independence of state.
+Run Basic and TrueTag through each active supported transport. Exercise the other three profiles only inside a reopened study. Also test a profile that the transport does not support. Use the oldest and newest supported builds and a firmware below the minimum. For the two combined environments capture the first selection visible to the host, explicit reselection, order reversal, field reset and independence of state.
 
 | Transport and suite | Required observation |
 | --- | --- |

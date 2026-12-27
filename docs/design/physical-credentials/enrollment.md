@@ -1,6 +1,23 @@
 # Enrollment, issuance and end of life
 
-**Decision.** Install approved applications and establish roots before distribution. A holder can use a phone to claim pre-personalized stock, add a consenting organization, refresh scoped grants and manage account links when the exact RF path qualifies. The issuer or its bureau controls card management. No applet download from a scanner web page.
+**Decision.** Begin with the account. A person can maintain a private profile without a card. A registered card adds an assignment and scoped pass bindings. Sharing personal information with an organization is a separate customer decision. Keep existing passes, Basic and prepared TrueTag stock usable independently of profile sharing.
+
+[Java Card, DESFire EV3 and dual cards are on hold](hardware-hold.md). The factory, HSM, protected application and multi-component procedures below preserve the conditional design. They create no active dependency on an applet, issuer bureau, licensed SDK or contact reader.
+
+## Proposed enrollment and sharing
+
+| Customer or staff step | Authority and effect |
+| --- | --- |
+| Create or recover a personal account | Create or recover one [Person](person-profile.md) for that account. Keep the organization's holder, the purchaser, the actual beneficiary and any authorized representative distinct. A shared email, printed number, card presentation or scanner search cannot merge profiles. |
+| Maintain personal details | In the private account, edit ordinary fields such as the photo and chosen name. A saved change is immediately available to authorized live readers. Earlier versions require history permission. The customer sets birth date once. Later changes require the separately authorized [administrator verification](document-check.md). No ID capture during ordinary enrollment. |
+| Assign a registered card | Verify the current owner, stock and handover under the rules below. Commit the assignment generation and permitted pass bindings. A Basic identifier needs independent ownership evidence. A verified TrueTag proves a fresh dynamic read. Neither grants access to Person. No profile values, permission flags or decision history are written to the tag. |
+| Join an organization | Resolve the current assignment and intended beneficiary. Issue or attach the eligible pass under that issuer. If joining requires a profile-derived check, keep that step pending until its prerequisite is satisfied. A benefit binding never implicitly subscribes the issuer to updates. |
+| Decide what to share | In proposed **Account → Cards → Sharing** under `src/web/portal/account-page.tsx:AccountPage`, select the card and review active and pending sharing. Show the recipient, purpose, exact [outputs](profile-catalog.md), duration and whether ongoing updates or history are included. Accept, Decline or withdraw under the [consent protocol](consent-protocol.md). The server rechecks owner, assignment, beneficiary and request version. A request for city alone cannot read the full address. |
+| Complete at a venue | Offer [customer consent](customer-consent.md) on the existing upright Kiosk or on a Staff device facing normally or across the counter. Stop scanning before handover and clear the visit before the next guest. Where the terminal cannot authenticate the decision, finish on the customer's own signed-in device. Do not start a sharing flow for anonymous bearer stock. |
+
+An earlier refusal remains in effect across rescans and alternative inputs for the same person and scope. Show only a neutral [desk referral](desktop.md). A permitted operator or [manager at the original device](on-device-manager.md) may record customer-supplied details for this organization and card assignment only, reset the check for one new customer decision, or apply an allowed person-specific exception. None of these changes Person, waives a mandatory check or grants access to the requested data. Store desk-supplied details separately with their source and retention limit. Keep them out of account prefill, tag images, other cards and subsequent assignments.
+
+An interrupted request is unresolved until the service reports its outcome. Query by the same request ID. A confirmed assignment can survive a declined optional share. An accepted share cannot activate a failed assignment. On an offline terminal, suspend any new grant or dependent release. A later upload of a scan, claim or provisioning receipt must never create a permission.
 
 ## Reuse and extension
 
@@ -18,7 +35,7 @@ Use the existing `nfc_tag_jobs`, `nfc_tag_programs`, `nfc_tag_keying`, `nfc_tag_
 
 ## Public stock and self-service
 
-The default issue uses an off-the-shelf blank NTAG 424 DNA. A PassBook inventory operator commissions it through the [restricted issuer job](public-supply.md). No application installation or bespoke bureau is involved. Keep existing organization-owned assignment and programming jobs intact.
+The proposed shared TrueTag uses an off-the-shelf blank NTAG 424 DNA. A PassBook inventory operator commissions it through the [restricted issuer job](public-supply.md). No application installation or bespoke bureau is involved. Keep existing organization-owned assignment and programming jobs intact.
 
 1. **Commission shared blanks.** `nfc/program.ts:newHold` starts with factory credentials. The first transition to issuer custody requires a supervised, RF-isolated single-card fixture and a managed native host. Qualify USB PC/SC first. Keep the fixture off public networks and isolate its RF field from other devices. The host retains an authenticated connection to the private programmer through a restricted gateway. Stop on loss of that connection. No offline issuance, browser relay, consumer phone, APDU recording or diagnostic capture on this path.
 2. **Release stock.** Bind the lot, station, operator, job and observed tag. Finish the [administrative proof and file checks](credential-profiles.md) before allowing a claim. Retain a protected recovery record and block assignment on any uncertain result. A phone able to read SUN has no authority to perform initial keying.
@@ -54,13 +71,13 @@ stateDiagram-v2
 
 1. **Order.** Approve a signed configuration and bill of materials, key control, lifecycle, sample transcript, source traceability, secure delivery, rejected-stock handling and permitted artwork. [Procurement](procurement.md) defines the evidence. A change in mask, antenna, middleware or applet version creates a new qualification lot.
 2. **Receive.** Reconcile serial ranges, signed manifest, count, tamper evidence, lot and chain of custody. Generate opaque internal inventory IDs. Keep any manufacturer serial restricted. Verify authenticity evidence available on that product, plus proof of correct configuration. Sample destructive and nondestructive tests on segregated stock. Do not release unexplained overage, shortages or duplicated records.
-3. **Commission.** In an isolated fixture under two-person issuance controls, load approved signed code, configure interfaces, change transport keys, initialize issuer domains, create reserved native applications and pin the management identity. HSM verifies receipts and transition away from default custody. A one-use per-carrier claim credential is separate from all service keys. Lock forbidden management modes. Validate memory, contact and RF routes, failed and interrupted job recovery, and the association of [dual components](dual-card.md).
+3. **Commission.** Check Basic stock against the approved identifier and layout policy. For shared TrueTag follow the restricted keying job above. A one-use per-carrier claim credential is separate from service keys. The deferred smart-card design would use an isolated fixture under two-person issuance controls to load signed code, configure interfaces, change transport keys, initialize issuer domains, create reserved applications and pin the management identity. An HSM would verify custody receipts. That design requires management lockout, memory, contact and RF tests, interrupted job recovery and verified association of [dual components](dual-card.md).
 4. **Store.** Stock has no live service grant, preloaded spendable amount, reusable activation URL or public person ID. Keep unopened inventory and activation material separately controlled. Inventory movements are individual or manifest-scoped audit events. Plain Basic stock has no chip-based claim proof.
 5. **Release.** Reserve one carrier to an authenticated fulfillment, pickup or temporary-issue order. Send a separate single-use handover code or use attended verification. A printed serial can locate an order but cannot authorize a claim. Reconcile every discarded or returned item.
 
 ## Operation matrix
 
-`C` indicates a qualified, supported execution path, `Q` requires specific RF, vendor or product qualification, `R` relays an online protected operation and `—` means excluded from this design. None of the proposed smart-card operations is certified on a PassBook device yet.
+`C` indicates the chosen channel subject to capability checks, `Q` requires product or RF qualification, `R` relays an online protected operation and `—` means excluded. These are design assignments. No physical qualification is claimed. A reader column refers to its role in an authorized workflow. The reader itself has no customer decision authority.
 
 | Operation | iPhone | Android | ACR1555U via approved host | Other RF PC/SC | Contact ID-1 | Required authority |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -69,12 +86,18 @@ stateDiagram-v2
 | Organization-owned 424 keying or rekey | R | R | R | R | — | Existing authorized transport and verified program support. Restrict initial keying to supervised stock. |
 | Initial shared-stock 424 keying | — | — | Q | Q | — | Restricted issuer job, managed wired host, isolated fixture and release checks |
 | Claim a commissioned shared TrueTag | Q | Q | Q | Q | — | Trusted evidence path, online verifier and private handover |
+| Manage profile sharing | C | C | — | — | — | Authenticated account on phone or desktop. No card read or write required. |
+| Add online-only pass or saved method | C | C | — | — | — | Account portal and hosted provider. No card write. |
+
+### Conditional operations on hold
+
+| Operation | iPhone | Android | ACR1555U via approved host | Other RF PC/SC | Contact ID-1 | Required authority |
+| --- | --- | --- | --- | --- | --- | --- |
 | Establish ISD and load CAP | — | — | — | — | C | Bureau and HSM, approved GP management and contact station |
 | Initialize PICC, DAM or SAM | — | — | Q | Q | SAM fixture only | Bureau tooling, HSM and authorized chip management rights |
 | Claim an installed Java credential | R | R | R | R | C | Authenticated holder or authorized issuer and trusted claim component |
 | Issue audience key and grant | R | R | R | R | C | Issuer-authorized protected management session |
 | Add or update native application | Q | Q | Q | Q | — | Issuer HSM relay or managed SAM under exact product policy |
-| Add online-only pass or saved method | C | C | — | — | — | Account portal and hosted provider. No card write. |
 | Allocate prepaid value | Q | Q | Q | Q | C | Financial issuer and assessed terminal or approved app with online HSM. No unreviewed relay. |
 | PIV issuance, PIN reset or certificate update | — | — | — | — | C | Approved issuer station. Standard contactless VCI does not provide these administrative operations. A permitted change with a known PIN is different. |
 | Disable, reclaim and destroy old keys | Q | Q | Q | Q | C | Issuer jobs. Absence of card allows logical revocation only. |
@@ -83,7 +106,7 @@ RF support never implies that a bridge forwards management APDUs. The proposed r
 
 ## Claim and add a service
 
-The diagram covers a protected personalization that needs a key-service step. Linking an online membership to an existing shared TrueTag ends with a verified tap and an authorized binding. It skips installation and writes.
+Linking an online membership to an existing shared TrueTag ends with a verified tap and an authorized binding. It skips installation and writes. The diagram covers only the deferred protected personalization scenario with a key service. Approval here applies to the card job alone.
 
 ```mermaid
 sequenceDiagram
@@ -105,11 +128,15 @@ sequenceDiagram
   B-->>H: Active scope or specific incomplete step
 ```
 
-**Holder phone.** Sign in with fresh authentication, scan the private fulfillment code, review who will recognize the card and select one pass or a named set of benefits. The code resolves a pending order. The fresh authenticated job selects the preinstalled claim component without a public inventory directory. For Java use an issuer-only enrollment audience slot and pre-pinned attestation key or verified bureau key record. Budget one extra audience slot on unclaimed stock and reclaim it on handover or count it inside the chosen class. A signed holder enrollment or recovery request plus issuer authorization is required for all later administrations. For DESFire use the precreated issuer application and prove the scoped protected record. With Basic, require independent account and delivery evidence. With TrueTag verify a fresh SUN read. Neither UID nor possession of a found claim code authenticates the owner.
+**Holder phone.** Sign in with fresh authentication, scan the private fulfillment code, review who will recognize the card and select one pass or a named set of benefits. The code resolves a pending order. With Basic, require independent account and delivery evidence. With TrueTag verify a fresh SUN read. Neither UID nor possession of a found claim code authenticates the owner.
 
 The helper displays “Hold card here”, then progress through verify, save and check. Keep private data off the staff display. On iPhone choose the exact eligible AIDs and use the [qualified Core NFC route](ios.md). On Android arm one [reader-mode operation](android.md). If the management channel cannot be completed during a hold, stop at a verified job boundary and prompt for a fresh tap. Do not repeat the write on an unknown result. For PC/SC use the [authenticated host](desktop.md), a selected slot and exclusive card lease.
 
 **Issuer clerk.** An administrator targets a named scanner, issuer, pass, binding type and quantity. Pairing, live shift, scanner role, requester and acceptance checks apply independently. The holder proves account control or presents the approved guest handover. A manager authorizes reassignment or a wider scope. A receiving terminal confirms counts and stock identity. A switch of reader or actor cancels the old lease and requires explicit takeover with the latest digest. Staff cannot widen a pass-specific job.
+
+### Deferred protected application study
+
+The fresh authenticated job would select the preinstalled claim component without a public inventory directory. For Java use an issuer-only enrollment audience slot and pre-pinned attestation key or verified bureau key record. Budget one extra audience slot on unclaimed stock and reclaim it on handover or count it inside the chosen class. A signed holder enrollment or recovery request plus issuer authorization is required for all later administrations. For DESFire use the precreated issuer application and prove the scoped protected record.
 
 **Protected update.** Prefer an issuer-owned remote secure-channel endpoint. The host authenticates to the service, checks the signed job, obtains a per-step relay authorization and transfers only its expected opaque APDUs to the selected application. The HSM-backed service validates the card's authenticated responses, secure messaging state and receipt before releasing the next instruction. Require end-to-end management integrity, confidentiality and response authentication. Never release long-lived issuer keys to the phone. Test the full multi-command sequence, fragment length, latency and re-entry with the exact domain. [A commercial configuration](https://docs.cryptnox.com/cryptnox-id-cli/v1.3/troubleshooting.html) documents specific secure channel limitations. A generic SCP03 checkbox does not qualify a mobile job.
 
@@ -122,18 +149,19 @@ For Java generate a fresh audience key and prove possession, sign the scoped cre
 | Trigger | Required sequence and result |
 | --- | --- |
 | Another pass in the same program | Re-evaluate binding consent. A dynamic scoped subscription can include it without a write. Otherwise request approval. Issuing an offline right is a separate bounded job. |
-| Another organization | Show its separate terms, create a new pairwise subject, audience keys and issuer binding, check space and controller acceptance. No directory of existing organizations disclosed. |
+| Another organization | Show its separate terms, create a new pairwise subject and issuer binding, and evaluate its own data request. Disclose no directory of existing organizations. The deferred card design also requires audience keys, space and controller checks. |
+| Withdrawal or narrower scope | Stop future access and affected updates. Recheck pending requests and invalidate display authority. Keep unrelated benefits and independently authorized recipients intact. |
 | Funding method | Use [hosted setup](payments.md) in the private account surface. Adding or changing one does not require rewriting the card. |
 | Renewal or entitlement change | Publish new terms and validity under the current issuer. Increment selection revision. Reissue expiring grants before cutoff. Freeze and settle any affected exclusive state before replacing it. |
 | Suspension or revocation | Suspend reversibly or revoke terminally at credential, binding, issuer or carrier scope. Increment deny series and invalidate outstanding intents. Push signed updates, record per-controller receipt and remaining exposure. Restore only after revalidation and a new generation when needed. |
-| Remove an issuer | Disable new decisions, settle leases, outstanding value and disputes, retire its keys and rights, delete its application only where independent, retain required evidence and erase private links when allowed. No bulk card format. |
+| Remove an issuer | End its sharing and pending requests, remove local assignment details from active views and stop future updates. Settle leases, outstanding value and disputes, retire its keys and rights, delete its application only where independent, retain required evidence and erase private links when allowed. No bulk card format. |
 | Bearer ticket | Issue one explicitly eligible unit with no owner or photo. Expire, redeem or revoke it without exposing other tickets. Require independent evidence and a new assignment to convert it. |
 | Loan or temporary guest | Issue a separate time-bounded nonfinancial assignment or right with sponsor, return time and approved resources. Never lend the personal signing, recovery, staff login or payment key. Prefer dedicated loan stock. |
 | Return | Stop access locally, close open visits and reconcile equipment, allocations and keys. Confirm erase, regenerate trust and prove clean stock in a controlled fixture. Retire non-erasable stock. |
 | Transfer a pass | Use `holders/service-operations.ts:changeHolder` and `passes/credential-transfer.ts`. Fence the selected right and old evidence across every channel, then issue to the new subject. Existing customer, membership, payment, signing and holder delegations do not transfer. |
-| Change carrier owner | Recover the physical item. Disable all descendants, settle, erase and fully recommission with new identifiers. No administrative reassignment of an active personalized body. If irreversible correlation or unknown partner state remains, replace. |
+| Change carrier owner | End the old assignment's requests, local details and access before any new owner can present it. Do not transfer Person, history, exceptions or decisions. Recover the physical item. Disable all descendants, settle, erase and fully recommission with new identifiers. No administrative reassignment of an active personalized body. If irreversible correlation or unknown partner state remains, replace. |
 | Lost or stolen | Accept authenticated report or emergency suspension, fan out to issuers, partner systems, payment express grants, CA and enrolled authenticator services. Stop local authorities as they acknowledge. Show residual offline windows and restricted funds. |
-| Replace | Independently reverify the holder. Issue a fresh physical carrier with new component and audience keys. Move eligible nonexclusive benefits under new generations. Keep unresolved prior allocations reserved. An absent card is not physically frozen until the issuer has authenticated proof. Preserve transfer tombstones, disable old auto-use and renew personal certificates separately. |
+| Replace | Independently reverify the holder. Issue a fresh carrier and assignment. Re-evaluate each permission's scope. Keep the same Person, preserve prior refusals and never copy assignment-only details. Move eligible nonexclusive benefits under new generations. Keep unresolved prior allocations reserved. An absent card is not physically frozen until the issuer has authenticated proof. Preserve transfer tombstones, disable old auto-use and renew personal certificates and application keys separately where applicable. |
 | Rotate or upgrade | Distribute trust first, stage signed successors, prove compatibility, freeze mutable work, collect receipts and re-personalize. Avoid destructive deletion until recoverability is established. Unsupported irreversible changes require replacement. |
 | Retire and dispose | Reconcile policy, provider, signer and financial dependencies. Revoke, erase where supported, physically destroy chip and antenna under custody, record witnessed count and disposition. Retain minimal nonreusable tombstones. |
 

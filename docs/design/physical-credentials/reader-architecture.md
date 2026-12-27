@@ -1,26 +1,48 @@
-# One scan across five credential profiles
+# One scan and a separate customer decision
 
-**Decision.** The operator chooses a task. A paired scanner derives the acceptable credentials from that task, the venue and the authority available. Prefer the built-in reader. Alternate readers share the same transaction and the same decision rules. A dual card presents one application per action.
+**Decision.** Keep the paired `/scan` experience. Its task, venue and authority determine the accepted inputs. Prefer the built-in reader. Alternate readers share the same transaction and the same decision rules. A scan can identify a pass or a candidate assignment. Only a current, scoped permission from the right customer can authorize sharing their [Person](person-profile.md) data.
 
-One experience can cover all five profiles. One RF presentation is conditional. A door with the right application, a local decision and no holder interaction can finish in one hold. An OS that preselects an incompatible application, customer choice, verification after programming or recovery after a lost write can require a guided retap. No operator selects a protocol.
+The active design covers existing pass inputs, Basic and TrueTag. [Java Card, DESFire EV3 and dual cards are on hold](hardware-hold.md). Their routes, examples, capability values and tests below preserve the comparative design for a separate benefit review. Exclude them from current discovery, reader builds, procurement and release criteria. A future dual route would select one application per action. No operator selects a protocol.
 
 ## Keep the scanner surface
 
 ![Current handheld ready state in the visual gallery with the venue capsule, camera, seated Buddy and input controls.](guide/ready.png) ![Current handheld admission result with the compact verdict and existing inputs.](guide/result.png)
 
-*Current visual gallery in dark mode, synthetic data. The camera placeholders contain no live footage. The five-profile routing below is proposed.*
+*Current visual gallery in dark mode, synthetic data. The camera placeholders contain no live footage.*
 
 Keep `src/web/scan/ui/scan-shell.tsx`, `ui/input-bar.tsx:InputBar`, `result/result-sheet.tsx:ResultSheet` and their current focus and feedback behavior. The operator's choice stays at the level of the transaction. Use the paired reader status control for diagnostics and supported hardware. Show selection only for a real benefit choice. A status that requires a retap must say whether to keep holding, remove and present again, or contact staff. [Party review](party-admission.md) and [private history](operator-history.md) use expanded views away from the fast path.
+
+## Proposed handoff within the existing scanner
+
+Keep pass presentation, [customer consent](customer-consent.md) and the resulting business action distinct. Select the intended beneficiary first. A user-bound tag with several passes, a family booking or a party count does not say who may share whose details. Neither an authenticated SUN read, a staff badge, a guest agreement nor the ability to operate this scanner confers account authority.
+
+| Surface in fetched main, under `src/web/scan/` | Integration |
+| --- | --- |
+| Staff handheld, Console and split view · `boot/ready-screen.tsx:ReadyScreen` → `paired.tsx:Paired` → `scan-loop.tsx:ScanLoop` | Mount a customer step above the **entire** work area, including operator search, history and hotkeys. Before handover choose regular or 180° facing across the counter. Rotate the whole interaction together, including warnings and controls. Keep the same reading order, focus and touch geometry. Cover the staff UI until control returns privately. |
+| Kiosk · `boot/kiosk-boot.tsx:KioskBoot` → `kiosk/use-kiosk.ts:useKiosk` → `kiosk/screens/kiosk-stage.tsx:KioskStage` | Use an upright guest step in [Lobby](embedded-readers.md), anchored to the current visit and deadline. A reload clears the guest state. |
+| Customer screen, Monitor and accessory display · `live/live-screen.tsx`, `customer-display.tsx` | During the handoff keep the projected status neutral. No request details, refusal reason, approval control or link that confers authority. A touch-capable display retains its assigned role. |
+
+Treat facing as a Staff device preference in the proposed scanner and operator settings, with a per-handoff choice before transfer. `src/shared/contracts/scan-settings-base.ts:ScreenOrientationSchema` describes landscape or portrait. Keep that dimension and `native-device-policy.ts:DeviceModeProfile.orientation` unchanged. Do not let an orientation event, delayed keyboard suffix or tap carried over from the staff screen choose an answer.
+
+### Required sequence
+
+1. **Check before any effect.** For a task that depends on profile sharing, add an online preflight under the [consent protocol](consent-protocol.md). Reuse internal resolution and authority checks without publishing an outcome. In `src/worker/modules/scan/routes.ts`, even `POST /resolve` calls `publishScan`. In `kiosk/scan.ts`, `kioskScan` runs `act` before projection. An overlay on either result arrives too late. Enforce the same prerequisite at the writer for every applicable input, including old clients. Ordinary admissions with no new disclosure keep their existing path.
+2. **Use the narrowest valid answer.** An effective permission covering the exact person, recipient, purpose, output, duration and channel can satisfy the request. A previous refusal routes privately to the [desk](desktop.md) without a repeat prompt. A [manager can come to the device](on-device-manager.md), authenticate and handle the same case after a fresh customer tap. If the customer must decide, release the RF session, stop accepting all scanner sources and show the verified recipient, purpose, exact [field labels](profile-catalog.md), duration and **Accept** / **Decline**. Display no profile values on the shared device. Age range, exact age and date of birth are separate outputs. City only excludes the rest of the address.
+3. **Bind the answer.** Require the protocol's holder authority for that exact request revision. Where the shared session cannot establish it, use the customer's authenticated **Account → Cards → Sharing**. A button press alone cannot authorize release. Keep the request private while waiting. A declined, expired, offline or unknown request never yields a new grant. No retry through a different credential or a less precise output without authority.
+4. **Resume deliberately.** Recheck the current assignment, actor, site, policy and decision before release or a dependent action. Recover an uncertain answer by the original request ID. Only the still-active visit can continue. Require fresh evidence if the scan proof expired. A release grants no ticket redemption, payment, guest admission or access override. If disclosure is optional, continue only the independent service the customer chose.
+5. **Clear the surface.** Back, expiry, loss of visibility, device or role change and abandonment invalidate the local interaction. Discard delayed callbacks, queued captures, text and thumbnails. Never convert an interruption into a refusal. Clear customer state before restoring the operator or welcoming the next visitor. A visitor must never enter the private operator view merely by pressing Done.
+
+Keep the existing server-side pass projection controls. In `src/worker/modules/scan/`, `projection-privacy.ts:projectScanInputs` and `scanIdentity`, `dto-projection.ts:cardPrivacy` and `member-photo.ts:photoPolicyForResolved` constrain pass-derived fields, titles and portraits. Apply a separate Person grant check to each new output and recipient. An allowed profile field cannot unhide a blocked pass field. A visible pass title cannot authorize retrieval of its owner's name, address or earlier photos.
 
 ## Default deployment with publicly available components
 
 Use the existing [iPhone](ios.md) or [Android](android.md) scanner for mobile work and [USB PC/SC](desktop.md) at fixed desks. Android also has a direct USB CCID adapter. Specify Basic for explicitly accepted identifier risk and **TrueTag with hosted SUN verification** for authenticated dynamic reads. Their normal read paths need no proprietary reader SDK, negotiated hardware program, card-management license, MFi accessory integration or SAM. The proposed desktop host and improved routing still require engineering and qualification. Standard platform terms, app signing, scanner authorization and the issuer's own keys still apply.
 
-| Enabled service | Required evidence and authority | When unavailable |
+| Service and status | Required evidence and authority | When unavailable |
 | --- | --- | --- |
 | Basic lookup or supervised low-risk use | Supported stable identifier, scoped binding and site policy. No authentication claim. | Refuse an uncertain or protected read. Offer a separately initiated staffed lookup. |
 | TrueTag admission | Capture the complete Type 4 message and observed identifier. PassBook verifies the [provisioned keyset and counter](credential-profiles.md) and commits the approved action. [NXP's public NTAG 424 DNA specification](https://www.nxp.com/docs/en/data-sheet/NT4H2421Gx.pdf) and [AN12196](https://www.nxp.com/docs/en/application-note/AN12196.pdf) document this interface. | Without a reachable verifier, stop secure admission unless a separately commissioned venue can verify and authorize under [offline policy](offline-architecture.md). A cached URL is insufficient. |
-| Optional Java, DESFire or dual application | Enable only the exact qualified route. Java needs installed code, issuer rights and proof keys. Native DESFire needs authorized application keys and a supported protocol implementation. [NXP identifies full EV3 documentation as NDA-controlled](https://community.nxp.com/t5/NFC/Mifare-DesFire-EV3/m-p/2113628). | Public retail stock or a successful SELECT grants no application rights. Leave an unsupported service disabled. Keep contact administration, optional SAMs and partner controller keys outside the ordinary scanner. |
+| Java, DESFire or dual application · on hold | Java would need installed code, issuer rights and proof keys. Native DESFire would need authorized application keys and a supported protocol implementation. [NXP identifies full EV3 documentation as NDA-controlled](https://community.nxp.com/t5/NFC/Mifare-DesFire-EV3/m-p/2113628). | Public retail stock or a successful SELECT grants no application rights. Leave these routes disabled. Keep contact administration, optional SAMs and partner controller keys outside the ordinary scanner. |
 
 The default shopping list and binary distribution exclude optional libraries requiring private licenses. Inspectors, unattended locks, regulated payments and signing have separate acceptance requirements. Do not substitute Basic or a dynamic URL for the stronger proofs required there.
 
@@ -32,7 +54,7 @@ For a homogeneous event, configure the lane for one enrolled TrueTag layout befo
 
 Run the [fixed USB sequence](desktop.md) in one native call. Capture once and release the card before submitting evidence. Skip VAS, alternative AIDs, generic NDEF discovery, writes and WAN calls during the hold. A release cue means the visitor can remove the card. Signal admission only after authenticated freshness, entitlement selection and durable commitment. A wrong layout or ambiguous read ends the attempt. Move exceptions to a staffed mixed lane with a new authorized presentation after resolving any pending effect.
 
-The default quantity is one. A member or authorized operator can preselect an explicit party count where [group admission policy](party-admission.md) permits. For automatic group entry, bind that count and the holder's confirmation of the exact benefits to the intent before the tap. A staff selection alone is insufficient. One verified presentation can cover that group when the writer can commit every requested right and capacity place under the agreed terms. Preserve one admission and passage authorization per entrant. Ordinary taps, RF bounces and additional eligible tickets never authorize a guest. Unresolved choices leave the automatic lane.
+The default quantity is one. A member or authorized operator can preselect an explicit party count where [group admission policy](party-admission.md) permits. For automatic group entry, bind that count and the holder's confirmation of the exact benefits to the intent before the tap. A staff selection alone is insufficient. One verified presentation can cover that group when the writer can commit every requested right and capacity place under the agreed terms. Preserve one admission and passage authorization per entrant. Ordinary taps, RF bounces and additional eligible tickets never authorize a guest. Resolve new sharing requests before arrival or privately off the automatic lane. A missing required decision leaves the uncommitted group intact.
 
 The [venue speed targets](venue-speed.md) for qualified wired lanes are **p95 100 ms** through capture and release, **200 ms** through authorized hosted or venue SUN verification and **250 ms** through the durable decision. These are cumulative, unmeasured design budgets from detection. Measure removal, passage, rearming, exception traffic and actual people per minute separately. Mixed lanes and handhelds retain general discovery and separate budgets.
 
@@ -74,7 +96,7 @@ interface CredentialReader {
 interface ReaderCapabilities {
   readerId: string
   transport: 'builtin' | 'usb' | 'bluetooth' | 'pcsc' | 'embedded'
-  profiles: ('basic' | 'sun' | 'java' | 'desfire')[]
+  profiles: ('basic' | 'sun')[]
   maxCommandBytes: number
   maxResponseBytes: number
   canDetectRemoval: boolean
@@ -98,7 +120,7 @@ The bridge uses ops `beginCredential`, `cancelCredential` and event `credentialR
 1. The cloud or delegated venue issues a signed `CredentialIntent`. For a disconnected device the signed policy must explicitly delegate minting to that enrolled device. Require `transactionId`, `orgId`, `mode`, `audienceId`, `readerId`, `purpose`, `actionId`, `policyVersion`, `challenge`, `intentSalt` and `expiresAt`. Keep the salt private. Apply the [complete intent schema](api-contracts.md) for each origin. Bind the scanner/session, applicable event, zone, direction, resource, quantity, merchant, amount and currency. Reject changed fields, reuse with a different request, stale grants and Test/Live mismatch.
 2. Intersect signed policy with measured capabilities and the local allow-list. Specify allowed profiles, exact application order, minimum evidence per operation, permitted legacy classes, terminal identity, consent, freshness, write permission, route per qualified card OS and allowed decision authority. Obtain an up-to-date signed time anchor where required. A software capability report can remove an option. It cannot elevate one.
 3. Acquire a single lease for the transaction across the built-in reader and allowed external slots. Competing card or barcode callbacks cannot create another transaction. Use a separate transaction per staffed lane. With multiple candidates already present at arbitration, clear the field and re-arm. Isolate the scanner from programming, badge sign-in and the [signing client](signing.md).
-4. A native driver produces `CredentialEvidence` for exactly one of `basic`, `sun`, `java`, `desfire`. Bind transport observations to the transaction using the registered device. Only a profile that can answer a challenge proves the card saw it. In particular a wrapped SUN URL does not authenticate the purchase amount.
+4. A native driver produces `CredentialEvidence` for one enabled profile, `basic` or `sun`. Reserve `java` and `desfire` for a future negotiated version. Bind transport observations to the transaction using the registered device. Only a profile that can answer a challenge proves the card saw it. In particular a wrapped SUN URL does not authenticate the purchase amount.
 5. The designated authority authenticates the evidence, applies [entitlement selection](credential-selection.md) and checks rights at commit. On main this extends `scanActorChecks`, `scanCapabilityChecks`, `requestHashOf` and `claimOf` for scan actions. Where an action needs a second decision, issue a bounded continuation for the same transaction and step. Bind it to the selected beneficiary, credential generation, explicit choice and every amount. Use a fresh challenge for changed scope, expired proof or a new card session. Never reuse an admission proof to authorize spending.
 
 ## Discovery and route selection
@@ -107,10 +129,10 @@ The rules below are ordered. Before sending the first command, include any comma
 
 | Situation | Dispatch | Stop rule |
 | --- | --- | --- |
-| Payment, identity or enrollment purpose | Only a separately initiated, scoped purchase, disclosure or enrollment flow. Require trusted confirmation or an explicit applicable express agreement. | No policy, no session. Never probe EMV, PIV, FIDO or issuer management while checking membership. |
-| Known entry, transit or access policy | Try the prescribed application first. A rink using Java presentation targets `F050424B0101`. A DESFire door targets its provisioned DF or approved native route. | A selected application owns the attempt. Absent entitlement, unsupported version, revoked key, authentication error or incomplete exchange ends it. |
-| Mixed ISO-DEP lane | Use only a lab-qualified sequence. Example for an admission deployment is Java presentation → DESFire ISO DF → NDEF. A DESFire-first deployment may require a different first command. Honor a matching OS preselection. | Advance only after a definitive, side-effect-free **pre-authentication absence**, such as `6A82` for the exact initial ISO SELECT on a tested route. Any other status needs an explicit profile rule. No continuation after a proof starts. |
-| DESFire | ISO name `F050424B0201` or documented engine selection then native application `0x504201` (wire `01 42 50`). Use the provisioned file, key and communication mode. | The ISO name need not select a combined card's DESFire engine. A wrong initial route may require an RF reset. Preserve intent, ask for removal and retap, then use the qualified initial route. |
+| Payment, identity or enrollment purpose | Only a separately initiated, scoped purchase, disclosure or enrollment flow. An express purchase agreement applies only to its payment terms. A Person request uses its own grant. | No policy, no session. Never probe EMV, PIV, FIDO or issuer management while checking membership. |
+| Known entry, transit or access policy | Try the prescribed application first. A TrueTag lane targets its NDEF layout. Deferred examples include Java presentation at `F050424B0101` and a DESFire door using its provisioned DF or approved native route. | A selected application owns the attempt. Absent entitlement, unsupported version, revoked key, authentication error or incomplete exchange ends it. |
+| Mixed ISO-DEP lane · on hold | Use only a lab-qualified sequence. Example for an admission deployment is Java presentation → DESFire ISO DF → NDEF. A DESFire-first deployment may require a different first command. Honor a matching OS preselection. | Advance only after a definitive, side-effect-free **pre-authentication absence**, such as `6A82` for the exact initial ISO SELECT on a tested route. Any other status needs an explicit profile rule. No continuation after a proof starts. |
+| DESFire · on hold | ISO name `F050424B0201` or documented engine selection then native application `0x504201` (wire `01 42 50`). Use the provisioned file, key and communication mode. | The ISO name need not select a combined card's DESFire engine. A wrong initial route may require an RF reset. Preserve intent, ask for removal and retap, then use the qualified initial route. |
 | Type 4 NDEF or other eligible NDEF | Read the record once. Route a PassBook dynamic URL to SUN verification. Keep static record verification distinct. Do not open URLs. | A malformed protected record, missing fragment, broken read or failed MAC is terminal. Never convert the rejected bytes to a barcode or a Basic request. |
 | Positive Basic classification | Accept a stable canonical UID only under a policy explicitly allowing identifier-only credentials and an active Basic binding. A legacy UID-only ISO-DEP card needs an approved legacy profile and completed discovery, or a dedicated supervised lane. | No random ID, ambiguous card, protected binding, unknown secure state, partial read or silent enrollment. An unrecognized UID goes only to a separately authorized assignment flow. |
 
@@ -128,7 +150,7 @@ Keep the current Apple Wallet pass, QR and barcode paths. On both snapshots Andr
 
 ## One-hold qualification
 
-Each cell describes a proposed route after qualification. “Online” includes the round trip to the service. A card-holding step may finish before the screen shows a backend decision.
+Each cell describes a proposed route after qualification. The last three rows are on hold. “Online” includes the round trip to the service. A card-holding step may finish before the screen shows a backend decision. Never ask someone to hold their card in the field while reviewing personal information.
 
 | Credential | Built-in iPhone | Built-in Android | External PC/SC or embedded |
 | --- | --- | --- | --- |
@@ -142,27 +164,50 @@ Advertise a single tap only for a qualified deployment with unambiguous routing.
 
 ## State and recovery
 
+#### Capture
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Armed: verify intent and policy
-    Armed --> Captured: one reader and target
+    [*] --> Armed: current intent
+    Armed --> Captured: one target
     Captured --> Selected: allowed route
-    Captured --> Retap: qualified route needs new field
-    Retap --> Armed: same intent, fresh attempt
-    Selected --> Verified: evidence accepted
+    Captured --> Retap: new field required
+    Retap --> Armed: fresh attempt
+    Selected --> Verified: proof accepted
     Selected --> Refused: invalid or ambiguous
-    Verified --> Choice: confirmation required
-    Choice --> Armed: signed continuation, retap if needed
-    Verified --> Committing: authority reserved and journal durable
+    Armed --> Cancelled: stop
+```
+
+A verified read can require a choice. Bind the signed continuation to this attempt and the precise benefit. Retap if proof has expired. Never return through technology discovery to evade a refusal.
+
+#### Customer review
+
+```mermaid
+stateDiagram-v2
+    Verified --> Sharing: new request
+    Sharing --> Ready: current grant
+    Sharing --> Desk: decline
+    Sharing --> AwaitAnswer: reply lost
+    AwaitAnswer --> Ready: confirmed
+    AwaitAnswer --> Desk: declined
+    Verified --> Desk: prior refusal
+    Desk --> End: leave
+    Desk --> Staff: manager attends
+    Staff --> NewVisit: authenticate and re-present
+```
+
+A verified admission that needs no disclosure goes straight to Ready. Cancellation ends that interaction and suppresses late replies. [Manager assistance](on-device-manager.md) runs in its own staff context. After recording the choice, close staff authority and return to normal eligibility and decision checks.
+
+#### Commit and recovery
+
+```mermaid
+stateDiagram-v2
+    Ready --> Committing: proof current and intent durable
     Committing --> Pending: outcome unknown
-    Committing --> Approved: commit and receipt verified
-    Committing --> Refused: definitive refusal
-    Pending --> Approved: committed receipt recovered
-    Pending --> Refused: definitive non-commit
-    Armed --> Cancelled: cancel before effect
-    Approved --> [*]
-    Cancelled --> [*]
-    Refused --> [*]
+    Committing --> Approved: receipt verified
+    Committing --> Refused: final refusal
+    Pending --> Approved: recover receipt
+    Pending --> Refused: proven non-commit
 ```
 
 Before sending any command that might change state, store the transaction, step, expected counter or version, allocation and request digest in a durable journal. Persist the returned receipt before showing success. Card-local offline commits may be approved locally with upload outstanding under [offline policy](offline-architecture.md). An uncertain commit is always pending. Query the owning authority, recover the same authenticated receipt or inspect the card's bounded transaction history on retap. A later counter with no matching receipt requires reconciliation. Never send another debit on the assumption that the first failed.
@@ -173,17 +218,19 @@ Before sending any command that might change state, store the transaction, step,
 | Missing app, unsupported version or insufficient capability | “Use a supported reader.” | Refuse unless a qualified same-assurance retap is available. |
 | Authentication, replay, scope or stale-policy failure | “Cannot verify this card. See staff.” | Refuse with a stable internal reason. Never disclose another organization's name. |
 | RF loss before any effect | “Hold the same card again.” | Discard session keys and partial evidence. Reauthenticate against the same intent and intended binding. |
-| More than one eligible pass or explicit consent needed | “Choose a ticket.” or “Confirm $12.50.” | Pause with `choice`. No paid unit consumed. Cancel or expire if the holder does not confirm. |
+| More than one eligible pass or purchase confirmation needed | “Choose a ticket.” or “Confirm $12.50.” | Pause with `choice`. No paid unit consumed. Cancel or expire if the holder does not confirm. |
 | Reader crash, cancellation or RF loss after a possible effect | “Checking the last transaction.” | `pending`. Recover by ID after restart, display the single final receipt and require removal before a new action. |
 
 Suggested interaction limits, subject to measurement, are 15 seconds to present at a staffed station, 2.5 seconds per ordinary mobile exchange, one guided reselection and a separate 30-second choice window within signed expiry. Fixed validators use the stricter lane deadline. Use monotonic elapsed time and interruptible I/O. A timeout never resolves financial state. Existing `scanAck` confirms delivery to the page only. Deduplicate by durable transaction and action step, require removal or deliberate rearm for a second ticket, and keep legacy UID/time and reconnect filters for UI noise only.
 
 ## Cross-platform qualification
 
-Extend `src/web/scan/input/{native-reader-tags,native-readers,normalize,claim,bus,web-nfc-source}.test.ts` and `reader/{read-tag,reader-source,keyboard-tag}.test.ts` with the same synthetic cases used by each shell. Main adds `native-reader-ownership.test.ts` and `native-reader-keying.test.ts`. Keep byte fixtures under the shared contract owner and exercise them through `tools/check-reader-vectors.ts`. Require the following traces before release.
+Extend `src/web/scan/input/{native-reader-tags,native-readers,normalize,claim,bus,web-nfc-source}.test.ts` and `reader/{read-tag,reader-source,keyboard-tag}.test.ts` with the same synthetic cases used by each shell. Main adds `native-reader-ownership.test.ts` and `native-reader-keying.test.ts`. Keep byte fixtures under the shared contract owner and exercise them through `tools/check-reader-vectors.ts`. Require traces only for enabled profiles. The two Java cases are reserved for a possible later study.
 
 | Synthetic input and policy | Expected route | Forbidden outcome |
 | --- | --- | --- |
+| Customer handoff, wedge Enter, second tag, operator shortcut or screen lock | Only an intentional customer action can answer the current request. Clear the interaction on lock. | Accidental Accept, leaked staff details or replay on the next visitor. |
+| Previously declined scope, same person presenting another pass | Preserve the decision and refer privately. | Another public prompt, admission override or permission inferred from a new pass. |
 | Enrolled event stock, fixed wired lane, slow verifier | Release after one complete capture. Keep the lane pending until a committed decision. | Approval on read, a speculative second capture or a different guest inheriting the outcome. |
 | Unexpected NLEN, missing required UID or expired admission permit | Stop before admission. Recover or direct the visitor to staff. | An extra read to guess a format, an unverified entry or a Basic fallback. |
 | Java SELECT `6A82`, known side-effect-free route, allowed DESFire service | Select the configured DESFire route, authenticate its keys and resolve that right. | Enumerating additional tenants after the match. |
