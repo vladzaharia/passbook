@@ -1,6 +1,9 @@
 import type { TableScope } from './authority-tables.ts';
 
 export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
+  kiosk_profile_card_views: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  kiosk_profile_desk_cases: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  kiosk_profile_desk_handoffs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   admission_guest_invites: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_desk_manager_cases: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_override_handoffs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

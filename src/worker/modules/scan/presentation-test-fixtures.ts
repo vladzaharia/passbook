@@ -105,6 +105,8 @@ export async function protectedTap(terms: Record<string, unknown> = {}) {
   return {
     ...f,
     nextEvidence,
+    keyset,
+    uid,
     operation,
     intent,
     evidence,

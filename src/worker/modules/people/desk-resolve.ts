@@ -3,6 +3,7 @@ import type { DeskResolve } from '../../../shared/contracts/scan-profile-desk.ts
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { KioskDeskOpen } from '../kiosk/profile-desk-types.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { narrowForCandidates } from '../scan/admits.ts';
 import { credentialTombstoneRefsForInput } from '../scan/credential-input.ts';
@@ -21,8 +22,13 @@ import { priorDeskResolution, resolveCaseOf } from './repo-desk-resolve-read.ts'
 
 const missing = () =>
   new NotFoundError('This desk case is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
-export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, input: DeskResolve) {
-  requireDeskActor(actor);
+export async function resolveDeskCase(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: DeskResolve,
+  kiosk?: KioskDeskOpen,
+) {
+  requireDeskActor(actor, kiosk?.handoff);
   if (input.choice.action === 'reset' && !profileEnabledForScanner(ctx, 'prompts', actor))
     throw missing();
   const now = ctx.clock.now();
@@ -86,7 +92,14 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
     digest,
     now,
   );
-  if (!scope || scope.revision !== input.expectedRevision) throw missing();
+  if (
+    !scope ||
+    scope.revision !== input.expectedRevision ||
+    (kiosk &&
+      (scope.passId !== kiosk.handoff.attempt.passId ||
+        scope.requestId !== kiosk.handoff.attempt.requestId))
+  )
+    throw missing();
   const manager = marker
     ? await profileOverrideAuthority(ctx.env.DB, actor, marker.overrideId, input.caseId)
     : null;
@@ -133,7 +146,7 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
   )
     throw missing();
   const scanInput = { passId: scope.passId, method: 'manual' as const };
-  assertPickAllowed(actor, scanInput);
+  if (!kiosk) assertPickAllowed(actor, scanInput);
   const refs = await credentialTombstoneRefsForInput(ctx, actor.orgId, actor.mode, scanInput);
   actor = { ...actor, credentialKeysetCommitment: refs.credentialKeysetCommitment };
   if (actor.events)
@@ -168,6 +181,7 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
     expiresAt,
     noticeDigest: proof.noticeDigest,
     manager,
+    kiosk,
   });
   return input.choice.action === 'skip'
     ? {

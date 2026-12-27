@@ -2,7 +2,9 @@ import { expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { first, run } from '../../platform/db.ts';
+import { authorizeDeskHandoff, previewDeskHandoff } from '../people/desk-proof.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
+import { key } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 it.each(['anonymous', 'account'] as const)(
@@ -78,6 +80,28 @@ it.each(['anonymous', 'account'] as const)(
       "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
       [f.pass.orgId, manager.id],
     );
+    const challenge = await post('/kiosk/staff/profile-desk/challenge', {
+      attemptId,
+      idempotencyKey: key(),
+    });
+    if (kind === 'account') {
+      expect(challenge.status, await challenge.clone().text()).toBe(200);
+      const issued = (await challenge.json()) as { challengeId: string; locator: string };
+      const preview = await previewDeskHandoff(
+        f.ctx,
+        f.owner.principal,
+        f.request.id,
+        issued.locator,
+      );
+      await authorizeDeskHandoff(f.ctx, f.owner.principal, f.request.id, {
+        locator: issued.locator,
+        challengeId: preview.challengeId,
+        expectedRevision: preview.requestRevision,
+        noticeDigest: preview.noticeDigest,
+      });
+    } else {
+      expect(challenge.status).toBe(404);
+    }
     const response = await post('/kiosk/staff/profile-attempt/action', { attemptId });
     expect(response.status, await response.clone().text()).toBe(200);
     expect(await response.json()).toEqual({ actionId: 'check_in' });

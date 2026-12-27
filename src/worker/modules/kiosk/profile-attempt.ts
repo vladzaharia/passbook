@@ -10,7 +10,7 @@ import { kioskAttemptAction } from './repo-profile-attempt.ts';
 const missing = () => new NotFoundError('This review is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
 
 /** Reconstructs only the guest actor's digest, without changing the real manager actor. */
-async function guestDigest(actor: ScanActor) {
+export async function guestDigest(actor: ScanActor) {
   if (!actor.scanner) throw new ForbiddenError();
   const epochs = scanEpochsOf(actor);
   if (!epochs?.scanner || !epochs.session) throw new ForbiddenError();

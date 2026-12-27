@@ -1,3 +1,4 @@
+import { kioskProfileDeskCalls } from './scan-api-kiosk-profile-desk.ts';
 /**
  * The device API client (SA 5.1). Typed calls for every route under `/api/v1/scan`.
  *
@@ -277,6 +278,7 @@ export function createScanApi(deps: ScanApiDeps) {
     tagJobs: tagJobCalls(request),
     ...personCalls(request),
     ...kioskProfileAttemptCalls(request),
+    ...kioskProfileDeskCalls(request),
     ...profileDeskCalls(request),
     ...profileReferralCalls(request),
     ...helpCalls(request),

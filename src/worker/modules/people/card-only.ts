@@ -19,6 +19,9 @@ import {
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { KioskDeskOpen } from '../kiosk/profile-desk-types.ts';
+import { readKioskPresentation } from '../kiosk/profile-presentations.ts';
+import { kioskFreshCardRead } from '../kiosk/repo-profile-desk-card.ts';
 import { readableUid, tagRef } from '../nfc/tag-ref.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { mayIdentify } from '../scan/identify-scope.ts';
@@ -36,8 +39,13 @@ import { localRecord, matchingCard } from './repo-exceptions.ts';
 
 const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW_CHANGED');
 
-export function requireCardManager(actor: ScanActor) {
-  const device = requireProfileScanner(actor);
+export function requireCardManager(actor: ScanActor, kiosk?: KioskDeskOpen) {
+  const device = kiosk
+    ? {
+        scannerId: kiosk.handoff.manager.device.scannerId,
+        sessionId: kiosk.handoff.manager.device.sessionId,
+      }
+    : requireProfileScanner(actor);
   const staff = scanEpochsOf(actor)?.staff;
   if (
     actor.mode !== 'test' ||
@@ -48,15 +56,25 @@ export function requireCardManager(actor: ScanActor) {
     !staff ||
     staff.oneAct ||
     staff.id !== actor.staff.id ||
-    !mayIdentify(actor) ||
+    (!kiosk && !mayIdentify(actor)) ||
+    (kiosk &&
+      (actor.scanner?.deviceRole !== 'kiosk' ||
+        actor.scanner.id !== device.scannerId ||
+        actor.scanningSession?.id !== device.sessionId ||
+        actor.staff?.id !== kiosk.handoff.manager.device.staffId)) ||
     (actor.staff.level && !meets(actor.staff.level, 'medium'))
   )
     throw new ForbiddenError();
   return { ...device, staffId: staff.id };
 }
 
-async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInput) {
-  const device = requireCardManager(actor);
+async function prepare(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: CardOnlyInput,
+  kiosk?: KioskDeskOpen,
+) {
+  const device = requireCardManager(actor, kiosk);
   if (!profileEnabledForScanner(ctx, 'views', actor)) throw changed();
   const now = ctx.clock.now();
   const digest = await profileActorDigest(actor);
@@ -120,10 +138,25 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
     !['staff', 'front-desk', 'manager', `session/${device.sessionId}`].includes(policy.audienceId)
   )
     throw changed();
+  if (kiosk && input.evidence.kind !== 'sun') throw changed();
   const sun =
     input.evidence.kind === 'sun'
-      ? await readPresentation(ctx, actor, input.evidence.presentation)
+      ? kiosk
+        ? await readKioskPresentation(ctx, actor, input.evidence.presentation)
+        : await readPresentation(ctx, actor, input.evidence.presentation)
       : null;
+  if (
+    kiosk &&
+    sun &&
+    (sun.id === kiosk.presentation.id ||
+      sun.bindingId !== kiosk.presentation.bindingId ||
+      sun.bindingRevision !== kiosk.presentation.bindingRevision ||
+      sun.assignmentId !== kiosk.presentation.assignmentId ||
+      sun.assignmentGeneration !== kiosk.presentation.assignmentGeneration ||
+      sun.credentialId !== kiosk.presentation.credentialId ||
+      sun.credentialGeneration !== kiosk.presentation.credentialGeneration)
+  )
+    throw changed();
   const uid = input.evidence.kind === 'basic' ? readableUid(input.evidence) : null;
   if (!sun && !uid) throw changed();
   const card = await matchingCard(
@@ -146,6 +179,12 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
       sun.operationKey !== input.idempotencyKey ||
       sun.actionId !== scope.actionId ||
       (!manager && !(await freshCardRead(db, actor, scope.id, sun.id))))
+  )
+    throw changed();
+  if (
+    kiosk &&
+    sun &&
+    !(await kioskFreshCardRead(db, actor, scope.id, kiosk.presentation.id, sun.id))
   )
     throw changed();
   const record = await localRecord(db, actor, row, card, now);
@@ -185,7 +224,7 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
     existing: !!record,
     reviewUntil: Math.min(scope.expiresAt, sun?.expiresAt ?? Infinity, expiresAt),
   };
-  return { device, digest, scope, row, card, sun, record, notice, input, manager };
+  return { device, digest, scope, row, card, sun, record, notice, input, manager, kiosk };
 }
 
 export type PreparedCard = Awaited<ReturnType<typeof prepare>>;
@@ -220,14 +259,24 @@ function complete(notice: CardOnlyNotice, values: CardValues) {
     throw changed();
 }
 
-export async function previewCardOnly(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInput) {
+export async function previewCardOnly(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: CardOnlyInput,
+  kiosk?: KioskDeskOpen,
+) {
   if (!profileEnabledForScanner(ctx, 'prompts', actor)) throw changed();
-  return (await prepare(ctx, actor, input)).notice;
+  return (await prepare(ctx, actor, input, kiosk)).notice;
 }
 
-export async function saveCardOnly(ctx: ServiceContext, actor: ScanActor, input: CardOnlySave) {
+export async function saveCardOnly(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: CardOnlySave,
+  kiosk?: KioskDeskOpen,
+) {
   if (!profileEnabledForScanner(ctx, 'prompts', actor)) throw changed();
-  const prepared = await prepare(ctx, actor, input);
+  const prepared = await prepare(ctx, actor, input, kiosk);
   if (prepared.record || prepared.notice.presentation !== input.presentation || !input.volunteered)
     throw changed();
   complete(prepared.notice, input.values);
@@ -247,8 +296,13 @@ export async function saveCardOnly(ctx: ServiceContext, actor: ScanActor, input:
   return { step: 'continue' as const, continuation: receiptId };
 }
 
-export async function viewCardOnly(ctx: ServiceContext, actor: ScanActor, input: CardOnlyView) {
-  const prepared = await prepare(ctx, actor, input);
+export async function viewCardOnly(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: CardOnlyView,
+  kiosk?: KioskDeskOpen,
+) {
+  const prepared = await prepare(ctx, actor, input, kiosk);
   const { record, notice } = prepared;
   if (!record || input.presentation !== notice.presentation) throw changed();
   const values = CardValuesSchema.parse(

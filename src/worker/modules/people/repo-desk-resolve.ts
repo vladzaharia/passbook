@@ -5,6 +5,8 @@ import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import type { KioskDeskOpen } from '../kiosk/profile-desk-types.ts';
+import { kioskDeskDecisionGuard } from '../kiosk/repo-profile-desk-decision.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
@@ -13,9 +15,7 @@ import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
 import { spendManagerApproval } from './repo-desk-manager.ts';
 import type { OpenProof } from './repo-desk-open.ts';
-
 import type { ResolveCase } from './repo-desk-resolve-read.ts';
-
 export async function resolveDeskWrite(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -35,6 +35,7 @@ export async function resolveDeskWrite(
     expiresAt: number;
     noticeDigest: string;
     manager: ProfileOverrideAuthority | null;
+    kiosk?: KioskDeskOpen;
   },
 ) {
   const now = ctx.clock.now();
@@ -270,5 +271,13 @@ export async function resolveDeskWrite(
       },
     }),
   );
-  await grantedBatch(ctx.env.DB, managerGuard ? [proofGuard, managerGuard, g] : [proofGuard, g]);
+  const kioskGuard = input.kiosk
+    ? kioskDeskDecisionGuard(ctx, actor, input.kiosk, scope.id, input.action, now)
+    : null;
+  await grantedBatch(ctx.env.DB, [
+    proofGuard,
+    ...(managerGuard ? [managerGuard] : []),
+    ...(kioskGuard ? [kioskGuard] : []),
+    g,
+  ]);
 }

@@ -5,6 +5,8 @@ import { first } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import type { KioskPresentationProof } from '../kiosk/profile-presentations.ts';
+import { kioskCardGuard } from '../kiosk/repo-profile-desk-card.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { consumePresentation, presentationChecks } from '../scan/presentation-proof.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
@@ -31,7 +33,7 @@ export async function commitCardReview(
   save?: { id: string; envelope: Envelope; payloadDigest: string },
 ) {
   const now = ctx.clock.now();
-  const { scope, row, device, card, sun, input, digest, notice, record, manager } = prepared;
+  const { scope, row, device, card, sun, input, digest, notice, record, manager, kiosk } = prepared;
   const recordId = save?.id ?? record?.id;
   const receiptId = ctx.ids.id();
   const expiresAt = Math.min(
@@ -47,7 +49,7 @@ export async function commitCardReview(
     currentCard(row, card),
     cardCaseCheck(row, scope.id, input.presentationId, digest, scope.revision, now),
   ];
-  if (sun && !manager)
+  if (sun && !manager && !kiosk)
     checks.push(
       ...presentationChecks(actor, sun, now),
       tenantCheck(
@@ -80,6 +82,7 @@ export async function commitCardReview(
         : sun
           ? ['scan_presentations']
           : []),
+      ...(kiosk ? ['kiosk_profile_card_views'] : []),
     ],
     checks,
   });
@@ -204,6 +207,12 @@ export async function commitCardReview(
     require: 'one',
   });
   if (sun && !manager) consumePresentation(g, sun, now);
+  if (kiosk && sun)
+    g.insertSelect(
+      'kiosk_profile_card_views',
+      ['pass_id', 'view_id', 'presentation_id'],
+      [row.passId, receiptId, sun.id],
+    );
   g.add(
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
@@ -217,6 +226,14 @@ export async function commitCardReview(
       },
     }),
   );
-  await grantedBatch(ctx.env.DB, guard ? [guard, g] : [g]);
+  const kioskGuard =
+    kiosk && sun
+      ? kioskCardGuard(ctx, actor, kiosk, sun as KioskPresentationProof, scope.id, !!save, now)
+      : null;
+  await grantedBatch(ctx.env.DB, [
+    ...(guard ? [guard] : []),
+    ...(kioskGuard ? [kioskGuard] : []),
+    g,
+  ]);
   return { receiptId, expiresAt };
 }

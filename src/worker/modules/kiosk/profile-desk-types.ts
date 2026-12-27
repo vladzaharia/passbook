@@ -1,0 +1,26 @@
+import type { Review } from '../scan/repo-profile-checks.ts';
+import type { KioskManagerProof } from './profile-manager-proof.ts';
+import type { KioskPresentationProof } from './profile-presentations.ts';
+
+/** Server-owned scope from the original guest review and current manager session. */
+export interface KioskDeskHandoff {
+  manager: KioskManagerProof;
+  review: Review;
+  attempt: {
+    id: string;
+    passId: string;
+    requestId: string;
+    relationshipId: string;
+    relationshipGeneration: number;
+    actionId: string;
+    operationKey: string;
+    expiresAt: number;
+    guestDigest: string;
+    state: 'waiting' | 'closed';
+  };
+}
+
+export interface KioskDeskOpen {
+  handoff: KioskDeskHandoff;
+  presentation: KioskPresentationProof;
+}

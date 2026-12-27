@@ -6,6 +6,7 @@ import type {
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { KioskManagerProof } from '../kiosk/profile-manager-proof.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { profileActorDigest } from '../scan/profile-checks.ts';
 import { requireDeskActor } from './desk-challenge.ts';
@@ -18,8 +19,9 @@ export async function cancelDeskCase(
   ctx: ServiceContext,
   actor: ScanActor,
   input: z.infer<typeof DeskCancelSchema>,
+  kiosk?: KioskManagerProof,
 ) {
-  requireDeskActor(actor);
+  requireDeskActor(actor, kiosk ? { manager: kiosk } : undefined);
   const permission = await deskPermission(ctx.env.DB, actor);
   if (!permission?.mayOpen) throw missing();
   const actorDigest = await profileActorDigest(actor);
@@ -54,6 +56,7 @@ export async function cancelDeskCase(
     operationKey: input.idempotencyKey,
     requestDigest: digest,
     actorDigest,
+    kiosk,
   });
 }
 
@@ -61,8 +64,9 @@ export async function cancelDeskChallenge(
   ctx: ServiceContext,
   actor: ScanActor,
   input: z.infer<typeof DeskChallengeCancelSchema>,
+  kiosk?: KioskManagerProof,
 ) {
-  requireDeskActor(actor);
+  requireDeskActor(actor, kiosk ? { manager: kiosk } : undefined);
   const permission = await deskPermission(ctx.env.DB, actor);
   if (!permission?.mayOpen) throw missing();
   const actorDigest = await profileActorDigest(actor);
@@ -79,6 +83,7 @@ export async function cancelDeskChallenge(
     input.challengeId,
     input.idempotencyKey,
     actorDigest,
+    kiosk,
   );
   return { cancelled: true as const };
 }

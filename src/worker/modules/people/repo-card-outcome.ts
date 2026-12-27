@@ -1,8 +1,10 @@
 import type { CardOnlyOutcome } from '../../../shared/contracts/scan-card-only.ts';
+import { grantedBatch } from '../../platform/authority-batch.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { kioskCardOutcomeGuard } from '../kiosk/repo-profile-desk-card.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import type { Review } from '../scan/repo-profile-checks.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
@@ -101,7 +103,7 @@ export async function writeCardOutcome(
   ctx: ServiceContext,
   actor: ScanActor,
   input: CardOnlyOutcome,
-  { receipt, checks, device, now }: Awaited<ReturnType<typeof cardReview>>,
+  { receipt, checks, device, now, kiosk }: Awaited<ReturnType<typeof cardReview>>,
 ) {
   const g = scanWriteGrant(ctx, actor, {
     purpose: 'org_mode.scan.card_outcome',
@@ -125,5 +127,10 @@ export async function writeCardOutcome(
       detail: { staffId: device.staffId },
     }),
   );
-  await g.commit();
+  if (kiosk)
+    await grantedBatch(ctx.env.DB, [
+      kioskCardOutcomeGuard(ctx, actor, kiosk, receipt.caseId, receipt.id, now),
+      g,
+    ]);
+  else await g.commit();
 }

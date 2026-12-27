@@ -2,6 +2,7 @@ import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sh
 import type { CardOnlyOutcome } from '../../../shared/contracts/scan-card-only.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { KioskDeskOpen } from '../kiosk/profile-desk-types.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { profileActorDigest } from '../scan/profile-scanner.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
@@ -12,9 +13,14 @@ import { cardCaseCheck, currentCard, currentCardReview } from './repo-exceptions
 
 const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW_CHANGED');
 
-export async function cardReview(ctx: ServiceContext, actor: ScanActor, id: string) {
+export async function cardReview(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  id: string,
+  kiosk?: KioskDeskOpen,
+) {
   const now = ctx.clock.now();
-  const device = requireCardManager(actor);
+  const device = requireCardManager(actor, kiosk);
   if (!profileEnabledForScanner(ctx, 'views', actor)) throw changed();
   const digest = await profileActorDigest(actor);
   const receipt = await cardReceipt(ctx.env.DB, actor, device, digest, id, now);
@@ -29,15 +35,22 @@ export async function cardReview(ctx: ServiceContext, actor: ScanActor, id: stri
     cardCaseCheck(row, receipt.caseId, receipt.presentationId, digest, receipt.revision, now, true),
     cardReceiptCheck(row, receipt, digest, now),
   ];
-  return { receipt, checks, device, now };
+  if (
+    kiosk &&
+    (receipt.passId !== kiosk.handoff.attempt.passId ||
+      receipt.requestId !== kiosk.handoff.attempt.requestId)
+  )
+    throw changed();
+  return { receipt, checks, device, now, kiosk };
 }
 
 export async function recordCardOutcome(
   ctx: ServiceContext,
   actor: ScanActor,
   input: CardOnlyOutcome,
+  kiosk?: KioskDeskOpen,
 ) {
-  const review = await cardReview(ctx, actor, input.receiptId);
+  const review = await cardReview(ctx, actor, input.receiptId, kiosk);
   const { receipt } = review;
   if (receipt.outcome !== null) throw changed();
   await writeCardOutcome(ctx, actor, input, review);

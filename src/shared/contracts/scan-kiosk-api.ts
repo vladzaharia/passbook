@@ -6,6 +6,16 @@ import { CustomerReviewCommandSchema, CustomerReviewResultSchema } from './profi
 import { UuidV7Schema } from './scan.ts';
 import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
 import {
+  CardOnlyDisplaySchema,
+  CardOnlyInputSchema,
+  CardOnlyNoticeSchema,
+  CardOnlyOutcomeResultSchema,
+  CardOnlyOutcomeSchema,
+  CardOnlyResultSchema,
+  CardOnlySaveSchema,
+  CardOnlyViewSchema,
+} from './scan-card-only.ts';
+import {
   PresentationIntentRequestSchema,
   PresentationIntentSchema,
   PresentationOperationSchema,
@@ -35,7 +45,18 @@ import {
   KioskProfileAttemptActionResultSchema,
   KioskProfileAttemptActionSchema,
 } from './scan-kiosk-profile-attempt.ts';
+import { KioskDeskChallengeSchema, KioskDeskOpenSchema } from './scan-kiosk-profile-desk.ts';
 import { ProfilePreflightResultSchema, ProfilePreflightSchema } from './scan-profile-checks.ts';
+import {
+  DeskCancelledSchema,
+  DeskCancelSchema,
+  DeskCaseSchema,
+  DeskChallengeCancelledSchema,
+  DeskChallengeCancelSchema,
+  DeskChallengeResultSchema,
+  DeskResolveResultSchema,
+  DeskResolveSchema,
+} from './scan-profile-desk.ts';
 
 /** `POST /scan`: camera, HID or NFC only. No manual entry, no raw pass id. */
 export const KioskScanSchema = z.strictObject({
@@ -217,6 +238,63 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
     'refuse',
     PresentationReferenceSchema,
     PresentationReceiptSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/card-only/preview',
+    'refuse',
+    CardOnlyInputSchema,
+    CardOnlyNoticeSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/card-only/save',
+    'refuse',
+    CardOnlySaveSchema,
+    CardOnlyResultSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/card-only/view',
+    'refuse',
+    CardOnlyViewSchema,
+    CardOnlyDisplaySchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/card-only/outcome',
+    'refuse',
+    CardOnlyOutcomeSchema,
+    CardOnlyOutcomeResultSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/challenge/cancel',
+    'refuse',
+    DeskChallengeCancelSchema,
+    DeskChallengeCancelledSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/cancel',
+    'refuse',
+    DeskCancelSchema,
+    DeskCancelledSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/resolve',
+    'refuse',
+    DeskResolveSchema,
+    DeskResolveResultSchema,
+  ),
+  ep('POST', '/scan/kiosk/staff/profile-desk/open', 'refuse', KioskDeskOpenSchema, DeskCaseSchema),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/challenge',
+    'refuse',
+    KioskDeskChallengeSchema,
+    DeskChallengeResultSchema,
   ),
   ep(
     'POST',

@@ -3,6 +3,9 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    kiosk_profile_card_views: ['org_mode.scan.card_save', 'org_mode.scan.card_view'],
+    kiosk_profile_desk_cases: ['org_mode.scan.profile_desk_open'],
+    kiosk_profile_desk_handoffs: ['org_mode.scan.profile_desk_challenge'],
     profile_card_details: ['org_mode.scan.card_save', 'org_mode.job.profile.card_expiry'],
     profile_card_views: [
       'org_mode.scan.card_save',
@@ -176,6 +179,9 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    kiosk_profile_card_views: ['org_mode.scan.card_save', 'org_mode.scan.card_view'],
+    kiosk_profile_desk_cases: ['org_mode.scan.profile_desk_open'],
+    kiosk_profile_desk_handoffs: ['org_mode.scan.profile_desk_challenge'],
     profile_desk_manager_cases: ['org_mode.scan.profile_desk_open'],
     profile_override_handoffs: ['org_mode.scan.profile_desk_challenge'],
     profile_override_approvals: ['org_mode.scan.profile_override_start'],

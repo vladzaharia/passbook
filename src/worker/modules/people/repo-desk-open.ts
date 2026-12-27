@@ -5,7 +5,10 @@ import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import type { KioskDeskOpen } from '../kiosk/profile-desk-types.ts';
+import { kioskDeskOpenGuard } from '../kiosk/repo-profile-desk-open.ts';
 import type { ScanActor } from '../scan/actor.ts';
+import { consumePresentation } from '../scan/presentation-proof.ts';
 import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
@@ -74,6 +77,7 @@ export async function insertDeskCase(
     actorDigest: string;
     expiresAt: number;
     manager: ProfileOverrideAuthority | null;
+    kiosk?: KioskDeskOpen;
   },
 ) {
   const now = ctx.clock.now();
@@ -90,6 +94,7 @@ export async function insertDeskCase(
       'profile_desk_cases',
       'profile_desk_presentations',
       ...(input.manager ? ['profile_override_approvals', 'profile_desk_manager_cases'] : []),
+      ...(input.kiosk ? ['scan_presentations', 'kiosk_profile_desk_cases'] : []),
     ],
     pass: { id: row.passId, facts: { pass: found.pass, credential: {} } },
     credentialRefs: found.credentialTombstoneRefs,
@@ -236,6 +241,14 @@ export async function insertDeskCase(
       ['case_id', 'pass_id', 'override_id'],
       [input.caseId, row.passId, input.manager.overrideId],
     );
+  if (input.kiosk) {
+    consumePresentation(g, input.kiosk.presentation, now);
+    g.insertSelect(
+      'kiosk_profile_desk_cases',
+      ['pass_id', 'case_id', 'challenge_id', 'presentation_id'],
+      [row.passId, input.caseId, input.challengeId, input.kiosk.presentation.id],
+    );
+  }
   g.add(
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
@@ -257,7 +270,14 @@ export async function insertDeskCase(
         checks: profileManagerChecks(actor, input.manager, now),
       })
     : null;
-  await grantedBatch(ctx.env.DB, authority ? [authority, g] : [g]);
+  const kioskGuard = input.kiosk
+    ? kioskDeskOpenGuard(ctx, actor, input.kiosk, input.challengeId, row.passId, now)
+    : null;
+  await grantedBatch(ctx.env.DB, [
+    ...(authority ? [authority] : []),
+    ...(kioskGuard ? [kioskGuard] : []),
+    g,
+  ]);
 }
 
 export async function existingDeskCase(

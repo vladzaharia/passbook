@@ -2,6 +2,7 @@ import { exactlyOne } from '../../platform/authority-checks.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import type { KioskManagerProof } from '../kiosk/profile-manager-proof.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
@@ -58,6 +59,7 @@ export async function cancelDeskCaseWrite(
     operationKey: string;
     requestDigest: string;
     actorDigest: string;
+    kiosk?: KioskManagerProof;
   },
 ) {
   const scanner = actor.scanner;
@@ -71,6 +73,7 @@ export async function cancelDeskCaseWrite(
     target: scope.passId,
     tables: ['profile_desk_cases', 'profile_desk_presentations', 'profile_desk_events'],
     checks: [
+      ...(scope.kiosk?.bindingChecks ?? []),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: staff.id, may_open: 1, revision: permission.revision },

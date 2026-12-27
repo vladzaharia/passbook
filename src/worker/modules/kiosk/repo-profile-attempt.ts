@@ -1,4 +1,4 @@
-import { exactlyOne } from '../../platform/authority-checks.ts';
+import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { scanRead, scanReadAuthority } from '../scan/repo-read-authority.ts';
@@ -16,6 +16,7 @@ export async function kioskAttemptAction(
     now,
     extraChecks: [
       ...proof.bindingChecks,
+      rowIs('scanners', proof.device.scannerId, { paused_at: null }, 'config'),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: proof.device.staffId, may_open: 1 },
@@ -27,7 +28,7 @@ export async function kioskAttemptAction(
   return scanRead(
     ctx.env.DB,
     auth,
-    `SELECT attempt.action_id AS actionId FROM ${auth.rows} profile_review_attempts attempt
+    `SELECT attempt.action_id AS actionId, attempt.pass_id AS passId, attempt.request_id AS requestId, attempt.relationship_id AS relationshipId, attempt.relationship_generation AS relationshipGeneration, attempt.operation_key AS operationKey, attempt.expires_at AS expiresAt, attempt.state AS state FROM ${auth.rows} profile_review_attempts attempt
     JOIN profile_requests request ON request.org_id=attempt.org_id AND request.mode=attempt.mode AND request.pass_id=attempt.pass_id AND request.id=attempt.request_id
     JOIN pass_profile_policies policy ON policy.org_id=request.org_id AND policy.mode=request.mode AND policy.pass_id=request.pass_id AND policy.id=request.pass_policy_id AND policy.required=1
     JOIN profile_relationships relationship ON relationship.org_id=attempt.org_id AND relationship.mode=attempt.mode AND relationship.pass_id=attempt.pass_id AND relationship.id=attempt.relationship_id
@@ -48,5 +49,14 @@ export async function kioskAttemptAction(
       AND ((attempt.state='closed' AND EXISTS(SELECT 1 FROM profile_customer_stops stop WHERE stop.org_id=attempt.org_id AND stop.mode=attempt.mode AND stop.pass_id=attempt.pass_id AND stop.id=attempt.id AND stop.operation='decline' AND ((request.state IN ('upcoming','pending') AND request.revision=stop.request_revision+1) OR (request.state NOT IN ('upcoming','pending') AND request.revision=stop.request_revision))))
         OR (attempt.state='waiting' AND request.state IN ('declined','withdrawn') AND checkrow.suppressed=1))`,
     [attemptId, proof.device.scannerId, proof.device.sessionId, guestDigest, now],
-  ).first<{ actionId: string }>();
+  ).first<{
+    actionId: string;
+    passId: string;
+    requestId: string;
+    relationshipId: string;
+    relationshipGeneration: number;
+    operationKey: string;
+    expiresAt: number;
+    state: 'waiting' | 'closed';
+  }>();
 }
