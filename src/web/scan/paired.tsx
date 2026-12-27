@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { errorMessage } from '../lib/errors.ts';
 import type { ScanApi } from './api/scan-api.ts';
@@ -57,7 +57,8 @@ export function Paired({
       instance?.dispose();
     };
   }, [api, claims]);
-  useEffect(() => {
+  // Revoke a previous operator's visit before the next session can paint or accept a tap.
+  useLayoutEffect(() => {
     runtime?.update(session);
   }, [runtime, session]);
   useEffect(() => {

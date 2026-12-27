@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { StaffProfileView } from '../../../../shared/contracts/scan-profile-view.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { scanId } from '../../platform/id.ts';
@@ -11,6 +11,9 @@ export interface ProfileReviewProps {
   onFinish: (result: ReviewEnd) => void;
 }
 
+// One read at a time. The delay starts after completion, so a slow reader cannot build a backlog.
+const refreshDelayMs = 750;
+
 // The receipt and fields never enter scan history, shared UI state, the queue or the query cache.
 export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProps) {
   const [display, show] = useState<Display | null>(null);
@@ -22,7 +25,9 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
     name: () => void;
     end: (kind: 'matched' | 'mismatch' | 'cancel') => void;
   } | null>(null);
-  useEffect(() => {
+  const originalApi = useRef(api);
+  useLayoutEffect(() => {
+    const reads = new AbortController();
     const controller = new AbortController();
     const { signal } = controller;
     let current: Display | null = null;
@@ -30,12 +35,15 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
     let poll: ReturnType<typeof setTimeout> | undefined;
     let saving = false;
     let reading = false;
+    let refreshRequest: Promise<StaffProfileView> | null = null;
     function cleanup() {
       controller.abort();
+      reads.abort();
       clearTimeout(timer);
       clearTimeout(poll);
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', cancel);
+      window.removeEventListener('offline', cancel);
       control.current = null;
       current = null;
     }
@@ -55,13 +63,21 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
     function invalid() {
       end('desk');
     }
+    function failedRead() {
+      if (!saving) invalid();
+    }
+    function scheduleRefresh() {
+      poll = setTimeout(() => void refresh().catch(failedRead), refreshDelayMs);
+    }
     async function refresh() {
       if (signal.aborted || saving) return;
-      const result = await api.profileView(
+      refreshRequest = api.profileView(
         attemptId,
         current ? { operation: 'refresh', receiptId: current.receiptId } : { operation: 'open' },
-        signal,
+        reads.signal,
       );
+      const result = await refreshRequest;
+      refreshRequest = null;
       if (signal.aborted || saving) return;
       if (result.step === 'display') {
         const left = Math.min(15_000, result.expiresAt - Date.now());
@@ -71,13 +87,24 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
         showName(null);
         show(result);
       } else if (result.step !== 'unchanged' || !current) return invalid();
-      poll = setTimeout(() => void refresh().catch(invalid), 1500);
+      if (!reading) scheduleRefresh();
     }
     async function history() {
       if (signal.aborted || saving || reading || !current?.nameChanged) return;
       reading = true;
       const receiptId = current.receiptId;
-      const detail = await api.profileView(attemptId, { operation: 'history', receiptId }, signal);
+      clearTimeout(poll);
+      if (refreshRequest) await refreshRequest;
+      if (signal.aborted || saving) return;
+      if (current?.receiptId !== receiptId) {
+        reading = false;
+        return scheduleRefresh();
+      }
+      const detail = await api.profileView(
+        attemptId,
+        { operation: 'history', receiptId },
+        reads.signal,
+      );
       reading = false;
       if (signal.aborted || saving || current?.receiptId !== receiptId) return;
       if (
@@ -87,11 +114,14 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       )
         return invalid();
       showName(detail.previousName);
+      scheduleRefresh();
     }
     async function submit(outcome: 'matched' | 'mismatch') {
       if (saving || signal.aborted) return;
       if (!current || current.expiresAt <= Date.now()) return invalid();
       saving = true;
+      clearTimeout(poll);
+      reads.abort();
       setPending(true);
       show(null);
       showName(null);
@@ -102,17 +132,22 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       );
       end(result.step === 'recorded' ? outcome : 'desk');
     }
+    if (originalApi.current !== api) {
+      cancel();
+      return;
+    }
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', cancel);
+    window.addEventListener('offline', cancel);
     control.current = {
-      name: () => void history().catch(invalid),
+      name: () => void history().catch(failedRead),
       end: (kind) => (kind === 'cancel' ? cancel() : void submit(kind).catch(invalid)),
     };
     // Wait for the committed mount before consuming the single display.
     queueMicrotask(() => {
       if (!signal.aborted) {
         if (document.hidden) cancel();
-        else void refresh().catch(invalid);
+        else void refresh().catch(failedRead);
       }
     });
     return cleanup;

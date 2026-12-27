@@ -77,6 +77,100 @@ describe('private profile review', () => {
     expect(api.profileOutcome).not.toHaveBeenCalled();
     expect(finish).toHaveBeenCalledWith('cancel');
   });
+  it('discards late responses after the device goes offline', async () => {
+    vi.useFakeTimers();
+    const { api, finish, show } = setup();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    let release: (view: StaffProfileView) => void = () => {};
+    api.profileView.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(750));
+    act(() => window.dispatchEvent(new Event('offline')));
+    expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
+    await act(async () => release(show));
+    await act(() => vi.advanceTimersByTimeAsync(750));
+    expect(api.profileView).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
+    expect(finish).toHaveBeenCalledExactlyOnceWith('cancel');
+  });
+
+  it('clears the mounted view before another operator can act on the same attempt', async () => {
+    const { api, finish, ui } = setup();
+    await screen.findByText('Alex Example');
+    const next = { ...api, profileView: vi.fn<ScanApi['profileView']>() };
+    ui.rerender(
+      <StrictMode>
+        <ProfileReview api={next} attemptId="first" onFinish={finish} />
+      </StrictMode>,
+    );
+    expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Match' })).toBeDisabled();
+    expect(finish).toHaveBeenCalledWith('cancel');
+    expect(next.profileView).not.toHaveBeenCalled();
+    expect(api.profileOutcome).not.toHaveBeenCalled();
+  });
+
+  it('serializes history with refreshes, keeps unchanged fields, then clears on revocation', async () => {
+    vi.useFakeTimers();
+    const { api, finish } = setup();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    let release: (view: StaffProfileView) => void = () => {};
+    api.profileView.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(750));
+    expect(api.profileView).toHaveBeenCalledTimes(2);
+    expect(api.profileView).toHaveBeenLastCalledWith(
+      'first',
+      { operation: 'refresh', receiptId: 'test-receipt' },
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Name changed' }));
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(api.profileView).toHaveBeenCalledTimes(2);
+    api.profileView.mockResolvedValueOnce({
+      step: 'history',
+      receiptId: 'test-receipt',
+      previousName: 'Alex Sample',
+    });
+    await act(async () => release({ step: 'unchanged' }));
+    expect(screen.getByText('Alex Example')).toBeInTheDocument();
+    expect(screen.getByText('Alex Sample')).toBeInTheDocument();
+    expect(api.profileView).toHaveBeenCalledTimes(3);
+    api.profileView.mockResolvedValueOnce({ step: 'desk' });
+    await act(() => vi.advanceTimersByTimeAsync(750));
+    expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
+    expect(screen.queryByText('Alex Sample')).not.toBeInTheDocument();
+    expect(finish).toHaveBeenCalledWith('desk');
+    expect(api.profileOutcome).not.toHaveBeenCalled();
+  });
+
+  it('aborts a pending refresh before submitting the outcome without reviving the view', async () => {
+    vi.useFakeTimers();
+    const { api, finish } = setup();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    api.profileView.mockImplementationOnce(
+      (_id, _body, signal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(750));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Match' }));
+    });
+    expect(finish).toHaveBeenCalledExactlyOnceWith('matched');
+    expect(api.profileOutcome).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
+  });
+
   it('replaces a changed view and clears when the private view expires, even during a stalled refresh', async () => {
     vi.useFakeTimers();
     const { api, finish, show } = setup();
@@ -90,13 +184,13 @@ describe('private profile review', () => {
       outputs: [{ output: 'city', value: 'Tacoma' }],
     });
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1500);
+      await vi.advanceTimersByTimeAsync(750);
     });
     expect(screen.getByText('Tacoma')).toBeInTheDocument();
     expect(screen.queryByText('Alex Example')).not.toBeInTheDocument();
     api.profileView.mockImplementationOnce(() => new Promise(() => {}));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(13500);
+      await vi.advanceTimersByTimeAsync(14250);
     });
     expect(screen.queryByText('Tacoma')).not.toBeInTheDocument();
     expect(finish).toHaveBeenCalledWith('desk');
