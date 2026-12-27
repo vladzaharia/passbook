@@ -15,6 +15,25 @@ import type { keysetFixture } from './keysets-test-fixtures.ts';
 import type { RecordRequest } from './record-issuer.ts';
 import { tagRef } from './tag-ref.ts';
 
+export async function issuerAdmin(
+  f: Awaited<ReturnType<typeof keysetFixture>>,
+  org: string,
+  userId: string,
+) {
+  const { ctx, env, clock, fx } = f.kit;
+  const token = await makeSession(fx, {
+    userId,
+    roles: ['user'],
+    amr: 'oidc',
+    authTime: clock.now(),
+  });
+  const session = await resolveSession(env, clock, token.cookieValue);
+  if (!session) throw new Error('Missing issuer session.');
+  const admin = await tenantAuthorityOf(ctx, { ...session, mode: 'test' }, org, 'org:manage');
+  if (admin.kind !== 'session') throw new Error('A personal administrator is required.');
+  return admin;
+}
+
 export async function readyIssue<
   I extends {
     admin: { user: { id: string } };
@@ -37,16 +56,7 @@ export async function readyIssue<
   const { ctx, env, clock, fx } = f.kit;
   const org = i.scope.orgId;
   const now = clock.now();
-  const token = await makeSession(fx, {
-    userId: i.admin.user.id,
-    roles: ['user'],
-    amr: 'oidc',
-    authTime: now,
-  });
-  const session = await resolveSession(env, clock, token.cookieValue);
-  if (!session) throw new Error('Missing issuer session.');
-  const admin = await tenantAuthorityOf(ctx, { ...session, mode: 'test' }, org, 'org:manage');
-  if (admin.kind !== 'session') throw new Error('A personal administrator is required.');
+  const admin = await issuerAdmin(f, org, i.admin.user.id);
   await approveAppleRelease(f.kit, { orgId: org, mode: 'test' });
   type FixturePass = {
     id: string;

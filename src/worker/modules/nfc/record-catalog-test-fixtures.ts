@@ -89,10 +89,11 @@ export function catalogFixture(f: Awaited<ReturnType<typeof keysetFixture>>) {
     digest = 'b'.repeat(64),
     resource = 'rink',
     exposureCap?: number,
+    validFor = 3_600_000,
   ) {
     const { trust } = await currentTrust(f.kit.ctx, i.scope);
     const now = f.kit.clock.now();
-    const interval = { validFrom: now, validUntil: now + 3_600_000 };
+    const interval = { validFrom: now, validUntil: now + validFor };
     const catalog = {
       scope: i.scope,
       version: 42,

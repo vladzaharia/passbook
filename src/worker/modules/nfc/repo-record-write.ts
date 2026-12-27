@@ -14,6 +14,10 @@ export interface Image {
   template_id: string;
   tag_id: string;
   tag_ref: string;
+  previousId: string | null;
+  previousHex: string | null;
+  previousChip: string | null;
+  previousRef: string | null;
 }
 
 // The job must name one exact, assigned carrier. Even a second signed step disqualifies it.
@@ -40,7 +44,23 @@ const selection = `FROM tag_record_issues i
     AND p.credential_generation=i.credential_generation AND p.status='active'
     AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined=0
     AND p.profile_required=0
+  LEFT JOIN tag_record_issues prev ON ${scope('prev')}
+    AND prev.binding_id=i.binding_id AND prev.serial=i.serial-1
+  LEFT JOIN tag_record_activations old ON ${scope('old')}
+    AND old.issue_id=prev.id AND old.job_id=prev.job_id AND old.ended_at IS NULL
+  LEFT JOIN tag_record_write_holds source ON ${scope('source')}
+    AND source.job_id=old.job_id AND source.issue_id=old.issue_id
+  LEFT JOIN nfc_tag_writes w ON ${scope('w')} AND w.id=source.write_id
+    AND w.job_id=prev.job_id AND w.tag_id=t.id AND w.tag_ref=t.tag_ref AND w.pass_id=p.id
   WHERE ${scope('i')} AND i.job_id=? AND i.step=1 AND i.state='signed'
+    AND t.lock='none' AND (
+      (i.serial=1 AND t.ref_hash IS NULL AND t.written_at IS NULL)
+      OR (i.serial>1 AND prev.handle=i.handle AND prev.state='signed' AND prev.expires_at<=i.issued_at
+        AND prev.assignment_id=i.assignment_id AND prev.assignment_generation=i.assignment_generation
+        AND prev.credential_id=i.credential_id AND prev.owner_generation=i.owner_generation
+        AND prev.credential_generation=i.credential_generation
+        AND w.state='completed' AND w.tier='basic' AND w.lock_applied='none'
+        AND w.ref_hash=t.ref_hash AND w.chip=t.chip AND old.activated_at=t.written_at))
     AND i.issued_at<=? AND i.expires_at>? AND assignment.starts_at<=? AND (assignment.ends_at IS NULL OR assignment.ends_at>?)
     AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers tr WHERE ${scope('tr')} AND tr.pass_id=p.id AND tr.state='pending')
     AND NOT EXISTS (SELECT 1 FROM tag_record_issues other WHERE ${scope('other')} AND other.job_id=i.job_id AND other.step<>1)
@@ -55,6 +75,8 @@ export function selectedImage(db: D1Database, job: JobRow, now: number) {
   return first<Image>(
     db,
     `SELECT i.id,i.body,i.signature,i.expires_at,trust.audience,trust.epoch,
+    prev.id AS previousId,prev.body||prev.signature AS previousHex,
+    w.chip AS previousChip,w.ref_hash AS previousRef,
     i.catalog_id,b.pass_id,p.template_id,t.id AS tag_id,t.tag_ref ${selection.replaceAll('{org}', '?1').replaceAll('{mode}', "'test'")}`,
     [job.orgId, job.id, now, now, now, now],
   );
@@ -63,8 +85,20 @@ export function selectedImage(db: D1Database, job: JobRow, now: number) {
 export function stillSelected(job: JobRow, image: Image, now: number) {
   return tenantCheck(
     'lineage',
-    `EXISTS (SELECT 1 ${selection} AND j.state='active' AND i.id=? AND t.id=? AND t.tag_ref=? AND p.template_id=?)`,
-    [job.id, now, now, now, now, image.id, image.tag_id, image.tag_ref, image.template_id],
+    `EXISTS (SELECT 1 ${selection} AND j.state='active' AND i.id=? AND t.id=? AND t.tag_ref=? AND p.template_id=? AND prev.id IS ? AND t.ref_hash IS ?)`,
+    [
+      job.id,
+      now,
+      now,
+      now,
+      now,
+      image.id,
+      image.tag_id,
+      image.tag_ref,
+      image.template_id,
+      image.previousId,
+      image.previousRef,
+    ],
   );
 }
 

@@ -7,7 +7,11 @@ import type {
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { trustedKey } from '../../../shared/credential-offline.ts';
 import { ALG_P256, hexToBytes, recordToBase64Url } from '../../../shared/tag-record.ts';
-import { LINK_RECORD_BYTES, type RecordLayout, recordFits } from '../../../shared/tag-record-fit.ts';
+import {
+  LINK_RECORD_BYTES,
+  type RecordLayout,
+  recordFits,
+} from '../../../shared/tag-record-fit.ts';
 import { TAG_TECH, verifyTagRecord } from '../../../shared/tag-record-sign.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -25,7 +29,7 @@ import { oneHoldCheck } from './repo-tag-write-cap.ts';
 import { endWrite, insertWrite, type WriteRow, writeByIdem } from './repo-tag-writes.ts';
 import { tagRef } from './tag-ref.ts';
 import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
-import { refHash, WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
+import { refHash, refOfLink, WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
 import { actorKeyOf, uidOf, WRITE_HOLD_MS, writeBusy, writeGone } from './tag-writes.ts';
 
 const mismatch = () =>
@@ -125,19 +129,25 @@ export async function startRecordWrite(
   job: JobRow,
   req: ScanTagJobStart,
 ): Promise<TagWriteStarted> {
-  if (
-    !a.rights.assign ||
-    a.mode !== 'test' ||
-    !a.scannerId ||
-    job.state !== 'active' ||
-    (req.read.record && req.read.record.state !== 'absent') ||
-    req.read.ndef
-  )
+  if (!a.rights.assign || a.mode !== 'test' || !a.scannerId || job.state !== 'active')
     throw mismatch();
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
   const now = ctx.clock.now();
   const { image, ref, hint, record, expiresAt } = await imageFor(ctx, job, req.read);
+  const { read } = req;
+  if (image.previousId) {
+    const previous = read.ndef?.type === 'U' ? refOfLink(read.ndef.value) : null;
+    if (
+      !image.previousHex ||
+      !previous ||
+      image.previousChip !== read.chip ||
+      read.record?.state !== 'present' ||
+      read.record.bytes !== recordToBase64Url(hexToBytes(image.previousHex)) ||
+      (await refHash(ctx.env, a.orgId, a.mode, previous)) !== image.previousRef
+    )
+      throw mismatch();
+  } else if (read.ndef || (read.record && read.record.state !== 'absent')) throw mismatch();
   const actorKey = actorKeyOf(a);
   const existing = await writeByIdem(ctx.env.DB, a.orgId, a.mode, actorKey, req.idem);
   const id = existing?.id ?? ctx.ids.id();
@@ -263,6 +273,13 @@ export async function completeRecordWrite(
     refusal: null,
   });
   addJobItemDone(g, job, now);
+  if (image.previousId) {
+    g.update('tag_record_activations', {
+      where: { issue_id: image.previousId, ended_at: null },
+      set: { ended_at: now },
+      require: 'one',
+    });
+  }
   g.insertSelect(
     'tag_record_activations',
     ['issue_id', 'job_id', 'read_at', 'activated_at'],
