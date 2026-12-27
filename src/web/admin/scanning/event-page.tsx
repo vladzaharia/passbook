@@ -26,6 +26,7 @@ import {
 } from '@/web/ui/index.ts';
 import { AddToSessionDialog } from './events/add-to-session-dialog.tsx';
 import { EventDialog } from './events/event-dialog.tsx';
+import { GuestAllowances } from './events/guest-allowances.tsx';
 import { useOrgTemplates } from './scanner-api.ts';
 import { useScanningSessions } from './sessions/api.ts';
 import { SessionStatePill } from './sessions/session-state.tsx';
@@ -220,6 +221,15 @@ function EventDetail({
                 />
               </div>
             </Card>
+            {editable &&
+            !over &&
+            event.mode === 'test' &&
+            event.hardLimit &&
+            event.reentry &&
+            membership?.capabilities.includes('passes:operate') &&
+            membership.capabilities.includes('passes:read') ? (
+              <GuestAllowances eventId={eventId} />
+            ) : null}
             <Card>
               <div className="flex flex-col gap-4 p-5">
                 <h2 className="font-semibold">Event</h2>

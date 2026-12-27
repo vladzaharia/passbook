@@ -4,6 +4,7 @@ import { type ScanEventDto, ScanEventSchema } from '@/shared/contracts/scanners.
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { useSeededZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
+import { useMode } from '@/web/lib/mode.ts';
 import { useWizard, WizardDialog } from '@/web/ui/index.ts';
 import {
   EVENT_FIELD_STEP,
@@ -30,6 +31,7 @@ export function EventDialog({
   const zone = event?.timeZone ?? DEFAULT_TIME_ZONE;
   const client = useQueryClient();
   const edit = Boolean(event);
+  const test = useMode() === 'test';
   const [initial] = useState(() => JSON.stringify(eventDraft(event)));
   const [draft, setDraft] = useState<EventDraft>(() => eventDraft(event));
   const set = (patch: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -83,7 +85,7 @@ export function EventDialog({
       {w.id === 'event' ? <StepEvent {...step} /> : null}
       {w.id === 'passes' ? <StepPasses {...step} orgId={orgId} /> : null}
       {w.id === 'schedule' ? <StepSchedule {...step} zone={zone} /> : null}
-      {w.id === 'limits' ? <StepLimits {...step} /> : null}
+      {w.id === 'limits' ? <StepLimits {...step} allowGuests={test && !edit} /> : null}
       {w.id === 'review' ? <EventReview draft={draft} onEdit={w.go} /> : null}
     </WizardDialog>
   );

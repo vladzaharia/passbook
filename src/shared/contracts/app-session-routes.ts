@@ -160,12 +160,14 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scan-agreements/:id/versions',
   // scan-display (1)
   'GET /api/v1/scan-display/preview',
-  // scan-events (8)
+  // scan-events (10)
   'GET /api/v1/scan-events',
   'POST /api/v1/scan-events',
   'GET /api/v1/scan-events/:id',
   'PATCH /api/v1/scan-events/:id',
   'POST /api/v1/scan-events/:id/archive',
+  'GET /api/v1/scan-events/:id/guest-allowances',
+  'POST /api/v1/scan-events/:id/guest-allowances',
   'GET /api/v1/scan-events/:id/inside',
   'POST /api/v1/scan-events/:id/mark-out',
   'POST /api/v1/scan-events/:id/scanners',

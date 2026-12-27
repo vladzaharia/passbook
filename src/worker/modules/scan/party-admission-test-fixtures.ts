@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
@@ -7,9 +8,9 @@ import { occurrence } from './admission-units-test-fixture.ts';
 import { guestTicketOptions, invitationStatus, inviteGuest } from './party-invites.ts';
 import { confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { partyOptions } from './repo-party-options.ts';
-import { key } from './test-kit.ts';
+import { key, ORIGIN } from './test-kit.ts';
 
-export async function partyFixture() {
+export async function partyFixture(fromConsole = false) {
   const { kit, db, event, entry, templateId, totals, pass, act } = await occurrence(3, 3, true);
   const { ctx } = kit;
   const sessionId = ctx.ids.id();
@@ -61,20 +62,46 @@ export async function partyFixture() {
     return { member, user, ticket };
   };
   const { member, user, ticket } = await admitMember();
-  const rule = ctx.ids.id();
-  const allowance = ctx.ids.id();
-  await run(
-    db,
-    `INSERT INTO membership_admission_rules(id,org_id,mode,scope_id,sponsor_pass_id,visit_guest_max,period_guest_max)
+  let allowance: string;
+  if (fromConsole) {
+    const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
+    const path = `${ORIGIN}/api/v1/scan-events/${event.id}/guest-allowances`;
+    const headers = { ...kit.fake.admin({ mode: 'test' }), 'content-type': 'application/json' };
+    const page = await app.request(path, { headers }, kit.env);
+    expect(page.status, await page.clone().text()).toBe(200);
+    const { eventRevision } = await page.json<{ eventRevision: number }>();
+    const issued = await app.request(
+      path,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          passId: ticket.id,
+          ownerGeneration: ticket.ownerGeneration,
+          included: 2,
+          eventRevision,
+        }),
+      },
+      kit.env,
+    );
+    expect(issued.status, await issued.clone().text()).toBe(200);
+    allowance = (await issued.json<{ id: string }>()).id;
+  } else {
+    const rule = ctx.ids.id();
+    allowance = ctx.ids.id();
+    await run(
+      db,
+      `INSERT INTO membership_admission_rules(id,org_id,mode,scope_id,sponsor_pass_id,visit_guest_max,period_guest_max)
     VALUES (?,?,'test',?,?,2,3)`,
-    [rule, kit.org.id, event.id, ticket.id],
-  );
-  await run(
-    db,
-    `INSERT INTO membership_allowances(id,org_id,mode,scope_id,rule_id,period_ref,from_ms,until_ms,issued)
+      [rule, kit.org.id, event.id, ticket.id],
+    );
+    await run(
+      db,
+      `INSERT INTO membership_allowances(id,org_id,mode,scope_id,rule_id,period_ref,from_ms,until_ms,issued)
     VALUES (?,?,'test',?,?,'cycle',?,?,3)`,
-    [allowance, kit.org.id, event.id, rule, ctx.clock.now() - 1000, ctx.clock.now() + 3600000],
-  );
+      [allowance, kit.org.id, event.id, rule, ctx.clock.now() - 1000, ctx.clock.now() + 3600000],
+    );
+  }
   const selection = {
     scopeId: event.id,
     scannerId: entry.id,

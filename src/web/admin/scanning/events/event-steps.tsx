@@ -145,53 +145,104 @@ const REENTRY = [
   },
 ] as const;
 
-export function StepLimits({ draft, set, errors, clear }: StepProps) {
+export function StepLimits({
+  draft,
+  set,
+  errors,
+  clear,
+  allowGuests,
+}: StepProps & { allowGuests?: boolean }) {
   const [capped, setCapped] = useState(() => Boolean(draft.capacity));
   return (
     <>
-      <SectionHead
-        icon={Users}
-        title="Capacity"
-        id="event-capacity"
-        toggle={{
-          checked: capped,
-          label: 'Limit capacity',
-          onChange: (on) => {
-            clear('hardLimit');
-            setCapped(on);
-            if (!on) set({ capacity: '', hardLimit: false });
-          },
-        }}
-      >
-        <FormField label="Capacity" error={errors.capacity}>
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              min={1}
-              value={draft.capacity}
-              onChange={(e) => set({ capacity: e.target.value })}
-            />
-          )}
-        </FormField>
-        <ChoiceGroup
-          label="When full"
-          idPrefix="event-full"
-          sections={FULL}
-          value={draft.hardLimit ? 'refuse' : 'warn'}
-          onChange={(v) => {
-            clear('hardLimit');
-            set({ hardLimit: v === 'refuse' });
+      {allowGuests ? (
+        <SectionHead
+          icon={Users}
+          title="Member and guests"
+          id="event-arrivals"
+          toggle={{
+            checked: draft.arrivals !== null,
+            label: 'Count each person',
+            onChange: (on) => {
+              clear('arrivals');
+              clear('capacity');
+              set({ arrivals: on ? draft.capacity : null });
+              if (!on) setCapped(Boolean(draft.capacity));
+            },
           }}
-        />
-      </SectionHead>
-      <ChoiceGroup
-        label="Re-entry"
-        idPrefix="event-reentry"
-        sections={REENTRY}
-        value={draft.reentry ? 'yes' : 'no'}
-        onChange={(v) => set({ reentry: v === 'yes' })}
-      />
+        >
+          <FormField label="Maximum inside" error={errors.capacity}>
+            {(p) => (
+              <Input
+                {...p}
+                type="number"
+                min={1}
+                value={draft.capacity}
+                onChange={(e) => set({ capacity: e.target.value })}
+              />
+            )}
+          </FormField>
+          <FormField label="First admissions" error={errors.arrivals}>
+            {(p) => (
+              <Input
+                {...p}
+                type="number"
+                min={1}
+                max={1_000_000}
+                value={draft.arrivals ?? ''}
+                onChange={(e) => set({ arrivals: e.target.value })}
+              />
+            )}
+          </FormField>
+        </SectionHead>
+      ) : null}
+      {draft.arrivals === null ? (
+        <>
+          <SectionHead
+            icon={Users}
+            title="Capacity"
+            id="event-capacity"
+            toggle={{
+              checked: capped,
+              label: 'Limit capacity',
+              onChange: (on) => {
+                clear('hardLimit');
+                setCapped(on);
+                if (!on) set({ capacity: '', hardLimit: false });
+              },
+            }}
+          >
+            <FormField label="Capacity" error={errors.capacity}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  min={1}
+                  value={draft.capacity}
+                  onChange={(e) => set({ capacity: e.target.value })}
+                />
+              )}
+            </FormField>
+            <ChoiceGroup
+              label="When full"
+              idPrefix="event-full"
+              sections={FULL}
+              value={draft.hardLimit ? 'refuse' : 'warn'}
+              onChange={(v) => {
+                clear('hardLimit');
+                set({ hardLimit: v === 'refuse' });
+              }}
+            />
+          </SectionHead>
+          <ChoiceGroup
+            label="Re-entry"
+            idPrefix="event-reentry"
+            sections={REENTRY}
+            value={draft.reentry ? 'yes' : 'no'}
+            onChange={(v) => set({ reentry: v === 'yes' })}
+          />
+        </>
+      ) : null}
     </>
   );
 }

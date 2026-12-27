@@ -70,9 +70,25 @@ export function EventReview({
             {
               icon: Users,
               title: draft.capacity ? `Cap ${draft.capacity}` : 'No cap',
-              line: draft.capacity ? (draft.hardLimit ? 'Full refuses' : 'Full warns') : undefined,
+              line: draft.capacity
+                ? draft.arrivals !== null || draft.hardLimit
+                  ? 'Full refuses'
+                  : 'Full warns'
+                : undefined,
             },
-            { icon: DoorOpen, title: draft.reentry ? 'Re-entry allowed' : 'No re-entry' },
+            ...(draft.arrivals !== null
+              ? [
+                  {
+                    icon: Users,
+                    title: `${draft.arrivals} first admissions`,
+                    line: 'Member and guests',
+                  },
+                ]
+              : []),
+            {
+              icon: DoorOpen,
+              title: draft.arrivals !== null || draft.reentry ? 'Re-entry allowed' : 'No re-entry',
+            },
           ],
         },
       ]}
