@@ -32,6 +32,7 @@ export async function writeDecision(
     operation: 'accept' | 'decline' | 'withdraw';
     noticeDigest: string;
     bodyDigest: string;
+    returnAttempt?: string;
     keyHash: string;
     fields: { output: string; version: string; assurance: 'self' | 'endpoint' | 'verified' }[];
   },
@@ -171,6 +172,7 @@ export async function writeDecision(
       'operation',
       'notice_digest',
       'body_digest',
+      'return_attempt',
       'key_hash',
       'request_revision',
       'check_revision',
@@ -185,6 +187,7 @@ export async function writeDecision(
       input.operation,
       input.noticeDigest,
       input.bodyDigest,
+      input.returnAttempt ?? null,
       input.keyHash,
       row.revision + 1,
       (prior?.revision ?? 0) + 1,

@@ -66,6 +66,7 @@ export async function viewProfile(
   if (
     !row ||
     row.requestId !== attempt.requestId ||
+    (row.boundAttempt && row.boundAttempt !== attemptId) ||
     !row.decisionId ||
     !row.checkRevision ||
     row.approvedAt === null

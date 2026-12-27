@@ -606,6 +606,8 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_requests: 'only a personal profile grant may initialize a request',
     profile_decisions: 'private beneficiary decision for an exact request',
     profile_grant_fields: 'private beneficiary output grants for an exact request',
+    profile_customer_returns: 'only a scoped scanner may request approval',
+    profile_customer_stops: 'an anonymous stop cannot approve disclosure',
     profile_observations: 'only a committed admission advances the prior visit',
     profile_history_views: 'history needs a current private view',
     profile_access_events: 'private access records for an exact request',

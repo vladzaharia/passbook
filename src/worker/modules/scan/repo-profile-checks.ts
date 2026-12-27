@@ -61,6 +61,7 @@ export interface Review {
   terms: string;
   askAt: 'when_added' | 'first_scan';
   decisionId: string | null;
+  boundAttempt: string | null;
   checkRevision: number | null;
   suppressed: number | null;
   approvedAt: number | null;
@@ -101,7 +102,9 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,r.subject_id AS subjectId,
     req.pass_policy_id AS passPolicyId,person.id AS profileId,l.id AS linkId,u.access_revision AS userAccessRevision,
     req.revision AS requestRevision, req.state, pin.terms_json AS terms,pin.ask_at AS askAt,
-    d.id AS decisionId,c.revision AS checkRevision,c.suppressed,d.created_at AS approvedAt,
+    d.id AS decisionId,CASE WHEN json_extract(pin.terms_json,'$.use')='ongoing' AND EXISTS(
+      SELECT 1 FROM profile_review_attempts ret WHERE ret.id=d.return_attempt AND ret.state='used'
+    ) THEN NULL ELSE d.return_attempt END AS boundAttempt,c.revision AS checkRevision,c.suppressed,d.created_at AS approvedAt,
     person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId
     ${scope} LIMIT 2`,
     [actor.orgId, actor.mode, passId],

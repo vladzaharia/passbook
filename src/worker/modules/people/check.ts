@@ -15,6 +15,7 @@ export async function checkStep(
     policy.purpose !== 'day_pass_eligibility' ||
     policy.channel !== 'staff_view' ||
     row.suppressed === 1 ||
+    (row.boundAttempt && row.boundAttempt !== attemptId) ||
     !policy.allowedRequired.includes(true) ||
     !policy.allowedAskAt.includes(row.askAt)
   )
@@ -45,6 +46,11 @@ export async function checkStep(
       purpose: policy.purpose,
       outputs: policy.outputs,
       use: policy.use,
+      history: policy.history,
+      updates: policy.updates,
+      durationSeconds: policy.durationSeconds,
+      retention: policy.retention,
+      ...(policy.ageThreshold === undefined ? {} : { ageThreshold: policy.ageThreshold }),
     },
   };
 }

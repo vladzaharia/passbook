@@ -39,6 +39,16 @@ export const ProfileReviewSchema = z.strictObject({
     .min(1)
     .max(9),
   use: z.enum(['once', 'ongoing']),
+  history: z.enum([
+    'none',
+    'permitted_names',
+    'permitted_portraits',
+    'permitted_names_and_portraits',
+  ]),
+  updates: z.enum(['reauthorize', 'follow_updates']),
+  durationSeconds: z.number().int().positive().max(31536000),
+  retention: PlainLineSchema(240),
+  ageThreshold: z.number().int().min(0).max(120).optional(),
   expiresAt: TimestampSchema,
 });
 export const ProfilePreflightResultSchema = z.discriminatedUnion('step', [

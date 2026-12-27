@@ -55,7 +55,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
+  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_customer' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;

@@ -47,6 +47,8 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   profile_checks: { org: 'org_id', mode: 'mode' },
   profile_decisions: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_grant_fields: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_customer_returns: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_customer_stops: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_observations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_history_views: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_access_events: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
