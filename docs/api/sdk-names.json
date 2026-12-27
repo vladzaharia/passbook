@@ -5106,5 +5106,65 @@
     "method": "profileTapStatus",
     "sdk": false,
     "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfileDeskAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "admitProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCancel": {
+    "resource": "terminal.kiosk",
+    "method": "cancelProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyOutcome": {
+    "resource": "terminal.kiosk",
+    "method": "cardOnlyOutcomeProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyPreview": {
+    "resource": "terminal.kiosk",
+    "method": "cardOnlyPreviewProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlySave": {
+    "resource": "terminal.kiosk",
+    "method": "cardOnlySaveProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyView": {
+    "resource": "terminal.kiosk",
+    "method": "cardOnlyViewProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskChallenge": {
+    "resource": "terminal.kiosk",
+    "method": "challengeProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskChallengeCancel": {
+    "resource": "terminal.kiosk",
+    "method": "challengeCancelProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskOpen": {
+    "resource": "terminal.kiosk",
+    "method": "openProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskResolve": {
+    "resource": "terminal.kiosk",
+    "method": "resolveProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

@@ -9125,5 +9125,161 @@
     "response": {
       "actionId": "admit"
     }
+  },
+  "scan.postScanKioskStaffProfileDeskChallenge": {
+    "request": {
+      "attemptId": "0193a1b2-7c00-7000-8000-fc05d5972590",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "challengeId": "0193a1b2-7c00-7000-8000-6fe7c2a71870",
+      "locator": "demo-token-northwind-62b775f9ac7b1d18b895c8",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskOpen": {
+    "request": {
+      "challengeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "presentation": "8a06c43b3e748d83f68598fc74907007a82e9728184"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-4dd294f57f97",
+      "presentationId": "0193a1b2-7c00-7000-8000-de229c2fc074",
+      "revision": 3,
+      "expiresAt": 1798790399999,
+      "choices": ["reset"]
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskResolve": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-f5775e8fd33f",
+      "presentationId": "0193a1b2-7c00-7000-8000-2bbc267fd71d",
+      "expectedRevision": 3,
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "choice": {
+        "action": "reset",
+        "reason": "reconsider"
+      }
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-f5775e8fd33f",
+      "revision": 3,
+      "step": "reopen",
+      "invitationId": "0193a1b2-7c00-7000-8000-a4ef93d2f0df"
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskChallengeCancel": {
+    "request": {
+      "challengeId": "0193a1b2-7c00-7000-8000-83551675c23d",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "cancelled": true
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskCancel": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-c1e23c48b4e6",
+      "presentationId": "0193a1b2-7c00-7000-8000-65d2bc34beb8",
+      "expectedRevision": 3,
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-c1e23c48b4e6",
+      "state": "cancelled",
+      "revision": 3
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskAdmit": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "screen": "welcome",
+      "card": {
+        "band": "in"
+      }
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyPreview": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-cbdab299c497",
+      "presentationId": "0193a1b2-7c00-7000-8000-dd2a38c1133a",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-f6259012cf0c89938f0d42",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-cbdab299c497",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+      "recipient": "Northwind Ice Arena",
+      "purpose": "day_pass_eligibility",
+      "outputs": ["full_name"],
+      "hint": "3CD5",
+      "expiresAt": 1798790399999,
+      "revision": 3
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlySave": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-e953a16ad861",
+      "presentationId": "0193a1b2-7c00-7000-8000-16e522ba5622",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-424bf6ef25611df149a68e",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+      "values": {
+        "full_name": "Sample A",
+        "age_range": "under_18"
+      },
+      "volunteered": true
+    },
+    "response": {
+      "step": "continue",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyView": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-13b87b5f427c",
+      "presentationId": "0193a1b2-7c00-7000-8000-47ec012a88ed",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-1751b0bdb7b4388c6e3289",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091"
+    },
+    "response": {
+      "step": "display",
+      "receiptId": "0193a1b2-7c00-7000-8000-66fdfb62acdd",
+      "expiresAt": 1798790399999,
+      "values": {
+        "full_name": "Sample A",
+        "age_range": "under_18",
+        "city": "Example City"
+      }
+    }
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyOutcome": {
+    "request": {
+      "receiptId": "0193a1b2-7c00-7000-8000-41afd1d0baf3",
+      "outcome": "matched",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "step": "continue",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
   }
 }

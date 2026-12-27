@@ -113,6 +113,25 @@ const notice = {
 const cardPresentation = { presentation: IDS.session };
 const cardContinuation = { continuation: IDS.session };
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'scan.postScanKioskStaffProfileDeskOpen request': {
+    challengeId: IDS.event,
+    presentation: hex('presentation', 43),
+    idempotencyKey,
+  },
+  'scan.postScanKioskStaffProfileDeskAdmit request': {
+    caseId: IDS.event,
+    continuation: IDS.session,
+    idempotencyKey,
+  },
+  'scan.postScanKioskStaffProfileDeskAdmit response': { screen: 'welcome', card: { band: 'in' } },
+  'scan.postScanKioskStaffProfileDeskCardOnlyPreview response': {
+    ...cardPresentation,
+    recipient: policy.recipient,
+  },
+  'scan.postScanKioskStaffProfileDeskCardOnlySave request': cardPresentation,
+  'scan.postScanKioskStaffProfileDeskCardOnlyView request': cardPresentation,
+  'scan.postScanKioskStaffProfileDeskCardOnlySave response': cardContinuation,
+  'scan.postScanKioskStaffProfileDeskCardOnlyOutcome response': cardContinuation,
   'scan.postScanProfileDeskCardOnlyPreview response': {
     ...cardPresentation,
     recipient: policy.recipient,
