@@ -54,12 +54,18 @@ final class ScanHandler implements BridgeHandler {
         if (ctx.foreground) resumeReader();
     }
 
+    @Override public void onPageStarted() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
+    }
+
     @Override public void onReset() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
         ctx.keepAwake.accept(false);
         gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry); endOneShot(); vasOn = true; tagOn = false; nfc.controller.stop();
     }
 
     @Override public void onPause() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
         ctx.keepAwake.accept(false);
         endOneShot(); nfc.controller.stop(); gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry);
     }
@@ -67,7 +73,7 @@ final class ScanHandler implements BridgeHandler {
     @Override public void onResume() { resumeReader(); }
 
     @Override public void handle(JSONObject json, BridgeEmitter reply) {
-        if (ctx.sharedCapture.getAsBoolean()) return;
+        if (ctx.sharedCapture.getAsBoolean() && !Set.of("start", "stop").contains(json.optString("op"))) return;
         switch (json.optString("op")) {
             case "start": case "stop": startStop(json); break;
             case "tagRead": tagRead(json); break;
@@ -130,6 +136,9 @@ final class ScanHandler implements BridgeHandler {
             if (start) { armed = true; vasOn = vas; tagOn = tags; }
             else { vasOn &= !vas; tagOn &= !tags; armed = vasOn || tagOn; }
         }
+        // A terminal reply can precede physical removal. Remember the last request but leave
+        // the antenna alone until the managed host releases the field.
+        if (ctx.sharedCapture.getAsBoolean()) return;
         resumeReader(); ctx.report.run();
     }
 

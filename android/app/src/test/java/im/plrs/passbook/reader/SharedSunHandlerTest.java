@@ -4,9 +4,14 @@ import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.nfc.NfcAdapter;
 import android.os.Handler;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -278,5 +283,41 @@ public final class SharedSunHandlerTest {
         hello.put("features", new JSONArray());
         assertTrue(session.accept(hello, proxy));
         assertFalse(session.accept(capture, proxy));
+    }
+
+    @Test public void replaysOnlyTheLatestStartAfterRemoval() throws Exception { rearm("start", 1); }
+    @Test public void stopWinsBeforeRemoval() throws Exception { rearm("stop", 0); }
+    @Test public void navigationDropsThePreviousPagesStart() throws Exception { rearm("navigate", 0); }
+
+    private void rearm(String last, int expected) throws Exception {
+        NfcAdapter adapter = mock(NfcAdapter.class);
+        PackageManager packages = mock(PackageManager.class);
+        when(ctx.activity.getPackageManager()).thenReturn(packages);
+        when(packages.hasSystemFeature(PackageManager.FEATURE_NFC)).thenReturn(true);
+        when(adapter.isEnabled()).thenReturn(true);
+        try (var adapters = mockStatic(NfcAdapter.class)) {
+            adapters.when(() -> NfcAdapter.getDefaultAdapter(ctx.activity)).thenReturn(adapter);
+            NfcHandler nfc = new NfcHandler(ctx);
+            ScanHandler scan = new ScanHandler(ctx, nfc);
+            handler = new SharedSunHandler(ctx, host, () -> true, nfc.controller::stop,
+                scan::resumeReader, () -> wall, () -> elapsed);
+            scan.handle(new JSONObject().put("op", "stop"), ctx);
+            start();
+            host.read.sealed(sealed);
+            drain();
+            scan.handle(new JSONObject().put("op", "start"), ctx);
+            if (last.equals("stop")) scan.handle(new JSONObject().put("op", "stop"), ctx);
+            if (last.equals("navigate")) {
+                handler.onPageStarted();
+                scan.onPageStarted();
+            }
+            assertFalse(nfc.controller.isReading());
+            host.read.removed();
+            host.read.removed();
+            drain();
+            assertEquals(expected == 1, nfc.controller.isReading());
+            verify(adapter, times(expected)).enableReaderMode(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+            nfc.controller.destroy();
+        }
     }
 }
