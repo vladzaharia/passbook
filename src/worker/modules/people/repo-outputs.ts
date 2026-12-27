@@ -1,6 +1,8 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
 import { all, first } from '../../platform/db.ts';
+import { noOpenDispute, proofExpiry } from './repo-date-proof.ts';
+import type { FieldHead } from './repo-fields.ts';
 
 export interface OutputScope {
   orgId: string;
@@ -10,7 +12,7 @@ export interface OutputScope {
   relationshipGeneration: number;
   ownerGeneration: number;
 }
-interface Beneficiary {
+export interface Beneficiary {
   id: string;
   userId: string;
   accessRevision: number;
@@ -96,21 +98,50 @@ export function outputChecks(scope: OutputScope, person: Beneficiary): Check[] {
   ];
 }
 
-export interface OutputHead {
-  field: string;
-  version: string;
-  assurance: 'self' | 'endpoint' | 'verified';
-}
-export function availableHeads(db: D1Database, person: Beneficiary, names: string[]) {
-  if (!names.length) return Promise.resolve([]);
-  return all<OutputHead>(
+type Snapshot = Pick<Beneficiary, 'id' | 'userId' | 'profileRevision' | 'recoveryEpoch'>;
+
+export async function availableHeads(
+  db: D1Database,
+  person: Snapshot,
+  names: string[],
+  now: number,
+) {
+  if (!names.length) return [];
+  return all<FieldHead>(
     db,
-    `SELECT f.field, v.id AS version, v.assurance FROM person_fields f
+    `SELECT f.id AS fieldId, f.field, f.slot, v.id AS versionId, v.revision,
+      v.operation, v.assurance, v.created_at AS createdAt, v.kek_version AS kekVersion,
+      ${proofExpiry} AS proofUntil, v.iv, v.wrapped_dek AS wrappedDek, v.ciphertext
+     FROM person_fields f
      JOIN person_field_versions v ON f.id=v.field_id AND v.revision=(
        SELECT MAX(h.revision) FROM person_field_versions h WHERE h.field_id=f.id)
      JOIN people p ON f.person_id=p.id AND p.profile_revision=? AND p.recovery_epoch=? AND p.status='active'
-     WHERE f.person_id=? AND f.slot='primary' AND v.operation='set'
+     WHERE f.person_id=? AND p.user_id=? AND f.slot='primary' AND v.operation='set'
+       AND (f.field<>'birth_date' OR ${noOpenDispute})
        AND f.field IN (${names.map(() => '?').join(',')})`,
-    [person.profileRevision, person.recoveryEpoch, person.id, ...names],
+    [now, person.profileRevision, person.recoveryEpoch, person.id, person.userId, ...names],
+  );
+}
+
+export function dateEvidence(personId: string, head: FieldHead, now: number) {
+  return rawCheck(
+    'stale',
+    `EXISTS(SELECT 1 FROM people p
+ JOIN person_field_versions v ON v.person_id=p.id
+ WHERE p.id=? AND v.id=? AND ${noOpenDispute}
+ AND (v.assurance='self' OR ${proofExpiry} IS NOT NULL))`,
+    [personId, head.versionId, now],
+  );
+}
+
+export function contactEvidence(
+  userId: string,
+  ref: { email: string; verifiedAt: number; verifiedVia: string },
+) {
+  return rawCheck(
+    'stale',
+    `EXISTS(SELECT 1 FROM user_emails
+ WHERE user_id=? AND email=? AND verified_at=? AND verified_via=?)`,
+    [userId, ref.email, ref.verifiedAt, ref.verifiedVia],
   );
 }

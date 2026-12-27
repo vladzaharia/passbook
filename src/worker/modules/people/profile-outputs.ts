@@ -1,15 +1,19 @@
+import type { Check } from '../../platform/authority-checks.ts';
 import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { openField, selectedContact } from './fields.ts';
 import {
   availableHeads,
-  type OutputHead,
+  type Beneficiary,
+  contactEvidence,
+  dateEvidence,
   type OutputScope,
   outputChecks,
   outputSubject,
 } from './repo-outputs.ts';
 
-const SOURCES = {
+export const SOURCES = {
   full_name: 'full_name',
   birth_date: 'birth_date',
   age: 'birth_date',
@@ -21,6 +25,40 @@ const SOURCES = {
   portrait: 'portrait',
 } as const;
 export type ProfileOutput = keyof typeof SOURCES;
+
+interface OutputHead {
+  field: string;
+  version: string;
+  assurance: 'self' | 'endpoint' | 'verified';
+}
+
+export async function currentHeads(
+  ctx: ServiceContext,
+  person: Pick<Beneficiary, 'id' | 'profileRevision' | 'userId' | 'recoveryEpoch'>,
+  names: string[],
+  checks: Check[],
+) {
+  const now = ctx.clock.now();
+  const rows = await availableHeads(ctx.env.DB, person, names, now);
+  const heads: OutputHead[] = [];
+  for (const head of rows) {
+    if (head.assurance === 'verified' && (!head.proofUntil || head.proofUntil <= now)) continue;
+    if (head.field === 'email') {
+      if (head.assurance !== 'endpoint') continue;
+      const ref = await selectedContact(
+        ctx,
+        person.userId,
+        person.recoveryEpoch,
+        await openField(ctx, person.id, head),
+      );
+      if (!ref || ref.verifiedAt > now) continue;
+      checks.push(contactEvidence(person.userId, ref));
+    }
+    if (head.field === 'birth_date') checks.push(dateEvidence(person.id, head, now));
+    heads.push({ field: head.field, version: head.versionId, assurance: head.assurance });
+  }
+  return heads;
+}
 
 // Tests use only explicit, synthetic fixtures after opting into that organization.
 // No personal field query, real contact address or authenticated photo crosses the mode boundary.
@@ -45,7 +83,8 @@ export async function prepareProfileOutputs(
   if (!person) throw new NotFoundError();
   const { profileRevision, recoveryEpoch } = person;
   const names = [...new Set(outputs.map((o) => SOURCES[o]))];
-  const heads = scope.mode === 'test' ? [] : await availableHeads(ctx.env.DB, person, names);
+  const checks = outputChecks(scope, person);
+  const heads = scope.mode === 'test' ? [] : await currentHeads(ctx, person, names, checks);
   const fields = await Promise.all(
     outputs.map(async (output) => {
       const source = SOURCES[output];
@@ -70,5 +109,5 @@ export async function prepareProfileOutputs(
       return { output, available: !!head, assurance: head?.assurance ?? null, version };
     }),
   );
-  return { checks: outputChecks(scope, person), profileRevision, recoveryEpoch, fields };
+  return { checks, profileRevision, recoveryEpoch, fields };
 }

@@ -3,6 +3,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all, batch, first, stmt } from '../../platform/db.ts';
 import { type ProfileAccess, profileGuard } from './repo-access.ts';
+import { proofExpiry } from './repo-date-proof.ts';
 import { HISTORY_MS } from './repo-retention.ts';
 
 export interface FieldHead {
@@ -33,9 +34,7 @@ export async function readHeads(
     db,
     `SELECT f.id AS fieldId, f.field, f.slot, v.id AS versionId, v.revision,
       v.operation, v.assurance, v.created_at AS createdAt, v.kek_version AS kekVersion,
-      (SELECT c.proof_until FROM person_corrections c WHERE c.applied_write=v.write_id
-        AND c.recovery_epoch=p.recovery_epoch AND c.proof_until>? AND c.state='approved'
-        AND NOT EXISTS (SELECT 1 FROM person_corrections x WHERE x.person_id=p.id AND x.state='disputed')) AS proofUntil,
+      ${proofExpiry} AS proofUntil,
       v.iv, v.wrapped_dek AS wrappedDek, v.ciphertext
     FROM people p LEFT JOIN person_fields f ON f.person_id=p.id
     LEFT JOIN person_field_versions v ON v.field_id=f.id AND v.revision=(

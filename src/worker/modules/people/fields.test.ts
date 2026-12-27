@@ -5,6 +5,8 @@ import { PersonalProfileSchema } from '../../../shared/contracts/person-profile.
 import { ManualClock } from '../../platform/clock.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
+import { profileAccess } from './access.ts';
+import { currentHeads } from './profile-outputs.ts';
 import { profileHttp } from './profile-test-fixtures.ts';
 
 let ctx: ServiceContext;
@@ -105,16 +107,25 @@ describe('Typed personal details', () => {
     expect(view.verification.emailChoices).toContain(email);
     expect((await f.patch({ email }, view.etag, 'select')).status).toBe(200);
     expect((await read(f)).fields.email).toBe(email);
+    const available = async () => {
+      const account = await profileAccess(ctx, f.principal);
+      return currentHeads(ctx, { ...account, profileRevision: account.revision }, ['email'], []);
+    };
+    const meta = await available();
+    expect(meta).toMatchObject([{ assurance: 'endpoint', field: 'email' }]);
+    expect(JSON.stringify(meta)).not.toContain(email);
     await run(ctx.env.DB, 'DELETE FROM user_emails WHERE user_id=? AND email=?', [
       f.owner.id,
       email,
     ]);
     expect((await read(f)).fields.email).toBeNull();
+    expect(await available()).toEqual([]);
     await run(
       ctx.env.DB,
       "INSERT INTO user_emails (email,user_id,verified_at,verified_via) VALUES (?,?,?,'magic_link')",
       [email, f.owner.id, TEST_NOW],
     );
     expect((await read(f)).fields.email).toBeNull();
+    expect(await available()).toEqual([]);
   });
 });
