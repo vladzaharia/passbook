@@ -34,6 +34,7 @@ export function recordContext({
     session,
     timeZone,
     clock,
+    scanState: op.state,
     keys: op.recordKeys,
     machine,
     resolved: (passId, outcome) => {

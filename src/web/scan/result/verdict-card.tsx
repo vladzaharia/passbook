@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
@@ -17,7 +17,6 @@ import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
 import { LiveCodeCue } from './livecode-cue.tsx';
-import { ReceiptAction } from './receipt-action.tsx';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
 import { VerdictHead } from './verdict-head.tsx';
@@ -36,7 +35,7 @@ function VerdictCardBase({
   onGroup,
   eventNote,
   holdMs,
-  receiptExpiresAt = 0,
+  offers,
   onPass,
   clock,
   desk,
@@ -62,7 +61,7 @@ function VerdictCardBase({
   onGroup?: () => void;
   eventNote?: string | null;
   holdMs?: number | null;
-  receiptExpiresAt?: number;
+  offers?: ReactNode;
   onPass?: (card: ScanCard | null, outcome: ScanOutcome) => void;
   /** The machine's clock, for "3 min ago". */
   clock?: number;
@@ -146,7 +145,7 @@ function VerdictCardBase({
           Choose an action
         </h1>
       )}
-      {d || o.card || o.tag || o.credential || notes.length || chip ? (
+      {d || o.card || o.tag || o.credential || notes.length || chip || offers ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: the card's own button (below) is the keyboard path; this makes the scrolled body tappable too
         // biome-ignore lint/a11y/useKeyWithClickEvents: as above
         <div
@@ -155,7 +154,7 @@ function VerdictCardBase({
           onClick={
             glance && (o.card || o.scanId)
               ? (e) => {
-                  if (!(e.target as HTMLElement).closest('button, a')) onPass?.(o.card, o);
+                  if (!(e.target as HTMLElement).closest('button, a, dialog')) onPass?.(o.card, o);
                 }
               : undefined
           }
@@ -229,14 +228,7 @@ function VerdictCardBase({
           ) : chip ? (
             <GroupChip outcome={o} onGroup={onGroup} />
           ) : null}
-          {size === 'stage' &&
-          o.receiptOffer &&
-          o.scanId &&
-          o.kind === 'ok' &&
-          !o.replay &&
-          !o.local ? (
-            <ReceiptAction key={o.scanId} expiresAt={receiptExpiresAt} />
-          ) : null}
+          {size === 'stage' ? offers : null}
           {o.reason === 'needs_approval' && desk && o.approvals && !glance ? (
             <DeskApproval desk={desk} action={o.action?.label} pin={pin} setPin={setPin} />
           ) : null}

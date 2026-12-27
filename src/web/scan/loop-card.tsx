@@ -8,6 +8,7 @@ import type { useScanMachine } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { canAddPhoto } from './result/add-photo.tsx';
 import type { PassInspection } from './result/pass-inspector.tsx';
+import { successOffers } from './result/success-offers.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import { CheckingSlot } from './ui/checking/checking-slot.tsx';
 import { UI_COPY } from './ui/copy.ts';
@@ -91,19 +92,7 @@ export function loopCard({
       <VerdictCard
         key={s.card.id}
         outcome={result}
-        receiptExpiresAt={
-          l.s === 'verdict' &&
-          result === l.outcome &&
-          result.receiptOffer &&
-          result.scanId === s.card.id &&
-          s.card.phase !== 'tucking' &&
-          session.scanner?.mode === 'test' &&
-          s.online &&
-          !l.next &&
-          !s.overlay
-            ? Math.min(l.since + 15_000, (result.at ?? 0) + 15_000, l.closeAt ?? Infinity)
-            : 0
-        }
+        offers={successOffers({ state: s, session, api, outcome: result })}
         density={handheld ? 'glance' : 'full'}
         onPass={(card, outcome) => {
           setPass({ outcome, card, live: true, ...('input' in l ? { input: l.input } : {}) });

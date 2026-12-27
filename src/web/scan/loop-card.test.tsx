@@ -2,16 +2,24 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../lib/test-utils.tsx';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import type { ScanApi } from './api/scan-api.ts';
+import { sessionFixture } from './boot/session.test-support.ts';
 import { loopCard } from './loop-card.tsx';
 import { fixtureInput, fixtureOutcome, fixtureState } from './machine/fixtures.test-support.ts';
 import type { ScanOutcome, ScanState } from './machine/types.ts';
 
-const session = { scanner: { name: 'Front door' } } as unknown as ScanSession;
+const session = sessionFixture();
 
 function card(
   result: ScanOutcome,
   since: number,
-  options: { test?: boolean; state?: Partial<ScanState>; closeAt?: number } = {},
+  options: {
+    test?: boolean;
+    state?: Partial<ScanState>;
+    closeAt?: number;
+    session?: ScanSession;
+    api?: ScanApi;
+  } = {},
 ) {
   const state = fixtureState({
     loop: {
@@ -30,10 +38,10 @@ function card(
   });
   return loopCard({
     m: { state, dispatch: vi.fn(), now: since } as never,
-    session: options.test
-      ? { ...session, scanner: { ...session.scanner!, mode: 'test' } }
-      : session,
-    api: {} as never,
+    session:
+      options.session ??
+      (options.test ? { ...session, scanner: { ...session.scanner!, mode: 'test' } } : session),
+    api: options.api ?? ({} as never),
     runtime: {} as never,
     tagCard: null,
     result,
@@ -146,6 +154,59 @@ describe('the staff result receipt offer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Visit receipt' }));
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     expect(offer()).toBeNull();
+  });
+
+  it('opens only authorized staff details and clears the private read when another tap queues', async () => {
+    const now = Date.now();
+    const outcome = result({ optionalView: true, receiptOffer: undefined });
+    const profileView = vi.fn().mockResolvedValue({
+      step: 'display',
+      receiptId: 'private',
+      expiresAt: now + 15_000,
+      use: 'once',
+      outputs: [{ output: 'city', value: 'Seattle' }],
+    });
+    const api = { profileView, profileOutcome: vi.fn() } as unknown as ScanApi;
+    const named: ScanSession = {
+      ...session,
+      scanner: {
+        ...session.scanner!,
+        mode: 'test',
+        settings: { ...session.scanner!.settings, staffSignIn: true },
+      },
+      staff: { id: 'desk', name: 'Desk', role: 'desk' },
+    };
+    const node = (state?: Partial<ScanState>) => card(outcome, now, { session: named, api, state });
+    const view = render(node());
+    expect(profileView).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Shared details' }));
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText('Seattle')).toBeInTheDocument();
+    expect(profileView).toHaveBeenCalledWith(
+      outcome.scanId,
+      { operation: 'optional' },
+      expect.anything(),
+    );
+    const signal = profileView.mock.calls[0]?.[2] as AbortSignal;
+    const waiting = {
+      loop: {
+        s: 'verdict',
+        input: fixtureInput(),
+        card: null,
+        outcome,
+        since: now,
+        closeAt: null,
+        settleAt: null,
+        openFrom: now,
+        next: fixtureInput({ id: 'next' }),
+      },
+    } as const;
+    view.rerender(node(waiting));
+    expect(signal.aborted).toBe(true);
+    expect(screen.queryByText('Seattle')).toBeNull();
+    view.rerender(node());
+    expect(screen.queryByRole('button', { name: 'Shared details' })).toBeNull();
+    expect(api.profileOutcome).not.toHaveBeenCalled();
   });
 
   it('rejects stale, replayed, local and non-Test results', () => {

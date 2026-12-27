@@ -1,81 +1,45 @@
-import { useLayoutEffect, useState } from 'react';
-import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../../ui/button.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
-import type { ScanOutcome } from '../../machine/types.ts';
+import { useReceiptDeadline } from '../../profile/receipt-offer.tsx';
 import { ProfileReview } from './profile-review.tsx';
 
-export function OptionalDetails({ api, scanId, at }: { api: ScanApi; scanId: string; at: number }) {
-  const [state, setState] = useState<'available' | 'reading' | 'closed'>('available');
-  const deadline = at + 15000;
+export function OptionalDetails({
+  api,
+  scanId,
+  expiresAt,
+}: {
+  api: ScanApi;
+  scanId: string;
+  expiresAt: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  const { active, finish } = useReceiptDeadline(expiresAt, () => setOpen(false));
   useLayoutEffect(() => {
-    const hide = () => setState('closed');
-    const visibility = () => {
-      if (document.hidden) hide();
-    };
-    const timer = setTimeout(hide, Math.min(15000, deadline - Date.now()));
-    document.addEventListener('visibilitychange', visibility);
-    window.addEventListener('pagehide', hide);
-    window.addEventListener('offline', hide);
-    if (document.hidden || deadline <= Date.now()) hide();
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', visibility);
-      window.removeEventListener('pagehide', hide);
-      window.removeEventListener('offline', hide);
-    };
-  }, [deadline]);
-  if (state === 'closed') return null;
-  if (state === 'available')
+    const dialog = ref.current;
+    if (!dialog || !open || !active) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [active, open]);
+  if (!active) return null;
+  if (!open)
     return (
-      <Button
-        variant="outline"
-        onClick={() => setState(Date.now() < deadline ? 'reading' : 'closed')}
-      >
+      <Button variant="outline" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Shared details
       </Button>
     );
   return (
-    <ProfileReview api={api} attemptId={scanId} optional onFinish={() => setState('closed')} />
-  );
-}
-
-export function RecordOptionalDetails({
-  api,
-  session,
-  outcome: o,
-}: {
-  api: ScanApi;
-  session: ScanSession;
-  outcome: ScanOutcome;
-}) {
-  if (
-    !o.optionalView ||
-    o.replay ||
-    o.kind !== 'ok' ||
-    !o.scanId ||
-    o.at === null ||
-    session.principal !== 'scanner' ||
-    session.state !== 'ready' ||
-    session.scanner?.mode !== 'test' ||
-    !session.staff ||
-    session.staff.pinResetRequired
-  )
-    return null;
-  return (
-    <OptionalDetails
-      key={JSON.stringify([
-        o.scanId,
-        session.scanner.id,
-        session.workspace?.session.id,
-        session.event?.id,
-        session.staff.id,
-        session.staff.role,
-        session.staff.assurance,
-      ])}
-      api={api}
-      scanId={o.scanId}
-      at={o.at}
-    />
+    <dialog
+      ref={ref}
+      className="scan-receipt-dialog"
+      aria-label="Shared details"
+      onCancel={(event) => {
+        event.preventDefault();
+        finish();
+      }}
+    >
+      <ProfileReview api={api} attemptId={scanId} optional onFinish={finish} />
+    </dialog>
   );
 }

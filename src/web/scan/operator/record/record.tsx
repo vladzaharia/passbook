@@ -4,15 +4,16 @@ import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
+import type { MachineState } from '../../machine/internal.ts';
 import type { ScanBuddyView } from '../../machine/present.ts';
 import type { Loop, ScanOutcome } from '../../machine/types.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
+import { successOffers } from '../../result/success-offers.tsx';
 import type { Command } from '../keys.ts';
 import type { GateClock } from '../keys-gate.ts';
 import type { RecordRef } from '../operator-model.ts';
 import { focusHeading } from '../workspace/focus.ts';
 import { GuestVisits } from './guest-visits.tsx';
-import { RecordOptionalDetails } from './optional-details.tsx';
 import { type PinDesk, PinDialog } from './pin-dialog.tsx';
 import { ProfileDesk } from './profile-desk.tsx';
 import { RecordActions } from './record-actions.tsx';
@@ -63,6 +64,8 @@ export interface RecordContext {
   session: ScanSession;
   timeZone: string | undefined;
   clock: number;
+  /** Only a live verdict can expose its original optional actions. */
+  scanState?: MachineState;
   keys: { current: ((command: Command) => boolean) | null };
   /** The machine's events: a scan's own actions go through it. */
   machine: (event: MachineEvent) => void;
@@ -228,9 +231,9 @@ function RecordView({
             }
           />
         ) : null}
-        {scan && rights.markOut && !exited && !profile.flow && !asking ? (
-          <RecordOptionalDetails api={api} session={session} outcome={o} />
-        ) : null}
+        {scan && ctx.scanState && !exited && !profile.flow && !asking
+          ? successOffers({ api, session, outcome: o, state: ctx.scanState })
+          : null}
         {passId && canMoveGuests ? (
           <GuestVisits api={api} session={session} passId={passId} />
         ) : null}
