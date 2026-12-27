@@ -42,7 +42,13 @@ describe('tag record contracts', () => {
   });
 
   it('carries a record on a read, but never on a typed UID', () => {
-    const read = { uid: '04a1b2c3d4e5f6', tech: 'a', record: b64 };
+    const read = {
+      uid: '04a1b2c3d4e5f6',
+      tech: 'a',
+      type: 'type2',
+      ndef: { type: 'U', value: 'https://passbook.mobile/t/abcdefghijklmnopqrstuv' },
+      record: { location: 'type2', state: 'present', bytes: b64 },
+    };
     expect(TagReadSchema.safeParse({ ...read, source: 'native' }).success).toBe(true);
     expect(TagReadSchema.safeParse({ ...read, source: 'keyboard' }).success).toBe(false);
   });
@@ -139,9 +145,19 @@ describe('tag record contracts', () => {
       code,
       method: 'nfc',
       clientTs: 1,
+      door: 'refused',
       tag: { sealed, entryHash: null },
     });
     expect(ScanBatchRequestSchema.safeParse({ items: [item('t:-')] }).success).toBe(true);
+    for (const change of [
+      { door: undefined },
+      { method: 'barcode' },
+      { override: true },
+      { origin: 'identify' },
+    ])
+      expect(
+        ScanBatchRequestSchema.safeParse({ items: [{ ...item('t:-'), ...change }] }).success,
+      ).toBe(false);
     expect(ScanBatchRequestSchema.safeParse({ items: [item('abc')] }).success).toBe(false);
   });
 
