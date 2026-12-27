@@ -28,6 +28,7 @@ import { credentialReferences } from './credential-references.ts';
 import { depsOf } from './deps.ts';
 import { assertPassDetailReadable } from './detail.ts';
 import { assertExternalIdFree, uniqueExternalIds } from './external-id.ts';
+import { preparePassProfilePolicies } from './profile-policies.ts';
 import { type IssuedPass, insertPass } from './repo.ts';
 import { tombstoneExists } from './repo-credential-transfer-read.ts';
 import { livePassesBy } from './repo-import-lookup.ts';
@@ -48,6 +49,7 @@ export async function createPassRowWithRelease(
   const template = await resolveTemplate(ctx, p.orgId, p.templateId, release.version);
   if (template.id !== release.templateId || template.version !== release.version)
     throw releaseChanged();
+  const profilePolicies = await preparePassProfilePolicies(ctx, p.orgId, p.mode, template.manifest);
   const uniqueExternalId = uniqueExternalIds(template.manifest);
   const scope = { orgId: p.orgId, mode: p.mode, templateId: template.id };
   if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);
@@ -167,6 +169,7 @@ export async function createPassRowWithRelease(
       displaySubtitle: artifact.subtitle,
       externalId: p.externalId ?? null,
       uniqueExternalId,
+      profilePolicies,
       holderEmail,
       connectionId: p.connectionId ?? null,
       connectionGeneration,

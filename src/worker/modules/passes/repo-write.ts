@@ -3,6 +3,7 @@ import { isJobContext, type ServiceContext } from '../../platform/service-contex
 import { orgLocalMonth } from '../usage/org-month.ts';
 import { createGrant, createRefusal } from './create-grant.ts';
 import { addCreateStatements } from './create-records.ts';
+import { validProfilePins } from './profile-policies.ts';
 import { starterFits } from './repo-bulk-principal.ts';
 import { overageRefusal } from './repo-create-checks.ts';
 import { validPassReleaseSnapshot } from './repo-release.ts';
@@ -18,6 +19,7 @@ export async function insertPass(
   ctx: ServiceContext,
   row: NewPassRow,
 ): Promise<false | { ownerUserId: string | null; revision: number }> {
+  if (!validProfilePins(row.profilePolicies ?? [])) return false;
   const execution = row.execution;
   if (
     !execution ||

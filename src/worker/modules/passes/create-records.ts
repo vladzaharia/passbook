@@ -8,6 +8,7 @@ import { grantIssuanceInsert } from '../delivery/repo-issuance.ts';
 import { sanitizeEventData } from '../events/record.ts';
 import { insertQuadRow } from '../quad-codes/repo.ts';
 import { insertedPassRevisionPart } from './repo-create-read.ts';
+import { insertProfilePolicyPins } from './repo-profile-policy-pins.ts';
 import { insertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { grantPassInsert } from './repo-write-insert-statement.ts';
 import type { NewPassRow } from './repo-write-types.ts';
@@ -31,6 +32,7 @@ export async function addCreateStatements(
 ): Promise<CreateStatements> {
   const insert = grantPassInsert(g, row, ownerUserId);
   g.assert('stale', [exists('passes', { id: row.id })]);
+  insertProfilePolicyPins(g, row);
   insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
   if (row.quad) insertQuadRow(g, row.quad, row.now, row.scanCode);
   if (row.guest) insertQuadRow(g, row.guest, row.now);

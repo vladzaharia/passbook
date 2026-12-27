@@ -4,6 +4,7 @@ import type { ConnectionMode } from '../../../shared/contracts/connections.ts';
 import type { SealRow } from '../../platform/capability-token.ts';
 import type { QuadPlan } from '../quad-codes/repo.ts';
 import type { JoinKeys, PassIssuanceExecution } from './create-types.ts';
+import type { IssuedProfilePolicy } from './profile-policies.ts';
 import type { FieldSources } from './repo-map.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import type { RetainedIssuanceClaim } from './repo-write-retained.ts';
@@ -17,6 +18,7 @@ export interface NewPassRow {
   serial: string;
   templateId: string;
   templateVersion: string;
+  profilePolicies?: IssuedProfilePolicy[];
   /** Approved release snapshot used to build the pass. */
   release: PassReleaseSnapshot;
   /** The `auth_token` column value: the lookup MAC. */
