@@ -5,14 +5,8 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isSharedSunSlug } from '../nfc/repo-sun.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import {
-  addMedia,
-  assignMedia,
-  linkMedia,
-  markLost,
-  projectedHandle,
-  unlinkMedia,
-} from './repo-shared-sun.ts';
+import { projectedHandle, unlinkMedia } from './repo-projected.ts';
+import { addMedia, assignMedia, linkMedia, markLost } from './repo-shared-sun.ts';
 
 function issuer(admin: SessionAuth) {
   if (!admin.roles.includes('admin')) throw new ForbiddenError();

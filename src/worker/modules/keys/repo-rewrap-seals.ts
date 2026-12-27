@@ -81,13 +81,6 @@ export const SEALS_CAS = {
        WHERE file_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING file_id`,
       params(m),
     ),
-  scan_tag_seal_keys: (db: D1Database, m: Move) =>
-    stmt(
-      db,
-      `UPDATE scan_tag_seal_keys SET kek_version = ?, wrapped_dek = ?
-       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
-      params(m),
-    ),
   scan_offline_seal_keys: (db: D1Database, m: Move) =>
     stmt(
       db,

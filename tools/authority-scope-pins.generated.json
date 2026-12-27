@@ -153,6 +153,7 @@
       "nfc_tag_writes:a977f2c357b8",
       "pass_rolling:1cff7f5cde84",
       "pass_scan_code_seals:60a74518a9d1",
+      "scan_tag_seal_keys:56519967b145",
       "wallet_credential_versions:7751be830869",
       "webhook_endpoint_secrets:b1f2bc9c7907"
     ],

@@ -6,11 +6,7 @@ import { PASS_SEALS_SELECT } from './repo-rewrap-pass-seals.ts';
 import { SEALS_CAS, SEALS_SELECT } from './repo-rewrap-seals.ts';
 import type { PlaceTable, Raw } from './rewrap-tables.ts';
 
-// Raw writes of cron keys.rewrap: one literal statement per envelope place, pinned in
-// tools/authority-scope-allowlists.ts. Each moves an envelope to a newer KEK (kek_version and wrapped_dek
-// only) and matches only the exact envelope that was read, so a writer that replaced it in between wins
-// and nothing is lost. Every guard that could make a trigger abort is repeated in the WHERE clause: an
-// aborting statement would roll back its whole batch.
+// Each pinned statement moves only the exact envelope read. Repeat trigger guards so a concurrent writer cannot abort the whole batch.
 
 /** Rows after `after` (by key) whose envelope is under a KEK older than `current`. */
 export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
@@ -294,6 +290,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
       db,
       `UPDATE nfc_tag_admin_keys SET kek_version = ?, wrapped_dek = ?
        WHERE tag_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING tag_id`,
+      params(m),
+    ),
+  scan_tag_seal_keys: (db, m) =>
+    stmt(
+      db,
+      `UPDATE scan_tag_seal_keys SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),
   ...SEALS_CAS,
