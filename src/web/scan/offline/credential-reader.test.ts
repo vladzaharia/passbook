@@ -94,6 +94,20 @@ describe('sealed local decisions', () => {
     expect(await d.decide()).toBe('online');
   });
 
+  it('invalidates a warm cache after another tab loses the pin or changes the server scope', async () => {
+    const d = await device();
+    await d.install();
+    const pin = await d.meta.get('credential:anchor');
+    expect(pin).toBeTruthy();
+    await d.meta.set('credential:anchor', { ...Object(pin), serverScope: 'another:configuration' });
+    expect(await d.decide()).toBe('online');
+    expect(await d.reload().decide(d.input.id, d.input, null)).toBe('online');
+    await d.install();
+    await d.meta.remove('credential:anchor');
+    expect(await d.decide()).toBe('online');
+    expect(await d.queue.all()).toHaveLength(0);
+  });
+
   it('holds on clock rollback, session change and a mismatched UID', async () => {
     const d = await device();
     await d.install();

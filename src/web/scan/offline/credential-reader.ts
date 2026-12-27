@@ -85,6 +85,7 @@ export function credentialReader(
         !next ||
         next.scopeKey !== scope.scopeKey ||
         next.scannerId !== scope.scannerId ||
+        next.sessionId !== scope.sessionId ||
         next.orgId !== scope.orgId ||
         at < now ||
         at >= Math.min(hit.until, manifest.expiresAt, stamp.validUntil)
