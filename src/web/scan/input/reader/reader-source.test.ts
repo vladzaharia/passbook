@@ -175,10 +175,11 @@ describe('createReaderSource', () => {
     const e = setup();
     const a = fakeSlot();
     e.source.attach(a.slot);
-    a.tap('');
+    const done = a.tap('');
     await flush();
     expect(e.reads).toEqual([]);
-    expect(e.errors).toHaveLength(1);
+    expect(e.errors).toEqual(['CARD_LOST']);
+    expect(done()).toBe(1);
   });
 
   it('stops reading after stop and after detach', async () => {

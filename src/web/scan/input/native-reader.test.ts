@@ -245,6 +245,17 @@ describe('native scanner adapter', () => {
     expect(s.client?.result('input-1', 'accepted')).toBe(false);
   });
 
+  it('routes a Wallet barcode independently of a raw VAS response and cancels only the barcode', () => {
+    const s = setup();
+    s.event({ event: 'scan', id: 'wallet', source: 'barcode', value: 'PB-1234' });
+    s.event({ event: 'scan', id: 'vas', source: 'apple-vas', cryptogram: 'ciphertext' });
+    expect(s.read).toHaveBeenCalledExactlyOnceWith({ method: 'wedge', code: 'PB-1234' });
+    expect(s.unsupported).toHaveBeenCalledOnce();
+    s.event({ event: 'cancelled' });
+    expect(s.cancelled).toHaveBeenCalledExactlyOnceWith('input-1');
+    expect(s.client?.result('input-1', 'accepted')).toBe(false);
+  });
+
   it('refuses raw VAS and malformed or wrong-version inputs', () => {
     const s = setup();
     s.event({ event: 'scan', id: 'native-2', source: 'apple-vas', cryptogram: 'ciphertext' });
