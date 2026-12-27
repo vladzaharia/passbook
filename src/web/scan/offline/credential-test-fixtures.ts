@@ -56,6 +56,8 @@ export async function credentialFixture(
     roster?: boolean;
     standalone?: boolean;
     deny?: boolean;
+    unknownCatalog?: boolean;
+    shortKey?: boolean;
   } = {},
 ) {
   const now = 1_800_000_000_000;
@@ -87,6 +89,7 @@ export async function credentialFixture(
       publicKey: k.point,
       purpose: i === 0 ? 'record' : i === 1 ? 'catalog' : 'snapshot',
       ...valid,
+      ...(options.shortKey && i === 0 ? { validUntil: now + 1000 } : {}),
       retireAfter: valid.validUntil,
     })),
   };
@@ -99,7 +102,15 @@ export async function credentialFixture(
     ttlHours: 1,
     serial: 1,
     handle,
-    entries: [{ catalog: 1, product: 7, unit: 42, startHours: 0, durationHours: 1 }],
+    entries: [
+      {
+        catalog: options.unknownCatalog ? 2 : 1,
+        product: 7,
+        unit: 42,
+        startHours: 0,
+        durationHours: 1,
+      },
+    ],
   });
   const target = { orgId: scope.orgId, mode: 'test', uid, tech: 1 } as const;
   const signature = await signRecordBody(issuer.privateKey, target, body);

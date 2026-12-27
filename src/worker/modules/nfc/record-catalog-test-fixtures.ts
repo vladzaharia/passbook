@@ -2,6 +2,7 @@ import { expect } from 'vitest';
 import { makeScanner } from '../../../../test/helpers/index.ts';
 import type {
   CredentialOfflineScope,
+  RecordSnapshot,
   RecordTrustProposal,
 } from '../../../shared/contracts/credential-offline.ts';
 import {
@@ -131,5 +132,25 @@ export function catalogFixture(f: Awaited<ReturnType<typeof keysetFixture>>) {
     return { ...snapshot, signature: await sign(snapshotKey, snapshotInput(snapshot)) };
   }
 
-  return { keys, issuer, signed };
+  async function renew(
+    i: Awaited<ReturnType<typeof issuer>>,
+    previous: RecordSnapshot,
+    deny?: string,
+  ) {
+    const key = i.privateKeys.get(previous.kid);
+    if (!key) throw new Error('Missing fixture key.');
+    const issuedAt = f.kit.clock.now();
+    const denials = [...previous.denials];
+    if (deny)
+      denials.push({ ordinal: denials.length + 1, subjectDigest: deny, effectiveAt: issuedAt });
+    const snapshot = {
+      ...previous,
+      issuedAt,
+      expiresAt: issuedAt + 300_000,
+      denials,
+      denialWatermark: denials.length,
+    };
+    return { ...snapshot, signature: await sign(key, snapshotInput(snapshot)) };
+  }
+  return { keys, issuer, signed, renew };
 }

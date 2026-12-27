@@ -5,6 +5,7 @@ import { ECDH_TAG, sealTagEvidence, tagEntryHash } from '../../../shared/credent
 import { run } from '../../platform/db.ts';
 import { fromBase64Url } from '../../platform/ids.ts';
 import { keysetFixture } from '../nfc/keysets-test-fixtures.ts';
+import { approvedSnapshot } from '../nfc/record-catalog.ts';
 import { catalogFixture } from '../nfc/record-catalog-test-fixtures.ts';
 import { readyIssue } from '../nfc/record-issue-test-fixtures.ts';
 import { compactJob } from '../nfc/record-write-test-fixtures.ts';
@@ -25,7 +26,7 @@ beforeAll(async () => {
 });
 
 async function fixture(standalone = false) {
-  const { issuer, signed } = catalogFixture(f);
+  const { issuer, signed, renew } = catalogFixture(f);
   const i = await issuer(true);
   const data = await readyIssue(
     f,
@@ -74,7 +75,7 @@ async function fixture(standalone = false) {
   const held = await start();
   expect((await refresh())?.roster.manifest.count).toBe(0);
   await held.finish();
-  return { ...data, actor, now, record, refresh, position, readback: held.readback };
+  return { ...data, actor, now, record, refresh, position, readback: held.readback, i, renew };
 }
 
 describe('scoped roster', () => {
@@ -215,12 +216,18 @@ describe('scoped roster', () => {
     expect(
       await verifyCredentialRoster(prev.roster, prev.anchor, a.now, a.position),
     ).not.toBeNull();
+    const prior = await approvedSnapshot(a.ctx, a.req.scope);
     await run(a.ctx.env.DB, 'UPDATE nfc_tags SET lost_at=?,lost_by=? WHERE id=?', [
       a.now,
       a.admin.userId,
       a.tag,
     ]);
-    expect((await a.refresh())?.roster.manifest.count).toBe(0);
+    expect(await a.refresh()).toBeNull();
+    f.kit.clock.advance(1);
+    await a.i.approve('', await a.renew(a.i, prior, a.record.id));
+    const revised = await a.refresh();
+    expect(revised?.roster.manifest.count).toBe(0);
+    expect(revised?.roster.snapshot.denials.map((d) => d.subjectDigest)).toContain(a.record.id);
     a.actor.invalidScannerScope = true;
     expect(await a.refresh()).toBeNull();
   });

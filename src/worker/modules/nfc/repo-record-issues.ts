@@ -10,6 +10,7 @@ import {
   recordGrant,
   type TrustRow,
 } from '../credential-offline/repo-record-trust.ts';
+import { completeDenials } from './repo-record-denials.ts';
 
 export interface CatalogRow extends ApprovalRow {
   trust_id: string;
@@ -98,6 +99,7 @@ export async function approveCatalog(
   const g = recordGrant(ctx, admin, 'approve_catalog', [
     ...current(trust, prior),
     ...approvalChecks('tag_record_catalogs', row),
+    completeDenials(row.id, ctx.clock.now()),
   ]);
   g.update('tag_record_catalogs', {
     where: { id: row.id, digest: row.digest, approved_at: null },

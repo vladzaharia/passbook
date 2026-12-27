@@ -1,8 +1,7 @@
-import type { CredentialOfflineScope } from '../../../shared/contracts/credential-offline.ts';
 import type { RecordSubject } from '../../../shared/credential-offline-subjects.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { all, first } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   type Administrator,
@@ -239,28 +238,7 @@ export async function recheck(
   await g.commit();
 }
 
-/** Unknown replies, ended assignments and revoked images remain denied through their entire lifetime. */
-export async function deniedRecordIds(db: D1Database, scope: CredentialOfflineScope, now: number) {
-  const rows = await all<{ id: string }>(
-    db,
-    `SELECT i.id FROM tag_record_issues i
-    JOIN tag_record_catalogs c ON c.id = i.catalog_id
-    JOIN tag_record_trust t ON t.id = c.trust_id
-    JOIN credential_bindings b ON b.id = i.binding_id
-    JOIN carrier_assignments ca ON ca.id = i.assignment_id
-    WHERE i.org_id = ? AND i.mode = 'test' AND t.audience = ? AND t.profile = ? AND t.epoch = ?
-      AND i.expires_at > ? AND (i.state <> 'signed' OR b.state <> 'active' OR ca.closed_at IS NOT NULL
-        OR EXISTS (SELECT 1 FROM tag_record_exposures x WHERE x.issue_id=i.id AND NOT EXISTS (
-          SELECT 1 FROM tag_record_activations act WHERE act.issue_id=i.id AND act.ended_at IS NULL)
-          AND (EXISTS(SELECT 1 FROM tag_record_write_holds held JOIN nfc_tag_writes w ON w.id=held.write_id
-            WHERE held.issue_id=i.id AND (w.state IN ('aborted','expired') OR w.expires_at<=?))
-            OR EXISTS(SELECT 1 FROM nfc_tag_jobs job WHERE job.id=i.job_id AND job.state IN ('cancelled','expired','failed'))))
-        OR t.compromised_at IS NOT NULL OR (ca.ends_at IS NOT NULL AND ca.ends_at <= ?))
-    ORDER BY i.id`,
-    [scope.orgId, scope.audience, scope.profile, scope.epoch, now, now, now],
-  );
-  return rows.map((row) => row.id);
-}
+export { deniedRecordIds } from './repo-record-denials.ts';
 
 /** A managed carrier remains exclusive even when a reader only supplies its UID. */
 export const uncommissioned = (ref: string) =>

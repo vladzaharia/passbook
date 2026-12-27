@@ -129,6 +129,50 @@ describe('issuer reservations', () => {
     expect(await deniedRecordIds(ctx.env.DB, req.scope, ctx.clock.now())).toHaveLength(1);
   });
 
+  it('refuses a missing denial after a lost signing reply and publishes the signed replacement', async () => {
+    const i = await context.issuer();
+    const { ctx, admin, req, custody } = await readyIssue(f, i, context.signed);
+    const previous = await approvedSnapshot(ctx, req.scope);
+    f.kit.clock.advance(1);
+    const stale = await context.renew(i, previous);
+    const staged = await i.post('', stale);
+    expect(staged.status).toBe(200);
+    const { id, digest } = await staged.json<{ id: string; digest: string }>();
+    let calls = 0;
+    const lost = {
+      sign: async (input: Parameters<typeof custody.sign>[0]) => {
+        calls++;
+        await custody.sign(input);
+        throw new Error('Lost reply');
+      },
+    };
+    const raced = await Promise.allSettled([
+      issueRecord(ctx, admin, req, lost),
+      issueRecord(ctx, admin, req, lost),
+    ]);
+    expect(raced.every((r) => r.status === 'rejected')).toBe(true);
+    expect(calls).toBe(1);
+    const [denial] = await deniedRecordIds(ctx.env.DB, req.scope, ctx.clock.now());
+    if (!denial) throw new Error('Missing denial.');
+    await expect(approvedSnapshot(ctx, req.scope)).rejects.toThrow();
+    expect(
+      (await i.post(`/${id}/approve`, { digest, orgId: i.scope.orgId }, i.second.headers)).ok,
+    ).toBe(false);
+    expect((await i.post('', stale)).ok).toBe(false);
+    f.kit.clock.advance(1);
+    const replacement = await context.renew(i, previous, denial);
+    await i.approve('', replacement);
+    expect(await approvedSnapshot(ctx, req.scope)).toEqual(replacement);
+    await expect(issueRecord(ctx, admin, req, lost)).rejects.toThrow();
+    await expect(issueRecord(ctx, admin, { ...req, step: 2 }, lost)).rejects.toThrow();
+    expect(calls).toBe(1);
+    expect(
+      await first(ctx.env.DB, 'SELECT count(*) AS n FROM tag_record_issues WHERE binding_id=?', [
+        req.bindingId,
+      ]),
+    ).toEqual({ n: 1 });
+  });
+
   it('quarantines a lost signing reply without allowing a new serial or another signer call', async () => {
     const { ctx, admin, req } = await readyIssue(f, await context.issuer(), context.signed);
     let calls = 0;

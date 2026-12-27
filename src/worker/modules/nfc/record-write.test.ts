@@ -104,6 +104,20 @@ describe('Test Basic programming', () => {
     await expect(h.finish({ ...h.readback, uid: '04aabbccddffff' })).rejects.toThrow();
     expect(await a.active()).toEqual({ issue_id: a.record.id });
   });
+  it('rejects a renewal during the first window and never activates a replaced assignment', async () => {
+    const a = await fixture();
+    const held = await a.start();
+    await expect(issueRecord(a.ctx, a.admin, { ...a.req, step: 2 }, a.custody)).rejects.toThrow();
+    const { DB: db } = a.ctx.env;
+    await run(db, 'UPDATE carrier_assignments SET closed_at=? WHERE id=?', [
+      a.ctx.clock.now(),
+      a.req.subjects[0]?.assignmentId,
+    ]);
+    await expect(held.finish()).rejects.toThrow();
+    expect(await a.active()).toBeNull();
+    expect(await deniedRecordIds(db, a.req.scope, a.ctx.clock.now())).toEqual([a.record.id]);
+  });
+
   it('prevents interrupted writes and revoked assignment from activating or starting again', async () => {
     const a = await fixture();
     const h = await a.start();

@@ -65,15 +65,25 @@ describe('sealed local decisions', () => {
     d.advance(600_000);
     expect(await d.decide()).toBe('online');
   });
-  it.each([{ roster: true }, { deny: true }, { risk: 'staffed' as const }])(
-    'refuses standalone misuse %o',
-    async (options) => {
-      const d = await device({ standalone: true, ...options });
-      await d.install();
-      expect(await d.decide()).toBe('online');
-      expect(await d.queue.all()).toHaveLength(0);
-    },
-  );
+  it.each([
+    { roster: true },
+    { deny: true },
+    { risk: 'staffed' as const },
+    { unknownCatalog: true },
+  ])('refuses standalone misuse %o', async (options) => {
+    const d = await device({ standalone: true, ...options });
+    await d.install();
+    expect(await d.decide()).toBe('online');
+    expect(await d.queue.all()).toHaveLength(0);
+  });
+  it('stops a standalone image when its record key expires inside the policy window', async () => {
+    const d = await device({ standalone: true, shortKey: true });
+    await d.install();
+    d.advance(1000);
+    expect(await d.decide()).toBe('online');
+    expect(await d.queue.all()).toHaveLength(0);
+  });
+
   it('persists the ninth eligible membership without retaining plaintext and suppresses retaps after restart', async () => {
     const d = await device();
     expect(await d.decide()).toBe('online');

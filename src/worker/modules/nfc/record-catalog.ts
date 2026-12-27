@@ -15,7 +15,17 @@ import {
   requireAdministrator,
 } from '../credential-offline/record-keys.ts';
 import type { Administrator } from '../credential-offline/repo-record-trust.ts';
+import { deniedRecordIds } from './repo-record-denials.ts';
 import * as repo from './repo-record-issues.ts';
+
+async function requireDenials(ctx: ServiceContext, snapshot: RecordSnapshot) {
+  const now = ctx.clock.now();
+  const denials = new Set(
+    snapshot.denials.filter((d) => d.effectiveAt <= now).map((d) => d.subjectDigest),
+  );
+  const required = await deniedRecordIds(ctx.env.DB, snapshot.scope, now);
+  if (required.some((id) => !denials.has(id))) throw changed();
+}
 
 async function check(ctx: ServiceContext, snapshot: RecordSnapshot) {
   const { row, trust } = await currentTrust(ctx, snapshot.scope);
@@ -28,6 +38,7 @@ async function check(ctx: ServiceContext, snapshot: RecordSnapshot) {
     previous?.denialWatermark ?? 0,
   );
   if (!verified) throw invalid();
+  await requireDenials(ctx, verified);
   if (previous) {
     if (snapshot.issuedAt <= previous.issuedAt) throw changed();
     for (const [i, denial] of previous.denials.entries())
@@ -78,6 +89,7 @@ export async function approvedPolicy(ctx: ServiceContext, scope: CredentialOffli
   if (!head) throw changed();
   const snapshot = await verifyRecordSnapshot(JSON.parse(head.snapshot), trust, ctx.clock.now(), 0);
   if (!snapshot) throw changed();
+  await requireDenials(ctx, snapshot);
   return { row, head, snapshot, trust };
 }
 
