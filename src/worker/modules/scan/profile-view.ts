@@ -55,7 +55,12 @@ export async function viewProfile(
     (!existing || existing.viewId !== input.receiptId || existing.actorDigest !== actorDigest)
   )
     return desk;
-  if (attempt.state !== 'waiting' || attempt.expiresAt <= ctx.clock.now()) return desk;
+  if (
+    attempt.state !== 'waiting' ||
+    attempt.expiresAt <= ctx.clock.now() ||
+    (existing && existing.expiresAt <= ctx.clock.now())
+  )
+    return desk;
   const row = await reviewOf(ctx.env.DB, actor, attempt.passId);
   if (
     !row ||
