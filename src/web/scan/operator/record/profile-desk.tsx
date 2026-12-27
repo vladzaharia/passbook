@@ -10,6 +10,8 @@ import { QrTile } from '../../../ui/qr-tile.tsx';
 import '../../../pass-card/barcode-loader.ts';
 import { ScanApiError } from '../../api/errors.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
+import { CardOnlyDesk } from '../../card-only/card-only-desk.tsx';
+import type { InputClaims } from '../../input/claim.ts';
 import { scanId } from '../../platform/id.ts';
 import { ProfileDeskReview } from './profile-desk-review.tsx';
 import './profile-desk.css';
@@ -21,14 +23,17 @@ type Result = { step: 'continue'; continuation: string } | { step: 'cancel' };
 export function ProfileDesk({
   api,
   preflight,
+  claims,
   onFinish,
 }: {
   api: ScanApi;
   preflight: ProfilePreflight;
+  claims?: InputClaims;
   onFinish: (result: Result) => void;
 }) {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [deskCase, setDeskCase] = useState<DeskCase | null>(null);
+  const [cardReview, setCardReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [invitationId, setInvitationId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -138,6 +143,18 @@ export function ProfileDesk({
       setBusy(false);
     }
   }
+  if (cardReview && deskCase && claims)
+    return (
+      <section className="profile-desk" aria-label="Desk request">
+        <CardOnlyDesk
+          api={api}
+          claims={claims}
+          actionId={preflight.actionId}
+          scope={deskCase}
+          onFinish={onFinish}
+        />
+      </section>
+    );
   return (
     <section className="profile-desk" aria-label="Desk request">
       <h3>Desk request</h3>
@@ -178,6 +195,11 @@ export function ProfileDesk({
             })}
           </p>
           <div className="profile-desk-actions">
+            {claims && deskCase.choices.includes('card') ? (
+              <Button disabled={busy} onClick={() => setCardReview(true)}>
+                Add to this card only
+              </Button>
+            ) : null}
             {deskCase.choices.includes('reset') ? (
               <Button disabled={busy} onClick={() => void resolve('reset')}>
                 Ask again

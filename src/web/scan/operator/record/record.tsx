@@ -235,6 +235,7 @@ function RecordView({
             key={profile.flow.idempotencyKey}
             api={api}
             preflight={profile.flow}
+            claims={runtime.claims}
             onFinish={profile.finish}
           />
         ) : null}
