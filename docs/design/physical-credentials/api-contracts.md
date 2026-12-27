@@ -15,6 +15,14 @@
 
 The authoritative [profile check wire contract](consent-protocol.md) and [manager route table](on-device-manager.md) extend the same scan API. The staff and Lobby bodies are separate strict schemas. Negotiate a new profile-check capability before returning referral dispatch references. Incompatible clients receive a neutral referral without authority. Existing act, kiosk confirmation, batch and group routes must enforce the policy even if a client omits preflight. Keep media-specific Java and DESFire variants below disabled unless [separately qualified](hardware-hold.md).
 
+| Operation | Existing contract to extend | Guarded result |
+| --- | --- | --- |
+| Manager assists a named requester | `scan-badges.ts:OverrideStartSchema` adds `kind: 'profile'` to `POST /scan/approvals/override`. Preserve `OverrideConfirmSchema` and `OverrideGrantSchema` on `POST /scan/approvals/override/{id}`. | One approval tied to one staff attempt or a status query. No automatic act or undo. Require a current personal PIN. |
+| Manager uses Lobby | `scan-badge-step-up.ts:BadgeSignInSchema` may request a personal PIN on `POST /scan/staff/badge`. Keep `BadgePinSchema` on `POST /scan/staff/badge/pin`. | Verify actual staff binding and PIN method on every private operation. No override endpoint on the kiosk. On exit clear the staff binding. |
+| Guest answers a question | Use `GuestPanel` and the scanner input controls. Define the [decision body](consent-protocol.md) in `scan-profile-checks.ts`. Leave `KioskWalkInSchema` and `AgreementAcceptanceInputSchema` unchanged. | Limit the response to the current request and surface. The staff receipt, walk-in details and waiver each confer no profile access. |
+
+Use a coordinated change to the frozen scanner and kiosk contracts, the staff UI, native capability declarations where relevant, generated route and authorization inventories and incompatible-client fixtures. A server that cannot represent the new purpose must reject it. A client that cannot distinguish the purpose never receives this flow. Leave existing generic approval clients on their original paths.
+
 ## Proposed routes
 
 Paths relative to `/api/v1` unless marked. “Session” means the current organization-scoped authenticated caller with the named capability. “Fresh” adds strict session and recent step-up, independent of staff authority. Installations prove possession of a registered key in addition to required device credentials. These grants do not imply one another.

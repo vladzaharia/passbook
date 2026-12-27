@@ -20,9 +20,11 @@
 
 **One account, one profile.** A registered card connects to the passes each organization issues. A customer can share selected details, see the effect on each card and withdraw access. Name or photo edits reach active, authorized views immediately. A previous refusal sends the customer to the desk. A manager can come to the same scanner or kiosk and resolve the check there.
 
-[View all 18 customer and staff screens](consent/screens.pdf) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Account](consent/sharing.png) · [Operator](consent/operator.png)
+[View all 20 customer and staff screens](consent/screens.pdf) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Account](consent/sharing.png) · [Operator](consent/operator.png)
 
-[Manager handoff in four screens](consent/manager.png) · [Manager on the kiosk](consent/kchoice.png) · [Call, verify and return the device](on-device-manager.md)
+[Manager handoff in four screens](consent/manager.png) · [Staff PIN](consent/kpin.png) · [Manager on the kiosk](consent/kchoice.png) · [Lobby guest entry](consent/guest-input.png) · [Call, verify and return the device](on-device-manager.md)
+
+**Use the current scanner.** Extend the [badge override](on-device-manager.md) for a manager helping signed-in staff. In Lobby, use the existing staff sign-in. Customer decisions use the [guest panel and input controls](customer-consent.md). The manager can approve one review. Only the customer can permit profile sharing.
 
 **Two active NFC families.** Keep Basic for low-risk uses. Use publicly sold NTAG 424 DNA media for TrueTags. A normal tap uses one eligible benefit. A member can bring a guest in one confirmed transaction. Aim for a **250 ms p95 recorded admission** on qualified lanes. This is a target.
 
