@@ -11,6 +11,13 @@ export interface ProfilePrincipal {
   mode: Mode;
   passId: string;
   ownerGeneration: number;
+  existingRelationship?: {
+    id: string;
+    generation: number;
+    subjectId: string;
+    linkId: string;
+    profileId: string;
+  };
   identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
   delegation?: { id: string; relationshipId: string; requestId: string; tokenHash?: string };
   carrier?: {
@@ -59,6 +66,9 @@ export function assertProfileGrant(
     input.tables.some((table) => !tables.includes(table))
   )
     throw denied();
+  if ((input.purpose === 'org_mode.profile.decision') !== !!p.existingRelationship) throw denied();
+  if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
+    throw denied();
   if ((input.purpose === 'org_mode.carrier.claim') !== !!p.carrier) throw denied();
   if (p.carrier && (!p.identity || p.mode !== 'test' || p.invitation)) throw denied();
   if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
@@ -87,17 +97,19 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
           AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
           AND person.org_id = pass.org_id AND person.mode = pass.mode)`
     : '1';
-  const proof = p.carrier
-    ? carrierProof(p, now, b)
-    : p.delegation
-      ? delegationProof(p, now, b)
-      : p.invitation
-        ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+  const proof = p.existingRelationship
+    ? relationshipProof(p, b)
+    : p.carrier
+      ? carrierProof(p, now, b)
+      : p.delegation
+        ? delegationProof(p, now, b)
+        : p.invitation
+          ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
         AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
         AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
         AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
         AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
-        : `pass.owner_user_id = ${b.bind(p.userId)}`;
+          : `pass.owner_user_id = ${b.bind(p.userId)}`;
   return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
         AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
         AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}
@@ -237,4 +249,20 @@ function carrierProof(p: ProfilePrincipal, now: number, b: Binds): string {
         AND e.id = ${b.bind(c.credentialId)} AND r.ended_at IS NULL AND r.owner_generation = pass.owner_generation
         AND r.id = ${b.bind(i.relationshipId)} AND r.subject_id = ${b.bind(i.subjectId)}
         AND l.id = ${b.bind(i.linkId)} AND l.test_person_id = ${b.bind(i.profileId)})`;
+}
+
+function relationshipProof(p: ProfilePrincipal, b: Binds): string {
+  const rel = p.existingRelationship;
+  if (!rel) throw denied();
+  const table = p.mode === 'live' ? 'people' : 'test_people';
+  const key = p.mode === 'live' ? 'person_id' : 'test_person_id';
+  return `EXISTS (SELECT 1 FROM profile_relationships r
+     JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL
+     JOIN credential_subjects s ON s.id = l.subject_id AND s.status = 'active'
+     JOIN ${table} person ON person.id = l.${key} AND person.status = 'active'
+     WHERE r.org_id = pass.org_id AND r.mode = pass.mode AND r.pass_id = pass.id
+       AND r.owner_generation = pass.owner_generation AND r.ended_at IS NULL
+       AND r.id = ${b.bind(rel.id)} AND r.relationship_generation = ${b.bind(rel.generation)}
+       AND r.subject_id = ${b.bind(rel.subjectId)} AND l.id = ${b.bind(rel.linkId)}
+       AND person.id = ${b.bind(rel.profileId)} AND person.user_id = ${b.bind(p.userId)})`;
 }
