@@ -8,12 +8,14 @@ export function CallManagerHost({
   help,
   session,
   online,
+  takeReferral,
 }: {
   help: UseHelp;
   session: ScanSession;
   online: boolean;
+  takeReferral?: (() => { dispatchRef: string; expiresAt: number } | null) | undefined;
 }) {
   const available = callManagerAvailable(session, online);
-  const handle = useCallManager(help);
+  const handle = useCallManager(help, takeReferral);
   return available && !handle.off ? <CallManager {...handle} /> : null;
 }

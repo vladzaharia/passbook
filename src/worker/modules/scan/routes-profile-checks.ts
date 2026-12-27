@@ -20,8 +20,10 @@ import { profilePreflight } from './profile-checks.ts';
 import { customerReview } from './profile-customer.ts';
 import { recordProfileOutcome } from './profile-outcome.ts';
 import { viewProfile } from './profile-view.ts';
+import { registerProfileReferralRoutes } from './routes-profile-referral.ts';
 
 export function registerProfileCheckRoutes(routes: ReturnType<typeof createRouter>) {
+  registerProfileReferralRoutes(routes);
   register(
     routes,
     'scan',

@@ -56,6 +56,7 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   profile_desk_permissions: { org: 'org_id', mode: 'mode' },
   profile_desk_challenges: { org: 'org_id', mode: 'mode' },
   profile_desk_proofs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_help_referrals: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_desk_cases: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_desk_events: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_reset_views: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

@@ -55,6 +55,7 @@ import { personCalls } from './scan-api-person.ts';
 import { presentationCalls } from './scan-api-presentations.ts';
 import { profileCalls } from './scan-api-profile.ts';
 import { profileDeskCalls } from './scan-api-profile-desk.ts';
+import { profileReferralCalls } from './scan-api-profile-referral.ts';
 import { pushCalls } from './scan-api-push.ts';
 import { rollCallCalls } from './scan-api-roll-call.ts';
 import { askStepUp } from './scan-api-step-up.ts';
@@ -275,6 +276,7 @@ export function createScanApi(deps: ScanApiDeps) {
     tagJobs: tagJobCalls(request),
     ...personCalls(request),
     ...profileDeskCalls(request),
+    ...profileReferralCalls(request),
     ...helpCalls(request),
     ...identifyCalls(request),
     ...tagCalls(request),

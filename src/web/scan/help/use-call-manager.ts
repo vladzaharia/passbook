@@ -64,7 +64,10 @@ export function callLine(status: CallStatus, name: string | undefined, time?: st
 export const NONE_HOLD_MS = 3000;
 
 /** The scanner's Call manager: reads the device's one help store, scanner_help request only. */
-export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle {
+export function useCallManager(
+  { store, snapshot }: UseHelp,
+  takeReferral?: () => { dispatchRef: string; expiresAt: number } | null,
+): CallManagerHandle {
   const [busy, setBusy] = useState(false);
   const [off, setOff] = useState(false);
   const [held, setHeld] = useState(false);
@@ -107,7 +110,11 @@ export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle 
     raisedAt,
     busy,
     off,
-    call: () => void run(() => store.raiseScannerHelp()),
+    call: () =>
+      void run(() => {
+        const referral = takeReferral?.();
+        return store.raiseScannerHelp(referral ? { referral } : {});
+      }),
     cancel: () => run(() => store.cancelScannerHelp()),
     note: (text) => run(() => store.addScannerHelpNote(text)),
   };

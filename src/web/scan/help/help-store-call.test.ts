@@ -218,3 +218,23 @@ describe('help store: inbox, receipts, step-up', () => {
     expect(api.resolveHelp).toHaveBeenCalledTimes(2);
   });
 });
+
+it('exchanges an opaque referral once, retains its key across a lost response and keeps it out of snapshots', async () => {
+  const { api, store } = setup();
+  const referral = { dispatchRef: 'A'.repeat(43), expiresAt: 100000 };
+  api.exchangeProfileReferral.mockRejectedValueOnce(
+    new ScanApiError({ status: 0, code: 'network' }),
+  );
+  await expect(store.raiseScannerHelp({ referral })).rejects.toBeInstanceOf(ScanApiError);
+  api.exchangeProfileReferral.mockResolvedValueOnce({
+    request: call(),
+    responders: 0,
+    reachable: false,
+  } as never);
+  await store.raiseScannerHelp();
+  const bodies = api.exchangeProfileReferral.mock.calls.map((c) => c[0]);
+  expect(bodies[0]).toEqual(bodies[1]);
+  expect(api.raiseHelp).not.toHaveBeenCalled();
+  expect(store.getSnapshot().scannerHelp).toEqual({ s: 'none' });
+  expect(JSON.stringify(store.getSnapshot())).not.toContain(referral.dispatchRef);
+});

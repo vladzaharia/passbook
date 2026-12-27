@@ -48,6 +48,16 @@ export function setup() {
       request: req(),
       responders: 2,
     })),
+    exchangeProfileReferral: vi.fn(
+      async (_body?: { dispatchRef: string; idempotencyKey: string }) => ({
+        request: req({ kind: 'help', topic: 'scanner_help' }),
+        responders: 1,
+        reachable: true,
+      }),
+    ),
+    cancelProfileReferral: vi.fn(async (_body?: { dispatchRef: string }) => ({
+      cancelled: true as const,
+    })),
     listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[], nextCursor: null })),
     helpDetail: vi.fn(async () => ({
       request: req(),

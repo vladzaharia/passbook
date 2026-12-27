@@ -160,6 +160,22 @@ export function createHelpStore(d: HelpDeps) {
     return request;
   }
 
+  async function sendReferral(
+    dispatchRef: string,
+    idempotencyKey: string,
+  ): Promise<ScanHelpRequest> {
+    const { request, responders, reachable, needsLevel } = await d.api.exchangeProfileReferral({
+      dispatchRef,
+      idempotencyKey,
+    });
+    mine.add(request.id);
+    lastResponders = responders;
+    lastReachable = reachable ?? null;
+    lastNeedsLevel = needsLevel;
+    reach.set(request.id, { responders, reachable: reachable ?? null });
+    return request;
+  }
+
   const isWaiting = (id: string) => {
     const r = byId.get(id);
     return r !== undefined && !isTerminal(r);
@@ -177,6 +193,7 @@ export function createHelpStore(d: HelpDeps) {
     request: (id) => byId.get(id),
     live,
     send,
+    sendReferral,
     change,
     refresh: (id) => refreshOne(id),
   });
@@ -217,7 +234,9 @@ export function createHelpStore(d: HelpDeps) {
       return change(async () => request);
     },
     /** Call manager: one tap; a second tap joins the request open or in flight. */
-    raiseScannerHelp: (o: { note?: string } = {}) => callManager.raise(o),
+    raiseScannerHelp: (
+      o: { note?: string; referral?: { dispatchRef: string; expiresAt: number } } = {},
+    ) => callManager.raise(o),
     cancelScannerHelp: () => callManager.cancel(),
     addScannerHelpNote: (note: string) => callManager.addNote(note),
     cancel: (id: string) => change(() => d.api.cancelHelp(id)),

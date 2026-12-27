@@ -9,6 +9,11 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.card_outcome',
       'org_mode.scan.check_in',
     ],
+    profile_help_referrals: [
+      'org_mode.scan.profile_referral_mint',
+      'org_mode.scan.profile_referral_exchange',
+      'org_mode.scan.profile_referral_cancel',
+    ],
     profile_reset_views: [
       'org_mode.scan.profile_reset_view',
       'org_mode.scan.profile_reset_outcome',
@@ -157,6 +162,7 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_help_referrals: ['org_mode.scan.profile_referral_mint'],
     passage_lanes: ['org_mode.scan.passage_register'],
     passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
     admission_allocations: ['org_mode.scan.unit_reserve'],
@@ -231,6 +237,10 @@ export const profileRestricted: RestrictedEntries = {
       profile_decisions: [],
       profile_desk_challenges: [],
     },
+    'org_mode.scan.profile_referral_exchange': {
+      profile_help_referrals: ['state', 'exchange_key', 'help_id', 'consumed_at', 'needs_level'],
+    },
+    'org_mode.scan.profile_referral_cancel': { profile_help_referrals: ['state'] },
     'org_mode.scan.profile_reset_cancel': { profile_reset_invitations: ['state'] },
     'org_mode.job.profile.card_expiry': {
       profile_card_details: ['ended_at', 'kek_version', 'iv', 'wrapped_dek', 'ciphertext'],

@@ -56,7 +56,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify' | 'profile_desk_reset' | 'profile_desk_skip' | 'profile_reset_view' | 'profile_reset_outcome' | 'profile_customer' | 'unit_reserve' | 'unit_close' | 'passage_register' | 'passage_deliver' | 'passage_finish' | 'profile_reset_cancel' | 'card_save' | 'card_view' | 'card_outcome'}`;
+  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify' | 'profile_desk_reset' | 'profile_desk_skip' | 'profile_reset_view' | 'profile_reset_outcome' | 'profile_customer' | 'unit_reserve' | 'unit_close' | 'passage_register' | 'passage_deliver' | 'passage_finish' | 'profile_reset_cancel' | 'card_save' | 'card_view' | 'card_outcome' | 'profile_referral_mint' | 'profile_referral_exchange' | 'profile_referral_cancel'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;

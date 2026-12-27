@@ -8,6 +8,7 @@ export interface CallManagerDeps {
   live(r: ScanHelpRequest): boolean;
   /** Raises and keeps what the server said about reach. */
   send(body: ScanHelpRaise): Promise<ScanHelpRequest>;
+  sendReferral(dispatchRef: string, idempotencyKey: string): Promise<ScanHelpRequest>;
   /** Merges the request a call returned and tells the screens. */
   change(run: () => Promise<ScanHelpRequest>): Promise<ScanHelpRequest>;
   refresh(id: string): Promise<void>;
@@ -21,6 +22,9 @@ export function createCallManager(c: CallManagerDeps) {
   let calling: Promise<ScanHelpRequest> | null = null;
   const key = createRaiseKey(c.d.newKey);
   const noteKey = createRaiseKey(c.d.newKey);
+  const referralKey = createRaiseKey(c.d.newKey);
+  let pendingReferral: { dispatchRef: string; expiresAt: number } | null = null;
+  let inFlightReferral = false;
 
   /** The request, after a raise in flight settles; null when none is live. */
   async function liveId(): Promise<string | null> {
@@ -50,11 +54,30 @@ export function createCallManager(c: CallManagerDeps) {
      * One tap, no confirmation. The key is kept until the server answers or refuses for good, so a
      * retry after a lost response carries the same key and the server never holds two.
      */
-    raise(o: { note?: string }): Promise<ScanHelpRequest> {
+    raise(o: {
+      note?: string;
+      referral?: { dispatchRef: string; expiresAt: number };
+    }): Promise<ScanHelpRequest> {
+      if (o.referral) {
+        if (pendingReferral && pendingReferral.dispatchRef !== o.referral.dispatchRef)
+          return Promise.reject(new Error('Finish the current referral first.'));
+        pendingReferral = o.referral;
+      }
       const held = id ? c.request(id) : undefined;
-      if (held && c.live(held)) return Promise.resolve(held);
-      if (calling) return calling;
+      if (held && c.live(held)) {
+        if (pendingReferral) return Promise.reject(new Error('Finish the current call first.'));
+        return Promise.resolve(held);
+      }
+      if (calling) {
+        if (o.referral && !inFlightReferral)
+          return Promise.reject(new Error('Finish the current call first.'));
+        return calling;
+      }
       const note = o.note || null;
+      if (pendingReferral && note)
+        return Promise.reject(new Error('A private referral cannot include a note.'));
+      const referral = pendingReferral;
+      inFlightReferral = !!referral;
       const body: ScanHelpRaise = {
         kind: 'help',
         topic: 'scanner_help',
@@ -63,17 +86,36 @@ export function createCallManager(c: CallManagerDeps) {
       };
       calling = (async () => {
         try {
-          const request = await c.send(body);
+          const request = referral
+            ? await c.sendReferral(referral.dispatchRef, referralKey.forNote(referral.dispatchRef))
+            : await c.send(body);
           key.done();
+          if (referral) {
+            referralKey.done();
+            if (pendingReferral === referral) pendingReferral = null;
+          }
           id = request.id;
           lapsed = false;
           return await c.change(async () => request);
         } catch (error) {
           key.failed(error);
+          if (referral) referralKey.failed(error);
+          const status = (error as { status?: number } | null)?.status;
+          if (
+            referral &&
+            pendingReferral === referral &&
+            status !== undefined &&
+            status >= 400 &&
+            status < 500 &&
+            status !== 408 &&
+            status !== 429
+          )
+            pendingReferral = null;
           throw error;
         }
       })().finally(() => {
         calling = null;
+        inFlightReferral = false;
       });
       return calling;
     },
@@ -81,6 +123,12 @@ export function createCallManager(c: CallManagerDeps) {
     async cancel(): Promise<void> {
       const live = await liveId();
       if (live) await c.change(() => c.d.api.cancelHelp(live));
+      else if (pendingReferral) {
+        const referral = pendingReferral;
+        await c.d.api.cancelProfileReferral({ dispatchRef: referral.dispatchRef });
+        pendingReferral = null;
+        referralKey.done();
+      }
     },
     /** Adds a line to the request while it is live. A retry of the same line keeps its key. */
     async addNote(note: string): Promise<void> {
