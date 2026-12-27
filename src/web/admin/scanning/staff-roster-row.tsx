@@ -52,6 +52,7 @@ export function StaffRosterRow({
   zone,
   policy,
   canManage,
+  canDeskManage,
   setDialog,
   onBadge,
   training,
@@ -62,6 +63,7 @@ export function StaffRosterRow({
   zone: string;
   policy: BadgePolicy | undefined;
   canManage: boolean;
+  canDeskManage: boolean;
   setDialog: (dialog: StaffDialog) => void;
   onBadge: ((person: ScanStaff) => void) | undefined;
   training: TrainingStaffRow | undefined;
@@ -137,6 +139,7 @@ export function StaffRosterRow({
         {canManage ? (
           <StaffRowActions
             person={person}
+            canDeskManage={canDeskManage}
             setDialog={setDialog}
             onBadge={onBadge}
             training={training}

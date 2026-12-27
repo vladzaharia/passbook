@@ -27,6 +27,7 @@ export function StaffRoster({
   zone,
   policy,
   canManage,
+  canDeskManage = false,
   loading,
   fetching,
   hasMore,
@@ -42,6 +43,7 @@ export function StaffRoster({
   zone: string;
   policy: BadgePolicy | undefined;
   canManage: boolean;
+  canDeskManage?: boolean;
   loading: boolean;
   fetching: boolean;
   hasMore: boolean;
@@ -123,6 +125,7 @@ export function StaffRoster({
                   zone={zone}
                   policy={policy}
                   canManage={canManage}
+                  canDeskManage={canDeskManage}
                   setDialog={setDialog}
                   onBadge={onBadge}
                   training={training?.get(person.id)}
