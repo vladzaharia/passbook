@@ -179,6 +179,7 @@ export type ScanEvent =
   | { type: 'answer'; key: string; outcome: ScanOutcome; replay?: boolean }
   | {
       type: 'fail';
+      privateVisit?: 'stopped' | 'submitted';
       key: string;
       error: FailCode;
       retryAfterMs?: number;

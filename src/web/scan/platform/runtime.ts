@@ -15,6 +15,7 @@ import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
 import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
+import { visitForSession } from '../profile/visit-controller.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
@@ -83,9 +84,12 @@ export async function createRuntime(
     },
   );
   const { camera } = tapOnly;
+  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
+  const visit = visitForSession(session, api, claims, clock);
   const store = createScanStore(
     {
       api,
+      ...(visit ? { visit } : {}),
       draft: draftPortOf(session, api),
       tags: tagsPortOf(api),
       toFail,
@@ -142,8 +146,6 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
-  // A sign-in, step-up or override sheet takes every read while it is open.
-  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
@@ -213,14 +215,19 @@ export async function createRuntime(
     syncCameraMode();
     tapOnly.turn(() => wakeLock.requestQuiet());
   };
+  const stopVisit = visit?.subscribe(() => {
+    if (visit.active()) native?.customerStatus('ready');
+  });
   const unsubscribe = store.subscribe(() => {
     applyPending();
     const s = store.getSnapshot().state;
     driveCamera(camera, s);
-    nativeRuntime.sync(s);
+    if (visit?.active()) native?.customerStatus('ready');
+    else nativeRuntime.sync(s);
   });
   return {
     store,
+    visit,
     pin,
     clear: wipeAll,
     /** Send what is queued now: the shift sheet's Sync now. */
@@ -264,7 +271,10 @@ export async function createRuntime(
     keying: createKeyRuntime(native, readers.view),
     update(next: ScanSession) {
       const nextKey = sessionKey(next);
-      if (nextKey !== key) claims.reset();
+      if (nextKey !== key) {
+        visit?.invalidate();
+        claims.reset();
+      }
       key = nextKey;
       native?.customerBranding(
         customerBrandingOf(next),
@@ -294,7 +304,9 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
+      visit?.cancel();
       endClaims();
+      stopVisit?.();
       unsubscribe();
       offline?.dispose();
       stopWedge();

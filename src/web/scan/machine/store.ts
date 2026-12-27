@@ -144,6 +144,32 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
 
   function dispatch(event: MachineEvent) {
     if (disposed) return;
+    if (deps.visit?.active()) {
+      if (event.type === 'cancel' || event.type === 'dismiss') {
+        deps.visit.cancel();
+        return;
+      }
+      if (
+        (event.type === 'visible' && !event.visible) ||
+        (event.type === 'online' && !event.online) ||
+        (event.type === 'fail' &&
+          ['revoked', 'suspended', 'signed_out', 'staff_required'].includes(event.error))
+      )
+        deps.visit.cancel();
+      else if (
+        ![
+          'online',
+          'visible',
+          'focus',
+          'reader',
+          'camera',
+          'tick',
+          'counts',
+          'offline.status',
+        ].includes(event.type)
+      )
+        return;
+    }
     queue.push(event);
     if (busy) return;
     busy = true;
@@ -202,7 +228,7 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
       return true;
     },
     checkIn(card, actionId, proof) {
-      if (disposed || busy) return;
+      if (disposed || busy || deps.visit?.active()) return;
       if (proof && (deps.pin?.get() || state.scope.direction === 'out' || deps.base().scope))
         return;
       const result = manualCheckIn(
@@ -220,6 +246,7 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
     retryUnsure: retry,
     dispose() {
       disposed = true;
+      deps.visit?.cancel();
       for (const t of [beatTimer, tickTimer, retryTimer, pollTimer])
         if (t !== null) deps.clock.clearTimeout(t);
       drafts.dispose();

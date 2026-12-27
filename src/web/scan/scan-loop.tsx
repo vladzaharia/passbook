@@ -27,6 +27,7 @@ import { useScanThermal } from './platform/use-scan-thermal.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
+import { VisitHost } from './profile/visit-host.tsx';
 import { deskOf, resultOf, useApprovedBy, verdictKeyOf } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
@@ -309,6 +310,7 @@ export function ScanLoop({
       ) : (
         appView
       )}
+      {runtime.visit ? <VisitHost visit={runtime.visit} api={api} /> : null}
       {access.layer}
       {practice.layer}
       {acc.layer}
