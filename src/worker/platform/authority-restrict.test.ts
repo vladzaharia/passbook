@@ -587,6 +587,8 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_relationships: 'only a personal profile grant may link a beneficiary',
     person_delegations: 'private delegation for an exact beneficiary and request',
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
+    carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
+    credential_bindings: 'only an authorized assignment may bind a credential',
     profile_requests: 'only a personal profile grant may initialize a request',
     token_remac_marks: 'checked through its pass (an org-less child)',
     channel_apply_marks: 'reached through a run; no direct template read',

@@ -7,6 +7,7 @@ import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 import { NFC_TABLES } from './authority-tables-nfc.ts';
+import { PROFILE_TABLES } from './authority-tables-profile.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -48,15 +49,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   users: { org: null, platform: { columns: ['status', 'last_roles'] } },
   sessions: { org: null, platform: { columns: ['revoked_at'] } },
   passes: { org: 'org_id', mode: 'mode', pass: 'id' },
-  test_people: { org: 'org_id', mode: 'mode' },
-  credential_subjects: { org: 'org_id', mode: 'mode' },
-  subject_links: { org: 'org_id', mode: 'mode' },
-  profile_relationships: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  person_delegations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  beneficiary_invites: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  profile_sharing_policies: { org: 'org_id', mode: 'mode' },
-  pass_profile_policies: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  profile_requests: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  ...PROFILE_TABLES,
   pass_assets: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_credential_transfers: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_owner_generation_marks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
