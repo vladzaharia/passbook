@@ -52,7 +52,7 @@ const notice = {
 const reply = (value: unknown) =>
   new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
 afterEach(() => vi.unstubAllGlobals());
-function mount() {
+function mount(atAddition = false) {
   const session = sessionFixture('user');
   if (!session.authenticated) throw new Error('Missing fixture');
   session.amr = 'oidc';
@@ -62,7 +62,11 @@ function mount() {
   client.setQueryData(sessionQuery.queryKey, session);
   const view = render(
     <QueryClientProvider client={client}>
-      <ProfileSharing session={session} />
+      <ProfileSharing
+        session={session}
+        passId={atAddition ? 'pass' : undefined}
+        atAddition={atAddition}
+      />
     </QueryClientProvider>,
   );
   return { session, client, ...view };
@@ -411,4 +415,57 @@ it('opens only the redeemed preview without acquiring a listing or another decis
   ]);
   await user.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('Day ticket · PASS')).toBeNull();
+});
+
+it('opens a single pending at-addition question on its own pass without deciding', async () => {
+  const fetch = vi.fn(async (input: RequestInfo | URL) => {
+    const url = new URL(String(input), 'https://wallet.test');
+    if (url.pathname.endsWith('/request')) return reply(notice);
+    expect(url.searchParams.get('passId')).toBe('pass');
+    return reply({ items: [item], nextCursor: null });
+  });
+  vi.stubGlobal('fetch', fetch);
+  mount(true);
+  expect(await screen.findByText('Required for check-in')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Allow' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(fetch.mock.calls).toHaveLength(2);
+});
+
+it('keeps separate required and optional questions and leaves first-scan review unopened', async () => {
+  const receipt = {
+    ...item,
+    required: false,
+    requestId: 'receipt',
+    policy: {
+      ...policy,
+      purpose: 'visit_receipt',
+      outputs: ['email'],
+      channel: 'email_delivery',
+      assurance: 'endpoint',
+      allowedRequired: [false],
+    },
+  };
+  const fetch = vi.fn(async () => reply({ items: [item, receipt], nextCursor: null }));
+  vi.stubGlobal('fetch', fetch);
+  mount(true);
+  expect(await screen.findAllByRole('button', { name: 'Review' })).toHaveLength(2);
+  expect(screen.getByText(/Visit receipt · Optional/)).toBeVisible();
+  expect(screen.getByText(/Check-in eligibility · Required/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('never opens a first-scan question during addition', async () => {
+  const fetch = vi.fn(async () =>
+    reply({
+      items: [{ ...item, askAt: 'first_scan', state: 'upcoming' }],
+      nextCursor: null,
+    }),
+  );
+  vi.stubGlobal('fetch', fetch);
+  mount(true);
+  await screen.findByRole('button', { name: 'Review' });
+  expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

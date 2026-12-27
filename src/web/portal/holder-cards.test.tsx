@@ -137,9 +137,14 @@ it('claims a beneficiary slot only after opt-in and reloads Sharing', async () =
 });
 it('shows a separate review before an invited guest can use a code', async () => {
   const writes: string[] = [];
+  const sharing: string[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (String(url).includes('/profile/sharing')) {
+        sharing.push(new URL(String(url), 'https://wallet.test').searchParams.get('passId') ?? '');
+        return reply({ items: [], nextCursor: null });
+      }
       if (init?.method !== 'POST') return reply(view);
       writes.push(String(url).split('/').pop() ?? '');
       const seat = { mode: 'test', passId: 'pass', ownerGeneration: 6, beneficiarySlot: 'seat-2' };
@@ -159,6 +164,7 @@ it('shows a separate review before an invited guest can use a code', async () =>
   await user.click(screen.getByRole('button', { name: 'Enable Test profile and claim' }));
   await waitFor(() => expect(screen.queryByText('seat-2')).toBeNull());
   expect(writes).toEqual(['seat-preview', 'test-enrollment', 'beneficiaries']);
+  await waitFor(() => expect(sharing).toEqual(['pass']));
 });
 
 it('only opens a private invited card list on request', async () => {

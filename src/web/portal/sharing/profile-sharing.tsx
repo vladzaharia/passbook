@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import type { DelegationAction } from '@/shared/contracts/person-delegations.ts';
 import type { ProfileDecisionInput } from '@/shared/contracts/profile-decision.ts';
 import type { ProfileSharingItem } from '@/shared/contracts/profile-sharing-inbox.ts';
 import { isApiError } from '../../lib/errors.ts';
@@ -34,18 +32,31 @@ export function Sharing({
   userId,
   passId,
   embedded = false,
+  atAddition = false,
   deskLocator,
   onDeskUsed,
 }: {
   userId: string;
   passId?: string | undefined;
   embedded?: boolean;
+  atAddition?: boolean;
   deskLocator?: string | undefined;
   onDeskUsed?: (() => void) | undefined;
 }) {
-  const { view, notice, busy, current, refresh, review, decide, updateSample, close } =
-    useProfileSharing(userId, passId);
-  const [opening, setOpening] = useState<string | null>(null);
+  const {
+    view,
+    notice,
+    busy,
+    current,
+    refresh,
+    open,
+    opening,
+    decide,
+    updateSample,
+    close,
+    list,
+    redeemed,
+  } = useProfileSharing(userId, passId, atAddition);
   if (view.state === 'loading')
     return passId ? null : <SkeletonRows label="Loading sharing" rows={2} />;
   if (view.state === 'failed')
@@ -57,26 +68,6 @@ export function Sharing({
       ? notice
       : view.items.find((item) => item.requestId === notice?.requestId);
   if (!view.items.length && passId) return null;
-  async function redeemed(requestId: string, scopedPass: string, action: DelegationAction) {
-    if (action === 'list') return refresh();
-    // A preview is separate from a listing. A direct review stays within the redeemed request.
-    try {
-      await review(requestId, scopedPass);
-    } catch (error) {
-      if (!isApiError(error) || error.status !== 404 || action === 'preview') throw error;
-      if (current()) toast.success('Invitation accepted');
-    }
-  }
-  const open = async (id: string) => {
-    setOpening(id);
-    try {
-      await review(id);
-    } catch (error) {
-      if (current()) toast.error(error, 'Could not load sharing');
-    } finally {
-      if (current()) setOpening(null);
-    }
-  };
   const act = (operation: ProfileDecisionInput['operation']) => {
     void runFresh(
       async () => {
@@ -128,37 +119,40 @@ export function Sharing({
       {!view.items.length && !notice ? (
         <p className="text-sm text-fg-muted">No sharing requests</p>
       ) : null}
-      <ListRows label="Sharing requests">
-        {view.items.map((item) => (
-          <ListRow
-            key={item.requestId}
-            title={item.policy.recipient}
-            meta={
-              <>
-                {passLabel(item)}
-                <br />
-                {purpose(item.policy.purpose)} ·{' '}
-                {states[notice?.requestId === item.requestId ? notice.state : item.state]}
-              </>
-            }
-            trailing={
-              item.delegation === 'list' ? (
-                <span className="text-sm text-fg-muted">Read only</span>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="min-w-20"
-                  disabled={busy}
-                  onClick={() => void open(item.requestId)}
-                >
-                  {opening === item.requestId ? 'Loading' : 'Review'}
-                </Button>
-              )
-            }
-          />
-        ))}
-      </ListRows>
+      <div ref={list} tabIndex={-1} className="min-w-0">
+        <ListRows label="Sharing requests">
+          {view.items.map((item) => (
+            <ListRow
+              key={item.requestId}
+              title={item.policy.recipient}
+              meta={
+                <>
+                  {!passId && <span className="block">{passLabel(item)}</span>}
+                  {purpose(item.policy.purpose)} · {item.required ? 'Required' : 'Optional'}
+                  <br />
+                  {item.askAt === 'when_added' ? 'When added' : 'First scan'} ·{' '}
+                  {states[notice?.requestId === item.requestId ? notice.state : item.state]}
+                </>
+              }
+              trailing={
+                item.delegation === 'list' ? (
+                  <span className="text-sm text-fg-muted">Read only</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="min-w-20"
+                    disabled={busy}
+                    onClick={() => void open(item.requestId)}
+                  >
+                    {opening === item.requestId ? 'Loading' : 'Review'}
+                  </Button>
+                )
+              }
+            />
+          ))}
+        </ListRows>
+      </div>
       {view.nextCursor ? (
         <Button
           size="sm"
@@ -302,9 +296,11 @@ export function Sharing({
 export function ProfileSharing({
   session,
   passId,
+  atAddition,
 }: {
   session: AuthedSession;
   passId?: string | undefined;
+  atAddition?: boolean | undefined;
 }) {
   const { authed } = useSession();
   if (!authed || authed.user.id !== session.user.id) return null;
@@ -321,6 +317,11 @@ export function ProfileSharing({
     );
   if (authed.amr !== 'oidc') return null;
   return (
-    <Sharing key={`${session.user.id}:${passId ?? ''}`} userId={session.user.id} passId={passId} />
+    <Sharing
+      key={`${session.user.id}:${passId ?? ''}`}
+      userId={session.user.id}
+      passId={passId}
+      atAddition={!!atAddition}
+    />
   );
 }

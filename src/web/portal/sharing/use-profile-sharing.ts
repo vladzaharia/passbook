@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { DelegationAction } from '@/shared/contracts/person-delegations.ts';
 import {
   type ProfileDecisionInput,
   ProfileDecisionNoticeSchema,
@@ -11,7 +12,9 @@ import {
   ProfileSharingReviewSchema,
 } from '@/shared/contracts/profile-sharing-inbox.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../../lib/api.ts';
+import { isApiError } from '../../lib/errors.ts';
 import { sessionQuery } from '../../lib/session.ts';
+import { toast } from '../../ui/index.ts';
 
 type Notice = typeof ProfileSharingReviewSchema._output;
 type View =
@@ -20,7 +23,7 @@ type View =
   | { state: 'ready'; items: ProfileSharingItem[]; nextCursor: string | null };
 const path = '/api/v1/me/profile/sharing';
 
-export function useProfileSharing(userId: string, passId?: string) {
+export function useProfileSharing(userId: string, passId?: string, atAddition = false) {
   const client = useQueryClient();
   const [view, setView] = useState<View>({ state: 'loading' });
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -55,6 +58,8 @@ export function useProfileSharing(userId: string, passId?: string) {
           signal: run.signal,
           timeoutMs: PAGE_FETCH_TIMEOUT_MS,
         });
+        if (passId && page.items.some((item) => item.passId !== passId))
+          throw new Error('Different pass');
         if (!run.signal.aborted && current())
           setView((old) => ({
             state: 'ready',
@@ -76,45 +81,73 @@ export function useProfileSharing(userId: string, passId?: string) {
       retry.current = null;
     };
   }, [refresh]);
-  async function review(id: string, redeemedPass?: string) {
-    if (!current()) return;
-    pending.current?.abort();
-    const run = new AbortController();
-    pending.current = run;
-    setNotice(null);
-    setBusy(true);
-    try {
-      const value = await api.get(`${path}/${encodeURIComponent(id)}`, ProfileSharingReviewSchema, {
-        headers: { 'x-passbook-account': userId },
-        signal: run.signal,
-        timeoutMs: PAGE_FETCH_TIMEOUT_MS,
-      });
-      if (!run.signal.aborted && current()) {
-        retry.current = null;
-        const selected =
-          view.state === 'ready' ? view.items.find((item) => item.requestId === id) : undefined;
+  const review = useCallback(
+    async (id: string, redeemedPass?: string) => {
+      if (!current()) return;
+      pending.current?.abort();
+      const run = new AbortController();
+      pending.current = run;
+      setNotice(null);
+      setBusy(true);
+      try {
+        const value = await api.get(
+          `${path}/${encodeURIComponent(id)}`,
+          ProfileSharingReviewSchema,
+          {
+            headers: { 'x-passbook-account': userId },
+            signal: run.signal,
+            timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+          },
+        );
+        if (!run.signal.aborted && current()) {
+          retry.current = null;
+          const selected =
+            view.state === 'ready' ? view.items.find((item) => item.requestId === id) : undefined;
+          if (
+            value.requestId !== id ||
+            ('delegation' in value
+              ? redeemedPass
+                ? value.passId !== redeemedPass
+                : selected?.delegation !== 'preview' || value.passId !== selected.passId
+              : redeemedPass || selected?.delegation)
+          )
+            throw new Error('Different sharing request');
+          setNotice(value);
+        }
+      } catch (error) {
         if (
-          value.requestId !== id ||
-          ('delegation' in value
-            ? redeemedPass
-              ? value.passId !== redeemedPass
-              : selected?.delegation !== 'preview' || value.passId !== selected.passId
-            : redeemedPass || selected?.delegation)
+          !run.signal.aborted &&
+          current() &&
+          view.state === 'ready' &&
+          (redeemedPass || view.items.some((item) => item.requestId === id && item.delegation))
         )
-          throw new Error('Different sharing request');
-        setNotice(value);
+          await refresh();
+        throw error;
+      } finally {
+        if (!run.signal.aborted && current()) setBusy(false);
       }
+    },
+    [current, userId, view, refresh],
+  );
+  const [opening, setOpening] = useState<string | null>(null);
+  const open = async (id: string) => {
+    setOpening(id);
+    try {
+      await review(id);
     } catch (error) {
-      if (
-        !run.signal.aborted &&
-        current() &&
-        view.state === 'ready' &&
-        (redeemedPass || view.items.some((item) => item.requestId === id && item.delegation))
-      )
-        await refresh();
-      throw error;
+      if (current()) toast.error(error, 'Could not load sharing');
     } finally {
-      if (!run.signal.aborted && current()) setBusy(false);
+      if (current()) setOpening(null);
+    }
+  };
+  async function redeemed(requestId: string, scopedPass: string, action: DelegationAction) {
+    if (action === 'list') return refresh();
+    // A preview is separate from a listing. A direct review stays within the redeemed request.
+    try {
+      await review(requestId, scopedPass);
+    } catch (error) {
+      if (!isApiError(error) || error.status !== 404 || action === 'preview') throw error;
+      if (current()) toast.success('Invitation accepted');
     }
   }
   async function decide(operation: ProfileDecisionInput['operation']) {
@@ -193,5 +226,38 @@ export function useProfileSharing(userId: string, passId?: string) {
     setBusy(false);
     setNotice(null);
   }
-  return { view, notice, busy, current, refresh, review, decide, updateSample, close };
+  const initial = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!atAddition || !passId || initial.current || view.state !== 'ready') return;
+    initial.current = true;
+    const questions = view.items.filter(
+      (item) =>
+        !item.delegation &&
+        item.passId === passId &&
+        item.state === 'pending' &&
+        item.askAt === 'when_added',
+    );
+    if (!questions.length) return;
+    list.current?.focus();
+    if (questions.length === 1 && questions[0]) {
+      void review(questions[0].requestId).catch((error: unknown) => {
+        if (current()) toast.error(error, 'Could not load sharing');
+      });
+    }
+  }, [atAddition, passId, view, current, review]);
+  return {
+    view,
+    notice,
+    busy,
+    current,
+    refresh,
+    open,
+    opening,
+    decide,
+    updateSample,
+    close,
+    list,
+    redeemed,
+  };
 }

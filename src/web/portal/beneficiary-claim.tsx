@@ -14,8 +14,9 @@ import {
 } from '../ui/index.ts';
 import { claimSeat, guestCardPasses, seatPreview } from './holder-api.ts';
 import { HolderCardsPanel } from './holder-cards.tsx';
+import { Sharing } from './sharing/profile-sharing.tsx';
 
-function ClaimDialog({ userId, close }: { userId: string; close: () => void }) {
+function ClaimDialog({ userId, close }: { userId: string; close: (claimedPass?: string) => void }) {
   const [code, setCode] = useState('');
   const [seat, setSeat] = useState<SeatPreview | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -29,10 +30,17 @@ function ClaimDialog({ userId, close }: { userId: string; close: () => void }) {
       if (!run.signal.aborted) setSeat(preview);
       return;
     }
-    await claimSeat(userId, seat, run.signal, code.trim());
-    if (run.signal.aborted) return;
+    const claimed = await claimSeat(userId, seat, run.signal, code.trim());
+    if (run.signal.aborted || !claimed) return;
+    if (
+      claimed.passId !== seat.passId ||
+      claimed.beneficiarySlot !== seat.beneficiarySlot ||
+      claimed.ownerGeneration !== seat.ownerGeneration ||
+      claimed.mode !== 'test'
+    )
+      throw new Error('Check the invitation again.');
     toast.success('Test seat claimed');
-    close();
+    close(claimed.passId);
   }
   return (
     <FormDialog
@@ -107,12 +115,20 @@ function GuestCards({ userId }: { userId: string }) {
 function ClaimCard({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
+  const [claimed, setClaimed] = useState<string>();
   return (
     <Card>
       <CardHeader title="Test invitations" />
       <CardBody className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setClaimed(undefined);
+              setOpen(true);
+            }}
+          >
             Claim a seat
           </Button>
           <Button variant="outline" size="sm" aria-expanded={show} onClick={() => setShow(!show)}>
@@ -120,10 +136,14 @@ function ClaimCard({ userId }: { userId: string }) {
           </Button>
         </div>
         {show ? <GuestCards userId={userId} /> : null}
+        {claimed ? (
+          <Sharing key={claimed} userId={userId} passId={claimed} atAddition embedded />
+        ) : null}
         {open ? (
           <ClaimDialog
             userId={userId}
-            close={() => {
+            close={(passId) => {
+              setClaimed(passId);
               setOpen(false);
               setShow(false);
             }}

@@ -119,7 +119,12 @@ export function Detail({
                 />
               ) : null}
               <div id="test-sharing">
-                <ProfileSharing key={claimRevision} session={authed} passId={pass.id} />
+                <ProfileSharing
+                  key={claimRevision}
+                  session={authed}
+                  passId={pass.id}
+                  atAddition={claimRevision > 0}
+                />
               </div>
             </>
           ) : null}
