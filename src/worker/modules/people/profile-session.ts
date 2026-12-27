@@ -4,7 +4,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 
-export const PROFILE_READ = { human: true, signIn: 'oidc' } as const;
+export const PROFILE_READ = { human: true, signIn: 'oidc', orgSso: false } as const;
 export const PROFILE_WRITE = { ...PROFILE_READ, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 
 export function isPersonalSession(session: SessionAuth): boolean {

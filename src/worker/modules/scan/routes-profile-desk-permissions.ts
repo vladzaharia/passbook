@@ -20,7 +20,7 @@ export function registerDeskPermissions(routes: ReturnType<typeof createRouter>)
       method: 'get',
       path: '/{id}/desk-permissions',
       summary: 'Get Test desk permissions',
-      auth: { human: true, requestMode: true, capability: 'scanning:manage' },
+      auth: { human: true, requestMode: true, orgSso: false },
       params: IdParamSchema,
       query: OrgQuery,
       response: DeskPermissionsSchema,
@@ -59,7 +59,7 @@ export function registerDeskPermissions(routes: ReturnType<typeof createRouter>)
       auth: {
         human: true,
         requestMode: true,
-        capability: 'scanning:manage',
+        orgSso: false,
         stepUp: { maxAgeSec: STEP_UP_SECONDS },
       },
       params: IdParamSchema,

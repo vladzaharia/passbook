@@ -18,7 +18,7 @@ export function registerPassProfilePolicies(router: ReturnType<typeof createRout
     'passes',
     {
       method: 'get',
-      auth: { human: true, requestMode: true },
+      auth: { human: true, requestMode: true, orgSso: false },
       path: '/{id}/profile-policies',
       summary: 'Review Test detail sharing on a pass',
       params: Params,
@@ -34,7 +34,7 @@ export function registerPassProfilePolicies(router: ReturnType<typeof createRout
     'passes',
     {
       method: 'post',
-      auth: { human: true, requestMode: true },
+      auth: { human: true, requestMode: true, orgSso: false },
       path: '/{id}/profile-policies',
       summary: 'Attach a reviewed Test detail sharing policy',
       params: Params,

@@ -17,7 +17,7 @@ import type { C } from '../passes/http.ts';
 import { commission, handoff, issue, stock } from './service.ts';
 
 const params = z.object({ orgId: IdSchema });
-const auth = { ...CONSOLE, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
+const auth = { ...CONSOLE, orgSso: false, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 const operator = (c: C, orgId: string) => actingIn(c, orgId, 'passes:operate', orgNotFound);
 
 export function registerCarrierRoutes(routes: ReturnType<typeof createRouter>) {

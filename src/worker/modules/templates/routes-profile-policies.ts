@@ -17,7 +17,7 @@ export function registerProfilePolicies(router: ReturnType<typeof createRouter>)
     'templates',
     {
       method: 'get',
-      auth: { human: true, requestMode: true },
+      auth: { human: true, requestMode: true, orgSso: false },
       path: '/profile-policies',
       summary: 'List approved Test detail sharing policies',
       query: ProfilePolicyQuerySchema,
@@ -30,7 +30,7 @@ export function registerProfilePolicies(router: ReturnType<typeof createRouter>)
     'templates',
     {
       method: 'post',
-      auth: { human: true, requestMode: true },
+      auth: { human: true, requestMode: true, orgSso: false },
       path: '/profile-policies',
       summary: 'Approve a Test detail sharing policy',
       query: Query,

@@ -17,6 +17,7 @@ import { actingIn, orgNotFound } from './route-access.ts';
 
 const auth = {
   human: true,
+  orgSso: false,
   requestMode: true,
   signIn: 'oidc',
   stepUp: { maxAgeSec: STEP_UP_SECONDS },

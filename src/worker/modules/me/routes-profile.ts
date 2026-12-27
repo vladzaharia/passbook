@@ -25,7 +25,7 @@ register(
     method: 'get',
     path: '/',
     summary: 'My private personal details',
-    auth: { human: true, signIn: 'any' },
+    auth: { human: true, signIn: 'any', orgSso: false },
     response: MyProfileSchema,
   },
   async (c) => {
