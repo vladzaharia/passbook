@@ -9,5 +9,14 @@ export const nfcRestricted: RestrictedEntries = {
     // Secure tag keys (0129): the five keyset purposes only (re-enrol and import write side rows, not keys).
     nfc_tag_keysets: KEYSET_PURPOSES,
     nfc_tag_keys: KEYSET_PURPOSES,
+    tag_record_trust: [
+      'org_mode.nfc.record.propose_trust',
+      'org_mode.nfc.record.approve_trust',
+      'org_mode.nfc.record.compromise',
+    ],
+    tag_record_catalogs: [
+      'org_mode.nfc.record.propose_catalog',
+      'org_mode.nfc.record.approve_catalog',
+    ],
   },
 };

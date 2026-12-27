@@ -5,6 +5,8 @@ const edge = (column: string, parent: string): Edge => ({ column, parent, key: '
 /** NFC tag types, keys, programming, writes and jobs; each is held to one org and mode by its parent or its triggers. */
 export const NFC_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_types: { org: 'org_id' },
+  tag_record_trust: { org: 'org_id', mode: 'mode' },
+  tag_record_catalogs: { org: 'org_id', mode: 'mode' },
   nfc_tag_type_templates: {
     org: null,
     edges: [edge('type_id', 'nfc_tag_types'), edge('template_id', 'templates')],

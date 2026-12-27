@@ -19,7 +19,7 @@ export const orgNotFound = () => new NotFoundError('Organization not found.', 'O
 export async function actingIn(
   c: C,
   orgId: string,
-  capability: Extract<OrgCapability, 'passes:read' | 'passes:operate'>,
+  capability: Extract<OrgCapability, 'passes:read' | 'passes:operate' | 'org:manage'>,
   notFound: () => Error,
 ) {
   const ctx = serviceContext(c);
