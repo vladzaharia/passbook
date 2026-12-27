@@ -1,5 +1,6 @@
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { stopScopeCheck } from '../people/repo-profile-stop.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { KioskDeskOpen } from './profile-desk-types.ts';
@@ -20,6 +21,7 @@ export function kioskDeskOpenGuard(
     target: passId,
     checks: [
       ...kioskPresentationChecks(actor, kiosk.presentation, now),
+      ...(kiosk.stop ? [stopScopeCheck(kiosk.stop, now)] : []),
       tenantCheck(
         'stale',
         `EXISTS(SELECT 1 FROM kiosk_profile_desk_handoffs h

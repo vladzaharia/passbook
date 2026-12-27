@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { kioskDeskScenario, runKioskDeskFixture } from './profile-desk-test-fixtures.ts';
 
-it.each(['skip', 'save', 'view'] as const)(
+it.each(['skip', 'save', 'view', 'anonymous'] as const)(
   'binds a kiosk %s to the beneficiary and fresh assigned presentation',
   async (kind) => {
     const result = await kioskDeskScenario(kind);

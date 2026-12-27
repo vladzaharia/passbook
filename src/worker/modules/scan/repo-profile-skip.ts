@@ -1,6 +1,7 @@
 import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
+import { type StopScope, stopCaseCheck } from '../people/repo-profile-stop.ts';
 import type { ScanActor } from './actor.ts';
 import type { Review } from './repo-profile-checks.ts';
 
@@ -37,8 +38,8 @@ export function deskSkipOf(db: D1Database, actor: ScanActor, id: string) {
     [actor.orgId, actor.mode, id],
   );
 }
-export function deskSkipCheck(row: Review, skip: DeskSkip, now: number) {
-  return tenantCheck(
+export function deskSkipCheck(row: Review, skip: DeskSkip, now: number, stop?: StopScope) {
+  const base = tenantCheck(
     'lineage',
     `EXISTS(SELECT 1 FROM profile_check_exceptions x
     JOIN profile_desk_cases c ON c.org_id={org} AND c.mode={mode} AND c.pass_id=x.pass_id AND c.id=x.case_id AND c.state='resolved'
@@ -54,13 +55,13 @@ export function deskSkipCheck(row: Review, skip: DeskSkip, now: number) {
     JOIN profile_requests q ON q.org_id={org} AND q.mode={mode} AND q.pass_id=x.pass_id AND q.id=x.request_id
     JOIN pass_profile_policies policy ON policy.org_id={org} AND policy.mode={mode} AND policy.pass_id=q.pass_id AND policy.id=q.pass_policy_id
     JOIN profile_sharing_policies approved ON approved.org_id={org} AND approved.mode={mode} AND approved.policy_id=policy.policy_id AND approved.version=policy.policy_version AND approved.terms_json=policy.terms_json AND approved.retired_at IS NULL
-    JOIN profile_checks checkrow ON checkrow.org_id={org} AND checkrow.mode={mode} AND checkrow.subject_id=r.subject_id
+    LEFT JOIN profile_checks checkrow ON checkrow.org_id={org} AND checkrow.mode={mode} AND checkrow.subject_id=r.subject_id
       AND checkrow.family_id=policy.family_id AND checkrow.recipient_id=json_extract(policy.terms_json,'$.recipientId') AND checkrow.action=policy.action
     JOIN pass_profile_policy_epochs epoch ON epoch.org_id={org} AND epoch.mode={mode} AND epoch.pass_id=x.pass_id
     JOIN passes pass ON pass.org_id={org} AND pass.mode={mode} AND pass.id=x.pass_id
     WHERE x.org_id={org} AND x.mode={mode} AND json_array(
       x.id,x.pass_id,x.request_id,x.used_at,x.expires_at>?,x.relationship_id,x.relationship_generation,
-      x.check_revision=checkrow.revision,checkrow.suppressed,x.policy_epoch=epoch.epoch,
+      x.check_revision=COALESCE(checkrow.revision,0),COALESCE(checkrow.suppressed,0),x.policy_epoch=epoch.epoch,
       x.request_revision=q.revision,x.request_revision=proof.request_revision,policy.required,
       json_extract(policy.terms_json,'$.deskSkip.allowed'),
       x.expires_at<=json_extract(policy.terms_json,'$.deskSkip.notAfter'),
@@ -73,7 +74,7 @@ export function deskSkipCheck(row: Review, skip: DeskSkip, now: number) {
       proof.profile_revision=person.profile_revision,proof.recovery_epoch=person.recovery_epoch,proof.access_revision=u.access_revision,
       s.client,s.amr,s.scope_org_id,s.auth_time>=?,s.auth_time<=?,s.expires_at>?,s.idle_expires_at>?,
       EXISTS(SELECT 1 FROM auth_identities ai WHERE ai.user_id=u.id AND ai.provider='pocketid' AND ai.created_at<=s.created_at)
-    ) = json_array(?,?,?,NULL,1,?,CAST(? AS INTEGER),1,1,1,1,1,1,1,1,1,?,?,?,?,?,?,1,1,1,1,1,1,'active',NULL,NULL,0,1,?,1,1,1,'web','oidc',NULL,1,1,1,1,1))`,
+    ) = json_array(?,?,?,NULL,1,?,CAST(? AS INTEGER),1,${stop ? 0 : 1},1,1,1,1,1,1,1,?,?,?,?,?,?,1,1,1,1,1,1,'active',NULL,NULL,0,1,?,1,1,1,'web','oidc',NULL,1,1,1,1,1))`,
     [
       now,
       now - STEP_UP_SECONDS * 1000,
@@ -94,4 +95,11 @@ export function deskSkipCheck(row: Review, skip: DeskSkip, now: number) {
       row.terms,
     ],
   );
+  if (!stop) return base;
+  const bounded = stopCaseCheck(stop, now);
+  return {
+    reason: 'lineage' as const,
+    ok: (b: Parameters<typeof base.ok>[0], scope: Parameters<typeof base.ok>[1]) =>
+      stop.caseId === skip.caseId ? `(${base.ok(b, scope)}) AND (${bounded.ok(b, scope)})` : '0',
+  };
 }

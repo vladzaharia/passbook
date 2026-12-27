@@ -25,7 +25,7 @@ export async function kioskDeskScope(ctx: ServiceContext, actor: ScanActor, atte
     review.requestId !== attempt.requestId ||
     review.relationshipId !== attempt.relationshipId ||
     review.relationshipGeneration !== attempt.relationshipGeneration ||
-    review.suppressed !== 1
+    (review.suppressed !== 1 && attempt.state !== 'closed')
   )
     throw missing();
   return { manager, review, attempt: { ...attempt, id: attemptId, guestDigest: digest } };

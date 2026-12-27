@@ -1,5 +1,6 @@
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { stopScopeCheck } from '../people/repo-profile-stop.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { bindingCheck } from '../scan/repo-presentation-proof.ts';
 import { scanWriteGrant } from '../scan/scan-write-grant.ts';
@@ -21,6 +22,7 @@ export function kioskDeskDecisionGuard(
     target: p.passId,
     checks: [
       ...p.manager.bindingChecks,
+      ...(kiosk.stop ? [stopScopeCheck(kiosk.stop, now)] : []),
       bindingCheck(p, now),
       tenantCheck(
         'stale',

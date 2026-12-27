@@ -9,6 +9,7 @@ import { profileNoticeDigest } from './decision.ts';
 import { decisionRequest } from './repo-decision-read.ts';
 import { familyCheck } from './repo-decision-write.ts';
 import { challengeByHash, insertDeskProof, priorDeskProof } from './repo-desk-proof.ts';
+import { stopHandoffOf } from './repo-profile-stop.ts';
 
 const missing = () => new NotFoundError('This handoff is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
 export async function authorizeDeskHandoff(
@@ -37,7 +38,19 @@ export async function authorizeDeskHandoff(
     throw new ConflictError('Review the current sharing request.', 'PROFILE_DECISION_CONFLICT');
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
-  if (!check?.suppressed) throw missing();
+  const stop = !check?.suppressed
+    ? await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)
+    : null;
+  if (
+    !check?.suppressed &&
+    (!stop ||
+      stop.passId !== row.passId ||
+      stop.requestId !== row.id ||
+      stop.requestRevision !== row.revision ||
+      stop.relationshipId !== row.relationshipId ||
+      stop.relationshipGeneration !== row.relationshipGeneration)
+  )
+    throw missing();
   const prior = await priorDeskProof(ctx.env.DB, challenge);
   if (prior) {
     if (
@@ -52,7 +65,18 @@ export async function authorizeDeskHandoff(
       throw missing();
     return { ok: true as const, expiresAt: prior.expiresAt };
   }
-  if (!(await insertDeskProof(ctx, session, row, policy, challenge, check.revision, digest)))
+  if (
+    !(await insertDeskProof(
+      ctx,
+      session,
+      row,
+      policy,
+      challenge,
+      check?.revision ?? 0,
+      digest,
+      stop ?? undefined,
+    ))
+  )
     throw missing();
   return { ok: true as const, expiresAt: challenge.expiresAt };
 }
@@ -79,7 +103,19 @@ export async function previewDeskHandoff(
     throw missing();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
-  if (!check?.suppressed) throw missing();
+  const stop = !check?.suppressed
+    ? await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)
+    : null;
+  if (
+    !check?.suppressed &&
+    (!stop ||
+      stop.passId !== row.passId ||
+      stop.requestId !== row.id ||
+      stop.requestRevision !== row.revision ||
+      stop.relationshipId !== row.relationshipId ||
+      stop.relationshipGeneration !== row.relationshipGeneration)
+  )
+    throw missing();
   return {
     challengeId: challenge.id,
     device: challenge.device,

@@ -120,7 +120,7 @@ export async function resolveDeskWrite(
             proof.id,
             row.passId,
             row.requestId,
-            row.checkRevision,
+            row.checkRevision ?? 0,
             row.policyEpoch,
             input.noticeDigest,
             scope.challengeId,
@@ -234,7 +234,7 @@ export async function resolveDeskWrite(
     g.insertSelect(
       target,
       [...common, 'request_revision', 'check_revision', 'created_at', 'expires_at'],
-      [...values, row.requestRevision, row.checkRevision, now, input.expiresAt],
+      [...values, row.requestRevision, row.checkRevision ?? 0, now, input.expiresAt],
     );
   else
     g.insertSelect(
@@ -251,7 +251,7 @@ export async function resolveDeskWrite(
       [
         ...values,
         row.requestRevision,
-        row.checkRevision,
+        row.checkRevision ?? 0,
         input.noticeDigest,
         now,
         input.expiresAt,

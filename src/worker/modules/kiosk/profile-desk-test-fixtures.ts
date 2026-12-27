@@ -17,6 +17,7 @@ export async function runKioskDeskFixture(
     | 'view'
     | 'too_early'
     | 'card_stale'
+    | 'anonymous'
     | 'reset'
     | 'wrong_role'
     | 'paused'
@@ -39,7 +40,13 @@ export async function runKioskDeskFixture(
   expect(preflight.status, await preflight.clone().text()).toBe(200);
   const guest = ProfilePreflightResultSchema.parse(await preflight.json());
   if (guest.step !== 'review') throw new Error('Expected review');
-  await f.decide('decline');
+  if (kind === 'anonymous') {
+    const decline = await post(`/profile-checks/${guest.request.attemptId}/customer`, {
+      operation: 'decline',
+      termsDigest: guest.request.termsDigest,
+    });
+    expect(decline.status, await decline.clone().text()).toBe(200);
+  } else await f.decide('decline');
   const manager = await makeScanStaff(f.kit.fx, {
     orgId: f.pass.orgId,
     role: kind === 'wrong_role' ? 'desk' : 'manager',
@@ -144,7 +151,8 @@ export async function runKioskDeskFixture(
     choices: string[];
   };
   expect(c.choices).toContain('skip');
-  expect(c.choices).toContain('card');
+  if (kind === 'anonymous') expect(c.choices).not.toContain('card');
+  else expect(c.choices).toContain('card');
   if (kind === 'reset') {
     const result = await post('/kiosk/staff/profile-desk/resolve', {
       caseId: c.caseId,
@@ -153,8 +161,8 @@ export async function runKioskDeskFixture(
       idempotencyKey: key(),
       choice: { action: 'reset', reason: 'reconsider' },
     });
-    expect(result.status, await result.clone().text()).toBe(200);
-    expect(await result.json()).toMatchObject({ step: 'reopen', invitationId: expect.any(String) });
+    expect(c.choices).not.toContain('reset');
+    expect(result.status).not.toBe(200);
     const check = await first<{ suppressed: number }>(
       f.db,
       'SELECT suppressed FROM profile_checks WHERE subject_id=(SELECT subject_id FROM profile_relationships WHERE pass_id=?)',
@@ -223,13 +231,14 @@ export async function runKioskDeskFixture(
         continuation: savedResult.continuation,
         operationKey: f.body.idempotencyKey,
         post,
+        kiosk,
         passId: f.pass.id,
         db: f.db,
         kit: f.kit,
         ctx: f.ctx,
       };
     const later = await laterKioskCardView(f, kiosk, manager, badgeId, facts, post);
-    return { ...later, post, passId: f.pass.id, db: f.db, kit: f.kit, ctx: f.ctx };
+    return { ...later, post, kiosk, passId: f.pass.id, db: f.db, kit: f.kit, ctx: f.ctx };
   } else {
     const result = await post('/kiosk/staff/profile-desk/resolve', {
       caseId: c.caseId,
@@ -240,12 +249,27 @@ export async function runKioskDeskFixture(
     });
     expect(result.status, await result.clone().text()).toBe(200);
     const decision = (await result.json()) as { step: string; continuation: string };
+    if (kind === 'anonymous') {
+      const global = await first<{ n: number }>(
+        f.db,
+        'SELECT count(*) AS n FROM profile_checks WHERE suppressed=1 AND subject_id=(SELECT subject_id FROM profile_relationships WHERE pass_id=?)',
+        [f.pass.id],
+      );
+      expect(global?.n).toBe(0);
+      const grants = await first<{ n: number }>(
+        f.db,
+        'SELECT count(*) AS n FROM profile_grant_fields WHERE pass_id=?',
+        [f.pass.id],
+      );
+      expect(grants?.n).toBe(0);
+    }
     expect(decision.step).toBe('continue');
     return {
       caseId: c.caseId,
       continuation: decision.continuation,
       operationKey: f.body.idempotencyKey,
       post,
+      kiosk,
       passId: f.pass.id,
       db: f.db,
       kit: f.kit,
@@ -254,7 +278,7 @@ export async function runKioskDeskFixture(
   }
 }
 
-export async function kioskDeskScenario(kind: 'skip' | 'save' | 'view') {
+export async function kioskDeskScenario(kind: 'skip' | 'save' | 'view' | 'anonymous') {
   const result = await runKioskDeskFixture(kind);
   if (!result) throw new Error('Expected a completed kiosk decision');
   return result;

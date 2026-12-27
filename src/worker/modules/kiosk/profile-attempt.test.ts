@@ -84,23 +84,27 @@ it.each(['anonymous', 'account'] as const)(
       attemptId,
       idempotencyKey: key(),
     });
-    if (kind === 'account') {
-      expect(challenge.status, await challenge.clone().text()).toBe(200);
-      const issued = (await challenge.json()) as { challengeId: string; locator: string };
-      const preview = await previewDeskHandoff(
-        f.ctx,
-        f.owner.principal,
-        f.request.id,
-        issued.locator,
+    expect(challenge.status, await challenge.clone().text()).toBe(200);
+    const issued = (await challenge.json()) as { challengeId: string; locator: string };
+    const preview = await previewDeskHandoff(
+      f.ctx,
+      f.owner.principal,
+      f.request.id,
+      issued.locator,
+    );
+    await authorizeDeskHandoff(f.ctx, f.owner.principal, f.request.id, {
+      locator: issued.locator,
+      challengeId: preview.challengeId,
+      expectedRevision: preview.requestRevision,
+      noticeDigest: preview.noticeDigest,
+    });
+    if (kind === 'anonymous') {
+      const check = await first<{ n: number }>(
+        f.db,
+        'SELECT count(*) AS n FROM profile_checks WHERE suppressed=1 AND subject_id=(SELECT subject_id FROM profile_relationships WHERE pass_id=?)',
+        [f.pass.id],
       );
-      await authorizeDeskHandoff(f.ctx, f.owner.principal, f.request.id, {
-        locator: issued.locator,
-        challengeId: preview.challengeId,
-        expectedRevision: preview.requestRevision,
-        noticeDigest: preview.noticeDigest,
-      });
-    } else {
-      expect(challenge.status).toBe(404);
+      expect(check?.n).toBe(0);
     }
     const response = await post('/kiosk/staff/profile-attempt/action', { attemptId });
     expect(response.status, await response.clone().text()).toBe(200);

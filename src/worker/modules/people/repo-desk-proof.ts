@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from './repo-access.ts';
 import type { DecisionRequest } from './repo-decision-read.ts';
 import { outputChecks, outputSubject } from './repo-outputs.ts';
+import { type StopScope, stopScopeCheck } from './repo-profile-stop.ts';
 
 export interface DeskChallengePrivate {
   id: string;
@@ -55,6 +56,7 @@ export async function insertDeskProof(
   challenge: DeskChallengePrivate,
   checkRevision: number,
   noticeDigest: string,
+  stop?: StopScope,
 ) {
   const now = ctx.clock.now();
   const scope = {
@@ -126,11 +128,27 @@ export async function insertDeskProof(
           AND s.revoked_at IS NULL AND s.staff_id=c.staff_id AND ss.status='active' AND permission.may_open=1 AND permission.revision=c.permission_revision)`,
         [challenge.id, challenge.tokenHash, now],
       ),
-      tenantCheck(
-        'stale',
-        `EXISTS(SELECT 1 FROM profile_checks c WHERE c.org_id={org} AND c.mode={mode} AND c.subject_id=? AND c.family_id=? AND c.recipient_id=? AND c.action=? AND c.suppressed=1 AND c.revision=?)`,
-        [row.subjectId, policy.familyId, policy.recipientId, policy.action, checkRevision],
-      ),
+      ...(stop
+        ? [
+            stopScopeCheck(stop, now),
+            tenantCheck(
+              'stale',
+              `COALESCE((SELECT c.revision FROM profile_checks c WHERE c.org_id={org} AND c.mode={mode} AND c.subject_id=? AND c.family_id=? AND c.recipient_id=? AND c.action=? AND c.suppressed=0),0)=?`,
+              [row.subjectId, policy.familyId, policy.recipientId, policy.action, checkRevision],
+            ),
+            tenantCheck(
+              'stale',
+              `NOT EXISTS(SELECT 1 FROM profile_checks c WHERE c.org_id={org} AND c.mode={mode} AND c.subject_id=? AND c.family_id=? AND c.recipient_id=? AND c.action=? AND c.suppressed=1)`,
+              [row.subjectId, policy.familyId, policy.recipientId, policy.action],
+            ),
+          ]
+        : [
+            tenantCheck(
+              'stale',
+              `EXISTS(SELECT 1 FROM profile_checks c WHERE c.org_id={org} AND c.mode={mode} AND c.subject_id=? AND c.family_id=? AND c.recipient_id=? AND c.action=? AND c.suppressed=1 AND c.revision=?)`,
+              [row.subjectId, policy.familyId, policy.recipientId, policy.action, checkRevision],
+            ),
+          ]),
       tenantCheck(
         'stale',
         `COALESCE((SELECT e.epoch FROM pass_profile_policy_epochs e WHERE e.org_id={org} AND e.mode={mode} AND e.pass_id=?),0)=?`,

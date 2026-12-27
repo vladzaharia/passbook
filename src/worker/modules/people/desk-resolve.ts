@@ -29,7 +29,10 @@ export async function resolveDeskCase(
   kiosk?: KioskDeskOpen,
 ) {
   requireDeskActor(actor, kiosk?.handoff);
-  if (input.choice.action === 'reset' && !profileEnabledForScanner(ctx, 'prompts', actor))
+  if (
+    input.choice.action === 'reset' &&
+    (kiosk || !profileEnabledForScanner(ctx, 'prompts', actor))
+  )
     throw missing();
   const now = ctx.clock.now();
   const permission = await deskPermission(ctx.env.DB, actor);
@@ -130,8 +133,8 @@ export async function resolveDeskCase(
     row.ownerGeneration !== proof.ownerGeneration ||
     row.credentialGeneration !== proof.credentialGeneration ||
     row.lifecycleGeneration !== proof.lifecycleGeneration ||
-    row.checkRevision !== proof.checkRevision ||
-    row.suppressed !== 1 ||
+    (row.checkRevision ?? 0) !== proof.checkRevision ||
+    (row.suppressed !== 1 && !kiosk?.stop) ||
     row.profileRevision !== proof.profileRevision ||
     row.recoveryEpoch !== proof.recoveryEpoch ||
     row.actorUserId !== proof.actorUserId

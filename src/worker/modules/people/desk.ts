@@ -99,8 +99,8 @@ export async function openDeskCase(
     row.ownerGeneration !== proof.ownerGeneration ||
     row.credentialGeneration !== proof.credentialGeneration ||
     row.lifecycleGeneration !== proof.lifecycleGeneration ||
-    row.checkRevision !== proof.checkRevision ||
-    row.suppressed !== 1 ||
+    (row.checkRevision ?? 0) !== proof.checkRevision ||
+    (row.suppressed !== 1 && !kiosk?.stop) ||
     row.profileRevision !== proof.profileRevision ||
     row.recoveryEpoch !== proof.recoveryEpoch ||
     row.actorUserId !== proof.actorUserId
@@ -121,7 +121,7 @@ export async function openDeskCase(
   )
     throw unavailable();
   const choices: ('reset' | 'skip' | 'card')[] =
-    permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
+    !kiosk && permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (
     permission.maySkip &&

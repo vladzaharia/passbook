@@ -1,3 +1,4 @@
+import type { StopScope } from '../people/repo-profile-stop.ts';
 import type { Review } from '../scan/repo-profile-checks.ts';
 import type { KioskManagerProof } from './profile-manager-proof.ts';
 import type { KioskPresentationProof } from './profile-presentations.ts';
@@ -23,4 +24,5 @@ export interface KioskDeskHandoff {
 export interface KioskDeskOpen {
   handoff: KioskDeskHandoff;
   presentation: KioskPresentationProof;
+  stop?: StopScope;
 }
