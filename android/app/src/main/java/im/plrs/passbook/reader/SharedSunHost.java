@@ -12,7 +12,7 @@ interface SharedSunHost {
 
     record Binding(String origin, String mode, String issuer, String orgId, String actorId,
                    String sessionId, String readerId, long readerGeneration, long writerGeneration,
-                   Role role) {
+                   Role role, String holderPassId) {
         private static boolean validId(String id) {
             return id != null && id.matches("[A-Za-z0-9_-]{1,64}");
         }
@@ -22,7 +22,7 @@ interface SharedSunHost {
                 && origin != null && TrustedOrigin.isTrusted(origin)
                 && validId(orgId) && validId(actorId) && validId(sessionId) && validId(readerId)
                 && readerGeneration > 0 && readerGeneration <= 0xffffffffL && writerGeneration > 0
-                && role != null;
+                && (role == Role.HOLDER ? validId(holderPassId) : role == Role.SCANNER && holderPassId == null);
         }
 
         boolean permits(SharedSunProtocol.Intent intent) {

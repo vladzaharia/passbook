@@ -54,7 +54,7 @@ final class SharedSunHandler implements BridgeHandler {
             SharedSunHost.Binding bound = host.current();
             if (bound == null || !bound.eligible() || !bound.origin().equals(ctx.config.origin())) return null;
             boolean allowed = bound.role() == SharedSunHost.Role.SCANNER
-                ? ctx.page.openFor(bound.origin()) : ctx.page.accountFor(bound.origin());
+                ? ctx.page.openFor(bound.origin()) : ctx.page.holderFor(bound.origin(), bound.holderPassId());
             return allowed ? bound : null;
         } catch (RuntimeException unavailable) {
             Log.w("PassBook", "shared_capture.binding_unavailable");

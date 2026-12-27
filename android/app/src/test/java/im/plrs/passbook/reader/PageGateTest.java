@@ -156,4 +156,28 @@ public final class PageGateTest {
         assertTrue(WebSurface.withinInboundCap(""));
         assertFalse(WebSurface.withinInboundCap(null));
     }
+
+    @Test public void holderDocumentMustMatchTheBoundPassAndTheCurrentPath() {
+        String origin = "https://passbook.mobile";
+        PageGate gate = new PageGate("");
+        String[] live = { origin + "/passes/pass-a" };
+        gate.live(() -> live[0]);
+        gate.pageStarted(live[0]);
+        assertTrue(gate.holderFor(origin, "pass-a"));
+        assertFalse(gate.holderFor(origin, "pass-b"));
+        assertFalse(gate.holderFor(origin, null));
+        assertFalse(gate.holderFor(origin, "../pass-a"));
+        for (String path : new String[] {"/passes/pass-a/", "/passes/%70ass-a", "/account",
+                                         "/passes/pass-b", "/admin/passes/pass-a"}) {
+            live[0] = origin + path;
+            assertFalse(gate.holderFor(origin, "pass-a"));
+        }
+        live[0] = origin + "/account";
+        gate.pageStarted(live[0]);
+        assertTrue(gate.holderFor(origin, "pass-a"));
+        live[0] = "https://wallet.plrs.im/account";
+        assertFalse(gate.holderFor(origin, "pass-a"));
+        gate.reset();
+        assertFalse(gate.holderFor(origin, "pass-a"));
+    }
 }

@@ -28,11 +28,10 @@ public final class SharedSunHandlerTest {
     private static final String PATH = "test/vectors/shared-sun-capture.json";
     private static final long NOW = 1_799_999_990_000L;
     private static final String FEATURE = "sharedSunCapture";
-    private static final SharedSunHost.Binding SCANNER = binding(SharedSunHost.Role.SCANNER);
-
-    private static SharedSunHost.Binding binding(SharedSunHost.Role role) {
-        return new SharedSunHost.Binding(ORIGIN, "test", "passbook-test", "org", "actor", "session",
-            "managed-reader", 2, 3, role);
+    private static final SharedSunHost.Binding SCANNER = binding(SharedSunHost.Role.SCANNER, "test", null);
+    private static SharedSunHost.Binding binding(SharedSunHost.Role role, String mode, String passId) {
+        return new SharedSunHost.Binding(ORIGIN, mode, "passbook-test", "org", "actor", "session",
+            "managed-reader", 2, 3, role, passId);
     }
 
     private static final class Host implements SharedSunHost {
@@ -131,7 +130,6 @@ public final class SharedSunHandlerTest {
             else assertTrue(frame.length() != 4 || !FEATURE.equals(frame.opt("event")));
         }
     }
-
     @Test public void requiresTheNativeHostAndNegotiatedVersion() throws Exception {
         SharedSunHandler disabled = new SharedSunHandler(ctx, null, () -> true, () -> {}, () -> {});
         assertTrue(disabled.features().isEmpty());
@@ -175,7 +173,6 @@ public final class SharedSunHandlerTest {
         start();
         assertEquals(1, host.starts);
     }
-
     @Test public void cancelMustMatchTheIdAndSuppressesQueuedCallbacks() throws Exception {
         start();
         handler.handle(new JSONObject(cancel.toString()).put("id", "01900000-0000-7000-8000-000000000009"), ctx);
@@ -195,12 +192,11 @@ public final class SharedSunHandlerTest {
         assertEquals(1, host.starts);
         assertEquals(2, sent.size());
     }
-
     @Test public void refusesStaleAuthorityEvenAfterAnEnvelopeWasQueued() throws Exception {
         start();
         host.read.sealed(sealed);
         host.binding = new SharedSunHost.Binding(ORIGIN, "test", "passbook-test", "org", "actor", "next",
-            "managed-reader", 2, 3, SharedSunHost.Role.SCANNER);
+            "managed-reader", 2, 3, SharedSunHost.Role.SCANNER, null);
         drain();
         cancelled();
         assertEquals(1, host.cancels);
@@ -257,10 +253,21 @@ public final class SharedSunHandlerTest {
         assertEquals(0, resumed);
     }
 
-    @Test public void bindsTheHandoverToARealAccountDocumentAndExactPrivateIntent() throws Exception {
-        host.binding = binding(SharedSunHost.Role.HOLDER);
+    @Test public void bindsTheHandoverToTheAccountOrExactPassAndPrivateIntent() throws Exception {
+        var holder = SharedSunHost.Role.HOLDER;
+        host.binding = binding(holder, "test", "pass-a");
         assertTrue(handler.features().isEmpty());
         ctx.page.pageStarted(ORIGIN + "/account");
+        assertFalse(binding(holder, "live", "pass-a").eligible());
+        assertFalse(binding(holder, "test", null).eligible());
+        assertFalse(binding(SharedSunHost.Role.SCANNER, "test", "pass-a").eligible());
+        assertEquals(List.of(FEATURE), handler.features());
+        ctx.page.pageStarted(ORIGIN + "/passes/pass-b");
+        assertTrue(handler.features().isEmpty());
+        ctx.page.pageStarted(ORIGIN + "/passes/pass-a");
+        ctx.foreground = false;
+        assertTrue(handler.features().isEmpty());
+        ctx.foreground = true;
         assertEquals(List.of(FEATURE), handler.features());
         capture.getJSONObject("intent").put("actionId", "handover");
         host.authorized = SharedSunProtocol.parse(capture).intent();
