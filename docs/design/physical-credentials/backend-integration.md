@@ -6,13 +6,13 @@
 
 | Boundary | Proposed integration in this repository |
 | --- | --- |
-| `src/worker/app-routes-tenant.ts:tenantMounts`, `modules/me/routes-profile.ts` | Mount the private profile router before the general account router. Link account settings to a card-specific summary and review backed by the [field catalog](profile-catalog.md). Keep account sign-in and public display identity separate. |
+| `src/worker/app-routes-tenant.ts:tenantMounts`, `modules/me/routes-profile.ts` | Mount the private profile router before the general account router. Mount [issued-pass sharing](pass-sharing.md) in private pass details. Provide an account inbox, card filter and separate card order preference backed by the [field catalog](profile-catalog.md). Keep account sign-in and public display identity separate. |
 | `src/worker/modules/people/{check,decision,desk,release}.ts` | Purpose policy, decision history, alternate proofs, scoped release and one-use results. All scanner surfaces call the same services. The [protocol](consent-protocol.md) defines routes, service principals and checked writes. |
 | `src/worker/modules/scan/{routes-override,override-start,override-grant,repo-override,repo-override-grant}.ts` | Add one scoped profile purpose to the existing in-person override. Keep grant limits, personal PIN, badge checks, receipt and disown. Require exact purpose on every spend. |
 | `src/worker/modules/scan/{routes-staff-badge,staff-badge-sign-in,staff-badge-pin-sign-in,guard-kiosk}.ts` | In Lobby reuse staff sign-in and require a fresh personal PIN. Keep admission-only operations separate. Extend existing Help under the [manager contract](on-device-manager.md). |
 | Proposed `src/worker/modules/scan/{routes-profile-checks,routes-profile-desk}.ts` | Guest decision or authenticated staff assistance. Check existing override or staff binding, re-presentation and one resolution through `people/desk.ts`. No second badge service or manager routes. |
 | `src/web/scan/{help,operator,staff-sheet,kiosk,result,input}` | Reuse `ApprovalDock`, `OverrideTrays`, `StaffPanel`, `BadgeIn` and [guest inputs](customer-consent.md). Add the typed case and one exclusive customer read. One field renderer for Operator and the staff sheet. Never restore guest state to the manager. |
-| `src/shared/contracts/{scan-help,scan-kiosk-api,scan-badges,scan-badge-step-up,profile-sharing,scan-profile-checks}.ts` | Coordinate affected owners, OpenAPI and bridge capability updates before use. A profile capability is independent of a reader technology version. No changes to holder or external SDK rights by default. |
+| `src/shared/contracts/{scan-help,scan-kiosk-api,scan-badges,scan-badge-step-up,profile-sharing,scan-profile-checks}.ts` | Coordinate affected owners, OpenAPI and bridge capability updates before use. A profile capability is independent of a reader technology version. Keep the owner projection private. No changes to external SDK rights by default. |
 
 For all subsequent maps, hardware-specific applet or DESFire modules apply only to the [held alternatives](hardware-hold.md). They are unnecessary for the identity, consent and active tag path.
 

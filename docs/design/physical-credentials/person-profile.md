@@ -1,6 +1,6 @@
 # One account, one personal record
 
-**Decision.** Each personal PassBook account owns exactly one private person record. It is the source for the holder's current name, photo, contact details and other reusable personal attributes. A gym, employer or event requests fields from that record for a stated reason. The holder controls sharing from **Account**. An issuer sees an approved view for its own subject. It cannot open the account or modify other memberships.
+**Decision.** Each personal PassBook account owns exactly one private person record. It is the source for the holder's current name, photo, contact details and other reusable personal attributes. A gym, employer or event ordinarily requests fields through the [issued pass](pass-sharing.md) for a stated reason. The holder controls sharing from **Account**. An issuer sees an approved view for its own subject. It cannot open the account or modify other memberships.
 
 This is a logical aggregate. A change to one fact has one authoritative write. Store sensitive attributes, claim evidence and media separately under that boundary. Keep authentication secrets, medical history, raw payment details, private signing keys and organizations' internal records outside a general profile response.
 
@@ -23,7 +23,7 @@ A parent can manage a dependent's pass under a specific delegation. A dependent 
 ## Holder experience
 
 1. **Personal details** shows each field, its source, verification state, last change, history and edit or correction action. Let the holder replace, crop or remove the photo. A save takes effect without a second approval. Explain which active relationships follow changes and which providers hold dated copies.
-2. **Sharing** shows which fields the relationship includes, why, who sees history, retention, expiry and alternatives. The ordinary name and portrait subscription can be included in the disclosed membership or access setup. The holder establishes it once through enrollment. Use [card sharing and customer review](customer-consent.md), with a named [staff resolution](staff-exceptions.md) at the desk or through [Call manager](on-device-manager.md) for a prior refusal. No additional per-edit, per-visit or staff approval. Seek a new decision only for genuinely new uses or legally required choices. Do not infer permission from a pass appearing on the account.
+2. **Sharing** on each issued pass shows which fields the request includes, why, who sees history, retention, expiry and alternatives. The ordinary name and portrait subscription can be included in the disclosed membership or access setup. The holder establishes it once through enrollment. Use [pass sharing and customer review](customer-consent.md), with a named [staff resolution](staff-exceptions.md) at the desk or through [Call manager](on-device-manager.md) for a prior refusal. No additional per-edit, per-visit or staff approval. Seek a new decision only for genuinely new uses or legally required choices. Do not infer permission from a pass appearing on the account.
 3. **Who can see this** shows each effective recipient, scope, last access, delivery status and withdrawal. Stopping a share blocks new centrally authorized reads. Explain cached copies and legal holds. Offer correction, export, loss reporting and disputes through the privacy surface.
 4. **At the door** an eligible staff view updates automatically. The venue's [last successful scan](operator-history.md) sets the comparison point. A new audience, broader release, added offline caching or changed purpose requires its own authorization. A tap alone cannot share the entire profile.
 
@@ -80,9 +80,9 @@ Use D1 with the [database conventions](database.md). A live person is global wit
 | `person_fields` | Stable field ID, unique `(person_id, field, slot)` with the sole slot `primary` for singletons. Multiple address and contact slots use the [field catalog](profile-catalog.md). Current version, state, write policy, first-set markers, self-service lock, issuer or holder source and epoch. Bounded field registry. A deleted value has a higher revision and no live value reference. |
 | `person_field_versions` | Unique `(field_id, revision)`, encrypted value or reference, origin, content digest, verification status, creation and retention class. Claims reference the exact field revision. Never carry verification flags to a new value. |
 | `person_media` | Unique random object locator, owner person, upload lease, format, length, SHA-256 digest, validation status, encryption key reference, activation and erasure state. Immutable private R2 object per revision. |
-| `profile_relationships` | Private link from an issuer-scoped relationship ID and generation to one subject link and one authorized membership, pass or defined set. Verify subject, issuer and beneficiary for every member. A shared relationship needs explicit terms. |
-| `profile_requests` | Issuer, scoped subject, relationship and generation, audience, purpose, fields, required evidence, delivery terms, notice digest and expiry. Bind to an authenticated invitation or existing link. No email directory lookup. |
-| `disclosure_consents` and `profile_grant_fields` | One revision per accepted scope. Store relationship basis, allowed field history and disclosure terms at enrollment. Per field pin the selected slot and record output or predicate, minimum assurance, follow-updates, maximum staleness and destinations. Pin membership and subject epochs. Separate standing subscriptions from one-time requests. |
+| `profile_relationships` | Private link from one scoped ID and generation to the exact beneficiary of one issued pass. [Other purposes](pass-sharing.md) use separate resource kinds and cannot authorize an admission. |
+| `profile_requests` | Issuer, scoped subject, issued pass and policy version for pass requests, relationship and generation, audience, purpose, fields, required evidence, delivery terms, notice digest and expiry. Bind to an authenticated invitation or existing link. No email directory lookup. |
+| `disclosure_consents` and `profile_grant_fields` | One revision per accepted scope. Store relationship basis, allowed field history and disclosure terms at enrollment. Per field pin the selected slot and record output or predicate, minimum assurance, follow-updates, maximum staleness and destinations. Pin pass, beneficiary and subject epochs. Separate standing subscriptions from one-time requests. |
 | `profile_destinations` | Private subscription to one effective grant and scoped destination, pass or audience, owner and beneficiary generations, opaque per-recipient version, desired and delivered states. Unique grant/field/destination. Index dirty rows and grant expiry. |
 | `profile_change_log` and `profile_deliveries` | One change per field version or grant action, unique work per change/destination. Track expected generations, action, attempts, applied projection version, acknowledgment and next retry. Never place field values in an event. |
 | `profile_access_events` | Actor, recipient pseudonym, grant revision, purpose, field categories, time, decision and reference to authorized use. One successful redemption per one-time grant revision. Separate retention and holder-visible history. No image bytes or raw date. |
@@ -98,7 +98,7 @@ Use `src/worker/app-routes-tenant.ts` to mount a specific `/api/v1/me/profile` r
 | `GET /me/profile`, `GET /me/profile/sharing` | Owner session. A weak session gets only setup status and the route to stronger sign-in. Require an authenticated personal principal to return values and recipient history. Responses private, no-store. |
 | `PATCH /me/profile` | Strict personal session, CSRF, current ETag and step-up for changed shared fields. Allow-listed operations. Explicit remove differs from omission. Conflict returns 412 and a new view after authorization. |
 | `POST /me/profile/photos`, `DELETE /me/profile/photo` | Strict, recent owner. Bounded upload or explicit removal. Activate by authorized PATCH referencing a validated, owner-bound, single-use upload. A stale upload can never replace a newer image. |
-| `POST /profile-requests` | Fresh named issuer administrator for this subject and approved field catalog. Scoped request reference only. No wildcard lookup, arbitrary URL or API-key read of holder data. |
+| `POST /profile-requests` | Fresh named issuer administrator for this subject, exact pass where applicable and approved field catalog. Scoped request reference only. No wildcard lookup, arbitrary URL or API-key read of holder data. |
 | `POST /me/profile/requests/{id}/decisions`, `DELETE /me/disclosure-consents/{id}` | Owner plus recent confirmation matching the exact terms. Reuse `POST /me/disclosure-consents` for direct owner-initiated grants. One service owns both flows. Suppression through verified recovery remains available after loss. |
 | `GET /me/profile/activity`, `POST /me/profile/corrections` | Owner-visible history and routed correction for proofed values. A verifier authenticates separately to approve the exact revision. |
 | `POST /profile-requests/{id}/presentations` | Only a named relying-service principal bound to a live subject, context and purpose. Short-lived authorized view, never whole-person search. Staff use the existing pass-specific route for current images and the separately guarded [comparison routes](operator-history.md) for history. |
@@ -107,26 +107,31 @@ Use `src/worker/app-routes-tenant.ts` to mount a specific `/api/v1/me/profile` r
 
 Base the sensitive guard on `platform/auth.ts:requireStrictSession` and `platform/sign-in-guard.ts:assertStepUp`, with explicit route metadata. Require the holder's own personal sign-in (`oidc` on main) and stable account binding. `src/shared/sign-in.ts:isStrongAmr` also accepts break-glass, so check the method explicitly. Exclude tenant SSO, staff PINs, break-glass, API keys and native scanner sessions. Keep `src/shared/contracts/app-session-routes.ts:APP_ALLOWED_ROUTES` closed. On phones open the account in a trusted personal browser or separately scoped holder app. Existing email-only holders retain pass access and can link a stronger personal sign-in with proof of both accounts before enabling shared identity.
 
-A synthetic request for Gym B, below, carries the authenticated scope outside the body. The service resolves supported field codes, checks purpose, minimization, allowed destinations and a maximum lifetime. An acceptance signs the final field set and binds it to that recipient. The issuer does not learn whether another issuer made a similar request.
+This synthetic request for Gym B carries the authenticated tenant and mode outside the body. The issuer identifies its own issued pass, reviewed policy version and scoped subject alias. The service derives the permitted presentations. The holder can narrow them to named assignments during private review without disclosing a card list to the issuer. The service resolves supported field codes, checks purpose, minimization, allowed destinations and a maximum lifetime. An acceptance signs the final field set and binds it to that recipient. The issuer does not learn whether another issuer made a similar request.
 
 ```json
 {
+  "kind": "pass",
+  "passId": "019d6567-2020-7123-8000-000000000054",
+  "policyId": "019d6567-2020-7123-8000-000000000055",
+  "policyVersion": 3,
   "subjectId": "019d6567-2020-7123-8000-000000000051",
   "relationshipId": "019d6567-2020-7123-8000-000000000053",
   "relationshipGeneration": 2,
   "audienceId": "019d6567-2020-7123-8000-000000000052",
   "purpose": "staffed_entry",
   "fields": [
-    {"field":"display_name","required":false,"assurance":"self"},
     {"field":"portrait","required":true,"assurance":"self"}
   ],
   "destinations":["staff_display"],
   "followUpdates":true,
-  "historyFields":["portrait","display_name"],
+  "historyFields":["portrait"],
   "offlineSeconds":0,
   "expiresAt":1830297600000
 }
 ```
+
+The request above covers the portrait only. A gym that would also like a full name issues a separate optional request against its own approved policy, with `fields: [{field: 'full_name', required: false, assurance: 'self'}]` and `historyFields: []`. Omitting it cannot block entry. [Manage sharing](customer-consent.md) shows both when the holder has accepted both. Allow separate withdrawal. A single **Stop sharing** action covering both requires a review of exactly which grants will end. Historical names require a separate explicit permission.
 
 ## Propagation and races
 

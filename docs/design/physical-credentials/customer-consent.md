@@ -4,7 +4,7 @@
 
 ## The question
 
-Arc Fitness needs a full name, age bracket and city for a local day pass. The operator selects the day pass. The account selects the facts. Staff cannot add more fields at the counter.
+Arc Fitness needs a full name, age bracket and city for a local day pass. The reader resolves the eligible day pass. Its approved policy selects the outputs. The customer chooses whether to supply them. Staff cannot add more fields at the counter.
 
 ![Upright consent sheet for Arc Fitness. Full name, age range and city only. Equal Decline and Accept buttons.](consent/scanner.png) ![The same complete customer sheet rotated 180 degrees for someone standing across the counter.](consent/rotated.png)
 
@@ -59,7 +59,7 @@ Use the current guest panel on both shared surfaces. The handheld presents it in
 | Enter characters on touch | `kiosk/screens/keys-portal.tsx:KeysPortal, showField` and `kiosk-keyboard.tsx:KioskKeyboard, applyKey` | Use the existing input layout for that field, restore focus after changes, apply the field-specific length cap, keep the active field in view. Next moves focus. It cannot approve. Support accessible text input and composition where the on-screen layout lacks required characters. |
 | Protect inputs | `kiosk/screens/panel-shell.tsx:PRIVATE_INPUT` and `input/wedge-field.tsx:useWedgeField` | Apply the existing private attributes, controlled value and `onValueRestore`. Disable autofill, correction, spelling, draft retention and mirroring. Keep PIN handling separate. Clear field values and pending callbacks on dismissal. |
 
-`shared/contracts/scan-kiosk-bodies.ts:KioskWalkInSchema` and `shared/contracts/scan-agreements.ts:AgreementAcceptanceInputSchema` continue to govern their own submissions. Reuse rendering and validation conventions from `src/web/admin/passes/schema-form/` for an allowlisted [field catalog](profile-catalog.md). The organization cannot introduce arbitrary profile paths. Send the exact choice via [SharedDecision](consent-protocol.md) or direct staff entry via `DeskCommit`. Keep `web/portal/approvals-card.tsx:ApprovalsSection` for staff approval receipts and disputes. The signed-in customer uses Cards → Sharing.
+`shared/contracts/scan-kiosk-bodies.ts:KioskWalkInSchema` and `shared/contracts/scan-agreements.ts:AgreementAcceptanceInputSchema` continue to govern their own submissions. Reuse rendering and validation conventions from `src/web/admin/passes/schema-form/` for an allowlisted [field catalog](profile-catalog.md). The organization cannot introduce arbitrary profile paths. Send the exact choice via [SharedDecision](consent-protocol.md) or direct staff entry via `DeskCommit`. Keep `web/portal/approvals-card.tsx:ApprovalsSection` for staff approval receipts and disputes. The signed-in customer uses My passes → Day pass → Sharing.
 
 ### Who receives the next input
 
@@ -90,16 +90,20 @@ The shared device can collect the customer's choice. A reader cannot prove contr
 
 This extra work occurs at an actual new decision. Encourage review at enrollment and before arrival. No paired phone or repeated approval is needed for routine taps covered by a current, qualifying grant.
 
-## Online, one card at a time
+## Online, start with the pass
+
+**My passes → Day pass → Sharing** is the place to review, accept, decline or withdraw. The [issued pass](pass-sharing.md) identifies the entitlement. A customer without a physical card can use the same page. **Account → Sharing** lists eligible requests once per pass, even when several cards present it. Use a short, customer-visible pass reference or a seat to distinguish two otherwise identical tickets.
+
+**Account → Cards** filters that view. Select Launch day 4821 to see the day pass request, active gym and library permissions, and a previous weekend badge. Opening a row brings the holder to that pass's review. A past receipt opens read-only history. Keep the selected card visible where the terms limit a decision to it.
 
 ![Account, Cards, Sharing. The selected Launch day card is beside Requested, Active and Previous.](consent/sharing.png)
 
-Open **Account → Cards → Launch day · 4821 → Sharing**. Resolve the selected assignment and its current generation on the server. Changing cards reloads the complete view. Never use the appearance, printed number or the last four digits as the lookup key. Unrelated organizations learn nothing about this list.
+The star identifies the display preference. The check mark identifies the selected filter. A change of filter clears the old rows and re-resolves the assignment, beneficiary and current pass relationships on the server. Never use the appearance, printed number or the last four digits as the lookup key. Unrelated organizations learn nothing about this list.
 
 | Section | Customer action |
 | --- | --- |
 | Requested | Review the verified request, private values or derivations, whether values are verified, expiry, effect of declining, any storage and use of earlier versions. Decide once. |
-| Active | See who can receive what, which card or membership is covered, last access, scope of history, changes, offline copies and end date. **Manage** can stop future sharing. |
+| Active | See who can receive what, which issued pass and presentations are covered, last access, scope of history, changes, offline copies and end date. **Manage** can stop future sharing. |
 | At the desk | A previously declined check has no repeat Accept control. Show the responsible desk and the customer's decision history. Display a new request only after authorized reset. |
 | This card only | A manual record is labeled with source, purpose and expiry. Offer correction or removal through the issuer. Keep it out of “Active” profile permissions. |
 | Previous | Expired, withdrawn, refused, superseded, used once and staff-resolved records have separate labels and dates. Never imply that a used-once receipt grants another view. |
@@ -108,7 +112,11 @@ Open **Account → Cards → Launch day · 4821 → Sharing**. Resolve the selec
 
 In this example, the age band is calculated from a self-reported birth date. The request expires at 10:33 am Pacific time. A local day pass can run until 10 pm. The short permission for a single display cannot become a day-long permission.
 
-A **card** grant is bound to the current registration and assignment. A **membership** grant explicitly says it covers the named membership on linked cards. Display it on every relevant card, label the broader scope and warn before changing it everywhere. A current registration list is an index into existing rights. It never grants new rights. List pending invitations without a card separately under Account. Loss, return or transfer ends the old card's capabilities. A recipient never inherits the previous owner's decisions.
+**The scope is visible.** The gym membership allows front desk staff to see a full name, an updated portrait and up to two authorized prior portraits on cards 4821 and 6672. Stopping it affects both cards. Warn the customer before confirming. It has no effect on Arc’s day pass or a different gym membership. Card 1038 cannot inherit either permission by becoming primary.
+
+![Launch day 4821 after staff save card-only answers.](consent/saved.png) ![Buddy 6672 still routes the same day pass to the desk. The gym permission appears on both cards.](consent/alternate.png)
+
+*After an authenticated refusal, staff record independent answers on 4821. The same pass on 6672 still needs desk assistance. Card 6672 has no library pass.*
 
 **After withdrawal**, deny new reads immediately at the authority and remove the field from open online views on invalidation or lease expiry. Disclose each allowed offline copy's latest expiry and any lawful retention. An authorized user may already have seen the value. A program that needs a discontinued check uses the desk route. The private account retains withdrawal, dispute and correction tools even when a desk is closed.
 
@@ -122,9 +130,10 @@ Use the same content model across devices. Copy the deployed spacing, typography
 | Lobby | `scan/kiosk/screens/panel-shell.tsx:PanelShell`, `kiosk-chrome.tsx:KioskBrand, KioskButton`, the `walkin-review.tsx` row pattern and `slate.tsx:SlateCard` | Dedicated disclosure step and neutral desk state |
 | Operator | `scan/visual-operator.tsx:OperatorVisual` with `OperatorWorkspace`, `RecordNav`, `RecordBand`, `RecordIdentity` and `RecordActions` | Private action selection for the scoped record |
 | Manager at the device | `scan/visual-call-manager.tsx:CallManagerVisual`, `OverrideTrays`, Lobby `HelpCard` and `StaffPanel` with `BadgeIn`, `SheetFrame`, `SheetButton` and `ScanTextField` | [Attended case resolution](on-device-manager.md) after manager verification and a fresh customer tap |
-| Account | `src/web/ui/layout/app-shell.tsx:AppShell` at holder width, `Wordmark`, `PageHeader`, `Card`, `ListRow`, `KeyValue` and `Button` | Account sections and card-specific review |
+| Account | `src/web/ui/layout/app-shell.tsx:AppShell` at holder width, `Wordmark`, `PageHeader`, `Card`, `ListRow`, `KeyValue` and `Button` | A merged list of pass requests, primary card preference and card filter |
+| My passes | `src/web/portal/{pass-detail-page,holder-pass-view}.tsx:Detail, HolderPassView`, `PassCardStage` with `templates/starter-day-pass/pass.json`, its artwork and the issuer mark from `templates/starter-access-card/thumbnail@3x.png` | Private request and linked-card rows in the existing details area. No alteration of the public pass or its barcode. |
 
-The illustrations use the existing React controls and local styles with synthetic fixtures. They are static compositions of current controls and proposed states. They do not imply these workflows exist in the product.
+The illustrations use the existing React controls and local styles with synthetic fixtures. In Account, give the `ListRow` leading slot room for landscape artwork. Use 108 × 68 CSS pixels for the primary card and 60 × 38 for others, reducing to 76 × 48 and 52 × 33 in narrow panels. Keep the label, suffix and count beside the image. Allow the `StatusPill` to wrap. In pass details all rows are compact. Follow the primary marker in `src/web/ui/email-list.tsx` and use a named `IconButton` for each action. They are static compositions of current controls and proposed states. They do not imply these workflows exist in the product.
 
 Use the [modal dialog focus pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), keyboard reachability and logical reading order. Reserve at least 56 CSS pixels for shared-screen actions. Keep the two choices in the fixed sheet footer. For large text or long translated lists use a paged review with **Next** and **Back** until the decision page. A user must be able to decline or exit at any time. Never clip mandatory terms. Make long text available to assistive technology without requiring scroll-position detection. Prefer a plain summary and a separate review for any sensitive change.
 

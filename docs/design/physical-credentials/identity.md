@@ -24,7 +24,7 @@ For example an age verifier asks only whether the visitor meets the threshold to
 
 ## On tap
 
-A passive card lacks a display. A tap can exercise a pre-authorized, narrowly scoped disclosure such as a particular gym membership. Membership setup can establish a standing scope including photo changes and limited history. At an authorized desk, a fresh online TrueTag verdict can select this membership for a [staffed display](security.md). The photo updates immediately without new approval. It carries no automatic proof of legal identity. A separate membership, new audience or field outside those terms requires a separate user decision.
+A passive card lacks a display. A tap can exercise a pre-authorized, narrowly scoped disclosure such as check-in on an [issued gym membership pass](pass-sharing.md). Membership setup can establish a standing scope including photo changes and limited history. At an authorized desk, a fresh online TrueTag verdict can select this membership for a [staffed display](security.md). The photo updates immediately without new approval. It carries no automatic proof of legal identity. A separate membership, new audience or field outside those terms requires a separate user decision.
 
 For an exact date of birth or other sensitive one-time claim, require fresh holder approval and [one online redemption](person-profile.md) for the named recipient and transaction. In its absence refuse or use an independent permitted check. Neither a reader-provided string nor an unconditional PIN entry proves informed consent.
 

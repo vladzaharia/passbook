@@ -5,7 +5,7 @@
 | Decision | Reason and reconsideration |
 | --- | --- |
 | One [Person](person-profile.md) per account, field-specific sharing | A change reaches all authorized live views. Freeze evidence and historical receipts. Treat a household or delegated guardian as separate people with explicit authority. |
-| [Consent](customer-consent.md) follows the recipient, purpose, field set and card scope | Never treat a tap as blanket disclosure. Where required proof is absent, continue privately or with staff. |
+| [Consent](customer-consent.md) follows the [issued pass](pass-sharing.md), beneficiary, recipient, purpose and exact outputs | A card can narrow a permission. It cannot grant one. A second pass or new beneficiary needs an independent decision. |
 | One [staff decision service](staff-exceptions.md) on Operator and [the original device](on-device-manager.md) | Reuse call and staff controls. Re-present the card after authentication. Enforce identical limits. Disable local handling without trusted input, privacy or a live service. |
 | Keep the routine lane short | No Person lookup for a ticket that needs none. Pre-clear decisions and route exceptions out of the fast lane. Measure detection through durable result. |
 

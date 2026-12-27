@@ -35,9 +35,9 @@ The left bar uses a **256 KiB** programmable budget. The right uses an **8 KiB**
 | If the holder… | What changes on the carrier | Where current state lives |
 | --- | --- | --- |
 | Updates a photo or adds a gym membership to a shared TrueTag | Nothing | Central profile or issuer records |
-| Updates sharing under Account → Cards → Sharing | Nothing | Person sharing records for the selected card assignment and recipient |
+| Updates sharing under My passes → Day pass → Sharing | Nothing | Permission for one issued pass, beneficiary, recipient and purpose. Applies only on the approved channels. |
 | Adds a proposed offline benefit to a Basic card | Reissue the signed image, if there is room | Issuer terms and reader policy. Enforced limits need a writer. |
-| Supplies details just for this card at the desk | Nothing | Separate record scoped to this organization and card assignment. No profile edit. |
+| Supplies details just for this card at the desk | Nothing | Separate record for this organization, pass, beneficiary and card assignment. No profile edit. |
 | Adds a new Java Card audience · held | Allocate one slot and independent key material | Issuer assignment and that slot |
 | Returns a locker using native access · held | Retire the lock grant or update the native application if required | Locker controller and selected credential |
 | Loses the combined card · held | No remote erase assumed | Suspend both components, distribute revocations and account for outstanding offline rights before reissue |

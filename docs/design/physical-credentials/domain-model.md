@@ -75,6 +75,7 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 | Physical ID | A particular print of approved fields fixed at fulfillment. A registered card may have none. | Proposed `card_impressions` in the private issuance domain. |
 | Environment | Individually provisionable execution or key domain, for example native DESFire inside a combined card. | New `carrier_environments`. No visible common serial required. |
 | Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `issued_credentials` and issuer key references. Preserve existing wallet projections. |
+| Pass sharing | Permission for a specified output, recipient and purpose on one issued pass and its current beneficiary. The presentation channel can narrow it. | [Private relationship, pass policy and grant](pass-sharing.md) |
 | Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for legacy, `credential_bindings` for richer scopes |
 | Membership | One customer relationship such as a family plan, staff benefit or season subscription. An organization can issue several. | Pass where sufficient, otherwise `program_memberships`. `org_memberships` stays console authorization. |
 | Pass | Existing, independently transferable lifecycle and displayed artifact. | `passes`, templates, releases and delivery channels |
