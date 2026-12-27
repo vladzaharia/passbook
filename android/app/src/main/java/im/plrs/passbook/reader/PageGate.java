@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 final class PageGate implements Consumer<String> {
     private final String devOrigin;
     private volatile boolean scan;
+    private volatile boolean account;
     private volatile String origin = "";
     private volatile String trustedOrigin = "";
     private volatile Supplier<String> live;
@@ -35,9 +36,24 @@ final class PageGate implements Consumer<String> {
         } catch (URISyntaxException malformed) { return false; }
     }
 
+    private boolean accountPage(String url) {
+        if (url == null) return false;
+        try {
+            URI uri = new URI(url);
+            return TrustedOrigin.isTrusted(ReaderConfig.originOf(url), devOrigin) && "/account".equals(uri.getPath());
+        } catch (URISyntaxException malformed) { return false; }
+    }
+
+    /** The private handover is limited to the same account document at start and at delivery. */
+    boolean accountFor(String configuredOrigin) {
+        Supplier<String> source = live;
+        return account && trustedPage(configuredOrigin) && (source == null || accountPage(source.get()));
+    }
+
     /** A main-frame document began loading. */
     void pageStarted(String url) {
         scan = scanPage(url);
+        account = accountPage(url);
         origin = scan ? ReaderConfig.originOf(url) : "";
         String page = url == null ? "" : ReaderConfig.originOf(url);
         trustedOrigin = TrustedOrigin.isTrusted(page, devOrigin) ? page : "";
@@ -46,7 +62,7 @@ final class PageGate implements Consumer<String> {
     @Override public void accept(String url) { pageStarted(url); }
 
     /** The page is gone: nothing is allowed until the next document starts. */
-    void reset() { scan = false; origin = ""; trustedOrigin = ""; }
+    void reset() { scan = false; account = false; origin = ""; trustedOrigin = ""; }
 
     /** Where the live main-frame URL comes from (the WebView, on the UI thread); unset in tests that have none. */
     void live(Supplier<String> url) { live = url; }

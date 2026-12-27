@@ -55,7 +55,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE, HOLD_FEATURE, LIFT_FEATURE) : List.of(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;
+        if (ctx.sharedCapture.getAsBoolean() || ctx.version() != 2 || !ctx.feature(FEATURE)) return;
         switch (message.optString("op")) {
             case "tagSession" -> start(message);
             case "apdu" -> relay(message);

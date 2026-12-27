@@ -58,7 +58,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        if (ctx.version() != 2 || !ctx.feature(FEATURE) || usb() == null) return;
+        if (ctx.sharedCapture.getAsBoolean() || ctx.version() != 2 || !ctx.feature(FEATURE) || usb() == null) return;
         if (!ctx.page.open()) {
             if (message.optString("op").equals("readerApdu") && valid(message.optString("id"))) apdu(message.optString("id"), valid(message.optString("session")) ? message.optString("session") : message.optString("id"), List.of(), true, null);
             return;
@@ -242,7 +242,11 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
 
     // Lifecycle: reader access belongs to the resumed activity and the current page.
 
-    @Override public void onResume() { if (usb() != null) usb().resume(); }
+    boolean busy() { return !sessions.isEmpty() || (usb != null && !usb.list().isEmpty()); }
+
+    @Override public void onResume() {
+        if (!ctx.sharedCapture.getAsBoolean() && usb() != null) usb().resume();
+    }
     @Override public void onPause() { end(); if (usb != null) usb.pause(); }
     @Override public void onHello() { end(); readers(); }
     @Override public void onReset() { end(); }

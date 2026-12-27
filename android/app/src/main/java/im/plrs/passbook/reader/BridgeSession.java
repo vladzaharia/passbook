@@ -56,6 +56,8 @@ final class BridgeSession<R> {
      */
     boolean accept(JSONObject json, R proxy) {
         boolean hello = json.optString("op").equals("hello");
+        if (SharedSunProtocol.operation(json.optString("op")) && (reply != proxy || !feature(SharedSunProtocol.CAPTURE)))
+            return false;
         int sent = versionOf(json, hello, version);
         if (sent != 1 && sent != 2) return false;
         if (hello) {

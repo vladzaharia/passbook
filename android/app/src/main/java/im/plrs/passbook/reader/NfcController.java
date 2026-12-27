@@ -55,6 +55,7 @@ public final class NfcController {
     }
     public boolean available() { return supported() && adapter.isEnabled(); }
     public boolean isReading() { return enabled && available(); }
+    boolean occupied() { return reading.get() || sink != null; }
 
     public void start(List<String> identifiers) { start(identifiers, true, false); }
 
