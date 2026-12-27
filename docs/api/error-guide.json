@@ -11,6 +11,12 @@
     "fix": "Check the key's scopes and organization with GET /api/v1/api-keys/me, then send the request again.",
     "retryable": false
   },
+  "ADMISSION_CHANGED": {
+    "title": "Admission changed",
+    "when": "The group, capacity or authority changed after review.",
+    "fix": "Review the whole group and confirm again.",
+    "retryable": false
+  },
   "ADMITS_TOO_MANY": {
     "title": "Too many admitted pass types",
     "when": "The scanner's admits list names more pass types than allowed, counting each event's.",
@@ -201,6 +207,12 @@
     "title": "Badge PIN not set",
     "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
     "fix": "Set the badge PIN in the portal, then send the request again.",
+    "retryable": false
+  },
+  "CARRIER_MANAGED": {
+    "title": "Card handoff required",
+    "when": "A card assignment controls this tag.",
+    "fix": "Use the card handoff to change its assignment.",
     "retryable": false
   },
   "CONNECTION_KEY_CHANGED": {
@@ -2213,6 +2225,12 @@
     "fix": "List plans with GET /api/v1/catalog and send one of their ids.",
     "retryable": false
   },
+  "PRESENTATION_CHANGED": {
+    "title": "Presentation changed",
+    "when": "The presentation expired or no longer matches this operation.",
+    "fix": "Check for a receipt before asking for a fresh tap.",
+    "retryable": false
+  },
   "PRESET_MOVING": {
     "title": "Preset still moving",
     "when": "Organizations are still moving to the last change of this preset.",
@@ -2289,6 +2307,36 @@
     "title": "Kind and size missing",
     "when": "The list names no template, and leaves out the kind or the size.",
     "fix": "Pass templateId, or pass both kind and size.",
+    "retryable": false
+  },
+  "PROFILE_ATTEMPT_CHANGED": {
+    "title": "Check changed",
+    "when": "The visit expired or no longer matches the pass or device.",
+    "fix": "Close the visit and scan the same pass again.",
+    "retryable": false
+  },
+  "PROFILE_DESK_UNAVAILABLE": {
+    "title": "Desk request unavailable",
+    "when": "The desk request ended or is unavailable to this device or account.",
+    "fix": "Start a new review at the desk.",
+    "retryable": false
+  },
+  "PROFILE_OUTPUT_INVALID": {
+    "title": "Invalid sharing request",
+    "when": "The request does not specify an allowed set of details.",
+    "fix": "Choose individual permitted details for the pass.",
+    "retryable": false
+  },
+  "PROFILE_REVIEW_REQUIRED": {
+    "title": "Review required",
+    "when": "The pass requires a current check before admission.",
+    "fix": "Open the check on a paired scanner or direct the visitor to the desk.",
+    "retryable": false
+  },
+  "PROFILE_VIEW_CHANGED": {
+    "title": "Review changed",
+    "when": "The viewed information or the permission to see it changed.",
+    "fix": "Close the view and verify the pass again.",
     "retryable": false
   },
   "QUAD_RESET_COOLDOWN": {
