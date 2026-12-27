@@ -3,7 +3,7 @@ import {
   ProfileSharingPolicySchema,
 } from '../../../shared/contracts/profile-sharing.ts';
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
-import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
 import { insertProfilePolicy, listProfilePolicies } from './repo-profile-policies.ts';
@@ -32,15 +32,7 @@ export async function approveProfilePolicy(
 ): Promise<ProfileSharingPolicy> {
   testSession(auth);
   const authority = await authorizeTemplateWrite(ctx, auth, orgId, 'templates:review');
-  const inserted = await insertProfilePolicy(
-    ctx.env.DB,
-    orgId,
-    policy,
-    authority,
-    ctx.clock.now(),
-    ctx.requestId,
-  );
-  if (!inserted)
-    throw new ConflictError('Approval changed. Reload and retry.', 'TEMPLATE_RELEASE_CONFLICT');
+  if (authority.kind !== 'session') throw new ForbiddenError();
+  await insertProfilePolicy(ctx, orgId, policy, authority);
   return policy;
 }
