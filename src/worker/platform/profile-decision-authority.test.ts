@@ -1,9 +1,5 @@
 import { expect, it } from 'vitest';
-import {
-  assertProfileGrant,
-  type ProfilePrincipal,
-  profileBind,
-} from '../src/worker/platform/authority-profile.ts';
+import { assertProfileGrant, type ProfilePrincipal, profileBind } from './authority-profile.ts';
 
 it('limits a beneficiary decision grant to one request and one subject-family tuple', () => {
   const principal: ProfilePrincipal = {

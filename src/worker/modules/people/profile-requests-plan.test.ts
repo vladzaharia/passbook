@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import type { RelationshipInput } from '../src/worker/modules/people/relationship-types.ts';
-import { prepareRelationshipRequests } from '../src/worker/modules/people/repo-requests.ts';
-import type { Grant } from '../src/worker/platform/authority.ts';
-import type { ServiceContext } from '../src/worker/platform/service-context.ts';
+import type { Grant } from '../../platform/authority.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { RelationshipInput } from './relationship-types.ts';
+import { prepareRelationshipRequests } from './repo-requests.ts';
 
 it('creates one request per pinned policy for the exact beneficiary with independent timing', async () => {
   const all = vi.fn().mockResolvedValue({

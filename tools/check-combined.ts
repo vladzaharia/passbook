@@ -11,6 +11,15 @@ const root = resolve(import.meta.dirname, '..');
 /** Each group is a one-line reason and the test files or globs behind it. */
 export const GROUPS: { reason: string; paths: string[] }[] = [
   {
+    reason:
+      'Test sharing and physical issuance keep account, pass, scanner and issuer authority separate',
+    paths: [
+      'src/worker/modules/people/profile-rollout-journey.test.ts',
+      'src/worker/modules/scan/party-nfc.test.ts',
+      'src/worker/modules/nfc/record-job-issue.test.ts',
+    ],
+  },
+  {
     reason: 'The iOS generated contract-ops list must match the native contracts',
     paths: ['src/shared/contracts/native-contract-ops.test.ts'],
   },

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import type { PassIssuanceExecution } from '../src/worker/modules/passes/create-types.ts';
-import { allowsProfileIssuance } from '../src/worker/modules/passes/profile-policies.ts';
+import type { PassIssuanceExecution } from './create-types.ts';
+import { allowsProfileIssuance } from './profile-policies.ts';
 
 it('permits free join and direct human issuance while refusing unknown automated sources only for required checks', () => {
   const execution = (kind: string, authority?: string) =>
