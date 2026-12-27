@@ -23261,6 +23261,7 @@ type ScanLookupRow struct {
 }
 
 type ScanOutcome struct {
+	ReceiptOffer        *bool               `json:"receiptOffer,omitempty"`
 	CheckIn             *ScanOutcomeCheckIn `json:"checkIn,omitempty"`
 	ScanID              *string             `json:"scanId"`
 	Kind                string              `json:"kind"`

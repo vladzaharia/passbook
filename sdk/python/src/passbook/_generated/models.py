@@ -23428,6 +23428,7 @@ class ScanLookupRow(_Model):
     channelsOff: bool | None = None
 
 class ScanOutcome(_Model):
+    receiptOffer: _Literal[True] | None = None
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str

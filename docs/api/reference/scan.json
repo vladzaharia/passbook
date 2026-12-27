@@ -5727,6 +5727,7 @@
       "direction": "out"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -5777,6 +5778,7 @@
       }
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -6089,6 +6091,7 @@
       "code": "NW7K2Q"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -6139,6 +6142,7 @@
       "approves": "0193a1b2-7c00-7000-8000-c2a651308d3c"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -6201,6 +6205,7 @@
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -6248,6 +6253,7 @@
       "lastRefusal": true
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -7985,6 +7991,7 @@
       "pin": "234766"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",
@@ -8032,6 +8039,7 @@
       "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0"
     },
     "response": {
+      "receiptOffer": true,
       "screen": "choose",
       "greet": "Hi Ada",
       "hostName": "Sam Rivera",

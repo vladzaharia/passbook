@@ -19665,6 +19665,7 @@ export type ScanLookupRow = {
 };
 
 export type ScanOutcome = {
+  receiptOffer?: true;
   checkIn?: {
     mode: "single" | "daily" | "unlimited" | "in_out";
     direction: "in" | "out";
@@ -24466,6 +24467,7 @@ export type ScanningSessionsScreenPreviewResponse = {
 } | {
   kind: "kiosk";
   view: {
+    receiptOffer?: true;
     screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "staff_approve" | "locked" | "paused" | "closed";
     greet?: string;
     hostName?: string;
