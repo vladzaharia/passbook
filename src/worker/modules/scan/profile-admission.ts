@@ -51,6 +51,7 @@ export async function authorizeProfileAdmission(
       receipt.outcome !== 'matched' ||
       req.presentation ||
       req.input.method !== 'manual' ||
+      !('passId' in req.input) ||
       req.input.passId !== receipt.passId ||
       req.idempotencyKey !== receipt.operationKey ||
       req.actionId !== receipt.actionId
