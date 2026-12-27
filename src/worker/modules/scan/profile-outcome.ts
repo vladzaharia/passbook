@@ -20,7 +20,7 @@ export async function prepareViewerReceipt(
   const receipt = await viewerReceipt(ctx.env.DB, actor, attemptId);
   if (
     !receipt ||
-    receipt.id !== receiptId ||
+    receipt.viewId !== receiptId ||
     receipt.staffId !== actor.staff.id ||
     receipt.scannerId !== device.scannerId ||
     receipt.sessionId !== device.sessionId ||

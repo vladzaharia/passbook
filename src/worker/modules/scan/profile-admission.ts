@@ -70,7 +70,8 @@ export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row:
         !grant.some(
           (g) =>
             g.output === field.output &&
-            g.version === field.version &&
+            (g.version === field.version ||
+              (policy.use === 'ongoing' && policy.updates === 'follow_updates')) &&
             g.assurance === field.assurance,
         ),
     )

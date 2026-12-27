@@ -62,9 +62,13 @@ export async function currentHeads(
 
 // Tests use only explicit, synthetic fixtures after opting into that organization.
 // No personal field query, real contact address or authenticated photo crosses the mode boundary.
-function exampleHead(field: string): OutputHead | undefined {
-  if (field === 'portrait') return undefined;
-  return { field, version: 'example-1', assurance: field === 'email' ? 'endpoint' : 'self' };
+function exampleHead(field: string, revision: number): OutputHead | undefined {
+  if (field === 'portrait' && revision === 0) return undefined;
+  return {
+    field,
+    version: `example-${revision}`,
+    assurance: field === 'email' ? 'endpoint' : 'self',
+  };
 }
 
 export async function prepareProfileOutputs(
@@ -89,7 +93,9 @@ export async function prepareProfileOutputs(
     outputs.map(async (output) => {
       const source = SOURCES[output];
       const head =
-        scope.mode === 'test' ? exampleHead(source) : heads.find((h) => h.field === source);
+        scope.mode === 'test'
+          ? exampleHead(source, profileRevision)
+          : heads.find((h) => h.field === source);
       const version = head
         ? await sha256Base64Url(
             JSON.stringify([
