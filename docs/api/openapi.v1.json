@@ -171622,6 +171622,11 @@
                         "minimum": 1,
                         "maximum": 2
                       },
+                      "maxIncluded": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2
+                      },
                       "scopeId": {
                         "type": "string",
                         "minLength": 1,
@@ -171652,6 +171657,7 @@
                       "device",
                       "title",
                       "maxGuests",
+                      "maxIncluded",
                       "scopeId",
                       "scannerId",
                       "sessionId",
@@ -171667,6 +171673,7 @@
                     "device": "West entrance",
                     "title": "Season membership",
                     "maxGuests": 2,
+                    "maxIncluded": 2,
                     "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
                     "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
                     "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
