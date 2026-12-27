@@ -2339,6 +2339,12 @@
     "fix": "Have the customer present the pass again at a staffed desk.",
     "retryable": false
   },
+  "PROFILE_RESET_UNAVAILABLE": {
+    "title": "Reset unavailable",
+    "when": "The reset invitation expired or does not match the account or staffed visit.",
+    "fix": "Start a new review for this pass at the desk.",
+    "retryable": false
+  },
   "PROFILE_REVIEW_REQUIRED": {
     "title": "Review required",
     "when": "The pass requires a current check before admission.",
