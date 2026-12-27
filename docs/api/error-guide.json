@@ -209,6 +209,12 @@
     "fix": "Set the badge PIN in the portal, then send the request again.",
     "retryable": false
   },
+  "CARD_REVIEW_CHANGED": {
+    "title": "Card review changed",
+    "when": "The card, pass or review changed before the decision was saved.",
+    "fix": "Start a new review with the same card and confirm the pass.",
+    "retryable": false
+  },
   "CARRIER_MANAGED": {
     "title": "Card handoff required",
     "when": "A card assignment controls this tag.",
@@ -2325,6 +2331,12 @@
     "title": "Invalid sharing request",
     "when": "The request does not specify an allowed set of details.",
     "fix": "Choose individual permitted details for the pass.",
+    "retryable": false
+  },
+  "PROFILE_REFERRAL_UNAVAILABLE": {
+    "title": "Referral unavailable",
+    "when": "No active referral is available to the current operator.",
+    "fix": "Have the customer present the pass again at a staffed desk.",
     "retryable": false
   },
   "PROFILE_REVIEW_REQUIRED": {
