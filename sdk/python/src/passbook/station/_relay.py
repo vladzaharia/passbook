@@ -5,31 +5,24 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from .._errors import PassBookError
 from ..client import PassBook
 from ._card import Card, CardLost
 from ._safe import log
+from ._ndef import (
+    _SELECT_NDEF_APP, StationError, _expect, _sw, read_tag, read_url,
+)
 
 BASE = "/api/v1/nfc/tag-programs"
 TRANSPORT = "usb"
 
-_NDEF_AID = bytes.fromhex("D2760000850101")
-_SELECT_NDEF_APP = bytes([0x00, 0xA4, 0x04, 0x0C, len(_NDEF_AID), *_NDEF_AID, 0x00])
 _GET_VERSION = bytes.fromhex("9060000000")
 _MORE = bytes.fromhex("90AF000000")
 _READ_SIG = bytes.fromhex("903C00000100" "00")
 _AUTH_FIRST_KEY0 = bytes.fromhex("9071000002000000")
-_SELECT_NDEF_FILE = bytes.fromhex("00A4000C02E10400")
-_URI_PREFIXES = {0x00: "", 0x01: "http://www.", 0x02: "https://www.", 0x03: "http://", 0x04: "https://"}
 _OK = (0x9100, 0x9000)
 _HINT = re.compile(r"[0-9A-F]{4}")
-_MAX_NDEF = 256
 _MAX_APDU_HEX = 522
 _MAX_ANSWER = 258
-
-
-class StationError(PassBookError):
-    """The tag or the relay did something unexpected. The message names the step, never a byte."""
 
 
 @dataclass(frozen=True)
@@ -40,43 +33,6 @@ class ProgramResult:
     uid: str
     #: The server picked up a program an earlier hold left behind.
     resumed: bool
-
-
-def _sw(answer: bytes) -> int:
-    if len(answer) < 2:
-        raise StationError("The tag answer was too short.")
-    return (answer[-2] << 8) | answer[-1]
-
-
-def _expect(answer: bytes, step: str, *allowed: int) -> bytes:
-    if _sw(answer) not in allowed:
-        raise StationError(f"The tag refused {step}.")
-    return answer[:-2]
-
-
-def read_url(card: Card) -> str:
-    """The tag's NDEF URL through the free ISO read: what the server checks as the first tap."""
-    _expect(card.transmit(_SELECT_NDEF_FILE), "the NDEF file", 0x9000)
-    file = _expect(card.transmit(bytes.fromhex("00B0000000")), "the NDEF read", 0x9000)
-    if len(file) < 2:
-        raise StationError("The NDEF file is empty.")
-    total = 2 + ((file[0] << 8) | file[1])
-    if total > _MAX_NDEF:
-        raise StationError("The NDEF file is too long.")
-    while len(file) < total:
-        offset = len(file)
-        chunk = _expect(card.transmit(bytes([0x00, 0xB0, (offset >> 8) & 0x7F, offset & 0xFF, 0x00])), "the NDEF read", 0x9000)
-        if not chunk:
-            raise StationError("The NDEF read stopped.")
-        file += chunk
-    record = file[2:total]
-    if len(record) < 5 or record[0] & 0x07 != 0x01 or not record[0] & 0x10:
-        raise StationError("The NDEF record is not a short URI record.")
-    type_length, payload_length = record[1], record[2]
-    body = record[3 + type_length : 3 + type_length + payload_length]
-    if record[3 : 3 + type_length] != b"U" or not body or body[0] not in _URI_PREFIXES:
-        raise StationError("The NDEF record is not a known URI.")
-    return _URI_PREFIXES[body[0]] + body[1:].decode("utf-8", "strict")
 
 
 def _hexes(value: Any, step: str, *, low: int = 1, high: int = 32) -> list[str]:

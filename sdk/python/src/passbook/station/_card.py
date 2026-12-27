@@ -21,6 +21,11 @@ class Card(Protocol):
     def transmit(self, apdu: bytes) -> bytes: ...
 
 
+class ReadCard(Card, Protocol):
+    def begin_capture(self) -> bytes:
+        """One acquisition per connection. Return the ATR before any tag command."""
+
+
 class Reader(Protocol):
     name: str
 
@@ -47,6 +52,16 @@ class _PcscCard:
     def __init__(self, connection: object, lost: tuple[type[BaseException], ...]) -> None:
         self._connection = connection
         self._lost = lost
+        self._captured = False
+
+    def begin_capture(self) -> bytes:
+        if self._captured:
+            raise CardLost()
+        self._captured = True
+        try:
+            return bytes(self._connection.getATR())  # type: ignore[attr-defined]
+        except self._lost:
+            raise CardLost() from None
 
     def transmit(self, apdu: bytes) -> bytes:
         try:
@@ -65,7 +80,7 @@ class PcscReader:
 
         self._lost: tuple[type[BaseException], ...] = (CardConnectionException, NoCardException)
 
-    def connect(self) -> Card | None:
+    def connect(self) -> ReadCard | None:
         connection = self._reader.createConnection()  # type: ignore[attr-defined]
         try:
             connection.connect()
