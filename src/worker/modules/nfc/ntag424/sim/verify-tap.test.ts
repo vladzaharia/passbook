@@ -5,7 +5,7 @@ import { sunKeyset } from '../../../scan/sun-test-fixtures.ts';
 import { type EnrollFixture, enrollFixture } from '../../../scan/tags-enroll-test-fixtures.ts';
 import { sealTagKey } from '../../keyset-seal.ts';
 import { sunStoredByRef } from '../../repo-sun.ts';
-import { bytesToHex } from '../../sun.ts';
+import { bytesToHex, hexToBytes } from '../../sun.ts';
 import { sunStale, verifySunTap } from '../../systems/sun.ts';
 import { tagRef } from '../../tag-ref.ts';
 import { countingRandom, testPlan } from './fixtures.ts';
@@ -74,6 +74,42 @@ describe('a programmed simulated tag, tapped at the existing verifier', () => {
     if (!replay.ok) throw new Error('read-back must verify');
     expect(replay.proof.ctr).toBe(1);
     expect(sunStale(kit.ctx, kit.org.id, replay.proof, stored)).toBe('TAG_SUN_REPLAY');
+  });
+
+  it('captures the commissioned file once and rejects a mismatched observed UID', async () => {
+    const { kit } = f;
+    const plan = testPlan();
+    const keyset = await sunKeyset(kit, kit.org.id, {
+      mode: 'test',
+      meta: plan.keys[1],
+      file: plan.keys[2],
+    });
+    plan.slug = keyset.slug;
+    const sim = new Ntag424Sim({ random: countingRandom() });
+    const send = (apdu: Uint8Array) => sim.transceive(apdu);
+    await programTag(send, new RelayServer(plan));
+    const before = sim.tag.readCounter;
+    const command = (hex: string) => send(hexToBytes(hex) as Uint8Array);
+    expect(bytesToHex(await command('00A4040007D276000085010100'))).toBe('9000');
+    expect(bytesToHex(await command('00A4000C02E104'))).toBe('9000');
+    const image = await command('00B0000057');
+    expect(image.length).toBe(89);
+    expect(bytesToHex(image.slice(0, 7))).toBe('0055d101515504');
+    expect(bytesToHex(image.slice(-2))).toBe('9000');
+    expect(sim.tag.readCounter).toBe(before + 1);
+    const value = `https://${new TextDecoder().decode(image.slice(7, -2))}`;
+    const uid = bytesToHex(sim.tag.uid);
+    const verify = (observed: string) =>
+      verifySunTap(kit.ctx, kit.org.id, 'test', { ...read(value), uid: observed });
+    expect(await verify(uid)).toMatchObject({
+      ok: true,
+      proof: { ctr: before + 1, uidFixed: true },
+    });
+    expect(await verify('04010203040507')).toMatchObject({
+      ok: false,
+      code: 'TAG_SUN_UID_MISMATCH',
+    });
+    expect(sim.tag.readCounter).toBe(before + 1);
   });
 
   it('a tag programmed with a file key the server does not hold is refused', async () => {

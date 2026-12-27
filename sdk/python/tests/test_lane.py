@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from passbook.station import Decision, Intent, Journal, Lane, Layout, Pairing, StationError
+from passbook.station import Decision, Intent, Journal, Lane, Layout, Pairing, Sample, StationError, summarize
 from passbook.station._lane_capture import read_once
 
 UID = bytes.fromhex("04010203040506")
@@ -227,3 +227,24 @@ def test_two_cards_expiry_and_generation(tmp_path):
     assert host.capture() == "recovered"
     assert host.card.commands == []
     assert host.events == ["cancel", "cancel"]
+
+
+def test_summary_counts_missing_milestones_in_every_deadline_denominator():
+    samples = [
+        Sample("solo", "approved", 10, 20, 30),
+        Sample("solo", "pending", 10, 20, pending_age=100),
+        Sample("outage", "missed", reads=0),
+        Sample("negative", "refused", 10, 20, 30, reads=2),
+    ]
+    report = summarize(samples)
+    assert report["all"]["arrivals"] == 4
+    assert report["all"]["decision"]["missed_250ms"] == 2
+    assert report["all"]["duplicate_reads"] == 1
+    assert report["all"]["missed_reads"] == 1
+    assert report["solo"]["verified"]["count"] == 2
+    assert report["solo"]["decision"]["count"] == 1
+    assert report["outage"]["release"]["missed_100ms"] == 1
+    with pytest.raises(ValueError):
+        Sample("arbitrary user data", "pending")
+    with pytest.raises(ValueError):
+        Sample("solo", "approved", 100, 20, 30)
