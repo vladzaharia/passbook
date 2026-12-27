@@ -13,6 +13,7 @@ export interface KioskManagerProof {
   orgId: string;
   mode: Mode;
   role: 'manager';
+  expiresAt: number;
   device: {
     scannerId: string;
     sessionId: string;
@@ -35,6 +36,7 @@ export async function kioskManagerProof(
   const scanner = actor.scanner;
   const session = actor.scanningSession;
   const epochs = scanEpochsOf(actor);
+  const now = ctx.clock.now();
   if (
     actor.principal !== 'scanner' ||
     actor.mode !== 'test' ||
@@ -50,6 +52,8 @@ export async function kioskManagerProof(
     scanner.staffPinKind !== 'personal' ||
     !scanner.staffBadgeId ||
     scanner.staffSince === null ||
+    scanner.staffSince > now ||
+    scanner.staffSince + 60_000 <= now ||
     scanner.staffAuthEpoch === null ||
     scanner.staffBadgeCredentialGeneration === null ||
     scanner.staffBadgeLifecycleGeneration === null ||
@@ -85,9 +89,10 @@ export async function kioskManagerProof(
     orgId: actor.orgId,
     mode: actor.mode,
     role: 'manager',
+    expiresAt: device.staffSince + 60_000,
     device,
     checks: [
-      ...scanActorChecks(actor, { now: ctx.clock.now() }),
+      ...scanActorChecks(actor, { now }),
       rowIs(
         'scanners',
         scanner.id,

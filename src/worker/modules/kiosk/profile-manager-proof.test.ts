@@ -56,6 +56,7 @@ it('captures only a named kiosk manager with a personal-PIN badge binding', asyn
     orgId: 'org',
     mode: 'test',
     role: 'manager',
+    expiresAt: 60050,
     device: {
       scannerId: 'kiosk',
       sessionId: 'session',
@@ -72,6 +73,9 @@ it('captures only a named kiosk manager with a personal-PIN badge binding', asyn
 });
 it('refuses public, paused, wrong-role and unqualified staff sessions', async () => {
   for (const mutate of [
+    (a: ScanActor) => {
+      if (a.scanner) a.scanner.staffSince = -60000;
+    },
     (a: ScanActor) => {
       a.terminal = true;
     },
