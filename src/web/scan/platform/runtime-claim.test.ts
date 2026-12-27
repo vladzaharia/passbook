@@ -12,6 +12,7 @@ import { createRuntime, type ScanRuntime } from './runtime.ts';
 const ports = vi.hoisted(() => ({
   camera: { start: vi.fn(), stop: vi.fn(), pause: vi.fn(), resume: vi.fn(), slow: vi.fn() },
   native: {
+    shared: { pending: vi.fn(() => false) },
     start: vi.fn(),
     stop: vi.fn(),
     result: vi.fn(),
@@ -47,6 +48,7 @@ let runtime: ScanRuntime | undefined;
 afterEach(() => {
   runtime?.dispose();
   runtime = undefined;
+  ports.native.shared.pending.mockReturnValue(false);
   vi.clearAllMocks();
   vi.restoreAllMocks();
 });
@@ -89,6 +91,26 @@ describe('runtime input claims', () => {
     release?.();
     r.checkIn(fixtureCard(), 'admit');
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds every door input until the native reader acknowledges a cancelled private capture', async () => {
+    const { runtime: r } = await start();
+    const spy = vi.spyOn(r.store, 'checkIn').mockImplementation(() => undefined);
+    const { release } = claim(r);
+    ports.native.shared.pending.mockReturnValue(true);
+    release?.();
+    expect(r.claims.held()).toBe(false);
+    expect(r.emit({ method: 'wedge', code: 'PBR1G-abc' })).toBeNull();
+    expect(r.emit({ method: 'camera', code: 'PBR1G-abc', format: 'qr' })).toBeNull();
+    expect(ports.native.read?.({ method: 'camera', code: 'PBR1G-abc', format: 'qr' })).toEqual({
+      error: true,
+    });
+    r.checkIn(fixtureCard(), 'admit');
+    expect(spy).not.toHaveBeenCalled();
+    ports.native.shared.pending.mockReturnValue(false);
+    r.checkIn(fixtureCard(), 'admit');
+    expect(spy).toHaveBeenCalledOnce();
+    expect(r.emit({ method: 'wedge', code: 'PBR1G-abc' })).not.toBeNull();
   });
 
   it('dispose resets a held claim', async () => {

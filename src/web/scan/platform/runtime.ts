@@ -147,12 +147,13 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
+  let privateCapture = () => false;
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const rescan = createRescan(() => store.getSnapshot().state.unsure, clock);
   const emit = (read: RawRead) => {
-    if (held || claims.route(read) || idle()) return null;
+    if (held || privateCapture() || claims.route(read) || idle()) return null;
     if (rescan.take(read, bus)) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
@@ -168,7 +169,7 @@ export async function createRuntime(
     session: () => session,
     dispatch: (read) => rescan.stamp(read, bus),
     now: () => clock.now(),
-    held: () => held,
+    held: () => held || privateCapture(),
     claim: (read) => claims.route(read),
     idle: () => Boolean(idle()),
     notice,
@@ -183,6 +184,7 @@ export async function createRuntime(
     readers: readers.native,
   });
   const native = nativeRuntime.native;
+  if (native?.shared) privateCapture = native.shared.pending;
   const stopWedge = createWedgeSource({
     clock,
     fields,
@@ -249,7 +251,7 @@ export async function createRuntime(
     emit,
     /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
     checkIn: (...args: Parameters<typeof store.checkIn>) => {
-      if (!claims.held()) store.checkIn(...args);
+      if (!claims.held() && !privateCapture()) store.checkIn(...args);
     },
     camera,
     tapCamera: tapOnly.tap,
