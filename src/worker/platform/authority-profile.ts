@@ -13,6 +13,7 @@ export interface ProfilePrincipal {
   ownerGeneration: number;
   existingRelationship?: {
     id: string;
+    requestId: string;
     generation: number;
     subjectId: string;
     linkId: string;
@@ -119,6 +120,19 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
     WHERE pass.id = ${b.bind(p.passId)} AND pass.org_id = ${b.bind(p.orgId)} AND pass.mode = ${b.bind(p.mode)}`;
 }
 
+export function profileUpdateAllowed(verb: string, table: string) {
+  return (
+    verb === 'updating' &&
+    [
+      'beneficiary_invites',
+      'person_delegations',
+      'carrier_handoffs',
+      'profile_requests',
+      'profile_checks',
+    ].includes(table)
+  );
+}
+
 /** Constrain every profile write to the authenticated pass and the one account. */
 export function profileBind(
   p: Principal,
@@ -127,14 +141,19 @@ export function profileBind(
   verb: string | null,
 ) {
   if (p.kind !== 'profile') return;
-  if (
-    verb &&
-    !(
-      verb === 'updating' &&
-      ['beneficiary_invites', 'person_delegations', 'carrier_handoffs'].includes(table)
+  if (verb && !profileUpdateAllowed(verb, table)) throw denied();
+  if (p.existingRelationship) {
+    const rel = p.existingRelationship;
+    if (table === 'profile_checks' && named.subject_id === rel.subjectId) return;
+    if (named.pass_id !== p.passId) throw denied();
+    if (table === 'profile_requests' && verb && named.id === rel.requestId) return;
+    if (
+      ['profile_decisions', 'profile_grant_fields'].includes(table) &&
+      named.request_id === rel.requestId
     )
-  )
+      return;
     throw denied();
+  }
   if (
     table === 'carrier_handoffs' &&
     (!verb || named.id !== p.carrier?.handoffId || named.pass_id !== p.passId)
@@ -257,11 +276,14 @@ function relationshipProof(p: ProfilePrincipal, b: Binds): string {
   const table = p.mode === 'live' ? 'people' : 'test_people';
   const key = p.mode === 'live' ? 'person_id' : 'test_person_id';
   return `EXISTS (SELECT 1 FROM profile_relationships r
+     JOIN profile_requests req ON req.relationship_id = r.id AND req.relationship_generation = r.relationship_generation
+       AND req.org_id = r.org_id AND req.mode = r.mode AND req.pass_id = r.pass_id
      JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL
      JOIN credential_subjects s ON s.id = l.subject_id AND s.status = 'active'
      JOIN ${table} person ON person.id = l.${key} AND person.status = 'active'
      WHERE r.org_id = pass.org_id AND r.mode = pass.mode AND r.pass_id = pass.id
        AND r.owner_generation = pass.owner_generation AND r.ended_at IS NULL
+       AND req.id = ${b.bind(rel.requestId)}
        AND r.id = ${b.bind(rel.id)} AND r.relationship_generation = ${b.bind(rel.generation)}
        AND r.subject_id = ${b.bind(rel.subjectId)} AND l.id = ${b.bind(rel.linkId)}
        AND person.id = ${b.bind(rel.profileId)} AND person.user_id = ${b.bind(p.userId)})`;

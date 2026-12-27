@@ -2,7 +2,7 @@
 
 import { exists, type GrantCond } from './authority-cond.ts';
 import type { Principal } from './authority-principal.ts';
-import { profileBind } from './authority-profile.ts';
+import { profileBind, profileUpdateAllowed } from './authority-profile.ts';
 import { type BindExtra, requesterBind, requesterGuard } from './authority-requester.ts';
 import { staffLinkBind, staffLinkGuard } from './authority-staff-link.ts';
 
@@ -11,14 +11,7 @@ export { requesterPassConds, rowOf } from './authority-requester.ts';
 type Lineage = { assert(reason: 'lineage', conds: GrantCond[]): unknown };
 
 export function narrowGuard(p: Principal, verb: string | null, table: string): void {
-  if (
-    p.kind === 'profile' &&
-    verb &&
-    !(
-      verb === 'updating' &&
-      ['beneficiary_invites', 'person_delegations', 'carrier_handoffs'].includes(table)
-    )
-  )
+  if (p.kind === 'profile' && verb && !profileUpdateAllowed(verb, table))
     profileBind(p, table, {}, verb);
   requesterGuard(p, verb, table);
   staffLinkGuard(p, verb, table);
