@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DeskHandoff } from './desk-handoff.tsx';
@@ -30,7 +30,10 @@ const policy = {
 };
 const reply = (value: unknown) =>
   new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 it('requires the displayed terms, confirms the named desk, and asks the beneficiary before reset', async () => {
   const calls: { url: string; body: unknown }[] = [];
   vi.stubGlobal(
@@ -65,7 +68,13 @@ it('requires the displayed terms, confirms the named desk, and asks the benefici
   );
   const user = userEvent.setup();
   render(
-    <DeskHandoff requestId="request" userId="user" current={() => true} noticeDigest="digest" />,
+    <DeskHandoff
+      requestId="request"
+      expectedRevision={2}
+      userId="user"
+      current={() => true}
+      noticeDigest="digest"
+    />,
   );
   await user.type(screen.getByLabelText('Desk code'), locator);
   await user.click(screen.getByRole('button', { name: 'Review desk' }));
@@ -86,7 +95,7 @@ it('requires the displayed terms, confirms the named desk, and asks the benefici
     noticeDigest: 'digest',
   });
 });
-it('does not confirm a desk with different terms', async () => {
+it.each(['terms', 'revision'])('does not confirm a desk with a different %s', async (mismatch) => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
@@ -95,14 +104,20 @@ it('does not confirm a desk with different terms', async () => {
         device: 'Front device',
         site: 'Main site',
         expiresAt: 1800000000000,
-        requestRevision: 2,
-        noticeDigest: 'changed',
+        requestRevision: mismatch === 'revision' ? 3 : 2,
+        noticeDigest: mismatch === 'terms' ? 'changed' : 'digest',
       }),
     ),
   );
   const user = userEvent.setup();
   render(
-    <DeskHandoff requestId="request" userId="user" current={() => true} noticeDigest="digest" />,
+    <DeskHandoff
+      requestId="request"
+      expectedRevision={2}
+      userId="user"
+      current={() => true}
+      noticeDigest="digest"
+    />,
   );
   await user.type(screen.getByLabelText('Desk code'), locator);
   await user.click(screen.getByRole('button', { name: 'Review desk' }));
@@ -128,6 +143,7 @@ it('opens a pending reset only for an explicit owner decision', async () => {
   render(
     <DeskHandoff
       requestId="request"
+      expectedRevision={2}
       userId="user"
       current={() => true}
       noticeDigest="digest"
@@ -141,4 +157,38 @@ it('opens a pending reset only for an explicit owner decision', async () => {
   await user.click(await screen.findByRole('button', { name: 'Allow for this visit' }));
   expect(await screen.findByText('Continue with staff')).toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it('removes a preview at expiry without issuing any authorization', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+  const expiresAt = Date.now() + 30000;
+  const fetcher = vi.fn(async () =>
+    reply({
+      challengeId: 'challenge',
+      device: 'Lobby',
+      site: 'Main site',
+      expiresAt,
+      requestRevision: 2,
+      noticeDigest: 'digest',
+    }),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  render(
+    <DeskHandoff
+      requestId="request"
+      expectedRevision={2}
+      initialLocator={locator}
+      userId="user"
+      current={() => true}
+      noticeDigest="digest"
+    />,
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Review desk' }));
+  });
+  expect(screen.getByRole('button', { name: 'Confirm desk' })).toBeEnabled();
+  act(() => vi.advanceTimersByTime(30000));
+  expect(screen.getByText('Desk request expired.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Confirm desk' })).toBeNull();
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });

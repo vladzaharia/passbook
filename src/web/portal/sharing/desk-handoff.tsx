@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   DeskAuthorizeResultSchema,
   DeskPreviewResultSchema,
@@ -12,6 +12,7 @@ import { Button, FormField, Input, toast } from '../../ui/index.ts';
 type Preview = typeof DeskPreviewResultSchema._output;
 export function DeskHandoff({
   requestId,
+  expectedRevision,
   userId,
   current,
   noticeDigest,
@@ -20,6 +21,7 @@ export function DeskHandoff({
   onUsed,
 }: {
   requestId: string;
+  expectedRevision: number;
   userId: string;
   current: () => boolean;
   noticeDigest: string;
@@ -29,15 +31,37 @@ export function DeskHandoff({
 }) {
   const [locator, setLocator] = useState(initialLocator ?? '');
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [expired, setExpired] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [reset, setReset] = useState<typeof ProfileResetPreviewSchema._output | null>(null);
   const [accepted, setAccepted] = useState(false);
   const resetKey = useRef(crypto.randomUUID());
   const pending = useRef<AbortController | null>(null);
-  useEffect(() => () => pending.current?.abort(), []);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      pending.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    if (!preview) return;
+    const timer = window.setTimeout(
+      () => {
+        setPreview(null);
+        setExpired(true);
+      },
+      Math.max(0, preview.expiresAt - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [preview]);
+  const matches = (value: Preview) =>
+    value.noticeDigest === noticeDigest && value.requestRevision === expectedRevision;
   const path = `/api/v1/me/profile/sharing/${encodeURIComponent(requestId)}`;
   async function review() {
+    if (!mounted.current || !current()) return;
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -52,7 +76,11 @@ export function DeskHandoff({
           signal: controller.signal,
         },
       );
-      if (!controller.signal.aborted && current()) setPreview(result);
+      if (!controller.signal.aborted && current()) {
+        const live = result.expiresAt > Date.now();
+        setExpired(!live);
+        if (live) setPreview(result);
+      }
     } catch (error) {
       if (!controller.signal.aborted && current()) toast.error(error, 'Could not find desk');
     } finally {
@@ -60,13 +88,19 @@ export function DeskHandoff({
     }
   }
   function authorize() {
-    if (!preview || preview.noticeDigest !== noticeDigest) return;
+    if (!preview || !matches(preview)) return;
+    const controller = pending.current;
     void runFresh(
       async () => {
-        if (!current()) return;
+        if (!current() || !controller || controller.signal.aborted) return;
+        if (preview.expiresAt <= Date.now()) {
+          setExpired(true);
+          setPreview(null);
+          return;
+        }
         setBusy(true);
         try {
-          await api.post(
+          const result = await api.post(
             `${path}/desk-authorize`,
             DeskAuthorizeResultSchema,
             {
@@ -75,18 +109,23 @@ export function DeskHandoff({
               expectedRevision: preview.requestRevision,
               noticeDigest: preview.noticeDigest,
             },
-            { headers: { 'x-passbook-account': userId } },
+            { headers: { 'x-passbook-account': userId }, signal: controller.signal },
           );
-          if (current()) {
+          if (!controller.signal.aborted && current()) {
+            if (result.expiresAt !== preview.expiresAt || result.expiresAt <= Date.now()) {
+              setPreview(null);
+              setExpired(true);
+              return;
+            }
             setDone(true);
             onUsed?.();
             setLocator('');
             setPreview(null);
           }
         } catch (error) {
-          if (current()) toast.error(error, 'Could not confirm desk');
+          if (!controller.signal.aborted && current()) toast.error(error, 'Could not confirm desk');
         } finally {
-          if (current()) setBusy(false);
+          if (!controller.signal.aborted && current()) setBusy(false);
         }
       },
       { label: 'Confirm desk' },
@@ -110,7 +149,8 @@ export function DeskHandoff({
     }
   }
   function allowReset() {
-    if (!reset || reset.noticeDigest !== noticeDigest) return;
+    if (!reset || reset.noticeDigest !== noticeDigest || reset.revision !== expectedRevision)
+      return;
     void runFresh(
       async () => {
         if (!current()) return;
@@ -150,10 +190,10 @@ export function DeskHandoff({
             Check for request
           </Button>
         ) : null}
-        {reset && reset.noticeDigest !== noticeDigest ? (
+        {reset && (reset.noticeDigest !== noticeDigest || reset.revision !== expectedRevision) ? (
           <p className="text-sm">Request changed. Close and review again.</p>
         ) : null}
-        {reset && reset.noticeDigest === noticeDigest ? (
+        {reset && reset.noticeDigest === noticeDigest && reset.revision === expectedRevision ? (
           <Button
             size="sm"
             disabled={
@@ -184,18 +224,21 @@ export function DeskHandoff({
             autoComplete="off"
             disabled={busy}
             onChange={(e) => {
+              pending.current?.abort();
               setLocator(e.target.value.trim());
               setPreview(null);
+              setExpired(false);
             }}
           />
         )}
       </FormField>
+      {expired ? <p role="status">Desk request expired.</p> : null}
       {preview ? (
         <>
           <p className="text-sm">
             {preview.site} · {preview.device}
           </p>
-          {preview.noticeDigest === noticeDigest ? (
+          {matches(preview) ? (
             <Button size="sm" disabled={busy} onClick={authorize}>
               Confirm desk
             </Button>
@@ -207,7 +250,7 @@ export function DeskHandoff({
         <Button
           size="sm"
           variant="outline"
-          disabled={busy || locator.length !== 43}
+          disabled={busy || expired || locator.length !== 43}
           onClick={() => void runFresh(review, { label: 'Review desk' })}
         >
           Review desk

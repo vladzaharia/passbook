@@ -30,7 +30,10 @@ export function AccountSharing({ userId }: { userId: string }) {
             aria-expanded={open}
             aria-label={open ? 'Hide pass sharing' : 'Show pass sharing'}
             iconEnd={<Chevron aria-hidden />}
-            onClick={() => set(!open)}
+            onClick={() => {
+              if (open) setEntry(undefined);
+              set(!open);
+            }}
           >
             {open ? 'Hide' : 'Show'}
           </Button>

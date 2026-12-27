@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ProfileDecisionInput } from '@/shared/contracts/profile-decision.ts';
 import type { ProfileSharingItem } from '@/shared/contracts/profile-sharing-inbox.ts';
 import { isApiError } from '../../lib/errors.ts';
@@ -42,6 +43,7 @@ export function Sharing({
   deskLocator?: string | undefined;
   onDeskUsed?: (() => void) | undefined;
 }) {
+  const [confirmedDesk, setConfirmedDesk] = useState<string>();
   const {
     view,
     notice,
@@ -67,6 +69,23 @@ export function Sharing({
       ? notice
       : view.items.find((item) => item.requestId === notice?.requestId);
   if (!view.items.length && passId) return null;
+  // An anonymous Lobby stop closes the attempt without recording a standing refusal.
+  // Only the signed-in beneficiary can present the locator for the selected request.
+  const deskKey =
+    decision && JSON.stringify([decision.requestId, decision.revision, decision.noticeDigest]);
+  const attended = !!(
+    decision &&
+    reviewed &&
+    !reviewed.delegation &&
+    decision.required &&
+    reviewed.required &&
+    (!passId || reviewed.passId === passId) &&
+    (decision.deskRequired ||
+      decision.resetPending ||
+      (['pending', 'upcoming'].includes(decision.state) &&
+        (deskLocator || confirmedDesk === deskKey)))
+  );
+  const canDecide = !!decision && !decision.deskRequired && !decision.resetPending && !attended;
   const act = (operation: ProfileDecisionInput['operation']) => {
     void runFresh(
       async () => {
@@ -142,7 +161,10 @@ export function Sharing({
                     variant="outline"
                     className="min-w-20"
                     disabled={busy}
-                    onClick={() => void open(item.requestId)}
+                    onClick={() => {
+                      setConfirmedDesk(undefined);
+                      void open(item.requestId);
+                    }}
                   >
                     {opening === item.requestId ? 'Loading' : 'Review'}
                   </Button>
@@ -168,7 +190,14 @@ export function Sharing({
               {notice.policy.recipient}
               {decision ? '' : delegated ? ' · Delegated decision' : ' · Read only'}
             </h3>
-            <Button size="sm" variant="ghost" onClick={close}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setConfirmedDesk(undefined);
+                close();
+              }}
+            >
               Close
             </Button>
           </div>
@@ -198,15 +227,11 @@ export function Sharing({
                   passId={reviewed.passId}
                   requestId={decision.requestId}
                   grants={decision.delegations ?? []}
-                  canInvite={
-                    !decision.deskRequired &&
-                    !decision.resetPending &&
-                    ['pending', 'upcoming'].includes(decision.state)
-                  }
+                  canInvite={canDecide && ['pending', 'upcoming'].includes(decision.state)}
                   reload={() => open(decision.requestId)}
                 />
               ) : null}
-              {decision.sample && !decision.deskRequired ? (
+              {decision.sample && !decision.deskRequired && !attended ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span role="status">
                     Test profile · Version {decision.sample.revision}
@@ -226,21 +251,24 @@ export function Sharing({
                   ) : null}
                 </div>
               ) : null}
-              {decision.deskRequired || decision.resetPending ? (
+              {attended ? (
                 <DeskHandoff
-                  key={decision.requestId}
+                  key={deskKey}
                   requestId={decision.requestId}
+                  expectedRevision={decision.revision}
                   userId={userId}
                   current={current}
                   noticeDigest={decision.noticeDigest}
                   initialLocator={deskLocator}
                   resetPending={decision.resetPending}
-                  onUsed={onDeskUsed}
+                  onUsed={() => {
+                    setConfirmedDesk(deskKey ?? undefined);
+                    onDeskUsed?.();
+                  }}
                 />
               ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
-                {!decision.deskRequired &&
-                !decision.resetPending &&
+                {canDecide &&
                 ['upcoming', 'pending', 'declined', 'withdrawn'].includes(decision.state) ? (
                   <Button
                     size="sm"
@@ -258,9 +286,7 @@ export function Sharing({
                     Allow
                   </Button>
                 ) : null}
-                {!decision.deskRequired &&
-                !decision.resetPending &&
-                ['upcoming', 'pending', 'withdrawn'].includes(decision.state) ? (
+                {canDecide && ['upcoming', 'pending', 'withdrawn'].includes(decision.state) ? (
                   <Button
                     size="sm"
                     variant="outline"
