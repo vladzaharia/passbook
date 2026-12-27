@@ -27,7 +27,7 @@ import { useScanThermal } from './platform/use-scan-thermal.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
-import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
+import { deskOf, resultOf, useApprovedBy, verdictKeyOf } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { useLoopTags } from './tag-job/use-loop-tags.ts';
@@ -95,6 +95,7 @@ export function ScanLoop({
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
+  const verdictKey = verdictKeyOf(l);
   const hub = useHub(s.online && s.started);
   const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
@@ -130,7 +131,7 @@ export function ScanLoop({
   const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
-    ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
+    ...{ handheld, phone, result, verdictKey: verdictKey ?? l.s },
   });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
@@ -227,7 +228,7 @@ export function ScanLoop({
       modeToggle={lk.modeToggle}
       card={cardNode}
       tint={tags.tint ?? view.tint}
-      tintKey={result?.requestId}
+      tintKey={verdictKey}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
       thermal={thermal}
       {...(tintDismisses(handheld, result, Boolean(s.overlay || tagCard))

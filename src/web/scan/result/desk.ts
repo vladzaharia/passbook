@@ -43,6 +43,11 @@ export function deskOf(
   };
 }
 
+/** Pipelined results can share a colour and have no request id. Each has its own display time. */
+export function verdictKeyOf(loop: ScanState['loop']) {
+  return loop.s === 'verdict' ? loop.since : undefined;
+}
+
 /** What the result card shows for the loop: a verdict, or the desk's open member as a `ready` outcome. */
 export function resultOf(loop: ScanState['loop'], counts: Counts): ScanOutcome | null {
   if (loop.s === 'verdict') return loop.outcome;

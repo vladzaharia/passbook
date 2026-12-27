@@ -91,11 +91,11 @@
   .scan-tint:not([data-tint="none"]) .scan-frame {
     transition: none;
   }
-  .scan-tint:not([data-tint="none"]) .scan-frame::before {
-    animation: scan-frame-across var(--frame-sweep) linear both;
+  .scan-frame[data-sweep]::before {
+    animation: scan-frame-across var(--frame-sweep) linear;
   }
-  .scan-tint:not([data-tint="none"]) .scan-frame::after {
-    animation: scan-frame-down var(--frame-sweep) linear both;
+  .scan-frame[data-sweep]::after {
+    animation: scan-frame-down var(--frame-sweep) linear;
   }
   @keyframes scan-frame-across {
     from {

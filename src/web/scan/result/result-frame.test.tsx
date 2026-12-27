@@ -14,9 +14,13 @@ describe('ResultFrame', () => {
   it('shows the state colour for the tint, and nothing for none', () => {
     const { container, rerender } = render(<ResultFrame tint="none" />);
     expect(container.firstElementChild).toHaveAttribute('data-tint', 'none');
+    expect(frame(container)).not.toHaveAttribute('data-sweep');
     rerender(<ResultFrame tint="red" />);
     expect(container.firstElementChild).toHaveAttribute('data-tint', 'red');
     expect(frame(container)).toHaveAttribute('data-kind', 'red');
+    expect(frame(container)).toHaveAttribute('data-sweep');
+    rerender(<ResultFrame tint="none" />);
+    expect(frame(container)).not.toHaveAttribute('data-sweep');
   });
 
   it.each(['green', 'amber', 'red', 'slate'] as const)(
