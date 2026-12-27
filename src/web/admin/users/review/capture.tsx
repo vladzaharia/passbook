@@ -1,5 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { trustedWorkerUrl } from '@/web/lib/trusted-worker-url.ts';
 import { Button } from '@/web/ui/index.ts';
+import pdfUrl from './decode.worker.ts?worker&url';
+import passportUrl from './passport.worker.ts?worker&url';
 
 function frame(video: HTMLVideoElement, passport = false) {
   const canvas = document.createElement('canvas');
@@ -30,16 +33,20 @@ function frame(video: HTMLVideoElement, passport = false) {
 }
 
 export function Capture({
+  verify,
   onDate,
   onClose,
   printed,
 }: {
+  verify: () => Promise<boolean>;
   onDate: (date: string) => void;
   onClose: () => void;
   printed?: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const media = useRef<MediaStream | null>(null);
   const worker = useRef<Worker | null>(null);
+  const timeout = useRef<number | undefined>(undefined);
   const waiting = useRef<{ first: ImageData; id: number } | null>(null);
   const [stage, setStage] = useState<'starting' | 'ready' | 'reading' | 'failed'>('starting');
 
@@ -50,10 +57,10 @@ export function Capture({
       waiting.current.first.data.fill(0);
       waiting.current = null;
     }
-    if (typeof MediaStream !== 'undefined' && preview?.srcObject instanceof MediaStream) {
-      for (const track of preview.srcObject.getTracks()) track.stop();
-      preview.srcObject = null;
-    }
+    for (const track of media.current?.getTracks() ?? []) track.stop();
+    media.current = null;
+    if (preview) preview.srcObject = null;
+    window.clearTimeout(timeout.current);
     worker.current?.terminate();
     worker.current = null;
   }, []);
@@ -62,6 +69,11 @@ export function Capture({
     let closed = false;
     async function start() {
       try {
+        const allowed = await verify();
+        if (closed || !allowed || document.hidden) {
+          if (!closed) setStage('failed');
+          return;
+        }
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false,
@@ -70,6 +82,7 @@ export function Capture({
           for (const track of stream.getTracks()) track.stop();
           return;
         }
+        media.current = stream;
         video.current.srcObject = stream;
         await video.current.play();
         if (!closed) setStage('ready');
@@ -85,7 +98,7 @@ export function Capture({
       closed = true;
       stop();
     };
-  }, [stop]);
+  }, [stop, verify]);
 
   function decode(first: ImageData, second?: ImageData) {
     const failed = () => {
@@ -95,10 +108,11 @@ export function Capture({
     try {
       stop();
       setStage('reading');
-      const decoder = printed
-        ? new Worker(new URL('./passport.worker.ts', import.meta.url), { type: 'module' })
-        : new Worker(new URL('./decode.worker.ts', import.meta.url), { type: 'module' });
+      const decoder = new Worker(trustedWorkerUrl(printed ? passportUrl : pdfUrl), {
+        type: 'module',
+      });
       worker.current = decoder;
+      timeout.current = window.setTimeout(failed, 8000);
       decoder.onerror = failed;
       decoder.onmessageerror = failed;
       decoder.onmessage = ({ data }: MessageEvent<string | null>) => {
@@ -137,6 +151,7 @@ export function Capture({
         return failed();
       }
       setStage('reading');
+      timeout.current = window.setTimeout(failed, 3000);
       waiting.current = {
         first: image,
         id: preview.requestVideoFrameCallback(() => {

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/web/lib/api.ts';
 import { installDomShims } from '@/web/lib/test-utils.tsx';
 import { ReviewCard } from './review-card.tsx';
+import { ReviewForm } from './review-form.tsx';
 
 installDomShims();
 const base = '/api/v1/users/profile-corrections';
@@ -35,8 +36,10 @@ describe('private identity review', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }));
     const approve = await screen.findByRole('button', { name: 'Approve' });
     expect(approve).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Open ID scanner' })).toBeEnabled();
     await user.click(screen.getByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Government ID' }));
+    expect(screen.queryByRole('button', { name: /Scan Nebraska/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: '2000-02-29' } });
     fireEvent.change(screen.getByLabelText('Evidence valid until (UTC)'), {
       target: { value: '2030-12-01' },
@@ -65,8 +68,16 @@ describe('private identity review', () => {
   });
 
   it('requires a printed full date before assisted passport capture and clears the checks', async () => {
-    const { user, post } = panel();
-    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const user = userEvent.setup();
+    const post = vi.fn();
+    render(
+      <ReviewForm
+        request={request}
+        userId="holder"
+        verifyCapture={async () => true}
+        submit={post}
+      />,
+    );
     await user.click(await screen.findByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Passport' }));
     const scan = screen.getByRole('button', { name: 'Check US passport with consent' });

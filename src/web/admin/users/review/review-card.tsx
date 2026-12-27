@@ -8,9 +8,9 @@ import {
 } from '@/shared/contracts/person-corrections.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '@/web/lib/api.ts';
 import { Button, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
+import { reviewPath as base, openIdScanner } from './handoff.ts';
 import { ReviewForm } from './review-form.tsx';
 
-const base = '/api/v1/users/profile-corrections';
 const status = {
   unavailable: 'No review assignment',
   eligible: 'Eligible reviewer',
@@ -51,7 +51,7 @@ export function ReviewCard({ userId, adminId }: { userId: string; adminId: strin
         setSubject(null);
         setMessage('Open the case again');
       },
-      Math.max(0, subject.request.reviewUntil - Date.now()),
+      Math.max(0, Math.min(subject.request.expiresAt, subject.request.reviewUntil) - Date.now()),
     );
     return () => window.clearTimeout(timer);
   }, [subject]);
@@ -88,7 +88,14 @@ export function ReviewCard({ userId, adminId }: { userId: string; adminId: strin
         ReviewSubjectSchema,
         options,
       );
-      if (!run.signal.aborted) setSubject(next);
+      if (!run.signal.aborted) {
+        if (
+          next.request &&
+          Math.min(next.request.expiresAt, next.request.reviewUntil) <= Date.now()
+        )
+          setMessage('Open the case again');
+        else setSubject(next);
+      }
     } catch {
       if (!run.signal.aborted) setMessage('Review unavailable. Check the case again.');
     } finally {
@@ -133,11 +140,23 @@ export function ReviewCard({ userId, adminId }: { userId: string; adminId: strin
             </div>
           )}
           {subject.request && (
-            <ReviewForm
-              request={subject.request}
-              userId={userId}
-              submit={(body) => void open(body)}
-            />
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  if (subject.request && !openIdScanner(adminId, userId, subject.request)) {
+                    setMessage('Scanner unavailable. Check the original manually.');
+                  }
+                }}
+              >
+                Open ID scanner
+              </Button>
+              <ReviewForm
+                request={subject.request}
+                userId={userId}
+                submit={(body) => void open(body)}
+              />
+            </>
           )}
         </CardBody>
       )}

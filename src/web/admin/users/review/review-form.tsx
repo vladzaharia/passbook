@@ -19,10 +19,12 @@ export function ReviewForm({
   request,
   userId,
   submit,
+  verifyCapture,
 }: {
   request: NonNullable<ReviewSubject['request']>;
   userId: string;
   submit: (body: CorrectionReview) => void;
+  verifyCapture?: () => Promise<boolean>;
 }) {
   const [source, setSource] = useState('');
   const [date, setDate] = useState('');
@@ -74,9 +76,11 @@ export function ReviewForm({
           />
         )}
       </FormField>
-      {(source === 'government_id' || source === 'passport') &&
+      {verifyCapture &&
+        (source === 'government_id' || source === 'passport') &&
         (camera ? (
           <Capture
+            verify={verifyCapture}
             {...(source === 'passport' ? { printed: date } : {})}
             onClose={() => setCamera(false)}
             onDate={(value) => {
