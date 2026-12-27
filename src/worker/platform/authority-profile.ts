@@ -14,6 +14,9 @@ export interface ProfilePrincipal {
   existingRelationship?: {
     id: string;
     requestId: string;
+    familyId: string;
+    recipientId: string;
+    action: string;
     generation: number;
     subjectId: string;
     linkId: string;
@@ -34,6 +37,12 @@ export interface ProfilePrincipal {
 
 const TABLES = {
   'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
+  'org_mode.profile.decision': [
+    'profile_requests',
+    'profile_checks',
+    'profile_decisions',
+    'profile_grant_fields',
+  ],
   'org_mode.profile.delegate': ['person_delegations'],
   'org_mode.profile.accept_delegation': ['person_delegations'],
   'org_mode.profile.revoke_delegation': ['person_delegations'],
@@ -144,7 +153,14 @@ export function profileBind(
   if (verb && !profileUpdateAllowed(verb, table)) throw denied();
   if (p.existingRelationship) {
     const rel = p.existingRelationship;
-    if (table === 'profile_checks' && named.subject_id === rel.subjectId) return;
+    if (
+      table === 'profile_checks' &&
+      named.subject_id === rel.subjectId &&
+      named.family_id === rel.familyId &&
+      named.recipient_id === rel.recipientId &&
+      named.action === rel.action
+    )
+      return;
     if (named.pass_id !== p.passId) throw denied();
     if (table === 'profile_requests' && verb && named.id === rel.requestId) return;
     if (
@@ -278,6 +294,9 @@ function relationshipProof(p: ProfilePrincipal, b: Binds): string {
   return `EXISTS (SELECT 1 FROM profile_relationships r
      JOIN profile_requests req ON req.relationship_id = r.id AND req.relationship_generation = r.relationship_generation
        AND req.org_id = r.org_id AND req.mode = r.mode AND req.pass_id = r.pass_id
+     JOIN pass_profile_policies policy ON policy.org_id=req.org_id AND policy.mode=req.mode AND policy.pass_id=req.pass_id AND policy.id=req.pass_policy_id
+       AND policy.family_id = ${b.bind(rel.familyId)} AND policy.action = ${b.bind(rel.action)}
+       AND json_extract(policy.terms_json, '$.recipientId') = ${b.bind(rel.recipientId)}
      JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL
      JOIN credential_subjects s ON s.id = l.subject_id AND s.status = 'active'
      JOIN ${table} person ON person.id = l.${key} AND person.status = 'active'

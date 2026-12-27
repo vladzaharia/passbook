@@ -19,4 +19,8 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   carrier_assignments: { org: 'org_id', mode: 'mode' },
   credential_bindings: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_requests: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_checks: { org: 'org_id', mode: 'mode' },
+  profile_decisions: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_grant_fields: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_access_events: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
 };

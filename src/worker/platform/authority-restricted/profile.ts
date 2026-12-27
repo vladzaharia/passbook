@@ -21,7 +21,15 @@ export const profileRestricted: RestrictedEntries = {
     subject_links: ['org_mode.profile.claim'],
     beneficiary_invites: ['org_mode.profile.invite', 'org_mode.profile.claim'],
     profile_relationships: ['org_mode.profile.claim'],
-    profile_requests: ['org_mode.profile.claim', 'org_mode.pass.profile_policy_attach'],
+    profile_checks: ['org_mode.profile.decision'],
+    profile_decisions: ['org_mode.profile.decision'],
+    profile_grant_fields: ['org_mode.profile.decision'],
+    profile_access_events: [],
+    profile_requests: [
+      'org_mode.profile.claim',
+      'org_mode.pass.profile_policy_attach',
+      'org_mode.profile.decision',
+    ],
   },
   insertOnly: {
     shared_sun_media: ['platform.carrier.stock'],
@@ -40,8 +48,14 @@ export const profileRestricted: RestrictedEntries = {
     beneficiary_invites: ['org_mode.profile.invite'],
     profile_relationships: ['org_mode.profile.claim'],
     profile_requests: ['org_mode.profile.claim', 'org_mode.pass.profile_policy_attach'],
+    profile_decisions: ['org_mode.profile.decision'],
+    profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'org_mode.profile.decision': {
+      profile_requests: ['state', 'revision'],
+      profile_checks: ['suppressed', 'revision', 'updated_at'],
+    },
     'platform.carrier.loss': { shared_sun_media: ['state'] },
     'org_mode.carrier.unlink': { shared_sun_handles: ['ended_at'] },
     'org_mode.carrier.claim': { carrier_handoffs: ['used_at'] },
