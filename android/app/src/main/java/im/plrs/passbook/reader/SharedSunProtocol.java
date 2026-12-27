@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import java.util.Base64;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.json.JSONObject;
@@ -25,6 +26,17 @@ final class SharedSunProtocol {
     private static String encoded(JSONObject json, String name, int min, int max) {
         String s = text(json, name, min, max);
         return s != null && ENCODED.matcher(s).matches() ? s : null;
+    }
+
+    private static String canonicalBytes(JSONObject json, String name, int min, int max) {
+        String value = encoded(json, name, min, max);
+        if (value == null) return null;
+        try {
+            byte[] decoded = Base64.getUrlDecoder().decode(value);
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(value) ? value : null;
+        } catch (IllegalArgumentException malformed) {
+            return null;
+        }
     }
 
     private static String uuid(JSONObject json, String key) {
@@ -62,10 +74,10 @@ final class SharedSunProtocol {
         if (input == null || input.length() != 7 || number(input, "version") != 1) return null;
         String reader = text(input, "readerId", 1, 64);
         long generation = number(input, "readerGeneration");
-        String ephemeral = encoded(input, "ephemeral", 87, 87);
-        String iv = encoded(input, "iv", 16, 16);
-        String ciphertext = encoded(input, "ciphertext", 24, 2048);
-        String signature = encoded(input, "signature", 86, 86);
+        String ephemeral = canonicalBytes(input, "ephemeral", 87, 87);
+        String iv = canonicalBytes(input, "iv", 16, 16);
+        String ciphertext = canonicalBytes(input, "ciphertext", 24, 2048);
+        String signature = canonicalBytes(input, "signature", 86, 86);
         if (!binding.readerId().equals(reader) || binding.readerGeneration() != generation
             || ephemeral == null || iv == null || ciphertext == null || signature == null) return null;
         JSONObject sealed = new JSONObject();
