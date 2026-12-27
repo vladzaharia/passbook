@@ -17,7 +17,7 @@ async function currentReceipt(ctx: ServiceContext, row: Receipt) {
     terms.outputs.length !== 1 ||
     terms.outputs[0] !== 'email' ||
     !terms.allowedRequired.includes(false) ||
-    !terms.allowedAskAt.includes('first_scan') ||
+    !terms.allowedAskAt.includes(row.askAt) ||
     row.approvedAt + 1000 * terms.durationSeconds <= ctx.clock.now()
   )
     return false;

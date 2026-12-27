@@ -1,8 +1,8 @@
 ALTER TABLE passes ADD COLUMN profile_first_use INTEGER NOT NULL DEFAULT 0 CHECK(profile_first_use IN (0,1));
 UPDATE passes SET profile_first_use=1 WHERE id IN (
-  SELECT pass_id FROM pass_profile_policies WHERE required=0 AND ask_at='first_scan');
+  SELECT pass_id FROM pass_profile_policies WHERE required=0 AND (ask_at='first_scan' OR json_extract(terms_json,'$.purpose')='visit_receipt'));
 CREATE TRIGGER profile_first_use_pin AFTER INSERT ON pass_profile_policies
-WHEN NEW.required=0 AND NEW.ask_at='first_scan'
+WHEN NEW.required=0 AND (NEW.ask_at='first_scan' OR json_extract(NEW.terms_json,'$.purpose')='visit_receipt')
 BEGIN
   UPDATE passes SET profile_first_use=1 WHERE id=NEW.pass_id AND org_id=NEW.org_id AND mode=NEW.mode
     AND profile_first_use=0;
@@ -10,7 +10,7 @@ END;
 CREATE TRIGGER profile_first_use_fence BEFORE UPDATE OF profile_first_use ON passes
 WHEN NEW.profile_first_use<>OLD.profile_first_use AND (NEW.profile_first_use<>1 OR NOT EXISTS(
   SELECT 1 FROM pass_profile_policies t WHERE t.org_id=OLD.org_id AND t.mode=OLD.mode
-    AND t.pass_id=OLD.id AND t.required=0 AND t.ask_at='first_scan'))
+    AND t.pass_id=OLD.id AND t.required=0 AND (t.ask_at='first_scan' OR json_extract(t.terms_json,'$.purpose')='visit_receipt')))
 BEGIN SELECT RAISE(ABORT,'first use marker is immutable'); END;
 
 CREATE TABLE profile_first_uses (
@@ -79,7 +79,7 @@ BEGIN
     person.recovery_epoch,u.access_revision,t.family_id,json_extract(t.terms_json,'$.recipientId'),
     t.action,d.id,NEW.at
   FROM profile_requests q JOIN pass_profile_policies t ON t.id=q.pass_policy_id AND t.pass_id=q.pass_id
-    AND t.org_id=q.org_id AND t.mode=q.mode AND t.required=0 AND t.ask_at='first_scan' AND t.action=NEW.action_kind
+    AND t.org_id=q.org_id AND t.mode=q.mode AND t.required=0 AND (t.ask_at='first_scan' OR json_extract(t.terms_json,'$.purpose')='visit_receipt') AND t.action=NEW.action_kind
   JOIN profile_sharing_policies policy ON policy.org_id=t.org_id AND policy.mode=t.mode AND policy.policy_id=t.policy_id
     AND policy.version=t.policy_version AND policy.terms_json=t.terms_json AND policy.retired_at IS NULL
   JOIN pass_profile_policy_epochs e ON e.pass_id=q.pass_id
@@ -98,6 +98,8 @@ BEGIN
   WHERE q.org_id=NEW.org_id AND q.mode=NEW.mode AND q.pass_id=NEW.pass_id
     AND q.state IN ('upcoming','approved') AND COALESCE(c.suppressed,0)=0
     AND (q.state='upcoming' OR d.id IS NOT NULL)
+    AND (t.ask_at='first_scan' OR (q.state='approved' AND d.created_at<=NEW.at
+      AND d.created_at+1000*json_extract(t.terms_json,'$.durationSeconds')>NEW.at))
     AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1
     AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
   ON CONFLICT DO NOTHING;

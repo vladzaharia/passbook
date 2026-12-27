@@ -10,15 +10,21 @@ import { handleProfileFirstUse, recoverProfileFirstUse } from './jobs.ts';
 import { profileOwner } from './profile-test-fixtures.ts';
 import { reviewSharingRequest } from './sharing-inbox.ts';
 
-async function setup() {
-  const f = await fixture(false, false, {
-    purpose: 'visit_receipt',
-    channel: 'email_delivery',
-    outputs: ['email'],
-    assurance: 'endpoint',
-    allowedAskAt: ['first_scan'],
-    allowedRequired: [false],
-  });
+async function setup(askAt: 'first_scan' | 'when_added' = 'first_scan') {
+  const f = await fixture(
+    false,
+    false,
+    {
+      purpose: 'visit_receipt',
+      channel: 'email_delivery',
+      outputs: ['email'],
+      assurance: 'endpoint',
+      allowedAskAt: [askAt],
+      allowedRequired: [false],
+    },
+    undefined,
+    { askAt },
+  );
   const { kit, scanner, body, pass, db, request } = f;
   const job = createJobContext(kit.env, 'profile.first_use', { clock: kit.clock });
   const deliver = () =>
@@ -42,6 +48,43 @@ async function setup() {
 }
 
 describe('an optional first-use receipt', () => {
+  it('delivers an at-addition opt-in once on the first eligible visit, without a new offer', async () => {
+    const f = await setup('when_added');
+    expect(
+      await first(f.db, 'SELECT state FROM profile_requests WHERE id=?', [f.request.id]),
+    ).toEqual({ state: 'pending' });
+    await f.decide('accept');
+    await f.deliver();
+    expect(await f.receipt()).toBeNull();
+    const scan = await f.scan();
+    expect(scan.kind).toBe('ok');
+    expect(scan).not.toHaveProperty('receiptOffer');
+    expect(await f.offer()).toEqual({ scan_id: scan.scanId, decision_id: expect.any(String) });
+    await Promise.all([f.deliver(), f.deliver()]);
+    expect(await f.receipt()).toEqual({ scan_id: scan.scanId, status: 'captured' });
+    await recoverProfileFirstUse(f.job);
+    expect(await f.receipt()).toEqual({ scan_id: scan.scanId, status: 'captured' });
+  });
+
+  it.each(['pending', 'declined', 'withdrawn', 'expired'] as const)(
+    'does not release a receipt at addition while %s',
+    async (state) => {
+      const f = await setup('when_added');
+      if (state === 'declined') await f.decide('decline');
+      if (state === 'withdrawn' || state === 'expired') await f.decide('accept');
+      const scan = await f.scan();
+      expect(scan.kind).toBe('ok');
+      expect(scan).not.toHaveProperty('receiptOffer');
+      if (state === 'withdrawn') await f.decide('withdraw');
+      if (state === 'expired') f.kit.clock.advance(3600_000);
+      if (state === 'pending') await f.decide('accept');
+      await f.deliver();
+      await recoverProfileFirstUse(f.job);
+      expect(await f.receipt()).toBeNull();
+      if (state === 'pending' || state === 'declined') expect(await f.offer()).toBeNull();
+    },
+  );
+
   it('opens one offer at the winning action and records one synthetic delivery after approval', async () => {
     const f = await setup();
     expect(await f.offer()).toBeNull();

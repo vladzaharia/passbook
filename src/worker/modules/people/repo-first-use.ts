@@ -36,7 +36,7 @@ const eligible = `FROM profile_first_uses mark
   JOIN profile_requests req ON req.id=mark.request_id AND req.pass_id=p.id
   JOIN pass_profile_policy_epochs epoch ON epoch.pass_id=p.id AND epoch.epoch=mark.policy_epoch
   JOIN pass_profile_policies pin ON pin.id=req.pass_policy_id AND pin.pass_id=p.id AND pin.required=0
-    AND pin.ask_at='first_scan' AND pin.family_id=mark.family_id AND pin.action=mark.action
+    AND pin.ask_at IN ('first_scan','when_added') AND pin.family_id=mark.family_id AND pin.action=mark.action
     AND json_extract(pin.terms_json,'$.recipientId')=mark.recipient_id
   JOIN profile_sharing_policies policy ON policy.policy_id=pin.policy_id AND policy.version=pin.policy_version
     AND policy.org_id=pin.org_id AND policy.mode=pin.mode AND policy.terms_json=pin.terms_json AND policy.retired_at IS NULL
@@ -55,6 +55,7 @@ const current = `${eligible}
     AND field.assurance='endpoint'
   WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
     AND (d.delegation_id IS NULL OR (${delegatedUntilSql})>?)
+    AND (pin.ask_at='first_scan' OR (mark.decision_id=d.id AND d.created_at<=mark.committed_at))
     AND req.state='approved' AND d.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
     ${stillCurrent}`;
 
@@ -72,7 +73,7 @@ export function receiptOfferRead(
     WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
       AND scan.id=? AND scan.scanner_id=? AND scan.session_id=? AND scan.actor_type='scanner'
       AND scan.approved_by IS NULL AND scan.override_of IS NULL AND (scan.via IS NULL OR scan.via='kiosk_scan')
-      AND mark.decision_id IS NULL AND req.state='pending'
+      AND pin.ask_at='first_scan' AND mark.decision_id IS NULL AND req.state='pending'
       AND req.relationship_id=r.id AND req.relationship_generation=r.relationship_generation
       AND mark.committed_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
       AND json_extract(pin.terms_json,'$.purpose')='visit_receipt'

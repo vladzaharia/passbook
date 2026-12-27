@@ -13,9 +13,12 @@ export async function fixture(
   staffed = false,
   termsOverride: Record<string, unknown> = {},
   existingOwner?: Awaited<ReturnType<typeof profileOwner>>,
-  options?: Parameters<typeof setupScanKit>[0] & { withRental?: boolean },
+  options?: Parameters<typeof setupScanKit>[0] & {
+    withRental?: boolean;
+    askAt?: 'when_added' | 'first_scan';
+  },
 ) {
-  const { withRental, ...args } = options ?? {};
+  const { withRental, askAt, ...args } = options ?? {};
   const kit = await setupScanKit(args);
   const rental = {
     id: 'take',
@@ -70,7 +73,7 @@ export async function fixture(
       policy.policyId,
       policy.familyId,
       required,
-      policy.purpose === 'visit_receipt' ? 'first_scan' : 'when_added',
+      askAt ?? (policy.purpose === 'visit_receipt' ? 'first_scan' : 'when_added'),
       terms,
       ctx.clock.now(),
     ],
