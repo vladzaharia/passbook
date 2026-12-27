@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LIVE_CODE_ANCHORS } from '@/passkit/art/placement.ts';
 import { ScanDisplayDocSchema } from '@/passkit/template/scan-display/schema.ts';
+import { PassCheckSchema } from '@/shared/contracts/profile-sharing.ts';
 import { ROLLING_INTERVALS } from '@/shared/rolling-code.ts';
 
 const ScanActionKindSchema = z.enum(['check_in', 'add', 'take', 'set', 'use_up']);
@@ -52,6 +53,10 @@ const AccessGrantSchema = z.strictObject({
 const PlanKind = z.enum(['always', 'timed', 'guest']);
 
 export const ScanSchemas = {
+  'profile-checks': z.strictObject({
+    op: z.literal('profile-checks'),
+    checks: z.array(PassCheckSchema).max(16),
+  }),
   'scan-lookup': z.strictObject({ op: z.literal('scan-lookup'), input: z.string() }),
   'scan-rolling': z.strictObject({
     op: z.literal('scan-rolling'),

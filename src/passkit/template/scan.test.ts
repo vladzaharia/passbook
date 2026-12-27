@@ -429,3 +429,13 @@ describe('scan.acceptedCodes', () => {
       expect(only({ ...act({}), acceptedCodes })).toEqual(['error:SCAN_ACCEPTED_CODES']);
   });
 });
+
+it('validates independent detail sharing references and allows existing passes without them', () => {
+  const check = { policyId: 'p', policyVersion: 1, required: false, askAt: 'first_scan' };
+  expect(only({ actions: [CHECK_IN] })).toEqual([]);
+  expect(only({ actions: [CHECK_IN], profileChecks: [check] })).toEqual([]);
+  expect(only({ actions: [CHECK_IN], profileChecks: [check, check] })).toContain(
+    'error:SCAN_PROFILE_CHECKS',
+  );
+  expect(only({ actions: [CHECK_IN], profileChecks: null })).toContain('error:SCAN_PROFILE_CHECKS');
+});

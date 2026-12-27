@@ -2,6 +2,7 @@ import type { LiveCodeAnchor } from '@/passkit/art/placement.ts';
 import type { BrandPartName } from '@/passkit/template/brand.ts';
 import type { BackBlock, SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PassStyle } from '@/passkit/types.ts';
+import type { PassCheck } from '@/shared/contracts/profile-sharing.ts';
 import type { AccessOp } from '@/shared/designer-ops/apply-access.ts';
 import type { CounterOp } from '@/shared/designer-ops/apply-counters.ts';
 import type { BarcodeSettings, ListKey } from '@/shared/designer-ops/apply-more.ts';
@@ -43,6 +44,7 @@ export type Op =
   | { op: 'display'; part: 'title' | 'subtitle'; expr: string }
   | { op: 'barcode'; settings: BarcodeSettings }
   | { op: 'scan-lookup'; input: string }
+  | { op: 'profile-checks'; checks: PassCheck[] }
   /** Sets the rolling code interval in seconds; null turns rolling off. */
   | { op: 'scan-rolling'; interval: RollingInterval | null }
   /** Moves the LiveCode lockup on poster art; the compositor's refusals leave the template as it is. */

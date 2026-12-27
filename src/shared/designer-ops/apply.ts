@@ -41,6 +41,7 @@ import {
   setStyle,
   setTarget,
 } from '@/shared/designer-ops/apply-pass.ts';
+import { setProfileChecks } from '@/shared/designer-ops/apply-profile-checks.ts';
 import { applyActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
 import { applyScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
 import { setLookupInput } from '@/shared/designer-ops/apply-scan-lookup.ts';
@@ -151,6 +152,8 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
       return setDisplay(doc, o.part, o.expr);
     case 'barcode':
       return setBarcode(doc, o.settings);
+    case 'profile-checks':
+      return setProfileChecks(doc, o.checks);
     case 'scan-lookup':
       return setLookupInput(doc, o.input);
     case 'live-code':
