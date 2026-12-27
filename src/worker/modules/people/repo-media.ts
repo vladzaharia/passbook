@@ -1,5 +1,5 @@
 import type { SessionAuth } from '../../platform/auth.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ProfileAccess, profileGuard } from './repo-access.ts';
 
@@ -83,12 +83,24 @@ export async function stageUpload(
   return result.changes === 1;
 }
 
-export function abandonUpload(db: D1Database, personId: string, id: string) {
-  return run(
-    db,
-    `UPDATE person_media SET state='superseded' WHERE person_id=? AND id=? AND state IN ('writing','staged')`,
-    [personId, id],
-  );
+export function abandonUpload(ctx: ServiceContext, personId: string, id: string, key: string) {
+  const db = ctx.env.DB;
+  return batch(db, [
+    stmt(
+      db,
+      `UPDATE person_media SET state='superseded' WHERE person_id=? AND id=? AND state IN ('writing','staged')`,
+      [personId, id],
+    ),
+    // The lease may already have been erased and swept while R2 was writing.
+    // A lost activation response must never schedule a current or historical image for deletion.
+    stmt(
+      db,
+      `INSERT INTO person_media_gc(object_key,remove_after)
+       SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM person_media WHERE object_key=?)
+       ON CONFLICT(object_key) DO UPDATE SET remove_after=max(person_media_gc.remove_after+1,excluded.remove_after)`,
+      [key, ctx.clock.now(), key],
+    ),
+  ]);
 }
 
 export function visibleObject(
@@ -114,17 +126,18 @@ export async function expiredPortraits(db: D1Database, now: number) {
        AND expires_at<=? ORDER BY expires_at LIMIT 64)`,
     [now],
   );
-  return all<{ key: string }>(
+  return all<{ key: string; removeAfter: number }>(
     db,
-    'SELECT object_key AS key FROM person_media_gc WHERE remove_after<=? ORDER BY remove_after LIMIT 64',
+    'SELECT object_key AS key,remove_after AS removeAfter FROM person_media_gc WHERE remove_after<=? ORDER BY remove_after LIMIT 64',
     [now],
   );
 }
 
-export function confirmCleanup(db: D1Database, keys: string[]) {
+export function confirmCleanup(db: D1Database, due: { key: string; removeAfter: number }[]) {
   return run(
     db,
-    'DELETE FROM person_media_gc WHERE object_key IN (SELECT value FROM json_each(?))',
-    [JSON.stringify(keys)],
+    `DELETE FROM person_media_gc WHERE (object_key,remove_after) IN (
+      SELECT json_extract(value,'$.key'),json_extract(value,'$.removeAfter') FROM json_each(?))`,
+    [JSON.stringify(due)],
   );
 }

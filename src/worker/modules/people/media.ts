@@ -107,7 +107,7 @@ export async function uploadPortrait(
     return await savePortrait(ctx, session, profile, id, sealed.reference);
   } catch (error) {
     // A lost commit response may hide a successful activation. Cleanup only touches unfinished leases.
-    await abandonUpload(ctx.env.DB, profile.id, id);
+    await abandonUpload(ctx, profile.id, id, lease.key);
     if (classifyD1Error(error, { triggers: true })?.detail === 'portrait lease changed')
       throw profileChanged();
     throw error;
@@ -169,5 +169,5 @@ export async function sweepPortraits(ctx: ServiceContext) {
   if (!due.length) return;
   const keys = due.map((item) => item.key);
   await ctx.env.BUCKET.delete(keys);
-  await confirmCleanup(ctx.env.DB, keys);
+  await confirmCleanup(ctx.env.DB, due);
 }

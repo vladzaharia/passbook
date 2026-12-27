@@ -21,6 +21,7 @@ import {
   uploadPortrait,
 } from './media.ts';
 import { profileOwner } from './profile-test-fixtures.ts';
+import { confirmCleanup, expiredPortraits } from './repo-media.ts';
 
 let ctx: ServiceContext;
 const png = makePng(20, 20);
@@ -130,65 +131,76 @@ describe('private portrait leases', () => {
     ).toBeNull();
   });
 
-  it('retains a deletion task for an upload completing after account erasure', async () => {
-    const { principal, etag } = await account();
-    const lease = await beginPortrait(ctx, principal, etag);
-    const object = await first<{ key: string }>(
-      ctx.env.DB,
-      'SELECT object_key AS key FROM person_media WHERE id=?',
-      [lease.id],
-    );
-    if (!object) throw new Error('Missing portrait lease.');
-    const erased = {
-      ...ctx,
-      env: {
-        ...ctx.env,
-        IMAGES: binding(async () => {
-          await updateProfilePrivacy(
-            ctx,
-            principal,
-            { expectedUserId: principal.userId, status: 'erased' },
-            etag,
-          );
-        }),
-      },
-    };
-    await expect(uploadPortrait(erased, principal, lease.id, etag, image)).rejects.toMatchObject({
-      status: 412,
-    });
-    await expect(readPortrait(ctx, principal, lease.id)).rejects.toMatchObject({ status: 403 });
-    expect(
-      await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
-        object.key,
-      ]),
-    ).toEqual({ object_key: object.key });
-    const later = { ...ctx, clock: { now: () => lease.expiresAt } };
-    const failing = {
-      ...later,
-      env: {
-        ...ctx.env,
-        BUCKET: {
-          delete: async () => {
-            throw new Error('Interrupted deletion');
-          },
-        } as unknown as R2Bucket,
-      },
-    };
-    await expect(sweepPortraits(failing)).rejects.toThrow('Interrupted deletion');
-    expect(
-      await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
-        object.key,
-      ]),
-    ).toEqual({ object_key: object.key });
-    await sweepPortraits(later);
-    await sweepPortraits(later);
-    expect(await ctx.env.BUCKET.get(object.key)).toBeNull();
-    expect(
-      await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
-        object.key,
-      ]),
-    ).toBeNull();
-  });
+  it.each(['queued', 'deleting', 'deleted'] as const)(
+    'retains a deletion task for an upload completing after account erasure (%s)',
+    async (cleanup) => {
+      const { principal, etag } = await account();
+      const lease = await beginPortrait(ctx, principal, etag);
+      const object = await first<{ key: string }>(
+        ctx.env.DB,
+        'SELECT object_key AS key FROM person_media WHERE id=?',
+        [lease.id],
+      );
+      if (!object) throw new Error('Missing portrait lease.');
+      const later = { ...ctx, clock: { now: () => lease.expiresAt + 1 } };
+      let pending: Awaited<ReturnType<typeof expiredPortraits>> = [];
+      const erased = {
+        ...ctx,
+        env: {
+          ...ctx.env,
+          IMAGES: binding(async () => {
+            await updateProfilePrivacy(
+              ctx,
+              principal,
+              { expectedUserId: principal.userId, status: 'erased' },
+              etag,
+            );
+            if (cleanup !== 'queued') {
+              pending = await expiredPortraits(ctx.env.DB, lease.expiresAt);
+              await ctx.env.BUCKET.delete(pending.map((row) => row.key));
+              if (cleanup === 'deleted') await confirmCleanup(ctx.env.DB, pending);
+            }
+          }),
+        },
+      };
+      await expect(uploadPortrait(erased, principal, lease.id, etag, image)).rejects.toMatchObject({
+        status: 412,
+      });
+      if (cleanup === 'deleting') await confirmCleanup(ctx.env.DB, pending);
+      expect(await ctx.env.BUCKET.get(object.key)).not.toBeNull();
+      await expect(readPortrait(ctx, principal, lease.id)).rejects.toMatchObject({ status: 403 });
+      expect(
+        await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
+          object.key,
+        ]),
+      ).toEqual({ object_key: object.key });
+      const failing = {
+        ...later,
+        env: {
+          ...ctx.env,
+          BUCKET: {
+            delete: async () => {
+              throw new Error('Interrupted deletion');
+            },
+          } as unknown as R2Bucket,
+        },
+      };
+      await expect(sweepPortraits(failing)).rejects.toThrow('Interrupted deletion');
+      expect(
+        await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
+          object.key,
+        ]),
+      ).toEqual({ object_key: object.key });
+      await sweepPortraits(later);
+      await sweepPortraits(later);
+      expect(await ctx.env.BUCKET.get(object.key)).toBeNull();
+      expect(
+        await first(ctx.env.DB, 'SELECT object_key FROM person_media_gc WHERE object_key=?', [
+          object.key,
+        ]),
+      ).toBeNull();
+    },
+  );
 
   it('requires a fresh same-account session and rechecks at activation', async () => {
     const { principal, etag } = await account();
