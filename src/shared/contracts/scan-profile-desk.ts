@@ -145,3 +145,5 @@ export const DeskResetOutcomeResultSchema = z.discriminatedUnion('step', [
   z.strictObject({ step: z.literal('desk') }),
 ]);
 export type DeskResetOutcome = z.infer<typeof DeskResetOutcomeSchema>;
+
+export const DeskResetCancelSchema = z.strictObject({ invitationId: IdSchema });

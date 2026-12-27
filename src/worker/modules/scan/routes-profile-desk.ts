@@ -9,6 +9,7 @@ import {
   DeskOpenSchema,
   DeskReceiptResultSchema,
   DeskReceiptSchema,
+  DeskResetCancelSchema,
   DeskResetOutcomeResultSchema,
   DeskResetOutcomeSchema,
   DeskResetViewSchema,
@@ -25,6 +26,7 @@ import { readDeskReceipt } from '../people/desk-receipt.ts';
 import { resolveDeskCase } from '../people/desk-resolve.ts';
 import { scanActorOf } from './guard.ts';
 import { openResetView, recordResetOutcome } from './profile-reset.ts';
+import { cancelReset } from './profile-reset-cancel.ts';
 
 export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter>) {
   register(
@@ -152,6 +154,23 @@ export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter
       c.header('cache-control', 'private, no-store');
       return c.json(
         await recordResetOutcome(serviceContext(c), scanActorOf(c), c.req.valid('json')),
+      );
+    },
+  );
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-desk/reset-cancel',
+      summary: 'Cancel a fresh desk request',
+      body: DeskResetCancelSchema,
+      response: DeskChallengeCancelledSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(
+        await cancelReset(serviceContext(c), scanActorOf(c), c.req.valid('json').invitationId),
       );
     },
   );

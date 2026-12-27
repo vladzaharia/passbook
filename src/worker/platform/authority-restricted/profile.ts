@@ -11,6 +11,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_reset',
       'org_mode.profile.reset_decision',
       'org_mode.scan.check_in',
+      'org_mode.scan.profile_reset_cancel',
     ],
     profile_reset_approvals: ['org_mode.profile.reset_decision'],
     profile_reset_fields: ['org_mode.profile.reset_decision'],
@@ -192,6 +193,7 @@ export const profileRestricted: RestrictedEntries = {
     profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'org_mode.scan.profile_reset_cancel': { profile_reset_invitations: ['state'] },
     'org_mode.scan.profile_reset_outcome': {
       profile_reset_views: ['outcome', 'outcome_key', 'recorded_at'],
     },
