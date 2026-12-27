@@ -1,9 +1,11 @@
 import type { NfcReaderRole, NfcReaderSettings } from '../../../../shared/contracts/nfc-reader.ts';
 import { readerMayRead } from '../../../../shared/contracts/nfc-reader.ts';
 import type { ReaderErrorCode, ReaderState } from '../../../../shared/contracts/reader-bridge.ts';
+import { canReadRecord } from '../../../../shared/contracts/tag-record-capture.ts';
 import type { ClockPort } from '../../machine/ports.ts';
 import type { InputSource, RawRead } from '../types.ts';
 import type { CardSession } from './card-link.ts';
+import type { CaptureOptions } from './read-e105.ts';
 import { readTag } from './read-tag.ts';
 import { ReaderError } from './reader-error.ts';
 
@@ -22,6 +24,8 @@ export interface ReaderSourceDeps {
   role: NfcReaderRole;
   /** The device's reader setting, read per card. */
   settings: () => Pick<NfcReaderSettings, 'use'>;
+  /** Set only by an issuer-approved offline policy. No E105 probes on ordinary reads. */
+  e105?: () => CaptureOptions['e105'];
   /** A failed read, by code: the hardware pill shows it. Nothing is emitted for it. */
   onError?: (code: ReaderErrorCode, slot: ReaderSlot) => void;
 }
@@ -76,7 +80,16 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
       const out = emit;
       const read = { cancelled: false };
       pending = read;
-      void readTag(card)
+      const reader = slot.state();
+      const features = reader.recordReads ?? [];
+      const e105 = deps.e105?.();
+      if (e105 && (!canReadRecord(features, 'e105') || reader.transport !== 'usb')) {
+        pending = null;
+        card.done();
+        deps.onError?.('READER_UNSUPPORTED', slot);
+        return;
+      }
+      void readTag(card, { type2: canReadRecord(features, 'type2'), ...(e105 ? { e105 } : {}) })
         .then((tag) => {
           if (read.cancelled) return;
           const uid = tag.uid?.toLowerCase();
