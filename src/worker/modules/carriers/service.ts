@@ -13,6 +13,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { commissionStock, issueAnonymous, saveHandoff } from './repo.ts';
 import { claimRegistered } from './repo-assignment.ts';
 import { beneficiaryPasses, changeCard, holderControl, listHolderCards } from './repo-holder.ts';
+import { availableStock } from './repo-stock.ts';
 
 function authorize(authority: TenantPassWrite) {
   if (
@@ -21,6 +22,21 @@ function authorize(authority: TenantPassWrite) {
     authority.capability !== 'passes:operate'
   )
     throw new ForbiddenError();
+}
+
+export async function stock(
+  ctx: ServiceContext,
+  authority: TenantPassWrite,
+  passId: string,
+  cursor?: string,
+) {
+  if (
+    authority.kind !== 'session' ||
+    authority.mode !== 'test' ||
+    authority.capability !== 'org:manage'
+  )
+    throw new ForbiddenError();
+  return availableStock(ctx, authority, passId, cursor);
 }
 
 export async function commission(

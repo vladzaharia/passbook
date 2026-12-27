@@ -18,6 +18,30 @@ export const CommissionedSchema = z.strictObject({
   generation: z.number().int().nonnegative(),
   state: z.enum(['commissioned', 'quarantined']),
 });
+export const CarrierStockQuerySchema = z.strictObject({ cursor: IdSchema.optional() });
+export const CarrierStockSchema = z.strictObject({
+  cards: z
+    .array(
+      z.strictObject({
+        carrierId: IdSchema,
+        expectedGeneration: Target.expectedGeneration,
+        profile: z.enum(['basic', 'sun']),
+        hint: z.string().regex(/^[0-9A-F]{4}$/),
+        label: z.string().max(40).nullable(),
+      }),
+    )
+    .max(40),
+  nextCursor: IdSchema.nullable(),
+  beneficiaries: z.array(
+    z.strictObject({
+      relationshipId: IdSchema,
+      slot: z.string().min(1).max(64),
+    }),
+  ),
+  anonymous: z.boolean(),
+});
+export type CarrierStock = z.infer<typeof CarrierStockSchema>;
+
 export const HandoffSchema = z.strictObject({ ...Target, relationshipId: IdSchema });
 export const HandoffResultSchema = z.strictObject({ handoff: Token, expiresAt: TimestampSchema });
 export const IssueSchema = z.strictObject({

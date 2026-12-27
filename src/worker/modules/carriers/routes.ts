@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   AssignedCarrierSchema,
+  CarrierStockQuerySchema,
+  CarrierStockSchema,
   CommissionedSchema,
   CommissionSchema,
   HandoffResultSchema,
@@ -12,13 +14,32 @@ import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { actingIn, CONSOLE, orgNotFound } from '../nfc/route-access.ts';
 import type { C } from '../passes/http.ts';
-import { commission, handoff, issue } from './service.ts';
+import { commission, handoff, issue, stock } from './service.ts';
 
 const params = z.object({ orgId: IdSchema });
 const auth = { ...CONSOLE, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 const operator = (c: C, orgId: string) => actingIn(c, orgId, 'passes:operate', orgNotFound);
 
 export function registerCarrierRoutes(routes: ReturnType<typeof createRouter>) {
+  register(
+    routes,
+    'nfc-tags',
+    {
+      method: 'get',
+      path: '/orgs/{orgId}/carriers/stock/{passId}',
+      auth,
+      params: params.extend({ passId: IdSchema }),
+      query: CarrierStockQuerySchema,
+      summary: 'List available Test cards for one pass',
+      response: CarrierStockSchema,
+    },
+    async (c) => {
+      const { orgId, passId } = c.req.valid('param');
+      const { ctx, authority } = await actingIn(c, orgId, 'org:manage', orgNotFound);
+      c.header('cache-control', 'private, no-store');
+      return c.json(await stock(ctx, authority, passId, c.req.valid('query').cursor));
+    },
+  );
   register(
     routes,
     'nfc-tags',

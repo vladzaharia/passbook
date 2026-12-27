@@ -365,6 +365,7 @@ describe('step-up route inventory', () => {
         "GET /api/v1/me/profile/history",
         "GET /api/v1/me/profile/photos",
         "GET /api/v1/me/profile/photos/:id",
+        "GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId",
         "GET /api/v1/platform/billing/linkage",
         "GET /api/v1/platform/billing/quotes",
         "GET /api/v1/platform/billing/quotes/:id",
