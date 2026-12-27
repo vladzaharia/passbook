@@ -7,6 +7,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { kioskAdmissionChecks } from '../kiosk/repo-profile-admit.ts';
 import { cardReview } from '../people/card-outcome.ts';
 import { profileEnabledForScanner } from '../people/profile-rollout.ts';
+import { stopCaseOf } from '../people/repo-profile-stop.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalChecks, declined } from './profile-approval.ts';
@@ -15,7 +16,7 @@ import { bindDeskAdmission } from './profile-desk-admission.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { prepareResetReview } from './profile-reset.ts';
 import { hasCardReview } from './repo-card-admission.ts';
-import { attemptOf, reviewOf } from './repo-profile-checks.ts';
+import { attemptOf, currentReview, reviewOf } from './repo-profile-checks.ts';
 import { viewerReceipt } from './repo-profile-outcome.ts';
 import { matchedReset, resetReview } from './repo-profile-reset.ts';
 import { deskSkipCheck, deskSkipOf } from './repo-profile-skip.ts';
@@ -98,6 +99,10 @@ export async function authorizeProfileAdmission(
     const now = ctx.clock.now();
     const digest = await profileActorDigest(actor);
     const row = await reviewOf(ctx.env.DB, actor, skip.passId);
+    const stop =
+      kiosk?.handoff.attempt.state === 'closed'
+        ? await stopCaseOf(ctx.env.DB, actor, skip.caseId, now)
+        : null;
     if (
       !row ||
       (kiosk && (skip.caseId !== kiosk.caseId || skip.actionId !== req.actionId)) ||
@@ -112,14 +117,30 @@ export async function authorizeProfileAdmission(
       skip.relationshipId !== row.relationshipId ||
       skip.relationshipGeneration !== row.relationshipGeneration ||
       skip.policyEpoch !== row.policyEpoch ||
-      skip.checkRevision !== row.checkRevision ||
+      skip.checkRevision !== (row.checkRevision ?? 0) ||
       skip.requestRevision !== row.requestRevision ||
-      row.suppressed !== 1
+      (kiosk?.handoff.attempt.state === 'closed'
+        ? !stop ||
+          row.suppressed === 1 ||
+          stop.attemptId !== kiosk.handoff.attempt.id ||
+          stop.guestDigest !== kiosk.handoff.attempt.guestDigest ||
+          stop.passId !== row.passId ||
+          stop.requestId !== row.requestId ||
+          stop.requestRevision !== row.requestRevision ||
+          stop.actionId !== req.actionId ||
+          stop.operationKey !== req.idempotencyKey
+        : row.suppressed !== 1)
     )
       throw declined();
     const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
     if (!policy.deskSkip?.allowed || skip.expiresAt > policy.deskSkip.notAfter) throw declined();
-    req.profileAdmission = { passId: row.passId, checks: [deskSkipCheck(row, skip, now)] };
+    req.profileAdmission = {
+      passId: row.passId,
+      checks: [
+        deskSkipCheck(row, skip, now, stop ?? undefined),
+        ...(stop ? [currentReview(row)] : []),
+      ],
+    };
     req.onWinTables = ['profile_check_exceptions'];
     req.onWin = (g, _scanId, won) => {
       g.update('profile_check_exceptions', {

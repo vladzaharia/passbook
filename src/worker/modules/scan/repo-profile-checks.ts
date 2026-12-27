@@ -1,6 +1,6 @@
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { all, first, type SqlValue } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { delegatedUntilSql } from '../people/repo-delegation-sql.ts';
 import type { ScanActor } from './actor.ts';
@@ -144,8 +144,8 @@ export const reviewScope = scope
   .replace('p.org_id=? AND p.mode=?', 'p.org_id={org} AND p.mode={mode}');
 
 export function currentReview(row: Review) {
-  const params: SqlValue[] = [
-    row.passId,
+  // The complete review shares one bounded statement with the guest, manager and card checks.
+  const snapshot = [
     row.policyEpoch,
     row.requestId,
     row.requestRevision,
@@ -170,13 +170,13 @@ export function currentReview(row: Review) {
   return tenantCheck(
     'lineage',
     `EXISTS (SELECT 1 ${reviewScope}
-    AND (e.epoch, req.id, req.revision, req.state, r.id, r.relationship_generation,
+    AND json_array(e.epoch, req.id, req.revision, req.state, r.id, r.relationship_generation,
       p.owner_generation, p.credential_generation, p.lifecycle_generation, r.subject_id,
       COALESCE(d.check_revision,c.revision), CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END,
       d.id, person.profile_revision, person.recovery_epoch, u.id, u.access_revision,
       person.id, l.id, pin.terms_json)
-      IS (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))`,
-    params,
+      = ?)`,
+    [row.passId, JSON.stringify(snapshot)],
   );
 }
 

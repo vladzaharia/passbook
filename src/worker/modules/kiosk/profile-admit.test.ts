@@ -15,7 +15,7 @@ const count = (f: Review) =>
     [f.operationKey, f.passId],
   );
 
-it.each(['skip', 'save', 'view'] as const)(
+it.each(['skip', 'save', 'view', 'anonymous'] as const)(
   'admits a kiosk guest once with the original operation after %s, including a lost response',
   async (action) => {
     const f = await kioskDeskScenario(action);
@@ -32,6 +32,20 @@ it.each(['skip', 'save', 'view'] as const)(
       expect(await result.json()).toEqual({ screen: 'welcome', card: { band: 'in' } });
     }
     expect(await count(f)).toEqual({ n: 1 });
+    if (action === 'anonymous') {
+      expect(
+        await first(f.db, 'SELECT count(*) AS n FROM profile_grant_fields WHERE pass_id=?', [
+          f.passId,
+        ]),
+      ).toEqual({ n: 0 });
+      expect(
+        await first(
+          f.db,
+          'SELECT count(*) AS n FROM profile_checks WHERE suppressed=1 AND subject_id=(SELECT subject_id FROM profile_relationships WHERE pass_id=?)',
+          [f.passId],
+        ),
+      ).toEqual({ n: 0 });
+    }
     const admission = await first(
       f.db,
       `SELECT s.via,s.direction,s.method,s.action_kind FROM scans s
@@ -48,10 +62,16 @@ it.each(['skip', 'save', 'view'] as const)(
   },
 );
 
-it.each(['expired', 'signed_out', 'card_replaced', 'missing_tap'] as const)(
+it.each(['expired', 'signed_out', 'card_replaced', 'missing_tap', 'changed_request'] as const)(
   'rejects a %s manager continuation without writing an admission',
   async (scenario) => {
-    const f = await kioskDeskScenario(scenario === 'missing_tap' ? 'save' : 'skip');
+    const f = await kioskDeskScenario(
+      scenario === 'missing_tap' ? 'save' : scenario === 'changed_request' ? 'anonymous' : 'skip',
+    );
+    if (scenario === 'changed_request')
+      await run(f.db, 'UPDATE profile_requests SET revision=revision+1 WHERE pass_id=?', [
+        f.passId,
+      ]);
     if (scenario === 'expired') f.kit.clock.advance(60_001);
     if (scenario === 'signed_out')
       await run(
