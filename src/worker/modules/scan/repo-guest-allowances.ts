@@ -10,7 +10,7 @@ import { scanRead, scanReadAuthority } from './repo-read-authority.ts';
 
 export type GuestManager = Extract<EventAuthority, { kind: 'session' }>;
 
-const permissions = (authority: GuestManager) => [
+export const guestPermissions = (authority: GuestManager) => [
   ...capabilityChecks({ ...authority, capability: 'passes:read' }),
   ...capabilityChecks({ ...authority, capability: 'passes:operate' }),
 ];
@@ -22,7 +22,10 @@ export async function allowanceRows(
   filter: { after?: string | undefined; passId?: string },
 ) {
   const now = ctx.clock.now();
-  const auth = scanReadAuthority(authority.actor, { now, extraChecks: permissions(authority) });
+  const auth = scanReadAuthority(authority.actor, {
+    now,
+    extraChecks: guestPermissions(authority),
+  });
   const scope = await scanRead(
     ctx.env.DB,
     auth,
@@ -85,7 +88,7 @@ export function createAllowance(
     event.orgId,
     [
       eventEpoch(event.id, event.configEpoch),
-      ...permissions(authority),
+      ...guestPermissions(authority),
       tenantCheck(
         'lineage',
         `EXISTS(SELECT 1 FROM admission_scopes scope

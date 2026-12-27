@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
@@ -124,13 +124,33 @@ export async function partyFixture(fromConsole = false, lists = false) {
   const preview = await previewAdmission(ctx, member.principal, selection);
   const invite = async (slot: 1 | 2 = 1) => {
     const { member: guest, ticket: paid, user: holder } = await admitMember();
-    const reservation = ctx.ids.id();
-    await run(
-      db,
-      `INSERT INTO ticket_reservations(id,org_id,mode,scope_id,pass_id,order_ref,unit_no,state)
-    VALUES(?,?,'test',?,?,?,1,'held')`,
-      [reservation, kit.org.id, event.id, paid.id, ctx.ids.id()],
+    const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
+    const path = `${ORIGIN}/api/v1/scan-events/${event.id}/guest-tickets`;
+    const headers = { ...kit.fake.admin({ mode: 'test' }), 'content-type': 'application/json' };
+    const list = await app.request(path, { headers }, kit.env);
+    expect(list.status, await list.clone().text()).toBe(200);
+    const { eventRevision } = await list.json<{ eventRevision: number }>();
+    const issued = await app.request(
+      path,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          passId: paid.id,
+          ownerGeneration: paid.ownerGeneration,
+          eventRevision,
+        }),
+      },
+      kit.env,
     );
+    expect(issued.status, await issued.clone().text()).toBe(200);
+    const row = await first<{ id: string }>(
+      db,
+      'SELECT id FROM ticket_reservations WHERE scope_id=? AND pass_id=?',
+      [event.id, paid.id],
+    );
+    if (!row) throw new Error('Missing Test guest ticket');
+    const reservation = row.id;
     const { scopeId, scannerId, sessionId, operationKey } = selection;
     const invitation = await inviteGuest(ctx, member.principal, {
       scopeId,

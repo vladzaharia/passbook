@@ -27,6 +27,7 @@ import {
 import { AddToSessionDialog } from './events/add-to-session-dialog.tsx';
 import { EventDialog } from './events/event-dialog.tsx';
 import { GuestAllowances } from './events/guest-allowances.tsx';
+import { GuestTickets } from './events/guest-tickets.tsx';
 import { useOrgTemplates } from './scanner-api.ts';
 import { useScanningSessions } from './sessions/api.ts';
 import { SessionStatePill } from './sessions/session-state.tsx';
@@ -228,7 +229,10 @@ function EventDetail({
             event.reentry &&
             membership?.capabilities.includes('passes:operate') &&
             membership.capabilities.includes('passes:read') ? (
-              <GuestAllowances eventId={eventId} />
+              <>
+                <GuestAllowances eventId={eventId} />
+                <GuestTickets eventId={eventId} />
+              </>
             ) : null}
             <Card>
               <div className="flex flex-col gap-4 p-5">

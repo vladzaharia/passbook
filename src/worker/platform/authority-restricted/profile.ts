@@ -96,7 +96,7 @@ export const profileRestricted: RestrictedEntries = {
     admission_unit_debits: ['org_mode.scan.check_in'],
     admission_units: ['org_mode.scan.check_in'],
     admission_visits: ['org_mode.scan.check_in'],
-    ticket_reservations: [],
+    ticket_reservations: ['org_mode.scan.event.guest_ticket'],
     event_seats: [],
     scan_presentations: [
       'org_mode.scan.card_save',
@@ -223,6 +223,7 @@ export const profileRestricted: RestrictedEntries = {
     admission_scopes: ['org_mode.scan.event.create'],
     membership_admission_rules: ['org_mode.scan.event.guests'],
     membership_allowances: ['org_mode.scan.event.guests'],
+    ticket_reservations: ['org_mode.scan.event.guest_ticket'],
     scan_presentations: ['org_mode.scan.presentation'],
     profile_review_attempts: ['org_mode.scan.profile_check'],
     shared_sun_claims: ['platform.carrier.prepare_claim'],

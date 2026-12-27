@@ -589,7 +589,8 @@ describe('the corpus: every table with a template column is covered', () => {
     passage_lanes: 'one named scanner installation',
     admission_allocations: 'one screened unit delegated to a single device',
     admission_units: 'occurrence-wide admission evidence',
-    ticket_reservations: 'one ticket may only claim its assigned event and seat',
+    ticket_reservations:
+      'only a Test console manager may assign one ticket to an eligible event pass',
     beneficiary_invites: 'only a personal profile grant may issue or redeem an invitation',
     profile_relationships: 'only a personal profile grant may link a beneficiary',
     person_delegations: 'private delegation for an exact beneficiary and request',

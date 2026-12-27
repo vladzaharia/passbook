@@ -11,12 +11,7 @@ import { allowanceRows, createAllowance, type GuestManager } from './repo-guest-
 const changed = () =>
   new ConflictError('Reload the event and choose a membership again.', 'SCAN_EVENT_CHANGED');
 
-async function current(
-  ctx: ServiceContext,
-  authority: GuestManager,
-  id: string,
-  filter: { after?: string | undefined; passId?: string },
-) {
+export async function guestEvent(ctx: ServiceContext, authority: GuestManager, id: string) {
   if (
     authority.mode !== 'test' ||
     authority.capability !== 'scanning:manage' ||
@@ -24,7 +19,16 @@ async function current(
     !authority.roles.some((r) => rolesGranting('passes:operate').includes(r))
   )
     throw new ForbiddenError();
-  const event = await loadManageEvent(ctx, id, authority.userId, authority);
+  return loadManageEvent(ctx, id, authority.userId, authority);
+}
+
+async function current(
+  ctx: ServiceContext,
+  authority: GuestManager,
+  id: string,
+  filter: { after?: string | undefined; passId?: string },
+) {
+  const event = await guestEvent(ctx, authority, id);
   const snapshot = await allowanceRows(ctx, authority, event, filter);
   const rows = (snapshot?.rows ?? [])
     .slice(0, 30)

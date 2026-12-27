@@ -5,12 +5,19 @@ import {
   GuestAllowanceRequestSchema,
   GuestAllowanceSchema,
 } from '../../../shared/contracts/scan-guest-allowances.ts';
+import {
+  GuestTicketPageSchema,
+  GuestTicketQuerySchema,
+  GuestTicketRequestSchema,
+  GuestTicketSchema,
+} from '../../../shared/contracts/scan-guest-tickets.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { captureEventAuthority, eventTarget } from './events.ts';
 import { assignGuestAllowance, guestAllowancePage } from './guest-allowances.ts';
+import { assignGuestTicket, guestTicketPage } from './guest-tickets.ts';
 
 async function manager(c: C, id: string) {
   const ctx = serviceContext(c);
@@ -29,6 +36,40 @@ async function manager(c: C, id: string) {
 }
 
 export function registerGuestAllowances(routes: ReturnType<typeof createRouter>, tag: string) {
+  register(
+    routes,
+    tag,
+    {
+      method: 'get',
+      path: '/{id}/guest-tickets',
+      summary: 'List passes available for a Test guest ticket',
+      params: IdParamSchema,
+      query: GuestTicketQuerySchema,
+      response: GuestTicketPageSchema,
+    },
+    async (c) => {
+      const id = c.req.valid('param').id;
+      const { ctx, authority } = await manager(c, id);
+      return c.json(await guestTicketPage(ctx, authority, id, c.req.valid('query').cursor));
+    },
+  );
+  register(
+    routes,
+    tag,
+    {
+      method: 'post',
+      path: '/{id}/guest-tickets',
+      summary: 'Assign a Test guest ticket for one event',
+      params: IdParamSchema,
+      body: GuestTicketRequestSchema,
+      response: GuestTicketSchema,
+    },
+    async (c) => {
+      const id = c.req.valid('param').id;
+      const { ctx, authority } = await manager(c, id);
+      return c.json(await assignGuestTicket(ctx, authority, id, c.req.valid('json')));
+    },
+  );
   register(
     routes,
     tag,
