@@ -42,8 +42,9 @@ enum BridgeFactory {
                                           isBusy: { [weak scan, weak hardware] in (scan?.isBusy ?? false) || (hardware?.tagReading ?? false) }))
         router.register(TagWriteHandler(machine: tagMachine, isAvailable: { CoreNFCTagSession.available }))
         let shared = SharedCaptureHandler(emitter: context.emitter, clock: clock, trust: sharedTrust, reader: sharedReader,
-                                          surface: { [weak context] in
-            SharedCapturePaths.surface(recorded: context?.mainDocumentPath, current: context?.webView?.url)
+                                          surface: { [weak context, weak router] in
+            guard router?.profile().locks == false else { return nil }
+            return SharedCapturePaths.surface(recorded: context?.mainDocumentPath, current: context?.webView?.url)
         }, busy: { [weak scan, weak hardware] in
             (scan?.isBusy ?? true) || (hardware?.tagReading ?? true) || (hardware?.readingNFC ?? true)
         }, onActive: { [weak hardware, weak scan] active in

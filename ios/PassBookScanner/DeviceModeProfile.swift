@@ -39,7 +39,7 @@ struct DeviceModeProfile: Equatable {
     static let lockedAllowedOps: Set<String> = [
         "hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped", "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode",
         "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
-        "readerArm:read", "tagSession:read", "tagSessionEnd", "brightness", "sharedSunCapture", "sharedSunCancel"
+        "readerArm:read", "tagSession:read", "tagSessionEnd", "brightness"
     ]
 
     private static let locked = DeviceModeProfile(lock: .enter, awake: .always, bars: .hidden, secondaries: .off,
@@ -67,7 +67,6 @@ struct DeviceModeProfile: Equatable {
         // The backlight is page-owned only on the locking types; staff types refuse it although `ops` is any.
         if op == "brightness", !locks { return false }
         guard case .list(let allowed) = ops else { return true }
-        if op == "sharedSunCapture" || op == "sharedSunCancel" { return allowed.contains(op) }
         let raw = body["intent"]
         if raw != nil, !(raw is String) { return false }
         let intent = raw as? String

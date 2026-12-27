@@ -127,10 +127,12 @@ final class SharedCaptureContractTests: XCTestCase {
         XCTAssertEqual((emitter.events.last?["capabilities"] as? [String: String])?.count, 0)
     }
 
-    func testKioskAllowsOnlyTheDedicatedCaptureOps() {
-        let kiosk = DeviceModeProfile.profile(for: .kiosk)
-        XCTAssertTrue(kiosk.allows(op: "sharedSunCapture", body: ["intent": [:]]))
-        XCTAssertTrue(kiosk.allows(op: "sharedSunCancel", body: [:]))
-        XCTAssertFalse(kiosk.allows(op: "unrelated", body: ["intent": [:]]))
+    func testPrivateCaptureIsUnavailableOnLockedDisplays() {
+        for type in DeviceType.allCases {
+            let profile = DeviceModeProfile.profile(for: type)
+            let staff = type == .scanner || type == .operator
+            XCTAssertEqual(profile.allows(op: "sharedSunCapture", body: ["intent": [:]]), staff, type.rawValue)
+            XCTAssertEqual(profile.allows(op: "sharedSunCancel", body: [:]), staff, type.rawValue)
+        }
     }
 }
