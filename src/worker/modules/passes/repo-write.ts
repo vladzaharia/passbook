@@ -3,7 +3,7 @@ import { isJobContext, type ServiceContext } from '../../platform/service-contex
 import { orgLocalMonth } from '../usage/org-month.ts';
 import { createGrant, createRefusal } from './create-grant.ts';
 import { addCreateStatements } from './create-records.ts';
-import { validProfilePins } from './profile-policies.ts';
+import { allowsProfileIssuance, validProfilePins } from './profile-policies.ts';
 import { starterFits } from './repo-bulk-principal.ts';
 import { overageRefusal } from './repo-create-checks.ts';
 import { validPassReleaseSnapshot } from './repo-release.ts';
@@ -31,6 +31,7 @@ export async function insertPass(
       execution.kind !== 'kiosk')
   )
     return false;
+  if (!allowsProfileIssuance(row.profilePolicies ?? [], execution)) return false;
   if ((row.source === 'kiosk') !== (execution.kind === 'kiosk')) return false;
   if (
     execution.kind === 'kiosk' &&

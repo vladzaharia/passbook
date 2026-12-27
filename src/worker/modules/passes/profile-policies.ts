@@ -9,6 +9,7 @@ import {
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readProfilePolicy } from '../templates/repo-profile-policies.ts';
+import type { PassIssuanceExecution } from './create-types.ts';
 
 export interface IssuedProfilePolicy {
   id: string;
@@ -93,4 +94,16 @@ export function validProfilePins(pins: IssuedProfilePolicy[]): boolean {
     families.add(family);
   }
   return pins.length <= 16;
+}
+
+/** An unknown automated source cannot establish what was disclosed before an external sale. */
+export function allowsProfileIssuance(
+  pins: readonly Pick<IssuedProfilePolicy, 'required'>[],
+  execution: PassIssuanceExecution,
+): boolean {
+  return (
+    !pins.some((pin) => pin.required) ||
+    execution.kind === 'join' ||
+    (execution.kind === 'tenant' && execution.authority.kind === 'session')
+  );
 }
