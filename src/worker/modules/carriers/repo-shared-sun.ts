@@ -164,7 +164,7 @@ export async function markLost(ctx: ServiceContext, admin: SessionAuth, mediaId:
   const g = issuerGrant(ctx, admin, 'loss', mediaId, ['shared_sun_media']);
   g.update('shared_sun_media', {
     where: { id: mediaId },
-    set: { state: 'lost' },
+    set: { state: 'lost', lost_at: ctx.clock.now() },
     require: 'one',
     returning: ['id'],
   });

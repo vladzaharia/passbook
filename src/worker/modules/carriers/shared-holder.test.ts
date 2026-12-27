@@ -3,6 +3,7 @@ import { HolderActionSchema, HolderCardsSchema } from '../../../shared/contracts
 import { first, run } from '../../platform/db.ts';
 import { startScanCredentialTransfer } from '../scan/test-kit.ts';
 import { cards, controlCard } from './service.ts';
+import { loseSharedStock } from './shared-sun.ts';
 import { sharedFixture } from './verify-presentation-test-fixtures.ts';
 
 async function attached() {
@@ -32,7 +33,7 @@ it('shows distinct pass-local links and unlinks only this pass with no issuer id
   expect(f.firstCard).toEqual({
     bindingId: expect.any(String),
     linkedAt: expect.any(Number),
-    usable: true,
+    usable: false,
   });
   expect(f.firstCard.bindingId).not.toBe(f.other.bindingId);
   const receipt = await f.pair.finish();
@@ -54,6 +55,12 @@ it('shows distinct pass-local links and unlinks only this pass with no issuer id
 
 it('allows the assigned account to stop the whole card when reader keys are unavailable', async () => {
   const f = await attached();
+  f.ctx.env.CARRIER_VERIFIER = {
+    reserve: async () => {
+      throw new Error('No reads during card management.');
+    },
+  };
+  expect((await f.read(f.one)).sharedCard).toMatchObject({ usable: true });
   await run(
     f.db,
     'UPDATE nfc_tag_keysets SET disabled_at=? WHERE id=(SELECT keyset_id FROM shared_sun_targets WHERE media_id=?)',
@@ -100,4 +107,19 @@ it('does not grant card controls during a pending transfer', async () => {
   await expect(f.read(f.one)).rejects.toThrow();
   await expect(f.change(f.one, { ...f.input, operation: 'shared_lost' })).rejects.toThrow();
   expect((await f.read(f.two)).sharedCard).toEqual(f.other);
+});
+it('issuer-reported loss releases every current link so the relationships accept replacements', async () => {
+  const f = await attached();
+  const at = f.ctx.clock.now();
+  await loseSharedStock(f.ctx, f.admin, f.mediaId);
+  expect(
+    await first(
+      f.db,
+      'SELECT count(*) AS n FROM shared_sun_handles WHERE id IN (?,?) AND ended_at=?',
+      [f.firstCard.bindingId, f.other.bindingId, at],
+    ),
+  ).toEqual({ n: 2 });
+  expect((await f.read(f.one)).sharedCard).toBeUndefined();
+  expect((await f.read(f.two)).sharedCard).toBeUndefined();
+  await expect(f.pair.finish()).rejects.toThrow();
 });

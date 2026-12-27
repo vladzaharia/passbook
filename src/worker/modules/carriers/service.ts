@@ -93,8 +93,10 @@ export function guestCardPasses(ctx: ServiceContext, session: SessionAuth) {
   return beneficiaryPasses(ctx, session);
 }
 
-export function cards(ctx: ServiceContext, session: SessionAuth, passId: string) {
-  return listHolderCards(ctx, session, passId);
+export async function cards(ctx: ServiceContext, session: SessionAuth, passId: string) {
+  const view = await listHolderCards(ctx, session, passId);
+  if (view.sharedCard && !ctx.env.CARRIER_VERIFIER?.reserve) view.sharedCard.usable = false;
+  return view;
 }
 export async function controlCard(
   ctx: ServiceContext,

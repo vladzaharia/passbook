@@ -44,7 +44,7 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   },
   shared_sun_targets: { org: null, platform: { rows: true, columns: [] } },
   shared_sun_verdicts: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  shared_sun_media: { org: null, platform: { rows: true, columns: ['state'] } },
+  shared_sun_media: { org: null, platform: { rows: true, columns: ['state', 'lost_at'] } },
   shared_sun_assignments: { org: null, platform: { rows: true, columns: [] } },
   shared_sun_components: { org: null, platform: { rows: true, columns: [] } },
   shared_sun_handles: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

@@ -115,7 +115,7 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
   'platform.carrier.activate_claim': {
     shared_sun_claims: ['state', 'assignment_id', 'handle_id'],
   },
-  'platform.carrier.loss': { shared_sun_media: ['state'] },
+  'platform.carrier.loss': { shared_sun_media: ['state', 'lost_at'] },
   'org_mode.carrier.unlink': { shared_sun_handles: ['ended_at'] },
   'org_mode.carrier.claim': { carrier_handoffs: ['used_at'] },
   'org_mode.profile.accept_delegation': {

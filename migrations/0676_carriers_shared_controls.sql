@@ -45,14 +45,26 @@ BEGIN
   UPDATE shared_sun_handles SET ended_at=NEW.created_at WHERE id=NEW.binding_id AND ended_at IS NULL;
 END;
 
+ALTER TABLE shared_sun_media ADD COLUMN lost_at INTEGER
+  CHECK(lost_at IS NULL OR (state='lost' AND lost_at>=created_at));
+
+CREATE TRIGGER shared_sun_loss_time BEFORE UPDATE OF state ON shared_sun_media
+WHEN NEW.state='lost' AND OLD.state='assigned' AND NEW.lost_at IS NULL
+BEGIN SELECT RAISE(ABORT,'invalid issuer transition'); END;
+
 -- Only the assigned account may report the physical card lost. End each link so a replacement can be claimed.
 CREATE TRIGGER shared_sun_holder_loss AFTER INSERT ON shared_sun_holder_actions
 WHEN NEW.operation='shared_lost'
 BEGIN
-  UPDATE shared_sun_media SET state='lost' WHERE id=(
+  UPDATE shared_sun_media SET state='lost',lost_at=NEW.created_at WHERE id=(
     SELECT a.media_id FROM shared_sun_assignments a JOIN shared_sun_components c ON c.assignment_id=a.id
     WHERE c.handle_id=NEW.binding_id) AND state='assigned';
-  UPDATE shared_sun_handles SET ended_at=max(created_at,NEW.created_at) WHERE ended_at IS NULL AND id IN (
-    SELECT handle_id FROM shared_sun_components WHERE assignment_id=(
-      SELECT assignment_id FROM shared_sun_components WHERE handle_id=NEW.binding_id));
+END;
+
+CREATE TRIGGER shared_sun_close_lost_links AFTER UPDATE OF state ON shared_sun_media
+WHEN NEW.state='lost' AND OLD.state='assigned'
+BEGIN
+  UPDATE shared_sun_handles SET ended_at=max(created_at,NEW.lost_at) WHERE ended_at IS NULL AND id IN (
+    SELECT c.handle_id FROM shared_sun_components c JOIN shared_sun_assignments a ON a.id=c.assignment_id
+    WHERE a.media_id=NEW.id);
 END;
