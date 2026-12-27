@@ -1,0 +1,26 @@
+import { z } from 'zod';
+import { PlainLineSchema } from './common.ts';
+
+export const ProfileSetupSchema = z.strictObject({
+  state: z.literal('setup'),
+  signInUrl: z.literal('/auth/oidc/start?next=/account'),
+});
+
+export const ProfileETagSchema = z.string().regex(/^"[A-Za-z0-9_-]{43}"$/);
+export const PreferredNameSchema = PlainLineSchema(80);
+export const PersonalProfileSchema = z.strictObject({
+  state: z.literal('ready'),
+  etag: ProfileETagSchema,
+  fields: z.strictObject({ preferredName: PreferredNameSchema.nullable() }),
+});
+export const MyProfileSchema = z.discriminatedUnion('state', [
+  ProfileSetupSchema,
+  PersonalProfileSchema,
+]);
+export const EditProfileSchema = z.strictObject({
+  preferredName: PreferredNameSchema.nullable(),
+});
+export const SavedProfileSchema = z.strictObject({ etag: ProfileETagSchema });
+export type EditProfile = z.infer<typeof EditProfileSchema>;
+export type MyProfile = z.infer<typeof MyProfileSchema>;
+export type PersonalProfile = z.infer<typeof PersonalProfileSchema>;
