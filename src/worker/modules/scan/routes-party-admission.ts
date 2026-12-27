@@ -7,8 +7,10 @@ import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
 import { admitParty, reviewParty } from './party-admission.ts';
+import { registerGuestVisitRoutes } from './routes-guest-visit.ts';
 
 export function registerPartyRoutes(routes: ReturnType<typeof createRouter>) {
+  registerGuestVisitRoutes(routes);
   register(
     routes,
     'scan',

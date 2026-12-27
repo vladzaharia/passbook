@@ -11,6 +11,7 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   profile_override_handoffs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_override_approvals: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   admission_preselections: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  admission_guest_movements: { org: 'org_id', mode: 'mode' },
   admission_parties: { org: 'org_id', mode: 'mode' },
   admission_party_lines: { org: 'org_id', mode: 'mode' },
   passage_lanes: { org: 'org_id', mode: 'mode' },
