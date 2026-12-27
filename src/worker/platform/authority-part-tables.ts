@@ -78,6 +78,8 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'people_reconciliation',
   'person_fields',
   'person_field_versions',
+  'person_media',
+  'person_media_gc',
   'profile_writes',
   'platform_invitation_setups',
   'platform_invitations',

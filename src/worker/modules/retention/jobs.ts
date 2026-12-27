@@ -1,5 +1,6 @@
 import type { JobOf } from '../../jobs/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { sweepPortraits } from '../people/media.ts';
 import { sendShortenNotice } from './notify.ts';
 import { anchorMac } from './receipts.ts';
 import { chainsWithOld, trimChain, trimTarget } from './repo-receipts.ts';
@@ -28,6 +29,7 @@ export async function dailyReceipts(ctx: ServiceContext): Promise<void> {
 
 /** Daily hook `photos.retention`: photos of voided, removed or expired passes past the photos class days, held ones kept. */
 export async function dailyPhotos(ctx: ServiceContext): Promise<void> {
+  await sweepPortraits(ctx);
   ctx.log.info('photos.retention', { ...(await sweepClass(ctx, 'photos')) });
 }
 

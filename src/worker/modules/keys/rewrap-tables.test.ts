@@ -150,6 +150,7 @@ const SITES: Record<
   'modules/join/links.ts': { calls: { issueToken: 2 }, tables: ['join_link_seals'] },
   'modules/join/repo-links.ts': { calls: { sealPart: 2 }, tables: ['join_link_seals'] },
   'modules/identities/pending-key.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
+  'modules/people/media.ts': { calls: { encryptSecret: 1 }, tables: ['person_field_versions'] },
   'modules/people/service.ts': { calls: { encryptSecret: 1 }, tables: ['person_field_versions'] },
   'modules/auth/native-service.ts': { calls: { encryptSecret: 1 }, tables: ['auth_native_flows'] },
   'modules/identities/push-key-service.ts': { calls: { encryptSecret: 1 }, tables: ['apns_keys'] },
