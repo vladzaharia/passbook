@@ -111,15 +111,33 @@ describe('private shared SUN verifier', () => {
   it('consumes a shared verdict with the winning protected admission and never reuses the reader envelope', async () => {
     const f = await sharedFixture();
     await f.register();
-    const { a } = await f.assign();
-    const { tenant: t } = a;
+    const { a, b } = await f.assign();
+    for (const candidate of [a, b]) {
+      const { kit, scanner } = candidate.tenant;
+      expect(
+        (await kit.post(scanner.headers, '/presentations/shared', candidate.input)).status,
+      ).toBe(409);
+    }
+    const raced = await Promise.allSettled([a.verify(), b.verify()]);
+    expect(raced.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    const winner = raced[0]?.status === 'fulfilled' ? a : b;
+    const other = winner === a ? b : a;
+    const { tenant: t } = winner;
     const { kit, scanner } = t;
-    const reserve = () => kit.post(scanner.headers, '/presentations/shared', a.input);
-    expect((await reserve()).status).toBe(409);
-    kit.env.CARRIER_VERIFIER = { reserve: (input) => verifyRpc(t.ctx, a.verifier, input) };
-    const result = await reserve();
-    expect(result.status).toBe(200);
-    const receipt = await result.json<{ presentation: string }>();
+    kit.env.CARRIER_VERIFIER = { reserve: (input) => verifyRpc(t.ctx, winner.verifier, input) };
+    const recovered = await kit.post(scanner.headers, '/presentations/status', {
+      idempotencyKey: t.body.idempotencyKey,
+    });
+    expect(recovered.status).toBe(200);
+    const receipt = await recovered.json<{ presentation: string }>();
+    await expect(
+      winner.verify({ ...winner.input, intent: { ...winner.input.intent, actionId: 'different' } }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(
+      await first(f.db, 'SELECT pass_id FROM shared_sun_active_handles WHERE pass_id=?', [
+        other.tenant.pass.id,
+      ]),
+    ).toEqual({ pass_id: other.tenant.pass.id });
     expect(
       await (
         await kit.post(scanner.headers, '/presentations/status', {
@@ -143,8 +161,16 @@ describe('private shared SUN verifier', () => {
       });
     const admitted = await redeem();
     expect(admitted.status).toBe(200);
-    const won = await admitted.json<{ scanId: string }>();
+    const retry = await redeem();
+    const won = await retry.json<{ scanId: string }>();
+    expect(won).toMatchObject({ replay: true, kind: 'ok' });
     expect(await (await redeem()).json()).toMatchObject({ scanId: won.scanId, replay: true });
+    expect(
+      await first(f.db, 'SELECT count(*) AS n FROM scans WHERE pass_id IN (?,?)', [
+        t.pass.id,
+        other.tenant.pass.id,
+      ]),
+    ).toEqual({ n: 1 });
     expect(
       await first(f.db, 'SELECT state FROM shared_sun_verdicts WHERE pass_id=?', [t.pass.id]),
     ).toEqual({ state: 'used' });

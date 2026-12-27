@@ -197,6 +197,38 @@ describe('exclusive Test SUN authority', () => {
     await expect(f.delegate(3)).rejects.toThrow();
     expect(await returnSun(ctx, admin, await freezeSun(ctx, admin, verifier, next.id))).toBe(7);
   });
+  it('rejects a restarted stale consumer during the next live generation', async () => {
+    const f = await specimen();
+    const original = await f.delegate();
+    await localTap(f.verifier, original, await f.read(4), 'before-restart');
+    const closing = await freezeSun(f.ctx, f.admin, f.verifier, original.id);
+    await expect(f.delegate(2)).rejects.toThrow();
+    await expect(
+      returnSun(f.ctx, f.admin, { ...closing, signature: '0'.repeat(128) }),
+    ).rejects.toThrow();
+    await expect(f.delegate(2)).rejects.toThrow();
+    expect(await returnSun(f.ctx, f.admin, closing)).toBe(4);
+    const current = await f.delegate(2);
+    const restarted = { ...f.verifier };
+    await expect(localTap(restarted, original, await f.read(5), 'stale')).rejects.toThrow();
+    await expect(
+      localTap(
+        restarted,
+        { ...current, generation: original.generation },
+        await f.read(5),
+        'old-generation',
+      ),
+    ).rejects.toThrow();
+    expect(await localTap(restarted, current, await f.read(5), 'fresh')).toEqual({
+      generation: 2,
+      sequence: 1,
+    });
+    expect(await f.stored()).toBeNull();
+    expect(
+      await returnSun(f.ctx, f.admin, await freezeSun(f.ctx, f.admin, restarted, current.id)),
+    ).toBe(5);
+  });
+
   it('rejects a shared stock reference, an unexpected verifier and a copy with a different UID', async () => {
     const f = await specimen();
     const lease = await f.delegate();

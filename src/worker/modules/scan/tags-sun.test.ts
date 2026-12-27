@@ -149,6 +149,27 @@ describe('a SUN read at the door', () => {
     expect(await resolve(desk, tag)).toMatchObject({ kind: 'ready' });
   });
 
+  it('keeps interrupted and downgraded secure observations off the independent code path', async () => {
+    const t = await setup();
+    const code = await f.kit.codeOf(t.pass.id);
+    const ordinary = { ...f.read(t.uid), ndef: { type: 'T', value: code } };
+    const valid = await sunTap(ks, t.uid, 6);
+    const interrupted = { ...valid, incomplete: true };
+    for (const read of [ordinary, interrupted, { ...ordinary, incomplete: true }]) {
+      expect(await resolve(t.door, read)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+      expect(await act(t.door, read)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+    }
+    expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+    const qr = await f.kit.post(t.door.headers, '/resolve', {
+      input: { method: 'camera', code },
+      clientTs: f.kit.clock.now(),
+      idempotencyKey: key(),
+    });
+    expect(await qr.json()).toMatchObject({ kind: 'ready', card: { passId: t.pass.id } });
+    expect(await resolve(t.door, valid)).toMatchObject({ kind: 'ready' });
+    expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+  });
+
   it('resolves without using the read, and act uses it', async () => {
     const t = await setup();
     const tap = await sunTap(ks, t.uid, 6);
