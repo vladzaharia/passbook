@@ -46,6 +46,15 @@ const terms = {
   channel: z.enum(['staff_view', 'email_delivery']),
   durationSeconds: z.number().int().positive().max(31_536_000),
   ageThreshold: z.number().int().min(0).max(120).optional(),
+  datePolicy: z
+    .strictObject({
+      ruleId: IdSchema,
+      version: z.number().int().positive(),
+      timeZone: PlainLineSchema(80),
+      jurisdiction: PlainLineSchema(80),
+    })
+    .optional(),
+  necessity: PlainLineSchema(240).optional(),
   history: z.enum(['none', 'permitted_portraits']),
   retention: PlainLineSchema(240),
   updates: z.enum(['reauthorize', 'follow_updates']),
@@ -87,6 +96,16 @@ export const ProfileSharingPolicySchema = z
       (policy.ageThreshold !== undefined)
     )
       issue('A threshold output requires its fixed threshold.', 'ageThreshold');
+    const ageDerived = policy.outputs.some((value) =>
+      ['age_threshold', 'age_range', 'age'].includes(value),
+    );
+    if (ageDerived !== (policy.datePolicy !== undefined))
+      issue('An age output requires its fixed civil-date policy.', 'datePolicy');
+    if (
+      policy.outputs.some((value) => value === 'birth_date') &&
+      (policy.outputs.length !== 1 || !policy.necessity)
+    )
+      issue('Date of birth needs its own request and a documented necessity.', 'outputs');
     if ((policy.purpose === 'visit_receipt') !== (policy.channel === 'email_delivery'))
       issue('The channel must match the purpose.', 'channel');
     if (

@@ -22,6 +22,12 @@ const raw = {
   channel: 'staff_view',
   durationSeconds: 3600,
   history: 'none',
+  datePolicy: {
+    ruleId: 'civil',
+    version: 1,
+    timeZone: 'America/Los_Angeles',
+    jurisdiction: 'US-WA',
+  },
   retention: 'Until the visit',
   updates: 'reauthorize',
   alternative: 'Staff review',
@@ -64,6 +70,8 @@ describe('profile sharing policy', () => {
   it('rejects unsupported or excessive terms', () => {
     for (const patch of [
       { outputs: ['unknown'] },
+      { datePolicy: undefined },
+      { outputs: ['birth_date'], datePolicy: undefined },
       { outputs: ['email'] },
       { outputs: ['city', 'address'] },
       { outputs: ['age_range', 'birth_date'] },
@@ -76,10 +84,21 @@ describe('profile sharing policy', () => {
       ProfileSharingPolicySchema.safeParse({
         ...raw,
         purpose: 'visit_receipt',
+        datePolicy: undefined,
         channel: 'email_delivery',
         outputs: ['email'],
         allowedRequired: [false],
         alternative: undefined,
+      }).success,
+    ).toBe(true);
+  });
+  it('accepts a separate necessary date-of-birth request', () => {
+    expect(
+      ProfileSharingPolicySchema.safeParse({
+        ...raw,
+        outputs: ['birth_date'],
+        datePolicy: undefined,
+        necessity: 'Required by law',
       }).success,
     ).toBe(true);
   });

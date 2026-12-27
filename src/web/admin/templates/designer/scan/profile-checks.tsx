@@ -106,6 +106,20 @@ export function ProfileChecks() {
                       <dt>Audience</dt>
                       <dd>{policy.audience}</dd>
                     </div>
+                    {policy.datePolicy && (
+                      <div>
+                        <dt>Date rule</dt>
+                        <dd>
+                          {policy.datePolicy.jurisdiction}, {policy.datePolicy.timeZone}
+                        </dd>
+                      </div>
+                    )}
+                    {policy.necessity && (
+                      <div>
+                        <dt>Necessity</dt>
+                        <dd>{policy.necessity}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Assurance</dt>
                       <dd>{policy.assurance}</dd>
