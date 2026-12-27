@@ -5,6 +5,14 @@ import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { CustomerReviewCommandSchema, CustomerReviewResultSchema } from './profile-customer.ts';
 import { UuidV7Schema } from './scan.ts';
 import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
+import {
+  PresentationIntentRequestSchema,
+  PresentationIntentSchema,
+  PresentationOperationSchema,
+  PresentationReceiptSchema,
+  PresentationReferenceSchema,
+  PresentationRequestSchema,
+} from './scan-credentials.ts';
 import { ScanHelpStateSchema } from './scan-help.ts';
 import { KioskHostResultSchema } from './scan-hosts.ts';
 import {
@@ -177,6 +185,34 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
     'answer',
     KioskStaffLookupSchema,
     KioskStaffLookupResultSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-presentations/intent',
+    'refuse',
+    PresentationIntentRequestSchema,
+    PresentationIntentSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-presentations',
+    'refuse',
+    PresentationRequestSchema,
+    PresentationReceiptSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-presentations/status',
+    'refuse',
+    PresentationOperationSchema,
+    PresentationReceiptSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-presentations/cancel',
+    'refuse',
+    PresentationReferenceSchema,
+    PresentationReceiptSchema,
   ),
   ep('POST', '/scan/kiosk/staff/admit', 'answer', KioskStaffAdmitSchema, KioskViewSchema),
   ep('POST', '/scan/kiosk/staff/pause', 'answer', null, KioskPausedSchema),

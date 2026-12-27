@@ -27,6 +27,8 @@ export interface KioskManagerProof {
     badgeLifecycleGeneration: number;
   };
   checks: Check[];
+  /** Additional facts for a scanWriteGrant, which already checks the actor. */
+  bindingChecks: Check[];
 }
 
 export async function kioskManagerProof(
@@ -85,37 +87,38 @@ export async function kioskManagerProof(
     badgeCredentialGeneration: scanner.staffBadgeCredentialGeneration,
     badgeLifecycleGeneration: scanner.staffBadgeLifecycleGeneration,
   };
+  const bindingChecks = [
+    rowIs(
+      'scanners',
+      scanner.id,
+      {
+        device_role: 'kiosk',
+        staff_id: device.staffId,
+        staff_since: device.staffSince,
+        staff_auth_epoch: device.staffAuthEpoch,
+        staff_via: 'badge',
+        staff_pin_kind: 'personal',
+        staff_badge_id: device.badgeId,
+        staff_badge_credential_generation: device.badgeCredentialGeneration,
+        staff_badge_lifecycle_generation: device.badgeLifecycleGeneration,
+      },
+      'staff',
+    ),
+    rowIs(
+      'scan_staff',
+      device.staffId,
+      { role: 'manager', auth_epoch: device.staffAuthEpoch, disabled_at: null },
+      'staff',
+    ),
+    ...badgeBindingChecks(scanner, badge.passId),
+  ];
   return {
     orgId: actor.orgId,
     mode: actor.mode,
     role: 'manager',
     expiresAt: device.staffSince + 60_000,
     device,
-    checks: [
-      ...scanActorChecks(actor, { now }),
-      rowIs(
-        'scanners',
-        scanner.id,
-        {
-          device_role: 'kiosk',
-          staff_id: device.staffId,
-          staff_since: device.staffSince,
-          staff_auth_epoch: device.staffAuthEpoch,
-          staff_via: 'badge',
-          staff_pin_kind: 'personal',
-          staff_badge_id: device.badgeId,
-          staff_badge_credential_generation: device.badgeCredentialGeneration,
-          staff_badge_lifecycle_generation: device.badgeLifecycleGeneration,
-        },
-        'staff',
-      ),
-      rowIs(
-        'scan_staff',
-        device.staffId,
-        { role: 'manager', auth_epoch: device.staffAuthEpoch, disabled_at: null },
-        'staff',
-      ),
-      ...badgeBindingChecks(scanner, badge.passId),
-    ],
+    bindingChecks,
+    checks: [...scanActorChecks(actor, { now }), ...bindingChecks],
   };
 }
