@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first } from '../../platform/db.ts';
-import { partyFixture } from './party-admission-test-fixture.ts';
+import { partyFixture } from './party-admission-test-fixtures.ts';
 import { invitationStatus } from './party-invites.ts';
 import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { key, startScanCredentialTransfer } from './test-kit.ts';

@@ -1,4 +1,5 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
@@ -34,7 +35,7 @@ export async function authorizeProfileAdmission(
   const kiosk = req.kioskDesk;
   if (!kiosk) requireProfileScanner(actor);
   else if (
-    actor.scanner?.deviceRole !== 'kiosk' ||
+    !isKioskRole(actor.scanner?.deviceRole) ||
     req.via !== 'kiosk_scan' ||
     req.presentation ||
     req.input.method !== 'nfc' ||

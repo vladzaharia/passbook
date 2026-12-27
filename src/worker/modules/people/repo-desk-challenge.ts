@@ -6,9 +6,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { KioskDeskHandoff } from '../kiosk/profile-desk-types.ts';
 import type { KioskManagerProof } from '../kiosk/profile-manager-proof.ts';
 import type { ScanActor } from '../scan/actor.ts';
-import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import { currentReview } from '../scan/repo-profile-checks.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
+import { profileManagerChecks } from '../scan/repo-profile-override-authority.ts';
 import { scanWriteGrant } from '../scan/scan-write-grant.ts';
 
 export interface DeskPermission {

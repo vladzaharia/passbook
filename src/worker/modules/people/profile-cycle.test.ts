@@ -5,7 +5,7 @@ import { first } from '../../platform/db.ts';
 import { protectedTap } from '../scan/presentation-test-fixtures.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
-import { assign, desk, policy, uid, values } from './card-only-test-fixture.ts';
+import { assign, desk, policy, uid, values } from './card-only-test-fixtures.ts';
 
 it('blocks a stale manager handoff without interrupting cancellation or exposing the case', async () => {
   const f = await fixture(true, true);

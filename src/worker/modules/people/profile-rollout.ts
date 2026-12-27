@@ -19,11 +19,16 @@ function ids(value: string | undefined) {
     : [];
 }
 
-const switches = {
-  prompts: 'PROFILE_PROMPTS_ENABLED',
-  views: 'PROFILE_VIEWS_ENABLED',
-  delivery: 'PROFILE_DELIVERY_ENABLED',
-} as const;
+function surfaceEnabled(ctx: ServiceContext, surface: Surface) {
+  switch (surface) {
+    case 'prompts':
+      return ctx.env.PROFILE_PROMPTS_ENABLED === '1';
+    case 'views':
+      return ctx.env.PROFILE_VIEWS_ENABLED === '1';
+    case 'delivery':
+      return ctx.env.PROFILE_DELIVERY_ENABLED === '1';
+  }
+}
 
 /** Explicit opt-in per surface on a Test installation. Missing, malformed and Live are always closed. */
 export function profileEnabled(
@@ -36,7 +41,7 @@ export function profileEnabled(
   const orgs = ids(ctx.env.PROFILE_TEST_ORG_IDS);
   const sessions = ids(ctx.env.PROFILE_TEST_SESSION_IDS);
   if (
-    ctx.env[switches[surface]] === '1' &&
+    surfaceEnabled(ctx, surface) &&
     (!orgs || (site && orgs.includes(site.orgId))) &&
     (!sessions || site?.sessionId === undefined || sessions.includes(site.sessionId))
   )

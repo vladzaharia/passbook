@@ -4,8 +4,8 @@ import { tenantCheck, tenantSql } from '../../platform/authority-cond.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/actor.ts';
-import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
+import { profileManagerChecks } from '../scan/repo-profile-override-authority.ts';
 import { scanWriteGrant } from '../scan/scan-write-grant.ts';
 
 type Choice =

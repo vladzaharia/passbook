@@ -8,7 +8,7 @@ import { protectedTap } from '../scan/presentation-test-fixtures.ts';
 import { sunTap } from '../scan/sun-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
-import { laterKioskCardView } from './profile-desk-view-test-fixture.ts';
+import { laterKioskCardView } from './profile-desk-view-test-fixtures.ts';
 
 export async function runKioskDeskFixture(
   kind:

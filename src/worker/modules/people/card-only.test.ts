@@ -6,7 +6,7 @@ import { protectedTap } from '../scan/presentation-test-fixtures.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { RACE_GRANT_INSERT } from '../scan/race-tags.ts';
 import { key } from '../scan/test-kit.ts';
-import { assign, desk, policy, uid, values } from './card-only-test-fixture.ts';
+import { assign, desk, policy, uid, values } from './card-only-test-fixtures.ts';
 import { expireCardDetails } from './repo-card-expiry.ts';
 
 it('requires a physical current card and the same beneficiary proof before any save', async () => {

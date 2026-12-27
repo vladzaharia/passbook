@@ -6,7 +6,7 @@ import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import { newTagPassword, sealTagPassword } from '../nfc/tag-write-seal.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import { assign, desk, policy, uid } from '../people/card-only-test-fixture.ts';
+import { assign, desk, policy, uid } from '../people/card-only-test-fixtures.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { myProfile, saveProfile } from '../people/service.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';

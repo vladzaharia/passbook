@@ -4,13 +4,13 @@ import type {
   CardOnlySave,
   CardOnlyView,
 } from '../../../shared/contracts/scan-card-only.ts';
-import { first } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { previewCardOnly, saveCardOnly, viewCardOnly } from '../people/card-only.ts';
 import { recordCardOutcome } from '../people/card-outcome.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { kioskDeskCase } from './profile-desk-case.ts';
+import { kioskCardReceipt } from './repo-profile-desk-cases.ts';
 
 export async function previewKioskCard(
   ctx: ServiceContext,
@@ -30,18 +30,7 @@ export async function outcomeKioskCard(
   actor: ScanActor,
   input: CardOnlyOutcome,
 ) {
-  const receipt = await first<{ caseId: string }>(
-    ctx.env.DB,
-    'SELECT case_id AS caseId FROM profile_card_views WHERE org_id=? AND mode=? AND id=? AND scanner_id=? AND session_id=? AND staff_id=?',
-    [
-      actor.orgId,
-      actor.mode,
-      input.receiptId,
-      actor.scanner?.id,
-      actor.scanningSession?.id,
-      actor.staff?.id,
-    ],
-  );
+  const receipt = await kioskCardReceipt(ctx.env.DB, actor, input.receiptId);
   if (!receipt)
     throw new NotFoundError('This desk case is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
   return recordCardOutcome(

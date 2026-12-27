@@ -3,7 +3,7 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { PresentationReceiptSchema } from '../../../shared/contracts/scan-credentials.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { first, run } from '../../platform/db.ts';
-import { policy, values } from '../people/card-only-test-fixture.ts';
+import { policy, values } from '../people/card-only-test-fixtures.ts';
 import { authorizeDeskHandoff, previewDeskHandoff } from '../people/desk-proof.ts';
 import { protectedTap } from './presentation-test-fixtures.ts';
 import { key } from './test-kit.ts';
