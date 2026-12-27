@@ -12,6 +12,8 @@ const raw = {
   version: 1,
   familyId: 'family',
   recipientId: 'arc',
+  audienceId: 'staff',
+  audience: 'Staff',
   recipient: 'Arc',
   action: 'check_in',
   beneficiary: 'pass_beneficiary',

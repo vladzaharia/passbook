@@ -15,6 +15,8 @@ const get = vi.fn().mockResolvedValue({
       version: 1,
       familyId: 'f',
       recipientId: 'arc',
+      audienceId: 'staff',
+      audience: 'Staff',
       recipient: 'Arc',
       action: 'check_in',
       beneficiary: 'pass_beneficiary',

@@ -13,12 +13,15 @@ import { ManualClock } from '../../platform/clock.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 
+const PROFILE_POLICY_MIGRATION = '0609_profile_sharing_policies.sql';
 const ORIGIN = 'https://wallet.test';
 const policy = {
   policyId: 'p',
   version: 1,
   familyId: 'f',
   recipientId: 'r',
+  audienceId: 'staff',
+  audience: 'Staff',
   recipient: 'Arc',
   action: 'check_in',
   beneficiary: 'pass_beneficiary',
@@ -39,9 +42,7 @@ const policy = {
 it('authorizes only a Test reviewer in the same organization and preserves version terms', async () => {
   const clock = new ManualClock();
   const env = await makeEnv();
-  const migration = bindings.TEST_MIGRATIONS.find(
-    (item) => item.name === '0609_profile_sharing_policies.sql',
-  );
+  const migration = bindings.TEST_MIGRATIONS.find((item) => item.name === PROFILE_POLICY_MIGRATION);
   if (!migration) throw new Error('Missing profile sharing migration');
   const existing = await env.DB.prepare(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'profile_sharing_policies'",

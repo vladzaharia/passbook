@@ -103,6 +103,10 @@ export function ProfileChecks() {
                       <dd>{policy.durationSeconds} seconds</dd>
                     </div>
                     <div>
+                      <dt>Audience</dt>
+                      <dd>{policy.audience}</dd>
+                    </div>
+                    <div>
                       <dt>Assurance</dt>
                       <dd>{policy.assurance}</dd>
                     </div>

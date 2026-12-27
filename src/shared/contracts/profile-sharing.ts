@@ -37,6 +37,8 @@ const terms = {
   familyId: IdSchema,
   recipientId: IdSchema,
   recipient: PlainLineSchema(80),
+  audienceId: IdSchema,
+  audience: PlainLineSchema(80),
   action: z.literal('check_in'),
   beneficiary: z.enum(['pass_beneficiary', 'beneficiary_slot']),
   assurance: z.enum(['self', 'endpoint', 'verified']),

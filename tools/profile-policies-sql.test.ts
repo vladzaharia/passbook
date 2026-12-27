@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 
-const migration = readFileSync('migrations/0609_profile_sharing_policies.sql', 'utf8');
+const POLICY_MIGRATION = '0609_profile_sharing_policies.sql';
+const migration = readFileSync(`migrations/${POLICY_MIGRATION}`, 'utf8');
 it('fences release by tenant, mode, selection and active immutable terms', () => {
   const db = new DatabaseSync(':memory:');
   db.exec(`CREATE TABLE orgs (id TEXT PRIMARY KEY); CREATE TABLE users (id TEXT PRIMARY KEY);
@@ -12,7 +13,14 @@ it('fences release by tenant, mode, selection and active immutable terms', () =>
     "INSERT INTO orgs VALUES ('o'); INSERT INTO orgs VALUES ('other'); INSERT INTO users VALUES ('reviewer')",
   );
   db.exec(migration);
-  const terms = JSON.stringify({ policyId: 'p', version: 1, familyId: 'family', action: 'check_in', allowedRequired: [false], allowedAskAt: ['when_added'] });
+  const terms = JSON.stringify({
+    policyId: 'p',
+    version: 1,
+    familyId: 'family',
+    action: 'check_in',
+    allowedRequired: [false],
+    allowedAskAt: ['when_added'],
+  });
   db.prepare(
     `INSERT INTO profile_sharing_policies VALUES (?, 'test', 'p', 1, ?, 'reviewer', 1, NULL)`,
   ).run('o', terms);

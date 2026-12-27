@@ -5,6 +5,8 @@ import { all, run } from '../../platform/db.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { setupKit } from './pass-test-fixtures.ts';
 
+const PASS_POLICY_MIGRATION = '0615_pass_profile_policies.sql';
+
 it('pins every approved policy during issuance and refuses after retirement', async () => {
   const db = bindings.DB;
   const migrate = async (name: string) => {
@@ -12,14 +14,18 @@ it('pins every approved policy during issuance and refuses after retirement', as
     if (!migration) throw new Error(`Missing ${name}`);
     await db.batch(migration.queries.map((sql) => db.prepare(sql)));
   };
-  await migrate('0609_profile_sharing_policies.sql');
+  const registryMigration = bindings.TEST_MIGRATIONS.find((m) =>
+    m.name.endsWith('_profile_sharing_policies.sql'),
+  );
+  if (!registryMigration) throw new Error('Missing profile policy registry migration');
+  await migrate(registryMigration.name);
   await db.batch([
     db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS passes_scope_id ON passes(org_id, mode, id)'),
     db.prepare(
       `CREATE TABLE IF NOT EXISTS profile_relationships (org_id TEXT, mode TEXT, pass_id TEXT, id TEXT, relationship_generation INTEGER, UNIQUE(org_id, mode, pass_id, id, relationship_generation))`,
     ),
   ]);
-  await migrate('0615_pass_profile_policies.sql');
+  await migrate(PASS_POLICY_MIGRATION);
   const check = { policyId: 'p', policyVersion: 1, required: false, askAt: 'when_added' as const };
   const kit = await setupKit({
     approvedReleases: false,
@@ -37,6 +43,8 @@ it('pins every approved policy during issuance and refuses after retirement', as
     version: 1,
     familyId: 'f',
     recipientId: 'r',
+    audienceId: 'staff',
+    audience: 'Staff',
     recipient: 'Arc',
     action: 'check_in',
     beneficiary: 'pass_beneficiary',
