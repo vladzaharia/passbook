@@ -163,6 +163,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
   connection_file_keys: `UPDATE connection_file_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE file_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING file_id AS pk`,
+  scan_tag_seal_keys: `UPDATE scan_tag_seal_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   scan_offline_seal_keys: `UPDATE scan_offline_seal_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE scanner_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING scanner_id AS pk`,
 };

@@ -199,6 +199,10 @@ const SITES: Record<
   'modules/org-scim/token-service.ts': { calls: { encryptSecret: 1 }, tables: ['org_scim_tokens'] },
   'modules/org-sso/service.ts': { calls: { encryptSecret: 1 }, tables: ['org_sso_configs'] },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
+  'modules/scan/tag-import-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_tag_seal_keys'],
+  },
   'modules/scan/offline-seal.ts': {
     calls: { encryptSecret: 1 },
     tables: ['scan_offline_seal_keys'],

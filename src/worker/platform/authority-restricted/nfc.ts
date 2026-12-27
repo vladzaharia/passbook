@@ -14,6 +14,8 @@ export const nfcRestricted: RestrictedEntries = {
       'org_mode.nfc.record.approve_trust',
       'org_mode.nfc.record.compromise',
     ],
+    scan_tag_imports: ['org_mode.scan.tag_import'],
+    scan_tag_seal_keys: ['org_mode.nfc.record.seal'],
     tag_record_issues: [
       'org_mode.nfc.record.reserve',
       'org_mode.nfc.record.sign',

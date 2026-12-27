@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import { isTagReference } from '../../../shared/contracts/scan-batch-item.ts';
 import type {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
@@ -36,6 +37,7 @@ import { scanByKey } from './repo-scans.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
+import { importTagResult } from './tag-import.ts';
 
 type Request = z.infer<typeof ScanBatchRequestSchema>;
 type Item = Request['items'][number];
@@ -156,12 +158,25 @@ export async function syncBatch(
       if (results.length === 0) throw new RateLimitedError();
       break;
     }
-    // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
-    const code =
+    if (read.recorded && read.tagImport !== !!item.tag) {
+      results[index] = {
+        idempotencyKey: item.idempotencyKey,
+        outcome: bare(unknownOutcome().outcome),
+        conflict: true,
+      };
+      continue;
+    }
+    if (item.tag) {
+      if (screen || via || isKioskRole(actor.scanner?.deviceRole ?? 'scan'))
+        throw new ForbiddenError('This device cannot import tag receipts.');
+      results[index] = await importTagResult(ctx, actor, item, request.roster);
+      continue;
+    }
+    const opened =
       item.sealed && item.door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
-    // A confirm whose seal does not open is not an answer for a read that landed.
+    const code = isTagReference(opened) ? null : opened;
     if (resent && code === null) continue;
     const checked = await doorOf(ctx, actor, item, code, request.roster);
     const { expired } = checked;
@@ -172,9 +187,6 @@ export async function syncBatch(
     if (unlisted)
       ctx.log.info('scan.batch.kiosk_unlisted', { orgId: actor.orgId, code: 'KIOSK_UNLISTED' });
     const unreadable = door !== 'refused' && code === null;
-    // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
-    // and only after the floor the server keeps (last online contact, last list download). Any other
-    // read is taken at server time.
     // A rolling read is held to the same floor: its value is re-checked at the time it was read, which only
     // means something when that time is bounded below by the server's own record of the device.
     const rolled = classifyRollingRead(code);

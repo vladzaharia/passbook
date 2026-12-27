@@ -17,7 +17,7 @@ import {
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
-import { ScanBatchItemSchema } from './scan-batch-item.ts';
+import { ScanBatchItemSchema, TagImportReceiptSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
 import { ProposedDeviceTypeSchema } from './scan-device.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
@@ -295,6 +295,7 @@ export const ScanBatchResultSchema = z.object({
       /** The door let this in and the server did not. */
       conflict: z.boolean().optional(),
       unreadable: z.boolean().optional(),
+      tag: TagImportReceiptSchema.optional(),
     }),
   ),
 });

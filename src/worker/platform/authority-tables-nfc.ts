@@ -6,6 +6,8 @@ const edge = (column: string, parent: string): Edge => ({ column, parent, key: '
 export const NFC_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_types: { org: 'org_id' },
   tag_record_trust: { org: 'org_id', mode: 'mode' },
+  scan_tag_imports: { org: 'org_id', mode: 'mode' },
+  scan_tag_seal_keys: { org: 'org_id', mode: 'mode' },
   tag_record_issues: { org: 'org_id', mode: 'mode' },
   tag_record_catalogs: { org: 'org_id', mode: 'mode' },
   nfc_tag_type_templates: {

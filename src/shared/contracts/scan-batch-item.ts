@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { CredentialOfflineScopeSchema } from './credential-offline.ts';
+import { TagReadSchema } from './nfc-tag-read.ts';
 import { ScanDirectionSchema, ScanMethodSchema, UuidV7Schema } from './scan.ts';
 import * as seal from './scan-batch-seal.ts';
 import { ScanBatchTagSchema, TAG_BATCH_CODE_RE } from './tag-records.ts';
 
 /** One read a device queued offline (`ScanBatchRequestSchema.items`). */
 export const ScanBatchItemSchema = z
-  .object({
+  .strictObject({
     idempotencyKey: UuidV7Schema,
     code: z.string().min(1).max(1024).optional(),
     sealed: seal.ScanBatchSealSchema.optional(),
@@ -31,7 +33,47 @@ export const ScanBatchItemSchema = z
     { path: ['tag'], message: 'A tag requires one sealed NFC decision.' },
   )
   .refine(seal.codeXorSealed, seal.CODE_XOR_SEALED)
+  .refine((i) => i.tag !== undefined || !isTagReference(i.code), {
+    path: ['tag'],
+    message: 'A tag reference requires sealed tag evidence.',
+  })
   .refine((i) => i.tag === undefined || (i.code !== undefined && TAG_BATCH_CODE_RE.test(i.code)), {
     path: ['code'],
     message: "A tag item's code is t:<recordId> or t:-.",
   });
+
+export function isTagReference(value: string | null | undefined): boolean {
+  return value !== undefined && value !== null && /^t:/i.test(value.trim());
+}
+
+const Digest = z.string().regex(/^[0-9a-f]{64}$/);
+const Epoch = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+/** The sealed reader receipt. The importing service binds these fields to the outer item and current actor. */
+export const TagEvidenceSchema = z.strictObject({
+  scope: CredentialOfflineScopeSchema,
+  scannerId: IdSchema,
+  generation: Epoch,
+  sequence: Epoch.min(1),
+  sessionId: IdSchema.nullable(),
+  idempotencyKey: UuidV7Schema,
+  clientTs: TimestampSchema,
+  decision: z.enum(['listed', 'unverified', 'refused']),
+  decidedLevel: z.literal('basic'),
+  policyDigest: Digest,
+  recordId: Digest.nullable(),
+  entryHash: z
+    .string()
+    .regex(/^[0-9a-f]{32}$/)
+    .nullable(),
+  read: TagReadSchema,
+});
+export type TagEvidence = z.infer<typeof TagEvidenceSchema>;
+
+export const TagImportReceiptSchema = z.strictObject({
+  disposition: z.enum(['verified', 'rejected', 'gap', 'disputed']),
+  decidedLevel: z.literal('basic').nullable(),
+  sunCheck: z.enum(['missing', 'bad']).nullable(),
+  sequence: Epoch.min(1).nullable(),
+});
+export type TagImportReceipt = z.infer<typeof TagImportReceiptSchema>;

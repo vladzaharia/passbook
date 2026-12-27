@@ -18,9 +18,22 @@ export type Purpose =
   | 'compromise'
   | 'propose_catalog'
   | 'approve_catalog'
+  | 'seal'
   | 'reserve'
   | 'sign'
   | 'revoke';
+const grantTables: Record<Purpose, string> = {
+  propose_trust: 'tag_record_trust',
+  approve_trust: 'tag_record_trust',
+  compromise: 'tag_record_trust',
+  propose_catalog: 'tag_record_catalogs',
+  approve_catalog: 'tag_record_catalogs',
+  reserve: 'tag_record_issues',
+  sign: 'tag_record_issues',
+  revoke: 'tag_record_issues',
+  seal: 'scan_tag_seal_keys',
+};
+
 export interface ApprovalRow {
   id: string;
   digest: string;
@@ -73,13 +86,7 @@ export function recordGrant(
       ...checks,
     ],
     codes: { lineage: 'RECORD_TRUST_CHANGED', stale: 'RECORD_TRUST_CHANGED' },
-    tables: [
-      purpose.endsWith('catalog')
-        ? 'tag_record_catalogs'
-        : purpose.endsWith('trust') || purpose === 'compromise'
-          ? 'tag_record_trust'
-          : 'tag_record_issues',
-    ],
+    tables: [grantTables[purpose]],
   });
 }
 

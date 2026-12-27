@@ -1,3 +1,4 @@
+import { sealKind } from '../../../shared/credential-tag-seal.ts';
 import { credentialAad } from '../../platform/crypto.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
@@ -43,6 +44,7 @@ export type PlaceTable =
   | 'devices'
   | 'registrations'
   | 'connection_file_keys'
+  | 'scan_tag_seal_keys'
   | 'scan_offline_seal_keys'
   | 'scan_agreement_acceptances'
   | 'device_pass_devices';
@@ -210,6 +212,10 @@ export const PLACES: readonly Place[] = [
     // The data key of a connection file's R2 objects (connections/file-crypto.ts): x1 org; the file id is the AAD id.
     table: 'connection_file_keys',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'connection-file-key'),
+  },
+  {
+    table: 'scan_tag_seal_keys',
+    aad: (r) => credentialAad(r.pk, text(r.x1), sealKind(Number(r.x2))),
   },
   {
     // The device's private seal key (scan/offline-seal.ts): x1 org; the scanner id is the AAD id.
