@@ -1,6 +1,10 @@
-import type { CorrectionReceipt } from '../../../shared/contracts/person-corrections.ts';
+import type {
+  CorrectionReceipt,
+  ReviewSubject,
+} from '../../../shared/contracts/person-corrections.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { batch, first, stmt } from '../../platform/db.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { type ProfileAccess, personalSessionGuard, profileGuard } from './repo-access.ts';
 
 const receipt = 'id AS caseId, state,created_at AS createdAt,expires_at AS expiresAt';
@@ -184,4 +188,66 @@ export function closeReview(
       ...guard.params,
     ],
   );
+}
+
+/** A designated reviewer sees the live case only. No proposed value or private digest leaves this query. */
+export async function subjectReview(
+  db: D1Database,
+  session: SessionAuth,
+  userId: string,
+  now: number,
+): Promise<ReviewSubject | null> {
+  const guard = personalSessionGuard(session, now, true);
+  const reviewer = reviewGuard(session, now);
+  const row = await first<{
+    designation: ReviewSubject['designation'];
+    caseId: string | null;
+    revision: number;
+    state: 'pending' | 'disputed';
+    expiresAt: number;
+    reviewUntil: number;
+  }>(
+    db,
+    `SELECT CASE WHEN g.id IS NULL THEN 'unavailable'
+      WHEN d.grant_id IS NULL THEN 'eligible' ELSE 'designated' END AS designation,
+      c.id AS caseId,c.revision,c.state,c.expires_at AS expiresAt,
+      MIN(c.expires_at, ?, (SELECT expires_at FROM person_reviewers WHERE grant_id IN (${reviewer.sql}))) AS reviewUntil
+    FROM users u
+    LEFT JOIN platform_role_grants g ON g.user_id=u.id AND g.role='platform_admin' AND g.revoked_at IS NULL
+    LEFT JOIN person_reviewers d ON d.grant_id=g.id AND d.created_at<=? AND d.expires_at>? AND d.revoked_at IS NULL
+    LEFT JOIN people p ON p.user_id=u.id AND p.status='active'
+    LEFT JOIN person_corrections c ON c.person_id=p.id AND c.revision=p.profile_revision
+      AND c.recovery_epoch=p.recovery_epoch AND c.state IN ('pending','disputed') AND c.expires_at>?
+      AND EXISTS(SELECT 1 FROM person_fields field WHERE field.person_id=p.id
+        AND field.field='birth_date' AND field.slot='primary')
+      AND EXISTS(SELECT 1 FROM (${reviewer.sql}) rv WHERE rv.grant_id IS NOT c.first_review)
+      AND NOT EXISTS(SELECT 1 FROM platform_role_grants old WHERE old.id=c.first_review AND old.user_id=?)
+    WHERE u.id=? AND u.id<>? AND u.status='active' AND EXISTS(${adminGrant}) AND ${guard.sql}`,
+    [
+      (session.authTime ?? 0) + STEP_UP_SECONDS * 1000,
+      ...reviewer.params,
+      now,
+      now,
+      now,
+      ...reviewer.params,
+      session.userId,
+      userId,
+      session.userId,
+      session.userId,
+      ...guard.params,
+    ],
+  );
+  if (!row) return null;
+  return {
+    designation: row.designation,
+    request: row.caseId
+      ? {
+          caseId: row.caseId,
+          revision: row.revision,
+          state: row.state,
+          expiresAt: row.expiresAt,
+          reviewUntil: row.reviewUntil,
+        }
+      : null,
+  };
 }

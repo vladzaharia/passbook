@@ -48,6 +48,11 @@ export function tagSignature(tag: TagRead): string {
 
 /** `origins` are the origins whose links are ours: `location.origin` and the public base URL. */
 export function normalizeRead(raw: RawRead, origins: readonly string[]): Normalized {
+  // Document headers are rejected before stripping separators or deriving a dedupe signature.
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: the record separator identifies AAMVA documents
+  if (raw.code && /^\s*@(?:[\s\u001e])*ANSI\s/i.test(raw.code)) {
+    return { sig: 'document', local: 'not_found' };
+  }
   // The setup code never leaves the read: no tag, code or signature of it is kept.
   if (isSetupUrl(raw.tag?.ndef?.value ?? raw.code ?? ''))
     return { sig: 'setup', local: 'not_found' };

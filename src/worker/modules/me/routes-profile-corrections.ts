@@ -7,6 +7,7 @@ import {
   RequestCorrectionSchema,
   ReviewerAssignmentSchema,
   ReviewerReceiptSchema,
+  ReviewSubjectSchema,
 } from '../../../shared/contracts/person-corrections.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
@@ -17,6 +18,7 @@ import {
   designateReviewer,
   requestCorrection,
   reviewCorrection,
+  reviewSubject,
   withdrawCorrection,
 } from '../people/corrections.ts';
 import { PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
@@ -80,6 +82,24 @@ register(
     c.header('Cache-Control', 'private, no-store');
     return c.json(
       await withdrawCorrection(serviceContext(c), profileSession(c), c.req.valid('param').id),
+    );
+  },
+);
+register(
+  adminCorrectionRoutes,
+  'users',
+  {
+    method: 'get',
+    path: '/subject/{userId}',
+    params: z.strictObject({ userId: IdSchema }),
+    summary: 'Read reviewer assignment and eligible correction case metadata',
+    auth: Admin,
+    response: ReviewSubjectSchema,
+  },
+  async (c) => {
+    c.header('Cache-Control', 'private, no-store');
+    return c.json(
+      await reviewSubject(serviceContext(c), profileSession(c), c.req.valid('param').userId),
     );
   },
 );

@@ -15,7 +15,7 @@ beforeAll(async () => {
   ctx = createServiceContext(await makeEnv(), { clock: new ManualClock(TEST_NOW) });
 });
 const observedDate = '1998-11-30';
-const approval = {
+const approvalTemplate = {
   decision: 'approve',
   observedDate,
   source: 'passport',
@@ -68,11 +68,13 @@ async function request() {
       },
       ctx.env,
     );
-  return { f, caseId, read, initial, start, receipt, post };
+  const subject = { expectedUserId: f.owner.id, expectedRevision: 1 };
+  const approval = { ...approvalTemplate, ...subject };
+  return { f, caseId, read, initial, start, receipt, post, approval, subject };
 }
 describe('Attended correction', () => {
   it('binds the proposal and reviewer to one fresh case and updates only that account', async () => {
-    const { f, caseId, receipt, start, post, read } = await request();
+    const { f, caseId, receipt, start, post, read, approval } = await request();
     const director = await admin();
     const reviewer = await admin();
     const path = `${caseId}/review`;
@@ -94,6 +96,31 @@ describe('Attended correction', () => {
       action: 'designate',
     });
     expect(designated.status).toBe(200);
+    const view = async (headers: Record<string, string>) =>
+      f.app.request(
+        `https://wallet.test/api/v1/users/profile-corrections/subject/${f.owner.id}`,
+        { headers },
+        ctx.env,
+      );
+    expect(await (await view(director.headers)).json()).toEqual({
+      designation: 'unavailable',
+      request: null,
+    });
+    const metadata = await view(reviewer.headers);
+    expect(metadata.headers.get('cache-control')).toBe('private, no-store');
+    expect(await metadata.json()).toMatchObject({
+      request: { caseId, revision: 1, state: 'pending', reviewUntil: expect.any(Number) },
+    });
+    expect((await post(path, reviewer.headers, { ...approval, expectedRevision: 2 })).status).toBe(
+      409,
+    );
+    expect(
+      (await post(path, reviewer.headers, { ...approval, expectedUserId: director.owner.id }))
+        .status,
+    ).toBe(409);
+    expect((await post(path, reviewer.headers, { ...approval, barcode: 'fixture' })).status).toBe(
+      422,
+    );
     expect(
       (await post(path, reviewer.headers, { ...approval, observedDate: '1997-10-01' })).status,
     ).toBe(409);
@@ -128,14 +155,14 @@ describe('Attended correction', () => {
     ).toBe(2);
   });
   it('rejects a disputed case until an independent reviewer observes the proposed value', async () => {
-    const { caseId, f, read } = await request();
+    const { caseId, f, read, approval, subject } = await request();
     const d = await admin();
     const first = await admin();
     const second = await admin();
     for (const target of [first, second])
       await designateReviewer(ctx, d.principal, target.owner.id, true);
     expect(
-      await reviewCorrection(ctx, first.principal, caseId, { decision: 'dispute' }),
+      await reviewCorrection(ctx, first.principal, caseId, { ...subject, decision: 'dispute' }),
     ).toMatchObject({ state: 'disputed' });
     await expect(reviewCorrection(ctx, first.principal, caseId, approval)).rejects.toMatchObject({
       status: 404,
@@ -181,7 +208,7 @@ describe('Attended correction', () => {
     expect((await read()).fields.preferredName).toBe('Updated');
   });
   it('refuses stale, revoked and cross-account correction authority', async () => {
-    const { caseId, f, initial, read } = await request();
+    const { caseId, f, initial, read, approval } = await request();
     const d = await admin();
     const a = await admin();
     await designateReviewer(ctx, d.principal, a.owner.id, true);

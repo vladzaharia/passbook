@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import {
+  type CorrectionReview,
+  CorrectionReviewSchema,
+  type ReviewSubject,
+} from '@/shared/contracts/person-corrections.ts';
+import { formatDateTime } from '@/web/lib/format.ts';
+import { Button, CheckboxField, FormField, Input, Select } from '@/web/ui/index.ts';
+import { Capture } from './capture.tsx';
+
+const sources = [
+  { value: 'government_id', label: 'Government ID' },
+  { value: 'passport', label: 'Passport' },
+  { value: 'attended_review', label: 'Attended review' },
+];
+
+export function ReviewForm({
+  request,
+  userId,
+  submit,
+}: {
+  request: NonNullable<ReviewSubject['request']>;
+  userId: string;
+  submit: (body: CorrectionReview) => void;
+}) {
+  const [source, setSource] = useState('');
+  const [date, setDate] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [holder, setHolder] = useState(false);
+  const [original, setOriginal] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const [candidate, setCandidate] = useState(false);
+  const target = { expectedUserId: userId, expectedRevision: request.revision };
+  const approval = CorrectionReviewSchema.safeParse({
+    ...target,
+    decision: 'approve',
+    observedDate: date,
+    source,
+    evidenceExpiresAt: Date.parse(`${expiry}T00:00:00Z`),
+    holderMatched: holder,
+    originalReviewed: original,
+  });
+
+  function changeDate(value: string, scanned = false) {
+    setDate(value);
+    setCandidate(scanned);
+    setOriginal(false);
+    setHolder(false);
+  }
+
+  return (
+    <div className="grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <strong>
+          {request.state === 'pending' ? 'Birth date correction' : 'Disputed birth date'}
+        </strong>
+        <span>
+          Revision {request.revision} · Expires {formatDateTime(request.expiresAt)}
+        </span>
+      </div>
+      <FormField label="Evidence">
+        {(props) => (
+          <Select
+            {...props}
+            value={source}
+            options={sources}
+            onValueChange={(value) => {
+              setSource(value);
+              setExpiry('');
+              changeDate('');
+            }}
+            disabled={camera}
+          />
+        )}
+      </FormField>
+      {source === 'government_id' &&
+        (camera ? (
+          <Capture
+            onClose={() => setCamera(false)}
+            onDate={(value) => {
+              changeDate(value, true);
+              setCamera(false);
+            }}
+          />
+        ) : (
+          <Button
+            variant="outline"
+            onClick={() => {
+              changeDate('');
+              setCamera(true);
+            }}
+          >
+            Scan Nebraska ID with consent
+          </Button>
+        ))}
+      {!camera && (
+        <>
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <FormField label={candidate ? 'Scanned birth date' : 'Birth date'}>
+              {(props) => (
+                <Input
+                  {...props}
+                  className="min-w-0"
+                  type="date"
+                  value={date}
+                  autoComplete="off"
+                  onChange={(event) => changeDate(event.target.value)}
+                />
+              )}
+            </FormField>
+            <FormField label="Evidence valid until (UTC)">
+              {(props) => (
+                <Input
+                  {...props}
+                  className="min-w-0"
+                  type="date"
+                  value={expiry}
+                  autoComplete="off"
+                  onChange={(event) => {
+                    setExpiry(event.target.value);
+                    setOriginal(false);
+                  }}
+                />
+              )}
+            </FormField>
+          </div>
+          <CheckboxField
+            label="I matched the holder to this account"
+            checked={holder}
+            onCheckedChange={(v) => setHolder(v === true)}
+          />
+          <CheckboxField
+            label="I checked the original and its printed date"
+            checked={original}
+            onCheckedChange={(v) => setOriginal(v === true)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={
+                !approval.success ||
+                approval.data.decision !== 'approve' ||
+                approval.data.evidenceExpiresAt <= Date.now()
+              }
+              onClick={() => {
+                if (approval.success) submit(approval.data);
+              }}
+            >
+              Approve
+            </Button>
+            {request.state === 'pending' && (
+              <Button variant="outline" onClick={() => submit({ ...target, decision: 'dispute' })}>
+                Dispute
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => submit({ ...target, decision: 'reject' })}>
+              Reject
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

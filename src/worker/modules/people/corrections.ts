@@ -24,6 +24,7 @@ import {
   type Proposal,
   reviewTarget,
   setReviewer,
+  subjectReview,
 } from './repo-corrections.ts';
 
 const DAY = 86_400_000;
@@ -121,6 +122,13 @@ export async function designateReviewer(
   if (!saved) throw conflict();
   return { active };
 }
+export async function reviewSubject(ctx: ServiceContext, session: SessionAuth, userId: string) {
+  requireAdmin(session);
+  const subject = await subjectReview(ctx.env.DB, session, userId, ctx.clock.now());
+  if (!subject) throw new NotFoundError();
+  return subject;
+}
+
 export async function reviewCorrection(
   ctx: ServiceContext,
   session: SessionAuth,
@@ -141,6 +149,8 @@ export async function reviewCorrection(
     if (receipt) return receipt;
     throw new NotFoundError();
   }
+  if (input.expectedUserId !== target.userId || input.expectedRevision !== target.revision)
+    throw conflict();
   if (input.decision !== 'approve') {
     if (input.decision === 'dispute' && target.stage === 'disputed') throw conflict();
     const receipt = await closeReview(
