@@ -248,7 +248,7 @@ export function ScanLoop({
           tagRow={
             tags.dock ??
             (scanner?.mode === 'test' &&
-            access.direction !== 'out' &&
+            access.direction?.value !== 'out' &&
             session.event?.unitAdmission &&
             handheld &&
             s.online &&
