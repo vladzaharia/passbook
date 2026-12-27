@@ -54,7 +54,7 @@ describe('my private details', () => {
     const f = await profileHttp(ctx);
     const email = await f.login('magic_link');
     const ready = await view(await f.get());
-    expect(ready.fields).toEqual({ preferredName: null });
+    expect(Object.values(ready.fields).every((value) => value === null)).toBe(true);
     const saved = await f.patch({ preferredName: 'Private' }, ready.etag, 'initial');
     expect(saved.status).toBe(200);
     const setup = await f.get(email);
@@ -65,12 +65,12 @@ describe('my private details', () => {
     expect(setup.headers.has('etag')).toBe(false);
     expect(setup.headers.get('cache-control')).toContain('no-store');
     expect((await f.patch({ preferredName: null }, ready.etag, 'mail', email)).status).toBe(403);
-    for (const headers of [
+    const denied: Record<string, string>[] = [
       {},
       { authorization: 'Bearer pbtry_invalid' },
       await f.login('oidc', 'app'),
-    ])
-      expect([401, 403, 404]).toContain((await f.get(headers)).status);
+    ];
+    for (const headers of denied) expect([401, 403, 404]).toContain((await f.get(headers)).status);
   });
   it('checks CSRF, freshness, ownership, request keys, field allowlist and If-Match before committing', async () => {
     const f = await profileHttp(ctx);

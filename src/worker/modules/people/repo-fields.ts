@@ -13,6 +13,7 @@ export interface FieldHead {
   operation: 'set' | 'remove';
   assurance: 'self' | 'endpoint' | 'verified';
   createdAt: number;
+  proofUntil?: number | null;
   iv: ArrayBuffer | number[];
   wrappedDek: ArrayBuffer | number[];
   ciphertext: ArrayBuffer | number[];
@@ -31,12 +32,15 @@ export async function readHeads(
     db,
     `SELECT f.id AS fieldId, f.field, f.slot, v.id AS versionId, v.revision,
       v.operation, v.assurance, v.created_at AS createdAt, v.kek_version AS kekVersion,
+      (SELECT c.proof_until FROM person_corrections c WHERE c.applied_write=v.write_id
+        AND c.recovery_epoch=p.recovery_epoch AND c.proof_until>? AND c.state='approved'
+        AND NOT EXISTS (SELECT 1 FROM person_corrections x WHERE x.person_id=p.id AND x.state='disputed')) AS proofUntil,
       v.iv, v.wrapped_dek AS wrappedDek, v.ciphertext
     FROM people p LEFT JOIN person_fields f ON f.person_id=p.id
     LEFT JOIN person_field_versions v ON v.field_id=f.id AND v.revision=(
       SELECT MAX(h.revision) FROM person_field_versions h WHERE h.field_id=f.id)
     WHERE p.id=? AND ${guard.sql} ORDER BY f.field, f.slot`,
-    [profile.id, ...guard.params],
+    [now, profile.id, ...guard.params],
   );
   return rows.length ? rows.filter((row): row is FieldHead => row.fieldId !== null) : null;
 }
@@ -55,6 +59,7 @@ export interface ProfileWrite {
   keyDigest: string;
   requestDigest: string;
   changes: FieldWrite[];
+  contact?: { email: string; verifiedAt: number; verifiedVia: 'magic_link' | 'oidc' };
 }
 
 export async function writeReceipt(
@@ -82,13 +87,33 @@ export async function saveChanges(
 ) {
   const guard = profileGuard(session, profile, now, true);
   const revision = profile.revision + 1;
+  const contact = write.contact;
+  const recheck = contact
+    ? `AND EXISTS(SELECT 1 FROM user_emails WHERE email=? AND user_id=?
+    AND verified_at=? AND verified_via=?)`
+    : '';
+  const birth = write.changes.some(
+    (change) => change.field === 'birth_date' && change.operation === 'set',
+  );
+  const firstBirth = birth
+    ? 'AND NOT EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=people.id)'
+    : '';
   const statements = [
     stmt(
       db,
       `UPDATE people SET profile_revision=profile_revision+1,updated_at=?
-      WHERE id=? AND ${guard.sql}
+      WHERE id=? AND ${guard.sql} ${recheck} ${firstBirth}
       AND NOT EXISTS(SELECT 1 FROM profile_writes WHERE person_id=? AND key_digest=?)`,
-      [now, profile.id, ...guard.params, profile.id, write.keyDigest],
+      [
+        now,
+        profile.id,
+        ...guard.params,
+        ...(contact
+          ? [contact.email, profile.userId, contact.verifiedAt, contact.verifiedVia]
+          : []),
+        profile.id,
+        write.keyDigest,
+      ],
     ),
     stmt(
       db,
@@ -177,3 +202,8 @@ export function historyRows(
     [profile.id, field, ...guard.params],
   );
 }
+
+export const birthLocked = (db: D1Database, personId: string) =>
+  first<{ yes: number }>(db, 'SELECT 1 AS yes FROM person_birth_locks WHERE person_id=?', [
+    personId,
+  ]).then((row) => !!row);

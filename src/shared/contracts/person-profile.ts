@@ -1,5 +1,14 @@
+import {
+  PersonFieldSchema,
+  PreferredNameSchema,
+  ProfileFieldsSchema,
+  ProfileVerificationSchema,
+} from './person-details.ts';
+
+export { type EditProfile, EditProfileSchema, PreferredNameSchema } from './person-details.ts';
+
 import { z } from 'zod';
-import { IdSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
+import { IdSchema, pageOf, TimestampSchema } from './common.ts';
 
 export const ProfileSetupSchema = z.strictObject({
   state: z.literal('setup'),
@@ -7,27 +16,25 @@ export const ProfileSetupSchema = z.strictObject({
 });
 
 export const ProfileETagSchema = z.string().regex(/^"[A-Za-z0-9_-]{43}"$/);
-export const PreferredNameSchema = PlainLineSchema(80);
+
 export const PersonalProfileSchema = z.strictObject({
   state: z.literal('ready'),
   etag: ProfileETagSchema,
   preferredNameChangedAt: TimestampSchema.nullable(),
-  fields: z.strictObject({ preferredName: PreferredNameSchema.nullable() }),
+  fields: ProfileFieldsSchema,
+  verification: ProfileVerificationSchema,
 });
 export const MyProfileSchema = z.discriminatedUnion('state', [
   ProfileSetupSchema,
   PersonalProfileSchema,
 ]);
-export const EditProfileSchema = z.strictObject({
-  preferredName: PreferredNameSchema.nullable(),
-});
 export const SavedProfileSchema = z.strictObject({ etag: ProfileETagSchema });
-export type EditProfile = z.infer<typeof EditProfileSchema>;
+
 export type MyProfile = z.infer<typeof MyProfileSchema>;
 export type PersonalProfile = z.infer<typeof PersonalProfileSchema>;
 export const ProfileActivitySchema = z.strictObject({
   id: IdSchema,
-  field: z.enum(['preferred_name']),
+  field: PersonFieldSchema,
   operation: z.enum(['set', 'remove']),
   createdAt: TimestampSchema,
 });
