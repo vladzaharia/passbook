@@ -26,9 +26,9 @@ class FakeConnection:
         self.selected = b""
         self.commands: list[bytes] = []
         self.lost_at: int | None = None
-        self.short_at: int | None = None
+        self.short_issuer = False
         descriptor = "0506E10500800083" if free else "0506E10500808283"
-        self.cc = bytes.fromhex("001720002000FF0406E104010000FF" + descriptor)
+        self.cc = bytes.fromhex("00172000FF00FF0406E104010000FF" + descriptor)
         self.memory = bytes(12) + bytes.fromhex("E1103E0003") + bytes([len(message)]) + message + bytes(512)
 
     def getATR(self) -> list[int]:
@@ -62,7 +62,7 @@ class FakeConnection:
             answer = source[start:start + command[4]]
         else:
             pytest.fail("Unexpected command")
-        if len(self.commands) == self.short_at:
+        if self.short_issuer and self.selected == E105 and command[:2] == bytes.fromhex("00B0"):
             answer = answer[:-1]
         return list(answer), 0x90, 0
 
@@ -117,7 +117,10 @@ def test_explicit_qualified_e105_after_one_e104_read() -> None:
     assert tag["chip"] == "NTAG 424 DNA"
     assert connection.commands.count(E104) == 1
     assert connection.commands.count(E105) == 1
-    assert connection.commands.index(E104) < connection.commands.index(E105)
+    start = connection.commands.index(E104) + 1
+    assert connection.commands[start:connection.commands.index(E105)] == [
+        bytes.fromhex("00B0000002"), bytes([0, 0xB0, 0, 2, len(connection.message)]),
+    ]
     assert sum(c[4] for c in connection.commands[connection.commands.index(E105) + 1:]) == 128
 
 
@@ -133,7 +136,7 @@ def test_default_and_unsupported_layouts_do_not_probe_e105() -> None:
 
 def test_partial_issuer_file_retains_uri_without_signed_bytes() -> None:
     connection = type4()
-    connection.short_at = 13
+    connection.short_issuer = True
     tag = read_tag(card(connection), qualified_e105_uid=UID)
     assert tag["incomplete"] and tag["ndef"]["value"] == SUN
     assert tag["record"] == {"location": "e105", "state": "truncated"}
@@ -158,3 +161,45 @@ def test_interrupted_station_never_reuses_a_lost_connection() -> None:
     with pytest.raises(CardLost):
         held.begin_capture()
     assert len(connection.commands) == 1
+@pytest.mark.parametrize("qualified", [False, True])
+def test_split_dynamic_payload_stops_before_issuer_file(qualified: bool) -> None:
+    connection = type4()
+    connection.cc = connection.cc[:3] + b"\x00\x20" + connection.cc[5:]
+    tag = read_tag(card(connection), qualified_e105_uid=UID if qualified else None)
+    assert tag["incomplete"] and "ndef" not in tag and E105 not in connection.commands
+    if qualified:
+        assert connection.commands[-1] == bytes.fromhex("00B0000002")
+
+
+@pytest.mark.parametrize("uri", [URI, "https://example.test/profile/unrelated?p=1&m=2"])
+def test_static_type4_uri_still_supports_small_chunks(uri: str) -> None:
+    connection = type4()
+    connection.cc = connection.cc[:3] + b"\x00\x20" + connection.cc[5:]
+    payload = b"\x04" + uri[8:].encode()
+    connection.message = bytes([0xD1, 1, len(payload), 0x55]) + payload
+    tag = read_tag(card(connection))
+    assert tag["ndef"] == {"type": "U", "value": uri}
+    assert "incomplete" not in tag and E105 not in connection.commands
+
+
+def test_programming_readback_never_joins_partial_dynamic_replies() -> None:
+    from passbook.station._ndef import read_url
+
+    connection = type4()
+    file = len(connection.message).to_bytes(2, "big") + connection.message
+
+    class Split:
+        def __init__(self) -> None:
+            self.commands: list[bytes] = []
+
+        def transmit(self, command: bytes) -> bytes:
+            self.commands.append(command)
+            if command == E104:
+                return b"\x90\x00"
+            offset = int.from_bytes(command[2:4], "big")
+            return file[offset:offset + 32] + b"\x90\x00"
+
+    held = Split()
+    with pytest.raises(StationError, match="proof was incomplete"):
+        read_url(held)
+    assert held.commands == [E104, bytes.fromhex("00B0000000")]
