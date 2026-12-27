@@ -73,6 +73,7 @@ export async function viewProfile(
       (!row.lobbyDeadline || row.lobbyDeadline <= ctx.clock.now())) ||
     !row.decisionId ||
     !row.checkRevision ||
+    (row.delegationUntil !== null && row.delegationUntil <= ctx.clock.now()) ||
     row.approvedAt === null
   )
     return desk;
@@ -84,6 +85,7 @@ export async function viewProfile(
     now + 15000,
     row.boundAttempt && row.lobbyDeadline ? row.lobbyDeadline : Infinity,
     attempt.expiresAt,
+    row.delegationUntil ?? Infinity,
     row.approvedAt + policy.durationSeconds * 1000,
   );
   if (expiresAt <= now) return desk;

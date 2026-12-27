@@ -19,6 +19,7 @@ export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row:
     !row.decisionId ||
     !row.checkRevision ||
     row.approvedAt === null ||
+    (row.delegationUntil !== null && row.delegationUntil <= now) ||
     row.approvedAt + policy.durationSeconds * 1000 <= now ||
     policy.purpose !== 'day_pass_eligibility' ||
     policy.channel !== 'staff_view' ||

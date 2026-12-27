@@ -27,6 +27,8 @@ export const DelegationSchema = z.strictObject({
   requestId: IdSchema,
   expiresAt: TimestampSchema,
 });
+export const ActiveDelegationSchema = DelegationSchema.extend({ accepted: z.boolean() });
+export type ActiveDelegation = z.infer<typeof ActiveDelegationSchema>;
 export const DelegationInvitationSchema = DelegationSchema.extend({ invitation: token });
 export type DelegateRequest = z.infer<typeof DelegateRequestSchema>;
 export type DelegationAction = z.infer<typeof DelegationActionSchema>;

@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileDecisionNotice, profileNoticeDigest } from './decision.ts';
 import { promptOrganizations } from './profile-rollout.ts';
 import { decisionRequest } from './repo-decision-read.ts';
+import { activeDelegations } from './repo-delegation.ts';
 import { sharingRows } from './repo-sharing-inbox.ts';
 
 export async function profileSharingInbox(
@@ -72,5 +73,7 @@ export async function reviewSharingRequest(
       },
     };
   }
-  return profileDecisionNotice(ctx, session, requestId);
+  const notice = await profileDecisionNotice(ctx, session, requestId);
+  const delegations = await activeDelegations(ctx, session, requestId);
+  return { ...notice, ...(delegations.length ? { delegations } : {}) };
 }

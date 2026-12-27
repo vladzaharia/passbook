@@ -10,6 +10,7 @@ import {
 import { gt } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scopedDelegatedUntilSql } from '../people/repo-delegation-sql.ts';
 import type { ScanActor } from './actor.ts';
 import { type Review, reviewScope } from './repo-profile-checks.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
@@ -106,6 +107,7 @@ export function receiptConditions(
       `EXISTS (SELECT 1 ${reviewScope}
       AND req.state='approved' AND d.id IS NOT NULL
       AND d.session_id_hash IS NOT NULL
+      AND (d.delegation_id IS NULL OR (${scopedDelegatedUntilSql})>?)
       ${
         once
           ? `AND EXISTS (SELECT 1 FROM sessions customer WHERE customer.id_hash=d.session_id_hash
@@ -139,6 +141,7 @@ export function receiptConditions(
             AND f.decision_id=d.id ORDER BY f.output))=?)`,
       [
         row.passId,
+        now,
         ...(once ? [now, now] : []),
         now,
         proof,
@@ -159,10 +162,10 @@ export function receiptConditions(
         JOIN profile_review_attempts t ON t.id=? AND t.request_id=d.request_id
         WHERE d.org_id={org} AND d.mode={mode} AND d.id=? AND d.pass_id=?
         AND (d.return_attempt IS NULL OR d.return_attempt=t.id OR
-          (?=1 AND EXISTS(SELECT 1 FROM profile_completed_returns done WHERE done.decision_id=d.id)) OR
+          ${once ? '' : 'EXISTS(SELECT 1 FROM profile_completed_returns done WHERE done.decision_id=d.id) OR'}
           EXISTS(SELECT 1 FROM profile_lobby_returns lobby WHERE lobby.decision_id=d.id
             AND lobby.session_id=t.session_id AND lobby.expires_at>? AND t.created_at>=lobby.authorized_at)))`,
-      [v.attemptId, v.decisionId, row.passId, once ? 0 : 1, now],
+      [v.attemptId, v.decisionId, row.passId, now],
     ),
   ];
 }

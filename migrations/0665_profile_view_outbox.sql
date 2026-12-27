@@ -46,7 +46,9 @@ BEGIN
   SELECT NEW.id,q.org_id,q.mode,q.pass_id,q.id,r.id,person.id,c.id,
     r.owner_generation,e.epoch,person.recovery_epoch,
     (json_extract(pin.terms_json,'$.updates')='follow_updates' AND json_extract(pin.terms_json,'$.use')='ongoing'),
-    person.profile_revision,person.profile_revision,NEW.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')
+    person.profile_revision,person.profile_revision,
+    min(NEW.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds'),
+        coalesce((SELECT expires_at FROM person_delegations WHERE id=NEW.delegation_id),9223372036854775807))
   FROM profile_requests q
   JOIN pass_profile_policies pin ON pin.id=q.pass_policy_id AND pin.pass_id=q.pass_id
     AND json_extract(pin.terms_json,'$.channel')='staff_view'
@@ -73,6 +75,12 @@ BEGIN
     desired_revision=CASE WHEN follow=1 AND NEW.recovery_epoch=recovery_epoch AND NEW.status='active'
       THEN NEW.profile_revision ELSE desired_revision END
   WHERE person_id=NEW.id AND closed=0;
+END;
+CREATE TRIGGER profile_view_delegation AFTER UPDATE OF revoked_at ON person_delegations
+WHEN NEW.revoked_at IS NOT NULL
+BEGIN
+  UPDATE profile_view_outbox SET generation=generation+1,closed=1,applied_revision=NULL
+    WHERE id IN (SELECT id FROM profile_decisions WHERE delegation_id=NEW.id) AND closed=0;
 END;
 CREATE TRIGGER profile_view_request AFTER UPDATE OF revision ON profile_requests
 WHEN NEW.revision!=OLD.revision
@@ -126,6 +134,11 @@ JOIN test_people person ON person.id=link.test_person_id AND person.id=dest.pers
   AND person.recovery_epoch=dest.recovery_epoch
 JOIN users u ON u.id=person.user_id AND u.id=COALESCE(d.beneficiary_user_id,d.actor_user_id) AND u.status='active'
 WHERE dest.closed=0 AND dest.mode='test'
+  AND (d.delegation_id IS NULL OR EXISTS (
+    SELECT 1 FROM person_delegations authority JOIN users delegate ON delegate.id=authority.delegate_user_id
+    WHERE authority.id=d.delegation_id AND authority.request_id=d.request_id AND authority.pass_id=d.pass_id
+      AND authority.delegate_user_id=d.actor_user_id AND delegate.status='active' AND authority.revoked_at IS NULL
+      AND authority.expires_at>=dest.expires_at))
   AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
   AND (SELECT count(*) FROM profile_grant_fields f WHERE f.decision_id=d.id)=json_array_length(pin.terms_json,'$.outputs')
   AND NOT EXISTS (

@@ -50,6 +50,12 @@ WHEN OLD.revoked_at IS NOT NULL OR NEW.revision IS NOT OLD.revision + 1
    OR (NEW.revoked_at IS NULL AND OLD.delegate_user_id IS NULL AND NEW.delegate_user_id IS NOT NULL))
 BEGIN SELECT RAISE(ABORT, 'invalid delegation transition'); END;
 
+CREATE TRIGGER person_delegations_account BEFORE UPDATE OF delegate_user_id ON person_delegations
+WHEN NEW.delegate_user_id IS NOT NULL AND EXISTS (
+  SELECT 1 FROM people WHERE user_id=NEW.delegate_user_id AND status<>'active'
+)
+BEGIN SELECT RAISE(ABORT, 'delegation account unavailable'); END;
+
 CREATE TRIGGER person_delegations_close AFTER UPDATE OF ended_at ON profile_relationships
 WHEN NEW.ended_at IS NOT NULL
 BEGIN
@@ -57,7 +63,7 @@ BEGIN
   WHERE org_id = NEW.org_id AND mode = NEW.mode AND relationship_id = NEW.id AND revoked_at IS NULL;
 END;
 -- Record the acting account separately from the beneficiary of a delegated choice.
--- The decision is immutable. Expiry ends the right to make further decisions.
+-- The receipt is immutable. Expiry ends the right to decide and to disclose under that decision.
 ALTER TABLE profile_decisions ADD COLUMN delegation_id TEXT;
 ALTER TABLE profile_decisions ADD COLUMN beneficiary_user_id TEXT REFERENCES users(id);
 

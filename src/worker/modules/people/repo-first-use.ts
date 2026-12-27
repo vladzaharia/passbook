@@ -5,6 +5,8 @@ import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { DecisionRequest } from './repo-decision-read.ts';
 
+import { delegatedUntilSql } from './repo-delegation-sql.ts';
+
 export interface Receipt extends DecisionRequest {
   scanId: string;
   sessionId: string | null;
@@ -52,6 +54,7 @@ const current = `${eligible}
   JOIN profile_grant_fields field ON field.decision_id=d.id AND field.request_id=req.id AND field.output='email'
     AND field.assurance='endpoint'
   WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
+    AND (d.delegation_id IS NULL OR (${delegatedUntilSql})>?)
     AND req.state='approved' AND d.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
     ${stillCurrent}`;
 
@@ -94,7 +97,7 @@ export function receipts(ctx: ServiceContext, orgId: string, passId: string) {
     epoch.epoch AS policyEpoch,scan.id AS scanId,scan.session_id AS sessionId,d.id AS decisionId,d.notice_digest AS noticeDigest,
     family.revision AS checkRevision,field.field_version AS fieldVersion,d.created_at AS approvedAt,
     mark.committed_at AS committedAt ${current} LIMIT 16`,
-    [orgId, passId, ctx.clock.now()],
+    [orgId, passId, ctx.clock.now(), ctx.clock.now()],
   );
 }
 
@@ -121,6 +124,7 @@ export async function captureReceipt(ctx: ServiceContext, row: Receipt) {
       AND d.id=? AND d.notice_digest=? AND family.revision=? AND field.field_version=? AND pin.terms_json=?)`,
         [
           row.passId,
+          now,
           now,
           row.id,
           row.revision,

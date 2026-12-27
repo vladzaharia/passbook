@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, PageQuerySchema, pageOf } from './common.ts';
+import { ActiveDelegationSchema } from './person-delegations.ts';
 import { ProfileDecisionNoticeSchema } from './profile-decision.ts';
 import { ProfileSharingPolicySchema } from './profile-sharing.ts';
 
@@ -15,7 +16,7 @@ export const ProfileSharingItemSchema = z.strictObject({
   policy: ProfileSharingPolicySchema,
 });
 export const ProfileSharingReviewSchema = z.union([
-  ProfileDecisionNoticeSchema,
+  ProfileDecisionNoticeSchema.extend({ delegations: z.array(ActiveDelegationSchema).optional() }),
   ProfileSharingItemSchema.extend({
     delegation: z.literal('preview'),
     decision: z

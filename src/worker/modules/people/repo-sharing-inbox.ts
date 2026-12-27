@@ -66,8 +66,9 @@ export function sharingRows(
       AND rights.purpose=json_extract(t.terms_json,'$.purpose')
       AND rights.audience_ref=json_extract(t.terms_json,'$.recipientId')
       AND rights.outputs_json=json_extract(t.terms_json,'$.outputs')
-    WHERE q.mode='test' AND ${query.previewId ? 'q.id=? AND rights.preview=1' : '(p.user_id=? OR rights.listed=1)'} AND (q.state NOT IN ('upcoming','pending') OR ? IS NULL
-        OR q.org_id IN (SELECT value FROM json_each(?))) AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=pass.id AND x.state='pending')
+    WHERE q.mode='test' AND ${query.previewId ? 'q.id=? AND rights.preview=1' : '(p.user_id=? OR rights.listed=1)'}
+      ${prompts === null ? '' : "AND (q.state NOT IN ('upcoming','pending') OR q.org_id IN (SELECT value FROM json_each(?)))"}
+      AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=pass.id AND x.state='pending')
       ${query.passId ? 'AND q.pass_id=?' : ''} ${query.cursor ? 'AND q.id>?' : ''} AND ${guard.sql}
     ORDER BY q.id LIMIT ?`,
     [
@@ -75,7 +76,7 @@ export function sharingRows(
       now,
       session.userId,
       query.previewId ?? session.userId,
-      ...(prompts === null ? [null, null] : [1, JSON.stringify(prompts)]),
+      ...(prompts === null ? [] : [JSON.stringify(prompts)]),
       ...(query.passId ? [query.passId] : []),
       ...(query.cursor ? [query.cursor] : []),
       ...guard.params,

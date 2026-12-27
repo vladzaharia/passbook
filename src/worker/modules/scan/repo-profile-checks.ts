@@ -2,6 +2,7 @@ import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { delegatedUntilSql } from '../people/repo-delegation-sql.ts';
 import type { ScanActor } from './actor.ts';
 import { type CandidateMatchInput, candidateMatchPredicate } from './repo-resolve-candidates.ts';
 import type { Found } from './resolve.ts';
@@ -72,6 +73,7 @@ export interface Review {
   checkRevision: number | null;
   suppressed: number | null;
   approvedAt: number | null;
+  delegationUntil: number | null;
   profileRevision: number;
   recoveryEpoch: number;
   actorUserId: string;
@@ -119,6 +121,7 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
       SELECT 1 FROM profile_completed_returns ret WHERE ret.decision_id=d.id
     ) THEN NULL ELSE d.return_attempt END AS boundAttempt,COALESCE(d.check_revision,c.revision) AS checkRevision,
     CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END AS suppressed,d.created_at AS approvedAt,
+    ${delegatedUntilSql} AS delegationUntil,
     (SELECT source.expires_at FROM profile_lobby_returns source WHERE source.decision_id=d.id
       AND source.session_id=?) AS lobbyDeadline,
     person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId

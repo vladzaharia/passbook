@@ -4,7 +4,11 @@ import { createJobContext } from '../../platform/service-context.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
+import { decideProfileRequest } from './decision.ts';
+import { delegateRequest, redeemDelegation, revokeDelegation } from './delegation.ts';
 import { handleProfileFirstUse, recoverProfileFirstUse } from './jobs.ts';
+import { profileOwner } from './profile-test-fixtures.ts';
+import { reviewSharingRequest } from './sharing-inbox.ts';
 
 async function setup() {
   const f = await fixture(false, false, {
@@ -63,6 +67,53 @@ describe('an optional first-use receipt', () => {
       ]),
     ).toEqual({ n: 1 });
   });
+  it.each(['active', 'expired', 'revoked'] as const)(
+    'checks delegated receipt delivery at the exact decision right (%s)',
+    async (status) => {
+      const f = await setup();
+      const delegate = await profileOwner(f.ctx);
+      const grant = async (action: 'preview' | 'accept') => {
+        const { invitation } = await delegateRequest(f.ctx, f.owner.principal, f.pass.id, {
+          requestId: f.request.id,
+          expectedUserId: f.owner.owner.id,
+          action,
+          expiresAt: f.ctx.clock.now() + 20_000,
+        });
+        return redeemDelegation(f.ctx, delegate.principal, f.pass.id, {
+          expectedUserId: delegate.owner.id,
+          invitation,
+        });
+      };
+      await grant('preview');
+      const permission = await grant('accept');
+      const notice = await reviewSharingRequest(f.ctx, delegate.principal, f.request.id);
+      if (!('decision' in notice) || !notice.decision)
+        throw new Error('Expected receipt permission');
+      await decideProfileRequest(
+        f.ctx,
+        delegate.principal,
+        f.request.id,
+        {
+          operation: 'accept',
+          expectedRevision: notice.decision.revision,
+          noticeDigest: notice.decision.noticeDigest,
+          delegationId: permission.id,
+        },
+        key(),
+      );
+      const visit = await f.scan();
+      if (status === 'expired') f.kit.clock.advance(20_000);
+      if (status === 'revoked')
+        await revokeDelegation(f.ctx, f.owner.principal, f.pass.id, permission.id, {
+          expectedUserId: f.owner.owner.id,
+          revision: permission.revision,
+        });
+      await f.deliver();
+      expect(await f.receipt()).toEqual(
+        status === 'active' ? { scan_id: visit.scanId, status: 'captured' } : null,
+      );
+    },
+  );
   it('binds an advance approval to only the winning first action', async () => {
     const f = await setup();
     await f.decide('accept');

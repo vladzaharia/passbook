@@ -3,7 +3,7 @@ import type { DelegationAction } from '../../../shared/contracts/person-delegati
 import type { SessionAuth } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
-import { first } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from './repo-access.ts';
 
@@ -55,9 +55,35 @@ export function beneficiaryScope(
   return first<Scope>(
     ctx.env.DB,
     `SELECT ${projection} ${current}
-    WHERE p.id = ? AND req.id = ? AND u.id = ? AND ${active} AND ${guard.sql}`,
+    WHERE p.mode='test' AND p.id = ? AND req.id = ? AND u.id = ? AND ${active} AND ${guard.sql}`,
     [passId, requestId, session.userId, ...guard.params],
   );
+}
+
+export async function activeDelegations(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  requestId: string,
+) {
+  const now = ctx.clock.now();
+  const guard = personalSessionGuard(session, now, false);
+  const rows = await all<
+    Pick<Delegation, 'id' | 'action' | 'revision' | 'requestId' | 'expiresAt'> & {
+      accepted: number;
+    }
+  >(
+    ctx.env.DB,
+    `SELECT d.id,d.action,d.revision,d.request_id AS requestId,d.expires_at AS expiresAt,
+      d.accepted_at IS NOT NULL AS accepted ${current}
+    JOIN person_delegations d ON d.request_id=req.id AND d.relationship_id=rel.id
+      AND d.relationship_generation=rel.relationship_generation AND d.pass_id=p.id
+      AND d.org_id=p.org_id AND d.mode=p.mode
+    WHERE p.mode='test' AND req.id=? AND u.id=? AND d.revoked_at IS NULL AND d.expires_at>?
+      AND ${active} AND ${guard.sql}
+    ORDER BY d.created_at DESC,d.id`,
+    [requestId, session.userId, now, ...guard.params],
+  );
+  return rows.map((row) => ({ ...row, accepted: !!row.accepted }));
 }
 
 export function delegationOf(
@@ -69,7 +95,8 @@ export function delegationOf(
   const guard = personalSessionGuard(session, ctx.clock.now(), true);
   const claim = 'invitation' in proof;
   const identity = claim
-    ? 'd.invitation_hash = ? AND d.delegate_user_id IS NULL AND u.id <> ?'
+    ? `d.invitation_hash = ? AND d.delegate_user_id IS NULL AND u.id <> ?
+      AND NOT EXISTS (SELECT 1 FROM people blocked WHERE blocked.user_id=? AND blocked.status<>'active')`
     : proof.beneficiary
       ? 'd.id = ? AND u.id = ?'
       : 'd.id = ? AND d.delegate_user_id = ?';
@@ -77,9 +104,16 @@ export function delegationOf(
     ctx.env.DB,
     `SELECT ${projection}, d.id, d.action, d.revision, d.expires_at AS expiresAt
     ${current} JOIN person_delegations d ON d.request_id = req.id AND d.relationship_id = rel.id
-    WHERE p.id = ? AND ${identity} AND d.revoked_at IS NULL AND d.expires_at > ?
+    WHERE p.mode='test' AND p.id = ? AND ${identity} AND d.revoked_at IS NULL AND d.expires_at > ?
       AND ${active} AND ${guard.sql}`,
-    [passId, claim ? proof.invitation : proof.id, session.userId, ctx.clock.now(), ...guard.params],
+    [
+      passId,
+      claim ? proof.invitation : proof.id,
+      session.userId,
+      ...(claim ? [session.userId] : []),
+      ctx.clock.now(),
+      ...guard.params,
+    ],
   );
 }
 
@@ -142,6 +176,15 @@ function delegationGrant(
     },
     checks: [
       rawCheck('actor', guard.sql, guard.params),
+      ...(tokenHash
+        ? [
+            rawCheck(
+              'actor',
+              "NOT EXISTS(SELECT 1 FROM people WHERE user_id=? AND status<>'active')",
+              [session.userId],
+            ),
+          ]
+        : []),
       rowIs('profile_relationships', d.relationshipId, {
         pass_id: d.passId,
         owner_generation: d.ownerGeneration,
