@@ -21,7 +21,9 @@ export type Purpose =
   | 'seal'
   | 'reserve'
   | 'sign'
-  | 'revoke';
+  | 'revoke'
+  | 'local_delegate'
+  | 'local_return';
 const grantTables: Record<Purpose, string> = {
   propose_trust: 'tag_record_trust',
   approve_trust: 'tag_record_trust',
@@ -31,6 +33,8 @@ const grantTables: Record<Purpose, string> = {
   reserve: 'tag_record_issues',
   sign: 'tag_record_issues',
   revoke: 'tag_record_issues',
+  local_delegate: 'nfc_sun_authorities',
+  local_return: 'nfc_sun_authorities',
   seal: 'scan_tag_seal_keys',
 };
 
@@ -89,7 +93,9 @@ export function recordGrant(
     tables:
       purpose === 'reserve'
         ? [grantTables[purpose], 'tag_record_exposures']
-        : [grantTables[purpose]],
+        : purpose === 'local_return'
+          ? [grantTables[purpose], 'nfc_sun_authority_receipts']
+          : [grantTables[purpose]],
   });
 }
 

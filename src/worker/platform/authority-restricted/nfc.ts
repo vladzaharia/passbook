@@ -7,6 +7,8 @@ const KEYSET_PURPOSES = ['create', 'rotate', 'retire_key', 'revoke_key', 'disabl
 export const nfcRestricted: RestrictedEntries = {
   restricted: {
     // Secure tag keys (0129): the five keyset purposes only (re-enrol and import write side rows, not keys).
+    nfc_sun_authorities: ['org_mode.nfc.record.local_delegate', 'org_mode.nfc.record.local_return'],
+    nfc_sun_authority_receipts: ['org_mode.nfc.record.local_return'],
     nfc_tag_keysets: KEYSET_PURPOSES,
     nfc_tag_keys: KEYSET_PURPOSES,
     tag_record_trust: [

@@ -20,6 +20,8 @@ export const NFC_TABLES: Readonly<Record<string, TableScope>> = {
   // Secure tag keys (0129): keys and per-tag counters hang off a keyset or tag; triggers hold them to one org and mode.
   nfc_tag_keysets: { org: 'org_id', mode: 'mode' },
   nfc_tag_keys: { org: null, edges: [edge('keyset_id', 'nfc_tag_keysets')] },
+  nfc_sun_authorities: { org: 'org_id', mode: 'mode' },
+  nfc_sun_authority_receipts: { org: 'org_id', mode: 'mode' },
   nfc_tag_sun: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Programming a blank tag (0210): a program row per tag trip, and the admin keys a programmed tag keeps.
   nfc_tag_programs: { org: 'org_id', mode: 'mode' },

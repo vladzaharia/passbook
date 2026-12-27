@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { gte, lt, lte, ne } from '../../platform/authority-expr.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { first, stmt } from '../../platform/db.ts';
@@ -46,9 +47,19 @@ interface RawStored {
   uid_fixed: number;
 }
 
+const central = `NOT EXISTS (SELECT 1 FROM nfc_sun_authorities lease
+  WHERE lease.tag_id=t.id AND lease.state<>'returned')`;
+const centralCheck = (tagId: string) =>
+  tenantCheck(
+    'stale',
+    `NOT EXISTS(SELECT 1 FROM nfc_sun_authorities lease WHERE lease.org_id={org} AND lease.mode={mode}
+    AND lease.tag_id=? AND lease.state<>'returned')`,
+    [tagId],
+  );
+
 const STORED = `SELECT t.id AS tag_id, t.system, s.keyset_id, s.key_version, s.ctr, s.uid_fixed
   FROM nfc_tags t JOIN nfc_tag_sun s ON s.tag_id = t.id
-  WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ?`;
+  WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ? AND ${central}`;
 
 /** The sealed own key of the tag with this ref on this keyset, with the id its seal is bound to. Null: it holds none. */
 export async function sunTagKeyByRef(
@@ -62,7 +73,7 @@ export async function sunTagKeyByRef(
     db,
     `SELECT t.id AS tag_id, s.kek_version, s.iv, s.wrapped_dek, s.ciphertext
       FROM nfc_tags t JOIN nfc_tag_sun s ON s.tag_id = t.id
-      WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ? AND s.keyset_id = ? AND s.kek_version IS NOT NULL`,
+      WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ? AND s.keyset_id = ? AND s.kek_version IS NOT NULL AND ${central}`,
     [orgId, mode, ref, keysetId],
   );
   return row ? { tagId: row.tag_id, envelope: envelopeOf(row) } : null;
@@ -136,6 +147,7 @@ const sunVersionCheck = (seen: SunSeen): Check =>
  * in the grant's own transaction: of two acts on one read exactly one passes.
  */
 export const sunFreshCheck = (tagId: string, seen: SunSeen): Check[] => [
+  centralCheck(tagId),
   sunKeysetCheck(seen),
   sunVersionCheck(seen),
   exactlyOne('nfc_tag_sun', fresh(tagId, seen), 'tag_id', 'stale'),
@@ -152,6 +164,7 @@ export const sunFollowCheck = (
   actorKey: string,
   since: number,
 ): Check[] => [
+  centralCheck(tagId),
   sunKeysetCheck(seen),
   sunVersionCheck(seen),
   exactlyOne(
