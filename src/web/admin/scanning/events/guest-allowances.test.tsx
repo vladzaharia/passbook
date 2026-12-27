@@ -12,7 +12,7 @@ vi.mock('@/web/lib/api.ts', () => ({
   api: { get: (...args: unknown[]) => get(...args), post: (...args: unknown[]) => post(...args) },
 }));
 const row = { passId: 'p-12345678', ownerGeneration: 4, title: 'Winter', allowance: null };
-const page = { rows: [row], next: null, eventRevision: 7, arrivals: 150 };
+const page = { items: [row], nextCursor: null, eventRevision: 7, arrivals: 150 };
 const allowance = { id: 'family', passId: row.passId, included: 2, remaining: 2 };
 function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -54,7 +54,7 @@ describe('Member and guests', () => {
   });
   it('issues included guests for one selected membership and shows remaining uses', async () => {
     post.mockImplementation(() => {
-      get.mockResolvedValue({ ...page, rows: [{ ...row, allowance }] });
+      get.mockResolvedValue({ ...page, items: [{ ...row, allowance }] });
       return allowance;
     });
     const { user, choose } = show();
@@ -73,7 +73,7 @@ describe('Member and guests', () => {
     const { client, choose } = show();
     await choose('Membership', /Winter/);
     expect(screen.getByRole('button', { name: 'Include 1 guest' })).toBeEnabled();
-    get.mockResolvedValue({ ...page, rows: [{ ...row, ownerGeneration: 5 }] });
+    get.mockResolvedValue({ ...page, items: [{ ...row, ownerGeneration: 5 }] });
     await client.invalidateQueries();
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Include 1 guest' })).toBeNull(),
@@ -81,9 +81,9 @@ describe('Member and guests', () => {
     expect(post).not.toHaveBeenCalled();
   });
   it('pages past the first memberships and never offers replenishment', async () => {
-    get.mockResolvedValueOnce({ ...page, next: row.passId }).mockResolvedValue({
+    get.mockResolvedValueOnce({ ...page, nextCursor: row.passId }).mockResolvedValue({
       ...page,
-      rows: [
+      items: [
         {
           ...row,
           passId: 'p-new',
@@ -96,7 +96,7 @@ describe('Member and guests', () => {
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     await choose('Membership', /Adult/);
     expect(await screen.findByRole('status')).toHaveTextContent('0 of 2 guests remaining');
-    expect(get.mock.calls.at(-1)?.[2].query.after).toBe(row.passId);
+    expect(get.mock.calls.at(-1)?.[2].query.cursor).toBe(row.passId);
     expect(screen.queryByRole('button', { name: 'Include 1 guest' })).toBeNull();
   });
 });

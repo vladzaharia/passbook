@@ -28,8 +28,8 @@ it('sets one membership allowance in Test, binds the event and refuses a second 
   const page = await read.json<GuestAllowancePage>();
   expect(page).toMatchObject({
     arrivals: 12,
-    next: null,
-    rows: [{ passId: ticket.id, allowance: null }],
+    nextCursor: null,
+    items: [{ passId: ticket.id, allowance: null }],
   });
   expect(JSON.stringify(page)).not.toContain(ticket.scanCode);
   const choice = {
@@ -52,7 +52,7 @@ it('sets one membership allowance in Test, binds the event and refuses a second 
   expect(await (await request(choice)).json()).toEqual(grant);
   expect((await request({ ...choice, included: 1 })).status).toBe(409);
   expect((await request({ ...choice, included: 3 })).status).toBe(422);
-  expect(await (await request()).json()).toMatchObject({ rows: [{ allowance: grant }] });
+  expect(await (await request()).json()).toMatchObject({ items: [{ allowance: grant }] });
   expect(
     await first(db, 'SELECT count(*) AS n FROM membership_allowances WHERE scope_id=?', [event.id]),
   ).toEqual({ n: 1 });

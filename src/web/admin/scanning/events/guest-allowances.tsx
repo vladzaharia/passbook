@@ -10,30 +10,30 @@ import { api } from '@/web/lib/api.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { Button, Callout, Card, FormField, Select } from '@/web/ui/index.ts';
 
-type Sponsor = GuestAllowancePage['rows'][number];
+type Sponsor = GuestAllowancePage['items'][number];
 
 export function GuestAllowances({ eventId }: { eventId: string }) {
   const [pages, setPages] = useState<string[]>([]);
   const [selection, setSelection] = useState('');
   const [guests, setGuests] = useState('1');
   const client = useQueryClient();
-  const after = pages.at(-1);
+  const cursor = pages.at(-1);
   const path = `/api/v1/scan-events/${encodeURIComponent(eventId)}/guest-allowances`;
   const key = ['admin', 'scanning', 'events', eventId, 'guests'];
   const query = useQuery({
-    queryKey: [...key, after ?? null],
-    queryFn: ({ signal }) => api.get(path, GuestAllowancePageSchema, { signal, query: { after } }),
+    queryKey: [...key, cursor ?? null],
+    queryFn: ({ signal }) => api.get(path, GuestAllowancePageSchema, { signal, query: { cursor } }),
     gcTime: 0,
   });
   const assign = useMutation({
     mutationFn: (body: GuestAllowanceRequest) => api.post(path, GuestAllowanceSchema, body),
     onSuccess: async (allowance, request) => {
       client.setQueryData<GuestAllowancePage>(
-        [...key, after ?? null],
+        [...key, cursor ?? null],
         (page) =>
           page && {
             ...page,
-            rows: page.rows.map((r) =>
+            items: page.items.map((r) =>
               r.passId === request.passId && r.ownerGeneration === request.ownerGeneration
                 ? { ...r, allowance }
                 : r,
@@ -63,9 +63,9 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
       </Callout>
     );
   if (!page || page.arrivals === null) return null;
-  const { eventRevision, rows, next } = page;
+  const { eventRevision, items, nextCursor } = page;
   const idOf = (r: Sponsor) => `${r.passId}/${r.ownerGeneration}/${eventRevision}`;
-  const picked = rows.find((r) => idOf(r) === selection);
+  const picked = items.find((r) => idOf(r) === selection);
   const busy = query.isFetching || assign.isPending;
   return (
     <Card>
@@ -74,7 +74,7 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
           <h2 className="font-semibold">Member and guests</h2>
           <span className="text-sm text-fg-muted">{page.arrivals} first admissions</span>
         </div>
-        {rows.length ? (
+        {items.length ? (
           <FormField label="Membership">
             {(props) => (
               <Select
@@ -84,7 +84,7 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
                 onValueChange={choose}
                 disabled={busy}
                 tall
-                options={rows.map((r) => ({
+                options={items.map((r) => ({
                   value: idOf(r),
                   label: `${r.passId.slice(-8)} · ${r.title}`,
                 }))}
@@ -133,11 +133,11 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
           )
         ) : null}
         {assign.isError ? <Callout tone="danger">{errorMessage(assign.error)}</Callout> : null}
-        {after || next ? (
+        {cursor || nextCursor ? (
           <div className="flex flex-wrap justify-between gap-2">
             <Button
               variant="secondary"
-              disabled={!after || busy}
+              disabled={!cursor || busy}
               onClick={() => {
                 choose('');
                 setPages(pages.slice(0, -1));
@@ -147,11 +147,11 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
             </Button>
             <Button
               variant="secondary"
-              disabled={!next || busy}
+              disabled={!nextCursor || busy}
               onClick={() => {
-                if (next) {
+                if (nextCursor) {
                   choose('');
-                  setPages([...pages, next]);
+                  setPages([...pages, nextCursor]);
                 }
               }}
             >

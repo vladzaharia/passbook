@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IdSchema } from './common.ts';
 
 const guestCount = z.number().int().min(1).max(2);
-export const GuestAllowanceQuerySchema = z.strictObject({ after: IdSchema.optional() });
+export const GuestAllowanceQuerySchema = z.strictObject({ cursor: IdSchema.optional() });
 export const GuestAllowanceRequestSchema = z.strictObject({
   passId: IdSchema,
   ownerGeneration: z.number().int().nonnegative(),
@@ -19,7 +19,7 @@ export const GuestAllowanceSchema = z.strictObject({
 export const GuestAllowancePageSchema = z.strictObject({
   arrivals: z.number().int().positive().nullable(),
   eventRevision: z.number().int().nonnegative(),
-  rows: z
+  items: z
     .array(
       z.strictObject({
         passId: IdSchema,
@@ -29,6 +29,6 @@ export const GuestAllowancePageSchema = z.strictObject({
       }),
     )
     .max(30),
-  next: IdSchema.nullable(),
+  nextCursor: IdSchema.nullable(),
 });
 export type GuestAllowancePage = z.infer<typeof GuestAllowancePageSchema>;

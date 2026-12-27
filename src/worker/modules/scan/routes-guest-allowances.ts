@@ -43,7 +43,7 @@ export function registerGuestAllowances(routes: ReturnType<typeof createRouter>,
     async (c) => {
       const id = c.req.valid('param').id;
       const { ctx, authority } = await manager(c, id);
-      return c.json(await guestAllowancePage(ctx, authority, id, c.req.valid('query').after));
+      return c.json(await guestAllowancePage(ctx, authority, id, c.req.valid('query').cursor));
     },
   );
   register(

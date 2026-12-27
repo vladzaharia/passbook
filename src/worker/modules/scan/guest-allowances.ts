@@ -42,8 +42,8 @@ async function current(
     page: {
       eventRevision: event.configEpoch,
       arrivals: snapshot?.arrivals ?? null,
-      rows,
-      next: snapshot && snapshot.rows.length > 30 ? (rows[29]?.passId ?? null) : null,
+      items: rows,
+      nextCursor: snapshot && snapshot.rows.length > 30 ? (rows[29]?.passId ?? null) : null,
     },
   };
 }
@@ -65,7 +65,7 @@ export async function assignGuestAllowance(
   input: GuestAllowanceRequest,
 ) {
   const { event, page } = await current(ctx, authority, id, { passId: input.passId });
-  const member = page.rows.at(0);
+  const member = page.items.at(0);
   if (
     !member ||
     member.ownerGeneration !== input.ownerGeneration ||
