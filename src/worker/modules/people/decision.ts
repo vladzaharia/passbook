@@ -11,6 +11,8 @@ import { profileEnabled } from './profile-rollout.ts';
 import { type DecisionRequest, decisionReceipt, decisionRequest } from './repo-decision-read.ts';
 import { familyCheck, writeDecision } from './repo-decision-write.ts';
 import { projectionStatus } from './repo-deliveries.ts';
+import { kioskResetOriginOf } from './repo-kiosk-reset-origin.ts';
+import { activeReset } from './repo-reset-read.ts';
 
 const unavailable = () =>
   new ConflictError('Review the current sharing request.', 'PROFILE_DECISION_CONFLICT');
@@ -68,6 +70,12 @@ export async function profileDecisionNotice(
     throw new NotFoundError();
   const n = await notice(ctx, row);
   const check = await familyCheck(ctx.env.DB, row, n.policy);
+  const pendingReset = await activeReset(ctx.env.DB, row, ctx.clock.now());
+  const resetPending = pendingReset?.kioskOrigin
+    ? Boolean(
+        await kioskResetOriginOf(ctx.env.DB, row.orgId, row.mode, pendingReset.id, ctx.clock.now()),
+      )
+    : false;
   return {
     requestId: row.id,
     state: row.state,
@@ -83,6 +91,7 @@ export async function profileDecisionNotice(
       : {}),
     deskRequired:
       !!check?.requiredLock || (!!row.required && ['declined', 'withdrawn'].includes(row.state)),
+    resetPending,
     askAt: row.askAt,
     policy: n.policy,
     noticeDigest: n.digest,

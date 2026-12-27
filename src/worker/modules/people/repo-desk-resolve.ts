@@ -11,6 +11,7 @@ import type { ScanActor } from '../scan/actor.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import type { Found } from '../scan/resolve.ts';
+import { scanEpochsOf } from '../scan/scan-epochs.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
 import { spendManagerApproval } from './repo-desk-manager.ts';
@@ -58,6 +59,7 @@ export async function resolveDeskWrite(
       'profile_desk_events',
       target,
       ...(input.manager ? ['profile_override_approvals', 'scan_overrides'] : []),
+      ...(input.kiosk && input.action === 'reset' ? ['profile_kiosk_reset_origins'] : []),
     ],
     pass: { id: row.passId, facts: { pass: found.pass, credential: {} } },
     credentialRefs: found.credentialTombstoneRefs,
@@ -258,6 +260,44 @@ export async function resolveDeskWrite(
         'open',
       ],
     );
+  if (input.kiosk && input.action === 'reset') {
+    const device = input.kiosk.handoff.manager.device;
+    const epochs = scanEpochsOf(actor);
+    if (!epochs?.scanner || !epochs.session) throw new Error('Missing scanner authority.');
+    g.insertSelect(
+      'profile_kiosk_reset_origins',
+      [
+        'pass_id',
+        'invitation_id',
+        'case_id',
+        'staff_id',
+        'staff_auth_epoch',
+        'badge_id',
+        'badge_pass_id',
+        'badge_credential_generation',
+        'badge_lifecycle_generation',
+        'permission_revision',
+        'scanner_credential_epoch',
+        'scanner_config_epoch',
+        'session_config_epoch',
+      ],
+      [
+        row.passId,
+        input.resultId,
+        scope.id,
+        device.staffId,
+        device.staffAuthEpoch,
+        device.badgeId,
+        device.badgePassId,
+        device.badgeCredentialGeneration,
+        device.badgeLifecycleGeneration,
+        permission.revision,
+        epochs.scanner.credential,
+        epochs.scanner.config,
+        epochs.session.config,
+      ],
+    );
+  }
   g.add(
     grantedAudit(g, ctx, {
       orgId: actor.orgId,

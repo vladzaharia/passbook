@@ -200,7 +200,9 @@ export function Sharing({
                   requestId={decision.requestId}
                   grants={decision.delegations ?? []}
                   canInvite={
-                    !decision.deskRequired && ['pending', 'upcoming'].includes(decision.state)
+                    !decision.deskRequired &&
+                    !decision.resetPending &&
+                    ['pending', 'upcoming'].includes(decision.state)
                   }
                   reload={() => open(decision.requestId)}
                 />
@@ -225,7 +227,7 @@ export function Sharing({
                   ) : null}
                 </div>
               ) : null}
-              {decision.deskRequired ? (
+              {decision.deskRequired || decision.resetPending ? (
                 <DeskHandoff
                   key={decision.requestId}
                   requestId={decision.requestId}
@@ -233,11 +235,13 @@ export function Sharing({
                   current={current}
                   noticeDigest={decision.noticeDigest}
                   initialLocator={deskLocator}
+                  resetPending={decision.resetPending}
                   onUsed={onDeskUsed}
                 />
               ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
                 {!decision.deskRequired &&
+                !decision.resetPending &&
                 ['upcoming', 'pending', 'declined', 'withdrawn'].includes(decision.state) ? (
                   <Button
                     size="sm"
@@ -256,6 +260,7 @@ export function Sharing({
                   </Button>
                 ) : null}
                 {!decision.deskRequired &&
+                !decision.resetPending &&
                 ['upcoming', 'pending', 'withdrawn'].includes(decision.state) ? (
                   <Button
                     size="sm"

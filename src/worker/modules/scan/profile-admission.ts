@@ -10,6 +10,7 @@ import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { stopCaseOf } from '../people/repo-profile-stop.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
+import { consumePresentation, readPresentation } from './presentation-proof.ts';
 import { approvalChecks, declined } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { bindDeskAdmission } from './profile-desk-admission.ts';
@@ -19,11 +20,13 @@ import { hasCardReview } from './repo-card-admission.ts';
 import { attemptOf, currentReview, reviewOf } from './repo-profile-checks.ts';
 import { viewerReceipt } from './repo-profile-outcome.ts';
 import { matchedReset, resetReview } from './repo-profile-reset.ts';
+import { consumeResetTarget } from './repo-profile-reset-target.ts';
 import { deskSkipCheck, deskSkipOf } from './repo-profile-skip.ts';
 
 export interface ProfileAdmission {
   passId: string;
   checks: Check[];
+  commitFence?: Check[];
 }
 
 export async function authorizeProfileAdmission(
@@ -161,11 +164,8 @@ export async function authorizeProfileAdmission(
   if (kiosk) throw declined();
   const resetRef = await resetReview(ctx.env.DB, actor, req.continuation);
   if (resetRef) {
-    const { reset, row, staff, actorDigest, checks } = await prepareResetReview(
-      ctx,
-      actor,
-      req.continuation,
-    );
+    const { reset, row, staff, actorDigest, checks, target, targetProof, targetChecks } =
+      await prepareResetReview(ctx, actor, req.continuation);
     const now = ctx.clock.now();
     if (
       reset.operationKey !== req.idempotencyKey ||
@@ -217,6 +217,35 @@ export async function authorizeProfileAdmission(
         { when: won },
       );
     };
+    if (target) {
+      if (
+        !targetProof ||
+        !req.presentation ||
+        !('passId' in req.input) ||
+        req.input.passId !== row.passId ||
+        (req.actionId !== target.actionId && req.actionId !== 'auto')
+      )
+        throw declined();
+      const proof = await readPresentation(ctx, actor, req.presentation);
+      if (
+        proof.id !== target.presentationId ||
+        proof.id !== targetProof.id ||
+        proof.passId !== row.passId ||
+        proof.operationKey !== req.idempotencyKey ||
+        proof.actionId !== target.sourceActionId
+      )
+        throw declined();
+      req.actionId = target.actionId;
+      req.profileAdmission.commitFence = targetChecks;
+      const commit = req.onWin;
+      req.onWinTables = [...(req.onWinTables ?? []), 'profile_reset_targets', 'scan_presentations'];
+      req.onWin = (g, scanId, won) => {
+        consumeResetTarget(g, target, won);
+        consumePresentation(g, proof, ctx.clock.now(), won);
+        commit?.(g, scanId, won);
+      };
+      return;
+    }
     return bindDeskAdmission(ctx, actor, req, reset);
   }
   const [attempt, inputDigest, actorDigest] = await Promise.all([

@@ -22,6 +22,9 @@ export function setup() {
   const f = fakeDeps(clock);
   const claims = createInputClaims({ origins: [], clock, ids: f.deps.ids });
   const api = {
+    bindProfileResetTarget: vi
+      .fn()
+      .mockResolvedValue({ invitationId: 'reset', actionId: 'check_in' }),
     prepareProfileReferral: vi
       .fn()
       .mockResolvedValue({ dispatchRef: 'private', expiresAt: clock.now() + 80000 }),

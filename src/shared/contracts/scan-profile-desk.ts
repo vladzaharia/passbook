@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { ProfileSharingPolicySchema } from './profile-sharing.ts';
 import { UuidV7Schema } from './scan-base.ts';
+import { PresentationReferenceSchema } from './scan-credentials.ts';
 
 const locator = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const DeskChallengeSchema = z.strictObject({
@@ -150,3 +151,16 @@ export const DeskResetOutcomeResultSchema = z.discriminatedUnion('step', [
 export type DeskResetOutcome = z.infer<typeof DeskResetOutcomeSchema>;
 
 export const DeskResetCancelSchema = z.strictObject({ invitationId: IdSchema });
+
+export const DeskResetTargetSchema = PresentationReferenceSchema.extend({
+  actionId: z.string().min(1).max(32),
+  idempotencyKey: UuidV7Schema,
+});
+export const DeskResetTargetResultSchema = z.strictObject({
+  invitationId: IdSchema,
+  actionId: z
+    .string()
+    .min(1)
+    .max(32)
+    .refine((value) => value !== 'auto'),
+});

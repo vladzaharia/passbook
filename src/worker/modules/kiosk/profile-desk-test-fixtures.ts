@@ -9,6 +9,7 @@ import { sunTap } from '../scan/sun-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { laterKioskCardView } from './profile-desk-view-test-fixtures.ts';
+import { testKioskReset } from './profile-reset-test-fixtures.ts';
 
 export async function runKioskDeskFixture(
   kind:
@@ -19,6 +20,13 @@ export async function runKioskDeskFixture(
     | 'card_stale'
     | 'anonymous'
     | 'reset'
+    | 'anonymous_reset'
+    | 'reset_stale_origin'
+    | 'reset_stale_target'
+    | 'reset_early'
+    | 'reset_stale_kiosk'
+    | 'reset_expired'
+    | 'reset_views_off'
     | 'wrong_role'
     | 'paused'
     | 'expired',
@@ -40,7 +48,7 @@ export async function runKioskDeskFixture(
   expect(preflight.status, await preflight.clone().text()).toBe(200);
   const guest = ProfilePreflightResultSchema.parse(await preflight.json());
   if (guest.step !== 'review') throw new Error('Expected review');
-  if (kind === 'anonymous') {
+  if (kind === 'anonymous' || kind === 'anonymous_reset') {
     const decline = await post(`/profile-checks/${guest.request.attemptId}/customer`, {
       operation: 'decline',
       termsDigest: guest.request.termsDigest,
@@ -151,24 +159,39 @@ export async function runKioskDeskFixture(
     choices: string[];
   };
   expect(c.choices).toContain('skip');
-  if (kind === 'anonymous') expect(c.choices).not.toContain('card');
+  if (kind === 'anonymous' || kind === 'anonymous_reset') expect(c.choices).not.toContain('card');
   else expect(c.choices).toContain('card');
-  if (kind === 'reset') {
-    const result = await post('/kiosk/staff/profile-desk/resolve', {
-      caseId: c.caseId,
-      presentationId: c.presentationId,
-      expectedRevision: c.revision,
-      idempotencyKey: key(),
-      choice: { action: 'reset', reason: 'reconsider' },
-    });
-    expect(c.choices).not.toContain('reset');
-    expect(result.status).not.toBe(200);
-    const check = await first<{ suppressed: number }>(
-      f.db,
-      'SELECT suppressed FROM profile_checks WHERE subject_id=(SELECT subject_id FROM profile_relationships WHERE pass_id=?)',
-      [f.pass.id],
+  if (
+    kind === 'reset' ||
+    kind === 'anonymous_reset' ||
+    kind === 'reset_stale_origin' ||
+    kind === 'reset_stale_target' ||
+    kind === 'reset_early' ||
+    kind === 'reset_stale_kiosk' ||
+    kind === 'reset_expired' ||
+    kind === 'reset_views_off'
+  ) {
+    await testKioskReset(
+      f,
+      kiosk,
+      manager,
+      post,
+      c,
+      kind === 'anonymous_reset',
+      kind === 'reset_stale_origin'
+        ? 'origin'
+        : kind === 'reset_stale_target'
+          ? 'target'
+          : kind === 'reset_early'
+            ? 'early'
+            : kind === 'reset_stale_kiosk'
+              ? 'kiosk'
+              : kind === 'reset_expired'
+                ? 'expired'
+                : kind === 'reset_views_off'
+                  ? 'views'
+                  : undefined,
     );
-    expect(check?.suppressed).toBe(1);
     return;
   }
   if (kind === 'save' || kind === 'view' || kind === 'card_stale') {

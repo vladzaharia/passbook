@@ -183,6 +183,51 @@ describe('one private visit', () => {
     },
   );
 });
+it('binds an approved reset to a fresh same-card tap and resumes once', async () => {
+  const { api, claims, visit, store } = setup();
+  api.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+  const end = vi.fn();
+  expect(visit.start(start, end)).toBe(true);
+  await flush();
+  expect(visit.canOpenReset()).toBe(true);
+  visit.openReset();
+  await flush();
+  expect(visit.snapshot()?.step).toBe('tap');
+  claims.route({ method: 'nfc', tag });
+  await flush();
+  expect(api.bindProfileResetTarget).toHaveBeenCalledWith(
+    { presentation: 'opaque', actionId: 'auto', idempotencyKey: 'key' },
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  );
+  expect(visit.snapshot()).toEqual({ step: 'reset', invitationId: 'reset', actionId: 'check_in' });
+  visit.finishReset({ step: 'continue', continuation: 'reset' });
+  expect(end).toHaveBeenCalledExactlyOnceWith({
+    continuation: 'reset',
+    presentation: 'opaque',
+    actionId: 'check_in',
+  });
+  visit.finishReset({ step: 'continue', continuation: 'reset' });
+  expect(end).toHaveBeenCalledTimes(1);
+  store.dispose();
+});
+it('ends a failed reset binding without reusing its presentation or operation', async () => {
+  const { api, claims, visit, store } = setup();
+  api.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+  api.bindProfileResetTarget.mockRejectedValueOnce(new Error('Request unavailable'));
+  const end = vi.fn();
+  expect(visit.start(start, end)).toBe(true);
+  await flush();
+  visit.openReset();
+  await flush();
+  claims.route({ method: 'nfc', tag });
+  await flush();
+  expect(visit.snapshot()).toEqual({ step: 'desk', resetUnavailable: true });
+  expect(visit.canOpenReset()).toBe(false);
+  expect(api.cancelPresentation).toHaveBeenCalledWith('opaque');
+  visit.cancel();
+  expect(end).toHaveBeenCalledExactlyOnceWith(null);
+  store.dispose();
+});
 it('prepares one private manager referral only after handback, and releases it on dismissal', async () => {
   const { visit, read, api, store } = setup();
   await read();

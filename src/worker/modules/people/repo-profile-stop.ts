@@ -72,6 +72,13 @@ function stopCaseInState(
 }
 export const stopCaseOf = (db: D1Database, actor: ScanActor, caseId: string, now: number) =>
   stopCaseInState(db, actor, caseId, now, 'resolved');
+export const stopCaseForTenant = (
+  db: D1Database,
+  orgId: string,
+  mode: ScanActor['mode'],
+  caseId: string,
+  now: number,
+) => stopCaseInState(db, { orgId, mode }, caseId, now, 'resolved');
 export const stopOpenCaseOf = (db: D1Database, actor: ScanActor, caseId: string, now: number) =>
   stopCaseInState(db, actor, caseId, now, 'open');
 

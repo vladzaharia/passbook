@@ -34,6 +34,8 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
   const alive = () => !signal.aborted && env.state().epoch === fx.epoch;
   const finish = async (result: ManagerDecision) => {
     if (!alive()) return;
+    if (result.step === 'reopen')
+      return dispatch({ type: 'managerDone', epoch: fx.epoch, result: 'see_desk' });
     if (
       result.step !== 'continue' ||
       (fx.t === 'managerAction' && fx.action === 'reset') ||

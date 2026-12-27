@@ -23,6 +23,7 @@ export const ProfileDecisionNoticeSchema = z.strictObject({
   revision: z.number().int().positive(),
   required: z.boolean(),
   deskRequired: z.boolean(),
+  resetPending: z.boolean().optional(),
   sample: z
     .strictObject({
       revision: z.number().int().nonnegative().safe(),

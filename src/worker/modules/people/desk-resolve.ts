@@ -29,10 +29,7 @@ export async function resolveDeskCase(
   kiosk?: KioskDeskOpen,
 ) {
   requireDeskActor(actor, kiosk?.handoff);
-  if (
-    input.choice.action === 'reset' &&
-    (kiosk || !profileEnabledForScanner(ctx, 'prompts', actor))
-  )
+  if (input.choice.action === 'reset' && !profileEnabledForScanner(ctx, 'prompts', actor))
     throw missing();
   const now = ctx.clock.now();
   const permission = await deskPermission(ctx.env.DB, actor);

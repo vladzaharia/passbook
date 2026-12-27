@@ -3,6 +3,12 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    profile_kiosk_reset_origins: ['org_mode.scan.profile_desk_reset'],
+    profile_reset_targets: [
+      'org_mode.scan.profile_reset_target',
+      'org_mode.scan.check_in',
+      'org_mode.scan.profile_reset_cancel',
+    ],
     kiosk_profile_card_views: ['org_mode.scan.card_save', 'org_mode.scan.card_view'],
     kiosk_profile_desk_cases: ['org_mode.scan.profile_desk_open'],
     kiosk_profile_desk_handoffs: ['org_mode.scan.profile_desk_challenge'],
@@ -179,6 +185,8 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_kiosk_reset_origins: ['org_mode.scan.profile_desk_reset'],
+    profile_reset_targets: ['org_mode.scan.profile_reset_target'],
     kiosk_profile_card_views: ['org_mode.scan.card_save', 'org_mode.scan.card_view'],
     kiosk_profile_desk_cases: ['org_mode.scan.profile_desk_open'],
     kiosk_profile_desk_handoffs: ['org_mode.scan.profile_desk_challenge'],

@@ -61,3 +61,7 @@
   margin-inline-end: 8px;
   flex: none;
 }
+
+.scan-visit-reset button {
+  min-height: var(--kbtn-h, max(64px, var(--ssheet-h, 56px)));
+}

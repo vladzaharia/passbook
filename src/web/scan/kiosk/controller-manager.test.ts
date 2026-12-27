@@ -33,7 +33,7 @@ it('requires a new badge and personal PIN before a separate server-proved presen
   f.controller.dispatch({ type: 'managerAction', epoch, action: 'reset' });
   await f.clock.advance(0);
   expect(f.manager.resolve).toHaveBeenCalledWith(current, 'reset', expect.any(AbortSignal));
-  expect(f.controller.getState().screen).toEqual({ s: 'home' });
+  expect(f.controller.getState().screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
   expect(f.server.staff.staffSignOut).toHaveBeenCalledTimes(1);
   f.controller.stop();
 });

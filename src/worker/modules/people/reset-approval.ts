@@ -10,7 +10,9 @@ import { prepareProfileOutputs } from './profile-outputs.ts';
 import { profileEnabled } from './profile-rollout.ts';
 import { decisionRequest } from './repo-decision-read.ts';
 import { familyCheck } from './repo-decision-write.ts';
+import { kioskResetOriginOf } from './repo-kiosk-reset-origin.ts';
 import { outputSubject } from './repo-outputs.ts';
+import { stopCaseForTenant } from './repo-profile-stop.ts';
 import { activeReset, resetReceipt } from './repo-reset-read.ts';
 import { writeResetApproval } from './repo-reset-write.ts';
 
@@ -23,10 +25,22 @@ export async function previewReset(ctx: ServiceContext, session: SessionAuth, re
   if (!invite) throw missing();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
+  const origin = invite.kioskOrigin
+    ? await kioskResetOriginOf(ctx.env.DB, row.orgId, row.mode, invite.id, ctx.clock.now())
+    : null;
+  const stop =
+    !check?.suppressed && origin
+      ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
+      : null;
   const digest = await profileNoticeDigest(row);
   if (
-    !check?.suppressed ||
-    check.revision !== invite.checkRevision ||
+    (invite.kioskOrigin && !origin) ||
+    (!check?.suppressed &&
+      (!stop ||
+        stop.passId !== row.passId ||
+        stop.requestId !== row.id ||
+        stop.requestRevision !== row.revision)) ||
+    (check?.revision ?? 0) !== invite.checkRevision ||
     digest !== invite.noticeDigest
   )
     throw missing();
@@ -93,10 +107,22 @@ export async function approveReset(
   if (!invite || invite.id !== input.invitationId) throw missing();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
+  const origin = invite.kioskOrigin
+    ? await kioskResetOriginOf(ctx.env.DB, row.orgId, row.mode, invite.id, ctx.clock.now())
+    : null;
+  const stop =
+    !check?.suppressed && origin
+      ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
+      : null;
   const digest = await profileNoticeDigest(row);
   if (
-    !check?.suppressed ||
-    check.revision !== invite.checkRevision ||
+    (invite.kioskOrigin && !origin) ||
+    (!check?.suppressed &&
+      (!stop ||
+        stop.passId !== row.passId ||
+        stop.requestId !== row.id ||
+        stop.requestRevision !== row.revision)) ||
+    (check?.revision ?? 0) !== invite.checkRevision ||
     digest !== invite.noticeDigest ||
     digest !== input.noticeDigest ||
     row.revision !== input.expectedRevision
@@ -158,5 +184,7 @@ export async function approveReset(
       })),
     },
     outputs.checks,
+    origin ?? undefined,
+    stop ?? undefined,
   );
 }

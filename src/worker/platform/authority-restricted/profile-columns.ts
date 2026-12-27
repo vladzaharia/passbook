@@ -23,7 +23,10 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
     profile_help_referrals: ['state', 'exchange_key', 'help_id', 'consumed_at', 'needs_level'],
   },
   'org_mode.scan.profile_referral_cancel': { profile_help_referrals: ['state'] },
-  'org_mode.scan.profile_reset_cancel': { profile_reset_invitations: ['state'] },
+  'org_mode.scan.profile_reset_cancel': {
+    profile_reset_invitations: ['state'],
+    profile_reset_targets: ['state'],
+  },
   'org_mode.job.profile.card_expiry': {
     profile_card_details: ['ended_at', 'kek_version', 'iv', 'wrapped_dek', 'ciphertext'],
   },
@@ -97,6 +100,7 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
     profile_card_views: ['used_at'],
     profile_reset_views: ['consumed_at'],
     profile_reset_invitations: ['state'],
+    profile_reset_targets: ['state'],
     profile_check_exceptions: ['used_at'],
     profile_review_attempts: ['state'],
     profile_requests: ['state', 'revision'],

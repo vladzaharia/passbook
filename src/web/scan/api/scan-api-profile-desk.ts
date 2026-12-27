@@ -13,6 +13,8 @@ import {
   type DeskResetCancelSchema,
   DeskResetOutcomeResultSchema,
   type DeskResetOutcomeSchema,
+  DeskResetTargetResultSchema,
+  type DeskResetTargetSchema,
   type DeskResetViewSchema,
   DeskResolveResultSchema,
   type DeskResolveSchema,
@@ -22,6 +24,11 @@ import type { Call, ScanRequest } from './scan-api-support.ts';
 
 export function profileDeskCalls(request: ScanRequest) {
   return {
+    bindProfileResetTarget: (body: z.infer<typeof DeskResetTargetSchema>, call?: Call) =>
+      request('POST', '/profile-desk/reset-target', DeskResetTargetResultSchema, body, {
+        ...call,
+        sensitive: true,
+      }),
     cancelProfileReset: (body: z.infer<typeof DeskResetCancelSchema>, call?: Call) =>
       request('POST', '/profile-desk/reset-cancel', DeskChallengeCancelledSchema, body, {
         ...call,

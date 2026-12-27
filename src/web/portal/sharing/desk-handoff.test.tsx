@@ -76,7 +76,7 @@ it('requires the displayed terms, confirms the named desk, and asks the benefici
   expect(await screen.findByText('Desk confirmed')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Check for request' }));
   await user.click(await screen.findByRole('button', { name: 'Allow for this visit' }));
-  await screen.findByText('Allowed for this visit');
+  await screen.findByText('Continue with staff');
   await waitFor(() =>
     expect(calls.filter((c) => c.url.endsWith('desk-reset') && c.body)).toHaveLength(1),
   );
@@ -108,4 +108,37 @@ it('does not confirm a desk with different terms', async () => {
   await user.click(screen.getByRole('button', { name: 'Review desk' }));
   expect(await screen.findByText('Request changed. Close and review again.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Confirm desk' })).not.toBeInTheDocument();
+});
+
+it('opens a pending reset only for an explicit owner decision', async () => {
+  const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) =>
+    init?.method === 'POST'
+      ? reply({ approvalId: 'approval', expiresAt: 1800000000000 })
+      : reply({
+          invitationId: 'invitation',
+          expiresAt: 1800000000000,
+          revision: 2,
+          noticeDigest: 'digest',
+          policy,
+          fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+        }),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  const user = userEvent.setup();
+  render(
+    <DeskHandoff
+      requestId="request"
+      userId="user"
+      current={() => true}
+      noticeDigest="digest"
+      resetPending
+    />,
+  );
+  expect(screen.getByText('Request ready')).toBeInTheDocument();
+  expect(fetcher).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Check for request' }));
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await user.click(await screen.findByRole('button', { name: 'Allow for this visit' }));
+  expect(await screen.findByText('Continue with staff')).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

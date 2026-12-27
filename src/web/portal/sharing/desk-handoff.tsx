@@ -16,6 +16,7 @@ export function DeskHandoff({
   current,
   noticeDigest,
   initialLocator,
+  resetPending,
   onUsed,
 }: {
   requestId: string;
@@ -23,6 +24,7 @@ export function DeskHandoff({
   current: () => boolean;
   noticeDigest: string;
   initialLocator?: string | undefined;
+  resetPending?: boolean | undefined;
   onUsed?: (() => void) | undefined;
 }) {
   const [locator, setLocator] = useState(initialLocator ?? '');
@@ -137,11 +139,11 @@ export function DeskHandoff({
       { label: 'Allow sharing for this visit' },
     );
   }
-  if (done)
+  if (done || resetPending)
     return (
       <div className="mt-4 space-y-2">
         <p className="text-sm" role="status">
-          {accepted ? 'Allowed for this visit' : 'Desk confirmed'}
+          {accepted ? 'Continue with staff' : resetPending ? 'Request ready' : 'Desk confirmed'}
         </p>
         {!accepted && !reset ? (
           <Button size="sm" variant="outline" disabled={busy} onClick={() => void reviewReset()}>

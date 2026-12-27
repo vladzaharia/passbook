@@ -12,6 +12,8 @@ import {
   DeskResetCancelSchema,
   DeskResetOutcomeResultSchema,
   DeskResetOutcomeSchema,
+  DeskResetTargetResultSchema,
+  DeskResetTargetSchema,
   DeskResetViewSchema,
   DeskResolveResultSchema,
   DeskResolveSchema,
@@ -27,10 +29,26 @@ import { resolveDeskCase } from '../people/desk-resolve.ts';
 import { scanActorOf } from './guard.ts';
 import { openResetView, recordResetOutcome } from './profile-reset.ts';
 import { cancelReset } from './profile-reset-cancel.ts';
+import { bindResetTarget } from './profile-reset-target.ts';
 import { registerCardRoutes } from './routes-card-only.ts';
 
 export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter>) {
   registerCardRoutes(routes);
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-desk/reset-target',
+      summary: 'Bind an approved reset to a staffed presentation',
+      body: DeskResetTargetSchema,
+      response: DeskResetTargetResultSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(await bindResetTarget(serviceContext(c), scanActorOf(c), c.req.valid('json')));
+    },
+  );
   register(
     routes,
     'scan',

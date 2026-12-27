@@ -121,7 +121,7 @@ export async function openDeskCase(
   )
     throw unavailable();
   const choices: ('reset' | 'skip' | 'card')[] =
-    !kiosk && permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
+    permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (
     permission.maySkip &&

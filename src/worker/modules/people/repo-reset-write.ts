@@ -8,6 +8,8 @@ import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from './repo-access.ts';
 import type { DecisionRequest } from './repo-decision-read.ts';
+import { type KioskResetOrigin, kioskResetOriginCheck } from './repo-kiosk-reset-origin.ts';
+import { type StopScope, stopScopeCheck } from './repo-profile-stop.ts';
 import type { ResetInvitation } from './repo-reset-read.ts';
 
 export async function writeResetApproval(
@@ -25,6 +27,8 @@ export async function writeResetApproval(
     fields: { output: string; version: string; assurance: 'self' | 'endpoint' | 'verified' }[];
   },
   checks: Check[],
+  origin?: KioskResetOrigin,
+  stop?: StopScope,
 ) {
   const now = ctx.clock.now();
   const guard = personalSessionGuard(session, now, true);
@@ -58,6 +62,8 @@ export async function writeResetApproval(
     checks: [
       rawCheck('actor', guard.sql, guard.params),
       ...checks,
+      ...(origin ? [kioskResetOriginCheck(origin, now)] : []),
+      ...(stop ? [stopScopeCheck(stop, now)] : []),
       rowIs('profile_requests', row.id, {
         pass_id: row.passId,
         revision: invite.requestRevision,
@@ -69,13 +75,13 @@ export async function writeResetApproval(
         JOIN profile_desk_proofs p ON p.org_id={org} AND p.mode={mode} AND p.pass_id=c.pass_id AND p.id=c.proof_id
         JOIN profile_desk_challenges h ON h.org_id={org} AND h.mode={mode} AND h.id=p.challenge_id AND h.cancelled_at IS NULL
         JOIN profile_desk_permissions permission ON permission.org_id={org} AND permission.mode={mode} AND permission.staff_id=i.staff_id AND permission.may_open=1 AND permission.may_reset=1 AND permission.revision=h.permission_revision
-        JOIN scanners scanner ON scanner.org_id={org} AND scanner.mode={mode} AND scanner.id=i.scanner_id AND scanner.staff_id=i.staff_id AND scanner.revoked_at IS NULL
+        JOIN scanners scanner ON scanner.org_id={org} AND scanner.mode={mode} AND scanner.id=i.scanner_id AND scanner.revoked_at IS NULL ${origin ? '' : 'AND scanner.staff_id=i.staff_id'}
         JOIN scanning_devices device ON device.scanner_id=scanner.id AND device.session_id=i.session_id
         JOIN scanning_sessions scan_session ON scan_session.org_id={org} AND scan_session.mode={mode} AND scan_session.id=i.session_id AND scan_session.status='active'
-        JOIN profile_checks checkrow ON checkrow.org_id={org} AND checkrow.mode={mode} AND checkrow.subject_id=? AND checkrow.family_id=? AND checkrow.recipient_id=? AND checkrow.action=?
+        LEFT JOIN profile_checks checkrow ON checkrow.org_id={org} AND checkrow.mode={mode} AND checkrow.subject_id=? AND checkrow.family_id=? AND checkrow.recipient_id=? AND checkrow.action=?
         JOIN pass_profile_policy_epochs epoch ON epoch.org_id={org} AND epoch.mode={mode} AND epoch.pass_id=i.pass_id
         WHERE i.org_id={org} AND i.mode={mode} AND i.id=? AND i.pass_id=? AND i.request_id=? AND i.state='open' AND i.expires_at>?
-          AND i.request_revision=? AND i.check_revision=checkrow.revision AND checkrow.suppressed=1 AND i.policy_epoch=epoch.epoch AND i.notice_digest=?)`,
+          AND i.request_revision=? AND i.check_revision=COALESCE(checkrow.revision,0) AND COALESCE(checkrow.suppressed,0)=${stop ? 0 : 1} AND i.policy_epoch=epoch.epoch AND i.notice_digest=?)`,
         [
           row.subjectId,
           policy.familyId,
