@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { createUser } from '../auth/account-claims.ts';
 import { createSession, createSessionStore, resolveSession } from '../auth/sessions.ts';
 
-export async function profileOwner(ctx: ServiceContext) {
+export async function profileOwner(ctx: ServiceContext, admin = false) {
   const { env, clock } = ctx;
   const owner = await createUser(ctx, `person-${ctx.ids.id()}@example.test`, 'Sign in name');
   await run(
@@ -20,7 +20,7 @@ export async function profileOwner(ctx: ServiceContext) {
   ) {
     const session = await createSession(ctx, {
       userId: owner.id,
-      roles: ['user'],
+      roles: admin ? ['user', 'admin'] : ['user'],
       amr,
       client,
       authTime,
@@ -76,5 +76,5 @@ export async function profileHttp(ctx: ServiceContext) {
     app.request(`${url}/activity${suffix}`, { headers: account.headers }, ctx.env);
   const history = (headers: Record<string, string> = account.headers, field = 'preferred_name') =>
     app.request(`${url}/history?field=${field}`, { headers }, ctx.env);
-  return { ...account, get, patch, activity, history };
+  return { ...account, get, patch, activity, history, app, url };
 }

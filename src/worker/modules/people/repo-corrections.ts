@@ -1,0 +1,180 @@
+import type { CorrectionReceipt } from '../../../shared/contracts/person-corrections.ts';
+import type { SessionAuth } from '../../platform/auth.ts';
+import { batch, first, stmt } from '../../platform/db.ts';
+import { type ProfileAccess, personalSessionGuard, profileGuard } from './repo-access.ts';
+
+const receipt = 'id AS caseId, state,created_at AS createdAt,expires_at AS expiresAt';
+export interface Proposal extends CorrectionReceipt {
+  proposal: string;
+  revision: number;
+  recoveryEpoch: number;
+}
+export async function correctionFor(
+  db: D1Database,
+  session: SessionAuth,
+  profile: ProfileAccess,
+  now: number,
+  key?: string,
+) {
+  const guard = profileGuard(session, profile, now, true);
+  return first<Proposal>(
+    db,
+    `SELECT ${receipt},proposal_digest AS proposal,revision,recovery_epoch AS recoveryEpoch
+    FROM person_corrections WHERE person_id=? AND recovery_epoch=?
+    AND ${guard.sql} ${key ? 'AND request_key=?' : ''}
+    ORDER BY created_at DESC,id DESC LIMIT 1`,
+    [profile.id, profile.recoveryEpoch, ...guard.params, ...(key ? [key] : [])],
+  );
+}
+export async function createCorrection(
+  db: D1Database,
+  session: SessionAuth,
+  profile: ProfileAccess,
+  now: number,
+  c: { id: string; key: string; expires: number; proposal: string },
+) {
+  const guard = profileGuard(session, profile, now, true);
+  await batch(db, [
+    stmt(
+      db,
+      `UPDATE person_corrections SET state='expired' WHERE person_id=? AND state IN ('pending','disputed')
+        AND (expires_at<=? OR revision<>?) AND ${guard.sql}`,
+      [profile.id, now, profile.revision, ...guard.params],
+    ),
+    stmt(
+      db,
+      `INSERT INTO person_corrections (id,person_id,revision,recovery_epoch,request_key,proposal_digest,created_at,expires_at)
+      SELECT ?,?,?,?,?,?,?,? WHERE ${guard.sql}
+      AND EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?)
+      ON CONFLICT DO NOTHING`,
+      [
+        c.id,
+        profile.id,
+        profile.revision,
+        profile.recoveryEpoch,
+        c.key,
+        c.proposal,
+        now,
+        c.expires,
+        ...guard.params,
+        profile.id,
+      ],
+    ),
+  ]);
+}
+export function cancelCorrection(
+  db: D1Database,
+  session: SessionAuth,
+  profile: ProfileAccess,
+  now: number,
+  id: string,
+) {
+  const guard = profileGuard(session, profile, now, true);
+  return first<CorrectionReceipt>(
+    db,
+    `UPDATE person_corrections SET state='cancelled'
+    WHERE id=? AND person_id=? AND recovery_epoch=? AND state IN ('pending','cancelled') AND ${guard.sql}
+    RETURNING ${receipt}`,
+    [id, profile.id, profile.recoveryEpoch, ...guard.params],
+  );
+}
+
+const adminGrant = `SELECT a.id FROM platform_role_grants a
+    WHERE a.user_id=? AND a.role='platform_admin' AND a.revoked_at IS NULL`;
+export async function setReviewer(
+  db: D1Database,
+  session: SessionAuth,
+  userId: string,
+  now: number,
+  expires: number | null,
+) {
+  const guard = personalSessionGuard(session, now, true);
+  const check = `EXISTS(${adminGrant}) AND ${guard.sql}`;
+  const params = [session.userId, ...guard.params];
+  if (expires === null) {
+    return first(
+      db,
+      `UPDATE person_reviewers SET revoked_at=?
+      WHERE grant_id IN (${adminGrant}) AND revoked_at IS NULL AND ${check} RETURNING grant_id`,
+      [now, userId, ...params],
+    );
+  }
+  return first(
+    db,
+    `INSERT INTO person_reviewers (grant_id,designated_by,created_at,expires_at)
+    SELECT g.id,?,?,? FROM platform_role_grants g WHERE g.user_id=? AND g.role='platform_admin'
+      AND g.revoked_at IS NULL AND g.user_id<>? AND ${check}
+    ON CONFLICT(grant_id) DO UPDATE SET designated_by=excluded.designated_by, created_at=excluded.created_at,
+      expires_at=excluded.expires_at,revoked_at=NULL
+    WHERE person_reviewers.revoked_at IS NOT NULL OR person_reviewers.expires_at<=?
+    RETURNING grant_id`,
+    [session.userId, now, expires, userId, session.userId, ...params, now],
+  );
+}
+export interface ReviewTarget extends ProfileAccess {
+  caseId: string;
+  proposal: string;
+  reviewer: string;
+  fieldId: string;
+  stage: 'pending' | 'disputed';
+  firstReview: string | null;
+}
+export function reviewGuard(session: SessionAuth, now: number) {
+  const guard = personalSessionGuard(session, now, true);
+  return {
+    sql: `SELECT r.grant_id FROM person_reviewers r
+      JOIN platform_role_grants g ON g.id=r.grant_id AND g.role='platform_admin'
+      WHERE g.user_id=? AND g.revoked_at IS NULL AND r.revoked_at IS NULL
+      AND r.created_at<=? AND r.expires_at>? AND ${guard.sql}`,
+    params: [session.userId, now, now, ...guard.params],
+  };
+}
+export function reviewTarget(db: D1Database, session: SessionAuth, caseId: string, now: number) {
+  const guard = reviewGuard(session, now);
+  return first<ReviewTarget>(
+    db,
+    `SELECT c.id AS caseId, c.proposal_digest AS proposal, c.state AS stage,
+      c.first_review AS firstReview,p.id, p.user_id AS userId, p.profile_revision AS revision,
+      p.recovery_epoch AS recoveryEpoch,u.access_revision AS accessRevision, f.id AS fieldId, r.grant_id AS reviewer
+    FROM person_corrections c JOIN people p ON p.id=c.person_id AND p.status='active'
+    JOIN users u ON u.id=p.user_id AND u.status='active'
+    JOIN person_fields f ON f.person_id=p.id AND f.field='birth_date' AND f.slot='primary'
+    JOIN (${guard.sql}) r ON r.grant_id IS NOT c.first_review
+    WHERE c.id=? AND p.user_id<>? AND c.state IN ('pending','disputed') AND c.expires_at>?
+     AND c.revision=p.profile_revision AND c.recovery_epoch=p.recovery_epoch
+     AND NOT EXISTS(SELECT 1 FROM platform_role_grants g WHERE g.id=c.first_review AND g.user_id=?)`,
+    [...guard.params, caseId, session.userId, now, session.userId],
+  );
+}
+export function closeReview(
+  db: D1Database,
+  session: SessionAuth,
+  target: ReviewTarget,
+  now: number,
+  dispute: boolean,
+) {
+  const guard = reviewGuard(session, now);
+  return first<CorrectionReceipt>(
+    db,
+    `UPDATE person_corrections SET
+     ${dispute ? "state='disputed',first_review=?" : "state='rejected',final_review=?"},reviewed_at=?
+    WHERE id=? AND person_id=? AND recovery_epoch=? AND revision=? AND state=?
+    AND expires_at>? AND first_review IS ? AND ? IN (${guard.sql})
+    AND EXISTS(SELECT 1 FROM people p WHERE p.id=person_id AND p.profile_revision=revision
+        AND p.recovery_epoch=person_corrections.recovery_epoch AND p.status='active')
+    RETURNING ${receipt}`,
+    [
+      target.reviewer,
+      now,
+      target.caseId,
+      target.id,
+      target.recoveryEpoch,
+      target.revision,
+      target.stage,
+      now,
+      target.firstReview,
+      target.reviewer,
+      ...guard.params,
+    ],
+  );
+}

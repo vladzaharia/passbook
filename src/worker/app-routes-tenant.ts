@@ -38,6 +38,10 @@ import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
 import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { profileRoutes } from './modules/me/routes-profile.ts';
+import {
+  adminCorrectionRoutes,
+  myCorrectionRoutes,
+} from './modules/me/routes-profile-corrections.ts';
 import { profilePassRoutes } from './modules/me/routes-profile-passes.ts';
 import { portraitRoutes } from './modules/me/routes-profile-portrait.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
@@ -117,6 +121,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
+    ['/api/v1/me/profile/corrections', myCorrectionRoutes],
     ['/api/v1/me/profile/passes', profilePassRoutes(prepareRelationshipRequests)],
     ['/api/v1/me/profile', portraitRoutes],
     ['/api/v1/me/profile', profileRoutes],
@@ -192,6 +197,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/wallet-providers/passes', walletProviderStatusRoutes],
     ['/api/v1/wallet-providers/reissue', walletReissueRoutes],
     // Before usersRoutes: its admin-session guard would otherwise run first on `/{id}/claims`.
+    ['/api/v1/users/profile-corrections', adminCorrectionRoutes],
     ['/api/v1/users', userClaimsRoutes],
     ['/api/v1/users', userHoldRoutes],
     ['/api/v1/users', userAccessRoutes],
