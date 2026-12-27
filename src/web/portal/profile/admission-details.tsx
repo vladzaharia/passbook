@@ -195,7 +195,7 @@ function Choices({ userId, reset }: { userId: string; reset: () => void }) {
                     Invite ticket holder
                   </Button>
                   {[1, 2]
-                    .filter((guests) => guests <= choice.maxGuests)
+                    .filter((guests) => guests <= choice.maxIncluded)
                     .map((guests) => (
                       <Button
                         key={guests}

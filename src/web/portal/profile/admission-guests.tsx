@@ -206,7 +206,10 @@ export function InviteTicket({
         </Button>
         {tickets.length && !invite ? (
           <>
-            {(tickets.length === 1 && choice.maxGuests === 2 ? [0, 1] : [0]).map((included) => (
+            {(tickets.length === 1 && choice.maxGuests >= 2 && choice.maxIncluded >= 1
+              ? [0, 1]
+              : [0]
+            ).map((included) => (
               <Button
                 key={included}
                 size="sm"

@@ -14,6 +14,7 @@ const choice = {
   device: 'Front desk',
   title: 'Membership',
   maxGuests: 2,
+  maxIncluded: 2,
   scopeId: 'event',
   scannerId: 'scanner',
   sessionId: 'session',
@@ -168,7 +169,7 @@ it('keeps two tickets independent and confirms only their own approvals', async 
 
 it('does not offer a second invitation or an included guest at a one-guest limit', async () => {
   const user = userEvent.setup();
-  vi.mocked(api.get).mockResolvedValue([{ ...choice, maxGuests: 1 }]);
+  vi.mocked(api.get).mockResolvedValue([{ ...choice, maxGuests: 1, maxIncluded: 1 }]);
   vi.mocked(api.post)
     .mockResolvedValueOnce({ id: 'invite', code, expiresAt: expiry })
     .mockResolvedValueOnce({ status: 'approved', approvalId: 'first', expiresAt: expiry });
@@ -178,4 +179,21 @@ it('does not offer a second invitation or an included guest at a one-guest limit
   expect(await screen.findByRole('button', { name: 'Ticket only' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Invite another ticket holder' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Ticket + 1 included' })).toBeNull();
+});
+
+it.each([0, 1, 2])('offers independent tickets with %i included uses left', async (maxIncluded) => {
+  const user = userEvent.setup();
+  vi.mocked(api.get).mockResolvedValue([{ ...choice, maxIncluded }]);
+  vi.mocked(api.post)
+    .mockResolvedValueOnce({ id: 'invite', code, expiresAt: expiry })
+    .mockResolvedValueOnce({ status: 'approved', approvalId: 'first', expiresAt: expiry });
+  render(<AdmissionDetails userId="member-user" />);
+  await user.click(screen.getByRole('button', { name: 'Show' }));
+  expect(await screen.findByRole('button', { name: 'Invite ticket holder' })).toBeVisible();
+  expect(!!screen.queryByRole('button', { name: '1 guest' })).toBe(maxIncluded >= 1);
+  expect(!!screen.queryByRole('button', { name: '2 guests' })).toBe(maxIncluded >= 2);
+  for (const name of ['Invite ticket holder', 'Create invitation', 'Check approval'])
+    await user.click(await screen.findByRole('button', { name }));
+  expect(screen.getByRole('button', { name: 'Invite another ticket holder' })).toBeVisible();
+  expect(!!screen.queryByRole('button', { name: 'Ticket + 1 included' })).toBe(maxIncluded >= 1);
 });
