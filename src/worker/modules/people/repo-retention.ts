@@ -2,6 +2,8 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type ProfileAccess, personalSessionGuard } from './repo-access.ts';
 
+import { expireVisits } from './repo-visit-retention.ts';
+
 export const HISTORY_MS = 90 * 86_400_000;
 export type PrivacyState = 'active' | 'suspended' | 'erased';
 
@@ -77,6 +79,7 @@ export async function expireHistory(db: D1Database, now: number) {
       AND expires_at<=? ORDER BY expires_at,id LIMIT 100)`,
     [now],
   );
+  await expireVisits(db, now - HISTORY_MS);
   return { versions: gone.changes, portraits: media.changes };
 }
 
@@ -97,8 +100,14 @@ export async function sharingIndex(
   }>(
     db,
     `SELECT q.org_id AS orgId,q.pass_id AS passId,q.state,q.created_at AS createdAt,
-      (SELECT max(occurred_at) FROM profile_access_events e WHERE e.request_id=q.id
-        AND e.org_id=q.org_id AND e.mode=q.mode AND e.pass_id=q.pass_id) AS lastAccess
+      (SELECT max(accessed_at) FROM (
+        SELECT e.occurred_at AS accessed_at FROM profile_access_events e WHERE e.request_id=q.id
+          AND e.org_id=q.org_id AND e.mode=q.mode AND e.pass_id=q.pass_id
+        UNION ALL SELECT v.opened_at FROM profile_reset_views v WHERE v.request_id=q.id
+          AND v.org_id=q.org_id AND v.mode=q.mode AND v.pass_id=q.pass_id
+        UNION ALL SELECT h.created_at FROM profile_history_views h JOIN profile_access_events e ON e.id=h.view_id
+          WHERE e.request_id=q.id AND h.org_id=q.org_id AND h.mode=q.mode AND h.pass_id=q.pass_id
+      ) WHERE accessed_at>?) AS lastAccess
     FROM profile_requests q JOIN profile_relationships r ON r.org_id=q.org_id AND r.mode=q.mode
       AND r.pass_id=q.pass_id AND r.id=q.relationship_id AND r.relationship_generation=q.relationship_generation
     JOIN subject_links l ON l.org_id=r.org_id AND l.mode=r.mode AND l.id=r.subject_link_id
@@ -106,6 +115,6 @@ export async function sharingIndex(
     WHERE p.user_id=? AND p.status='active' AND l.ended_at IS NULL AND r.ended_at IS NULL
       AND ${guard.sql}
     ORDER BY q.created_at DESC,q.id LIMIT 100`,
-    [profile.userId, ...guard.params],
+    [now - HISTORY_MS, profile.userId, ...guard.params],
   );
 }

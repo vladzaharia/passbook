@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { profilePrivacy, updateProfilePrivacy } from '../data-requests/service-profile.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { key, setupScanKit } from '../scan/test-kit.ts';
 import { decideProfileRequest, profileDecisionNotice } from './decision.ts';
@@ -289,4 +290,29 @@ it('records a fresh customer reset approval without clearing the family refusal'
       [request.id],
     ),
   ).toEqual({ suppressed: 1, required_lock: 1 });
+  const { etag } = await profilePrivacy(ctx, owner.principal);
+  await updateProfilePrivacy(
+    ctx,
+    owner.principal,
+    { expectedUserId: owner.owner.id, status: 'erased' },
+    etag,
+  );
+  expect(
+    await first(db, 'SELECT id FROM profile_reset_views WHERE invitation_id=?', [
+      resetPreview.invitationId,
+    ]),
+  ).toBeNull();
+  expect(
+    await first(db, 'SELECT id FROM profile_reset_approvals WHERE invitation_id=?', [
+      resetPreview.invitationId,
+    ]),
+  ).toBeNull();
+  expect(
+    await first(db, 'SELECT id FROM profile_reset_invitations WHERE id=?', [
+      resetPreview.invitationId,
+    ]),
+  ).toBeNull();
+  expect(
+    await first(db, 'SELECT id FROM scans WHERE idempotency_key=?', [act.idempotencyKey]),
+  ).not.toBeNull();
 });

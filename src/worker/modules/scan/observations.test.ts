@@ -4,6 +4,7 @@ import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-pro
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { first, run } from '../../platform/db.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
+import { expireHistory, HISTORY_MS } from '../people/repo-retention.ts';
 import { reviewed } from './profile-checks-fixture.ts';
 import { fixture } from './profile-checks-test-fixture.ts';
 import { key } from './test-kit.ts';
@@ -47,6 +48,20 @@ async function setup(history: string = terms.history) {
 }
 
 describe('private visit history', () => {
+  it('expires the visit baseline and its dependent history without touching the current approval', async () => {
+    const f = await setup();
+    expect((await f.outcome()).status).toBe(200);
+    expect((await f.act()).status).toBe(200);
+    expect(await f.count()).toEqual({ n: 1 });
+    const now = f.ctx.clock.now();
+    await expireHistory(f.db, now + HISTORY_MS - 1);
+    expect(await f.count()).toEqual({ n: 1 });
+    await expireHistory(f.db, now + HISTORY_MS);
+    expect(await f.count()).toEqual({ n: 0 });
+    expect(
+      await first(f.db, 'SELECT state FROM profile_requests WHERE id=?', [f.request.id]),
+    ).toEqual({ state: 'approved' });
+  });
   it('never admits a past date of birth or a past value outside an ongoing request', () => {
     for (const changes of [
       { outputs: ['birth_date'], history: 'permitted_names', necessity: 'Verify date' },

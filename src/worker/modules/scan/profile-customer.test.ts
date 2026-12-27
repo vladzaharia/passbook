@@ -8,7 +8,9 @@ import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { profilePrivacy, updateProfilePrivacy } from '../data-requests/service-profile.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
+import { expireHistory } from '../people/repo-retention.ts';
 import { fixture } from './profile-checks-test-fixture.ts';
 import { key } from './test-kit.ts';
 
@@ -58,6 +60,51 @@ async function start() {
 }
 
 describe('personal return from a shared scanner', () => {
+  it('closes a pending return on suspension and preserves held evidence only until release', async () => {
+    const f = await start();
+    const { ctx, owner, db, pass, attemptId } = f;
+    const hold = ctx.ids.id();
+    await run(
+      db,
+      `INSERT INTO retention_holds(id,org_id,pass_id,placed_by_kind,placed_by,reason,created_at)
+      VALUES (?,?,?,'platform','p','retention',?)`,
+      [hold, pass.orgId, pass.id, ctx.clock.now()],
+    );
+    const { etag } = await profilePrivacy(ctx, owner.principal);
+    const suspend = await updateProfilePrivacy(
+      ctx,
+      owner.principal,
+      {
+        expectedUserId: owner.owner.id,
+        status: 'suspended',
+      },
+      etag,
+    );
+    expect(
+      await first(db, 'SELECT state FROM profile_review_attempts WHERE id=?', [attemptId]),
+    ).toEqual({ state: 'closed' });
+    expect((await f.preview()).status).not.toBe(200);
+    await updateProfilePrivacy(
+      ctx,
+      owner.principal,
+      { expectedUserId: owner.owner.id, status: 'erased' },
+      suspend.etag,
+    );
+    const kept = () => first(db, 'SELECT id FROM profile_customer_returns WHERE id=?', [attemptId]);
+    await expireHistory(db, ctx.clock.now());
+    expect(await kept()).toEqual({ id: attemptId });
+    await run(db, "UPDATE retention_holds SET released_at=?,released_by='p' WHERE id=?", [
+      ctx.clock.now(),
+      hold,
+    ]);
+    await expireHistory(db, ctx.clock.now());
+    await expireHistory(db, ctx.clock.now());
+    expect(await kept()).toBeNull();
+    expect(
+      await first(db, 'SELECT id FROM profile_review_attempts WHERE id=?', [attemptId]),
+    ).toBeNull();
+    expect((await f.preview()).status).not.toBe(200);
+  });
   it('refers a selected record to the desk without creating a private display attempt', async () => {
     const { preflight, body, scanner, db, pass } = await fixture(true, true);
     const res = await preflight(scanner.headers, {
