@@ -5,6 +5,8 @@ import type { ScanApi } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanStore } from '../machine/store.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
+import { credentialCache, type ReaderScope } from '../offline/credential-cache.ts';
+import { credentialReader } from '../offline/credential-reader.ts';
 import { createQueueStore, type StoredRow } from '../offline/queue-store.ts';
 import {
   createRosterStore,
@@ -36,7 +38,34 @@ export function connectOffline(a: {
   const { scanner, store } = a;
   const mode = scanner ? offlineModeOf(scanner.settings) : 'stop';
   if (!scanner || mode === 'stop') return null;
+  const scope = (): ReaderScope | null => {
+    const current = a.session();
+    const device = current.scanner;
+    if (
+      !device ||
+      device.id !== scanner.id ||
+      current.state !== 'ready' ||
+      current.pausedBy ||
+      device.mode !== 'test' ||
+      device.deviceRole !== 'scan' ||
+      offlineModeOf(device.settings) !== 'list'
+    )
+      return null;
+    return {
+      orgId: device.orgId,
+      scannerId: device.id,
+      scopeKey: offlineScopeOf(current),
+      sessionId: current.workspace?.session?.id ?? null,
+    };
+  };
+  const cache =
+    a.stores.journal && scanner.mode === 'test' && mode === 'list'
+      ? credentialCache(a.stores.meta, scope, () => a.clock.now(), a.stores.journal.prune)
+      : undefined;
   const controller = createOfflineController({
+    ...(cache && a.stores.journal
+      ? { credentials: credentialReader(cache, a.stores.journal, scope, () => a.clock.now()) }
+      : {}),
     mode,
     scannerId: scanner.id,
     api: a.api,
@@ -45,6 +74,7 @@ export function connectOffline(a: {
       a.stores.roster as KeyValue<RosterEntry | QuadPointer>,
       a.stores.meta as KeyValue<RosterMeta>,
       a.stores.meta as KeyValue<CryptoKey>,
+      cache,
     ),
     meta: a.stores.meta as KeyValue<number>,
     clock: a.clock,

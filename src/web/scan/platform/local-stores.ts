@@ -1,4 +1,5 @@
 import { openScanDb } from '../offline/db.ts';
+import { createJournal } from '../offline/journal.ts';
 import type { Sealer } from '../offline/seal.ts';
 import { createIdbUnsureStore, createMemoryUnsureStore } from '../offline/unsure-store.ts';
 import { createIdbKeyValue, createMemoryKeyValue, type LocalStores } from '../offline/wipe.ts';
@@ -20,6 +21,7 @@ export async function openLocalStores(
     db,
     unsure,
     stores: {
+      ...(db ? { journal: createJournal(db) } : {}),
       unsure,
       queue: db ? createIdbKeyValue(db, 'queue') : createMemoryKeyValue(),
       roster: db ? createIdbKeyValue(db, 'roster') : createMemoryKeyValue(),
