@@ -29,6 +29,7 @@ export async function readType2(
   card: CardSession,
   cardName: number | undefined,
   tag: TagRead,
+  capture = false,
 ): Promise<void> {
   const passThrough = card.passThrough ?? true;
   let viaPass = false;
@@ -56,7 +57,9 @@ export async function readType2(
     tag.capacity = Math.max(0, area - (area - 3 > 254 ? 5 : 3));
     const found = await readTlv(page, area);
     if (found === 'bad') tag.incomplete = true;
-    else if (found) applyNdef(tag, found);
+    else if (found) applyNdef(tag, found, capture);
+    if (capture && tag.incomplete && !tag.record)
+      tag.record = { location: 'type2', state: 'truncated' };
   }
 
   const chip = await chipOf(card, cardName, passThrough);

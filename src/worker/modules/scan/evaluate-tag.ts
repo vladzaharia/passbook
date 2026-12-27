@@ -34,6 +34,7 @@ export function tagReadOf(
   const found = recogniseTag(read, env);
   if (found?.system === 'uid') return { uid: found.uid };
   if (found?.system === 'sun') return { sun: true };
+  if (read.record?.location === 'e105') return null;
   if (read.ndef) return { code: read.ndef.value };
   return null;
 }

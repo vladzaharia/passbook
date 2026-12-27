@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assuranceOfSystem, recogniseTag, systemById, TAG_SYSTEMS } from './registry.ts';
+import { sunTapOf } from './sun.ts';
 
 const SUN =
   'https://passbook.mobile/t/abc123?p=00112233445566778899aabbccddeeff&m=0011223344556677';
@@ -14,6 +15,21 @@ describe('tag systems registry', () => {
     expect(systemById('sun')).toMatchObject({ assurance: 'secure', ready: true });
     expect(systemById('desfire')).toBeUndefined();
     expect(assuranceOfSystem('desfire')).toBe('basic');
+  });
+
+  it('never treats a static E105 read as a Basic UID or a SUN proof', () => {
+    const read = {
+      source: 'reader',
+      tech: 'isodep',
+      type: 'type4',
+      chip: 'NTAG 424 DNA',
+      uid: '04010203040506',
+      record: { state: 'present', location: 'e105', bytes: 'A'.repeat(118) },
+    } as const;
+    expect(recognise(read)).toBeNull();
+    expect(recognise({ ...read, ndef: { type: 'U', value: SUN } })).toMatchObject({
+      system: 'sun',
+    });
   });
 
   it('a fixed UID is Basic, lower-cased', () => {
@@ -48,13 +64,15 @@ describe('tag systems registry', () => {
       ({ ...base, uid: '04a1b2c3d4e5f6', ndef: { type: 'U', value } }) as const;
     expect(recognise(read(on('wallet.plrs.im')))).toEqual({ system: 'sun' });
     expect(recognise(read(on('PassBook.mobile')))).toEqual({ system: 'sun' });
-    // Another host, a look-alike, a userinfo trick and http are not ours: the read is the tag's UID, nothing more.
+    // Reserve our host before verification. Invalid transport never releases a Basic read.
+    const http = read(on('passbook.mobile').replace('https', 'http'));
+    expect(recognise(http)).toEqual({ system: 'sun' });
+    expect(sunTapOf(http, env)).toBeNull();
     for (const value of [
       on('evil.example'),
       on('passbook.mobile.evil.example'),
       on('passbook.mobile@evil.example'),
       on('passbook.mobile:444'),
-      on('passbook.mobile').replace('https', 'http'),
     ])
       expect(recognise(read(value))).toEqual({ system: 'uid', uid: '04a1b2c3d4e5f6' });
   });
