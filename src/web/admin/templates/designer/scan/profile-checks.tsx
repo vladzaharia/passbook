@@ -102,6 +102,14 @@ export function ProfileChecks() {
                       <dd>{policy.durationSeconds} seconds</dd>
                     </div>
                     <div>
+                      <dt>Desk skip</dt>
+                      <dd>
+                        {policy.deskSkip?.allowed
+                          ? `Allowed for up to ${policy.deskSkip.maxDurationSeconds} seconds, until ${new Date(policy.deskSkip.notAfter).toLocaleString()}`
+                          : 'Not allowed'}
+                      </dd>
+                    </div>
+                    <div>
                       <dt>Audience</dt>
                       <dd>{policy.audience}</dd>
                     </div>

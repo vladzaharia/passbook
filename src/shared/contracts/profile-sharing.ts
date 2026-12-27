@@ -75,6 +75,16 @@ const terms = {
   retention: PlainLineSchema(240),
   updates: z.enum(['reauthorize', 'follow_updates']),
   alternative: PlainLineSchema(240).optional(),
+  deskSkip: z
+    .discriminatedUnion('allowed', [
+      z.strictObject({ allowed: z.literal(false) }),
+      z.strictObject({
+        allowed: z.literal(true),
+        maxDurationSeconds: z.number().int().positive().max(86400),
+        notAfter: z.number().int().positive().safe(),
+      }),
+    ])
+    .optional(),
   allowedAskAt: z
     .array(z.enum(['when_added', 'first_scan']))
     .min(1)
@@ -105,6 +115,8 @@ export const ProfileSharingPolicySchema = z
       issue('Timing choices must be unique.', 'allowedAskAt');
     if (new Set(policy.allowedRequired).size !== policy.allowedRequired.length)
       issue('Requirement choices must be unique.', 'allowedRequired');
+    if (policy.deskSkip?.allowed && !policy.allowedRequired.some((value) => value))
+      issue('Only a required check can allow a desk skip.', 'deskSkip');
     if (policy.allowedRequired.some((value) => value) && !policy.alternative)
       issue('Required checks need an alternative.', 'alternative');
     if (

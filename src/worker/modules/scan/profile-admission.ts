@@ -1,6 +1,7 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { Check } from '../../platform/authority-checks.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { gt } from '../../platform/authority-expr.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileNoticeDigest } from '../people/decision.ts';
@@ -9,6 +10,7 @@ import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { profilePresentation } from './profile-presentation.ts';
+import { prepareResetReview } from './profile-reset.ts';
 import { attemptOf, type Review, reviewOf } from './repo-profile-checks.ts';
 import {
   boundReceipt,
@@ -16,6 +18,8 @@ import {
   type ViewerReceipt,
   viewerReceipt,
 } from './repo-profile-outcome.ts';
+import { resetReview } from './repo-profile-reset.ts';
+import { deskSkipCheck, deskSkipOf } from './repo-profile-skip.ts';
 
 const declined = () =>
   new ConflictError('This presentation requires a fresh check.', 'PROFILE_REVIEW_REQUIRED');
@@ -134,6 +138,113 @@ export async function authorizeProfileAdmission(
     req.onWinTables
   )
     throw declined();
+  const skip = await deskSkipOf(ctx.env.DB, actor, req.continuation);
+  if (skip) {
+    const now = ctx.clock.now();
+    const digest = await profileActorDigest(actor);
+    const row = await reviewOf(ctx.env.DB, actor, skip.passId);
+    if (
+      !row ||
+      skip.usedAt !== null ||
+      skip.expiresAt <= now ||
+      skip.actorDigest !== digest ||
+      skip.scannerId !== actor.scanner?.id ||
+      skip.sessionId !== actor.scanningSession?.id ||
+      skip.staffId !== actor.staff?.id ||
+      skip.admissionOperationKey !== req.idempotencyKey ||
+      skip.actionId !== req.actionId ||
+      skip.requestId !== row.requestId ||
+      skip.relationshipId !== row.relationshipId ||
+      skip.relationshipGeneration !== row.relationshipGeneration ||
+      skip.policyEpoch !== row.policyEpoch ||
+      skip.checkRevision !== row.checkRevision ||
+      skip.requestRevision !== row.requestRevision ||
+      row.suppressed !== 1
+    )
+      throw declined();
+    const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
+    if (!policy.deskSkip?.allowed || skip.expiresAt > policy.deskSkip.notAfter) throw declined();
+    req.profileAdmission = { passId: row.passId, checks: [deskSkipCheck(row, skip, now)] };
+    req.onWinTables = ['profile_check_exceptions'];
+    req.onWin = (g, _scanId, won) => {
+      g.update('profile_check_exceptions', {
+        where: { id: skip.id, pass_id: row.passId, used_at: null },
+        set: { used_at: now },
+        when: won,
+      });
+      g.assert('lineage', [exists('profile_check_exceptions', { id: skip.id, used_at: now })], {
+        when: won,
+      });
+    };
+    return;
+  }
+  const resetRef = await resetReview(ctx.env.DB, actor, req.continuation);
+  if (resetRef) {
+    const { reset, row, staff, actorDigest, checks } = await prepareResetReview(
+      ctx,
+      actor,
+      req.continuation,
+    );
+    const now = ctx.clock.now();
+    if (
+      reset.operationKey !== req.idempotencyKey ||
+      reset.actionId !== req.actionId ||
+      reset.outcome !== 'matched' ||
+      !reset.viewId ||
+      reset.viewExpiresAt === null ||
+      reset.viewExpiresAt <= now ||
+      reset.consumedAt !== null ||
+      reset.actorDigest !== actorDigest ||
+      reset.staffAuthEpoch !== staff.auth
+    )
+      throw declined();
+    const viewId = reset.viewId;
+    checks.push(
+      tenantCheck(
+        'lineage',
+        `EXISTS(SELECT 1 FROM profile_reset_views v WHERE v.org_id={org} AND v.mode={mode}
+      AND v.id=? AND v.pass_id=? AND v.invitation_id=? AND v.outcome='matched' AND v.consumed_at IS NULL AND v.expires_at>?
+      AND v.staff_id=? AND v.staff_auth_epoch=? AND v.actor_digest=?)`,
+        [viewId, row.passId, reset.invitationId, now, staff.id, staff.auth, actorDigest],
+      ),
+    );
+    req.profileAdmission = { passId: row.passId, checks };
+    req.onWinTables = ['profile_reset_invitations', 'profile_reset_views'];
+    req.onWin = (g, _scanId, won) => {
+      g.update('profile_reset_views', {
+        where: {
+          id: viewId,
+          pass_id: row.passId,
+          invitation_id: reset.invitationId,
+          outcome: 'matched',
+          consumed_at: null,
+          expires_at: gt(now),
+        },
+        set: { consumed_at: now },
+        when: won,
+      });
+      g.update('profile_reset_invitations', {
+        where: {
+          id: reset.invitationId,
+          pass_id: row.passId,
+          request_id: row.requestId,
+          state: 'approved',
+          expires_at: gt(now),
+        },
+        set: { state: 'used' },
+        when: won,
+      });
+      g.assert(
+        'lineage',
+        [
+          exists('profile_reset_views', { id: viewId, consumed_at: now }),
+          exists('profile_reset_invitations', { id: reset.invitationId, state: 'used' }),
+        ],
+        { when: won },
+      );
+    };
+    return;
+  }
   const [attempt, inputDigest, actorDigest] = await Promise.all([
     attemptOf(ctx.env.DB, actor, req.idempotencyKey),
     requestHashOf({ ...req, continuation: undefined }),

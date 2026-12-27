@@ -113,3 +113,24 @@ describe('profile sharing policy', () => {
     ).toBe(false);
   });
 });
+
+it('requires explicit reviewed bounds for a desk skip and defaults to unwaivable', () => {
+  const ordinary = ProfileSharingPolicySchema.parse(raw);
+  expect(ordinary.deskSkip?.allowed ?? false).toBe(false);
+  expect(
+    ProfileSharingPolicySchema.safeParse({ ...raw, deskSkip: { allowed: true } }).success,
+  ).toBe(false);
+  expect(
+    ProfileSharingPolicySchema.safeParse({
+      ...raw,
+      deskSkip: { allowed: true, maxDurationSeconds: 300, notAfter: 1900000000000 },
+    }).success,
+  ).toBe(true);
+  expect(
+    ProfileSharingPolicySchema.safeParse({
+      ...raw,
+      allowedRequired: [false],
+      deskSkip: { allowed: true, maxDurationSeconds: 300, notAfter: 1900000000000 },
+    }).success,
+  ).toBe(false);
+});

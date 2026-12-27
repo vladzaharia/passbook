@@ -1,8 +1,11 @@
 import type { Mode } from '../../shared/contracts/common.ts';
 import { STEP_UP_SECONDS } from '../../shared/sign-in.ts';
-import { admissionBeneficiaryProof, bindPreselection } from './authority-admission.ts';
+import { admissionBeneficiaryProof } from './authority-admission.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Binds, GrantScope, Principal } from './authority-principal.ts';
+import { relationshipProof } from './authority-profile-relationship.ts';
+
+export { profileBind, profileUpdateAllowed } from './authority-profile-bind.ts';
 
 export interface ProfilePrincipal {
   kind: 'profile';
@@ -17,6 +20,7 @@ export interface ProfilePrincipal {
     id: string;
     requestId: string;
     deskChallengeId?: string;
+    resetInvitationId?: string;
     familyId: string;
     recipientId: string;
     action: string;
@@ -43,6 +47,11 @@ const TABLES = {
   'org_mode.profile.desk_handoff': ['profile_desk_proofs'],
   'org_mode.profile.party': ['admission_preselections'],
   'org_mode.profile.party_revoke': ['admission_preselections'],
+  'org_mode.profile.reset_decision': [
+    'profile_reset_invitations',
+    'profile_reset_approvals',
+    'profile_reset_fields',
+  ],
   'org_mode.profile.decision': [
     'profile_requests',
     'profile_checks',
@@ -94,13 +103,21 @@ export function assertProfileGrant(
   )
     throw denied();
   if (
-    ['org_mode.profile.decision', 'org_mode.profile.desk_handoff'].includes(input.purpose) !==
-    !!p.existingRelationship
+    [
+      'org_mode.profile.decision',
+      'org_mode.profile.desk_handoff',
+      'org_mode.profile.reset_decision',
+    ].includes(input.purpose) !== !!p.existingRelationship
   )
     throw denied();
   if (
     (input.purpose === 'org_mode.profile.desk_handoff') !==
     !!p.existingRelationship?.deskChallengeId
+  )
+    throw denied();
+  if (
+    (input.purpose === 'org_mode.profile.reset_decision') !==
+    !!p.existingRelationship?.resetInvitationId
   )
     throw denied();
   if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
@@ -157,134 +174,6 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
     WHERE pass.id = ${b.bind(p.passId)} AND pass.org_id = ${b.bind(p.orgId)} AND pass.mode = ${b.bind(p.mode)}`;
 }
 
-export function profileUpdateAllowed(verb: string, table: string) {
-  return (
-    verb === 'updating' &&
-    [
-      'admission_preselections',
-      'beneficiary_invites',
-      'person_delegations',
-      'carrier_handoffs',
-      'profile_requests',
-      'profile_checks',
-    ].includes(table)
-  );
-}
-
-/** Constrain every profile write to the authenticated pass and the one account. */
-export function profileBind(
-  p: Principal,
-  table: string,
-  named: Record<string, unknown>,
-  verb: string | null,
-) {
-  if (p.kind !== 'profile') return;
-  if (verb && !profileUpdateAllowed(verb, table)) throw denied();
-  if (p.admission) return bindPreselection(p, table, named, verb);
-  if (p.existingRelationship) {
-    const rel = p.existingRelationship;
-    if (
-      table === 'profile_checks' &&
-      named.subject_id === rel.subjectId &&
-      named.family_id === rel.familyId &&
-      named.recipient_id === rel.recipientId &&
-      named.action === rel.action
-    )
-      return;
-    if (named.pass_id !== p.passId) throw denied();
-    if (table === 'profile_decisions' && named.session_id_hash !== p.sessionIdHash) throw denied();
-    if (
-      table === 'profile_desk_proofs' &&
-      !verb &&
-      named.request_id === rel.requestId &&
-      named.challenge_id === rel.deskChallengeId &&
-      named.actor_user_id === p.userId &&
-      named.session_id_hash === p.sessionIdHash
-    )
-      return;
-    if (table === 'profile_requests' && verb && named.id === rel.requestId) return;
-    if (
-      ['profile_decisions', 'profile_grant_fields'].includes(table) &&
-      named.request_id === rel.requestId
-    )
-      return;
-    throw denied();
-  }
-  if (
-    table === 'carrier_handoffs' &&
-    (!verb || named.id !== p.carrier?.handoffId || named.pass_id !== p.passId)
-  )
-    throw denied();
-  if (
-    table === 'carrier_assignments' &&
-    (!p.carrier ||
-      named.id !== p.carrier.assignmentId ||
-      named.handoff_id !== p.carrier.handoffId ||
-      named.carrier_id !== p.carrier.id ||
-      named.test_person_id !== p.identity?.profileId ||
-      named.kind !== 'registered')
-  )
-    throw denied();
-  if (
-    table === 'credential_bindings' &&
-    (!p.carrier ||
-      named.id !== p.carrier.bindingId ||
-      named.assignment_id !== p.carrier.assignmentId ||
-      named.credential_id !== p.carrier.credentialId ||
-      named.carrier_id !== p.carrier.id ||
-      named.pass_id !== p.passId ||
-      named.subject_id !== p.identity?.subjectId)
-  )
-    throw denied();
-  if (table === 'person_delegations') {
-    if (
-      !p.delegation ||
-      named.id !== p.delegation.id ||
-      named.pass_id !== p.passId ||
-      named.relationship_id !== p.delegation.relationshipId ||
-      named.request_id !== p.delegation.requestId
-    )
-      throw denied();
-  }
-  if (table === 'credential_subjects' && named.id !== p.identity?.subjectId) throw denied();
-  if (
-    table === 'subject_links' &&
-    (named.id !== p.identity?.linkId ||
-      named.subject_id !== p.identity?.subjectId ||
-      named[p.mode === 'live' ? 'person_id' : 'test_person_id'] !== p.identity?.profileId)
-  )
-    throw denied();
-  if (
-    table === 'profile_relationships' &&
-    (named.id !== p.identity?.relationshipId ||
-      named.subject_id !== p.identity?.subjectId ||
-      named.subject_link_id !== p.identity?.linkId)
-  )
-    throw denied();
-  // A request copies the pass from its pinned policy. Its composite FK also fixes the pass via the relationship.
-  if (table === 'profile_requests' && named.relationship_id !== p.identity?.relationshipId)
-    throw denied();
-  if (table === 'test_people' && named.user_id !== p.userId) throw denied();
-  if (
-    table === 'profile_relationships' ||
-    table === 'beneficiary_invites' ||
-    (table === 'profile_requests' && named.pass_id !== undefined)
-  ) {
-    if (named.pass_id !== p.passId) throw denied();
-  }
-  if (
-    table === 'profile_relationships' &&
-    (named.beneficiary_slot !== (p.invitation?.slot ?? 'self') ||
-      named.owner_generation !== p.ownerGeneration)
-  )
-    throw denied();
-  if (
-    table === 'beneficiary_invites' &&
-    (verb ? named.id !== p.invitation?.id : named.issuer_user_id !== p.userId)
-  )
-    throw denied();
-}
-
 function delegationProof(p: ProfilePrincipal, now: number, b: Binds): string {
   const d = p.delegation;
   if (!d) throw denied();
@@ -324,26 +213,4 @@ function carrierProof(p: ProfilePrincipal, now: number, b: Binds): string {
         AND e.id = ${b.bind(c.credentialId)} AND r.ended_at IS NULL AND r.owner_generation = pass.owner_generation
         AND r.id = ${b.bind(i.relationshipId)} AND r.subject_id = ${b.bind(i.subjectId)}
         AND l.id = ${b.bind(i.linkId)} AND l.test_person_id = ${b.bind(i.profileId)})`;
-}
-
-function relationshipProof(p: ProfilePrincipal, b: Binds): string {
-  const rel = p.existingRelationship;
-  if (!rel) throw denied();
-  const table = p.mode === 'live' ? 'people' : 'test_people';
-  const key = p.mode === 'live' ? 'person_id' : 'test_person_id';
-  return `EXISTS (SELECT 1 FROM profile_relationships r
-     JOIN profile_requests req ON req.relationship_id = r.id AND req.relationship_generation = r.relationship_generation
-       AND req.org_id = r.org_id AND req.mode = r.mode AND req.pass_id = r.pass_id
-     JOIN pass_profile_policies policy ON policy.org_id=req.org_id AND policy.mode=req.mode AND policy.pass_id=req.pass_id AND policy.id=req.pass_policy_id
-       AND policy.family_id = ${b.bind(rel.familyId)} AND policy.action = ${b.bind(rel.action)}
-       AND json_extract(policy.terms_json, '$.recipientId') = ${b.bind(rel.recipientId)}
-     JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL
-     JOIN credential_subjects s ON s.id = l.subject_id AND s.status = 'active'
-     JOIN ${table} person ON person.id = l.${key} AND person.status = 'active'
-     WHERE r.org_id = pass.org_id AND r.mode = pass.mode AND r.pass_id = pass.id
-       AND r.owner_generation = pass.owner_generation AND r.ended_at IS NULL
-       AND req.id = ${b.bind(rel.requestId)}
-       AND r.id = ${b.bind(rel.id)} AND r.relationship_generation = ${b.bind(rel.generation)}
-       AND r.subject_id = ${b.bind(rel.subjectId)} AND l.id = ${b.bind(rel.linkId)}
-       AND person.id = ${b.bind(rel.profileId)} AND person.user_id = ${b.bind(p.userId)})`;
 }

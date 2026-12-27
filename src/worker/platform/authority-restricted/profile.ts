@@ -2,17 +2,41 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    profile_reset_views: [
+      'org_mode.scan.profile_reset_view',
+      'org_mode.scan.profile_reset_outcome',
+      'org_mode.scan.check_in',
+    ],
+    profile_reset_invitations: [
+      'org_mode.scan.profile_desk_reset',
+      'org_mode.profile.reset_decision',
+      'org_mode.scan.check_in',
+    ],
+    profile_reset_approvals: ['org_mode.profile.reset_decision'],
+    profile_reset_fields: ['org_mode.profile.reset_decision'],
+    profile_check_exceptions: ['org_mode.scan.profile_desk_skip', 'org_mode.scan.check_in'],
     profile_desk_permissions: ['org_mode.scan.profile_desk_permissions'],
     profile_desk_challenges: [
       'org_mode.scan.profile_desk_challenge',
       'org_mode.scan.profile_desk_cancel',
     ],
     profile_desk_proofs: ['org_mode.profile.desk_handoff', 'org_mode.scan.profile_desk_open'],
-    profile_desk_cases: ['org_mode.scan.profile_desk_open', 'org_mode.scan.profile_desk_cancel'],
-    profile_desk_events: ['org_mode.scan.profile_desk_cancel'],
+    profile_desk_cases: [
+      'org_mode.scan.profile_desk_open',
+      'org_mode.scan.profile_desk_cancel',
+      'org_mode.scan.profile_desk_reset',
+      'org_mode.scan.profile_desk_skip',
+    ],
+    profile_desk_events: [
+      'org_mode.scan.profile_desk_cancel',
+      'org_mode.scan.profile_desk_reset',
+      'org_mode.scan.profile_desk_skip',
+    ],
     profile_desk_presentations: [
       'org_mode.scan.profile_desk_open',
       'org_mode.scan.profile_desk_cancel',
+      'org_mode.scan.profile_desk_reset',
+      'org_mode.scan.profile_desk_skip',
     ],
     admission_preselections: [
       'org_mode.profile.party',
@@ -83,7 +107,16 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
-    profile_desk_events: ['org_mode.scan.profile_desk_cancel'],
+    profile_reset_views: ['org_mode.scan.profile_reset_view'],
+    profile_reset_approvals: ['org_mode.profile.reset_decision'],
+    profile_reset_fields: ['org_mode.profile.reset_decision'],
+    profile_reset_invitations: ['org_mode.scan.profile_desk_reset'],
+    profile_check_exceptions: ['org_mode.scan.profile_desk_skip'],
+    profile_desk_events: [
+      'org_mode.scan.profile_desk_cancel',
+      'org_mode.scan.profile_desk_reset',
+      'org_mode.scan.profile_desk_skip',
+    ],
     profile_desk_challenges: ['org_mode.scan.profile_desk_challenge'],
     profile_desk_proofs: ['org_mode.profile.desk_handoff'],
     profile_desk_cases: ['org_mode.scan.profile_desk_open'],
@@ -123,6 +156,18 @@ export const profileRestricted: RestrictedEntries = {
     profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'org_mode.scan.profile_reset_outcome': {
+      profile_reset_views: ['outcome', 'outcome_key', 'recorded_at'],
+    },
+    'org_mode.profile.reset_decision': { profile_reset_invitations: ['state'] },
+    'org_mode.scan.profile_desk_reset': {
+      profile_desk_cases: ['state', 'revision'],
+      profile_desk_presentations: ['consumed_at'],
+    },
+    'org_mode.scan.profile_desk_skip': {
+      profile_desk_cases: ['state', 'revision'],
+      profile_desk_presentations: ['consumed_at'],
+    },
     'org_mode.scan.profile_desk_permissions': {
       profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'revision'],
     },
@@ -148,6 +193,9 @@ export const profileRestricted: RestrictedEntries = {
       shared_sun_verdicts: ['state', 'consumed_at'],
       scan_presentations: ['state', 'consumed_at'],
       admission_preselections: ['consumed_by'],
+      profile_reset_views: ['consumed_at'],
+      profile_reset_invitations: ['state'],
+      profile_check_exceptions: ['used_at'],
       profile_review_attempts: ['state'],
       profile_requests: ['state', 'revision'],
     },

@@ -1,3 +1,4 @@
+import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { DeskOpen } from '../../../shared/contracts/scan-profile-desk.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -60,6 +61,9 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
   )
     throw unavailable();
   const choices: ('reset' | 'skip')[] = permission.mayReset ? ['reset'] : [];
+  const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
+  if (permission.maySkip && policy.deskSkip?.allowed && policy.deskSkip.notAfter > now)
+    choices.push('skip');
   if (proof.consumedAt !== null) {
     const prior = await existingDeskCase(
       ctx.env.DB,

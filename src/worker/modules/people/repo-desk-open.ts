@@ -26,6 +26,7 @@ export interface OpenProof {
   accessRevision: number;
   actorUserId: string;
   sessionHash: string;
+  noticeDigest: string;
   expiresAt: number;
   actorDigest: string;
   actionId: string;
@@ -40,7 +41,7 @@ export function deskProofForDevice(db: D1Database, actor: ScanActor, challengeId
     p.relationship_generation AS relationshipGeneration,p.policy_epoch AS policyEpoch,p.owner_generation AS ownerGeneration,
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,p.check_revision AS checkRevision,
     p.profile_revision AS profileRevision,p.recovery_epoch AS recoveryEpoch,p.access_revision AS accessRevision,p.actor_user_id AS actorUserId,
-    p.session_id_hash AS sessionHash,p.expires_at AS expiresAt,p.consumed_at AS consumedAt,c.actor_digest AS actorDigest,c.action_id AS actionId,c.admission_operation_key AS admissionOperationKey,c.permission_revision AS permissionRevision
+    p.session_id_hash AS sessionHash,p.notice_digest AS noticeDigest,p.expires_at AS expiresAt,p.consumed_at AS consumedAt,c.actor_digest AS actorDigest,c.action_id AS actionId,c.admission_operation_key AS admissionOperationKey,c.permission_revision AS permissionRevision
     FROM profile_desk_proofs p JOIN profile_desk_challenges c ON c.id=p.challenge_id AND c.org_id=p.org_id AND c.mode=p.mode
     WHERE p.org_id=? AND p.mode=? AND c.id=? AND c.scanner_id=? AND c.session_id=? AND c.staff_id=? AND c.cancelled_at IS NULL`,
     [

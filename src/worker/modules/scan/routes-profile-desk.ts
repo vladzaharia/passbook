@@ -9,14 +9,22 @@ import {
   DeskOpenSchema,
   DeskReceiptResultSchema,
   DeskReceiptSchema,
+  DeskResetOutcomeResultSchema,
+  DeskResetOutcomeSchema,
+  DeskResetViewSchema,
+  DeskResolveResultSchema,
+  DeskResolveSchema,
 } from '../../../shared/contracts/scan-profile-desk.ts';
+import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { openDeskCase } from '../people/desk.ts';
 import { cancelDeskCase, cancelDeskChallenge } from '../people/desk-cancel.ts';
 import { createDeskChallenge } from '../people/desk-challenge.ts';
 import { readDeskReceipt } from '../people/desk-receipt.ts';
+import { resolveDeskCase } from '../people/desk-resolve.ts';
 import { scanActorOf } from './guard.ts';
+import { openResetView, recordResetOutcome } from './profile-reset.ts';
 
 export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter>) {
   register(
@@ -95,6 +103,55 @@ export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter
       c.header('cache-control', 'private, no-store');
       return c.json(
         await cancelDeskChallenge(serviceContext(c), scanActorOf(c), c.req.valid('json')),
+      );
+    },
+  );
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-desk/resolve',
+      summary: 'Resolve an attended desk case',
+      body: DeskResolveSchema,
+      response: DeskResolveResultSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(await resolveDeskCase(serviceContext(c), scanActorOf(c), c.req.valid('json')));
+    },
+  );
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-desk/reset-view',
+      summary: 'Open a fresh reset review',
+      body: DeskResetViewSchema,
+      response: StaffProfileViewSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(
+        await openResetView(serviceContext(c), scanActorOf(c), c.req.valid('json').invitationId),
+      );
+    },
+  );
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-desk/reset-outcome',
+      summary: 'Record a fresh reset review',
+      body: DeskResetOutcomeSchema,
+      response: DeskResetOutcomeResultSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(
+        await recordResetOutcome(serviceContext(c), scanActorOf(c), c.req.valid('json')),
       );
     },
   );

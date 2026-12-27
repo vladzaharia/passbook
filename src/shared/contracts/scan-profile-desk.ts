@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
+import { ProfileSharingPolicySchema } from './profile-sharing.ts';
 import { UuidV7Schema } from './scan-base.ts';
 
 const locator = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
@@ -77,3 +78,70 @@ export const DeskPermissionsSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
 });
 export const UpdateDeskPermissionsSchema = DeskPermissionsSchema;
+export const DeskResolveSchema = z.strictObject({
+  caseId: IdSchema,
+  presentationId: IdSchema,
+  expectedRevision: z.number().int().positive(),
+  idempotencyKey: UuidV7Schema,
+  choice: z.discriminatedUnion('action', [
+    z.strictObject({ action: z.literal('reset'), reason: z.literal('reconsider') }),
+    z.strictObject({ action: z.literal('skip'), reason: z.literal('checked_in_person') }),
+  ]),
+});
+export const DeskResolveResultSchema = z.discriminatedUnion('step', [
+  z.strictObject({
+    caseId: IdSchema,
+    revision: z.number().int().positive(),
+    step: z.literal('reopen'),
+    invitationId: IdSchema,
+  }),
+  z.strictObject({
+    caseId: IdSchema,
+    revision: z.number().int().positive(),
+    step: z.literal('continue'),
+    continuation: IdSchema,
+  }),
+  z.strictObject({
+    caseId: IdSchema,
+    revision: z.number().int().positive(),
+    step: z.literal('closed'),
+  }),
+]);
+export type DeskResolve = z.infer<typeof DeskResolveSchema>;
+
+export const ProfileResetApprovalSchema = z.strictObject({
+  invitationId: IdSchema,
+  expectedRevision: z.number().int().positive(),
+  noticeDigest: z.string().min(1).max(128),
+});
+export type ProfileResetApproval = z.infer<typeof ProfileResetApprovalSchema>;
+export const ProfileResetPreviewSchema = z.strictObject({
+  invitationId: IdSchema,
+  expiresAt: TimestampSchema,
+  revision: z.number().int().positive(),
+  noticeDigest: z.string(),
+  policy: ProfileSharingPolicySchema,
+  fields: z.array(
+    z.strictObject({
+      output: z.string(),
+      available: z.boolean(),
+      assurance: z.enum(['self', 'endpoint', 'verified']).nullable(),
+    }),
+  ),
+});
+export const ProfileResetReceiptSchema = z.strictObject({
+  approvalId: IdSchema,
+  expiresAt: TimestampSchema,
+});
+export const DeskResetViewSchema = z.strictObject({ invitationId: IdSchema });
+export const DeskResetOutcomeSchema = z.strictObject({
+  invitationId: IdSchema,
+  receiptId: IdSchema,
+  outcome: z.enum(['matched', 'mismatch']),
+  idempotencyKey: UuidV7Schema,
+});
+export const DeskResetOutcomeResultSchema = z.discriminatedUnion('step', [
+  z.strictObject({ step: z.literal('continue'), continuation: IdSchema }),
+  z.strictObject({ step: z.literal('desk') }),
+]);
+export type DeskResetOutcome = z.infer<typeof DeskResetOutcomeSchema>;
