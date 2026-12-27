@@ -29,6 +29,15 @@ export interface Target {
   closesAt: number;
 }
 
+// The scanner normalizes both wire formats to one event. Mixed scopes cannot host a party.
+export function partyEventOnly(event: 'a' | 'e') {
+  return `((json_extract(ss.accepts,'$.eventId')=${event}.id AND json_type(ss.accepts,'$.eventIds') IS NULL)
+    OR (json_type(ss.accepts,'$.eventId') IS NULL AND json_array_length(ss.accepts,'$.eventIds')=1
+      AND json_extract(ss.accepts,'$.eventIds[0]')=${event}.id))
+    AND (json_type(ss.accepts,'$.templateIds') IS NULL OR
+      (json_type(ss.accepts,'$.templateIds')='array' AND json_array_length(ss.accepts,'$.templateIds')=0))`;
+}
+
 const targetScope = `FROM admission_scopes a
   JOIN scan_events e ON e.id=a.id AND e.org_id=a.org_id AND e.mode=a.mode AND e.archived_at IS NULL
   JOIN scanners s ON s.org_id=a.org_id AND s.mode=a.mode AND s.device_role='scan'
@@ -50,7 +59,7 @@ const targetScope = `FROM admission_scopes a
   LEFT JOIN membership_admission_rules rule ON rule.scope_id=a.id AND rule.sponsor_pass_id=p.id
   LEFT JOIN membership_allowances allowance ON allowance.rule_id=rule.id AND allowance.from_ms<=? AND allowance.until_ms>?
   WHERE a.id=? AND a.mode='test' AND a.opens_at<=? AND a.closes_at>? AND s.id=? AND ss.id=? AND p.id=? AND u.id=?
-    AND json_extract(ss.accepts,'$.eventId')=a.id
+    AND ${partyEventOnly('a')}
     AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.scope_id=a.id AND existing.pass_id=p.id)
     AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
     AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1`;

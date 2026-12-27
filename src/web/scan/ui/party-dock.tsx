@@ -1,5 +1,5 @@
 import { UsersRound } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { PartyResultSchema, PartyReviewSchema } from '../../../shared/contracts/scan-parties.ts';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -7,6 +7,14 @@ import type { ScanInput } from '../input/types.ts';
 import { ActionButton } from './action-button.tsx';
 
 type Review = z.infer<typeof PartyReviewSchema>;
+
+function partyDetails(review: Review) {
+  const tickets = review.admitted - 1 - review.included;
+  const parts: string[] = [];
+  if (review.included) parts.push(`${review.included} included`);
+  if (tickets) parts.push(tickets === 1 ? '1 ticket' : '2 tickets');
+  return parts.join(' · ');
+}
 
 export function PartyDock({
   api,
@@ -20,10 +28,18 @@ export function PartyDock({
   const [review, setReview] = useState<Review>();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string>();
-  const [controller] = useState(() => new AbortController());
-  useEffect(() => () => controller.abort(), [controller]);
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    active.current = controller;
+    return () => {
+      active.current = null;
+      controller.abort();
+    };
+  }, []);
   async function submit() {
-    if (busy || !input.code || result) return;
+    const controller = active.current;
+    if (!controller || busy || !input.code || result) return;
     const read = { code: input.code, method: input.method };
     setBusy(true);
     try {
@@ -61,9 +77,22 @@ export function PartyDock({
       {result ? (
         <span role="status">{result}</span>
       ) : (
-        <ActionButton primary variant="filled" disabled={busy} onClick={() => void submit()}>
-          <UsersRound aria-hidden size={20} />
-          {review ? `Admit ${review.admitted} · ${review.included} included` : 'Review party'}
+        <ActionButton
+          primary
+          variant="filled"
+          disabled={busy}
+          aria-label={review ? `Admit ${review.admitted} ${partyDetails(review)}` : undefined}
+          onClick={() => void submit()}
+        >
+          <UsersRound aria-hidden size={20} className="scan-dock-icon-extra" />
+          {review ? (
+            <span className="grid justify-items-center">
+              <span>Admit {review.admitted}</span>
+              <span className="text-xs leading-4">{partyDetails(review)}</span>
+            </span>
+          ) : (
+            'Review party'
+          )}
         </ActionButton>
       )}
       <ActionButton shape="fixed" disabled={busy} onClick={done}>

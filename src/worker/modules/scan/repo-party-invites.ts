@@ -191,6 +191,19 @@ export function guestProof(
   );
 }
 
+// Both preview and confirmation must reject a ticket that has since moved to someone else.
+export const currentGuest = `EXISTS(SELECT 1 FROM ticket_reservations ticket
+  JOIN passes paid ON paid.id=ticket.pass_id AND paid.org_id=guest.org_id AND paid.mode=guest.mode
+    AND paid.owner_generation=guest.owner_generation AND paid.credential_generation=guest.credential_generation
+    AND paid.lifecycle_generation=guest.lifecycle_generation AND paid.status='active' AND paid.deleted_at IS NULL
+    AND paid.removed_at IS NULL AND paid.test_data_quarantined=0 AND paid.profile_required=0
+  JOIN profile_relationships rel ON rel.id=guest.relationship_id AND rel.pass_id=paid.id
+    AND rel.relationship_generation=guest.relationship_generation AND rel.ended_at IS NULL
+  WHERE ticket.org_id=guest.org_id AND ticket.mode=guest.mode AND ticket.scope_id=guest.scope_id AND ticket.pass_id=guest.pass_id
+    AND ticket.state='held' AND (ticket.expires_at IS NULL OR ticket.expires_at>?)
+    AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers transfer WHERE transfer.pass_id=paid.id AND transfer.state='pending')
+    AND NOT EXISTS(SELECT 1 FROM admission_units occupied WHERE occupied.pass_id=paid.id AND occupied.scope_id=guest.scope_id))`;
+
 export function guestChecks(
   input: AdmissionPreview,
   proof: GuestProof | null,
@@ -226,12 +239,10 @@ export function guestChecks(
       'lineage',
       `(SELECT count(*) FROM admission_preselections guest JOIN admission_guest_invites invite
     ON invite.id=guest.invite_id AND invite.org_id={org} AND invite.mode={mode}
-    JOIN ticket_reservations ticket ON ticket.org_id={org} AND ticket.mode={mode}
-      AND ticket.scope_id=guest.scope_id AND ticket.pass_id=guest.pass_id AND ticket.state='held'
     WHERE guest.org_id={org} AND guest.mode={mode} AND guest.scope_id=? AND guest.operation_key=?
       AND guest.scanner_id=? AND guest.session_id=? AND invite.pass_id=? AND invite.user_id=?
       AND guest.id IN (SELECT value FROM json_each(?)) AND guest.revoked_at IS NULL AND guest.consumed_by IS NULL
-      AND guest.expires_at>? AND (ticket.expires_at IS NULL OR ticket.expires_at>?))=?`,
+      AND guest.expires_at>? AND ${currentGuest.replaceAll('=guest.org_id', '={org}').replaceAll('=guest.mode', '={mode}')})=?`,
       [
         input.scopeId,
         input.operationKey,
@@ -253,11 +264,11 @@ export function guestStatus(db: D1Database, session: SessionAuth, id: string, no
   return first<{ approvalId: string | null; expiresAt: number }>(
     db,
     `SELECT guest.id AS approvalId,guest.expires_at AS expiresAt
-    FROM admission_guest_invites invite LEFT JOIN admission_preselections guest ON guest.invite_id=invite.id
-    WHERE invite.id=? AND invite.user_id=? AND invite.session_id_hash=? AND invite.expires_at>?
-    AND (guest.id IS NULL OR (guest.revoked_at IS NULL AND guest.consumed_by IS NULL AND guest.expires_at>?))
+    ${activeInvite} LEFT JOIN admission_preselections guest ON guest.invite_id=invite.id
+    ${activeCondition} AND invite.id=? AND invite.user_id=? AND invite.session_id_hash=?
+    AND (guest.id IS NULL OR (guest.revoked_at IS NULL AND guest.consumed_by IS NULL AND guest.expires_at>? AND ${currentGuest}))
     AND ${guard.sql}`,
-    [id, session.userId, session.sessionId, now, now, ...guard.params],
+    [...times(now), id, session.userId, session.sessionId, now, now, ...guard.params],
   );
 }
 
@@ -283,11 +294,14 @@ export function guestOptions(db: D1Database, session: SessionAuth, tokenHash: st
     JOIN passes pass ON pass.id=ticket.pass_id AND pass.id<>member.id AND pass.org_id=invite.org_id AND pass.mode=invite.mode
       AND pass.status='active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL AND pass.profile_required=0
       AND pass.test_data_quarantined=0
+    JOIN scan_event_templates et ON et.event_id=invite.scope_id AND et.template_id=pass.template_id
     JOIN templates template ON template.id=pass.template_id
     JOIN profile_relationships guest ON guest.pass_id=pass.id AND guest.owner_generation=pass.owner_generation AND guest.ended_at IS NULL
     JOIN subject_links memberLink ON memberLink.id=guest.subject_link_id AND memberLink.ended_at IS NULL
+    JOIN credential_subjects guestSubject ON guestSubject.id=memberLink.subject_id AND guestSubject.status='active'
     JOIN test_people guestPerson ON guestPerson.id=memberLink.test_person_id AND guestPerson.status='active' AND guestPerson.user_id=?
     ${activeCondition} ${unused} AND invite.token_hash=? AND invite.user_id<>?
+    AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=pass.id AND x.ended_at IS NULL)=1
     AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.pass_id=pass.id AND existing.scope_id=event.id)
     AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers transfer WHERE transfer.pass_id=pass.id AND transfer.state='pending')
     AND ${guard.sql} ORDER BY pass.id LIMIT 30`,

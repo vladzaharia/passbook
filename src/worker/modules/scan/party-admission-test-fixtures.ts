@@ -10,7 +10,7 @@ import { confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { partyOptions } from './repo-party-options.ts';
 import { key, ORIGIN } from './test-kit.ts';
 
-export async function partyFixture(fromConsole = false) {
+export async function partyFixture(fromConsole = false, lists = false) {
   const { kit, db, event, entry, templateId, totals, pass, act } = await occurrence(3, 3, true);
   const { ctx } = kit;
   const sessionId = ctx.ids.id();
@@ -18,7 +18,11 @@ export async function partyFixture(fromConsole = false) {
     db,
     `INSERT INTO scanning_sessions(id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at)
     SELECT ?,org_id,mode,name,'active',?,settings,time_zone,created_at,updated_at FROM scanners WHERE id=?`,
-    [sessionId, JSON.stringify({ eventId: event.id }), entry.id],
+    [
+      sessionId,
+      JSON.stringify(lists ? { eventIds: [event.id], templateIds: [] } : { eventId: event.id }),
+      entry.id,
+    ],
   );
   await run(
     db,

@@ -246,7 +246,9 @@ export function ScanLoop({
           coach={practice.coach}
           tagRow={
             tags.dock ??
-            (session.event?.unitAdmission &&
+            (scanner?.mode === 'test' &&
+            access.direction !== 'out' &&
+            session.event?.unitAdmission &&
             handheld &&
             s.online &&
             session.staff &&

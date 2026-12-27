@@ -6,7 +6,7 @@ import { exists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
-import { type GuestProof, guestChecks } from './repo-party-invites.ts';
+import { currentGuest, type GuestProof, guestChecks } from './repo-party-invites.ts';
 import { participantChecks, type Target } from './repo-party-target.ts';
 
 export async function consentedGuests(
@@ -19,15 +19,18 @@ export async function consentedGuests(
   if (!ids.length) return [];
   return all<{ id: string; expiresAt: number; passId: string; userId: string }>(
     db,
-    `SELECT x.id,x.expires_at AS expiresAt,x.pass_id AS passId,x.user_id AS userId
-    FROM admission_preselections x JOIN admission_guest_invites invite ON invite.id=x.invite_id AND invite.pass_id=?
-      JOIN ticket_reservations ticket ON ticket.scope_id=x.scope_id AND ticket.pass_id=x.pass_id
-      AND ticket.state='held' AND (ticket.expires_at IS NULL OR ticket.expires_at>?)
-    WHERE x.org_id=? AND x.mode='test' AND x.scope_id=? AND x.scanner_id=? AND x.session_id=?
-      AND x.operation_key=? AND x.role='guest' AND x.pass_id<>? AND x.revoked_at IS NULL AND x.consumed_by IS NULL
-      AND x.expires_at>? AND x.id IN (SELECT value FROM json_each(?)) ORDER BY x.id`,
+    `SELECT guest.id,guest.expires_at AS expiresAt,guest.pass_id AS passId,guest.user_id AS userId
+    FROM admission_preselections guest JOIN admission_guest_invites invite ON invite.id=guest.invite_id AND invite.pass_id=?
+      AND invite.owner_generation=? AND invite.relationship_id=? AND invite.relationship_generation=?
+      AND ${currentGuest}
+    WHERE guest.org_id=? AND guest.mode='test' AND guest.scope_id=? AND guest.scanner_id=? AND guest.session_id=?
+      AND guest.operation_key=? AND guest.role='guest' AND guest.pass_id<>? AND guest.revoked_at IS NULL AND guest.consumed_by IS NULL
+      AND guest.expires_at>? AND guest.id IN (SELECT value FROM json_each(?)) ORDER BY guest.id`,
     [
       input.passId,
+      target.ownerGeneration,
+      target.relationshipId,
+      target.relationshipGeneration,
       now,
       target.orgId,
       input.scopeId,
