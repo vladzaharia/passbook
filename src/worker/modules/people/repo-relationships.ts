@@ -150,7 +150,12 @@ export async function enrollTest(ctx: ServiceContext, session: SessionAuth, targ
     purpose: 'org_mode.profile.enroll',
     target: target.passId,
     tables: ['test_people'],
-    checks: [rawCheck('actor', guard.sql, guard.params)],
+    checks: [
+      rawCheck('actor', guard.sql, guard.params),
+      rawCheck('actor', "NOT EXISTS(SELECT 1 FROM people WHERE user_id=? AND status<>'active')", [
+        session.userId,
+      ]),
+    ],
   });
   g.insertSelect(
     'test_people',

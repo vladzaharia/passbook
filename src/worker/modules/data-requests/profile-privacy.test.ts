@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
+import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
-import { createSessionStore } from '../auth/sessions.ts';
+import { createSession, createSessionStore, resolveSession } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
@@ -258,6 +259,76 @@ describe('personal profile privacy', () => {
     await sweepPortraits(later);
     await sweepPortraits(later);
     expect((await profilePrivacy(ctx, principal)).status).toBe('erased');
+  });
+
+  it.each(['suspended', 'erased'] as const)(
+    'denies new Test enrollment in another organization after %s',
+    async (status) => {
+      const f = await fixture();
+      await approvedShare(f);
+      const { ctx, principal, owner, kit } = f;
+      const org = await makeOrg(kit.fx);
+      const pass = await kit.pass({
+        mode: 'test',
+        orgId: org.id,
+        holderEmail: owner.primary_email,
+      });
+      const { etag } = await profilePrivacy(ctx, principal);
+      await updateProfilePrivacy(ctx, principal, { expectedUserId: owner.id, status }, etag);
+      await expect(
+        enrollTestProfile(ctx, principal, pass.id, { expectedUserId: owner.id, optIn: true }),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        run(
+          ctx.env.DB,
+          `INSERT INTO test_people(id,org_id,mode,user_id,opted_in_at)
+      VALUES (?,?,'test',?,?)`,
+          [ctx.ids.id(), org.id, owner.id, ctx.clock.now()],
+        ),
+      ).rejects.toThrow();
+      await expect(
+        run(
+          ctx.env.DB,
+          `UPDATE test_people SET status='active',recovery_epoch=recovery_epoch+1
+      WHERE user_id=?`,
+          [owner.id],
+        ),
+      ).rejects.toThrow();
+      expect(
+        await first(ctx.env.DB, 'SELECT id FROM test_people WHERE user_id=? AND org_id=?', [
+          owner.id,
+          org.id,
+        ]),
+      ).toBeNull();
+    },
+  );
+
+  it('allows a Test-only enrollment when no personal profile exists', async () => {
+    const kit = await setupKit();
+    const { ctx } = kit;
+    // Model an existing user whose personal anchor has not been reconciled yet.
+    const owner = await makeUser(kit.fx);
+    await run(
+      ctx.env.DB,
+      "INSERT INTO auth_identities(provider,subject,user_id,created_at) VALUES ('pocketid',?,?,?)",
+      [owner.id, owner.id, ctx.clock.now()],
+    );
+    const session = await createSession(ctx, {
+      userId: owner.id,
+      roles: ['user'],
+      amr: 'oidc',
+      client: 'web',
+      authTime: ctx.clock.now(),
+      ipPrefix: null,
+      userAgent: null,
+    });
+    const principal = await resolveSession(ctx.env, ctx.clock, session.cookieValue);
+    if (!principal) throw new Error('Missing personal browser session.');
+    expect(await first(ctx.env.DB, 'SELECT id FROM people WHERE user_id=?', [owner.id])).toBeNull();
+    const pass = await kit.pass({ mode: 'test', holderEmail: owner.primaryEmail });
+    expect(
+      await enrollTestProfile(ctx, principal, pass.id, { expectedUserId: owner.id, optIn: true }),
+    ).toEqual({ ok: true });
   });
 
   it('bounds the two owner history reads, then deletes expired copies while retaining the head', async () => {
