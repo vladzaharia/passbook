@@ -4,6 +4,13 @@ import { first, run } from '../../platform/db.ts';
 import { createUser } from '../auth/account-claims.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
+import {
+  authorizeDelegation,
+  delegateRequest,
+  redeemDelegation,
+  revokeDelegation,
+} from './delegation.ts';
+import { delegationGuard } from './repo-delegation.ts';
 import { prepareRelationshipRequests } from './repo-requests.ts';
 import { enrollTestProfile, inviteBeneficiary, linkBeneficiary } from './service-relationships.ts';
 
@@ -87,7 +94,7 @@ describe('private pass beneficiaries', () => {
   });
 
   it('isolates Test profiles and requires explicit enrollment before claiming', async () => {
-    const { ctx, owner, pass, request, prepare } = await fixture('test');
+    const { ctx, owner, guest, pass, request, prepare } = await fixture('test');
     const input = { ...request, beneficiarySlot: 'self' };
     await expect(
       linkBeneficiary(ctx, owner.session, pass.id, input, prepare),
@@ -97,25 +104,26 @@ describe('private pass beneficiaries', () => {
       optIn: true,
     });
     const policyId = ctx.ids.id();
+    const terms = JSON.stringify({
+      policyId,
+      version: 1,
+      recipientId: 'gym',
+      purpose: 'day_pass_eligibility',
+      outputs: ['age_range'],
+    });
     await run(
       ctx.env.DB,
       `INSERT INTO profile_sharing_policies
       (org_id,mode,policy_id,version,terms_json,approved_by,approved_at)
       VALUES (?, 'test', ?, 1, ?, ?, ?)`,
-      [
-        pass.orgId,
-        policyId,
-        JSON.stringify({ policyId, version: 1 }),
-        owner.user.id,
-        ctx.clock.now(),
-      ],
+      [pass.orgId, policyId, terms, owner.user.id, ctx.clock.now()],
     );
     await run(
       ctx.env.DB,
       `INSERT INTO pass_profile_policies
       (id,org_id,mode,pass_id,release_id,policy_id,policy_version,family_id,action,required,ask_at,terms_json,created_at)
-      VALUES (?, ?, 'test', ?, ?, ?, 1, 'member', 'check_in', 1, 'when_added', '{}', ?)`,
-      [ctx.ids.id(), pass.orgId, pass.id, pass.releaseId, policyId, ctx.clock.now()],
+      VALUES (?, ?, 'test', ?, ?, ?, 1, 'member', 'check_in', 1, 'when_added', ?, ?)`,
+      [ctx.ids.id(), pass.orgId, pass.id, pass.releaseId, policyId, terms, ctx.clock.now()],
     );
     const linked = await linkBeneficiary(ctx, owner.session, pass.id, input, prepare);
     expect(
@@ -125,6 +133,53 @@ describe('private pass beneficiaries', () => {
         [pass.id],
       ),
     ).toEqual({ relationship_id: linked.relationshipId, state: 'pending' });
+    const attached = await first<{ id: string }>(
+      ctx.env.DB,
+      'SELECT id FROM profile_requests WHERE pass_id = ?',
+      [pass.id],
+    );
+    if (!attached) throw new Error('Missing request');
+    const issue = async (action: 'preview' | 'accept') => {
+      const invite = await delegateRequest(ctx, owner.session, pass.id, {
+        expectedUserId: owner.user.id,
+        requestId: attached.id,
+        action,
+        expiresAt: ctx.clock.now() + 60_000,
+      });
+      return redeemDelegation(ctx, guest.session, pass.id, {
+        expectedUserId: guest.user.id,
+        invitation: invite.invitation,
+      });
+    };
+    const preview = await issue('preview');
+    await authorizeDelegation(ctx, guest.session, pass.id, preview.id, 'preview', false);
+    await expect(
+      authorizeDelegation(ctx, guest.session, pass.id, preview.id, 'accept', true),
+    ).rejects.toMatchObject({ status: 404 });
+    const decision = await issue('accept');
+    const approved = await authorizeDelegation(
+      ctx,
+      guest.session,
+      pass.id,
+      decision.id,
+      'accept',
+      true,
+    );
+    const proof = delegationGuard(
+      guest.session,
+      approved,
+      'accept',
+      ctx.clock.now() + 60_000,
+      true,
+    );
+    expect(await first(ctx.env.DB, `SELECT 1 WHERE ${proof.sql}`, proof.params)).toBeNull();
+    await revokeDelegation(ctx, owner.session, pass.id, decision.id, {
+      expectedUserId: owner.user.id,
+      revision: decision.revision,
+    });
+    await expect(
+      authorizeDelegation(ctx, guest.session, pass.id, decision.id, 'accept', true),
+    ).rejects.toMatchObject({ status: 404 });
     const row = await first(
       ctx.env.DB,
       `SELECT l.person_id, t.user_id, t.recovery_epoch

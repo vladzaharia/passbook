@@ -585,6 +585,7 @@ describe('the corpus: every table with a template column is covered', () => {
     pass_assets: 'checked through its pass (an org-less child)',
     beneficiary_invites: 'only a personal profile grant may issue or redeem an invitation',
     profile_relationships: 'only a personal profile grant may link a beneficiary',
+    person_delegations: 'private delegation for an exact beneficiary and request',
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
     profile_requests: 'only a personal profile grant may initialize a request',
     token_remac_marks: 'checked through its pass (an org-less child)',

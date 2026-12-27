@@ -12,10 +12,14 @@ export interface ProfilePrincipal {
   passId: string;
   ownerGeneration: number;
   identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
+  delegation?: { id: string; relationshipId: string; requestId: string; tokenHash?: string };
   invitation?: { id: string; tokenHash: string; slot: string };
 }
 
 const TABLES = {
+  'org_mode.profile.delegate': ['person_delegations'],
+  'org_mode.profile.accept_delegation': ['person_delegations'],
+  'org_mode.profile.revoke_delegation': ['person_delegations'],
   'org_mode.profile.enroll': ['test_people'],
   'org_mode.profile.invite': ['beneficiary_invites'],
   'org_mode.profile.claim': [
@@ -49,6 +53,12 @@ export function assertProfileGrant(
   if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
   if (input.purpose === 'org_mode.profile.invite' && p.invitation) throw denied();
   if (input.purpose === 'org_mode.profile.claim' && !p.identity) throw denied();
+  if (tables.includes('person_delegations') !== !!p.delegation) throw denied();
+  if (
+    p.delegation &&
+    (input.purpose === 'org_mode.profile.accept_delegation') !== !!p.delegation.tokenHash
+  )
+    throw denied();
 }
 
 /** Account ownership and a verified invitation are distinct proofs. Neither an email nor a UID enters this check. */
@@ -66,13 +76,15 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
           AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
           AND person.org_id = pass.org_id AND person.mode = pass.mode)`
     : '1';
-  const proof = p.invitation
-    ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+  const proof = p.delegation
+    ? delegationProof(p, now, b)
+    : p.invitation
+      ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
         AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
         AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
         AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
         AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
-    : `pass.owner_user_id = ${b.bind(p.userId)}`;
+      : `pass.owner_user_id = ${b.bind(p.userId)}`;
   return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
         AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
         AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}
@@ -90,7 +102,21 @@ export function profileBind(
   verb: string | null,
 ) {
   if (p.kind !== 'profile') return;
-  if (verb && !(verb === 'updating' && table === 'beneficiary_invites')) throw denied();
+  if (
+    verb &&
+    !(verb === 'updating' && ['beneficiary_invites', 'person_delegations'].includes(table))
+  )
+    throw denied();
+  if (table === 'person_delegations') {
+    if (
+      !p.delegation ||
+      named.id !== p.delegation.id ||
+      named.pass_id !== p.passId ||
+      named.relationship_id !== p.delegation.relationshipId ||
+      named.request_id !== p.delegation.requestId
+    )
+      throw denied();
+  }
   if (table === 'credential_subjects' && named.id !== p.identity?.subjectId) throw denied();
   if (
     table === 'subject_links' &&
@@ -128,4 +154,25 @@ export function profileBind(
     (verb ? named.id !== p.invitation?.id : named.issuer_user_id !== p.userId)
   )
     throw denied();
+}
+
+function delegationProof(p: ProfilePrincipal, now: number, b: Binds): string {
+  const d = p.delegation;
+  if (!d) throw denied();
+  const actor = d.tokenHash
+    ? `EXISTS (SELECT 1 FROM person_delegations pd WHERE pd.id = ${b.bind(d.id)}
+          AND pd.relationship_id = rel.id AND pd.request_id = req.id AND pd.invitation_hash = ${b.bind(d.tokenHash)}
+          AND pd.delegate_user_id IS NULL AND pd.revoked_at IS NULL AND pd.expires_at > ${b.bind(now)})`
+    : `person.user_id = ${b.bind(p.userId)}`;
+  const profileTable = p.mode === 'live' ? 'people' : 'test_people';
+  const profileId = p.mode === 'live' ? 'person_id' : 'test_person_id';
+  return `EXISTS (SELECT 1 FROM profile_relationships rel
+    JOIN subject_links l ON l.id = rel.subject_link_id AND l.ended_at IS NULL
+    JOIN credential_subjects cs ON cs.id = l.subject_id AND cs.status = 'active'
+    JOIN ${profileTable} person ON person.id = l.${profileId} AND person.status = 'active'
+    JOIN users beneficiary ON beneficiary.id = person.user_id AND beneficiary.status = 'active'
+    JOIN profile_requests req ON req.relationship_id = rel.id AND req.relationship_generation = rel.relationship_generation
+    WHERE ${actor} AND rel.org_id = pass.org_id AND rel.mode = pass.mode AND rel.pass_id = pass.id
+      AND rel.id = ${b.bind(d.relationshipId)} AND req.id = ${b.bind(d.requestId)}
+      AND rel.owner_generation = pass.owner_generation AND rel.ended_at IS NULL)`;
 }

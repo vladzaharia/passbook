@@ -17,6 +17,8 @@ import {
   linkBeneficiary,
 } from '../people/service-relationships.ts';
 
+import { registerProfileDelegations } from './routes-profile-delegations.ts';
+
 export function profilePassRoutes(prepare: PrepareRelationship) {
   const routes = createRouter();
   routes.use('*', limitBody(4096));
@@ -93,5 +95,6 @@ export function profilePassRoutes(prepare: PrepareRelationship) {
       );
     },
   );
+  registerProfileDelegations(routes);
   return routes;
 }

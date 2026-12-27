@@ -52,6 +52,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   credential_subjects: { org: 'org_id', mode: 'mode' },
   subject_links: { org: 'org_id', mode: 'mode' },
   profile_relationships: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  person_delegations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   beneficiary_invites: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_sharing_policies: { org: 'org_id', mode: 'mode' },
   pass_profile_policies: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
@@ -304,12 +305,15 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  * rows to `event_feed` (0489). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
+  // Account changes invalidate synthetic profiles through their recovery epochs.
+  'auth_identities',
   'cli_sessions',
   'connection_conflicts',
   'connection_ops',
   'request_log',
   'scan_help_requests',
   'scan_kiosk_status',
+  'user_emails',
 ];
 
 export {

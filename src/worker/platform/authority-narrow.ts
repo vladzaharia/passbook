@@ -11,7 +11,11 @@ export { requesterPassConds, rowOf } from './authority-requester.ts';
 type Lineage = { assert(reason: 'lineage', conds: GrantCond[]): unknown };
 
 export function narrowGuard(p: Principal, verb: string | null, table: string): void {
-  if (p.kind === 'profile' && verb && !(verb === 'updating' && table === 'beneficiary_invites'))
+  if (
+    p.kind === 'profile' &&
+    verb &&
+    !(verb === 'updating' && ['beneficiary_invites', 'person_delegations'].includes(table))
+  )
     profileBind(p, table, {}, verb);
   requesterGuard(p, verb, table);
   staffLinkGuard(p, verb, table);
