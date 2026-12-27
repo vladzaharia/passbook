@@ -5,6 +5,7 @@ import { UuidV7Schema } from './scan-base.ts';
 
 const locator = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const DeskChallengeSchema = z.strictObject({
+  approval: z.strictObject({ overrideId: IdSchema }).optional(),
   idempotencyKey: UuidV7Schema,
   actionId: z.string().min(1).max(32),
   admissionOperationKey: UuidV7Schema,
@@ -40,6 +41,7 @@ export const DeskChallengeCancelSchema = z.strictObject({
 export const DeskChallengeCancelledSchema = z.strictObject({ cancelled: z.literal(true) });
 export const DeskOpenSchema = z.strictObject({
   challengeId: IdSchema,
+  approval: z.strictObject({ overrideId: IdSchema }).optional(),
   idempotencyKey: UuidV7Schema,
 });
 export const DeskCaseSchema = z.strictObject({

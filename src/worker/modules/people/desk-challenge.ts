@@ -6,6 +6,7 @@ import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { profileActorDigest, requireProfileScanner } from '../scan/profile-checks.ts';
+import { profileOverrideAuthority, profileOverrideHandoff } from '../scan/repo-profile-override.ts';
 import {
   deskPermission,
   existingDeskChallenge,
@@ -47,11 +48,17 @@ export async function createDeskChallenge(
   const device = requireDeskActor(actor);
   const permission = await deskPermission(ctx.env.DB, actor);
   if (!permission?.mayOpen) throw new ForbiddenError();
+  const manager = input.approval
+    ? await profileOverrideAuthority(ctx.env.DB, actor, input.approval.overrideId)
+    : null;
+  if (input.approval && (!manager || manager.expiresAt <= ctx.clock.now())) throw invalid();
   const actorDigest = await profileActorDigest(actor);
   const token = await locator(ctx, device, input.idempotencyKey, actorDigest);
   const tokenHash = await sha256Hex(token);
   const prior = await existingDeskChallenge(ctx.env.DB, actor, input.idempotencyKey);
   if (prior) {
+    const linked = await profileOverrideHandoff(ctx.env.DB, actor, prior.id);
+    if ((linked?.overrideId ?? null) !== (manager?.overrideId ?? null)) throw invalid();
     if (
       prior.actorDigest !== actorDigest ||
       prior.actionId !== input.actionId ||
@@ -65,7 +72,7 @@ export async function createDeskChallenge(
     return { challengeId: prior.id, locator: token, expiresAt: prior.expiresAt };
   }
   const challengeId = ctx.ids.id();
-  const expiresAt = ctx.clock.now() + 300_000;
+  const expiresAt = Math.min(ctx.clock.now() + 300_000, manager?.expiresAt ?? Infinity);
   try {
     await insertDeskChallenge(ctx, actor, {
       id: challengeId,
@@ -76,11 +83,14 @@ export async function createDeskChallenge(
       key: input.idempotencyKey,
       expiresAt,
       permission,
+      manager,
     });
   } catch (error) {
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
     const raced = await existingDeskChallenge(ctx.env.DB, actor, input.idempotencyKey);
+    const linked = raced ? await profileOverrideHandoff(ctx.env.DB, actor, raced.id) : null;
     if (
+      (linked?.overrideId ?? null) !== (manager?.overrideId ?? null) ||
       !raced ||
       raced.actorDigest !== actorDigest ||
       raced.actionId !== input.actionId ||

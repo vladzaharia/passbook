@@ -10,6 +10,14 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.card_outcome',
       'org_mode.scan.check_in',
     ],
+    profile_desk_manager_cases: ['org_mode.scan.profile_desk_open'],
+    profile_override_handoffs: ['org_mode.scan.profile_desk_challenge'],
+    profile_override_approvals: [
+      'org_mode.scan.profile_override_start',
+      'org_mode.scan.profile_desk_open',
+      'org_mode.scan.profile_desk_skip',
+      'org_mode.scan.profile_desk_reset',
+    ],
     profile_help_referrals: [
       'org_mode.scan.profile_referral_mint',
       'org_mode.scan.profile_referral_exchange',
@@ -166,6 +174,9 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_desk_manager_cases: ['org_mode.scan.profile_desk_open'],
+    profile_override_handoffs: ['org_mode.scan.profile_desk_challenge'],
+    profile_override_approvals: ['org_mode.scan.profile_override_start'],
     profile_help_referrals: ['org_mode.scan.profile_referral_mint'],
     passage_lanes: ['org_mode.scan.passage_register'],
     passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],

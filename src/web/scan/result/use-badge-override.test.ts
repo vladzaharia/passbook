@@ -75,6 +75,51 @@ describe('useBadgeOverride', () => {
     expect(h.result.current.approvedAt).not.toBeNull();
   });
 
+  it('arms only the canonical profile action and never redeems an act or undo', async () => {
+    const act$ = vi.fn();
+    const undo = vi.fn();
+    const onProfileGrant = vi.fn();
+    const { result } = renderHook(() =>
+      useBadgeOverride({
+        api: { act: act$, undo } as never,
+        claims: {} as InputClaims,
+        holdKey: 'review-1',
+        start: () => ({ kind: 'profile', request: { attemptId: 'a', idempotencyKey: 'k' } }),
+        onProfileGrant,
+        onDone: vi.fn(),
+      }),
+    );
+    act(() => result.current.open());
+    act(() => flow.ui?.step('listening', { ...SUMMARY, profileActionId: 'check_in' }, 77_000));
+    await settle({ kind: 'grant', overrideId: 'o1', expiresAt: 50_000 });
+    expect(onProfileGrant).toHaveBeenCalledWith({
+      overrideId: 'o1',
+      expiresAt: 50_000,
+      actionId: 'check_in',
+    });
+    expect(act$).not.toHaveBeenCalled();
+    expect(undo).not.toHaveBeenCalled();
+  });
+
+  it('refuses a profile grant if the server omitted its canonical action', async () => {
+    const onProfileGrant = vi.fn();
+    const { result } = renderHook(() =>
+      useBadgeOverride({
+        api: {} as never,
+        claims: {} as InputClaims,
+        holdKey: 'review-1',
+        start: () => ({ kind: 'profile', request: { attemptId: 'a', idempotencyKey: 'k' } }),
+        onProfileGrant,
+        onDone: vi.fn(),
+      }),
+    );
+    act(() => result.current.open());
+    act(() => flow.ui?.step('listening', SUMMARY, 77_000));
+    await settle({ kind: 'grant', overrideId: 'o1', expiresAt: 50_000 });
+    expect(onProfileGrant).not.toHaveBeenCalled();
+    expect(result.current.view).toBe('refused');
+  });
+
   it('a refused redeem leaves its line on the dock', async () => {
     const { h } = setup(vi.fn().mockRejectedValue({ status: 403, code: 'APPROVAL_LEVEL' }));
     act(() => h.result.current.open());

@@ -89,6 +89,8 @@ export interface BadgeOverrideDeps {
   holdKey: string | null;
   /** The held act as the server re-derives it, or null when nothing is held. */
   start: () => OverrideStart | null;
+  /** Arms a fresh customer presentation after a profile approval. */
+  onProfileGrant?: (grant: { overrideId: string; expiresAt: number; actionId: string }) => void;
   /** Ends the hold once the receipt is read. */
   onDone: () => void;
 }
@@ -102,6 +104,7 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
   const [state, setState] = useState<BadgeOverrideState>(IDLE);
   const flow = useRef<BadgeFlow | null>(null);
   const held = useRef<OverrideStart | null>(null);
+  const profileAction = useRef<string | null>(null);
   /** The hold this override started for. */
   const opened = useRef<string | null>(null);
   const live = useRef(true);
@@ -118,6 +121,7 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
     if (!start) return;
     flow.current?.cancel();
     held.current = start;
+    profileAction.current = null;
     opened.current = key;
     patch({
       view: 'listen',
@@ -133,13 +137,15 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
       {
         step: (step, summary, until) => {
           const now = badgeClock.now();
-          if (summary)
+          if (summary) {
+            profileAction.current = summary.profileActionId ?? null;
             return patch({
               step,
               summary,
               ms: BADGE_LIMITS.overrideChallengeMs,
               ...(until !== undefined ? { until } : {}),
             });
+          }
           if (step === 'pin')
             return patch({ step, view: 'pin', until: until ?? now + 60_000, ms: 60_000 });
           patch({ step });
@@ -164,7 +170,7 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
     );
   }, [patch]);
 
-  async function redeem(overrideId: string) {
+  async function redeem(overrideId: string, expiresAt: number) {
     const start = held.current;
     if (!start) return;
     if (opened.current === null || opened.current !== deps.current.holdKey) {
@@ -174,7 +180,13 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
     const approval = { overrideId };
     try {
       if (start.kind === 'act') await deps.current.api.act({ ...start.request, approval });
-      else await deps.current.api.undo(start.scanId, { ...start.request, approval });
+      else if (start.kind === 'undo')
+        await deps.current.api.undo(start.scanId, { ...start.request, approval });
+      else {
+        if (!deps.current.onProfileGrant || !profileAction.current)
+          throw new Error('Profile review is unavailable.');
+        deps.current.onProfileGrant({ overrideId, expiresAt, actionId: profileAction.current });
+      }
       patch({ view: 'approved', approvedAt: badgeClock.now(), line: null });
     } catch (error) {
       const status = (error as { status?: number } | null)?.status;
@@ -197,7 +209,7 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
         return patch({ view: 'refused', line: { tone: 'bad', text: COPY.needsConnection } });
       case 'grant':
         patch({ step: 'checking' });
-        return void redeem(r.overrideId);
+        return void redeem(r.overrideId, r.expiresAt);
       case 'refused':
         if (r.code === 'INPUT_BUSY') return patch({ view: 'idle', line: null });
         return patch({ view: 'refused', line: overrideRefusal(r.code) });

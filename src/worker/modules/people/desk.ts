@@ -8,6 +8,7 @@ import { credentialTombstoneRefsForInput } from '../scan/credential-input.ts';
 import { assertPickAllowed } from '../scan/pick-lookup.ts';
 import { profileActorDigest } from '../scan/profile-checks.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
+import { profileOverrideAuthority, profileOverrideHandoff } from '../scan/repo-profile-override.ts';
 import { findCandidates } from '../scan/resolve-candidates.ts';
 import { evaluate } from '../scan/resolve-evaluate.ts';
 import { requireDeskActor } from './desk-challenge.ts';
@@ -30,6 +31,30 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
     proof.expiresAt <= now ||
     proof.actorDigest !== digest ||
     proof.permissionRevision !== permission.revision
+  )
+    throw unavailable();
+  const priorCase =
+    proof.consumedAt !== null
+      ? await existingDeskCase(ctx.env.DB, actor, proof, input.idempotencyKey, digest, now)
+      : null;
+  if (proof.consumedAt !== null && !priorCase) throw unavailable();
+  const manager = input.approval
+    ? await profileOverrideAuthority(
+        ctx.env.DB,
+        actor,
+        input.approval.overrideId,
+        priorCase?.caseId ?? null,
+      )
+    : null;
+  const handoff = await profileOverrideHandoff(ctx.env.DB, actor, input.challengeId);
+  if ((handoff?.overrideId ?? null) !== (input.approval?.overrideId ?? null)) throw unavailable();
+  if (
+    input.approval &&
+    (!manager ||
+      manager.expiresAt <= now ||
+      proof.createdAt < manager.grantedAt ||
+      manager.passId !== proof.passId ||
+      manager.requestId !== proof.requestId)
   )
     throw unavailable();
   const row = await reviewOf(ctx.env.DB, actor, proof.passId);
@@ -62,11 +87,18 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
     !evaluated.found.scan.actions.some((a) => a.id === proof.actionId && a.kind === 'check_in')
   )
     throw unavailable();
-  const choices: ('reset' | 'skip' | 'card')[] = permission.mayReset ? ['reset'] : [];
+  const choices: ('reset' | 'skip' | 'card')[] =
+    permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
-  if (permission.maySkip && policy.deskSkip?.allowed && policy.deskSkip.notAfter > now)
+  if (
+    permission.maySkip &&
+    (!manager || manager.maySkip) &&
+    policy.deskSkip?.allowed &&
+    policy.deskSkip.notAfter > now
+  )
     choices.push('skip');
   if (
+    !manager &&
     permission.mayCard &&
     profileEnabledForScanner(ctx, 'prompts', actor) &&
     profileEnabledForScanner(ctx, 'views', actor) &&
@@ -77,21 +109,10 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
     (await hasCard(ctx.env.DB, actor, row))
   )
     choices.push('card');
-  if (proof.consumedAt !== null) {
-    const prior = await existingDeskCase(
-      ctx.env.DB,
-      actor,
-      proof,
-      input.idempotencyKey,
-      digest,
-      now,
-    );
-    if (!prior) throw unavailable();
-    return { ...prior, choices };
-  }
+  if (priorCase) return { ...priorCase, choices };
   const caseId = ctx.ids.id();
   const presentationId = ctx.ids.id();
-  const expiresAt = Math.min(proof.expiresAt, now + 300_000);
+  const expiresAt = Math.min(proof.expiresAt, manager?.expiresAt ?? Infinity, now + 300_000);
   try {
     await insertDeskCase(ctx, actor, evaluated.found, row, proof, permission, {
       caseId,
@@ -100,6 +121,7 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
       operationKey: input.idempotencyKey,
       actorDigest: digest,
       expiresAt,
+      manager,
     });
   } catch (error) {
     if (error instanceof ConflictError) {

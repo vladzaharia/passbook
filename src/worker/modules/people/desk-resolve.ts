@@ -9,13 +9,15 @@ import { credentialTombstoneRefsForInput } from '../scan/credential-input.ts';
 import { assertPickAllowed } from '../scan/pick-lookup.ts';
 import { profileActorDigest } from '../scan/profile-checks.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
+import { profileManagerCase, profileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import { findCandidates } from '../scan/resolve-candidates.ts';
 import { evaluate } from '../scan/resolve-evaluate.ts';
 import { requireDeskActor } from './desk-challenge.ts';
 import { profileEnabledForScanner } from './profile-rollout.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
-import { priorDeskResolution, resolveCaseOf, resolveDeskWrite } from './repo-desk-resolve.ts';
+import { resolveDeskWrite } from './repo-desk-resolve.ts';
+import { priorDeskResolution, resolveCaseOf } from './repo-desk-resolve-read.ts';
 
 const missing = () =>
   new NotFoundError('This desk case is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
@@ -42,8 +44,10 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
       digest,
     ]),
   );
+  const marker = await profileManagerCase(ctx.env.DB, actor, input.caseId);
   const prior = await priorDeskResolution(ctx.env.DB, actor, input.idempotencyKey);
   if (prior) {
+    if (marker) throw missing();
     if (
       prior.requestDigest !== requestDigest ||
       prior.caseId !== input.caseId ||
@@ -83,6 +87,17 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
     now,
   );
   if (!scope || scope.revision !== input.expectedRevision) throw missing();
+  const manager = marker
+    ? await profileOverrideAuthority(ctx.env.DB, actor, marker.overrideId, input.caseId)
+    : null;
+  if (
+    marker &&
+    (!manager ||
+      manager.expiresAt <= now ||
+      manager.passId !== scope.passId ||
+      (input.choice.action === 'reset' ? !manager.mayReset : !manager.maySkip))
+  )
+    throw missing();
   const proof = await deskProofForDevice(ctx.env.DB, actor, scope.challengeId);
   if (
     !proof ||
@@ -152,6 +167,7 @@ export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, inp
     action: input.choice.action,
     expiresAt,
     noticeDigest: proof.noticeDigest,
+    manager,
   });
   return input.choice.action === 'skip'
     ? {

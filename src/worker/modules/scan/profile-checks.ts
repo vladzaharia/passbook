@@ -127,6 +127,9 @@ export async function profilePreflight(
       proof?.expiresAt ?? Infinity,
     ),
     state: 'waiting',
+    sourceKind: reserved ? (reserved.table === 'scan_presentations' ? 'local' : 'shared') : 'code',
+    sourceId: proof?.id ?? null,
+    sourceActionId: req.actionId,
   };
   const result = await checkStep(row, attempt.id, attempt.expiresAt, now, canRefer);
   if (result.step === 'desk' && !result.attemptId) return result;

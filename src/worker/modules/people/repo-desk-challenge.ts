@@ -3,6 +3,8 @@ import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/actor.ts';
+import { profileManagerChecks } from '../scan/profile-override-authority.ts';
+import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import { scanWriteGrant } from '../scan/scan-write-grant.ts';
 
 export interface DeskPermission {
@@ -50,6 +52,7 @@ export async function insertDeskChallenge(
     key: string;
     expiresAt: number;
     permission: DeskPermission;
+    manager: ProfileOverrideAuthority | null;
   },
 ) {
   const scanner = actor.scanner;
@@ -60,8 +63,10 @@ export async function insertDeskChallenge(
   const g = scanWriteGrant(ctx, actor, {
     purpose: 'org_mode.scan.profile_desk_challenge',
     now,
-    tables: ['profile_desk_challenges'],
+    ...(input.manager ? { target: input.manager.passId } : {}),
+    tables: ['profile_desk_challenges', ...(input.manager ? ['profile_override_handoffs'] : [])],
     checks: [
+      ...(input.manager ? profileManagerChecks(actor, input.manager, now) : []),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: staff.id, may_open: 1, revision: input.permission.revision },
@@ -101,6 +106,12 @@ export async function insertDeskChallenge(
       input.expiresAt,
     ],
   );
+  if (input.manager)
+    g.insertSelect(
+      'profile_override_handoffs',
+      ['override_id', 'pass_id', 'challenge_id'],
+      [input.manager.overrideId, input.manager.passId, input.id],
+    );
   await g.commit();
 }
 

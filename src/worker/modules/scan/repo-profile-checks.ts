@@ -186,6 +186,9 @@ export interface Attempt {
   actionId: string;
   expiresAt: number;
   state: 'waiting' | 'ready' | 'closed' | 'used';
+  sourceKind: 'unknown' | 'code' | 'local' | 'shared';
+  sourceId: string | null;
+  sourceActionId: string | null;
 }
 
 export function attemptOf(db: D1Database, actor: ScanActor, operationKey: string) {
@@ -193,7 +196,7 @@ export function attemptOf(db: D1Database, actor: ScanActor, operationKey: string
     db,
     `SELECT id,pass_id AS passId,request_id AS requestId,policy_epoch AS policyEpoch,scanner_id AS scannerId,
       session_id AS sessionId,actor_digest AS actorDigest,input_digest AS inputDigest,operation_key AS operationKey,
-      action_id AS actionId,expires_at AS expiresAt,state FROM profile_review_attempts
+      action_id AS actionId,expires_at AS expiresAt,state,source_kind AS sourceKind,source_id AS sourceId,source_action_id AS sourceActionId FROM profile_review_attempts
      WHERE org_id=? AND mode=? AND scanner_id=? AND session_id=? AND operation_key=?`,
     [actor.orgId, actor.mode, actor.scanner?.id, actor.scanningSession?.id, operationKey],
   );
@@ -240,6 +243,9 @@ export async function reserveReview(
       'input_digest',
       'action_id',
       'state',
+      'source_kind',
+      'source_id',
+      'source_action_id',
       'created_at',
       'expires_at',
     ],
@@ -260,6 +266,9 @@ export async function reserveReview(
       a.inputDigest,
       a.actionId,
       'waiting',
+      a.sourceKind,
+      a.sourceId,
+      a.sourceActionId,
       now,
       a.expiresAt,
     ],

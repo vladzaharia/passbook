@@ -5,7 +5,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScanActor } from '../scan/actor.ts';
+import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
+import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import type { Found } from '../scan/resolve.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
@@ -28,6 +30,7 @@ export interface OpenProof {
   sessionHash: string;
   noticeDigest: string;
   expiresAt: number;
+  createdAt: number;
   actorDigest: string;
   actionId: string;
   admissionOperationKey: string;
@@ -41,7 +44,7 @@ export function deskProofForDevice(db: D1Database, actor: ScanActor, challengeId
     p.relationship_generation AS relationshipGeneration,p.policy_epoch AS policyEpoch,p.owner_generation AS ownerGeneration,
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,p.check_revision AS checkRevision,
     p.profile_revision AS profileRevision,p.recovery_epoch AS recoveryEpoch,p.access_revision AS accessRevision,p.actor_user_id AS actorUserId,
-    p.session_id_hash AS sessionHash,p.notice_digest AS noticeDigest,p.expires_at AS expiresAt,p.consumed_at AS consumedAt,c.actor_digest AS actorDigest,c.action_id AS actionId,c.admission_operation_key AS admissionOperationKey,c.permission_revision AS permissionRevision
+    p.session_id_hash AS sessionHash,p.notice_digest AS noticeDigest,p.created_at AS createdAt,p.expires_at AS expiresAt,p.consumed_at AS consumedAt,c.actor_digest AS actorDigest,c.action_id AS actionId,c.admission_operation_key AS admissionOperationKey,c.permission_revision AS permissionRevision
     FROM profile_desk_proofs p JOIN profile_desk_challenges c ON c.id=p.challenge_id AND c.org_id=p.org_id AND c.mode=p.mode
     WHERE p.org_id=? AND p.mode=? AND c.id=? AND c.scanner_id=? AND c.session_id=? AND c.staff_id=? AND c.cancelled_at IS NULL`,
     [
@@ -69,6 +72,7 @@ export async function insertDeskCase(
     operationKey: string;
     actorDigest: string;
     expiresAt: number;
+    manager: ProfileOverrideAuthority | null;
   },
 ) {
   const now = ctx.clock.now();
@@ -80,11 +84,17 @@ export async function insertDeskCase(
     purpose: 'org_mode.scan.profile_desk_open',
     now,
     target: row.passId,
-    tables: ['profile_desk_proofs', 'profile_desk_cases', 'profile_desk_presentations'],
+    tables: [
+      'profile_desk_proofs',
+      'profile_desk_cases',
+      'profile_desk_presentations',
+      ...(input.manager ? ['profile_override_approvals', 'profile_desk_manager_cases'] : []),
+    ],
     pass: { id: row.passId, facts: { pass: found.pass, credential: {} } },
     credentialRefs: found.credentialTombstoneRefs,
     checks: [
       currentReview(row),
+      ...(input.manager ? profileManagerChecks(actor, input.manager, now) : []),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: staff.id, may_open: 1, revision: permission.revision },
@@ -100,25 +110,25 @@ export async function insertDeskCase(
         JOIN test_people person ON person.org_id={org} AND person.mode={mode} AND person.id=l.test_person_id AND person.status='active'
         JOIN users u ON u.id=person.user_id AND u.status='active'
         JOIN sessions s ON s.id_hash=p.session_id_hash AND s.user_id=u.id AND s.revoked_at IS NULL
-        WHERE p.org_id={org} AND p.mode={mode} AND p.id=? AND p.pass_id=? AND p.request_id=? AND p.consumed_at IS NULL AND p.expires_at>?
+        WHERE p.org_id={org} AND p.mode={mode} AND p.consumed_at IS NULL AND c.cancelled_at IS NULL
+          AND json_array(p.id,p.pass_id,p.request_id,c.id,c.scanner_id,c.session_id,c.staff_id,c.actor_digest)=?
+          AND MIN(p.expires_at,s.expires_at,s.idle_expires_at,c.expires_at)>?
           AND p.profile_revision=person.profile_revision AND p.recovery_epoch=person.recovery_epoch AND p.access_revision=u.access_revision
-          AND s.client='web' AND s.amr='oidc' AND s.scope_org_id IS NULL AND s.expires_at>? AND s.idle_expires_at>?
-          AND s.auth_time BETWEEN ? AND ? AND EXISTS(SELECT 1 FROM auth_identities ai WHERE ai.user_id=u.id AND ai.provider='pocketid' AND ai.created_at<=s.created_at)
-          AND c.id=? AND c.scanner_id=? AND c.session_id=? AND c.staff_id=? AND c.actor_digest=? AND c.cancelled_at IS NULL AND c.expires_at>?)`,
+          AND s.client='web' AND s.amr='oidc' AND s.scope_org_id IS NULL
+          AND s.auth_time BETWEEN ? AND ? AND EXISTS(SELECT 1 FROM auth_identities ai WHERE ai.user_id=u.id AND ai.provider='pocketid' AND ai.created_at<=s.created_at))`,
         [
-          proof.id,
-          row.passId,
-          row.requestId,
-          now,
-          now,
+          JSON.stringify([
+            proof.id,
+            row.passId,
+            row.requestId,
+            input.challengeId,
+            scanner.id,
+            session.id,
+            staff.id,
+            input.actorDigest,
+          ]),
           now,
           now - STEP_UP_SECONDS * 1000,
-          now,
-          input.challengeId,
-          scanner.id,
-          session.id,
-          staff.id,
-          input.actorDigest,
           now,
         ],
       ),
@@ -204,6 +214,27 @@ export async function insertDeskCase(
       input.expiresAt,
     ],
   );
+  if (input.manager)
+    g.update('profile_override_approvals', {
+      where: { override_id: input.manager.overrideId, pass_id: row.passId, state: 'open' },
+      set: {
+        state: 'opened',
+        case_id: input.caseId,
+        presentation_id: input.presentationId,
+        manager_permission_revision: input.manager.managerPermissionRevision,
+        manager_actions: JSON.stringify([
+          ...(input.manager.mayReset ? ['reset'] : []),
+          ...(input.manager.maySkip ? ['skip'] : []),
+        ]),
+      },
+      require: 'one',
+    });
+  if (input.manager)
+    g.insertSelect(
+      'profile_desk_manager_cases',
+      ['case_id', 'pass_id', 'override_id'],
+      [input.caseId, row.passId, input.manager.overrideId],
+    );
   g.add(
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
@@ -211,7 +242,10 @@ export async function insertDeskCase(
       action: 'scan.profile_desk.opened',
       targetType: 'profile_desk_case',
       targetId: input.caseId,
-      detail: { staffId: staff.id },
+      detail: {
+        staffId: staff.id,
+        ...(input.manager ? { managerStaffId: input.manager.managerId } : {}),
+      },
     }),
   );
   await g.commit();

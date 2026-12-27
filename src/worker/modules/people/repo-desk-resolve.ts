@@ -1,86 +1,21 @@
+import { grantedBatch } from '../../platform/authority-batch.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
-import { tenantCheck } from '../../platform/authority-cond.ts';
+import { tenantCheck, tenantSql } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
-import { first } from '../../platform/db.ts';
+import { writePart } from '../../platform/authority-include.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScanActor } from '../scan/actor.ts';
+import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
+import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import type { Found } from '../scan/resolve.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
 import type { OpenProof } from './repo-desk-open.ts';
 
-export interface ResolveCase {
-  id: string;
-  passId: string;
-  requestId: string;
-  proofId: string;
-  challengeId: string;
-  revision: number;
-  openKey: string;
-  actionId: string;
-  admissionOperationKey: string;
-  createdAt: number;
-  expiresAt: number;
-}
-export function resolveCaseOf(
-  db: D1Database,
-  actor: ScanActor,
-  caseId: string,
-  presentationId: string,
-  digest: string,
-  now: number,
-) {
-  return first<ResolveCase>(
-    db,
-    `SELECT c.id,c.pass_id AS passId,c.request_id AS requestId,c.proof_id AS proofId,
-      proof.challenge_id AS challengeId,c.revision,c.operation_key AS openKey,c.action_id AS actionId,
-      c.admission_operation_key AS admissionOperationKey,c.created_at AS createdAt,c.expires_at AS expiresAt
-    FROM profile_desk_cases c JOIN profile_desk_proofs proof ON proof.org_id=c.org_id AND proof.mode=c.mode AND proof.pass_id=c.pass_id AND proof.id=c.proof_id
-    JOIN profile_desk_presentations p ON p.org_id=c.org_id AND p.mode=c.mode AND p.pass_id=c.pass_id AND p.case_id=c.id
-    WHERE c.org_id=? AND c.mode=? AND c.id=? AND p.id=? AND c.scanner_id=? AND c.session_id=? AND c.staff_id=?
-      AND c.actor_digest=? AND c.state='open' AND c.expires_at>? AND p.consumed_at IS NULL AND p.expires_at>?`,
-    [
-      actor.orgId,
-      actor.mode,
-      caseId,
-      presentationId,
-      actor.scanner?.id,
-      actor.scanningSession?.id,
-      actor.staff?.id,
-      digest,
-      now,
-      now,
-    ],
-  );
-}
-export function priorDeskResolution(db: D1Database, actor: ScanActor, key: string) {
-  return first<{
-    requestDigest: string;
-    caseId: string;
-    revision: number;
-    action: 'reset' | 'skip';
-    continuation: string | null;
-    expiresAt: number | null;
-    usedAt: number | null;
-    invitationId: string | null;
-    invitationState: string | null;
-    invitationExpiry: number | null;
-  }>(
-    db,
-    `SELECT e.request_digest AS requestDigest,e.case_id AS caseId,e.case_revision AS revision,e.action,
-    (SELECT i.id FROM profile_reset_invitations i WHERE i.event_id=e.id) AS invitationId,
-    (SELECT i.state FROM profile_reset_invitations i WHERE i.event_id=e.id) AS invitationState,
-    (SELECT i.expires_at FROM profile_reset_invitations i WHERE i.event_id=e.id) AS invitationExpiry,
-    (SELECT x.id FROM profile_check_exceptions x WHERE x.event_id=e.id) AS continuation,
-    (SELECT x.expires_at FROM profile_check_exceptions x WHERE x.event_id=e.id) AS expiresAt,
-    (SELECT x.used_at FROM profile_check_exceptions x WHERE x.event_id=e.id) AS usedAt FROM profile_desk_events e
-    WHERE e.org_id=? AND e.mode=? AND e.scanner_id=? AND e.session_id=? AND e.staff_id=? AND e.operation_key=? AND e.action IN ('reset','skip')`,
-    [actor.orgId, actor.mode, actor.scanner?.id, actor.scanningSession?.id, actor.staff?.id, key],
-  );
-}
+import type { ResolveCase } from './repo-desk-resolve-read.ts';
 
 export async function resolveDeskWrite(
   ctx: ServiceContext,
@@ -100,6 +35,7 @@ export async function resolveDeskWrite(
     action: 'reset' | 'skip';
     expiresAt: number;
     noticeDigest: string;
+    manager: ProfileOverrideAuthority | null;
   },
 ) {
   const now = ctx.clock.now();
@@ -116,7 +52,13 @@ export async function resolveDeskWrite(
         : 'org_mode.scan.profile_desk_reset',
     now,
     target: row.passId,
-    tables: ['profile_desk_cases', 'profile_desk_presentations', 'profile_desk_events', target],
+    tables: [
+      'profile_desk_cases',
+      'profile_desk_presentations',
+      'profile_desk_events',
+      target,
+      ...(input.manager ? ['profile_override_approvals', 'scan_overrides'] : []),
+    ],
     pass: { id: row.passId, facts: { pass: found.pass, credential: {} } },
     credentialRefs: found.credentialTombstoneRefs,
     checks: [
@@ -148,6 +90,16 @@ export async function resolveDeskWrite(
           ]),
         ],
       ),
+    ],
+  });
+  const proofGuard = scanWriteGrant(ctx, actor, {
+    purpose:
+      input.action === 'skip'
+        ? 'org_mode.scan.profile_desk_skip'
+        : 'org_mode.scan.profile_desk_reset',
+    now,
+    target: row.passId,
+    checks: [
       tenantCheck(
         'stale',
         `EXISTS(SELECT 1 FROM profile_desk_proofs p JOIN profile_desk_challenges c ON c.org_id={org} AND c.mode={mode} AND c.id=p.challenge_id
@@ -187,6 +139,63 @@ export async function resolveDeskWrite(
       ),
     ],
   });
+  const managerGuard = input.manager
+    ? scanWriteGrant(ctx, actor, {
+        purpose:
+          input.action === 'skip'
+            ? 'org_mode.scan.profile_desk_skip'
+            : 'org_mode.scan.profile_desk_reset',
+        now,
+        target: row.passId,
+        checks: [
+          ...profileManagerChecks(actor, input.manager, now, scope.id),
+          exactlyOne(
+            'profile_desk_permissions',
+            {
+              staff_id: input.manager.managerId,
+              may_open: 1,
+              [permissionColumn]: 1,
+              revision: input.manager.managerPermissionRevision,
+            },
+            undefined,
+            'staff',
+          ),
+          tenantCheck(
+            'staff',
+            `EXISTS(SELECT 1 FROM profile_override_approvals v
+          WHERE v.org_id={org} AND v.mode={mode} AND v.override_id=? AND v.case_id=? AND v.presentation_id=? AND v.state='opened'
+            AND EXISTS(SELECT 1 FROM json_each(v.allowed_actions) WHERE value=?)
+            AND EXISTS(SELECT 1 FROM json_each(v.manager_actions) WHERE value=?))`,
+            [input.manager.overrideId, scope.id, input.presentationId, input.action, input.action],
+          ),
+        ],
+      })
+    : null;
+  if (input.manager) {
+    g.update('profile_override_approvals', {
+      where: {
+        override_id: input.manager.overrideId,
+        pass_id: row.passId,
+        state: 'opened',
+        case_id: scope.id,
+        presentation_id: input.presentationId,
+      },
+      set: { state: 'used', used_at: now },
+      require: 'one',
+    });
+    g.include(
+      writePart(
+        `UPDATE scan_overrides SET state='used',used_at=? WHERE id=? AND org_id={org} AND mode={mode} AND state='granted' AND {grant} RETURNING id`,
+        [now, input.manager.overrideId],
+      ),
+    );
+    g.assert('stale', [
+      tenantSql(
+        "EXISTS(SELECT 1 FROM scan_overrides o WHERE o.org_id={org} AND o.mode={mode} AND o.id=? AND o.state='used' AND o.used_at=?)",
+        [input.manager.overrideId, now],
+      ),
+    ]);
+  }
   g.update('profile_desk_presentations', {
     where: {
       id: input.presentationId,
@@ -302,8 +311,11 @@ export async function resolveDeskWrite(
       action: `scan.profile_desk.${input.action}`,
       targetType: 'profile_desk_case',
       targetId: scope.id,
-      detail: { staffId: staff.id },
+      detail: {
+        staffId: staff.id,
+        ...(input.manager ? { managerStaffId: input.manager.managerId } : {}),
+      },
     }),
   );
-  await g.commit();
+  await grantedBatch(ctx.env.DB, managerGuard ? [proofGuard, managerGuard, g] : [proofGuard, g]);
 }

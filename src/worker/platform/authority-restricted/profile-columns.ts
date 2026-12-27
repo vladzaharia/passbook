@@ -43,10 +43,12 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
   },
   'org_mode.profile.reset_decision': { profile_reset_invitations: ['state'] },
   'org_mode.scan.profile_desk_reset': {
+    profile_override_approvals: ['state', 'used_at'],
     profile_desk_cases: ['state', 'revision'],
     profile_desk_presentations: ['consumed_at'],
   },
   'org_mode.scan.profile_desk_skip': {
+    profile_override_approvals: ['state', 'used_at'],
     profile_desk_cases: ['state', 'revision'],
     profile_desk_presentations: ['consumed_at'],
   },
@@ -62,6 +64,13 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
     profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'may_card', 'revision'],
   },
   'org_mode.scan.profile_desk_open': {
+    profile_override_approvals: [
+      'state',
+      'case_id',
+      'presentation_id',
+      'manager_permission_revision',
+      'manager_actions',
+    ],
     profile_desk_proofs: ['consumed_at'],
     scan_presentations: ['state', 'consumed_at'],
   },

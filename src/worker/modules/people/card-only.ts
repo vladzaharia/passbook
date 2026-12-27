@@ -25,12 +25,13 @@ import { mayIdentify } from '../scan/identify-scope.ts';
 import { readPresentation } from '../scan/presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from '../scan/profile-scanner.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
+import { profileManagerCase } from '../scan/repo-profile-override.ts';
 import { scanEpochsOf } from '../scan/scan-epochs.ts';
 import { profileEnabledForScanner } from './profile-rollout.ts';
 import { commitCardReview, freshCardRead } from './repo-card-write.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
-import { resolveCaseOf } from './repo-desk-resolve.ts';
+import { resolveCaseOf } from './repo-desk-resolve-read.ts';
 import { localRecord, matchingCard } from './repo-exceptions.ts';
 
 const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW_CHANGED');
@@ -63,6 +64,7 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
   const scope = await resolveCaseOf(db, actor, input.caseId, input.presentationId, digest, now);
   if (
     !scope ||
+    (await profileManagerCase(db, actor, scope.id)) ||
     scope.revision !== input.expectedRevision ||
     scope.admissionOperationKey === input.idempotencyKey
   )
