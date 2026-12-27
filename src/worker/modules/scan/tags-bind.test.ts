@@ -11,6 +11,14 @@ beforeAll(async () => {
 const json = async (res: Response) => (await res.json()) as Record<string, unknown>;
 
 describe('assign a tag on a scanner', () => {
+  it('refuses a damaged secure URL alongside a usable UID before assigning the pass', async () => {
+    const s = await f.desk();
+    const { card, pass } = await f.pass();
+    const tag = { ...f.read(), ndef: { type: 'U', value: 'https://passbook.mobile/t/key?p=bad' } };
+    expect(await json(await f.bind(s, { tag, card }))).toMatchObject({ code: 'TAG_CHECK_FAILED' });
+    expect((await f.active()).some((b) => b.pass_id === pass.id)).toBe(false);
+  });
+
   it('binds to the scanned pass, and Undo is offered for 10 minutes', async () => {
     const s = await f.desk();
     const { pass, card } = await f.pass();

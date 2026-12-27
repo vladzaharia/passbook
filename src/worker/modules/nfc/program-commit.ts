@@ -106,7 +106,10 @@ export async function resultProgram(
   const keyset = await programKeyset(ctx.env.DB, row.orgId, row.mode, row.keysetId);
   if (!keyset) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
   // The Plain write has no MAC, so the read-back is the only proof of what the tag holds.
-  const url = req.readback.ndef?.type === 'U' ? parseSunUrl(req.readback.ndef.value) : null;
+  const url =
+    !req.readback.incomplete && req.readback.ndef?.type === 'U'
+      ? parseSunUrl(req.readback.ndef.value)
+      : null;
   if (!url || url.host !== new URL(ctx.env.PUBLIC_BASE_URL).host || url.slug !== keyset.slug)
     return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
   const read = await verifySun(

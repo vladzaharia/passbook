@@ -33,9 +33,11 @@ import {
 import { tagByRef } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { recogniseTag } from './systems/registry.ts';
+import { sunTapOf } from './systems/sun.ts';
 import { readableUid, tagRef } from './tag-ref.ts';
 import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { planWriteBind } from './tag-write-bind.ts';
+import { assertLinkMatches } from './tag-write-match.ts';
 import { refHash, WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
 import { newTagPassword, openTagPassword, sealTagPassword } from './tag-write-seal.ts';
 import { clearSeals, previousPasswords, sealsToClear } from './tag-write-seals.ts';
@@ -61,9 +63,13 @@ export const actorKeyOf = (a: WriteAuthority): string =>
  * by ID only; Types 2, 4 and 5 take the link. A tag that cannot take it is refused with the reason.
  */
 export function tierOf(ctx: ServiceContext, read: TagRead): TagWriteTier {
-  if (read.type === 'classic') return 'link';
+  if (recogniseTag(read, ctx.env)?.system === 'sun') {
+    if (!sunTapOf(read, ctx.env))
+      throw new ValidationError('The tag read was cut short. Tap it again.', [], 'TAG_UNREADABLE');
+    return 'secure';
+  }
   if (read.chip && /424/.test(read.chip)) return 'secure';
-  if (recogniseTag(read, ctx.env)?.system === 'sun') return 'secure';
+  if (read.type === 'classic') return 'link';
   if (read.type !== 'type2' && read.type !== 'type4' && read.type !== 'type5')
     throw new ConflictError('This tag cannot take a link.', 'TAG_UNSUPPORTED');
   if (read.ndefWritable === false || read.locked === true)
@@ -195,6 +201,7 @@ export async function startWrite(
   if (a.limited && bind.scope === 'user') throw limitedKeyRefusal();
   const { ref, hint } = await tagRef(ctx.env, a.orgId, a.mode, uid);
   const tier = tierOf(ctx, req.tag);
+  await assertLinkMatches(ctx, a, uid, req.tag.ndef?.value);
   const plan = {
     tagRef: ref,
     hint,
@@ -205,7 +212,12 @@ export async function startWrite(
   const seen = await writeByIdem(ctx.env.DB, a.orgId, a.mode, actorKeyOf(a), req.idem);
   if (seen) {
     // A replay is a start again: the same checks, the same tag and pass, and only then the same hold.
-    if (seen.tagRef !== ref || seen.passId !== bind.passId || seen.scope !== bind.scope)
+    if (
+      seen.tier !== tier ||
+      seen.tagRef !== ref ||
+      seen.passId !== bind.passId ||
+      seen.scope !== bind.scope
+    )
       throw new ConflictError(
         'This start key was used for another tag. Start again with a new one.',
         'TAG_WRITE_BUSY',

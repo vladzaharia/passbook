@@ -147,7 +147,11 @@ describe('native readers', () => {
       if (a.startsWith('00A4')) return '9000';
       if (a.startsWith('00B000000F')) return `${cc}9000`;
       if (a.startsWith('00B00000')) return `${file.slice(0, 4)}9000`;
-      if (a.startsWith('00B0')) return `${file.slice(4)}9000`;
+      if (a.startsWith('00B0')) {
+        const offset = Number.parseInt(a.slice(4, 8), 16) * 2;
+        const length = Number.parseInt(a.slice(8), 16) * 2;
+        return `${file.slice(offset, offset + length)}9000`;
+      }
       return '6A82';
     }, 's2');
     expect(s.reads[0]?.tag.uid).toBe('04A1B2C3D4E5F6');
@@ -169,7 +173,11 @@ describe('native readers', () => {
       if (a.startsWith('00A4')) return '9000';
       if (a.startsWith('00B000000F')) return '000F20003B00340406E10400FF00009000';
       if (a.startsWith('00B00000')) return `${file.slice(0, 4)}9000`;
-      if (a.startsWith('00B0')) return `${file.slice(4)}9000`;
+      if (a.startsWith('00B0')) {
+        const offset = Number.parseInt(a.slice(4, 8), 16) * 2;
+        const length = Number.parseInt(a.slice(8), 16) * 2;
+        return `${file.slice(offset, offset + length)}9000`;
+      }
       return '6A82';
     }, 's3');
     expect(s.reads[0]?.tag.ndef?.value).toContain('u=04A1B2C3D4E5F6');

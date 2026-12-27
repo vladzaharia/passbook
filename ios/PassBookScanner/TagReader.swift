@@ -11,10 +11,12 @@ struct TagReadResult: Sendable {
     var ndefWritable: Bool?
     var capacity: Int?
     var locked: Bool?
+    var incomplete = false
 
     /// A `TagRead` of `src/shared/contracts/nfc-tag-read.ts`.
     var wire: [String: Any] {
         var tag: [String: Any] = ["uidRandom": uidRandom, "tech": tech, "source": "native"]
+        if incomplete { tag["incomplete"] = true }
         if let uid { tag["uid"] = uid }
         if let type { tag["type"] = type }
         if let chip { tag["chip"] = chip }

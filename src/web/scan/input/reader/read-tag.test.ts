@@ -55,6 +55,13 @@ describe('readTag', () => {
     expect(b.done()).toBe(1);
   });
 
+  it('keeps an uncertain Type 4 SELECT distinct from an absent NDEF application', async () => {
+    const c = card('3B8180018080', (command) =>
+      command === 'FFCA000000' ? '04A1B2C3D4E5F69000' : '6982',
+    );
+    expect(await readTag(c.session)).toMatchObject({ incomplete: true });
+  });
+
   it('turns a refused command into APDU_REFUSED', async () => {
     const c: CardSession = {
       atr: toBytes('3B8F8001804F0CA0000003060B00140000000000'),

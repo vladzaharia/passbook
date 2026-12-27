@@ -73,7 +73,7 @@ public class NdefReaderTest {
         System.arraycopy(new byte[] {(byte) 0xe1, 0x10, (byte) 0xff, 0}, 0, memory, 12, 4);
         System.arraycopy(new byte[] {3, (byte) 0xff, 0x03, (byte) 0xf0}, 0, memory, 16, 4);
         int[] reads = {0};
-        assertNull(NdefReader.readType2(command -> {
+        assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
             reads[0]++;
             int offset = (command[1] & 255) * 4;
             return Arrays.copyOfRange(memory, offset, offset + 16);
@@ -89,6 +89,12 @@ public class NdefReaderTest {
 
     @Test public void readsType4Text() throws Exception {
         assertEquals(new NdefReader.Ndef("T", "hello"), NdefReader.readType4(type4(textRecord("hello"), 255, OK)));
+    }
+
+    @Test public void partialReadsCannotBecomePlainTags() {
+        assertThrows(IOException.class, () -> NdefReader.readType4(command -> new byte[] {(byte) 0x90}));
+        assertThrows(IOException.class, () -> NdefReader.readType2(command -> new byte[15]));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(new byte[] {(byte) 0xd1, 1, 12}, 255, OK)));
     }
 
     @Test public void type4WithoutNdefApplicationIsPlainTag() throws Exception {
@@ -114,7 +120,7 @@ public class NdefReaderTest {
     }
 
     @Test public void messagesOver1280BytesAreNotRead() throws Exception {
-        assertNull(NdefReader.readType4(type4(new byte[1281], 1300, OK)));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(new byte[1281], 1300, OK)));
     }
 
     @Test public void valuesWithControlCharactersAreNotReported() {
@@ -129,7 +135,7 @@ public class NdefReaderTest {
     }
 
     @Test public void type4RefusesAnMleBelow15() throws Exception {
-        assertNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
         assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 15, OK)));
     }
 
@@ -153,11 +159,13 @@ public class NdefReaderTest {
         assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 16, OK), () -> now[0]));
     }
 
-    @Test public void parsesLongFormRecordsAndSkipsUnknownOnes() {
+    @Test public void requiresTheFirstRecordToBeUsable() {
         byte[] other = shortRecord(0x91, "x", new byte[] {1});
         byte[] payload = BerTlv.concat(new byte[] {0}, ascii("tag"));
         byte[] last = BerTlv.concat(new byte[] {0x41, 1, 0, 0, 0, (byte) payload.length}, ascii("U"), payload);
-        assertEquals(new NdefReader.Ndef("U", "tag"), NdefReader.parse(BerTlv.concat(other, last)));
+        assertNull(NdefReader.parse(BerTlv.concat(other, last)));
+        last[0] = (byte) 0xc1;
+        assertEquals(new NdefReader.Ndef("U", "tag"), NdefReader.parse(last));
         assertNull(NdefReader.parse(new byte[] {(byte) 0xd1, 1}));
         assertNull(NdefReader.parse(new byte[0]));
     }

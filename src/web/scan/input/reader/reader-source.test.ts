@@ -182,6 +182,32 @@ describe('createReaderSource', () => {
     expect(done()).toBe(1);
   });
 
+  it('discards both cards when a second arrives before discovery is complete', async () => {
+    const e = setup();
+    const a = fakeSlot();
+    e.source.attach(a.slot);
+    const first = a.tap('04A1B2C3');
+    const second = a.tap('04A1B2C4');
+    await flush();
+    expect([first(), second()]).toEqual([1, 1]);
+    expect(e.errors).toEqual(['CARD_LOST']);
+    expect(e.reads).toEqual([]);
+    a.tap('04A1B2C3');
+    await flush();
+    expect(e.reads).toHaveLength(1);
+  });
+
+  it('discards a completed read if its source was cancelled mid-exchange', async () => {
+    const e = setup();
+    const a = fakeSlot();
+    const stop = e.source.attach(a.slot);
+    const done = a.tap('04A1B2C3');
+    stop();
+    await flush();
+    expect(done()).toBe(1);
+    expect(e.reads).toEqual([]);
+  });
+
   it('stops reading after stop and after detach', async () => {
     const e = setup();
     const a = fakeSlot();

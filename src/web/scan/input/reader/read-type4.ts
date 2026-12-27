@@ -10,7 +10,11 @@ const hex2 = (n: number): string => n.toString(16).padStart(2, '0');
  * leaves the read `incomplete`.
  */
 export async function readType4(card: CardSession, tag: TagRead): Promise<void> {
-  if (!ok(await send(card, '00A4040007D276000085010100'))) return;
+  const app = await send(card, '00A4040007D276000085010100');
+  if (!ok(app)) {
+    if (app.sw !== 0x6a82) tag.incomplete = true;
+    return;
+  }
   if (!(await readNdefFile(card, tag))) tag.incomplete = true;
 }
 
@@ -42,7 +46,7 @@ async function readNdefFile(card: CardSession, tag: TagRead): Promise<boolean> {
     const at = 2 + msg.length;
     const le = Math.min(chunk, nlen - msg.length);
     const r = await send(card, `00B0${hex2(at >> 8)}${hex2(at & 0xff)}${hex2(le)}`);
-    if (!ok(r) || r.data.length === 0) return false;
+    if (!ok(r) || r.data.length !== le) return false;
     msg.push(...r.data);
   }
   if (nlen > 0) applyNdef(tag, Uint8Array.from(msg.slice(0, nlen)));

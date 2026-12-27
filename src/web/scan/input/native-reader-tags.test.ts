@@ -110,6 +110,16 @@ describe('native scanner adapter, bridge v2 tags', () => {
     expect(s.sent.at(-1)).toEqual({ version: 2, op: 'result', id: 'n-tag', outcome: 'accepted' });
   });
 
+  it('preserves a truncated native read through the bridge', () => {
+    const s = setup();
+    s.event({ version: 2, event: 'ready', capabilities: {} });
+    s.event({ version: 2, ...tagScan({ incomplete: true }) });
+    expect(s.read).toHaveBeenCalledWith({
+      method: 'nfc',
+      tag: expect.objectContaining({ incomplete: true, uid: '04a2b3c4d5e6f7' }),
+    });
+  });
+
   it('reports a sheet that ended without a tag', () => {
     const tagEnded = vi.fn();
     const sent: unknown[] = [];

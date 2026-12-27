@@ -131,6 +131,24 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
 });
 
 describe('a SUN read at the door', () => {
+  it('refuses malformed and unverifiable SUN evidence even with a bound Basic UID', async () => {
+    const { card } = await f.pass();
+    const desk = await f.desk();
+    const tag = f.read();
+    expect((await f.bind(desk, { card, tag })).status).toBe(200);
+    const bad = [
+      { ...tag, ndef: { type: 'U', value: 'https://passbook.mobile/t/key?p=truncated' } },
+      await sunTap(ks, tag.uid, 6, { slug: 'unknown' }),
+      await sunTap(ks, tag.uid, 6, { m: '0000000000000000' }),
+      { ...(await sunTap(ks, uid7(), 6)), uid: tag.uid },
+    ];
+    for (const read of bad) {
+      expect(await resolve(desk, read)).toMatchObject({ reason: 'tag_invalid' });
+      expect(await act(desk, read)).toMatchObject({ reason: 'tag_invalid' });
+    }
+    expect(await resolve(desk, tag)).toMatchObject({ kind: 'ready' });
+  });
+
   it('resolves without using the read, and act uses it', async () => {
     const t = await setup();
     const tap = await sunTap(ks, t.uid, 6);

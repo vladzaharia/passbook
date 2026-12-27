@@ -18,10 +18,11 @@ export function parseSunUrl(value: string): SunUrl | null {
   } catch {
     return null;
   }
-  if (url.protocol !== 'https:') return null;
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash) return null;
   const slug = SLUG.exec(url.pathname)?.[1];
   const p = url.searchParams.get('p');
   const m = url.searchParams.get('m');
   if (!slug || !p || !m || !P.test(p) || !M.test(m)) return null;
+  if (value !== `https://${url.host}/t/${slug}?p=${p}&m=${m}`) return null;
   return { host: url.host, slug, p, m };
 }
