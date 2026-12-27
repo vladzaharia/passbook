@@ -36,6 +36,7 @@ import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
 import { resolveCaseOf } from './repo-desk-resolve-read.ts';
 import { localRecord, matchingCard } from './repo-exceptions.ts';
+import { staffStopCaseOf } from './repo-profile-stop.ts';
 
 const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW_CHANGED');
 
@@ -105,10 +106,12 @@ async function prepare(
     deskPermission(db, actor),
     deskProofForDevice(db, actor, scope.challengeId),
   ]);
+  const stop =
+    marker && row?.suppressed !== 1 ? await staffStopCaseOf(db, actor, scope.id, now) : null;
   if (
-    row?.suppressed !== 1 ||
+    !row ||
+    (row.suppressed !== 1 && !stop) ||
     row.requestId !== scope.requestId ||
-    !row.checkRevision ||
     !permission?.mayOpen ||
     !permission.mayCard ||
     !proof ||
@@ -122,7 +125,7 @@ async function prepare(
     proof.ownerGeneration !== row.ownerGeneration ||
     proof.lifecycleGeneration !== row.lifecycleGeneration ||
     proof.credentialGeneration !== row.credentialGeneration ||
-    proof.checkRevision !== row.checkRevision ||
+    proof.checkRevision !== (row.checkRevision ?? 0) ||
     proof.actorUserId !== row.actorUserId ||
     proof.recoveryEpoch !== row.recoveryEpoch ||
     proof.profileRevision !== row.profileRevision ||
@@ -224,7 +227,7 @@ async function prepare(
     existing: !!record,
     reviewUntil: Math.min(scope.expiresAt, sun?.expiresAt ?? Infinity, expiresAt),
   };
-  return { device, digest, scope, row, card, sun, record, notice, input, manager, kiosk };
+  return { device, digest, scope, row, card, sun, record, notice, input, manager, kiosk, stop };
 }
 
 export type PreparedCard = Awaited<ReturnType<typeof prepare>>;

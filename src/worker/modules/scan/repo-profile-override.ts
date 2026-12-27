@@ -5,6 +5,7 @@ import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import type { Review } from './repo-profile-checks.ts';
+import { staffStopCheck, staffStopSql } from './repo-profile-staff-stop.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';
 
 export interface ProfileOverrideAttempt {
@@ -46,6 +47,7 @@ export async function insertProfileOverride(
     key: string;
     expiresAt: number;
     permissionRevision: number;
+    staffStop: boolean;
     actions: string;
     requestHash: string;
     bindingHash: string;
@@ -62,6 +64,7 @@ export async function insertProfileOverride(
     now,
     tables: ['scan_overrides', 'profile_override_approvals'],
     checks: [
+      ...(input.staffStop ? [staffStopCheck(attempt.id, now)] : []),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: actor.staff.id, may_open: 1, revision: input.permissionRevision },
@@ -154,7 +157,7 @@ export async function insertProfileOverride(
       attempt.relationshipGeneration,
       attempt.policyEpoch,
       row.requestRevision,
-      row.checkRevision,
+      row.checkRevision ?? 0,
       attempt.ownerGeneration,
       attempt.credentialGeneration,
       attempt.lifecycleGeneration,
@@ -217,20 +220,24 @@ export function profileOverrideManagerCheck(
     JOIN profile_requests r ON r.org_id={org} AND r.mode={mode} AND r.pass_id=v.pass_id AND r.id=v.request_id
     JOIN pass_profile_policies pin ON pin.org_id={org} AND pin.mode={mode} AND pin.pass_id=r.pass_id AND pin.id=r.pass_policy_id
     JOIN profile_relationships rel ON rel.org_id={org} AND rel.mode={mode} AND rel.pass_id=v.pass_id AND rel.id=v.relationship_id
-    JOIN profile_checks c ON c.org_id={org} AND c.mode={mode} AND c.subject_id=rel.subject_id AND c.family_id=pin.family_id AND c.action=pin.action AND c.recipient_id=json_extract(pin.terms_json,'$.recipientId')
+    LEFT JOIN profile_checks c ON c.org_id={org} AND c.mode={mode} AND c.subject_id=rel.subject_id AND c.family_id=pin.family_id AND c.action=pin.action AND c.recipient_id=json_extract(pin.terms_json,'$.recipientId')
     JOIN passes p ON p.org_id={org} AND p.mode={mode} AND p.id=v.pass_id
     JOIN pass_profile_policy_epochs e ON e.org_id={org} AND e.mode={mode} AND e.pass_id=v.pass_id
     JOIN profile_desk_permissions requester ON requester.org_id={org} AND requester.mode={mode} AND requester.staff_id=v.requester_staff_id
     JOIN profile_desk_permissions permission ON permission.org_id={org} AND permission.mode={mode} AND permission.staff_id=?
     JOIN scan_staff st ON st.id=permission.staff_id AND st.org_id={org}
     WHERE v.org_id={org} AND v.mode={mode} AND v.override_id=? AND v.state=? AND v.case_id IS ? AND MIN(v.expires_at,attempt.expires_at)>?
-      AND requester.may_open=1 AND requester.revision=v.permission_revision
-      AND st.id<>v.requester_staff_id AND st.role='manager' AND st.disabled_at IS NULL AND permission.may_open=1
-      AND attempt.source_kind=v.source_kind AND attempt.source_id IS v.source_id AND attempt.state IN ('waiting','closed') AND r.revision=v.request_revision AND c.revision=v.check_revision AND c.suppressed=1 AND r.relationship_id=v.relationship_id
-      AND r.relationship_generation=v.relationship_generation AND rel.relationship_generation=v.relationship_generation AND rel.ended_at IS NULL
-      AND e.epoch=v.policy_epoch AND p.owner_generation=v.owner_generation AND p.credential_generation=v.credential_generation
-      AND p.lifecycle_generation=v.lifecycle_generation AND p.deleted_at IS NULL)`,
-    [managerId, id, caseId ? 'opened' : 'open', caseId, now],
+      AND json_array(requester.may_open,requester.revision=v.permission_revision,
+        st.id<>v.requester_staff_id,st.role,st.disabled_at,permission.may_open,
+        attempt.source_kind=v.source_kind,attempt.source_id IS v.source_id,attempt.state IN ('waiting','closed'),
+        r.revision=v.request_revision,COALESCE(c.revision,0)=v.check_revision,
+        (c.suppressed=1 OR (COALESCE(c.suppressed,0)=0 AND ${staffStopSql})),r.relationship_id=v.relationship_id,
+        r.relationship_generation=v.relationship_generation,rel.relationship_generation=v.relationship_generation,rel.ended_at,
+        e.epoch=v.policy_epoch,p.owner_generation=v.owner_generation,p.credential_generation=v.credential_generation,
+        p.lifecycle_generation=v.lifecycle_generation,p.deleted_at)
+        =json_array(1,1,1,'manager',NULL,1,1,1,1,1,1,
+          1,1,1,1,NULL,1,1,1,1,NULL))`,
+    [managerId, id, caseId ? 'opened' : 'open', caseId, now, now],
   );
 }
 

@@ -4,16 +4,32 @@ import { macKeyVersion } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import { authorizeDeskHandoff, previewDeskHandoff } from '../people/desk-proof.ts';
 import { fixture } from './profile-checks-test-fixtures.ts';
+import { finishTemporaryReset } from './repo-profile-override-reset-test-fixture.ts';
 import { hashBadgePin } from './staff-pin-hash.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
-it.each(['current', 'revoked'] as const)(
+it.each([
+  'current',
+  'revoked',
+  'temporary',
+  'temporary-fresh',
+  'temporary-revoked',
+  'temporary-first-scan',
+  'temporary-first-scan-fresh',
+  'temporary-reset',
+] as const)(
   'binds a manager-approved case to the customer handoff (%s)',
   async (permissionState) => {
-    const f = await fixture(true, true, {
-      deskSkip: { allowed: true, maxDurationSeconds: 300, notAfter: 2_000_000_000_000 },
-    });
+    const f = await fixture(
+      true,
+      true,
+      {
+        deskSkip: { allowed: true, maxDurationSeconds: 300, notAfter: 2_000_000_000_000 },
+      },
+      undefined,
+      { askAt: permissionState.includes('first-scan') ? 'first_scan' : 'when_added' },
+    );
     const requester = await first<{ staff_id: string }>(
       f.db,
       'SELECT staff_id FROM scanners WHERE id=?',
@@ -84,10 +100,37 @@ it.each(['current', 'revoked'] as const)(
     f.kit.clock.advance(1000);
     const step = ProfilePreflightResultSchema.parse(await (await f.preflight()).json());
     if (step.step !== 'review') throw new Error('Expected review');
-    await f.decide('decline');
+    let attemptId = step.request.attemptId;
+    if (permissionState.startsWith('temporary')) {
+      const declined = await f.kit.post(
+        f.scanner.headers,
+        `/profile-checks/${attemptId}/customer`,
+        {
+          operation: 'decline',
+          termsDigest: step.request.termsDigest,
+        },
+      );
+      expect(declined.status, await declined.clone().text()).toBe(200);
+      if (permissionState.endsWith('fresh')) {
+        const foreign = ProfilePreflightResultSchema.parse(
+          await (
+            await f.preflight(other.headers, {
+              ...f.body,
+              idempotencyKey: key(),
+            })
+          ).json(),
+        );
+        expect(foreign).toEqual({ step: 'desk' });
+        f.body.idempotencyKey = key();
+        const next = ProfilePreflightResultSchema.parse(await (await f.preflight()).json());
+        expect(next.step).toBe('desk');
+        if (next.step !== 'desk' || !next.attemptId) throw new Error('Missing bounded referral');
+        attemptId = next.attemptId;
+      }
+    } else await f.decide('decline');
     const opened = await f.kit.post(f.scanner.headers, '/approvals/override', {
       kind: 'profile',
-      request: { attemptId: step.request.attemptId, idempotencyKey: key() },
+      request: { attemptId, idempotencyKey: key() },
     });
     expect(opened.status, await opened.clone().text()).toBe(200);
     const { challenge: overrideId } = (await opened.json()) as { challenge: string };
@@ -191,9 +234,12 @@ it.each(['current', 'revoked'] as const)(
       presentationId: caseInfo.presentationId,
       expectedRevision: caseInfo.revision,
       idempotencyKey: key(),
-      choice: { action: 'skip', reason: 'checked_in_person' },
+      choice:
+        permissionState === 'temporary-reset'
+          ? { action: 'reset', reason: 'reconsider' }
+          : { action: 'skip', reason: 'checked_in_person' },
     };
-    if (permissionState === 'revoked') {
+    if (permissionState === 'revoked' || permissionState === 'temporary-revoked') {
       await run(
         f.db,
         'UPDATE profile_desk_permissions SET may_skip=0, revision=revision+1 WHERE org_id=? AND staff_id=?',
@@ -216,6 +262,10 @@ it.each(['current', 'revoked'] as const)(
     ).not.toBe(200);
     const decision = await f.kit.post(f.scanner.headers, '/profile-desk/resolve', decisionInput);
     expect(decision.status, await decision.clone().text()).toBe(200);
+    if (permissionState === 'temporary-reset') {
+      await finishTemporaryReset(f, decision);
+      return;
+    }
     const { continuation } = await decision.json<{ continuation: string }>();
     const admission = { ...f.body, continuation, clientTs: f.kit.clock.now() };
     expect(

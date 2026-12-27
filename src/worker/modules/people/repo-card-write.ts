@@ -13,6 +13,7 @@ import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { PreparedCard } from './card-only.ts';
 import { spendManagerApproval } from './repo-desk-manager.ts';
 import { cardCaseCheck, currentCard, currentCardReview } from './repo-exceptions.ts';
+import { stopCaseCheck } from './repo-profile-stop.ts';
 
 const fresh = `SELECT 1 FROM scan_presentations tap JOIN profile_desk_cases desk
   ON desk.org_id=tap.org_id AND desk.mode=tap.mode AND desk.pass_id=tap.pass_id
@@ -33,7 +34,8 @@ export async function commitCardReview(
   save?: { id: string; envelope: Envelope; payloadDigest: string },
 ) {
   const now = ctx.clock.now();
-  const { scope, row, device, card, sun, input, digest, notice, record, manager, kiosk } = prepared;
+  const { scope, row, device, card, sun, input, digest, notice, record, manager, kiosk, stop } =
+    prepared;
   const recordId = save?.id ?? record?.id;
   const receiptId = ctx.ids.id();
   const expiresAt = Math.min(
@@ -48,6 +50,7 @@ export async function commitCardReview(
     currentCardReview(row),
     currentCard(row, card),
     cardCaseCheck(row, scope.id, input.presentationId, digest, scope.revision, now),
+    ...(stop ? [stopCaseCheck(stop, now)] : []),
   ];
   if (sun && !manager && !kiosk)
     checks.push(
@@ -142,7 +145,7 @@ export async function commitCardReview(
         row.credentialGeneration,
         row.lifecycleGeneration,
         row.policyEpoch,
-        row.checkRevision,
+        row.checkRevision ?? 0,
         row.requestRevision,
         device.scannerId,
         device.staffId,

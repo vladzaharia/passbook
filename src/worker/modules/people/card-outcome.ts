@@ -10,6 +10,7 @@ import { requireCardManager } from './card-only.ts';
 import { profileEnabledForScanner } from './profile-rollout.ts';
 import { cardReceipt, cardReceiptCheck, writeCardOutcome } from './repo-card-outcome.ts';
 import { cardCaseCheck, currentCard, currentCardReview } from './repo-exceptions.ts';
+import { stopCaseCheck, stopCaseOf } from './repo-profile-stop.ts';
 
 const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW_CHANGED');
 
@@ -26,7 +27,10 @@ export async function cardReview(
   const receipt = await cardReceipt(ctx.env.DB, actor, device, digest, id, now);
   if (!receipt) throw changed();
   const row = await reviewOf(ctx.env.DB, actor, receipt.passId);
-  if (row?.suppressed !== 1 || row.requestId !== receipt.requestId) throw changed();
+  const stop =
+    row && row.suppressed !== 1 ? await stopCaseOf(ctx.env.DB, actor, receipt.caseId, now) : null;
+  if (!row || (row.suppressed !== 1 && !stop) || row.requestId !== receipt.requestId)
+    throw changed();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (!policy.cardOnly || policy.cardOnly.notAfter < receipt.expiresAt) throw changed();
   const checks = [
@@ -34,6 +38,7 @@ export async function cardReview(
     currentCard(row, receipt),
     cardCaseCheck(row, receipt.caseId, receipt.presentationId, digest, receipt.revision, now, true),
     cardReceiptCheck(row, receipt, digest, now),
+    ...(stop ? [stopCaseCheck(stop, now)] : []),
   ];
   if (
     kiosk &&

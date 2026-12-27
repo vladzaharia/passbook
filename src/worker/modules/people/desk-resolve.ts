@@ -19,6 +19,7 @@ import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
 import { resolveDeskWrite } from './repo-desk-resolve.ts';
 import { priorDeskResolution, resolveCaseOf } from './repo-desk-resolve-read.ts';
+import { staffStopCaseOf } from './repo-profile-stop.ts';
 
 const missing = () =>
   new NotFoundError('This desk case is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
@@ -120,6 +121,7 @@ export async function resolveDeskCase(
     proof.expiresAt <= now
   )
     throw missing();
+  const staffStop = marker ? await staffStopCaseOf(ctx.env.DB, actor, input.caseId, now) : null;
   const row = await reviewOf(ctx.env.DB, actor, scope.passId);
   if (
     !row ||
@@ -131,7 +133,7 @@ export async function resolveDeskCase(
     row.credentialGeneration !== proof.credentialGeneration ||
     row.lifecycleGeneration !== proof.lifecycleGeneration ||
     (row.checkRevision ?? 0) !== proof.checkRevision ||
-    (row.suppressed !== 1 && !kiosk?.stop) ||
+    (row.suppressed !== 1 && !kiosk?.stop && !staffStop) ||
     row.profileRevision !== proof.profileRevision ||
     row.recoveryEpoch !== proof.recoveryEpoch ||
     row.actorUserId !== proof.actorUserId

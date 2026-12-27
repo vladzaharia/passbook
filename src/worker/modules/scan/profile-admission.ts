@@ -100,9 +100,7 @@ export async function authorizeProfileAdmission(
     const digest = await profileActorDigest(actor);
     const row = await reviewOf(ctx.env.DB, actor, skip.passId);
     const stop =
-      kiosk?.handoff.attempt.state === 'closed'
-        ? await stopCaseOf(ctx.env.DB, actor, skip.caseId, now)
-        : null;
+      row?.suppressed !== 1 ? await stopCaseOf(ctx.env.DB, actor, skip.caseId, now) : null;
     if (
       !row ||
       (kiosk && (skip.caseId !== kiosk.caseId || skip.actionId !== req.actionId)) ||
@@ -119,16 +117,16 @@ export async function authorizeProfileAdmission(
       skip.policyEpoch !== row.policyEpoch ||
       skip.checkRevision !== (row.checkRevision ?? 0) ||
       skip.requestRevision !== row.requestRevision ||
-      (kiosk?.handoff.attempt.state === 'closed'
-        ? !stop ||
-          row.suppressed === 1 ||
-          stop.attemptId !== kiosk.handoff.attempt.id ||
-          stop.guestDigest !== kiosk.handoff.attempt.guestDigest ||
+      (stop
+        ? row.suppressed === 1 ||
           stop.passId !== row.passId ||
           stop.requestId !== row.requestId ||
           stop.requestRevision !== row.requestRevision ||
           stop.actionId !== req.actionId ||
-          stop.operationKey !== req.idempotencyKey
+          stop.operationKey !== req.idempotencyKey ||
+          (!!kiosk &&
+            (stop.attemptId !== kiosk.handoff.attempt.id ||
+              stop.guestDigest !== kiosk.handoff.attempt.guestDigest))
         : row.suppressed !== 1)
     )
       throw declined();

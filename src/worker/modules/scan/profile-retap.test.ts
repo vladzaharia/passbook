@@ -8,7 +8,7 @@ import { authorizeDeskHandoff, previewDeskHandoff } from '../people/desk-proof.t
 import { protectedTap } from './presentation-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
-async function heldReview() {
+async function heldReview(temporary = false) {
   const f = await protectedTap({
     ...policy,
     deskSkip: { allowed: true, maxDurationSeconds: 300, notAfter: 2_000_000_000_000 },
@@ -50,7 +50,17 @@ async function heldReview() {
   expect(check.status, await check.clone().text()).toBe(200);
   const step = ProfilePreflightResultSchema.parse(await check.json());
   if (step.step !== 'review') throw new Error('Expected review');
-  await f.decide('decline');
+  if (temporary) {
+    const response = await f.kit.post(
+      f.scanner.headers,
+      `/profile-checks/${step.request.attemptId}/customer`,
+      {
+        operation: 'decline',
+        termsDigest: step.request.termsDigest,
+      },
+    );
+    expect(response.status, await response.clone().text()).toBe(200);
+  } else await f.decide('decline');
   const opened = await f.kit.post(f.scanner.headers, '/approvals/override', {
     kind: 'profile',
     request: { attemptId: step.request.attemptId, idempotencyKey: review.idempotencyKey },
@@ -127,8 +137,8 @@ async function heldReview() {
     challengeRequest,
   };
 }
-async function authorized() {
-  const held = await heldReview();
+async function authorized(temporary = false) {
+  const held = await heldReview(temporary);
   const { f, challengeRequest, overrideId } = held;
   const handoff = await challengeRequest();
   expect(handoff.status, await handoff.clone().text()).toBe(200);
@@ -215,49 +225,52 @@ it('refuses a cancelled retap at the decision boundary', async () => {
     await first(f.db, 'SELECT id FROM profile_check_exceptions WHERE pass_id=?', [f.pass.id]),
   ).toBeNull();
 });
-it('lets the customer add only the volunteered details for the assigned card with the same held tap', async () => {
-  const { f, review, presentation, proof, caseInfo, choose } = await authorized();
-  expect(caseInfo.choices).toContain('card');
-  const input = {
-    caseId: caseInfo.caseId,
-    presentationId: caseInfo.presentationId,
-    expectedRevision: caseInfo.revision,
-    idempotencyKey: review.idempotencyKey,
-    evidence: { kind: 'sun', presentation: proof.presentation },
-  };
-  const card = (kind: string, body: object) =>
-    f.kit.post(f.scanner.headers, `/profile-desk/card-only/${kind}`, body);
-  expect(
-    (await card('preview', { ...input, evidence: { kind: 'basic', uid: '04AABBCCDDEE01' } }))
-      .status,
-  ).toBe(409);
-  expect(
-    (await card('preview', { ...input, evidence: { kind: 'sun', presentation } })).status,
-  ).toBe(409);
-  const reply = await card('preview', input);
-  expect(reply.status, await reply.clone().text()).toBe(200);
-  const notice = await reply.json<{ presentation: string }>();
-  const save = await card('save', {
-    ...input,
-    presentation: notice.presentation,
-    volunteered: true,
-    values,
-  });
-  expect(save.status, await save.clone().text()).toBe(200);
-  const { continuation } = await save.json<{ continuation: string }>();
-  expect((await choose()).status).not.toBe(200);
-  expect(
-    await first(f.db, 'SELECT count(*) AS n FROM profile_card_details WHERE pass_id=?', [
-      f.pass.id,
-    ]),
-  ).toEqual({ n: 1 });
-  const admission = await f.post('/redeem', {
-    idempotencyKey: f.operation.idempotencyKey,
-    presentation,
-    continuation,
-  });
-  expect(admission.status, await admission.clone().text()).toBe(200);
-  expect(await admission.json()).toMatchObject({ kind: 'ok' });
-  expect(await (await f.status()).json()).toMatchObject({ state: 'used' });
-  expect(await f.counter()).toEqual({ ctr: 3 });
-});
+it.each([false, true])(
+  'lets the customer add only volunteered card details after a refusal (temporary: %s)',
+  async (temporary) => {
+    const { f, review, presentation, proof, caseInfo, choose } = await authorized(temporary);
+    expect(caseInfo.choices).toContain('card');
+    const input = {
+      caseId: caseInfo.caseId,
+      presentationId: caseInfo.presentationId,
+      expectedRevision: caseInfo.revision,
+      idempotencyKey: review.idempotencyKey,
+      evidence: { kind: 'sun', presentation: proof.presentation },
+    };
+    const card = (kind: string, body: object) =>
+      f.kit.post(f.scanner.headers, `/profile-desk/card-only/${kind}`, body);
+    expect(
+      (await card('preview', { ...input, evidence: { kind: 'basic', uid: '04AABBCCDDEE01' } }))
+        .status,
+    ).toBe(409);
+    expect(
+      (await card('preview', { ...input, evidence: { kind: 'sun', presentation } })).status,
+    ).toBe(409);
+    const reply = await card('preview', input);
+    expect(reply.status, await reply.clone().text()).toBe(200);
+    const notice = await reply.json<{ presentation: string }>();
+    const save = await card('save', {
+      ...input,
+      presentation: notice.presentation,
+      volunteered: true,
+      values,
+    });
+    expect(save.status, await save.clone().text()).toBe(200);
+    const { continuation } = await save.json<{ continuation: string }>();
+    expect((await choose()).status).not.toBe(200);
+    expect(
+      await first(f.db, 'SELECT count(*) AS n FROM profile_card_details WHERE pass_id=?', [
+        f.pass.id,
+      ]),
+    ).toEqual({ n: 1 });
+    const admission = await f.post('/redeem', {
+      idempotencyKey: f.operation.idempotencyKey,
+      presentation,
+      continuation,
+    });
+    expect(admission.status, await admission.clone().text()).toBe(200);
+    expect(await admission.json()).toMatchObject({ kind: 'ok' });
+    expect(await (await f.status()).json()).toMatchObject({ state: 'used' });
+    expect(await f.counter()).toEqual({ ctr: 3 });
+  },
+);

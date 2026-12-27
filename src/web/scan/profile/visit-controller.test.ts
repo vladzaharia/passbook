@@ -5,6 +5,17 @@ import { flush } from '../machine/store.test-support.ts';
 import { grant, review, setup, staff, start, stop, tag } from './visit-test-fixtures.ts';
 
 describe('one private visit', () => {
+  it('offers the manager after an anonymous decline without submitting an act', async () => {
+    const { store, read, visit, act } = setup();
+    await read();
+    expect(visit.snapshot()?.step).toBe('review');
+    visit.respond('desk');
+    expect(visit.snapshot()?.step).toBe('desk');
+    expect(visit.approval()?.start()?.kind).toBe('profile');
+    expect(act).toHaveBeenCalledTimes(1);
+    visit.cancel();
+    store.dispose();
+  });
   it('does not open a late prompt or retry a proof in another staff session', async () => {
     const late = setup();
     late.act.mockRejectedValueOnce(stop);

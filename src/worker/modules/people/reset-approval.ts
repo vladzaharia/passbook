@@ -28,10 +28,9 @@ export async function previewReset(ctx: ServiceContext, session: SessionAuth, re
   const origin = invite.kioskOrigin
     ? await kioskResetOriginOf(ctx.env.DB, row.orgId, row.mode, invite.id, ctx.clock.now())
     : null;
-  const stop =
-    !check?.suppressed && origin
-      ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
-      : null;
+  const stop = !check?.suppressed
+    ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
+    : null;
   const digest = await profileNoticeDigest(row);
   if (
     (invite.kioskOrigin && !origin) ||
@@ -110,10 +109,9 @@ export async function approveReset(
   const origin = invite.kioskOrigin
     ? await kioskResetOriginOf(ctx.env.DB, row.orgId, row.mode, invite.id, ctx.clock.now())
     : null;
-  const stop =
-    !check?.suppressed && origin
-      ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
-      : null;
+  const stop = !check?.suppressed
+    ? await stopCaseForTenant(ctx.env.DB, row.orgId, row.mode, invite.caseId, ctx.clock.now())
+    : null;
   const digest = await profileNoticeDigest(row);
   if (
     (invite.kioskOrigin && !origin) ||

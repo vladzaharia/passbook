@@ -16,6 +16,7 @@ import { profilePresentation } from './profile-presentation.ts';
 import { profileActorDigest, requireReviewDevice } from './profile-scanner.ts';
 import { type Attempt, attemptOf, reserveReview, reviewOf } from './repo-profile-checks.ts';
 import { customerHold } from './repo-profile-customer.ts';
+import { staffStopForReview, staffStopOf } from './repo-profile-staff-stop.ts';
 import { findCandidates } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import { defaultAction } from './resolve-outcome.ts';
@@ -87,7 +88,8 @@ export async function profilePreflight(
   if (row.state !== 'approved' && !profileEnabledForScanner(ctx, 'prompts', actor))
     return { step: 'desk' };
   const now = ctx.clock.now();
-  if (await customerHold(ctx.env.DB, actor, row.requestId, now)) return { step: 'desk' };
+  const holding =
+    row.suppressed !== 1 && !!(await customerHold(ctx.env.DB, actor, row.requestId, now));
   const [actorDigest, inputDigest] = await Promise.all([
     profileActorDigest(actor),
     requestHashOf({ ...req, input, presentation, clientTs: now }),
@@ -96,6 +98,14 @@ export async function profilePreflight(
     actor.principal === 'scanner' &&
     (lobby || Boolean(actor.staff)) &&
     (Boolean(proof) || ('code' in input && ['camera', 'wedge'].includes(input.method)));
+  if (
+    holding &&
+    (lobby ||
+      !actor.staff ||
+      !canRefer ||
+      !(await staffStopForReview(ctx.env.DB, actor, row, actorDigest, action.id, now)))
+  )
+    return { step: 'desk' };
   const current = await attemptOf(ctx.env.DB, actor, req.idempotencyKey);
   if (current) {
     if (
@@ -105,10 +115,14 @@ export async function profilePreflight(
       current.requestId !== row.requestId ||
       current.policyEpoch !== row.policyEpoch ||
       current.expiresAt <= now ||
-      current.state === 'closed' ||
+      (current.state === 'closed' && !holding) ||
       current.state === 'used'
     )
       throw invalid();
+    if (holding)
+      return (await staffStopOf(ctx.env.DB, actor, current.id, now))
+        ? { step: 'desk', attemptId: current.id }
+        : { step: 'desk' };
     const step = await checkStep(row, current.id, current.expiresAt, now, canRefer);
     if (current.state === 'ready' && step.step === 'wait')
       return { step: 'continue', continuation: current.id };
@@ -126,12 +140,14 @@ export async function profilePreflight(
       row.boundAttempt && row.lobbyDeadline ? row.lobbyDeadline : Infinity,
       proof?.expiresAt ?? Infinity,
     ),
-    state: 'waiting',
+    state: holding ? 'closed' : 'waiting',
     sourceKind: reserved ? (reserved.table === 'scan_presentations' ? 'local' : 'shared') : 'code',
     sourceId: proof?.id ?? null,
     sourceActionId: req.actionId,
   };
-  const result = await checkStep(row, attempt.id, attempt.expiresAt, now, canRefer);
+  const result = holding
+    ? ({ step: 'desk', attemptId: attempt.id } as const)
+    : await checkStep(row, attempt.id, attempt.expiresAt, now, canRefer);
   if (result.step === 'desk' && !result.attemptId) return result;
   try {
     await reserveReview(ctx, actor, found, row, attempt, reserved?.checks(now) ?? []);

@@ -17,6 +17,7 @@ import { profileEnabledForScanner } from './profile-rollout.ts';
 import { deskPermission, kioskDeskHandoff } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase, insertDeskCase } from './repo-desk-open.ts';
 import { hasCard } from './repo-exceptions.ts';
+import { staffStopHandoffOf } from './repo-profile-stop.ts';
 
 const unavailable = () =>
   new NotFoundError('This desk handoff is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
@@ -89,6 +90,9 @@ export async function openDeskCase(
       manager.requestId !== proof.requestId)
   )
     throw unavailable();
+  const staffStop = handoff
+    ? await staffStopHandoffOf(ctx.env.DB, actor.orgId, actor.mode, input.challengeId, now)
+    : null;
   const row = await reviewOf(ctx.env.DB, actor, proof.passId);
   if (
     !row ||
@@ -100,7 +104,7 @@ export async function openDeskCase(
     row.credentialGeneration !== proof.credentialGeneration ||
     row.lifecycleGeneration !== proof.lifecycleGeneration ||
     (row.checkRevision ?? 0) !== proof.checkRevision ||
-    (row.suppressed !== 1 && !kiosk?.stop) ||
+    (row.suppressed !== 1 && !kiosk?.stop && !staffStop) ||
     row.profileRevision !== proof.profileRevision ||
     row.recoveryEpoch !== proof.recoveryEpoch ||
     row.actorUserId !== proof.actorUserId
@@ -138,7 +142,7 @@ export async function openDeskCase(
     actor.role === 'manager' &&
     policy.cardOnly &&
     policy.cardOnly.notAfter > now &&
-    row.suppressed === 1 &&
+    (row.suppressed === 1 || !!staffStop) &&
     (await hasCard(ctx.env.DB, actor, row))
   )
     choices.push('card');

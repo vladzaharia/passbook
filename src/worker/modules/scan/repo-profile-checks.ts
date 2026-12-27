@@ -278,7 +278,7 @@ export async function reserveReview(
       a.actorDigest,
       a.inputDigest,
       a.actionId,
-      'waiting',
+      a.state,
       a.sourceKind,
       a.sourceId,
       a.sourceActionId,

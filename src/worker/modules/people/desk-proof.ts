@@ -9,7 +9,7 @@ import { profileNoticeDigest } from './decision.ts';
 import { decisionRequest } from './repo-decision-read.ts';
 import { familyCheck } from './repo-decision-write.ts';
 import { challengeByHash, insertDeskProof, priorDeskProof } from './repo-desk-proof.ts';
-import { stopHandoffOf } from './repo-profile-stop.ts';
+import { staffStopHandoffOf, stopHandoffOf } from './repo-profile-stop.ts';
 
 const missing = () => new NotFoundError('This handoff is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
 export async function authorizeDeskHandoff(
@@ -39,7 +39,8 @@ export async function authorizeDeskHandoff(
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
   const stop = !check?.suppressed
-    ? await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)
+    ? ((await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)) ??
+      (await staffStopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)))
     : null;
   if (
     !check?.suppressed &&
@@ -104,7 +105,8 @@ export async function previewDeskHandoff(
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const check = await familyCheck(ctx.env.DB, row, policy);
   const stop = !check?.suppressed
-    ? await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)
+    ? ((await stopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)) ??
+      (await staffStopHandoffOf(ctx.env.DB, row.orgId, row.mode, challenge.id, now)))
     : null;
   if (
     !check?.suppressed &&

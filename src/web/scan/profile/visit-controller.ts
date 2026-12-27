@@ -280,6 +280,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     }
     respond = (event) => {
       if (event === 'cancel') return cancel();
+      if (event === 'desk' && screen?.step === 'review' && activeId) delegated = true;
       if (event === 'desk' || event === 'mismatch') return desk();
       if (event === 'retap' && screen?.step === 'retap') void retap();
       if (event === 'staff' && screen?.step === 'staff')

@@ -73,15 +73,13 @@ export async function prepareResetReview(ctx: ServiceContext, actor: ScanActor, 
   if (
     !row ||
     row.requestId !== reset.requestId ||
-    (row.suppressed !== 1 && !target) ||
     row.requestRevision <= 0 ||
     row.profileRevision !== reset.profileRevision ||
     row.recoveryEpoch !== reset.recoveryEpoch ||
     row.userAccessRevision !== reset.accessRevision
   )
     throw changed();
-  const stop =
-    row.suppressed !== 1 && target ? await stopCaseOf(ctx.env.DB, actor, reset.caseId, now) : null;
+  const stop = row.suppressed !== 1 ? await stopCaseOf(ctx.env.DB, actor, reset.caseId, now) : null;
   if (row.suppressed !== 1 && !stop) throw changed();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (

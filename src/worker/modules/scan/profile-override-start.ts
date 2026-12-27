@@ -16,6 +16,7 @@ import {
   profileOverrideAttempt,
   profileOverrideByKey,
 } from './repo-profile-override.ts';
+import { staffStopOf } from './repo-profile-staff-stop.ts';
 
 type OverrideChallenge = z.infer<typeof OverrideChallengeSchema>;
 
@@ -44,6 +45,7 @@ export async function startProfileOverride(
   )
     throw overrideNotAccepted();
   const row = await reviewOf(ctx.env.DB, actor, attempt.passId);
+  const stop = row?.suppressed !== 1 && !!(await staffStopOf(ctx.env.DB, actor, attempt.id, now));
   if (
     !row ||
     row.requestId !== attempt.requestId ||
@@ -53,7 +55,7 @@ export async function startProfileOverride(
     row.ownerGeneration !== attempt.ownerGeneration ||
     row.credentialGeneration !== attempt.credentialGeneration ||
     row.lifecycleGeneration !== attempt.lifecycleGeneration ||
-    row.suppressed !== 1
+    (row.suppressed !== 1 && !stop)
   )
     throw overrideNotAccepted();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
@@ -92,7 +94,7 @@ export async function startProfileOverride(
     attempt.lifecycleGeneration,
     attempt.actionId,
     row.requestRevision,
-    row.checkRevision,
+    row.checkRevision ?? 0,
     permission.revision,
     digest,
     actions,
@@ -116,6 +118,7 @@ export async function startProfileOverride(
       key: input.idempotencyKey,
       expiresAt,
       permissionRevision: permission.revision,
+      staffStop: stop,
       actions: JSON.stringify(actions),
       requestHash,
       bindingHash,

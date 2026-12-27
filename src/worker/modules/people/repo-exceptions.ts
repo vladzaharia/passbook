@@ -168,7 +168,7 @@ export function cardCaseCheck(
         presentationId,
         row.relationshipId,
         row.relationshipGeneration,
-        row.checkRevision,
+        row.checkRevision ?? 0,
         row.ownerGeneration,
         row.credentialGeneration,
         row.lifecycleGeneration,
@@ -230,7 +230,7 @@ export function localRecord(
       row.lifecycleGeneration,
       row.policyEpoch,
       row.requestRevision,
-      row.checkRevision,
+      row.checkRevision ?? 0,
       now,
     ],
   );
