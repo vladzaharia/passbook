@@ -182,13 +182,13 @@ describe('Attended correction', () => {
     expect((await read()).fields.birthDate).toBe(observedDate);
   });
   it('carries an unresolved second review across an edit without reusing the original key', async () => {
-    const { f, caseId, initial, start, read } = await request();
+    const { f, caseId, initial, start, read, subject } = await request();
     const director = await admin();
     const a = await admin();
     const b = await admin();
     for (const reviewer of [a, b])
       await designateReviewer(ctx, director.principal, reviewer.owner.id, true);
-    await reviewCorrection(ctx, a.principal, caseId, { decision: 'dispute' });
+    await reviewCorrection(ctx, a.principal, caseId, { ...subject, decision: 'dispute' });
     expect((await f.patch({ preferredName: 'Updated' }, initial.etag, 'another-name')).status).toBe(
       200,
     );
@@ -199,6 +199,14 @@ describe('Attended correction', () => {
     );
     expect(next.state).toBe('disputed');
     expect(next.caseId).not.toBe(caseId);
+    const approval = {
+      ...approvalTemplate,
+      ...subject,
+      expectedRevision: subject.expectedRevision + 1,
+    };
+    await expect(
+      reviewCorrection(ctx, b.principal, next.caseId, { ...approvalTemplate, ...subject }),
+    ).rejects.toMatchObject({ status: 409 });
     await expect(reviewCorrection(ctx, a.principal, next.caseId, approval)).rejects.toMatchObject({
       status: 404,
     });
