@@ -112,7 +112,13 @@ const notice = {
 };
 const cardPresentation = { presentation: IDS.session };
 const cardContinuation = { continuation: IDS.session };
+const { recipient, audience, alternative } = policy;
+const conditions = [
+  { recipient, audience, alternative, fields: ['Full name'], askAt: 'when_added' },
+];
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'me.postMeProfilePassesSeatPreview response': { conditions },
+  'me.getMeProfilePassesByIdCards response': { conditions },
   'scan.postScanKioskStaffProfileDeskOpen request': {
     challengeId: IDS.event,
     presentation: hex('presentation', 43),

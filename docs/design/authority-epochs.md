@@ -550,7 +550,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **WP-PEOPLE:** `people/{repo,repo-fields,repo-correction-commit,repo-retention}.ts` (the account bootstrap and each private field write bind the affected rows to the captured user and revision)
 
-**WP-CARRIERS:** `carriers/repo-projected.ts` (the tenant reads only the pass and scoped subject for a current handle under its captured authority)
+**WP-CARRIERS:** `carriers/repo-projected.ts` (the tenant reads only the pass and scoped subject for a current handle under its captured authority), `carriers/repo-stock.ts` (prepared Test stock for one managed pass, with current tenant and step-up checks)
 
 **WP-PM:** `idp/{repo-platform-admin,service-platform-admin}.ts` (platform admin grant rows are `platform_role_grants`, not a guarded table; `changes()` gates the revoke's audit row; the `last_roles` drop is a `platform.user.admin_role_drop` grant, compare-and-set on the old value)
 

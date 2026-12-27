@@ -5079,19 +5079,19 @@
   },
   "scan.postScanKioskStaffProfileAttemptAction": {
     "resource": "terminal.kiosk",
-    "method": "profileAction",
+    "method": "resolveProfileAction",
     "sdk": false,
     "reason": "Requires a paired kiosk and a current staff session."
   },
   "scan.postScanKioskStaffProfilePresentations": {
     "resource": "terminal.kiosk",
-    "method": "reserveProfileTap",
+    "method": "holdProfileTap",
     "sdk": false,
     "reason": "Requires a paired kiosk and a current staff session."
   },
   "scan.postScanKioskStaffProfilePresentationsIntent": {
     "resource": "terminal.kiosk",
-    "method": "prepareProfileTap",
+    "method": "startProfileTap",
     "sdk": false,
     "reason": "Requires a paired kiosk and a current staff session."
   },
@@ -5103,13 +5103,13 @@
   },
   "scan.postScanKioskStaffProfilePresentationsStatus": {
     "resource": "terminal.kiosk",
-    "method": "profileTapStatus",
+    "method": "retrieveProfileTap",
     "sdk": false,
     "reason": "Requires a paired kiosk and a current staff session."
   },
   "scan.postScanKioskStaffProfileDeskAdmit": {
     "resource": "terminal.kiosk",
-    "method": "admitProfileDesk",
+    "method": "completeProfileAdmission",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -5121,37 +5121,37 @@
   },
   "scan.postScanKioskStaffProfileDeskCardOnlyOutcome": {
     "resource": "terminal.kiosk",
-    "method": "cardOnlyOutcomeProfileDesk",
+    "method": "recordCardComparison",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanKioskStaffProfileDeskCardOnlyPreview": {
     "resource": "terminal.kiosk",
-    "method": "cardOnlyPreviewProfileDesk",
+    "method": "previewCardDetails",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanKioskStaffProfileDeskCardOnlySave": {
     "resource": "terminal.kiosk",
-    "method": "cardOnlySaveProfileDesk",
+    "method": "saveCardDetails",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanKioskStaffProfileDeskCardOnlyView": {
     "resource": "terminal.kiosk",
-    "method": "cardOnlyViewProfileDesk",
+    "method": "revealCardDetails",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanKioskStaffProfileDeskChallenge": {
     "resource": "terminal.kiosk",
-    "method": "challengeProfileDesk",
+    "method": "startProfileHandoff",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanKioskStaffProfileDeskChallengeCancel": {
     "resource": "terminal.kiosk",
-    "method": "challengeCancelProfileDesk",
+    "method": "cancelProfileHandoff",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -5164,6 +5164,24 @@
   "scan.postScanKioskStaffProfileDeskResolve": {
     "resource": "terminal.kiosk",
     "method": "resolveProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.getScanEventsByIdGuestAllowances": {
+    "resource": "scanEvents",
+    "method": "listGuestAllowances",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.postScanEventsByIdGuestAllowances": {
+    "resource": "scanEvents",
+    "method": "issueGuestAllowance",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.getNfcOrgsByOrgIdCarriersStockByPassId": {
+    "resource": "nfc.carriers",
+    "method": "listStock",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   }

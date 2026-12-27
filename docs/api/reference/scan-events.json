@@ -190,5 +190,39 @@
       "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
       "place": "zone:main-hall"
     }
+  },
+  "scan-events.getScanEventsByIdGuestAllowances": {
+    "response": {
+      "arrivals": 5,
+      "eventRevision": 3,
+      "items": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "title": "Youth night",
+          "ownerGeneration": 3,
+          "allowance": {
+            "id": "0193a1b2-7c00-7000-8000-596195ac6753",
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+            "included": 2,
+            "remaining": 2
+          }
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "scan-events.postScanEventsByIdGuestAllowances": {
+    "request": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "ownerGeneration": 3,
+      "eventRevision": 3,
+      "included": 2
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "included": 2,
+      "remaining": 2
+    }
   }
 }

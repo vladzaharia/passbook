@@ -1087,5 +1087,26 @@
       "assignmentId": "0193a1b2-7c00-7000-8000-3470892c0e7f",
       "generation": 3
     }
+  },
+  "nfc-tags.getNfcOrgsByOrgIdCarriersStockByPassId": {
+    "response": {
+      "cards": [
+        {
+          "carrierId": "0193a1b2-7c00-7000-8000-f6d2a6204ada",
+          "expectedGeneration": 3,
+          "profile": "basic",
+          "hint": "6CDE",
+          "label": "Member wristband"
+        }
+      ],
+      "nextCursor": "c1.4812",
+      "beneficiaries": [
+        {
+          "relationshipId": "0193a1b2-7c00-7000-8000-d9b0682a92ff",
+          "slot": "logo"
+        }
+      ],
+      "anonymous": false
+    }
   }
 }

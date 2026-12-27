@@ -56,15 +56,15 @@ ALL /api/v1/me/data-requests/*
 ALL /api/v1/me/data-requests/*
 GET /api/v1/me/data-requests/profile
 GET /api/v1/me/data-requests/profile
-GET /api/v1/me/data-requests/profile orgSso:undecided
+GET /api/v1/me/data-requests/profile
 GET /api/v1/me/data-requests/profile/export
 GET /api/v1/me/data-requests/profile/export
-GET /api/v1/me/data-requests/profile/export orgSso:undecided
+GET /api/v1/me/data-requests/profile/export
 POST /api/v1/me/data-requests/profile
 POST /api/v1/me/data-requests/profile
 POST /api/v1/me/data-requests/profile
 POST /api/v1/me/data-requests/profile
-POST /api/v1/me/data-requests/profile orgSso:undecided
+POST /api/v1/me/data-requests/profile
 GET /api/v1/me/data-requests
 GET /api/v1/me/data-requests/orgs
 GET /api/v1/me/data-requests/:id/export
@@ -78,50 +78,50 @@ ALL /api/v1/me/profile/corrections/*
 ALL /api/v1/me/profile/corrections/*
 GET /api/v1/me/profile/corrections
 GET /api/v1/me/profile/corrections
-GET /api/v1/me/profile/corrections orgSso:undecided
+GET /api/v1/me/profile/corrections
 POST /api/v1/me/profile/corrections
 POST /api/v1/me/profile/corrections
 POST /api/v1/me/profile/corrections
 POST /api/v1/me/profile/corrections
-POST /api/v1/me/profile/corrections orgSso:undecided
+POST /api/v1/me/profile/corrections
 POST /api/v1/me/profile/corrections/:id/cancel
 POST /api/v1/me/profile/corrections/:id/cancel
 POST /api/v1/me/profile/corrections/:id/cancel
-POST /api/v1/me/profile/corrections/:id/cancel orgSso:undecided
+POST /api/v1/me/profile/corrections/:id/cancel
 ALL /api/v1/me/admission-preselections/*
 ALL /api/v1/me/admission-preselections/*
 GET /api/v1/me/admission-preselections
 GET /api/v1/me/admission-preselections
-GET /api/v1/me/admission-preselections orgSso:undecided
+GET /api/v1/me/admission-preselections
 POST /api/v1/me/admission-preselections/preview
 POST /api/v1/me/admission-preselections/preview
 POST /api/v1/me/admission-preselections/preview
 POST /api/v1/me/admission-preselections/preview
-POST /api/v1/me/admission-preselections/preview orgSso:undecided
+POST /api/v1/me/admission-preselections/preview
 POST /api/v1/me/admission-preselections
 POST /api/v1/me/admission-preselections
 POST /api/v1/me/admission-preselections
 POST /api/v1/me/admission-preselections
-POST /api/v1/me/admission-preselections orgSso:undecided
+POST /api/v1/me/admission-preselections
 DELETE /api/v1/me/admission-preselections/:id
 DELETE /api/v1/me/admission-preselections/:id
 DELETE /api/v1/me/admission-preselections/:id
-DELETE /api/v1/me/admission-preselections/:id orgSso:undecided
+DELETE /api/v1/me/admission-preselections/:id
 POST /api/v1/me/admission-preselections/invite
 POST /api/v1/me/admission-preselections/invite
 POST /api/v1/me/admission-preselections/invite
 POST /api/v1/me/admission-preselections/invite
-POST /api/v1/me/admission-preselections/invite orgSso:undecided
+POST /api/v1/me/admission-preselections/invite
 POST /api/v1/me/admission-preselections/guest-options
 POST /api/v1/me/admission-preselections/guest-options
 POST /api/v1/me/admission-preselections/guest-options
 POST /api/v1/me/admission-preselections/guest-options
-POST /api/v1/me/admission-preselections/guest-options orgSso:undecided
+POST /api/v1/me/admission-preselections/guest-options
 POST /api/v1/me/admission-preselections/invite-status
 POST /api/v1/me/admission-preselections/invite-status
 POST /api/v1/me/admission-preselections/invite-status
 POST /api/v1/me/admission-preselections/invite-status
-POST /api/v1/me/admission-preselections/invite-status orgSso:undecided
+POST /api/v1/me/admission-preselections/invite-status
 ALL /api/v1/me/profile/passes/*
 ALL /api/v1/me/profile/passes/*
 POST /api/v1/me/profile/passes/:id/test-enrollment
@@ -129,155 +129,155 @@ POST /api/v1/me/profile/passes/:id/test-enrollment
 POST /api/v1/me/profile/passes/:id/test-enrollment
 POST /api/v1/me/profile/passes/:id/test-enrollment
 POST /api/v1/me/profile/passes/:id/test-enrollment
-POST /api/v1/me/profile/passes/:id/test-enrollment orgSso:undecided
+POST /api/v1/me/profile/passes/:id/test-enrollment
 POST /api/v1/me/profile/passes/:id/invitations
 POST /api/v1/me/profile/passes/:id/invitations
 POST /api/v1/me/profile/passes/:id/invitations
 POST /api/v1/me/profile/passes/:id/invitations
 POST /api/v1/me/profile/passes/:id/invitations
-POST /api/v1/me/profile/passes/:id/invitations orgSso:undecided
+POST /api/v1/me/profile/passes/:id/invitations
 POST /api/v1/me/profile/passes/:id/beneficiaries
 POST /api/v1/me/profile/passes/:id/beneficiaries
 POST /api/v1/me/profile/passes/:id/beneficiaries
 POST /api/v1/me/profile/passes/:id/beneficiaries
 POST /api/v1/me/profile/passes/:id/beneficiaries
-POST /api/v1/me/profile/passes/:id/beneficiaries orgSso:undecided
+POST /api/v1/me/profile/passes/:id/beneficiaries
 POST /api/v1/me/profile/passes/:id/delegations
 POST /api/v1/me/profile/passes/:id/delegations
 POST /api/v1/me/profile/passes/:id/delegations
 POST /api/v1/me/profile/passes/:id/delegations
 POST /api/v1/me/profile/passes/:id/delegations
-POST /api/v1/me/profile/passes/:id/delegations orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations
 POST /api/v1/me/profile/passes/:id/delegations/accept
 POST /api/v1/me/profile/passes/:id/delegations/accept
 POST /api/v1/me/profile/passes/:id/delegations/accept
 POST /api/v1/me/profile/passes/:id/delegations/accept
 POST /api/v1/me/profile/passes/:id/delegations/accept
-POST /api/v1/me/profile/passes/:id/delegations/accept orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations/accept
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
-POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 GET /api/v1/me/profile/passes/beneficiary-cards
 GET /api/v1/me/profile/passes/beneficiary-cards
-GET /api/v1/me/profile/passes/beneficiary-cards orgSso:undecided
+GET /api/v1/me/profile/passes/beneficiary-cards
 POST /api/v1/me/profile/passes/seat-preview
 POST /api/v1/me/profile/passes/seat-preview
 POST /api/v1/me/profile/passes/seat-preview
 POST /api/v1/me/profile/passes/seat-preview
-POST /api/v1/me/profile/passes/seat-preview orgSso:undecided
+POST /api/v1/me/profile/passes/seat-preview
 GET /api/v1/me/profile/passes/:id/cards
 GET /api/v1/me/profile/passes/:id/cards
 GET /api/v1/me/profile/passes/:id/cards
-GET /api/v1/me/profile/passes/:id/cards orgSso:undecided
+GET /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/cards
-POST /api/v1/me/profile/passes/:id/cards orgSso:undecided
+POST /api/v1/me/profile/passes/:id/cards
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
-POST /api/v1/me/profile/passes/:id/carriers orgSso:undecided
+POST /api/v1/me/profile/passes/:id/carriers
 ALL /api/v1/me/profile/photos/:id
 ALL /api/v1/me/profile/photos
 ALL /api/v1/me/profile/photo
 GET /api/v1/me/profile/photos
 GET /api/v1/me/profile/photos
-GET /api/v1/me/profile/photos orgSso:undecided
+GET /api/v1/me/profile/photos
 POST /api/v1/me/profile/photos
 POST /api/v1/me/profile/photos
-POST /api/v1/me/profile/photos orgSso:undecided
+POST /api/v1/me/profile/photos
 PUT /api/v1/me/profile/photos/:id
 PUT /api/v1/me/profile/photos/:id
 PUT /api/v1/me/profile/photos/:id
 PUT /api/v1/me/profile/photos/:id
 PUT /api/v1/me/profile/photos/:id
-PUT /api/v1/me/profile/photos/:id orgSso:undecided
+PUT /api/v1/me/profile/photos/:id
 GET /api/v1/me/profile/photos/:id
 GET /api/v1/me/profile/photos/:id
 GET /api/v1/me/profile/photos/:id
-GET /api/v1/me/profile/photos/:id orgSso:undecided
+GET /api/v1/me/profile/photos/:id
 DELETE /api/v1/me/profile/photo
 DELETE /api/v1/me/profile/photo
-DELETE /api/v1/me/profile/photo orgSso:undecided
+DELETE /api/v1/me/profile/photo
 ALL /api/v1/me/profile/*
 ALL /api/v1/me/profile
 GET /api/v1/me/profile
 GET /api/v1/me/profile
-GET /api/v1/me/profile orgSso:undecided
+GET /api/v1/me/profile
 PATCH /api/v1/me/profile
 PATCH /api/v1/me/profile
 PATCH /api/v1/me/profile
 PATCH /api/v1/me/profile
-PATCH /api/v1/me/profile orgSso:undecided
+PATCH /api/v1/me/profile
 GET /api/v1/me/profile/activity
 GET /api/v1/me/profile/activity
 GET /api/v1/me/profile/activity
-GET /api/v1/me/profile/activity orgSso:undecided
+GET /api/v1/me/profile/activity
 GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history
-GET /api/v1/me/profile/history orgSso:undecided
+GET /api/v1/me/profile/history
 ALL /api/v1/me/profile/sharing/*
 POST /api/v1/me/profile/sharing/:id/sample
 POST /api/v1/me/profile/sharing/:id/sample
 POST /api/v1/me/profile/sharing/:id/sample
 POST /api/v1/me/profile/sharing/:id/sample
 POST /api/v1/me/profile/sharing/:id/sample
-POST /api/v1/me/profile/sharing/:id/sample orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/sample
 POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/preview
-POST /api/v1/me/profile/sharing/visit/preview orgSso:undecided
+POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/decision
 POST /api/v1/me/profile/sharing/visit/decision
 POST /api/v1/me/profile/sharing/visit/decision
 POST /api/v1/me/profile/sharing/visit/decision
-POST /api/v1/me/profile/sharing/visit/decision orgSso:undecided
+POST /api/v1/me/profile/sharing/visit/decision
 GET /api/v1/me/profile/sharing
 GET /api/v1/me/profile/sharing
 GET /api/v1/me/profile/sharing
-GET /api/v1/me/profile/sharing orgSso:undecided
+GET /api/v1/me/profile/sharing
 GET /api/v1/me/profile/sharing/:id
 GET /api/v1/me/profile/sharing/:id
 GET /api/v1/me/profile/sharing/:id
-GET /api/v1/me/profile/sharing/:id orgSso:undecided
+GET /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
-POST /api/v1/me/profile/sharing/:id orgSso:undecided
+POST /api/v1/me/profile/sharing/:id
 ALL /api/v1/me/profile/sharing/*
 POST /api/v1/me/profile/sharing/:id/desk-preview
 POST /api/v1/me/profile/sharing/:id/desk-preview
 POST /api/v1/me/profile/sharing/:id/desk-preview
 POST /api/v1/me/profile/sharing/:id/desk-preview
 POST /api/v1/me/profile/sharing/:id/desk-preview
-POST /api/v1/me/profile/sharing/:id/desk-preview orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/desk-preview
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
 POST /api/v1/me/profile/sharing/:id/desk-authorize
-POST /api/v1/me/profile/sharing/:id/desk-authorize orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/desk-authorize
 GET /api/v1/me/profile/sharing/:id/desk-reset
 GET /api/v1/me/profile/sharing/:id/desk-reset
 GET /api/v1/me/profile/sharing/:id/desk-reset
-GET /api/v1/me/profile/sharing/:id/desk-reset orgSso:undecided
+GET /api/v1/me/profile/sharing/:id/desk-reset
 POST /api/v1/me/profile/sharing/:id/desk-reset
 POST /api/v1/me/profile/sharing/:id/desk-reset
 POST /api/v1/me/profile/sharing/:id/desk-reset
 POST /api/v1/me/profile/sharing/:id/desk-reset
 POST /api/v1/me/profile/sharing/:id/desk-reset
-POST /api/v1/me/profile/sharing/:id/desk-reset orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/desk-reset
 ALL /api/v1/me/*
 ALL /api/v1/me/*
 ALL /api/v1/me/*
@@ -1713,13 +1713,13 @@ GET /api/v1/templates/uploads/:id
 GET /api/v1/templates/profile-policies
 GET /api/v1/templates/profile-policies
 GET /api/v1/templates/profile-policies
-GET /api/v1/templates/profile-policies orgSso:undecided
+GET /api/v1/templates/profile-policies
 POST /api/v1/templates/profile-policies
 POST /api/v1/templates/profile-policies
 POST /api/v1/templates/profile-policies
 POST /api/v1/templates/profile-policies
 POST /api/v1/templates/profile-policies
-POST /api/v1/templates/profile-policies orgSso:undecided
+POST /api/v1/templates/profile-policies
 POST /api/v1/templates/:id/share
 POST /api/v1/templates/:id/share
 POST /api/v1/templates/:id/share
@@ -1925,13 +1925,13 @@ ALL /api/v1/passes/*
 GET /api/v1/passes/:id/profile-policies
 GET /api/v1/passes/:id/profile-policies
 GET /api/v1/passes/:id/profile-policies
-GET /api/v1/passes/:id/profile-policies orgSso:undecided
+GET /api/v1/passes/:id/profile-policies
 POST /api/v1/passes/:id/profile-policies
 POST /api/v1/passes/:id/profile-policies
 POST /api/v1/passes/:id/profile-policies
 POST /api/v1/passes/:id/profile-policies
 POST /api/v1/passes/:id/profile-policies
-POST /api/v1/passes/:id/profile-policies orgSso:undecided
+POST /api/v1/passes/:id/profile-policies
 GET /api/v1/passes
 GET /api/v1/passes
 GET /api/v1/passes/views
@@ -3900,6 +3900,13 @@ POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners orgSso:scoped
 ALL /api/v1/scan-events/*
 ALL /api/v1/scan-events/*
+GET /api/v1/scan-events/:id/guest-allowances
+GET /api/v1/scan-events/:id/guest-allowances
+GET /api/v1/scan-events/:id/guest-allowances
+POST /api/v1/scan-events/:id/guest-allowances
+POST /api/v1/scan-events/:id/guest-allowances
+POST /api/v1/scan-events/:id/guest-allowances
+POST /api/v1/scan-events/:id/guest-allowances
 GET /api/v1/scan-events/:id/inside
 GET /api/v1/scan-events/:id/inside
 GET /api/v1/scan-events/:id/inside
@@ -3982,14 +3989,14 @@ GET /api/v1/scan-staff/:id/desk-permissions
 GET /api/v1/scan-staff/:id/desk-permissions
 GET /api/v1/scan-staff/:id/desk-permissions
 GET /api/v1/scan-staff/:id/desk-permissions
-GET /api/v1/scan-staff/:id/desk-permissions orgSso:undecided
+GET /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
 PUT /api/v1/scan-staff/:id/desk-permissions
-PUT /api/v1/scan-staff/:id/desk-permissions orgSso:undecided
+PUT /api/v1/scan-staff/:id/desk-permissions
 GET /api/v1/scan-staff/:id/badges
 GET /api/v1/scan-staff/:id/badges
 GET /api/v1/scan-staff/:id/badges
@@ -4224,24 +4231,29 @@ POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost orgSso:scoped
+GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId
+GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId
+GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId
+GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId
+GET /api/v1/nfc/orgs/:orgId/carriers/stock/:passId
 POST /api/v1/nfc/orgs/:orgId/carriers
 POST /api/v1/nfc/orgs/:orgId/carriers
 POST /api/v1/nfc/orgs/:orgId/carriers
 POST /api/v1/nfc/orgs/:orgId/carriers
 POST /api/v1/nfc/orgs/:orgId/carriers
-POST /api/v1/nfc/orgs/:orgId/carriers orgSso:undecided
+POST /api/v1/nfc/orgs/:orgId/carriers
 POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
 POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
 POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
 POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
 POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
-POST /api/v1/nfc/orgs/:orgId/carriers/handoffs orgSso:undecided
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
 POST /api/v1/nfc/orgs/:orgId/carriers/issues
 POST /api/v1/nfc/orgs/:orgId/carriers/issues
 POST /api/v1/nfc/orgs/:orgId/carriers/issues
 POST /api/v1/nfc/orgs/:orgId/carriers/issues
 POST /api/v1/nfc/orgs/:orgId/carriers/issues
-POST /api/v1/nfc/orgs/:orgId/carriers/issues orgSso:undecided
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
@@ -4382,30 +4394,30 @@ POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust
-POST /api/v1/nfc/record-catalogs/trust orgSso:undecided
+POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust/:id/approve
 POST /api/v1/nfc/record-catalogs/trust/:id/approve
 POST /api/v1/nfc/record-catalogs/trust/:id/approve
 POST /api/v1/nfc/record-catalogs/trust/:id/approve
 POST /api/v1/nfc/record-catalogs/trust/:id/approve
-POST /api/v1/nfc/record-catalogs/trust/:id/approve orgSso:undecided
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
 POST /api/v1/nfc/record-catalogs/trust/:id/compromise
 POST /api/v1/nfc/record-catalogs/trust/:id/compromise
 POST /api/v1/nfc/record-catalogs/trust/:id/compromise
 POST /api/v1/nfc/record-catalogs/trust/:id/compromise
 POST /api/v1/nfc/record-catalogs/trust/:id/compromise
-POST /api/v1/nfc/record-catalogs/trust/:id/compromise orgSso:undecided
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
 POST /api/v1/nfc/record-catalogs
 POST /api/v1/nfc/record-catalogs
 POST /api/v1/nfc/record-catalogs
 POST /api/v1/nfc/record-catalogs
-POST /api/v1/nfc/record-catalogs orgSso:undecided
+POST /api/v1/nfc/record-catalogs
 POST /api/v1/nfc/record-catalogs/:id/approve
 POST /api/v1/nfc/record-catalogs/:id/approve
 POST /api/v1/nfc/record-catalogs/:id/approve
 POST /api/v1/nfc/record-catalogs/:id/approve
 POST /api/v1/nfc/record-catalogs/:id/approve
-POST /api/v1/nfc/record-catalogs/:id/approve orgSso:undecided
+POST /api/v1/nfc/record-catalogs/:id/approve
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs

@@ -1103,6 +1103,15 @@
       "invitation": "f52786e7283d9c78479f2755a0fb379f3fe07760483"
     },
     "response": {
+      "conditions": [
+        {
+          "recipient": "Northwind Ice Arena",
+          "audience": "Front desk",
+          "fields": ["Full name"],
+          "askAt": "when_added",
+          "alternative": "Show ID at the desk"
+        }
+      ],
       "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
       "ownerGeneration": 3,
       "beneficiarySlot": "northwind",
@@ -1111,6 +1120,15 @@
   },
   "me.getMeProfilePassesByIdCards": {
     "response": {
+      "conditions": [
+        {
+          "recipient": "Northwind Ice Arena",
+          "audience": "Front desk",
+          "fields": ["Full name"],
+          "askAt": "when_added",
+          "alternative": "Show ID at the desk"
+        }
+      ],
       "ownerGeneration": 3,
       "beneficiary": false,
       "canClaim": true,
