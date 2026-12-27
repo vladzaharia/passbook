@@ -11,7 +11,10 @@ export function reduceManager(state: KioskState, event: KioskEvent): Step | unde
   if (event.type === 'halt' && event.halt) return toHome({ ...state, halt: event.halt }, event.now);
   if (
     event.type === 'config' &&
-    (state.config?.configEpoch !== event.config.configEpoch || event.config.mode !== 'test')
+    (state.config?.configEpoch !== event.config.configEpoch ||
+      state.config.readerEpoch !== event.config.readerEpoch ||
+      !event.config.nfcReader.use ||
+      event.config.mode !== 'test')
   )
     return toHome({ ...state, config: event.config }, event.now);
   if (

@@ -21,7 +21,7 @@ export const tag = {
 };
 export const now = T0 + 60000;
 export const attemptId = '01900000-0000-7000-8000-000000000002';
-export function setup(enabled = true) {
+export function setup(enabled = true, readerReady = true, mode: 'live' | 'test' = 'test') {
   const clock = fakeClock(T0);
   const server = fakeKioskServer({});
   const staffBadge = vi
@@ -91,11 +91,11 @@ export function setup(enabled = true) {
     api,
     clock,
     scannerId: 'test',
-    ...(enabled ? { manager } : {}),
+    ...(enabled ? { manager, managerReaderReady: () => readerReady } : {}),
   });
   controller.dispatch({
     type: 'config',
-    config: { ...CONFIG, mode: 'test', nfcReader: { ...CONFIG.nfcReader, use: true } },
+    config: { ...CONFIG, mode, nfcReader: { ...CONFIG.nfcReader, use: true } },
   });
   const open = async (help = false) => {
     controller.read('guest', 'camera');

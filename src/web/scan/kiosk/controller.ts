@@ -122,14 +122,14 @@ export function createKioskController(deps: KioskDeps) {
       const current = state.screen;
       const privateReview =
         !!deps.manager &&
-        (deps.managerReaderReady?.() ?? true) &&
         !!referral &&
         state.config?.mode === 'test' &&
         state.config.nfcReader.use &&
         state.net.online &&
         !state.halt &&
         (current.s === 'view' || current.s === 'help') &&
-        current.protectedReferral === true;
+        current.protectedReferral === true &&
+        (deps.managerReaderReady?.() ?? true);
       input = {
         type: 'open',
         to: 'staff',

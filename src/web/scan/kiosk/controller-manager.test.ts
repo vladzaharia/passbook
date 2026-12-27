@@ -119,6 +119,19 @@ it('clears the referral after a hidden page, offline event or a different guest'
   }
 });
 
+it.each(['live', 'reader-unavailable'] as const)(
+  'keeps manager review closed for %s devices',
+  async (reason) => {
+    const f = setup(true, reason !== 'reader-unavailable', reason === 'live' ? 'live' : 'test');
+    await f.open();
+    await f.pin();
+    expect(f.manager.challenge).not.toHaveBeenCalled();
+    expect(f.manager.reserve).not.toHaveBeenCalled();
+    expect(f.controller.getState().screen).toMatchObject({ s: 'staff', phase: 'menu' });
+    f.controller.stop();
+  },
+);
+
 it('keeps the existing staff flow when the approved bridge is unavailable', async () => {
   const f = setup(false);
   await f.open();
@@ -239,6 +252,28 @@ it('blocks a stale personal PIN challenge and removes the privilege even with on
   expect(second.manager.cancel).toHaveBeenCalledWith(current);
   expect(second.server.staff.staffSignOut).toHaveBeenCalledOnce();
   second.controller.stop();
+});
+
+it('closes an armed review when the reader is changed or switched off', async () => {
+  for (const changed of ['epoch', 'disabled']) {
+    const f = setup();
+    await f.open();
+    await f.pin();
+    const config = f.controller.getState().config!;
+    f.controller.dispatch({
+      type: 'config',
+      config: {
+        ...config,
+        readerEpoch: changed === 'epoch' ? 1 : 0,
+        nfcReader: { ...config.nfcReader, use: changed !== 'disabled' },
+      },
+    });
+    await f.tap();
+    expect(f.manager.reserve).not.toHaveBeenCalled();
+    expect(f.manager.cancelChallenge).toHaveBeenCalledOnce();
+    expect(f.controller.getState().screen).toEqual({ s: 'home' });
+    f.controller.stop();
+  }
 });
 
 it('wipes the account handoff and cancels it before a different visitor', async () => {
