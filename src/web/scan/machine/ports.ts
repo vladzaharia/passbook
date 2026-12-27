@@ -93,6 +93,10 @@ export interface ScanDeps {
   draft?: DraftPort | undefined;
   /** The tag calls (assign, an admin's request). Absent: the scanner has no tags. */
   tags?: TagsPort;
+  visit?: Pick<
+    import('../profile/visit-controller.ts').VisitController,
+    'active' | 'start' | 'cancel' | 'redeem' | 'generation'
+  >;
   /** Maps a rejected call to the machine's `fail` event (api/to-fail.ts). */
   toFail(error: unknown): FailInfo;
   camera: { start(): void; pause(): void; resume(): void; stop(): void; slow(): void };

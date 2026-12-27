@@ -37,3 +37,26 @@ export function directionOf(
     draft?.direction ?? deps.pin?.get() ?? (state.scope.direction === 'out' ? 'out' : null);
   return direction ? { direction } : {};
 }
+// Proofs and the original wire stay in memory only while their exact request can be retried.
+export interface PendingAction {
+  wire: Wire;
+  draft: Draft;
+  direction?: 'in' | 'out';
+  continuation?: string;
+  presentation?: string;
+  generation?: number | undefined;
+}
+
+export function canReview(state: ScanState & { pipe?: unknown }, key: string) {
+  const l = state.loop;
+  return (
+    state.online &&
+    !state.block &&
+    !state.overlay &&
+    !state.pipe &&
+    (l.s === 'checking' || l.s === 'applying') &&
+    l.key === key &&
+    !l.next &&
+    !state.unsure.some((row) => row.key === key)
+  );
+}

@@ -23,6 +23,7 @@ import {
   keepHeld,
   override,
   switchHeld,
+  toReady,
   undo,
   undoCancel,
   undone,
@@ -68,6 +69,16 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
     case 'answer':
       return s.pipe?.key === event.key ? pipeReply(s, event, env) : answer(s, event, env);
     case 'fail':
+      if (
+        event.privateVisit === 'stopped' &&
+        (s.loop.s === 'applying' || s.loop.s === 'checking') &&
+        s.loop.key === event.key
+      ) {
+        const stopped = toReady(s, env);
+        if (s.camera === 'live' && !s.pausedReason)
+          stopped.cmds.push({ c: 'camera', op: 'resume' });
+        return stopped;
+      }
       return s.pipe?.key === event.key && !BLOCKING.has(event.error)
         ? pipeReply(s, event, env)
         : fail(s, event, env);

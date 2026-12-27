@@ -17,6 +17,7 @@ export interface CustomerProps {
   request: ReviewRequest;
   onFinish: (result: CustomerEnd) => void;
   kiosk?: boolean;
+  parentCancels?: boolean;
 }
 
 function RequestedTerms({ request: r }: { request: ReviewRequest }) {
@@ -42,7 +43,13 @@ function RequestedTerms({ request: r }: { request: ReviewRequest }) {
   );
 }
 
-export function ProfileCustomer({ api, request, onFinish, kiosk = false }: CustomerProps) {
+export function ProfileCustomer({
+  api,
+  request,
+  onFinish,
+  kiosk = false,
+  parentCancels = false,
+}: CustomerProps) {
   const [rotated, rotate] = useState(false);
   const [busy, pending] = useState(false);
   const [failed, fail] = useState(false);
@@ -63,7 +70,7 @@ export function ProfileCustomer({ api, request, onFinish, kiosk = false }: Custo
       run.current = null;
       setCode(null);
       rotate(false);
-      if (result === 'cancel') {
+      if (result === 'cancel' && !parentCancels) {
         // Offline cancellation cannot reopen this sheet. The server also expires its bound attempt.
         void api
           .profileCustomer(attemptId, { operation: 'cancel' })
@@ -90,7 +97,7 @@ export function ProfileCustomer({ api, request, onFinish, kiosk = false }: Custo
       window.removeEventListener('pagehide', cancel);
       document.removeEventListener('visibilitychange', hide);
     };
-  }, [api, attemptId, expiresAt]);
+  }, [api, attemptId, expiresAt, parentCancels]);
 
   async function answer(operation: 'handoff' | 'decline') {
     if (run.current || !active.current) return;

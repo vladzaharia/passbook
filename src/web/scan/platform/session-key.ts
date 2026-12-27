@@ -1,7 +1,19 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 
-/** Who holds the device and how: a change ends every open sign-in, step-up or override sheet. */
+/** Who holds the device and how. Changing scope ends claims, including a pending private return. */
 export const sessionKey = (s: ScanSession): string =>
-  [s.scanner?.id, s.scanner?.settings.flow, s.principal, s.state, s.staff?.id, s.staff?.role].join(
-    '|',
-  );
+  JSON.stringify([
+    s.scanner?.orgId,
+    s.scanner?.mode,
+    s.scanner?.deviceRole,
+    s.scanner?.id,
+    s.scanner?.settings.flow,
+    s.principal,
+    s.state,
+    s.staff?.id,
+    s.staff?.role,
+    s.workspace?.session.id,
+    s.event?.id,
+    s.counts.configRev,
+    s.pausedBy,
+  ]);

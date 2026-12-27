@@ -12,7 +12,15 @@ import { peekBundle } from './commands-bundle.ts';
 import { runIdentify } from './commands-identify.ts';
 import { createRetry, isPlainAuto } from './commands-resend.ts';
 import { sendTag } from './commands-tags.ts';
-import { directionOf, inputBody, type Wire, wireOf, withoutPin } from './commands-wire.ts';
+import {
+  canReview,
+  directionOf,
+  inputBody,
+  type PendingAction,
+  type Wire,
+  wireOf,
+  withoutPin,
+} from './commands-wire.ts';
 import { isIdentifyCmd } from './identify-state.ts';
 import type { ActBody, ResolveBody, ScanDeps, UnsureRow } from './ports.ts';
 import type { Cmd, Draft, ScanEvent, ScanOutcome, ScanState, Unsure } from './types.ts';
@@ -28,10 +36,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
   const inflight = new Set<string>();
   /** Check in now: the identify each key's act came from. */
   const origins = new Map<string, { identifyId: string }>();
-  const bodies = new Map<
-    string,
-    { wire: Wire; draft: Draft; direction?: 'in' | 'out'; continuation?: string }
-  >();
+  const bodies = new Map<string, PendingAction>();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
     const state = host.state();
@@ -65,14 +70,31 @@ export function createRunner(deps: ScanDeps, host: Host) {
       if (!inflight.has(key) && !state.unsure.some((u) => u.key === key)) origins.delete(key);
   };
 
+  function submit(body: ActBody, signal: AbortSignal): Promise<ScanOutcome> {
+    const { idempotencyKey, continuation } = body;
+    const saved = bodies.get(idempotencyKey);
+    if (continuation && saved?.generation !== deps.visit?.generation())
+      return Promise.reject(new Error('Session changed.'));
+    const presentation = saved?.presentation;
+    if (presentation) {
+      if (!continuation || !deps.visit) return Promise.reject(new Error('Missing confirmation.'));
+      return deps.visit.redeem({ presentation, idempotencyKey, continuation }, signal);
+    }
+    return deps.api.act(body, { signal });
+  }
+  const privateFlag = (key: string) =>
+    bodies.get(key)?.continuation ? { privateVisit: 'submitted' as const } : {};
+
   /** Sends one request. Timeout aborts it; the answer or failure becomes an event. */
   function send(
     key: string,
     call: (signal: AbortSignal) => Promise<unknown>,
     onAnswer: (outcome: ScanOutcome) => ScanEvent,
+    original?: ActBody,
   ): void {
     if (inflight.has(key)) return;
     inflight.add(key);
+    const generation = deps.visit?.generation();
     const ac = new AbortController();
     let settled = false;
     const timer = deps.clock.setTimeout(() => {
@@ -80,7 +102,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       settled = true;
       inflight.delete(key);
       ac.abort();
-      host.dispatch({ type: 'fail', key, error: 'timeout' });
+      host.dispatch({ type: 'fail', key, error: 'timeout', ...privateFlag(key) });
       sweep();
     }, SCAN_TIMING.LOOKUP_TIMEOUT);
     call(ac.signal).then(
@@ -98,7 +120,14 @@ export function createRunner(deps: ScanDeps, host: Host) {
         inflight.delete(key);
         deps.clock.clearTimeout(timer);
         const info = deps.toFail(error);
-        host.dispatch({ type: 'fail', key, ...info });
+        if (
+          original &&
+          generation === deps.visit?.generation() &&
+          (info.code === 'SCAN_PASS_CHANGED' || info.code === 'PROFILE_REVIEW_REQUIRED') &&
+          review(original)
+        )
+          return;
+        host.dispatch({ type: 'fail', key, ...info, ...privateFlag(key) });
         sweep();
       },
     );
@@ -113,7 +142,33 @@ export function createRunner(deps: ScanDeps, host: Host) {
       ...(outcome.replay ? { replay: true } : {}),
     });
 
+  function review(original: ActBody) {
+    const key = original.idempotencyKey;
+    const body = bodies.get(key);
+    if (!deps.visit || !body || !canReview(host.state(), key)) return false;
+    const started = deps.visit.start(original, (proof) => {
+      inflight.delete(key);
+      const current = host.state();
+      const loop = current.loop;
+      if ((loop.s !== 'checking' && loop.s !== 'applying') || loop.key !== key) {
+        sweep();
+        return;
+      }
+      if (!proof || !current.online || current.block) {
+        host.dispatch({ type: 'fail', key, error: 'forbidden', privateVisit: 'stopped' });
+        sweep();
+        return;
+      }
+      bodies.set(key, { ...body, ...proof, generation: deps.visit?.generation() });
+      const authorized = { ...original, continuation: proof.continuation };
+      send(key, (signal) => afterSync(() => submit(authorized, signal)), answerOf(key));
+    });
+    if (started) inflight.add(key);
+    return started;
+  }
+
   const retry = createRetry({
+    submit,
     deps,
     state: () => host.state(),
     inflight,
@@ -168,6 +223,11 @@ export function createRunner(deps: ScanDeps, host: Host) {
           break;
         }
         case 'act': {
+          // A retap after a lost reply can only repeat the original private request.
+          if (bodies.get(cmd.key)?.continuation) {
+            void retry.retryUnsure();
+            break;
+          }
           const wire = wireOf(cmd.input);
           const body = actBody(cmd.key, wire, cmd.draft);
           if (cmd.continuation) body.continuation = cmd.continuation;
@@ -176,14 +236,12 @@ export function createRunner(deps: ScanDeps, host: Host) {
           bodies.set(cmd.key, {
             wire,
             draft: withoutPin(cmd.draft),
-            ...(body.continuation ? { continuation: body.continuation } : {}),
+            ...(body.continuation
+              ? { continuation: body.continuation, generation: deps.visit?.generation() }
+              : {}),
             ...(body.direction ? { direction: body.direction } : {}),
           });
-          send(
-            cmd.key,
-            (signal) => afterSync(() => deps.api.act(body, { signal })),
-            answerOf(cmd.key),
-          );
+          send(cmd.key, (signal) => afterSync(() => submit(body, signal)), answerOf(cmd.key), body);
           break;
         }
         case 'undo':
