@@ -104,7 +104,8 @@ it.each(['abort', 'raw', 'malformed', 'timeout', 'removed'] as const)(
     expect(f.sent.filter((s) => s.op === 'sharedSunCancel')).toEqual([
       { version: 2, op: 'sharedSunCancel', id },
     ]);
-    f.emit({ ...reply, id });
+    f.emit({ ...reply, id: command.id });
+    f.emit({ ...reply, id, uid: '04aabbccddeeff' });
     f.emit(raw);
     expect(f.read).not.toHaveBeenCalled();
     expect(f.shared.available()).toBe(false);
@@ -112,3 +113,20 @@ it.each(['abort', 'raw', 'malformed', 'timeout', 'removed'] as const)(
     expect(f.shared.available()).toBe(cause !== 'removed');
   },
 );
+
+it('discards a matching sealed terminal racing cancellation and releases the private reader once', async () => {
+  const f = setup();
+  f.ready();
+  const capture = f.capture();
+  const id = f.id();
+  f.controller.abort();
+  await expect(capture).rejects.toThrow();
+  expect(f.shared.pending()).toBe(true);
+  f.emit({ ...reply, id });
+  expect(f.shared.pending()).toBe(false);
+  expect(f.shared.available()).toBe(true);
+  const after = f.sent.length;
+  f.emit({ ...reply, id });
+  expect(f.sent).toHaveLength(after);
+  expect(f.read).not.toHaveBeenCalled();
+});

@@ -62,7 +62,8 @@ export function createSharedCapture(host: CaptureHost) {
         return false;
       if (cancelling && message.id === cancelling) {
         const reply = SharedCaptureEventSchema.safeParse(message);
-        if (reply.success && reply.data.event === 'sharedSunCancelled') {
+        // Native emits one terminal event. A sealed result can race cancellation.
+        if (reply.success) {
           cancelling = undefined;
           if (available()) host.resume();
           notify();
@@ -71,9 +72,9 @@ export function createSharedCapture(host: CaptureHost) {
       }
       if (!active || message.id !== active.id) return true;
       const event = SharedCaptureEventSchema.safeParse(message);
-      if (!event.success || !available()) active.finish();
+      if (!event.success) active.finish();
       else if (event.data.event === 'sharedSunCancelled') active.finish(undefined, true);
-      else active.finish(event.data.sealed);
+      else active.finish(event.data.sealed, true);
       return true;
     },
     capture(intent: PresentationIntent, signal: AbortSignal) {
