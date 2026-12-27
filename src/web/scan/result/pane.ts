@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { CONSOLE_MIN_WIDTH } from '../../../shared/scan-surfaces.ts';
 
-/** The result pane's width in CSS px; `result-pane.css` carries the same two numbers. */
+/** The camera keeps room for the reticle and controls when the result sits beside it. */
+export const CAMERA_MIN_WIDTH = 320;
 export const PANE_WIDTH = 400;
 export const PANE_WIDTH_WIDE = 440;
 /** From this viewport width the pane grows from 400 to 440. */
@@ -11,7 +12,8 @@ export const SHORT_MAX_HEIGHT = 500;
 
 export function paneWidthFor(viewportWidth: number): number | null {
   if (viewportWidth < CONSOLE_MIN_WIDTH) return null;
-  return viewportWidth >= PANE_WIDE_FROM ? PANE_WIDTH_WIDE : PANE_WIDTH;
+  if (viewportWidth >= PANE_WIDE_FROM) return PANE_WIDTH_WIDE;
+  return Math.min(PANE_WIDTH, viewportWidth - CAMERA_MIN_WIDTH);
 }
 
 const query = () => window.matchMedia(`(min-width: ${CONSOLE_MIN_WIDTH}px)`);

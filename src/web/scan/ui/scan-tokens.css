@@ -3,7 +3,7 @@
 :root {
   --frame-in: 180ms;
   --frame-out: 320ms;
-  --frame-swap: 120ms;
+  --frame-sweep: 520ms;
   --w-frame: 10px;
   --m-wash-hold: 900ms;
   --m-wash-out: 600ms;

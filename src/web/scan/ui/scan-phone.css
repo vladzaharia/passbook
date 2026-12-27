@@ -18,7 +18,7 @@
   .scan-card-layer {
     padding-inline: 20px;
   }
-  /* The frame is over the capsule's edge: keep the pill clear of it where there is no status-bar inset. */
+  /* Leave room above the capsule even without a status-bar inset. */
   .scan-capsule {
     inset-block-start: calc(max(env(safe-area-inset-top, 0px), 14px) + 6px);
     width: min(366px, calc(100% - 32px));

@@ -34,12 +34,30 @@
   background: none;
   box-shadow: 0 0 0 100vmax var(--wc);
 }
+/* Keep the bar clear without moving the wash's percentage-positioned reticle. */
+.scan-shell:has(> .scan-input-bar) .scan-tint[data-windowed] {
+  clip-path: inset(0 0 var(--bar-h));
+}
 .scan-frame {
   position: absolute;
   inset: 0;
-  z-index: var(--scan-z-frame);
   opacity: 0;
-  box-shadow: inset 0 0 0 var(--w-frame) var(--fc);
+}
+/* Scale along each edge so the original band stays the same thickness throughout. */
+.scan-frame::before,
+.scan-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: center top;
+}
+.scan-frame::before {
+  height: var(--w-frame);
+  background: var(--fc);
+}
+.scan-frame::after {
+  top: var(--w-frame);
+  border-inline: var(--w-frame) solid var(--fc);
 }
 .scan-tint[data-tint="green"] .scan-wash[data-kind="green"],
 .scan-tint[data-tint="amber"] .scan-wash[data-kind="amber"],
@@ -71,14 +89,30 @@
     transition: opacity var(--frame-out) ease-out;
   }
   .scan-tint:not([data-tint="none"]) .scan-frame {
-    transition-duration: var(--frame-in);
+    transition: none;
   }
-  .scan-frame[data-restart] {
-    animation: scan-frame-swap var(--frame-swap) ease-out both;
+  .scan-frame[data-sweep]::before {
+    animation: scan-frame-across var(--frame-sweep) linear;
   }
-  @keyframes scan-frame-swap {
+  .scan-frame[data-sweep]::after {
+    animation: scan-frame-down var(--frame-sweep) linear;
+  }
+  @keyframes scan-frame-across {
     from {
-      opacity: 0.55;
+      transform: scaleX(0);
+    }
+    25%,
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes scan-frame-down {
+    from,
+    25% {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
     }
   }
 }

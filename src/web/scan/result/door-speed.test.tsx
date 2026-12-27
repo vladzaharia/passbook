@@ -2,7 +2,17 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { ScanAppView } from '../app.tsx';
-import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
+import {
+  fixtureCard,
+  fixtureDisplay,
+  fixtureOutcome,
+  fixtureState,
+} from '../machine/fixtures.test-support.ts';
+import { viewOf } from '../machine/present.ts';
+import { answerOf, at, readOf, requestKey, step } from '../machine/reduce.test-support.ts';
+import type { ScanState } from '../machine/types.ts';
+import { SCAN_TIMING } from '../timing.ts';
+import { verdictKeyOf } from './desk.ts';
 import { VerdictCard } from './verdict-card.tsx';
 
 /** Door speed: the verdict is in the first commit, whatever the motion setting. No clock is read. */
@@ -24,6 +34,36 @@ function motion(reduce: boolean) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('replays the border for two pipelined check-ins without an idle frame between them', () => {
+  motion(false);
+  const first = step(fixtureState(), readOf('AAAA1111'), at(0));
+  const second = step(first.state, readOf('BBBB2222'), at(10));
+  const waiting = step(second.state, answerOf(requestKey(second.cmds)), at(100));
+  const a = step(waiting.state, answerOf(requestKey(first.cmds)), at(300));
+  const b = step(a.state, { type: 'tick' }, at(300 + SCAN_TIMING.OK_MIN_DISPLAY));
+  const app = (state: ScanState) => (
+    <ScanAppView
+      screen={{ s: 'loop' }}
+      tint={viewOf(state).tint}
+      tintKey={verdictKeyOf(state.loop)}
+    />
+  );
+  const { container, rerender } = render(app(a.state));
+  const green = () => container.querySelector('.scan-frame[data-kind="green"]');
+  const previous = green();
+  expect(previous).not.toBeNull();
+  rerender(app(b.state));
+  const current = green();
+  expect(current).not.toBeNull();
+  expect(current).not.toBe(previous);
+  const cleared = step(b.state, { type: 'dismiss' }, at(1000)).state;
+  expect(verdictKeyOf(cleared.loop)).toBeUndefined();
+  rerender(app(cleared));
+  expect(container.querySelector('.scan-tint')).toHaveAttribute('data-tint', 'none');
+  expect(green()).toBe(current);
+  expect(current).toHaveAttribute('data-sweep');
+});
 
 describe.each([false, true])(
   'the verdict renders in the first commit (reduced motion %s)',

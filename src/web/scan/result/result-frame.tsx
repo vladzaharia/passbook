@@ -15,10 +15,8 @@ export function useResultFrameSetting(): boolean {
 }
 
 /**
- * The verdict's colour over the camera: a wash that leaves the reticle window clear and a frame
- * band around the screen. One pre-painted layer per kind, so a verdict only changes opacity and
- * transform; the verdict text never waits on it. `windowed` is a scanner device (handheld or
- * tablet); other surfaces keep a full wash. A new scan with the frame already up restarts it.
+ * The wash leaves the reticle clear. A new scan restarts the border and wash together,
+ * even when two consecutive scans have the same verdict.
  */
 export function ResultFrame({
   tint,
@@ -31,29 +29,32 @@ export function ResultFrame({
   frame?: boolean;
   restartKey?: string | number | undefined;
 }) {
-  const pulses = useRef({ key: restartKey, n: 0 });
-  if (pulses.current.key !== restartKey) {
-    pulses.current = { key: restartKey, n: pulses.current.n + 1 };
-  }
-  const last = useRef<Exclude<Tint, 'none'>>('slate');
-  if (tint !== 'none') last.current = tint;
+  // Keep the same element through dismissal so the fade can finish.
+  const last = useRef<{ kind: Exclude<Tint, 'none'>; key: typeof restartKey }>({
+    kind: 'slate',
+    key: undefined,
+  });
+  if (tint !== 'none') last.current = { kind: tint, key: restartKey };
+  const { kind, key } = last.current;
+  // A keyed scan can finish drawing as it fades. Unkeyed previews restart on the tint change.
+  const sweep = key !== undefined || tint !== 'none';
   return (
     <div
       aria-hidden
       className="scan-layer scan-tint"
       data-tint={tint}
       data-windowed={windowed ? '' : undefined}
-      data-frame={frame ? '' : undefined}
+      data-frame={frame && windowed ? '' : undefined}
     >
-      {KINDS.map((kind) => (
-        <div key={`${kind}-${pulses.current.n}`} className="scan-wash" data-kind={kind} />
+      {KINDS.map((color) => (
+        <div key={`${color}-${key}`} className="scan-wash" data-kind={color} />
       ))}
-      {frame ? (
+      {frame && windowed ? (
         <div
-          key={pulses.current.n}
+          key={key}
           className="scan-frame"
-          data-kind={last.current}
-          data-restart={pulses.current.n > 0 ? '' : undefined}
+          data-kind={kind}
+          data-sweep={sweep ? '' : undefined}
         />
       ) : null}
     </div>
