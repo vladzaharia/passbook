@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptySessionDraft, sessionBody, sessionDraft, sessionReady } from './draft.ts';
 import { DEFAULT_HOURS, hoursBody, hoursProblem, hoursSummary } from './session-hours.ts';
 import { sessionState, sessionWindowLine } from './session-state.tsx';
@@ -77,6 +77,11 @@ describe('session state', () => {
 });
 
 describe('closed dates in the body', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-26T12:00:00Z') });
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('sends dates with the week, leaves them out when none, and round-trips from a session', () => {
     const dates = { '2026-12-25': [], '2026-12-31': ['10:00-14:00'] };
     expect(hoursBody(true, DEFAULT_HOURS, dates)).toEqual({ ...DEFAULT_HOURS, dates });
@@ -89,10 +94,10 @@ describe('closed dates in the body', () => {
   });
 
   it('drops dates before yesterday from the body, as the server does', () => {
-    const dates = { '2020-01-01': [], '2099-12-25': [] };
+    const dates = { '2026-12-24': [], '2026-12-25': [] };
     expect(hoursBody(true, DEFAULT_HOURS, dates, 'UTC')).toEqual({
       ...DEFAULT_HOURS,
-      dates: { '2099-12-25': [] },
+      dates: { '2026-12-25': [] },
     });
   });
 
