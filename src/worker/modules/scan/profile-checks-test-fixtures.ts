@@ -13,13 +13,25 @@ export async function fixture(
   staffed = false,
   termsOverride: Record<string, unknown> = {},
   existingOwner?: Awaited<ReturnType<typeof profileOwner>>,
-  options?: Parameters<typeof setupScanKit>[0],
+  options?: Parameters<typeof setupScanKit>[0] & { withRental?: boolean },
 ) {
-  const kit = await setupScanKit(options);
+  const { withRental, ...args } = options ?? {};
+  const kit = await setupScanKit(args);
+  const rental = {
+    id: 'take',
+    label: 'Rent',
+    kind: 'take',
+    input: 'balance',
+    amount: 1,
+    repeat: 'always',
+  } as const;
   const { ctx } = kit;
   const db = ctx.env.DB;
   const tpl = await kit.scanTemplate('Test day pass', {
-    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    actions: [
+      { id: 'check_in', label: 'Check in', kind: 'check_in' },
+      ...(withRental ? [rental] : []),
+    ],
   });
   const owner = existingOwner ?? (await profileOwner(ctx));
   if (!existingOwner)
@@ -28,11 +40,10 @@ export async function fixture(
       "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
       [owner.owner.primary_email, owner.owner.id, ctx.clock.now()],
     );
-  const pass = await kit.scanPass(
-    tpl,
-    {},
-    { mode: 'test', holderEmail: owner.owner.primary_email },
-  );
+  const pass = await kit.scanPass(tpl, withRental ? { balance: 3 } : {}, {
+    mode: 'test',
+    holderEmail: owner.owner.primary_email,
+  });
   const policy = {
     ...sharingPolicyFixture,
     ...termsOverride,
