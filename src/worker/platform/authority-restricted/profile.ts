@@ -72,6 +72,8 @@ export const profileRestricted: RestrictedEntries = {
     profile_checks: ['org_mode.profile.decision'],
     profile_decisions: ['org_mode.profile.decision'],
     profile_grant_fields: ['org_mode.profile.decision'],
+    profile_observations: ['org_mode.scan.check_in'],
+    profile_history_views: ['org_mode.scan.profile_view'],
     profile_access_events: ['org_mode.scan.profile_view'],
     profile_requests: [
       'org_mode.profile.claim',
@@ -87,6 +89,8 @@ export const profileRestricted: RestrictedEntries = {
     profile_desk_cases: ['org_mode.scan.profile_desk_open'],
     profile_desk_presentations: ['org_mode.scan.profile_desk_open'],
     profile_viewer_receipts: ['org_mode.scan.profile_view'],
+    profile_observations: ['org_mode.scan.check_in'],
+    profile_history_views: ['org_mode.scan.profile_view'],
     profile_access_events: ['org_mode.scan.profile_view'],
     admission_units: ['org_mode.scan.check_in'],
     admission_visits: ['org_mode.scan.check_in'],

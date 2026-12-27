@@ -87,24 +87,24 @@ export async function fixture(
   if (!request) throw new Error('Missing request');
   const sessionId = ctx.ids.id();
   let staffNumber = 0;
-  const device = async () => {
+  const device = async (siteId = sessionId) => {
     const scanner = await kit.scanner({
       templateIds: [tpl],
       mode: 'test',
       ...(staffed ? { settings: { staffSignIn: true } } : {}),
     });
-    if (!(await first(db, 'SELECT id FROM scanning_sessions WHERE id=?', [sessionId])))
+    if (!(await first(db, 'SELECT id FROM scanning_sessions WHERE id=?', [siteId])))
       await run(
         db,
         `INSERT INTO scanning_sessions(id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at)
         SELECT ?,org_id,mode,name,'active',?,settings,time_zone,created_at,updated_at FROM scanners WHERE id=?`,
-        [sessionId, JSON.stringify({ templateIds: [tpl] }), scanner.id],
+        [siteId, JSON.stringify({ templateIds: [tpl] }), scanner.id],
       );
     await run(
       db,
       `INSERT INTO scanning_devices(scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
       SELECT id,?,org_id,mode,'phone','phone','{}' FROM scanners WHERE id=?`,
-      [sessionId, scanner.id],
+      [siteId, scanner.id],
     );
     if (staffed) {
       const staff = await makeScanStaff(kit.fx, {

@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { staffOutputs } from '../people/release.ts';
 import type { ScanActor } from './actor.ts';
 import { mayIdentify } from './identify-scope.ts';
+import { compareVisits } from './observations.ts';
 import { activeDecision } from './profile-admission.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { reviewOf } from './repo-profile-checks.ts';
@@ -51,7 +52,7 @@ export async function viewProfile(
   if (!attempt || attempt.actorDigest !== actorDigest) return desk;
   if (existing && input.operation === 'open') return viewed;
   if (
-    input.operation === 'refresh' &&
+    input.operation !== 'open' &&
     (!existing || existing.viewId !== input.receiptId || existing.actorDigest !== actorDigest)
   )
     return desk;
@@ -119,6 +120,16 @@ export async function viewProfile(
       existing.checkRevision !== row.checkRevision
     )
       return desk;
+    if (input.operation === 'history') {
+      if (existing.profileRevision !== row.profileRevision) return desk;
+      const outputs = staffOutputs(policy, row.profileRevision, now);
+      if (!outputs) return desk;
+      const { prior } = await compareVisits(ctx.env.DB, actor, policy, existing, outputs, now);
+      if (!prior) return desk;
+      await grantView(ctx, actor, row, decision, existing, 'unchanged', prior.scanId);
+      if (ctx.clock.now() >= existing.expiresAt) return desk;
+      return { step: 'history', receiptId: existing.viewId, previousName: prior.name };
+    }
     if (existing.profileRevision === row.profileRevision) {
       await grantView(ctx, actor, row, decision, existing, 'unchanged');
       return { step: 'unchanged' };
@@ -133,6 +144,14 @@ export async function viewProfile(
   }
   const outputs = staffOutputs(policy, row.profileRevision, now);
   if (!outputs) return desk;
+  const { prior, earlierPortraits } = await compareVisits(
+    ctx.env.DB,
+    actor,
+    policy,
+    receipt,
+    outputs,
+    now,
+  );
   try {
     await grantView(ctx, actor, row, decision, receipt, existing ? 'refresh' : policy.use);
   } catch (error) {
@@ -150,5 +169,7 @@ export async function viewProfile(
     expiresAt: receipt.expiresAt,
     use: policy.use,
     outputs,
+    ...(prior ? { nameChanged: true as const } : {}),
+    ...(earlierPortraits ? { earlierPortraits } : {}),
   };
 }

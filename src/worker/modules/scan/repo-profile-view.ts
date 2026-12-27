@@ -29,6 +29,7 @@ export async function grantView(
   decision: Awaited<ReturnType<typeof activeDecision>>,
   v: ViewerReceipt,
   kind: 'once' | 'ongoing' | 'refresh' | 'unchanged',
+  priorScanId?: string,
 ) {
   const now = ctx.clock.now();
   const initial = kind === 'once' || kind === 'ongoing';
@@ -51,7 +52,11 @@ export async function grantView(
     purpose: 'org_mode.scan.profile_view',
     target: row.passId,
     now,
-    tables: ['profile_access_events', 'profile_viewer_receipts'],
+    tables: [
+      'profile_access_events',
+      'profile_viewer_receipts',
+      ...(priorScanId ? ['profile_history_views'] : []),
+    ],
     checks,
   });
   if (initial) {
@@ -111,6 +116,13 @@ export async function grantView(
         'profile_revision',
       ],
       [v.viewId, v.passId, v.requestId, v.decisionId, now, v.id, kind, v.profileRevision],
+    );
+  }
+  if (priorScanId) {
+    g.insertSelect(
+      'profile_history_views',
+      ['id', 'pass_id', 'view_id', 'prior_scan_id', 'created_at'],
+      [ctx.ids.id(), row.passId, v.viewId, priorScanId, now],
     );
   }
   // Verify the complete issued receipt in this same batch. A stale read aborts both writes.
