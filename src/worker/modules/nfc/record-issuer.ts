@@ -37,6 +37,7 @@ import type { Administrator } from '../credential-offline/repo-record-trust.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { approvedPolicy } from './record-catalog.ts';
 import * as repo from './repo-record-reservations.ts';
+import type { JobRow } from './repo-tag-jobs.ts';
 import { tagRef } from './tag-ref.ts';
 
 /** Internal issuer port. The only private key is held by the caller's restricted custody service. */
@@ -105,7 +106,12 @@ function terms(snapshot: RecordSnapshot, subject: RecordSubject, now: number) {
   return { issued, ttlHours, expiresAt, exposure };
 }
 
-async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordRequest) {
+async function prepare(
+  ctx: ServiceContext,
+  admin: Administrator,
+  req: RecordRequest,
+  job?: JobRow,
+) {
   requireAdministrator(admin, req.scope.orgId);
   const now = ctx.clock.now();
   if (
@@ -126,6 +132,27 @@ async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordReq
     snapshot.subjectsDigest !== (await subjectsDigest(req.scope, req.subjects))
   )
     throw changed();
+  if (job) {
+    if (
+      job.id !== req.jobId ||
+      job.passId !== target.pass_id ||
+      (job.tagId && job.tagId !== target.tag_id)
+    )
+      throw changed();
+    for (const unit of subject.units) {
+      const catalog = snapshot.catalogs.find((c) => c.catalog.version === unit.catalog)?.catalog;
+      const product = catalog?.products.find((p) => p.product === unit.product);
+      if (
+        !product ||
+        product.resource !== target.template_id ||
+        product.minimumProof !== 'record' ||
+        product.purpose !== 'admission' ||
+        product.action !== 'check-in' ||
+        product.risk !== 'repeatable'
+      )
+        throw invalid();
+    }
+  }
   const sun = req.scope.profile === 'sun';
   if (
     sun !== (req.layout.chip === 'ntag424') ||
@@ -192,7 +219,7 @@ async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordReq
       req.layout,
     ]),
   );
-  const scope = { subject, target, trust: row, catalog: head, exposure };
+  const scope = { subject, target, trust: row, catalog: head, exposure, ...(job ? { job } : {}) };
   return { scope, snapshot, context, signer, key, issued, ttlHours, expiresAt, digest };
 }
 
@@ -234,8 +261,9 @@ export async function issueRecord(
   admin: Administrator,
   req: RecordRequest,
   custody: RecordSigner,
+  job?: JobRow,
 ): Promise<TagRecordRef> {
-  const p = await prepare(ctx, admin, req);
+  const p = await prepare(ctx, admin, req, job);
   const existing = await repo.byStep(ctx.env.DB, admin.orgId, req.jobId, req.step);
   if (existing) {
     if (existing.request_digest !== p.digest || existing.state !== 'signed' || !existing.signature)

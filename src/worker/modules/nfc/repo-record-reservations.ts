@@ -9,6 +9,7 @@ import {
   type TrustRow,
 } from '../credential-offline/repo-record-trust.ts';
 import { type CatalogRow, current } from './repo-record-issues.ts';
+import { type JobRow, jobUnlapsedSql } from './repo-tag-jobs.ts';
 
 export interface Reservation {
   id: string;
@@ -34,6 +35,7 @@ export interface Target {
   pass_id: string;
   carrier_id: string;
   ready_until: number | null;
+  template_id: string;
 }
 
 export interface Scope {
@@ -41,16 +43,18 @@ export interface Scope {
   target: Target;
   trust: TrustRow;
   catalog: CatalogRow;
+  job?: JobRow;
   exposure: { catalog: number; product: number; cap: number } | null;
 }
 
 export function target(db: D1Database, orgId: string, bindingId: string) {
   return first<Target>(
     db,
-    `SELECT c.profile, t.id AS tag_id, t.tag_ref, b.pass_id, b.carrier_id, ca.ends_at AS ready_until
+    `SELECT c.profile, t.id AS tag_id, t.tag_ref, b.pass_id, b.carrier_id, ca.ends_at AS ready_until,p.template_id
     FROM credential_bindings b JOIN carriers c ON c.id = b.carrier_id
     JOIN carrier_assignments ca ON ca.id = b.assignment_id
     JOIN carrier_environments e ON e.id = b.credential_id JOIN nfc_tags t ON t.id = e.tag_id
+    JOIN passes p ON p.id=b.pass_id AND p.org_id=b.org_id AND p.mode=b.mode
     WHERE b.org_id = ? AND b.mode = 'test' AND b.id = ? AND b.state = 'active'`,
     [orgId, bindingId],
   );
@@ -74,9 +78,42 @@ export function byStep(db: D1Database, orgId: string, jobId: string, step: numbe
   );
 }
 
-function checks({ subject: s, target: t, trust, catalog }: Scope, now: number, expiresAt: number) {
+function checks(
+  { subject: s, target: t, trust, catalog, job }: Scope,
+  now: number,
+  expiresAt: number,
+) {
   return [
     ...current(trust, catalog),
+    ...(job
+      ? [
+          tenantCheck(
+            'lineage',
+            `EXISTS (SELECT 1 FROM nfc_tag_jobs j
+      JOIN scanners scanner ON scanner.id=j.scanner_id AND scanner.org_id={org} AND scanner.mode={mode}
+        AND scanner.device_role='scan' AND scanner.kind='device' AND scanner.revoked_at IS NULL
+        AND scanner.paused_at IS NULL AND scanner.expires_at>?
+      JOIN passes p ON p.id=j.pass_id AND p.org_id={org} AND p.mode={mode}
+        AND p.profile_required=0 AND p.template_id=?
+      WHERE j.org_id={org} AND j.mode={mode} AND j.id=? AND j.scanner_id=? AND j.pass_id=?
+        AND j.created_by_type='user' AND j.created_by_id=? AND j.creator_epoch=?
+        AND j.kind='write' AND j.binding='pass' AND j.lock='none' AND j.target_count=1
+        AND j.done_count=0 AND j.ended_at IS NULL AND (j.tag_id IS NULL OR j.tag_id=?)
+        AND ${jobUnlapsedSql('j')})`,
+            [
+              now,
+              t.template_id,
+              job.id,
+              job.scannerId,
+              t.pass_id,
+              job.createdById,
+              job.creatorEpoch,
+              t.tag_id,
+              now,
+            ],
+          ),
+        ]
+      : []),
     rowIs('credential_bindings', s.bindingId, {
       state: 'active',
       pass_id: t.pass_id,

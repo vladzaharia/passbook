@@ -13,6 +13,8 @@ export interface AppEnv
   /** Optional comma-separated pilot IDs. An empty or malformed list authorizes no scope. */
   PROFILE_TEST_ORG_IDS?: string;
   PROFILE_TEST_SESSION_IDS?: string;
+  /** Optional private custody service for server-authorized Basic Test images only. */
+  RECORD_ISSUER?: import('../modules/nfc/record-issuer.ts').RecordSigner;
   /** Private Test issuer service. Provisioned only in the isolated verifier environment. */
   CARRIER_VERIFIER?: {
     claim?(input: {

@@ -6,6 +6,10 @@ import {
   RecordSnapshotSchema,
   RecordTrustProposalSchema,
 } from '../../../shared/contracts/credential-offline.ts';
+import {
+  RecordIssueRequestSchema,
+  RecordIssueResultSchema,
+} from '../../../shared/contracts/record-issue.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
@@ -13,6 +17,7 @@ import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { approveTrust, compromiseTrust, proposeTrust } from '../credential-offline/record-keys.ts';
 import type { C } from '../passes/http.ts';
 import { approveCatalog, proposeCatalog } from './record-catalog.ts';
+import { issueForJob } from './record-job-issue.ts';
 import { actingIn, orgNotFound } from './route-access.ts';
 
 const auth = {
@@ -31,6 +36,25 @@ async function administrator(c: C, orgId: string) {
 }
 
 export function registerRecordCatalogs(router: OpenAPIHono<AppBindings>) {
+  register(
+    router,
+    tag,
+    {
+      method: 'post',
+      path: '/record-catalogs/issue',
+      summary: 'Reserve and sign one assigned Basic image for a Test write job',
+      auth,
+      body: RecordIssueRequestSchema,
+      response: RecordIssueResultSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      const request = c.req.valid('json');
+      const { ctx, admin } = await administrator(c, request.scope.orgId);
+      return c.json(await issueForJob(ctx, admin, request));
+    },
+  );
+
   register(
     router,
     tag,

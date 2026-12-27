@@ -13,11 +13,11 @@ import { startJobTag } from './tag-job-start.ts';
 import { writeJobAuthority } from './tag-jobs-authority.ts';
 import { completeWrite } from './tag-write-commit.ts';
 
-export async function compactJob(
+export async function prepareCompactJob(
   f: Awaited<ReturnType<typeof keysetFixture>>,
   data: Awaited<ReturnType<typeof readyIssue>>,
 ) {
-  const { ctx, admin, req, custody, pass } = data;
+  const { ctx, admin, req, pass } = data;
   const { DB: db } = ctx.env;
   const now = ctx.clock.now();
   const org = admin.orgId;
@@ -46,6 +46,15 @@ export async function compactJob(
     VALUES(?,?,'test','write','pending',?,'user',?,'Issuer',?,?,'pass','none',1,?)`,
     [req.jobId, org, device.id, admin.userId, JSON.stringify(creatorEpochOf(admin)), pass.id, now],
   );
+  return actor;
+}
+
+export async function compactJob(
+  f: Awaited<ReturnType<typeof keysetFixture>>,
+  data: Awaited<ReturnType<typeof readyIssue>>,
+) {
+  const { ctx, admin, req, custody } = data;
+  const actor = await prepareCompactJob(f, data);
   const record = await issueRecord(ctx, admin, req, custody);
   const job = await shownTagJob(ctx, actor, req.jobId);
   const read: TagRead = {
