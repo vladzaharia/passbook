@@ -9,12 +9,13 @@ export interface DeskPermission {
   mayOpen: number;
   mayReset: number;
   maySkip: number;
+  mayCard: number;
   revision: number;
 }
 export function deskPermission(db: D1Database, actor: ScanActor) {
   return first<DeskPermission>(
     db,
-    `SELECT may_open AS mayOpen,may_reset AS mayReset,may_skip AS maySkip,revision
+    `SELECT may_open AS mayOpen,may_reset AS mayReset,may_skip AS maySkip,may_card AS mayCard,revision
     FROM profile_desk_permissions WHERE org_id=? AND mode=? AND staff_id=?`,
     [actor.orgId, actor.mode, actor.staff?.id],
   );

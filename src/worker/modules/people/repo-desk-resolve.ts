@@ -22,6 +22,7 @@ export interface ResolveCase {
   openKey: string;
   actionId: string;
   admissionOperationKey: string;
+  createdAt: number;
   expiresAt: number;
 }
 export function resolveCaseOf(
@@ -36,7 +37,7 @@ export function resolveCaseOf(
     db,
     `SELECT c.id,c.pass_id AS passId,c.request_id AS requestId,c.proof_id AS proofId,
       proof.challenge_id AS challengeId,c.revision,c.operation_key AS openKey,c.action_id AS actionId,
-      c.admission_operation_key AS admissionOperationKey,c.expires_at AS expiresAt
+      c.admission_operation_key AS admissionOperationKey,c.created_at AS createdAt,c.expires_at AS expiresAt
     FROM profile_desk_cases c JOIN profile_desk_proofs proof ON proof.org_id=c.org_id AND proof.mode=c.mode AND proof.pass_id=c.pass_id AND proof.id=c.proof_id
     JOIN profile_desk_presentations p ON p.org_id=c.org_id AND p.mode=c.mode AND p.pass_id=c.pass_id AND p.case_id=c.id
     WHERE c.org_id=? AND c.mode=? AND c.id=? AND p.id=? AND c.scanner_id=? AND c.session_id=? AND c.staff_id=?

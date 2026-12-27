@@ -27,8 +27,10 @@ import { resolveDeskCase } from '../people/desk-resolve.ts';
 import { scanActorOf } from './guard.ts';
 import { openResetView, recordResetOutcome } from './profile-reset.ts';
 import { cancelReset } from './profile-reset-cancel.ts';
+import { registerCardRoutes } from './routes-card-only.ts';
 
 export function registerProfileDeskRoutes(routes: ReturnType<typeof createRouter>) {
+  registerCardRoutes(routes);
   register(
     routes,
     'scan',

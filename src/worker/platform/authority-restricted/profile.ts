@@ -2,6 +2,13 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    profile_card_details: ['org_mode.scan.card_save', 'org_mode.job.profile.card_expiry'],
+    profile_card_views: [
+      'org_mode.scan.card_save',
+      'org_mode.scan.card_view',
+      'org_mode.scan.card_outcome',
+      'org_mode.scan.check_in',
+    ],
     profile_reset_views: [
       'org_mode.scan.profile_reset_view',
       'org_mode.scan.profile_reset_outcome',
@@ -35,6 +42,8 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_open',
     ],
     profile_desk_cases: [
+      'org_mode.scan.card_save',
+      'org_mode.scan.card_view',
       'org_mode.scan.profile_desk_open',
       'org_mode.scan.profile_desk_cancel',
       'org_mode.scan.profile_desk_reset',
@@ -46,6 +55,8 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_skip',
     ],
     profile_desk_presentations: [
+      'org_mode.scan.card_save',
+      'org_mode.scan.card_view',
       'org_mode.scan.profile_desk_open',
       'org_mode.scan.profile_desk_cancel',
       'org_mode.scan.profile_desk_reset',
@@ -68,6 +79,8 @@ export const profileRestricted: RestrictedEntries = {
     ticket_reservations: [],
     event_seats: [],
     scan_presentations: [
+      'org_mode.scan.card_save',
+      'org_mode.scan.card_view',
       'org_mode.scan.presentation',
       'org_mode.scan.presentation_cancel',
       'org_mode.scan.check_in',
@@ -148,6 +161,8 @@ export const profileRestricted: RestrictedEntries = {
     passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
     admission_allocations: ['org_mode.scan.unit_reserve'],
     admission_allocation_receipts: ['org_mode.scan.unit_close'],
+    profile_card_details: ['org_mode.scan.card_save'],
+    profile_card_views: ['org_mode.scan.card_save', 'org_mode.scan.card_view'],
     profile_reset_views: ['org_mode.scan.profile_reset_view'],
     profile_reset_approvals: ['org_mode.profile.reset_decision'],
     profile_reset_fields: ['org_mode.profile.reset_decision'],
@@ -217,6 +232,20 @@ export const profileRestricted: RestrictedEntries = {
       profile_desk_challenges: [],
     },
     'org_mode.scan.profile_reset_cancel': { profile_reset_invitations: ['state'] },
+    'org_mode.job.profile.card_expiry': {
+      profile_card_details: ['ended_at', 'kek_version', 'iv', 'wrapped_dek', 'ciphertext'],
+    },
+    'org_mode.scan.card_save': {
+      profile_desk_cases: ['state', 'revision'],
+      profile_desk_presentations: ['consumed_at'],
+      scan_presentations: ['state', 'consumed_at'],
+    },
+    'org_mode.scan.card_view': {
+      profile_desk_cases: ['state', 'revision'],
+      profile_desk_presentations: ['consumed_at'],
+      scan_presentations: ['state', 'consumed_at'],
+    },
+    'org_mode.scan.card_outcome': { profile_card_views: ['outcome', 'outcome_key'] },
     'org_mode.scan.profile_reset_outcome': {
       profile_reset_views: ['outcome', 'outcome_key', 'recorded_at'],
     },
@@ -238,7 +267,7 @@ export const profileRestricted: RestrictedEntries = {
     },
     'org_mode.carrier.replace': { carrier_handoffs: ['used_at'] },
     'org_mode.scan.profile_desk_permissions': {
-      profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'revision'],
+      profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'may_card', 'revision'],
     },
     'org_mode.scan.profile_desk_open': {
       profile_desk_proofs: ['consumed_at'],
@@ -262,6 +291,7 @@ export const profileRestricted: RestrictedEntries = {
       shared_sun_verdicts: ['state', 'consumed_at'],
       scan_presentations: ['state', 'consumed_at'],
       admission_preselections: ['consumed_by'],
+      profile_card_views: ['used_at'],
       profile_reset_views: ['consumed_at'],
       profile_reset_invitations: ['state'],
       profile_check_exceptions: ['used_at'],

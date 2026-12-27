@@ -3,12 +3,14 @@ import type { Check } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { cardReview } from '../people/card-outcome.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalChecks, declined } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { prepareResetReview } from './profile-reset.ts';
+import { hasCardReview } from './repo-card-admission.ts';
 import { attemptOf, reviewOf } from './repo-profile-checks.ts';
 import { viewerReceipt } from './repo-profile-outcome.ts';
 import { matchedReset, resetReview } from './repo-profile-reset.ts';
@@ -43,6 +45,31 @@ export async function authorizeProfileAdmission(
     req.onWinTables
   )
     throw declined();
+  if (await hasCardReview(ctx.env.DB, actor, req.continuation)) {
+    const { receipt, checks, now } = await cardReview(ctx, actor, req.continuation);
+    if (
+      receipt.outcome !== 'matched' ||
+      req.presentation ||
+      req.input.method !== 'manual' ||
+      req.input.passId !== receipt.passId ||
+      req.idempotencyKey !== receipt.operationKey ||
+      req.actionId !== receipt.actionId
+    )
+      throw declined();
+    req.profileAdmission = { passId: receipt.passId, checks };
+    req.onWinTables = ['profile_card_views'];
+    req.onWin = (g, _scanId, won) => {
+      g.update('profile_card_views', {
+        where: { id: receipt.id, pass_id: receipt.passId, used_at: null, outcome: 'matched' },
+        set: { used_at: now },
+        when: won,
+      });
+      g.assert('lineage', [exists('profile_card_views', { id: receipt.id, used_at: now })], {
+        when: won,
+      });
+    };
+    return;
+  }
   const skip = await deskSkipOf(ctx.env.DB, actor, req.continuation);
   if (skip) {
     const now = ctx.clock.now();

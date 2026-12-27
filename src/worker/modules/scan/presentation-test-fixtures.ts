@@ -5,8 +5,8 @@ import { tagRef } from '../nfc/tag-ref.ts';
 import { fixture } from './profile-checks-test-fixtures.ts';
 import { sunKeyset, sunTap } from './sun-test-fixtures.ts';
 
-export async function protectedTap() {
-  const f = await fixture(true, true);
+export async function protectedTap(terms: Record<string, unknown> = {}) {
+  const f = await fixture(true, true, terms);
   const { ctx, db, pass, kit, scanner, body } = f;
   const orgId = pass.orgId;
   const uid = '04AABBCCDDEE01';

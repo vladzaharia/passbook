@@ -42,6 +42,7 @@ export function registerDeskPermissions(routes: ReturnType<typeof createRouter>)
               mayOpen: !!value.mayOpen,
               mayReset: !!value.mayReset,
               maySkip: !!value.maySkip,
+              mayCard: !!value.mayCard,
               revision: value.revision,
             }
           : { mayOpen: false, mayReset: false, maySkip: false, revision: 0 },

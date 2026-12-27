@@ -13,6 +13,7 @@ import { evaluate } from '../scan/resolve-evaluate.ts';
 import { requireDeskActor } from './desk-challenge.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase, insertDeskCase } from './repo-desk-open.ts';
+import { hasCard } from './repo-exceptions.ts';
 
 const unavailable = () =>
   new NotFoundError('This desk handoff is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
@@ -60,10 +61,19 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
     !evaluated.found.scan.actions.some((a) => a.id === proof.actionId && a.kind === 'check_in')
   )
     throw unavailable();
-  const choices: ('reset' | 'skip')[] = permission.mayReset ? ['reset'] : [];
+  const choices: ('reset' | 'skip' | 'card')[] = permission.mayReset ? ['reset'] : [];
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (permission.maySkip && policy.deskSkip?.allowed && policy.deskSkip.notAfter > now)
     choices.push('skip');
+  if (
+    permission.mayCard &&
+    actor.role === 'manager' &&
+    policy.cardOnly &&
+    policy.cardOnly.notAfter > now &&
+    row.suppressed === 1 &&
+    (await hasCard(ctx.env.DB, actor, row))
+  )
+    choices.push('card');
   if (proof.consumedAt !== null) {
     const prior = await existingDeskCase(
       ctx.env.DB,

@@ -75,6 +75,12 @@ const terms = {
   retention: PlainLineSchema(240),
   updates: z.enum(['reauthorize', 'follow_updates']),
   alternative: PlainLineSchema(240).optional(),
+  cardOnly: z
+    .strictObject({
+      maxDurationSeconds: z.number().int().positive().max(86400),
+      notAfter: z.number().int().positive().safe(),
+    })
+    .optional(),
   deskSkip: z
     .discriminatedUnion('allowed', [
       z.strictObject({ allowed: z.literal(false) }),
@@ -115,6 +121,15 @@ export const ProfileSharingPolicySchema = z
       issue('Timing choices must be unique.', 'allowedAskAt');
     if (new Set(policy.allowedRequired).size !== policy.allowedRequired.length)
       issue('Requirement choices must be unique.', 'allowedRequired');
+    if (
+      policy.cardOnly &&
+      (policy.channel !== 'staff_view' ||
+        policy.assurance !== 'self' ||
+        policy.history !== 'none' ||
+        !policy.allowedRequired.some((value) => value) ||
+        policy.outputs.some((value) => !['full_name', 'city', 'age_range'].includes(value)))
+    )
+      issue('Use only self-reported name, age band or city for a required card check.', 'cardOnly');
     if (policy.deskSkip?.allowed && !policy.allowedRequired.some((value) => value))
       issue('Only a required check can allow a desk skip.', 'deskSkip');
     if (policy.allowedRequired.some((value) => value) && !policy.alternative)

@@ -47,7 +47,7 @@ export const DeskCaseSchema = z.strictObject({
   presentationId: IdSchema,
   revision: z.number().int().positive(),
   expiresAt: TimestampSchema,
-  choices: z.array(z.enum(['reset', 'skip'])),
+  choices: z.array(z.enum(['reset', 'skip', 'card'])),
 });
 export const DeskReceiptResultSchema = z.strictObject({
   state: z.enum(['open', 'resolved', 'cancelled']),
@@ -75,6 +75,7 @@ export const DeskPermissionsSchema = z.strictObject({
   mayOpen: z.boolean(),
   mayReset: z.boolean(),
   maySkip: z.boolean(),
+  mayCard: z.boolean().optional(),
   revision: z.number().int().nonnegative(),
 });
 export const UpdateDeskPermissionsSchema = DeskPermissionsSchema;

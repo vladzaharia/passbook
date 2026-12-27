@@ -6,9 +6,15 @@ import { adminGrant } from '../scan/repo-admin-grant.ts';
 import type { StaffAuthority } from '../scan/staff-admin.ts';
 
 export function readDeskPermissions(db: D1Database, orgId: string, staffId: string) {
-  return first<{ mayOpen: number; mayReset: number; maySkip: number; revision: number }>(
+  return first<{
+    mayOpen: number;
+    mayReset: number;
+    maySkip: number;
+    mayCard: number;
+    revision: number;
+  }>(
     db,
-    `SELECT may_open AS mayOpen,may_reset AS mayReset,may_skip AS maySkip,revision FROM profile_desk_permissions WHERE org_id=? AND mode='test' AND staff_id=?`,
+    `SELECT may_open AS mayOpen,may_reset AS mayReset,may_skip AS maySkip,may_card AS mayCard,revision FROM profile_desk_permissions WHERE org_id=? AND mode='test' AND staff_id=?`,
     [orgId, staffId],
   );
 }
@@ -16,7 +22,13 @@ export async function setDeskPermissions(
   ctx: ServiceContext,
   authority: StaffAuthority,
   staffId: string,
-  input: { mayOpen: boolean; mayReset: boolean; maySkip: boolean; revision: number },
+  input: {
+    mayOpen: boolean;
+    mayReset: boolean;
+    maySkip: boolean;
+    mayCard?: boolean | undefined;
+    revision: number;
+  },
 ) {
   const g = adminGrant(
     ctx,
@@ -41,13 +53,18 @@ export async function setDeskPermissions(
   if (input.revision === 0)
     g.insertSelect(
       'profile_desk_permissions',
-      ['staff_id', 'may_open', 'may_reset', 'may_skip', 'revision'],
-      [staffId, +input.mayOpen, +input.mayReset, +input.maySkip, 1],
+      ['staff_id', 'may_open', 'may_reset', 'may_skip', 'may_card', 'revision'],
+      [staffId, +input.mayOpen, +input.mayReset, +input.maySkip, +!!input.mayCard, 1],
     );
   else
     g.update('profile_desk_permissions', {
       where: { staff_id: staffId, revision: input.revision },
-      set: { may_open: +input.mayOpen, may_reset: +input.mayReset, may_skip: +input.maySkip },
+      set: {
+        may_open: +input.mayOpen,
+        may_reset: +input.mayReset,
+        may_skip: +input.maySkip,
+        may_card: +!!input.mayCard,
+      },
       inc: ['revision'],
       require: 'one',
     });

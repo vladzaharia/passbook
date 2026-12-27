@@ -609,6 +609,8 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_reset_approvals: 'the beneficiary approved one exact private review',
     profile_reset_fields: 'approved fields are limited to a single reset',
     profile_check_exceptions: 'only an authorized desk may skip one admission',
+    profile_card_details: 'card-only details require a fresh verified presentation',
+    profile_card_views: 'card-only views are restricted to the named manager',
     profile_desk_proofs: 'the beneficiary authorizes one private attended handoff',
     profile_desk_cases: 'only a paired staff session may open a private case',
     profile_desk_presentations: 'one presentation is bound to one private case',

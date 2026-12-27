@@ -115,10 +115,11 @@ it('allows one reviewed operation-bound skip without releasing profile fields', 
   expect((await kit.post(scanner.headers, '/profile-desk/challenge', challengeBody)).status).toBe(
     403,
   );
-  await run(db, "INSERT INTO profile_desk_permissions VALUES (?,'test',?,1,1,1,1)", [
-    pass.orgId,
-    staff.id,
-  ]);
+  await run(
+    db,
+    "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
+    [pass.orgId, staff.id],
+  );
   const stale = await kit.post(scanner.headers, '/profile-desk/challenge', challengeBody);
   expect(stale.status).toBe(200);
   await run(
