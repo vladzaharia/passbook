@@ -64,24 +64,26 @@ function Details({ user }: { user: AuthedSession['user'] }) {
           <span className="min-w-0 flex-1 basis-40 text-xs text-fg-muted">
             You · {formatDateTime(view.preferredNameChangedAt)}
           </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            iconStart={<History aria-hidden />}
-            onClick={() => open('history')}
-          >
-            History
-          </Button>
-          {name ? (
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="ghost"
-              aria-label="Remove preferred name"
-              onClick={() => open('remove')}
+              iconStart={<History aria-hidden />}
+              onClick={() => open('history')}
             >
-              Remove
+              History
             </Button>
-          ) : null}
+            {name ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Remove preferred name"
+                onClick={() => open('remove')}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : null}
       {action === 'edit' ? (

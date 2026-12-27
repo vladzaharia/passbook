@@ -112,12 +112,10 @@ describe('Personal details in Account', () => {
     await waitFor(() => expect(read).toHaveBeenCalled());
     const next = sessionFixture('user');
     if (!next.authenticated) throw new Error('Missing authenticated fixture');
-    act(() =>
-      queryClient.setQueryData(sessionQuery.queryKey, {
-        ...next,
-        user: { ...next.user, id: 'u2' },
-      }),
-    );
+    next.user.id = 'u2';
+    act(() => {
+      queryClient.setQueryData(sessionQuery.queryKey, next);
+    });
     await button('Show personal details');
     await act(async () => {
       finish(json(profile('Never displayed')));
