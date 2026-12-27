@@ -109,7 +109,30 @@ public final class NdefReader {
             if (part == null || part.length != want) throw new IOException("Incomplete NDEF");
             message.write(part, 0, part.length);
         }
-        return decoded(message.toByteArray());
+        Ndef record = decoded(message.toByteArray());
+        // A mirrored proof may change with each READ BINARY; never return a split proof.
+        if (length > chunk && isDynamicPassUri(record)) throw new IOException("Split dynamic NDEF");
+        return record;
+    }
+
+    private static boolean isDynamicPassUri(Ndef record) {
+        if (!record.type().equals("U")) return false;
+        String value = record.value();
+        int question = value.indexOf('?');
+        if (question < 0) return false;
+        String path = value.substring(0, question);
+        int authority = path.indexOf("://");
+        if (authority >= 0) {
+            int slash = path.indexOf('/', authority + 3);
+            if (slash < 0) return false;
+            path = path.substring(slash);
+        }
+        if (!path.matches("/t/[A-Za-z0-9_-]{1,64}")) return false;
+        int fragment = value.indexOf('#', question);
+        String query = value.substring(question + 1, fragment < 0 ? value.length() : fragment);
+        for (String parameter : query.split("&"))
+            if (parameter.startsWith("p=") || parameter.startsWith("m=")) return true;
+        return false;
     }
 
     /** Pages 4..255: the READ page byte wraps beyond that. */

@@ -128,6 +128,35 @@ public class NdefReaderTest {
         assertEquals(new NdefReader.Ndef("U", "http://example.com/a/" + "x".repeat(60)), ndef);
     }
 
+    @Test public void type4DynamicPassProofMustFitInOneResponse() throws Exception {
+        for (String query : new String[] {"p=" + "a".repeat(32), "m=" + "b".repeat(16),
+                "x=1&p=" + "a".repeat(32) + "&m=" + "b".repeat(16)}) {
+            String uri = "passbook.mobile/t/pass123?" + query;
+            byte[] message = uriRecord(4, uri);
+            assertThrows(IOException.class, () -> NdefReader.readType4(type4(message, 16, OK)));
+            assertEquals("https://" + uri, NdefReader.readType4(type4(message, 255, OK)).value());
+        }
+        for (String uri : new String[] {"example.com/other?p=" + "x".repeat(60),
+                "example.com/t/pass123?other=" + "x".repeat(60),
+                "example.com/t/pass123/extra?m=" + "x".repeat(60)}) {
+            assertEquals("https://" + uri, NdefReader.readType4(type4(uriRecord(4, uri), 16, OK)).value());
+        }
+    }
+
+    @Test public void neverReturnsEvidenceMixedAcrossDynamicResponses() throws Exception {
+        byte[] message = uriRecord(4, "passbook.mobile/t/pass123?p=" + "a".repeat(32) + "&m=" + "b".repeat(16));
+        VasReader.Channel tag = type4(message, 32, OK);
+        int[] reads = {0};
+        assertThrows(IOException.class, () -> NdefReader.readType4(command -> {
+            byte[] response = tag.exchange(command);
+            int offset = (command[2] & 255) << 8 | (command[3] & 255);
+            if ((command[1] & 255) == 0xb0 && offset >= 2 && ++reads[0] > 1)
+                response[0] = response[0] == 'a' ? (byte) 'b' : (byte) 'a';
+            return response;
+        }));
+        assertTrue(reads[0] > 1);
+    }
+
     @Test public void readsType4Text() throws Exception {
         assertEquals(new NdefReader.Ndef("T", "hello"), NdefReader.readType4(type4(textRecord("hello"), 255, OK)));
     }
