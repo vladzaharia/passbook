@@ -36,6 +36,7 @@ import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
+import { PartyDock } from './ui/party-dock.tsx';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
@@ -238,7 +239,24 @@ export function ScanLoop({
       actions={
         <LoopActions
           coach={practice.coach}
-          tagRow={tags.dock}
+          tagRow={
+            tags.dock ??
+            (session.event?.unitAdmission &&
+            handheld &&
+            s.online &&
+            session.staff &&
+            ['manager', 'desk'].includes(session.staff.role) &&
+            l.s === 'member' &&
+            l.input.code &&
+            ['camera', 'wedge'].includes(l.input.method) ? (
+              <PartyDock
+                key={l.input.id}
+                api={api}
+                input={l.input}
+                done={() => dispatch({ type: 'dismiss' })}
+              />
+            ) : null)
+          }
           look={lk.actions}
           onNote={lk.onVerdictNote}
           outcome={result}

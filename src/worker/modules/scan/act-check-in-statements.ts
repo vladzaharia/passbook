@@ -60,6 +60,7 @@ interface CheckInStatementsInput {
   gateConds?: GrantCond[] | undefined;
   /** Extra rows that commit only if this scan won (an override's audit). */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  afterWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   variants: { ok: CheckInVariant; held: HeldVariant[]; lost: CheckInVariant };
 }
 
@@ -116,6 +117,7 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
       ])
     : null;
   const finalOk = finalizeScan(g, finalized('ok', null, false), won);
+  i.afterWin?.(g, scanId, [scanIs(scanId, { state: 'done', outcome: 'ok' })]);
   const held = i.variants.held.map((h) => ({
     ...h,
     statement: finalizeScan(

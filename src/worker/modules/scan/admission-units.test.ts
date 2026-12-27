@@ -1,66 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
-import { admissionTotals } from './repo-admission-units.ts';
+import { occurrence } from './admission-units-test-fixture.ts';
 import { eventTotalsStmt } from './repo-event-attendance.ts';
-import { key, ORIGIN, setupScanKit } from './test-kit.ts';
-
-async function occurrence(places: number, arrivals: number) {
-  const kit = await setupScanKit();
-  const db = kit.env.DB;
-  const templateId = await kit.scanTemplate('Unit ticket', {
-    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
-  });
-  const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
-  const create = (mode: 'test' | 'live') =>
-    app.request(
-      `${ORIGIN}/api/v1/scan-events`,
-      {
-        method: 'POST',
-        headers: { ...kit.fake.admin({ mode }), 'content-type': 'application/json' },
-        body: JSON.stringify({
-          orgId: kit.org.id,
-          name: 'Session',
-          templateIds: [templateId],
-          opensAt: kit.clock.now() - 1000,
-          closesAt: kit.clock.now() + 3600000,
-          timeZone: 'UTC',
-          capacity: places,
-          hardLimit: true,
-          reentry: true,
-          unitAdmission: { arrivals },
-        }),
-      },
-      kit.env,
-    );
-  expect((await create('live')).status).toBe(403);
-  const response = await create('test');
-  expect(response.status).toBe(201);
-  const event = await response.json<{ id: string }>();
-  const entry = await kit.scanner({
-    mode: 'test',
-    eventId: event.id,
-    settings: { direction: 'in' },
-  });
-  const exit = await kit.scanner({
-    mode: 'test',
-    eventId: event.id,
-    settings: { direction: 'out' },
-  });
-  const pass = () => kit.scanPass(templateId, {}, { mode: 'test' });
-  const act = async (id: string, out = false, operation = key()) => {
-    const res = await kit.post((out ? exit : entry).headers, '/actions', {
-      idempotencyKey: operation,
-      input: { passId: id, method: 'manual' },
-      clientTs: kit.clock.now(),
-      actionId: 'check_in',
-    });
-    expect(res.status).toBe(200);
-    return res.json();
-  };
-  const totals = () => admissionTotals(db, kit.org.id, event.id);
-  return { kit, db, event, pass, act, totals };
-}
+import { key } from './test-kit.ts';
 
 describe('one unit per entrant', () => {
   it('counts only the current visit for places and never spends a second arrival on return', async () => {

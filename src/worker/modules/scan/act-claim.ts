@@ -31,6 +31,9 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   profileAdmission?: import('./profile-admission.ts').ProfileAdmission | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
+  /** Admission request checked against the actual presentation, with its own single-use approval. */
+  partyApproval?: string | undefined;
+  afterWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   /** Server-side only: read conditions the gate write also waits for (a grant a rival can spend first). */
@@ -83,6 +86,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       ...(req.origin ? ['identify', req.origin.identifyId] : []),
       ...(req.approval?.alone ? ['alone'] : []),
       ...(req.presentation ? ['presentation', req.presentation] : []),
+      ...(req.partyApproval ? ['party', req.partyApproval] : []),
       ...(req.continuation ? ['profile', req.continuation] : []),
       ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),

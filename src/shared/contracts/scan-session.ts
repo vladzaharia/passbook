@@ -115,6 +115,7 @@ export const ScanSessionSchema = z.object({
       closesAt: TimestampSchema,
       timeZone: z.string(),
       reentry: z.boolean(),
+      unitAdmission: z.boolean().optional(),
       /** The event's staff note: Start panel, heads_up and refused. */
       note: z.string().max(140).nullable(),
     })

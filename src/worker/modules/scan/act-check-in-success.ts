@@ -176,6 +176,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     finalized,
     gateConds: req.gateConds,
     onWin: originOnWin(req),
+    afterWin: req.afterWin,
     occupancy: occ,
     access: access
       ? {

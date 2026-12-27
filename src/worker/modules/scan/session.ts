@@ -272,6 +272,7 @@ async function sessionFor(
           closesAt: event.closesAt,
           timeZone: event.timeZone,
           reentry: event.reentry,
+          ...(event.unitAdmission ? { unitAdmission: true } : {}),
           note: event.note,
         }
       : null,

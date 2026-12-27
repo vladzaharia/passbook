@@ -583,6 +583,7 @@ describe('the corpus: every table with a template column is covered', () => {
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',
     pass_assets: 'checked through its pass (an org-less child)',
+    admission_preselections: 'only an authenticated participant may approve party admission',
     admission_units: 'occurrence-wide admission evidence',
     ticket_reservations: 'one ticket may only claim its assigned event and seat',
     beneficiary_invites: 'only a personal profile grant may issue or redeem an invitation',

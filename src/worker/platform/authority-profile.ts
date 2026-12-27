@@ -1,5 +1,6 @@
 import type { Mode } from '../../shared/contracts/common.ts';
 import { STEP_UP_SECONDS } from '../../shared/sign-in.ts';
+import { admissionBeneficiaryProof, bindPreselection } from './authority-admission.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Binds, GrantScope, Principal } from './authority-principal.ts';
 
@@ -11,6 +12,7 @@ export interface ProfilePrincipal {
   mode: Mode;
   passId: string;
   ownerGeneration: number;
+  admission?: { relationshipId: string; generation: number; approvalId: string };
   existingRelationship?: {
     id: string;
     requestId: string;
@@ -39,6 +41,8 @@ export interface ProfilePrincipal {
 const TABLES = {
   'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
   'org_mode.profile.desk_handoff': ['profile_desk_proofs'],
+  'org_mode.profile.party': ['admission_preselections'],
+  'org_mode.profile.party_revoke': ['admission_preselections'],
   'org_mode.profile.decision': [
     'profile_requests',
     'profile_checks',
@@ -76,6 +80,17 @@ export function assertProfileGrant(
     input.target !== p.passId ||
     !input.tables ||
     input.tables.some((table) => !tables.includes(table))
+  )
+    throw denied();
+  if (tables.includes('admission_preselections') !== !!p.admission) throw denied();
+  if (
+    p.admission &&
+    (p.mode !== 'test' ||
+      p.identity ||
+      p.invitation ||
+      p.carrier ||
+      p.delegation ||
+      p.existingRelationship)
   )
     throw denied();
   if (
@@ -118,19 +133,21 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
           AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
           AND person.org_id = pass.org_id AND person.mode = pass.mode)`
     : '1';
-  const proof = p.existingRelationship
-    ? relationshipProof(p, b)
-    : p.carrier
-      ? carrierProof(p, now, b)
-      : p.delegation
-        ? delegationProof(p, now, b)
-        : p.invitation
-          ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+  const proof = p.admission
+    ? admissionBeneficiaryProof(p, b)
+    : p.existingRelationship
+      ? relationshipProof(p, b)
+      : p.carrier
+        ? carrierProof(p, now, b)
+        : p.delegation
+          ? delegationProof(p, now, b)
+          : p.invitation
+            ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
         AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
         AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
         AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
         AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
-          : `pass.owner_user_id = ${b.bind(p.userId)}`;
+            : `pass.owner_user_id = ${b.bind(p.userId)}`;
   return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
         AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
         AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}
@@ -144,6 +161,7 @@ export function profileUpdateAllowed(verb: string, table: string) {
   return (
     verb === 'updating' &&
     [
+      'admission_preselections',
       'beneficiary_invites',
       'person_delegations',
       'carrier_handoffs',
@@ -162,6 +180,7 @@ export function profileBind(
 ) {
   if (p.kind !== 'profile') return;
   if (verb && !profileUpdateAllowed(verb, table)) throw denied();
+  if (p.admission) return bindPreselection(p, table, named, verb);
   if (p.existingRelationship) {
     const rel = p.existingRelationship;
     if (

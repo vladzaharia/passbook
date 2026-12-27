@@ -37,6 +37,7 @@ import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
 import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
 import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
+import { admissionPreselectionRoutes } from './modules/me/routes-admission-preselections.ts';
 import { profileRoutes } from './modules/me/routes-profile.ts';
 import {
   adminCorrectionRoutes,
@@ -122,6 +123,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
     ['/api/v1/me/profile/corrections', myCorrectionRoutes],
+    ['/api/v1/me/admission-preselections', admissionPreselectionRoutes],
     ['/api/v1/me/profile/passes', profilePassRoutes(prepareRelationshipRequests)],
     ['/api/v1/me/profile', portraitRoutes],
     ['/api/v1/me/profile', profileRoutes],
