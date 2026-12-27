@@ -4674,5 +4674,77 @@
     "method": "approve",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.deleteMeProfilePhoto": {
+    "resource": "me.profile.photos",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileCorrections": {
+    "resource": "me.profile.corrections",
+    "method": "current",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePhotos": {
+    "resource": "me.profile.photos",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePhotosById": {
+    "resource": "me.profile.photos",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileSharingById": {
+    "resource": "me.profile.sharing",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileCorrections": {
+    "resource": "me.profile.corrections",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileCorrectionsByIdCancel": {
+    "resource": "me.profile.corrections",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePhotos": {
+    "resource": "me.profile.photos",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingById": {
+    "resource": "me.profile.sharing",
+    "method": "decide",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.putMeProfilePhotosById": {
+    "resource": "me.profile.photos",
+    "method": "upload",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "users.postUsersProfileCorrectionsByIdReview": {
+    "resource": "users.profile_corrections",
+    "method": "review",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "users.postUsersProfileCorrectionsReviewers": {
+    "resource": "users.profile_corrections",
+    "method": "assign_reviewer",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

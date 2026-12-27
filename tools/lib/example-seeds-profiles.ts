@@ -66,7 +66,19 @@ const snapshot = {
   signature: hex('snapshot-proof', 128),
   catalogs: [{ catalog, kid: 1, signature: hex('catalog-proof', 128) }],
 };
+const noticeDigest = hex('sharing-notice', 64);
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'me.getMeProfileSharingById response': {
+    policy,
+    noticeDigest,
+    state: 'pending',
+    required: true,
+    askAt: 'when_added',
+    revision: 1,
+    fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+  },
+  'me.postMeProfileSharingById request': { operation: 'accept', expectedRevision: 1, noticeDigest },
+  'me.postMeProfileSharingById response': { state: 'approved', revision: 2 },
   'templates.getTemplatesProfilePolicies response': { items: [policy] },
   'templates.postTemplatesProfilePolicies request': policy,
   'templates.postTemplatesProfilePolicies response': policy,
