@@ -14,6 +14,7 @@ import {
   QueryFailed,
   SkeletonRows,
 } from '../../ui/index.ts';
+import { DetailFields } from './detail-fields.tsx';
 import { EditName, NameHistory } from './name-dialogs.tsx';
 import { PortraitDetails } from './portrait-details.tsx';
 import { usePrivateProfile } from './use-private-profile.ts';
@@ -88,6 +89,14 @@ function Details({ user }: { user: AuthedSession['user'] }) {
           </div>
         </div>
       ) : null}
+      <DetailFields
+        key={view.etag}
+        view={view}
+        userId={user.id}
+        current={current}
+        refresh={refresh}
+        save={save}
+      />
       {action === 'edit' ? (
         <EditName
           name={name}
