@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
+import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { Button } from '../../../ui/button.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
+import type { ScanOutcome } from '../../machine/types.ts';
 import { ProfileReview } from './profile-review.tsx';
 
 export function OptionalDetails({ api, scanId, at }: { api: ScanApi; scanId: string; at: number }) {
@@ -35,5 +37,45 @@ export function OptionalDetails({ api, scanId, at }: { api: ScanApi; scanId: str
     );
   return (
     <ProfileReview api={api} attemptId={scanId} optional onFinish={() => setState('closed')} />
+  );
+}
+
+export function RecordOptionalDetails({
+  api,
+  session,
+  outcome: o,
+}: {
+  api: ScanApi;
+  session: ScanSession;
+  outcome: ScanOutcome;
+}) {
+  if (
+    !o.optionalView ||
+    o.replay ||
+    o.kind !== 'ok' ||
+    !o.scanId ||
+    o.at === null ||
+    session.principal !== 'scanner' ||
+    session.state !== 'ready' ||
+    session.scanner?.mode !== 'test' ||
+    !session.staff ||
+    session.staff.pinResetRequired
+  )
+    return null;
+  return (
+    <OptionalDetails
+      key={JSON.stringify([
+        o.scanId,
+        session.scanner.id,
+        session.workspace?.session.id,
+        session.event?.id,
+        session.staff.id,
+        session.staff.role,
+        session.staff.assurance,
+      ])}
+      api={api}
+      scanId={o.scanId}
+      at={o.at}
+    />
   );
 }

@@ -11,7 +11,7 @@ import type { Command } from '../keys.ts';
 import type { GateClock } from '../keys-gate.ts';
 import type { RecordRef } from '../operator-model.ts';
 import { focusHeading } from '../workspace/focus.ts';
-import { OptionalDetails } from './optional-details.tsx';
+import { RecordOptionalDetails } from './optional-details.tsx';
 import { type PinDesk, PinDialog } from './pin-dialog.tsx';
 import { ProfileDesk } from './profile-desk.tsx';
 import { RecordActions } from './record-actions.tsx';
@@ -225,35 +225,8 @@ function RecordView({
             }
           />
         ) : null}
-        {scan &&
-        o.optionalView &&
-        !o.replay &&
-        o.kind === 'ok' &&
-        o.scanId &&
-        o.at !== null &&
-        session.principal === 'scanner' &&
-        session.state === 'ready' &&
-        session.scanner?.mode === 'test' &&
-        session.staff &&
-        rights.markOut &&
-        !session.staff.pinResetRequired &&
-        !exited &&
-        !profile.flow &&
-        !asking ? (
-          <OptionalDetails
-            key={JSON.stringify([
-              o.scanId,
-              session.scanner.id,
-              session.workspace?.session.id,
-              session.event?.id,
-              session.staff.id,
-              session.staff.role,
-              session.staff.assurance,
-            ])}
-            api={api}
-            scanId={o.scanId}
-            at={o.at}
-          />
+        {scan && rights.markOut && !exited && !profile.flow && !asking ? (
+          <RecordOptionalDetails api={api} session={session} outcome={o} />
         ) : null}
         <RecordActions
           actions={actions}
