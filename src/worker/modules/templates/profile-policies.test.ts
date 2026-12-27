@@ -99,6 +99,12 @@ it('authorizes only a Test reviewer in the same organization and preserves versi
   expect((await call(org.id, 'test')).status).toBe(201);
   expect((await call(org.id, 'test', { ...policy, recipient: 'Other' })).status).toBe(409);
   expect((await call(org.id, 'test', { ...policy, version: 3 })).status).toBe(409);
+  expect((await call(org.id, 'test', { ...policy, policyId: 'new', familyId: 'new' })).status).toBe(
+    409,
+  );
+  expect((await call(org.id, 'test', { ...policy, version: 2, recipientId: 'other' })).status).toBe(
+    409,
+  );
   expect((await call(org.id, 'test', { ...policy, version: 2 })).status).toBe(201);
   const audit = await first<{ n: number }>(
     env.DB,

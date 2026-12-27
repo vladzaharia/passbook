@@ -17,6 +17,9 @@ it('fences release by tenant, mode, selection and active immutable terms', () =>
     policyId: 'p',
     version: 1,
     familyId: 'family',
+    recipientId: 'r',
+    purpose: 'day_pass_eligibility',
+    use: 'once',
     action: 'check_in',
     allowedRequired: [false],
     allowedAskAt: ['when_added'],
@@ -24,6 +27,16 @@ it('fences release by tenant, mode, selection and active immutable terms', () =>
   db.prepare(
     `INSERT INTO profile_sharing_policies VALUES (?, 'test', 'p', 1, ?, 'reviewer', 1, NULL)`,
   ).run('o', terms);
+  const policy = JSON.parse(terms);
+  const insert = db.prepare(
+    "INSERT INTO profile_sharing_policies VALUES ('o', 'test', ?, 1, ?, 'reviewer', 1, NULL)",
+  );
+  expect(() =>
+    insert.run('new', JSON.stringify({ ...policy, policyId: 'new', familyId: 'new' })),
+  ).toThrow(/family conflict/);
+  expect(() =>
+    insert.run('new', JSON.stringify({ ...policy, policyId: 'new', recipientId: 'other' })),
+  ).toThrow(/family conflict/);
   const check = { policyId: 'p', policyVersion: 1, required: false, askAt: 'when_added' };
   const version = (id: string, checks: unknown) =>
     db

@@ -264,6 +264,7 @@ export const AUTHORITY_TABLES = [
   'authority_grants',
   'template_release_heads',
   'pass_profile_policy_epochs',
+  'profile_sharing_families',
   'retired_api_key_ids',
 ] as const;
 

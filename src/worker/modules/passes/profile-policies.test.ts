@@ -9,8 +9,8 @@ import { watchBatch } from '../templates/testing.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { tenantAuthorityOf } from './http.ts';
 import { setupKit } from './pass-test-fixtures.ts';
-import { sharingPolicyFixture } from './profile-policies-test-fixture.ts';
 import { preparePassProfilePolicies } from './profile-policies.ts';
+import { sharingPolicyFixture } from './profile-policies-test-fixture.ts';
 import {
   attachReviewedProfilePolicy,
   existingProfileAttachment,
@@ -122,7 +122,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
   const oldDefinition = definitions.profile_relationships;
   definitions.profile_relationships ??= { org: 'org_id', mode: 'mode', pass: 'pass_id' };
   try {
-    const policy2 = { ...policy, policyId: 'p2', familyId: 'f2' };
+    const policy2 = { ...policy, policyId: 'p2', familyId: 'f2', recipientId: 'r2' };
     await run(
       db,
       `INSERT INTO profile_sharing_policies (org_id, mode, policy_id, version, terms_json, approved_by, approved_at) VALUES (?, 'test', 'p2', 1, ?, ?, ?)`,
@@ -217,7 +217,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
         pass.id,
       ]),
     ).toEqual([{ state: 'upcoming', relationship_id: 'rel' }]);
-    const policy3 = { ...policy, policyId: 'p3', familyId: 'f3' };
+    const policy3 = { ...policy, policyId: 'p3', familyId: 'f3', recipientId: 'r3' };
     await run(
       db,
       `INSERT INTO profile_sharing_policies (org_id, mode, policy_id, version, terms_json, approved_by, approved_at) VALUES (?, 'test', 'p3', 1, ?, ?, ?)`,
@@ -249,7 +249,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
         [pass.id],
       ),
     ).toEqual({ n: 0 });
-    const policy4 = { ...policy, policyId: 'p4', familyId: 'f4' };
+    const policy4 = { ...policy, policyId: 'p4', familyId: 'f4', recipientId: 'r4' };
     await run(
       db,
       `INSERT INTO profile_sharing_policies (org_id, mode, policy_id, version, terms_json, approved_by, approved_at) VALUES (?, 'test', 'p4', 1, ?, ?, ?)`,

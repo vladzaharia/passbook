@@ -31,6 +31,16 @@ export async function insertProfilePolicy(
       membershipCapability(authority.membershipId, 'templates:review'),
       tenantCheck(
         'stale',
+        `NOT EXISTS (SELECT 1 FROM profile_sharing_families f WHERE f.org_id = {org} AND f.mode = {mode} AND f.family_id = ? AND (f.recipient_id != ? OR f.purpose != ? OR f.action != ? OR f.use_kind != ?))`,
+        [policy.familyId, policy.recipientId, policy.purpose, policy.action, policy.use],
+      ),
+      tenantCheck(
+        'stale',
+        `NOT EXISTS (SELECT 1 FROM profile_sharing_families f WHERE f.org_id = {org} AND f.mode = {mode} AND f.recipient_id = ? AND f.purpose = ? AND f.action = ? AND f.use_kind = ? AND f.family_id != ?)`,
+        [policy.recipientId, policy.purpose, policy.action, policy.use, policy.familyId],
+      ),
+      tenantCheck(
+        'stale',
         `? = 1 + COALESCE((SELECT MAX(p.version) FROM profile_sharing_policies p WHERE p.org_id = {org} AND p.mode = {mode} AND p.policy_id = ?), 0)`,
         [policy.version, policy.policyId],
       ),
