@@ -31,7 +31,7 @@ The first gates concern the account holder, each requesting organization and eac
 | Operations and trust lead | Can this lot accept the exact NDEF layout or E105 permissions, and may readers accept stale or copyable eligibility? | No offline tag record. Use existing authorized alternatives. |
 | Capacity engineer and site owner | Can a dedicated lane meet the [250 ms p95 target](venue-speed.md) with durable proof and a recorded decision for ordinary solo presentations under peak load? Measure preconfirmed groups and interactive consent separately. | No advertised fast lane. Staff at the lower measured and approved rate. |
 | Organizer and venue operator | Which writer owns capacity, ticket and presence at each instant? Verify fencing, recovery, staffing and acceptable stale admissions under realistic outages. | No strict disconnected entry without allocation. No side entrance using stale QR credentials. |
-| Site reliability and data owners | What are the measured grant cost, growth, backlog, loss ceiling, retained proof lifetime and recovery point for each deployment? Verify restore without reopening old writers. | Cap scale to the measured envelope. Withhold additional deployments until closure and recovery drills pass. |
+| Site reliability and data owners | What are the measured grant cost, growth, backlog, loss ceiling, retained proof lifetime and recovery point for each deployment? Verify restore without creating a second writer. | Cap scale to the measured envelope. Withhold additional deployments until closure and recovery drills pass. |
 
 ## Held hardware questions
 

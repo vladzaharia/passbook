@@ -72,7 +72,7 @@ The same manual's sections 5.5.2 and 5.5.8 describe a critical routing constrain
 
 ### Published software and missing work
 
-Versions are observations from the [ACS download catalog](https://www.acs.com.hk/en/products/622/acr1555u-secure-bluetooth%C2%AE-nfc-reader/). They are candidate baselines, without a claim that later or older builds are interoperable.
+Versions are observations from the [ACS download catalog](https://www.acs.com.hk/en/products/622/acr1555u-secure-bluetooth%C2%AE-nfc-reader/). Qualify each exact combination used for release.
 
 | Host | USB | Bluetooth APDU access | Deployment |
 | --- | --- | --- | --- |
@@ -182,6 +182,6 @@ The page may be compromised even at a permitted origin. The explicit authorizati
 
 ### Deployment alternatives and acceptance
 
-Keep the normal web app for camera, barcode and legacy NDEF. [Chrome 143's Web Smart Card API](https://developer.chrome.com/release-notes/143) targets Isolated Web Apps. It does not grant PC/SC to an ordinary hosted scanner. Revisit this alternative for managed installations with equivalent origin, key, consent and journal guarantees. [Mozilla native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) uses a different host manifest and needs a separately qualified page bridge. Use a signed native client on unsupported browsers.
+Keep the normal web app for camera, barcode and NDEF links. [Chrome 143's Web Smart Card API](https://developer.chrome.com/release-notes/143) targets Isolated Web Apps. It does not grant PC/SC to an ordinary hosted scanner. Revisit this alternative for managed installations with equivalent origin, key, consent and journal guarantees. [Mozilla native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) uses a different host manifest and needs a separately qualified page bridge. Use a signed native client on unsupported browsers.
 
 Add a desktop transport next to `src/web/scan/platform/native-runtime.ts` and negotiate ownership through main's `page-bridge.ts`. Keep framing tests beside `src/shared/contracts/credential-bridge.ts` and reuse `tools/check-reader-vectors.ts` for cross-runtime fixtures. Test a second tab, navigation, revoked device, copied lease, nested frame, changed amount, oversized request, unsigned host, interrupted card update, hostile reader response and a crashed host. A request outside the lease must cause zero card I/O. For each approved driver, verify insertion, removal, exclusive access, reset, selection order, short and extended boundaries, SAM co-use, disconnection after commit and recovery after OS restart. Record unsupported combinations explicitly.

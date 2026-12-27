@@ -2,7 +2,7 @@
 
 **The account holds the person’s details. The card identifies a set of possible passes. Each organization decides what its passes permit.** A customer can join a second gym, change a photo or renew a membership without replacing the physical card. An anonymous ticket can remain anonymous.
 
-Keep the existing Basic and TrueTag formats. Use publicly sold NTAG 424 DNA stock for the standard registered card. A fresh, verified dynamic read gives evidence about the tag. It cannot establish who is holding it. Today's secure tags belong to one organization. The proposed shared service adds central verification, issuer-specific references and independent bindings.
+Issue Basic or TrueTag cards from blank stock. Use publicly sold NTAG 424 DNA stock for the standard registered card. A fresh, verified dynamic read gives evidence about the tag. It cannot establish who is holding it. The current verifier scopes each TrueTag to one organization. The proposed shared service adds central verification, issuer-specific references and independent bindings.
 
 ## One profile, separate permissions
 
@@ -45,8 +45,8 @@ Prepare the event, allowed cards and eligible benefits before the crowd arrives.
 
 ## What belongs on the card
 
-- Keep passes, ownership, guest limits and recovery online. Basic tags can carry [signed terms](offline-tags.md) for low-risk checks. Copies can still verify.
-- Keep personal data and permissions off NFC. [Java Card, DESFire and combined media](hardware-hold.md) remain on hold. Existing tags cannot enforce a purse.
+- Keep passes, ownership, guest limits and recovery online. Basic tags can carry [compact v1 terms](offline-tags.md) for low-risk checks. Copies can still verify.
+- Keep personal data and permissions off NFC. [Java Card, DESFire and combined media](hardware-hold.md) remain on hold. Neither active tag family can enforce a purse.
 - Reserve funds before offline spending. A saved card reference cannot guarantee bank approval. Require independent purchase approval or personal signing consent.
 
 ## What can be bought

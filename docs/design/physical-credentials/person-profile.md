@@ -37,7 +37,7 @@ A holder can keep a field private. A mandatory identity check then needs an appr
 | Pass display, membership card or authorized partner system | Explicit subscription to selected fields. Materialize only when that system needs a copy. Propagate revisions and removals with acknowledgment. Never make the copy the source of future edits. |
 | Offline staff check | Separate, short-lived authorization for a minimized encrypted snapshot on designated devices. Default off. Never include full documents. A stale mandatory picture prevents automatic approval. |
 | Certificate, signed eligibility proof, transaction receipt or incident record | Evidence at a specific time. Correct with a superseding record or reissue. Never rewrite prior evidence as though the person looked different on that day. |
-| Personalized plastic | Pin a [physical impression](physical-identity.md) under separate print permission. Flag old stock after a relevant change. Replace the card when the printed match is required. |
+| Personalized plastic | Pin a [physical impression](physical-identity.md) under separate print permission. Flag a stale printed impression after a relevant change. Replace the card when the printed match is required. |
 | Screenshot, downloaded file or unconnected wallet | Issue a replacement or invalidate the old entitlement where needed. A server cannot guarantee erasure or an immediate visual update on these surfaces. |
 
 ## Example change across four issuers
@@ -87,7 +87,7 @@ Use D1 with the [database conventions](database.md). A live person is global wit
 | `profile_change_log` and `profile_deliveries` | One change per field version or grant action, unique work per change/destination. Track expected generations, action, attempts, applied projection version, acknowledgment and next retry. Never place field values in an event. |
 | `profile_access_events` | Actor, recipient pseudonym, grant revision, purpose, field categories, time, decision and reference to authorized use. One successful redemption per one-time grant revision. Separate retention and holder-visible history. No image bytes or raw date. |
 
-Enforce an active profile at account creation in the same grant. Backfill missing rows idempotently, reconcile account/profile cardinality and require no orphaned live accounts before enabling central reads. Enforce unique owner, immutable non-null owner FK and account-active checks in both directions. Do not infer proofing from `users.name`, OIDC claims or `primary_email`. Offer the account's display name as an unverified starting value. A prior pass-specific image requires explicit adoption and proof of provenance. Do not pick the newest issuer's photo as the central one.
+Enforce an active profile at account creation in the same grant. Initialize one empty profile per eligible account ID and verify exact cardinality before enabling central reads. Enforce unique owner, immutable non-null owner FK and account-active checks in both directions. Do not infer proofing from `users.name`, OIDC claims or `primary_email`. Offer the account's display name as an unverified starting value. A prior pass-specific image requires explicit adoption and proof of provenance. Do not pick the newest issuer's photo as the central one.
 
 ## API and enforcement
 

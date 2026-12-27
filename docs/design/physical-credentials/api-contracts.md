@@ -1,6 +1,6 @@
 # API, bridge and event contracts
 
-**Proposed additions.** Keep the published `/api/v1` API, scope boundaries, `src/shared/contracts/scan-act.ts:ScanInputSchema`, existing `TagReadSchema`, sealed code batch, badge sign-in and legacy bridge version intact. Give credential transactions their own typed routes and internal adapter to the same scan service. Avoid adding a union variant that an older reader could accidentally coerce to a UID.
+**Proposed additions.** Add typed credential routes under `/api/v1` using the same scan service. Coordinate `src/shared/contracts/scan-act.ts:ScanInputSchema`, `TagReadSchema`, native evidence and batch handling with the reader owners. A failed or incomplete secure presentation cannot become a UID lookup.
 
 ## Channel rules
 
@@ -13,7 +13,7 @@
 
 ## Customer and manager contracts
 
-The authoritative [profile check wire contract](consent-protocol.md) and [manager route table](on-device-manager.md) extend the same scan API. The staff and Lobby bodies are separate strict schemas. Negotiate a new profile-check capability before returning referral dispatch references. Incompatible clients receive a neutral referral without authority. Existing act, kiosk confirmation, batch and group routes must enforce the policy even if a client omits preflight. Keep media-specific Java and DESFire variants below disabled unless [separately qualified](hardware-hold.md).
+The authoritative [profile check wire contract](consent-protocol.md) and [manager route table](on-device-manager.md) extend the same scan API. The staff and Lobby bodies are separate strict schemas. Return a dispatch reference only to a paired Help controller with the assisted referral operation enabled. A neutral referral confers no authority. Existing act, kiosk confirmation, batch and group routes must enforce the policy even if a client omits preflight. Keep media-specific Java and DESFire variants below disabled unless [separately qualified](hardware-hold.md).
 
 | Operation | Existing contract to extend | Guarded result |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The authoritative [profile check wire contract](consent-protocol.md) and [manage
 | Manager uses Lobby | `scan-badge-step-up.ts:BadgeSignInSchema` may request a personal PIN on `POST /scan/staff/badge`. Keep `BadgePinSchema` on `POST /scan/staff/badge/pin`. | Verify actual staff binding and PIN method on every private operation. No override endpoint on the kiosk. On exit clear the staff binding. |
 | Guest answers a question | Use `GuestPanel` and the scanner input controls. Define the [decision body](consent-protocol.md) in `scan-profile-checks.ts`. Leave `KioskWalkInSchema` and `AgreementAcceptanceInputSchema` unchanged. | Limit the response to the current request and surface. The staff receipt, walk-in details and waiver each confer no profile access. |
 
-Use a coordinated change to the frozen scanner and kiosk contracts, the staff UI, native capability declarations where relevant, generated route and authorization inventories and incompatible-client fixtures. A server that cannot represent the new purpose must reject it. A client that cannot distinguish the purpose never receives this flow. Leave existing generic approval clients on their original paths.
+Use a coordinated change to the frozen scanner and kiosk contracts, the staff UI, native capability declarations where relevant, generated route and authorization inventories and per-purpose fixtures. Reject a generic approval for this purpose. Bind every grant to the named operation.
 
 ## Proposed routes
 
@@ -31,6 +31,7 @@ Paths relative to `/api/v1` unless marked. “Session” means the current organ
 | --- | --- | --- |
 | `POST /platform/carrier-lots`, `GET /platform/carrier-lots/{id}` | Restricted inventory operator, fresh with independent in-house or authorized bureau officer approval for release | Accepted manifest, component and quarantine counts. No tenant directory. |
 | `POST /credential-issuers`, `POST /credential-issuers/{id}/trust-revisions` | Issuer administrator, fresh plus independent trust approver | Stage issuer, pinned purposes and version. No raw roots. |
+| `POST /credential-issuers/{id}/tag-catalogs` | Fresh issuer policy administrator with independent approval of audience, purpose, permitted evidence and risk | Publish one immutable signed catalog under a trusted key epoch. Return ID, digest and effective interval. No arbitrary signing operation. |
 | `GET /credentials`, `GET /credentials/{id}` | Session or new `credentials:read` | Scoped status, audience and pending work. No cross-issuer inventory. |
 | `POST /bearer-issues`, `GET /bearer-issues/{id}` | Fresh issuer with scoped issue authority, no self-claim or general API key | Reserve one approved order unit and pass, then return the job reference. Expose issuer-local status only. |
 | `POST /card-impressions`, `GET /card-impressions/{id}` | Fresh fulfillment operator with the issuer grant and separate print authorization for any personal fields | Reserve a proposed [impression](physical-identity.md) under the assignment. Return the scoped reference and status. No image or private carrier ID. |
@@ -51,7 +52,7 @@ Paths relative to `/api/v1` unless marked. “Session” means the current organ
 | `POST /scan/credential-transactions/{id}/choices` | Same scoped actor with valid continuation and required customer approval | Pin specific effects and authorization. Require fresh proof for retap or new consequence. |
 | `POST /scan/credential-transactions/{id}/receipts`, `POST /scan/credential-transactions/{id}/recoveries` | Restricted upload or reconciliation guard with original operation and authorized proof | Import evidence of an existing write or request an authenticated status instruction. Never renew a debit. |
 | `GET /scan/credential-transactions/{id}` | Authorized original installation or scoped recovery supervisor | Stable result or pending state. Only the original live actor and installation may read a private chooser. No new effect. |
-| `GET /scan/credential-transactions/{id}/choices?cursor=…` | Original live scanner actor, installation and unexpired signed scope | Up to 32 opaque choices, a signed continuation and optional `nextCursor`. No choices for recovery, display-only or legacy clients. |
+| `GET /scan/credential-transactions/{id}/choices?cursor=…` | Original live scanner actor, installation and unexpired signed scope | Up to 32 opaque choices, a signed continuation and optional `nextCursor`. No choices for recovery or display-only clients. |
 | `GET /scan/credential-bundles/{id}`, `POST /scan/credential-batches` | Commissioned installation with approved upload or local decision role | Authenticated policy bundle or per-item evidence dispositions and contiguous checkpoints |
 | `POST /credential-sites/{id}/allocations`, `POST /credential-allocations/{id}/closures` | Fresh venue operator plus signed receiving or closing authority | Fenced service delegation. No monetary balance mutation. |
 | `GET /me/value-wallets`, `POST /me/value-wallets/{id}/allocations` | Strict holder, fresh for monetary action plus financial authorization | Available, held and outstanding reserve. Allocation issues a controlled load job. |
@@ -108,9 +109,9 @@ Persist each version of the signed intent, challenge, choice, single-use write a
 
 ## Typed intent and evidence
 
-Import `PartyRequestSchema` and `validParty` from the [party contract](party-admission.md). Negotiate that capability before sending the optional field. Never strip it to satisfy an old client.
+Import `PartyRequestSchema` and `validParty` from the [party contract](party-admission.md). Negotiate that capability before sending the optional field. Reject a party request if its full terms cannot be enforced.
 
-Representative TypeScript and Zod for `src/shared/contracts/scan-credentials.ts`. Import `z` from Zod, `IdSchema`, `ModeSchema` and `TimestampSchema` from `common.ts`, and `UuidV7Schema` from `scan-base.ts`. The issuer validates scope-specific requirements in addition to shape. Internal IDs mapped onto the radio must be 16 bytes. Map legacy opaque IDs through a scoped wire reference without changing their persisted identity.
+Representative TypeScript and Zod for `src/shared/contracts/scan-credentials.ts`. Import `z` from Zod, `IdSchema`, `ModeSchema` and `TimestampSchema` from `common.ts`, and `UuidV7Schema` from `scan-base.ts`. The issuer validates scope-specific requirements in addition to shape. Internal IDs mapped onto the radio must be 16 bytes. Use a scoped wire reference for opaque IDs.
 
 ```ts
 const Purpose = z.enum([
@@ -189,9 +190,9 @@ sharedVerdict = ["passbook.sun.verdict", 1, verdictId, orgId, mode,
   issuedAt, expiresAt]
 ```
 
-The credential ID is pairwise within this audience. `bindingKind` is 1 for registered, 2 for bearer and 3 for loan. `bindingRevision` is a positive u32 epoch of this binding, advanced on any change to its relationship and selected scope, bearer issue and pass, or loan and sponsor authority respectively. Fence or refresh projections before relying on them. Reject unknown kinds, a stale epoch or a legacy proof shape. The independent [handover proof](public-supply.md) returns only a private job result, never this payload. The intent and authenticated request bind session, actor, purpose, policy and any order or party terms. Digest the sealed envelope for recovery. Omit tag UID, URL, counter, carrier, profile history and global account ID. A successful verdict conveys dynamic MAC, fixed UID agreement and central freshness only. Use the earliest of intent expiry, grant expiry and five seconds after verification for initial redemption. Redeem once into one live transaction at its named writer. Bind any choice continuation to that same transaction with its own short expiry. Recheck credential, authority and policy on completion. A fresh proof may be required. Retries return committed state without another passage.
+The credential ID is pairwise within this audience. `bindingKind` is 1 for registered, 2 for bearer and 3 for loan. `bindingRevision` is a positive u32 epoch of this binding, advanced on any change to its relationship and selected scope, bearer issue and pass, or loan and sponsor authority respectively. Fence or refresh projections before relying on them. Reject unknown kinds, a stale epoch or an unrecognized proof shape. The independent [handover proof](public-supply.md) returns only a private job result, never this payload. The intent and authenticated request bind session, actor, purpose, policy and any order or party terms. Digest the sealed envelope for recovery. Omit tag UID, URL, counter, carrier, profile history and global account ID. A successful verdict conveys dynamic MAC, fixed UID agreement and central freshness only. Use the earliest of intent expiry, grant expiry and five seconds after verification for initial redemption. Redeem once into one live transaction at its named writer. Bind any choice continuation to that same transaction with its own short expiry. Recheck credential, authority and policy on completion. A fresh proof may be required. Retries return committed state without another passage.
 
-For [static records](offline-tags.md) policy identifies transport, versions, issuer scope and required proofs. Carry raw signed bytes inside protected evidence for the authorized verifier. Separate `staticRecordVerified`, `dynamicMacVerified`, `counterScope`, roster/catalog revision and deferred disposition. A reader claim alone cannot establish those facts.
+For [compact v1](offline-tags.md) policy identifies transport, catalog digest, issuer scope and required proofs. Bind the policy to the immutable product terms before signing. A reader may require stricter evidence. Carry raw signed bytes inside protected evidence for the authorized verifier. Separate `staticRecordVerified`, `dynamicMacVerified`, `counterScope`, roster/catalog revision and deferred disposition. A reader claim alone cannot establish those facts.
 
 ### Example admission and selection
 
@@ -253,7 +254,7 @@ A batch has a scan-style key, authenticated installation, journal generation and
 
 After recovering 41 the consumer verifies both effects and can advance to 42. A projection alone never frees the card log. Verify the signed issuer ACK for the precise stream. `received` is custody, `accepted` is the durable applied result, `duplicate` preserves original state, `pending_gap` is retained, `rejected` and `disputed` require the documented negative outcome or review. A valid historical debit is never discarded merely because a current credential expired.
 
-## SDK and webhook compatibility
+## SDK and webhook contracts
 
 Add `credentials:read`, `credentials:issue`, `credentials:manage`, `payments:orders`, `settlements:read` and `transit:read` to the coordinated `ApiScopeSchema` change. Map to new role capabilities in `src/shared/contracts/org-membership.ts` and `platform/api-scopes.ts`. Update `api-keys.ts:MINTABLE_SCOPES`, `platform/api-scopes.ts:presetScope` exclusions, and `modules/api-keys/access.ts:CHILD_NEVER` for privileged scopes. Apply `CREDENTIAL_SCOPES` to the explicitly live-only organization issuance and management keys. Keep test issuance on independent test identities and simulated stations. Restrict issue, manage and order capabilities to explicitly named tenant keys and approved programs. No implicit inheritance from an admin preset or parent API key. Existing `scans:write` can identify an approved named till with `x-passbook-device` under current limits. It cannot impersonate the reader or a customer. Keep personal, operator and private service operations off public API keys. The issued pass ID cannot authorize disclosure. Exclude private account fields, card preferences, beneficiary links, grant history, attestation results and staff cases from public SDKs and webhook bodies. Mount personal schemas in the authenticated portal only.
 
