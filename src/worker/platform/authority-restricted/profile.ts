@@ -15,6 +15,9 @@ export const profileRestricted: RestrictedEntries = {
     profile_reset_approvals: ['org_mode.profile.reset_decision'],
     profile_reset_fields: ['org_mode.profile.reset_decision'],
     profile_check_exceptions: ['org_mode.scan.profile_desk_skip', 'org_mode.scan.check_in'],
+    passage_lanes: ['org_mode.scan.passage_register'],
+    passage_commands: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
+    passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
     admission_allocations: ['org_mode.scan.unit_reserve', 'org_mode.scan.unit_close'],
     admission_allocation_receipts: ['org_mode.scan.unit_close'],
     profile_desk_permissions: ['org_mode.scan.profile_desk_permissions'],
@@ -111,6 +114,8 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    passage_lanes: ['org_mode.scan.passage_register'],
+    passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
     admission_allocations: ['org_mode.scan.unit_reserve'],
     admission_allocation_receipts: ['org_mode.scan.unit_close'],
     profile_reset_views: ['org_mode.scan.profile_reset_view'],
@@ -176,6 +181,10 @@ export const profileRestricted: RestrictedEntries = {
       profile_desk_cases: ['state', 'revision'],
       profile_desk_presentations: ['consumed_at'],
     },
+    'org_mode.scan.passage_deliver': {
+      passage_commands: ['state', 'dispatched_at', 'finished_at'],
+    },
+    'org_mode.scan.passage_finish': { passage_commands: ['state', 'finished_at'] },
     'org_mode.scan.unit_close': {
       admission_allocations: ['state', 'close_digest', 'closed_at', 'spent'],
     },
