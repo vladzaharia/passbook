@@ -19,6 +19,7 @@ import { fieldAad } from './field-seal.ts';
 import type { ProfileAccess } from './repo-access.ts';
 import {
   type FieldHead,
+  historyRows,
   profileActivityRows,
   readHeads,
   saveChanges,
@@ -56,6 +57,7 @@ export async function myProfile(
   return {
     state: 'ready',
     etag: await profileETag(profile),
+    preferredNameChangedAt: name?.createdAt ?? null,
     fields: { preferredName: await preferredName(ctx, profile, name) },
   };
 }
@@ -143,4 +145,20 @@ export async function myProfileActivity(
   );
   const items = rows.slice(0, query.limit);
   return { items, nextCursor: rows.length > query.limit ? (items.at(-1)?.id ?? null) : null };
+}
+export async function myNameHistory(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  field: 'preferred_name',
+) {
+  const profile = await profileAccess(ctx, session, true);
+  const versions = await historyRows(ctx.env.DB, session, profile, ctx.clock.now(), field);
+  const items = await Promise.all(
+    versions.map(async (row) => ({
+      revision: row.revision,
+      changedAt: row.createdAt,
+      value: await preferredName(ctx, profile, row),
+    })),
+  );
+  return { items };
 }

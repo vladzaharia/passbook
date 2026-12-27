@@ -158,3 +158,22 @@ export function profileActivityRows(
     [profile.id, ...guard.params, ...(cursor ? [cursor, profile.id] : []), limit + 1],
   );
 }
+export function historyRows(
+  db: D1Database,
+  session: SessionAuth,
+  profile: ProfileAccess,
+  now: number,
+  field: string,
+) {
+  const guard = profileGuard(session, profile, now, true);
+  return all<FieldHead>(
+    db,
+    `SELECT f.id AS fieldId,f.field,f.slot,v.id AS versionId,v.revision,
+      v.operation,v.assurance,v.created_at AS createdAt,v.kek_version AS kekVersion,
+      v.iv,v.wrapped_dek AS wrappedDek,v.ciphertext
+    FROM person_fields f JOIN person_field_versions v ON v.field_id=f.id
+    WHERE f.person_id=? AND f.field=? AND f.slot='primary' AND ${guard.sql}
+    ORDER BY v.revision DESC LIMIT 12`,
+    [profile.id, field, ...guard.params],
+  );
+}
