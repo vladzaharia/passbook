@@ -74,6 +74,53 @@ describe('private account bootstrap', () => {
     } finally {
       await run(db, 'DROP TRIGGER fail_profile');
     }
+    const restored = await createUser(ctx, email, 'Source only');
+    expect(await profiles(restored.id)).toHaveLength(1);
+    expect(
+      await first(
+        db,
+        'SELECT 1 FROM person_fields WHERE person_id IN (SELECT id FROM people WHERE user_id=?)',
+        [restored.id],
+      ),
+    ).toBeNull();
+  });
+
+  it('keeps account creation and a concurrent mail claim separate through retry', async () => {
+    const email = 'mixed-claim@example.test';
+    const results = await Promise.allSettled([
+      createUser(ctx, email, 'Issuer source'),
+      accountProvenByMail(ctx, email, {}),
+    ]);
+    for (const r of results)
+      if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: 'EMAIL_CONFLICT' });
+    const owner = await accountProvenByMail(ctx, email, {});
+    const verified = await first<{ user_id: string }>(
+      ctx.env.DB,
+      'SELECT user_id FROM user_emails WHERE email=?',
+      [email],
+    );
+    expect(verified?.user_id).toBe(owner.id);
+    if (results[1].status === 'fulfilled') expect(results[1].value.id).toBe(owner.id);
+    for (const r of results)
+      if (r.status === 'fulfilled') {
+        const anchors = await profiles(r.value.id);
+        expect(anchors).toHaveLength(1);
+        expect(anchors[0]).toMatchObject({ user_id: r.value.id, profile_revision: 0 });
+      }
+    expect(await profiles(owner.id)).toHaveLength(1);
+    expect(
+      await first(
+        ctx.env.DB,
+        'SELECT 1 FROM person_fields WHERE person_id IN (SELECT id FROM people WHERE user_id=?)',
+        [owner.id],
+      ),
+    ).toBeNull();
+    expect(
+      await first(
+        ctx.env.DB,
+        'SELECT 1 FROM people p LEFT JOIN users u ON u.id=p.user_id WHERE u.id IS NULL',
+      ),
+    ).toBeNull();
   });
 
   it('leaves the same private profile intact at the next email sign-in', async () => {

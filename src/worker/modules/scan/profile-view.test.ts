@@ -78,6 +78,15 @@ describe('private staff view', () => {
     expect(await losing.text()).not.toContain('Seattle');
     expect(await f.count()).toEqual({ n: 1 });
   });
+  it('returns an age band and a city without the date, exact age or address', async () => {
+    const f = await prepared({ outputs: ['age_range', 'city'], datePolicy: TEST_CIVIL });
+    const data = await f.display();
+    expect(data.outputs).toEqual([
+      { output: 'age_range', value: '25_34' },
+      { output: 'city', value: 'Seattle' },
+    ]);
+    expect(JSON.stringify(data)).not.toMatch(/1996|Example Street|postalCode|birth_date|"age"/);
+  });
   it('issues one display in a race and never includes values in a replay', async () => {
     const f = await prepared();
     const replies = await Promise.all([

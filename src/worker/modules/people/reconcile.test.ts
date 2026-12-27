@@ -65,6 +65,56 @@ describe('reconciling account anchors', () => {
     expect(await anchors()).toEqual(once);
   });
 
+  it('resumes the same accounts after a failed batch and preserves the existing anchor', async () => {
+    const db = ctx.env.DB;
+    const existing = await createUser(ctx, 'existing-profile@example.test', 'Source name');
+    const original = await profile(existing.id);
+    await batch(db, [account('resume-one'), account('resume-two')]);
+    // Earlier tests in the same worker have populated the first full page.
+    await run(db, "UPDATE people_reconciliation SET after_user_id='resume-'");
+    const page = await readAccountPage(ctx);
+    expect(page?.accounts.map((row) => row.id)).toEqual(
+      expect.arrayContaining(['resume-one', 'resume-two']),
+    );
+    await run(
+      db,
+      `CREATE TRIGGER fail_resume BEFORE INSERT ON people WHEN NEW.user_id='resume-two'
+       BEGIN SELECT RAISE(ABORT, 'failed second profile'); END`,
+    );
+    try {
+      await expect(applyAccountPage(ctx, page!)).rejects.toThrow(/failed second profile/);
+      expect(await profile('resume-one')).toBeNull();
+      expect(await profile('resume-two')).toBeNull();
+      expect(await readAccountPage(ctx)).toEqual(page);
+    } finally {
+      await run(db, 'DROP TRIGGER fail_resume');
+    }
+    await reconcilePeople(ctx);
+    const firstRun = await all(
+      db,
+      "SELECT id,user_id,profile_revision FROM people WHERE user_id IN ('resume-one','resume-two') ORDER BY user_id",
+    );
+    expect(firstRun).toMatchObject([
+      { user_id: 'resume-one', profile_revision: 0 },
+      { user_id: 'resume-two', profile_revision: 0 },
+    ]);
+    expect(await profile(existing.id)).toEqual(original);
+    expect(
+      await first(
+        db,
+        "SELECT 1 FROM person_fields WHERE person_id IN (SELECT id FROM people WHERE user_id IN ('resume-one','resume-two'))",
+      ),
+    ).toBeNull();
+    clock.advance(day);
+    await reconcilePeople(ctx);
+    expect(
+      await all(
+        db,
+        "SELECT id,user_id,profile_revision FROM people WHERE user_id IN ('resume-one','resume-two') ORDER BY user_id",
+      ),
+    ).toEqual(firstRun);
+  });
+
   it('rechecks closure and disable at the insert and leaves break-glass outside the profile table', async () => {
     const db = ctx.env.DB;
     await batch(db, [account('closed'), account('disabled')]);

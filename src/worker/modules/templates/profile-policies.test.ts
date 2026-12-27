@@ -96,6 +96,18 @@ it('authorizes only a Test reviewer in the same organization and preserves versi
   expect((await call(org.id, 'test', policy, viewerSession.headers)).status).toBe(403);
   expect((await call(org.id, 'live')).status).toBe(403);
   expect((await call(other.id, 'test')).status).toBe(403);
+  expect((await call(org.id, 'test', { ...policy, purpose: 'unknown' })).status).toBe(422);
+  expect(
+    (
+      await call(org.id, 'test', {
+        ...policy,
+        purpose: 'visit_receipt',
+        outputs: ['email'],
+        channel: 'email_delivery',
+        allowedRequired: [true],
+      })
+    ).status,
+  ).toBe(422);
   expect((await call(org.id, 'test')).status).toBe(201);
   expect((await call(org.id, 'test', { ...policy, recipient: 'Other' })).status).toBe(409);
   expect((await call(org.id, 'test', { ...policy, version: 3 })).status).toBe(409);

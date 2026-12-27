@@ -92,6 +92,31 @@ describe('profile sharing policy', () => {
       }).success,
     ).toBe(true);
   });
+  it('rejects a compulsory email receipt at both policy and selection boundaries', () => {
+    const receipt = {
+      ...raw,
+      purpose: 'visit_receipt',
+      datePolicy: undefined,
+      channel: 'email_delivery',
+      outputs: ['email'],
+      allowedRequired: [false],
+      alternative: undefined,
+    };
+    const allowed = ProfileSharingPolicySchema.parse(receipt);
+    expect(
+      ProfileSharingPolicySchema.safeParse({ ...receipt, allowedRequired: [true] }).success,
+    ).toBe(false);
+    for (const askAt of ['first_scan', 'when_added'] as const) {
+      const check = {
+        policyId: allowed.policyId,
+        policyVersion: allowed.version,
+        askAt,
+        required: false,
+      };
+      expect(policyAllowsCheck(allowed, check)).toBe(true);
+      expect(policyAllowsCheck(allowed, { ...check, required: true })).toBe(false);
+    }
+  });
   it('accepts a separate necessary date-of-birth request', () => {
     expect(
       ProfileSharingPolicySchema.safeParse({

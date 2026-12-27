@@ -7,6 +7,7 @@ import { ManualClock } from '../../platform/clock.ts';
 import { first, run } from '../../platform/db.ts';
 import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
 import { profileAccess } from './access.ts';
+import { projectDetail, TEST_CIVIL } from './claims.ts';
 import { designateReviewer, reviewCorrection } from './corrections.ts';
 import { profileHttp, profileOwner } from './profile-test-fixtures.ts';
 
@@ -74,7 +75,7 @@ async function request() {
 }
 describe('Attended correction', () => {
   it('binds the proposal and reviewer to one fresh case and updates only that account', async () => {
-    const { f, caseId, receipt, start, post, read, approval } = await request();
+    const { f, caseId, receipt, start, post, read, approval, initial } = await request();
     const director = await admin();
     const reviewer = await admin();
     const path = `${caseId}/review`;
@@ -143,6 +144,25 @@ describe('Attended correction', () => {
       verifiedUntil: approval.evidenceExpiresAt,
     });
     expect((await f.patch({ birthDate: '2001-01-01' }, corrected.etag, 'retry')).status).toBe(409);
+    const predicate = {
+      output: 'age_threshold',
+      ageThreshold: 27,
+      datePolicy: TEST_CIVIL,
+      mode: 'test',
+      required: 'self',
+      assurance: 'self',
+      now: TEST_NOW,
+    } as const;
+    expect(projectDetail({ ...predicate, value: initial.fields.birthDate })).toBeNull();
+    const verified = {
+      ...predicate,
+      value: corrected.fields.birthDate,
+      required: 'verified',
+      assurance: 'verified',
+      verifiedUntil: corrected.verification.verifiedUntil,
+    } as const;
+    expect(projectDetail(verified)).toBe(true);
+    expect(projectDetail({ ...verified, now: approval.evidenceExpiresAt })).toBeNull();
     const { id } = await profileAccess(ctx, f.principal);
     expect(
       (

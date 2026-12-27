@@ -103,4 +103,11 @@ it('adds an approved group as optional at addition and edits each setting', asyn
     op: 'profile-checks',
     checks: [{ ...check, askAt: 'first_scan' }],
   });
+  doc.manifest.scan = { profileChecks: [{ ...check, required: true }] };
+  rerender(mount());
+  await user.click(screen.getByRole('radio', { name: 'First scan' }));
+  expect(edit).toHaveBeenLastCalledWith({
+    op: 'profile-checks',
+    checks: [{ ...check, required: true, askAt: 'first_scan' }],
+  });
 });

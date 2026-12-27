@@ -1,14 +1,26 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
-import { TEST_NOW } from '../../../../test/helpers/factories.ts';
+import {
+  fixtures,
+  makeApiKey,
+  makeOrg,
+  makePass,
+  makeScanner,
+  makeScanStaff,
+  makeSession,
+  makeTemplate,
+  TEST_NOW,
+} from '../../../../test/helpers/factories.ts';
 import {
   MyProfileSchema,
   PersonalProfileSchema,
 } from '../../../shared/contracts/person-profile.ts';
 import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
+import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
+import { createAuthStores } from '../../stores.ts';
 import { profileHttp } from './profile-test-fixtures.ts';
 
 let ctx: ServiceContext;
@@ -71,6 +83,96 @@ describe('my private details', () => {
       await f.login('oidc', 'app'),
     ];
     for (const headers of denied) expect([401, 403, 404]).toContain((await f.get(headers)).status);
+  });
+  it('refuses real non-personal principals and a revoked step-up independently of pass access', async () => {
+    const f = await profileHttp(ctx);
+    const fx = fixtures(ctx.env, ctx.clock);
+    const org = await makeOrg(fx);
+    const pass = await makePass(fx, {
+      orgId: org.id,
+      template: makeTemplate().resolved,
+      ownerUserId: f.owner.id,
+    });
+    const staff = await makeScanStaff(fx, { orgId: org.id, role: 'manager' });
+    const scanner = await makeScanner(fx, { orgId: org.id });
+    const attended = await makeScanner(fx, {
+      orgId: org.id,
+      staffId: staff.id,
+      staffSince: TEST_NOW,
+      staffSeenAt: TEST_NOW,
+    });
+    const key = await makeApiKey(fx, { orgId: org.id });
+    const tenant = await makeSession(fx, { userId: f.owner.id, amr: 'org_sso', scopeOrg: org.id });
+    const emergency = await makeSession(fx, {
+      userId: f.owner.id,
+      roles: ['admin'],
+      amr: 'breakglass',
+    });
+    const stores = createAuthStores(ctx.env, ctx.clock);
+    expect(await stores.apiKeys.resolve(key.secret)).toBeTruthy();
+    expect(await stores.scanners.resolve(scanner.token, 'cookie')).toBeTruthy();
+    expect(await stores.scanners.resolve(attended.token, 'cookie')).toBeTruthy();
+    expect(await stores.sessions.resolve(tenant.cookieValue)).toMatchObject({
+      amr: 'org_sso',
+      scopeOrg: org.id,
+    });
+    expect(await stores.sessions.resolve(emergency.cookieValue)).toMatchObject({
+      amr: 'breakglass',
+    });
+    const app = createApp({ stores, clock: ctx.clock });
+    const details = await view(await f.get());
+    const saved = await f.patch(
+      { preferredName: 'Private test data' },
+      details.etag,
+      'initial-proof',
+    );
+    expect(saved.status).toBe(200);
+    const current = await view(await f.get());
+    const stranger = await profileHttp(ctx);
+    const wrong = { ...stranger.headers, 'x-passbook-account': f.owner.id };
+    for (const headers of [
+      tenant.headers,
+      emergency.headers,
+      key.headers,
+      scanner.headers,
+      attended.headers,
+      wrong,
+    ]) {
+      const response = await app.request(f.url, { headers }, ctx.env);
+      expect([401, 403, 404]).toContain(response.status);
+      expect(await response.text()).not.toContain('Private test data');
+      const patch = await app.request(
+        f.url,
+        {
+          method: 'PATCH',
+          headers: {
+            ...headers,
+            'content-type': 'application/json',
+            'idempotency-key': 'refused',
+            'if-match': current.etag,
+          },
+          body: JSON.stringify({ preferredName: 'Denied' }),
+        },
+        ctx.env,
+      );
+      expect([401, 403, 404]).toContain(patch.status);
+    }
+    await run(ctx.env.DB, 'UPDATE sessions SET revoked_at=? WHERE id_hash=?', [
+      TEST_NOW,
+      f.principal.sessionId,
+    ]);
+    const attempt = await f.patch({ preferredName: null }, current.etag, 'revoked-proof');
+    expect([401, 403]).toContain(attempt.status);
+    expect(await attempt.text()).not.toContain('Private test data');
+    const mail = await f.login('magic_link');
+    const held = await app.request(
+      `https://wallet.test/api/v1/me/passes/${pass.id}`,
+      { headers: mail },
+      ctx.env,
+    );
+    expect(held.status).toBe(200);
+    expect(await held.text()).not.toContain('Private test data');
+    expect(await view(await f.get(await f.login()))).toEqual(current);
   });
   it('checks CSRF, freshness, ownership, request keys, field allowlist and If-Match before committing', async () => {
     const f = await profileHttp(ctx);
