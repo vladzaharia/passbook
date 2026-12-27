@@ -1,9 +1,9 @@
-// Signed input, record id, handles and verification for on-tag records (design §2.2, §2.4, §3). Pure: keys,
-// time and bytes come in as parameters. Only `crypto.subtle` is used, never a JS ECDSA library.
+// The issuer and reader supply their own trusted context. A signature says nothing about chip originality.
 import {
   ALG_P256,
   bytesToHex,
   hexToBytes,
+  issuedToMs,
   type ParsedTagRecord,
   recordExpiresMs,
   TagRecordError,
@@ -20,8 +20,7 @@ const DOMAIN = TEXT.encode('PBTR');
 const SIGNED_INPUT_VERSION = 1;
 const SUBJECT_PREFIX = 1;
 const SUBJECT_KEY_LEN = 16;
-const RECORD_ID_LEN = 16;
-const ORG_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const ORG_RE = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
 const HANDLE_HEX = /^[0-9a-f]{16}$/;
 const UID_RE = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{20})$/;
 
@@ -60,10 +59,12 @@ async function sha256(data: Uint8Array): Promise<Uint8Array> {
  */
 export function canonicalRecordUid(uid: string, order: 'msb' | 'lsb' = 'msb'): string {
   const hex = uid.toLowerCase();
-  if (!UID_RE.test(hex) || (hex.length === 8 && hex.startsWith('08')))
+  if (!UID_RE.test(hex) || (order !== 'msb' && order !== 'lsb'))
     throw new TagRecordError('field', 'this tag ID cannot carry a record');
-  if (order === 'msb') return hex;
-  return bytesToHex(hexToBytes(hex).reverse());
+  const canonical = order === 'msb' ? hex : bytesToHex(hexToBytes(hex).reverse());
+  if (canonical.length === 8 && canonical.startsWith('08'))
+    throw new TagRecordError('field', 'random UID');
+  return canonical;
 }
 
 export interface RecordContext {
@@ -90,6 +91,8 @@ export function recordSignedInput(ctx: RecordContext, body: Uint8Array): Uint8Ar
   if (ctx.uid !== canonicalRecordUid(ctx.uid))
     throw new TagRecordError('field', 'the UID is not canonical');
   const uid = hexToBytes(ctx.uid);
+  if (ctx.tech === TAG_TECH.ntag424 && uid.length !== 7)
+    throw new TagRecordError('field', 'a qualified 424 needs a stable seven-byte UID');
   return concat(
     DOMAIN,
     Uint8Array.of(SIGNED_INPUT_VERSION),
@@ -100,13 +103,10 @@ export function recordSignedInput(ctx: RecordContext, body: Uint8Array): Uint8Ar
   );
 }
 
-/** First 16 bytes of SHA-256 over header and handles, as hex. It excludes the signature, which is malleable. */
-export async function recordId(body: Uint8Array): Promise<string> {
-  return bytesToHex((await sha256(body)).subarray(0, RECORD_ID_LEN));
+// Use the full signed context and body as the identity. Retries may have different signatures.
+export async function recordId(ctx: RecordContext, body: Uint8Array): Promise<string> {
+  return bytesToHex(await sha256(recordSignedInput(ctx, body)));
 }
-
-/** What a roster entry's `r` holds: the first 8 bytes of the record id, as hex. */
-export const recordIdPrefix = (id: string): string => id.slice(0, 16);
 
 /** Roster subject key: `SHA-256(0x01 || handle)[0..16]` as hex. The binary prefix keeps scanned text out of the store. */
 export async function subjectKey(handle: string): Promise<string> {
@@ -119,14 +119,16 @@ export const P256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 const SIGN = { name: 'ECDSA', hash: 'SHA-256' } as const;
 
 export type TagRecordRefusal =
-  /** Not a well-formed record, or the context is not one a record can carry: treat as no record. */
+  /** Not a well-formed record, or the context is not one a record can carry: refuse the read. */
   | 'malformed'
-  /** The roster has no key for the record's `kid` (rotation, a stale roster) or the key is unusable: no record, or go online. Not tampering. */
+  /** The roster has no key for the record's `kid` (rotation, a stale roster) or the key is unusable: request online verification. */
   | 'key'
   /** The algorithm is reserved or does not equal the key's. Fails closed. */
   | 'algorithm'
   /** Signature does not verify (`record.bad`). */
   | 'signature'
+  | 'catalog'
+  | 'not_started'
   /** Valid signature, past `issued + ttl` (`record.expired`). */
   | 'expired'
   /** The caller's clock is not a finite number, so expiry cannot be judged. */
@@ -142,6 +144,8 @@ export type TagKeyLookup = (kid: number) => { alg: number; key: Uint8Array | Cry
 export interface VerifyInput extends RecordContext {
   bytes: Uint8Array;
   keys: TagKeyLookup;
+  /** Pinned issuer catalog revision and product. An unknown entry invalidates the whole bundle. */
+  recognizes: (catalog: number, product: number) => boolean;
   /** The caller's clock floor, ms. Must be finite. */
   nowMs: number;
 }
@@ -149,7 +153,7 @@ export interface VerifyInput extends RecordContext {
 /**
  * Checks a record for a tag reporting this context. The key comes from `keys` by the record's `kid`, and
  * its algorithm must equal the record's. High-s signatures verify, because the record id excludes the
- * signature. An algorithm other than P-256 (Ed25519's number is reserved) never verifies. Never throws for
+ * signature. Only P-256 verifies. Never throws for
  * a bad key or record: it answers a refusal.
  */
 export async function verifyTagRecord(input: VerifyInput): Promise<TagRecordVerdict> {
@@ -179,11 +183,21 @@ export async function verifyTagRecord(input: VerifyInput): Promise<TagRecordVerd
           ['verify'],
         )
       : entry.key;
+    if (
+      key.type !== 'public' ||
+      key.algorithm.name !== 'ECDSA' ||
+      (key.algorithm as EcKeyAlgorithm).namedCurve !== 'P-256' ||
+      !key.usages.includes('verify')
+    )
+      return { ok: false, reason: 'key' };
     valid = await crypto.subtle.verify(SIGN, key, b(record.sig), b(message));
   } catch {
     return { ok: false, reason: 'key' };
   }
   if (!valid) return { ok: false, reason: 'signature' };
-  if (input.nowMs > recordExpiresMs(record)) return { ok: false, reason: 'expired' };
-  return { ok: true, record, id: await recordId(record.body) };
+  if (input.nowMs < issuedToMs(record.issued)) return { ok: false, reason: 'not_started' };
+  if (input.nowMs >= recordExpiresMs(record)) return { ok: false, reason: 'expired' };
+  if (!record.entries.every((e) => input.recognizes(e.catalog, e.product) === true))
+    return { ok: false, reason: 'catalog' };
+  return { ok: true, record, id: await recordId(input, record.body) };
 }

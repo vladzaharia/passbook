@@ -22,7 +22,7 @@ import {
   TagRecordRefSchema,
 } from './tag-records.ts';
 
-const eight = vectors.records.find((r) => r.name === 'eight handles');
+const eight = vectors.records.find((r) => r.count === 8);
 const b64 = recordToBase64Url(hexToBytes(eight?.bytes ?? ''));
 const id = '0192f0a0-0000-7000-8000-00000000a001';
 const hex = (n: number) => 'ab'.repeat(n);
@@ -30,6 +30,13 @@ const hex = (n: number) => 'ab'.repeat(n);
 describe('tag record contracts', () => {
   it('accepts the largest record as base64url and nothing else', () => {
     expect(TagRecordBytesSchema.safeParse(b64).success).toBe(true);
+    for (let entries = 1; entries <= 8; entries++) {
+      const value = recordToBase64Url(new Uint8Array(81 + 7 * entries));
+      expect(TagRecordBytesSchema.safeParse(value).success).toBe(true);
+      expect(TagRecordBytesSchema.safeParse(value.slice(0, -1)).success).toBe(false);
+      if (value.length % 4)
+        expect(TagRecordBytesSchema.safeParse(`${value.slice(0, -1)}B`).success).toBe(false);
+    }
     expect(TagRecordBytesSchema.safeParse('not base64!').success).toBe(false);
     expect(TagRecordBytesSchema.safeParse('A'.repeat(201)).success).toBe(false);
   });
@@ -41,7 +48,7 @@ describe('tag record contracts', () => {
   });
 
   it('returns a record ref on write start', () => {
-    expect(TagRecordRefSchema.safeParse({ bytes: b64, id: hex(16) }).success).toBe(true);
+    expect(TagRecordRefSchema.safeParse({ bytes: b64, id: hex(32) }).success).toBe(true);
     expect(TagRecordRefSchema.safeParse({ bytes: b64, id: 'xx' }).success).toBe(false);
     const started = {
       id,
@@ -53,16 +60,16 @@ describe('tag record contracts', () => {
     };
     expect(TagWriteStartedSchema.safeParse(started).success).toBe(true);
     expect(
-      TagWriteStartedSchema.safeParse({ ...started, record: { bytes: b64, id: hex(16) } }).success,
+      TagWriteStartedSchema.safeParse({ ...started, record: { bytes: b64, id: hex(32) } }).success,
     ).toBe(true);
   });
 
   it('shapes roster keys and subjects', () => {
-    const x = recordToBase64Url(hexToBytes(vectors.testKey.publicKey));
+    const x = recordToBase64Url(hexToBytes(vectors.records[0]?.publicKey ?? ''));
     expect(x).toHaveLength(87);
     expect(RosterKeySchema.safeParse({ kid: 3, use: 'sign', alg: 1, x }).success).toBe(true);
     expect(RosterKeySchema.safeParse({ kid: 256, use: 'sign', alg: 1, x }).success).toBe(false);
-    const subject = { k: hex(16), r: hex(8), until: 5, p: [{ h: hex(16), t: 0 }] };
+    const subject = { k: hex(16), r: hex(32), until: 5, p: [{ h: hex(16), t: 0 }] };
     expect(RosterSubjectSchema.safeParse(subject).success).toBe(true);
     expect(RosterSubjectSchema.safeParse({ ...subject, extra: 1 }).success).toBe(false);
   });
@@ -124,7 +131,7 @@ describe('tag record contracts', () => {
     expect(ScanBatchTagSchema.safeParse({ sealed, entryHash: null }).success).toBe(true);
     expect(ScanBatchTagSchema.safeParse({ sealed, entryHash: hex(16) }).success).toBe(true);
     expect(ScanBatchTagSchema.safeParse({ sealed }).success).toBe(false);
-    expect(TAG_BATCH_CODE_RE.test(`t:${hex(16)}`)).toBe(true);
+    expect(TAG_BATCH_CODE_RE.test(`t:${hex(32)}`)).toBe(true);
     expect(TAG_BATCH_CODE_RE.test('t:-')).toBe(true);
     expect(TAG_BATCH_CODE_RE.test('s:abc')).toBe(false);
     const item = (code: string) => ({
@@ -141,12 +148,12 @@ describe('tag record contracts', () => {
   it('bounds roster subjects and checks the key point', () => {
     const subjects = Array.from({ length: TAG_ROSTER_MAX + 1 }, () => ({
       k: hex(16),
-      r: hex(8),
+      r: hex(32),
       until: 5,
       p: [],
     }));
     expect(ScanRosterTagShape.subjects.safeParse(subjects).success).toBe(false);
-    const x = recordToBase64Url(hexToBytes(vectors.testKey.publicKey));
+    const x = recordToBase64Url(hexToBytes(vectors.records[0]?.publicKey ?? ''));
     const key = { kid: 1, use: 'seal', alg: 1 };
     expect(RosterKeySchema.safeParse({ ...key, x }).success).toBe(true);
     expect(RosterKeySchema.safeParse({ ...key, x: `C${x.slice(1)}` }).success).toBe(false);
