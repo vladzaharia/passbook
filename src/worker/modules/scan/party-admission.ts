@@ -37,7 +37,9 @@ export async function withPartyReview(
 ): Promise<ScanOutcome> {
   if (
     outcome.kind !== 'ready' ||
-    !outcome.card ||
+    outcome.replay ||
+    outcome.choose ||
+    outcome.card?.mode !== 'test' ||
     !partyDevice(actor) ||
     ('tag' in input ? !outcome.tag : input.method !== 'camera' && input.method !== 'wedge')
   )

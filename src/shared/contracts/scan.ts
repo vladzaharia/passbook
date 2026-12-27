@@ -226,6 +226,7 @@ export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({
   /** A voluntary Test receipt prompt, on the winning online check-in response only. */
   receiptOffer: z.literal(true).optional(),
+  /** A named Test operator can privately review the accepted details of this new arrival. */
   optionalView: z.literal(true).optional(),
   /** One preselected group for this Test staff device, on the private resolve response only. */
   partyReady: z.literal(true).optional(),
@@ -295,19 +296,25 @@ export const ScanOutcomeBaseSchema = z.object({
   }),
 });
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
-export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome).refine(
-  (outcome) =>
-    (!outcome.receiptOffer && !outcome.optionalView) ||
-    (outcome.kind === 'ok' &&
-      !outcome.replay &&
-      !!outcome.scanId &&
-      outcome.action?.kind === 'check_in' &&
-      outcome.checkIn?.direction !== 'out' &&
-      outcome.occupancy?.direction !== 'out' &&
-      !outcome.group &&
-      !outcome.value),
-  { path: ['receiptOffer'], message: 'Only a new arrival can offer an optional action.' },
-);
+export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome)
+  .refine(
+    (outcome) =>
+      (!outcome.receiptOffer && !outcome.optionalView) ||
+      (outcome.kind === 'ok' &&
+        !outcome.replay &&
+        !!outcome.scanId &&
+        outcome.action?.kind === 'check_in' &&
+        outcome.checkIn?.direction !== 'out' &&
+        outcome.occupancy?.direction !== 'out' &&
+        !outcome.group &&
+        !outcome.value),
+    { path: ['receiptOffer'], message: 'Only a new arrival can offer an optional action.' },
+  )
+  .refine(
+    (o) =>
+      !o.partyReady || (o.kind === 'ready' && !o.replay && !o.choose && o.card?.mode === 'test'),
+    { path: ['partyReady'], message: 'A party needs a fresh, resolved Test membership.' },
+  );
 export type ScanOutcome = z.infer<typeof ScanOutcomeSchema>;
 export type ScanCard = z.infer<typeof ScanCardSchema>;
 export type ScanCounts = z.infer<typeof ScanCountsSchema>;

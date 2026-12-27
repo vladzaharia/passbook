@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
 import { enrolledSunTag, sunCounter, sunKeyset, sunTap } from './sun-test-fixtures.ts';
@@ -45,7 +46,16 @@ it('reviews a TrueTag without consuming it and confirms one three-person party a
     f.post('/resolve', { input, idempotencyKey: key(), clientTs: f.kit.ctx.clock.now() });
   const group = await resolve({ method: 'nfc', tag });
   expect(group.status, await group.clone().text()).toBe(200);
-  expect(await group.json()).toMatchObject({ kind: 'ready', partyReady: true });
+  const presented = ScanOutcomeSchema.parse(await group.json());
+  expect(presented).toMatchObject({ kind: 'ready', partyReady: true });
+  for (const change of [
+    { kind: 'refused' },
+    { replay: true },
+    { card: null },
+    { card: { ...presented.card, mode: 'live' } },
+    { optionalView: true },
+  ])
+    expect(ScanOutcomeSchema.safeParse({ ...presented, ...change }).success).toBe(false);
   const solo = await resolve({ method: 'camera', code: await f.kit.codeOf((await f.pass()).id) });
   const result = await solo.json();
   expect(result).toMatchObject({ kind: 'ready' });

@@ -39,6 +39,8 @@ it('allows one narrow, private view at the original named staff visit, with no r
   const operation = key();
   const visit = await f.scan(operation);
   expect(visit).toMatchObject({ kind: 'ok', optionalView: true, replay: false });
+  expect(ScanOutcomeSchema.safeParse({ ...visit, replay: true }).success).toBe(false);
+  expect(ScanOutcomeSchema.safeParse({ ...visit, partyReady: true }).success).toBe(false);
   expect(JSON.stringify(visit)).not.toMatch(/Seattle|Tacoma|Alex Example|Alex Sample|birth_date/);
   expect(await f.view(visit.scanId, undefined, (await f.device()).headers)).toEqual({
     step: 'desk',
