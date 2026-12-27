@@ -1,12 +1,13 @@
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
-import { exists, type GrantCond, not, tenantCheck } from '../../platform/authority-cond.ts';
+import { exists, type GrantCond, not } from '../../platform/authority-cond.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
+import { allocationFence } from './repo-allocation-fence.ts';
 import { approveAsFences } from './repo-approve-as-fence.ts';
 import { type OverrideSpend, overrideCheck, spendOverride } from './repo-override-grant.ts';
 import { redeemCheck, type ScanRedeem, spendRedeem } from './repo-redeem-grant.ts';
@@ -115,23 +116,12 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       actor.mode === 'test' &&
       ['org_mode.scan.check_in', 'org_mode.scan.value'].includes(i.purpose)
         ? [
-            tenantCheck(
-              'lineage',
-              `NOT EXISTS (SELECT 1 FROM admission_allocations unit
-          WHERE unit.org_id={org} AND unit.mode={mode} AND unit.pass_id=?
-            AND (unit.state='active' OR (unit.spent=1 AND EXISTS(
-              SELECT 1 FROM admission_visits visit JOIN admission_units used ON used.id=visit.unit_id
-              WHERE used.scope_id=unit.scope_id AND used.pass_id=unit.pass_id AND visit.exit_id IS NULL
-                AND unit.scope_id=? AND ?=1))))`,
-              [
-                i.pass.id,
-                (i.event ?? actor.event)?.id ?? '',
-                i.purpose === 'org_mode.scan.check_in' &&
+            allocationFence(
+              i.pass.id,
+              (i.event ?? actor.event)?.id,
+              i.purpose === 'org_mode.scan.check_in' &&
                 !i.safetyExit &&
-                actor.settings.direction !== 'out'
-                  ? 1
-                  : 0,
-              ],
+                actor.settings.direction !== 'out',
             ),
           ]
         : []),

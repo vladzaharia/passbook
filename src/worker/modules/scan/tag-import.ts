@@ -8,6 +8,7 @@ import type { ScanBatchRequestSchema } from '../../../shared/contracts/scan-sess
 import { tagEntryHash } from '../../../shared/credential-tag-seal.ts';
 import { scanOf } from '../../../shared/scan-defaults.ts';
 import { CLIENT_TS_MAX_AGE_MS, offlineModeOf } from '../../../shared/scan-offline.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   ALG_P256,
   bytesToHex,
@@ -82,7 +83,8 @@ async function verified(
     roster.validUntil <= clientTs ||
     offlineModeOf(actor.settings) !== 'list' ||
     actor.invalidScannerScope ||
-    actor.scanner?.deviceRole !== 'scan'
+    !actor.scanner ||
+    !isStaffDeviceRole(actor.scanner.deviceRole)
   )
     return false;
   const verdict = await offlineVerdict(ctx, actor);

@@ -8,6 +8,7 @@ import {
 } from '../../../shared/contracts/credential-roster.ts';
 import { credentialPages, rosterMessage } from '../../../shared/credential-roster.ts';
 import { rosterKind } from '../../../shared/credential-tag-seal.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { subjectKey } from '../../../shared/tag-record-sign.ts';
 import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/crypto.ts';
 import { ConflictError } from '../../platform/errors.ts';
@@ -72,7 +73,8 @@ export async function credentialDownload(
     actor.mode !== 'test' ||
     actor.invalidScannerScope ||
     actor.principal !== 'scanner' ||
-    actor.scanner?.deviceRole !== 'scan' ||
+    !actor.scanner ||
+    !isStaffDeviceRole(actor.scanner.deviceRole) ||
     !actor.templateIds.length ||
     actor.templateIds.length > 256
   )

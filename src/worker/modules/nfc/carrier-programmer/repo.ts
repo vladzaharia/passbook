@@ -52,8 +52,8 @@ export async function reserve(db: D1Database, job: Job, now: number, start: bool
     db,
     `UPDATE carrier_programs SET state = 'quarantined', revision = revision + 1,
     attempts = attempts + ? WHERE id = ? AND revision = ? AND expires_at > ?
-    AND state IN ('prepared', 'quarantined') AND attempts + ? <= 6`,
-    [start, job.id, job.revision, now, start],
+    AND state IN ('prepared', 'quarantined') AND attempts <= ?`,
+    [start, job.id, job.revision, now, start ? 5 : 6],
   );
   return r.changes === 1;
 }

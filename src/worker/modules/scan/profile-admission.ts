@@ -1,113 +1,18 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { Check } from '../../platform/authority-checks.ts';
-import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
-import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { profileNoticeDigest } from '../people/decision.ts';
-import { prepareProfileOutputs } from '../people/profile-outputs.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
+import { approvalChecks, declined } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { prepareResetReview } from './profile-reset.ts';
-import { attemptOf, type Review, reviewOf } from './repo-profile-checks.ts';
-import {
-  boundReceipt,
-  grantFields,
-  type ViewerReceipt,
-  viewerReceipt,
-} from './repo-profile-outcome.ts';
-import { resetReview } from './repo-profile-reset.ts';
+import { attemptOf, reviewOf } from './repo-profile-checks.ts';
+import { viewerReceipt } from './repo-profile-outcome.ts';
+import { matchedReset, resetReview } from './repo-profile-reset.ts';
 import { deskSkipCheck, deskSkipOf } from './repo-profile-skip.ts';
-
-const declined = () =>
-  new ConflictError('This presentation requires a fresh check.', 'PROFILE_REVIEW_REQUIRED');
-
-export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row: Review) {
-  const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
-  const now = ctx.clock.now();
-  if (
-    row.state !== 'approved' ||
-    row.suppressed !== 0 ||
-    !row.decisionId ||
-    !row.checkRevision ||
-    row.approvedAt === null ||
-    row.approvedAt + policy.durationSeconds * 1000 <= now ||
-    policy.purpose !== 'day_pass_eligibility' ||
-    policy.channel !== 'staff_view' ||
-    !policy.allowedRequired.includes(true) ||
-    !policy.allowedAskAt.includes(row.askAt) ||
-    row.ownerGeneration <= 0
-  )
-    throw declined();
-  const scope = {
-    orgId: actor.orgId,
-    mode: 'test' as const,
-    passId: row.passId,
-    relationshipId: row.relationshipId,
-    relationshipGeneration: row.relationshipGeneration,
-    ownerGeneration: row.ownerGeneration,
-  };
-  const [digest, grant, outputs] = await Promise.all([
-    profileNoticeDigest({
-      ...scope,
-      id: row.requestId,
-      passPolicyId: row.passPolicyId,
-      subjectId: row.subjectId,
-      linkId: row.linkId,
-      profileId: row.profileId,
-      state: 'approved',
-      revision: row.requestRevision,
-      required: 1,
-      askAt: row.askAt,
-      termsJson: row.terms,
-      policyEpoch: row.policyEpoch,
-    }),
-    grantFields(ctx.env.DB, actor, row.decisionId),
-    prepareProfileOutputs(ctx, scope, policy.outputs),
-  ]);
-  if (
-    grant.length !== policy.outputs.length ||
-    outputs.fields.some(
-      (field) =>
-        !field.available ||
-        !grant.some(
-          (g) =>
-            g.output === field.output &&
-            (g.version === field.version ||
-              (policy.use === 'ongoing' && policy.updates === 'follow_updates')) &&
-            g.assurance === field.assurance,
-        ),
-    )
-  )
-    throw declined();
-  return { digest, fields: grant, once: policy.use === 'once' };
-}
-
-export async function approvalChecks(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  row: Review,
-  v: ViewerReceipt,
-) {
-  const now = ctx.clock.now();
-  if (
-    row.policyEpoch !== v.policyEpoch ||
-    row.passId !== v.passId ||
-    row.requestId !== v.requestId ||
-    row.decisionId !== v.decisionId ||
-    row.requestRevision !== v.requestRevision ||
-    row.checkRevision !== v.checkRevision ||
-    row.recoveryEpoch !== v.recoveryEpoch ||
-    row.profileRevision !== v.profileRevision ||
-    row.userAccessRevision !== v.userAccessRevision ||
-    v.attemptExpiresAt <= now
-  )
-    throw declined();
-  const { digest, fields, once } = await activeDecision(ctx, actor, row);
-  return { checks: boundReceipt(row, v, now, digest, fields, once), once };
-}
 
 export interface ProfileAdmission {
   passId: string;
@@ -200,13 +105,7 @@ export async function authorizeProfileAdmission(
       throw declined();
     const viewId = reset.viewId;
     checks.push(
-      tenantCheck(
-        'lineage',
-        `EXISTS(SELECT 1 FROM profile_reset_views v WHERE v.org_id={org} AND v.mode={mode}
-      AND v.id=? AND v.pass_id=? AND v.invitation_id=? AND v.outcome='matched' AND v.consumed_at IS NULL AND v.expires_at>?
-      AND v.staff_id=? AND v.staff_auth_epoch=? AND v.actor_digest=?)`,
-        [viewId, row.passId, reset.invitationId, now, staff.id, staff.auth, actorDigest],
-      ),
+      matchedReset(viewId, row.passId, reset.invitationId, now, staff.id, staff.auth, actorDigest),
     );
     req.profileAdmission = { passId: row.passId, checks };
     req.onWinTables = ['profile_reset_invitations', 'profile_reset_views'];

@@ -7,7 +7,7 @@ import { staffOutputs } from '../people/release.ts';
 import type { ScanActor } from './actor.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { compareVisits } from './observations.ts';
-import { activeDecision } from './profile-admission.ts';
+import { activeDecision } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { reviewOf } from './repo-profile-checks.ts';
 import { type ViewerReceipt, viewerReceipt } from './repo-profile-outcome.ts';

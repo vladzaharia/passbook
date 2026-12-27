@@ -2,7 +2,7 @@ import type { ProfileOutcome } from '../../../shared/contracts/scan-profile-chec
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
-import { approvalChecks } from './profile-admission.ts';
+import { approvalChecks } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { reviewOf } from './repo-profile-checks.ts';
 import { commitOutcome, viewerReceipt } from './repo-profile-outcome.ts';

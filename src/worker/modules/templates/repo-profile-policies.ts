@@ -47,8 +47,8 @@ export async function insertProfilePolicy(
       ),
       tenantCheck(
         'stale',
-        `? = 1 + COALESCE((SELECT MAX(p.version) FROM profile_sharing_policies p WHERE p.org_id = {org} AND p.mode = {mode} AND p.policy_id = ?), 0)`,
-        [policy.version, policy.policyId],
+        `1 + COALESCE((SELECT MAX(p.version) FROM profile_sharing_policies p WHERE p.org_id = {org} AND p.mode = {mode} AND p.policy_id = ?), 0) = ?`,
+        [policy.policyId, policy.version],
       ),
     ],
     codes: { stale: 'TEMPLATE_RELEASE_CONFLICT' },

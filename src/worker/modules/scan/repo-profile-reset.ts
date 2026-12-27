@@ -130,3 +130,21 @@ export function resetCheck(
     ],
   );
 }
+
+export function matchedReset(
+  viewId: string,
+  passId: string,
+  invitationId: string,
+  now: number,
+  staffId: string,
+  auth: number,
+  actorDigest: string,
+) {
+  return tenantCheck(
+    'lineage',
+    `EXISTS(SELECT 1 FROM profile_reset_views v WHERE v.org_id={org} AND v.mode={mode}
+      AND v.id=? AND v.pass_id=? AND v.invitation_id=? AND v.outcome='matched' AND v.consumed_at IS NULL AND v.expires_at>?
+      AND v.staff_id=? AND v.staff_auth_epoch=? AND v.actor_digest=?)`,
+    [viewId, passId, invitationId, now, staffId, auth, actorDigest],
+  );
+}

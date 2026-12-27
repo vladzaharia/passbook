@@ -6,7 +6,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { decideProfileRequest, profileDecisionNotice } from './decision.ts';
-import { seedRequiredPolicies, verifyRequiredPolicies } from './decision-required-fixture.ts';
+import { seedRequiredPolicies, verifyRequiredPolicies } from './decision-required-test-fixtures.ts';
 import { profileOwner } from './profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from './repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from './service-relationships.ts';

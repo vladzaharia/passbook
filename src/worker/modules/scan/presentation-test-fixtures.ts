@@ -2,7 +2,7 @@ import { PresentationIntentSchema } from '../../../shared/contracts/scan-credent
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { sunKeyset, sunTap } from './sun-test-fixtures.ts';
 
 export async function protectedTap() {

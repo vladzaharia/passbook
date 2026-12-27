@@ -33,15 +33,14 @@ export async function beneficiaryTarget(
        AND i.mode = p.mode AND i.owner_generation = p.owner_generation AND i.issuer_user_id = p.owner_user_id
        AND i.token_hash = ? AND i.used_at IS NULL AND i.expires_at > ?
      WHERE p.id = ? AND p.status = 'active' AND p.deleted_at IS NULL AND p.removed_at IS NULL
-       AND p.test_data_quarantined = 0 AND (i.id IS NOT NULL OR (? IS NULL AND p.owner_user_id = ?))
+       AND p.test_data_quarantined = 0 AND ${tokenHash === undefined ? 'p.owner_user_id = ?' : 'i.id IS NOT NULL'}
        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending')
        AND ${guard.sql}`,
     [
       tokenHash ?? null,
       ctx.clock.now(),
       passId,
-      tokenHash ?? null,
-      session.userId,
+      ...(tokenHash === undefined ? [session.userId] : []),
       ...guard.params,
     ],
   );

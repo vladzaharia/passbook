@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PresentationReceiptSchema } from '../../../shared/contracts/scan-credentials.ts';
 import { first, run } from '../../platform/db.ts';
 import { assetActorFor } from '../scan/asset-test-fixtures.ts';
-import { protectedTap } from '../scan/presentation-test-fixture.ts';
+import { protectedTap } from '../scan/presentation-test-fixtures.ts';
 import { reviewed } from '../scan/profile-checks-fixture.ts';
 import { deliverPassage, provisionLane, recordPassage } from './passage-controller.ts';
 import { commandOf } from './repo-passage.ts';

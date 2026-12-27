@@ -11,7 +11,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { profilePrivacy, updateProfilePrivacy } from '../data-requests/service-profile.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { expireHistory } from '../people/repo-retention.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 async function start() {

@@ -141,6 +141,13 @@ const CODE_CONTRACT =
 const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
 /** The practice kit's salted digest of a practice code, computed server-side from the revealed code: reviewed in this contract only. */
 const REVIEWED_HASH_FIELDS_BY_FILE = new Map([
+  // Policy, presentation terms and approved member selection commitments never perform pass lookup.
+  ['src/shared/contracts/scan-batch-item.ts', new Set(['policyDigest'])],
+  ['src/shared/contracts/scan-parties.ts', new Set(['digest'])],
+  ['src/shared/contracts/scan-profile-checks.ts', new Set(['termsDigest'])],
+  ['src/shared/contracts/scan-profile-desk.ts', new Set(['noticeDigest'])],
+  // A signed exclusive allocation binds the unit to its allocation id and stored digest.
+  ['src/shared/contracts/scan-unit-allocation.ts', new Set(['policyDigest', 'unitDigest'])],
   ['src/shared/contracts/scan-practice-kit.ts', new Set(['codeDigest', 'hash'])],
 ]);
 
@@ -149,6 +156,8 @@ const SCAN_CODE_COMPARE =
   /scan_code\s*(?:=|IS|IN)\s*\(?\s*\?|\?\d*\s*=\s*\w*\.?scan_code\b|\bscan_code\??[ \t]*:[ \t]*(?![ \t]|string\b)/i;
 /** Files that do, each reviewed to pass the stored spelling and nothing else. A new one fails until reviewed. */
 const SCAN_CODE_COMPARERS = new Set([
+  // The reservation checks the observed digest still belongs to the allocated ticket.
+  'src/worker/modules/credential-offline/repo-allocations.ts',
   'src/worker/modules/scan/repo-resolve-candidates.ts',
   'src/worker/modules/scan/repo-spec-pass.ts',
   'src/worker/modules/scan/repo-badge-reads.ts',
@@ -175,6 +184,8 @@ const SCAN_CODE_SELECT =
   /\bSELECT\b(?:(?!\bFROM\b)[^;])*?\bscan_code\b(?:(?!\bFROM\b)[^;])*?\bFROM\b|\bscan_code\s+AS\b/is;
 /** Files whose SELECT reads the column, each reviewed: the value is a digest and goes no further than the stated use. */
 const SCAN_CODE_READERS = new Set([
+  // Only the per-allocation commitment derived by venue-writer leaves the Worker.
+  'src/worker/modules/credential-offline/repo-allocations.ts',
   // Row mapping: the value becomes `Pass.scanCodeDigest`.
   'src/worker/modules/me/repo.ts',
   // Digest in, revealed through the seam with the seal.

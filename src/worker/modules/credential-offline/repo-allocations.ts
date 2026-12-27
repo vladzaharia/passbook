@@ -15,7 +15,7 @@ export interface Ticket {
   passId: string;
   templateId: string;
   templateVersion: string;
-  scanCode: string;
+  scanCodeDigest: string;
   ticketId: string;
   ticketRevision: number;
   ownerGeneration: number;
@@ -29,7 +29,7 @@ export interface Ticket {
 export function eligibleTicket(db: D1Database, actor: ScanActor, ticketId: string) {
   return first<Ticket>(
     db,
-    `SELECT p.id AS passId,p.template_id AS templateId,p.template_version AS templateVersion,p.scan_code AS scanCode,
+    `SELECT p.id AS passId,p.template_id AS templateId,p.template_version AS templateVersion,p.scan_code AS scanCodeDigest,
     t.id AS ticketId,t.revision AS ticketRevision,p.owner_generation AS ownerGeneration,
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,
     e.config_epoch AS eventGeneration,min(e.closes_at,coalesce(t.expires_at,e.closes_at)) AS closesAt,
@@ -121,7 +121,7 @@ export async function reserveAllocation(
         owner_generation: t.ownerGeneration,
         credential_generation: t.credentialGeneration,
         lifecycle_generation: t.lifecycleGeneration,
-        scan_code: t.scanCode,
+        scan_code: t.scanCodeDigest,
         profile_required: 0,
         status: 'active',
       }),

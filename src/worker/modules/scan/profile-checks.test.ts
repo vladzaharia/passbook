@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { first, run } from '../../platform/db.ts';
 import { reviewed } from './profile-checks-fixture.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 describe('private scan review', () => {

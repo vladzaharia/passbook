@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 export async function reviewed(source?: Awaited<ReturnType<typeof fixture>>) {
   const f = source ?? (await fixture(true, true));

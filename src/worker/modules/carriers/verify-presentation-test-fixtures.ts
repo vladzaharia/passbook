@@ -5,7 +5,7 @@ import { tagRef } from '../nfc/tag-ref.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { scannerActor, withRole } from '../scan/actor.ts';
 import { issueIntent } from '../scan/presentations.ts';
-import { fixture } from '../scan/profile-checks-test-fixture.ts';
+import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { profileActorDigest } from '../scan/profile-scanner.ts';
 import { getScanner } from '../scan/repo-device.ts';
 import { readScannerScope } from '../scan/repo-scope.ts';

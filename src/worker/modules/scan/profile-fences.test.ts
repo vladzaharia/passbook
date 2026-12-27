@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { hashOf, LIST } from './offline-test-fixtures.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 describe('other entry paths', () => {

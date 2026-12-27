@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PresentationReceiptSchema } from '../../../shared/contracts/scan-credentials.ts';
 import { first, run } from '../../platform/db.ts';
-import { protectedTap } from './presentation-test-fixture.ts';
+import { protectedTap } from './presentation-test-fixtures.ts';
 import { reviewed } from './profile-checks-fixture.ts';
 import { key } from './test-kit.ts';
 

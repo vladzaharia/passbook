@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ScanActor } from './actor.ts';
@@ -5,7 +6,8 @@ import { scanEpochsOf } from './scan-epochs.ts';
 
 export function requireProfileScanner(actor: ScanActor) {
   if (
-    actor.scanner?.deviceRole !== 'scan' ||
+    !actor.scanner ||
+    !isStaffDeviceRole(actor.scanner.deviceRole) ||
     actor.terminal ||
     actor.apiKeyId ||
     actor.scanningSession?.status !== 'active' ||

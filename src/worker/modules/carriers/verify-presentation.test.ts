@@ -3,7 +3,7 @@ import { first } from '../../platform/db.ts';
 import { reviewed } from '../scan/profile-checks-fixture.ts';
 import { loseSharedStock } from './shared-sun.ts';
 import { verifyRpc } from './verifier-service.ts';
-import { sharedFixture } from './verify-presentation-fixture.ts';
+import { sharedFixture } from './verify-presentation-test-fixtures.ts';
 
 describe('private shared SUN verifier', () => {
   it('requires an active commissioned target and rejects duplicate or stale registration', async () => {

@@ -3,7 +3,7 @@ import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-pro
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { first, run } from '../../platform/db.ts';
 import { TEST_CIVIL } from '../people/claims.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 async function prepared(changes: Record<string, unknown> = {}, staffed = true) {

@@ -124,7 +124,7 @@ export async function issueUnit(ctx: ServiceContext, actor: ScanActor, input: Un
     !ticket ||
     !signer ||
     !actor.templateIds.includes(ticket.templateId) ||
-    !/^[0-9a-f]{64}$/.test(ticket.scanCode) ||
+    !/^[0-9a-f]{64}$/.test(ticket.scanCodeDigest) ||
     input.expiresAt <= now ||
     input.expiresAt > Math.min(ticket.closesAt, signer.valid_until, now + 900000) ||
     input.readerKey === signer.public_key
@@ -171,7 +171,7 @@ export async function issueUnit(ctx: ServiceContext, actor: ScanActor, input: Un
     policyDigest,
     readerKey: input.readerKey,
     issuerKey: signer.public_key,
-    unitDigest: await sha256Hex(JSON.stringify(['PB-UNIT-CODE-1', id, ticket.scanCode])),
+    unitDigest: await sha256Hex(JSON.stringify(['PB-UNIT-CODE-1', id, ticket.scanCodeDigest])),
     issuedAt: now,
     expiresAt: input.expiresAt,
     action: 'check_in',

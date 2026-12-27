@@ -1,5 +1,6 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { offlineModeOf } from '../../../shared/scan-offline.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
@@ -51,7 +52,7 @@ export function connectOffline(a: {
       current.state !== 'ready' ||
       current.pausedBy ||
       device.mode !== 'test' ||
-      device.deviceRole !== 'scan' ||
+      !isStaffDeviceRole(device.deviceRole) ||
       offlineModeOf(device.settings) !== 'list'
     )
       return null;

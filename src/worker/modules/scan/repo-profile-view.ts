@@ -2,7 +2,7 @@ import { condCheck, exists, notExists } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
-import type { activeDecision } from './profile-admission.ts';
+import type { activeDecision } from './profile-approval.ts';
 import type { Review } from './repo-profile-checks.ts';
 import { receiptConditions, type ViewerReceipt } from './repo-profile-outcome.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
-import { fixture } from '../scan/profile-checks-test-fixture.ts';
+import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { handleProfileFirstUse, recoverProfileFirstUse } from './jobs.ts';
 
