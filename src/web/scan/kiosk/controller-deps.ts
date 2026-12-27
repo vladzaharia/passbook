@@ -8,6 +8,7 @@ import type { KioskOfflineStores } from './offline-store.ts';
 export interface KioskDeps {
   api: KioskApi;
   manager?: KioskManagerPort;
+  managerReaderReady?: () => boolean;
   clock: ClockPort;
   scannerId: string;
   /** Where the offline queue and list are kept; memory when absent. */

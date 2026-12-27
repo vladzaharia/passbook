@@ -173,6 +173,7 @@ export type KioskOpen =
   | { to: 'staff'; privateReview?: true };
 
 export type KioskEvent = { now: number } & (
+  | { type: 'managerReady'; epoch: number }
   | { type: 'managerDone'; epoch: number }
   | { type: 'managerTap'; tag: TagRead; epoch: number }
   | { type: 'managerState'; epoch: number; screen: ManagerScreen }
@@ -240,6 +241,10 @@ export type KioskEvent = { now: number } & (
 
 /** What the controller runs after a transition. Each answer comes back as an event under `epoch`. */
 export type KioskEffect =
+  | { t: 'managerStart'; epoch: number }
+  | { t: 'managerArm'; epoch: number; challengeId: string }
+  | { t: 'managerCardArm'; epoch: number; current: ManagerCase }
+  | { t: 'managerDiscard'; challengeId: string }
   | { t: 'managerTap'; epoch: number; tag: TagRead; current?: ManagerCase }
   | { t: 'managerAction'; epoch: number; current: ManagerCase; action: 'skip' | 'reset' }
   | {

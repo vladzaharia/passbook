@@ -64,6 +64,10 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     }
   };
   switch (fx.t) {
+    case 'managerDiscard':
+    case 'managerStart':
+    case 'managerArm':
+    case 'managerCardArm':
     case 'managerTap':
     case 'managerAction':
     case 'managerSave':

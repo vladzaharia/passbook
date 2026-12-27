@@ -7,7 +7,6 @@ import {
 } from '../../../shared/contracts/scan-credentials.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
-
 import type { ManagerPresentation } from './manager-port.ts';
 
 const path = '/kiosk/staff/profile-presentations';

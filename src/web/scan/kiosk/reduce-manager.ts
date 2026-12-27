@@ -40,11 +40,11 @@ export function reduceManager(state: KioskState, event: KioskEvent): Step | unde
           ...state,
           screen: {
             s: 'manager',
-            step: 'tap',
+            step: 'starting',
             until: Math.min(event.proofUntil, event.now + 60000),
           },
         },
-        effects: [],
+        effects: [{ t: 'managerStart', epoch: state.epoch }],
       };
     }
     return event.type === 'staffPin' ||
@@ -65,24 +65,36 @@ export function reduceManager(state: KioskState, event: KioskEvent): Step | unde
     return { state: toHome(state, event.now).state, effects: [{ t: 'staffSignOut' }] };
   if (event.type === 'managerState') {
     if (
-      !['opening', 'checking'].includes(screen.step) ||
+      !['starting', 'arming', 'opening', 'checking', 'cardArming'].includes(screen.step) ||
       event.screen.until > screen.until ||
       event.screen.until <= event.now
     )
       return toHome(state, event.now);
     return { state: { ...state, screen: event.screen }, effects: [] };
   }
+  if (event.type === 'managerReady' && screen.step === 'handoff')
+    return {
+      state: {
+        ...state,
+        screen: {
+          s: 'manager',
+          step: 'arming',
+          challengeId: screen.challenge.challengeId,
+          idempotencyKey: '',
+          until: screen.until,
+        },
+      },
+      effects: [{ t: 'managerArm', epoch: state.epoch, challengeId: screen.challenge.challengeId }],
+    };
   if (event.type === 'managerTap' && (screen.step === 'tap' || screen.step === 'cardTap')) {
     const { tag } = event;
-    if (!tag.uid || tag.uidRandom || tag.source === 'keyboard' || tag.incomplete)
+    if (!tag.uid || !tag.ndef || tag.uidRandom || tag.source === 'keyboard' || tag.incomplete)
       return toHome(state, event.now);
     return {
       state: {
         ...state,
         screen:
-          screen.step === 'cardTap'
-            ? { s: 'manager', step: 'checking', until: screen.until, current: screen.current }
-            : { s: 'manager', step: 'opening', until: screen.until },
+          'current' in screen ? { ...screen, step: 'checking' } : { ...screen, step: 'opening' },
       },
       effects: [
         {
@@ -100,7 +112,10 @@ export function reduceManager(state: KioskState, event: KioskEvent): Step | unde
     screen.current.choices.includes(event.action)
   ) {
     if (event.action === 'card')
-      return { state: { ...state, screen: { ...screen, step: 'cardTap' } }, effects: [] };
+      return {
+        state: { ...state, screen: { ...screen, step: 'cardArming' } },
+        effects: [{ t: 'managerCardArm', epoch: state.epoch, current: screen.current }],
+      };
     return {
       state: { ...state, screen: { ...screen, step: 'saving' } },
       effects: [

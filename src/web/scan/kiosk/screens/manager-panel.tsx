@@ -1,9 +1,10 @@
+import { QrTile } from '../../../ui/qr-tile.tsx';
 import { CardOnlyForm, cardDisplay } from '../../card-only/card-only-form.tsx';
 import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
 import type { ManagerScreen } from '../manager-port.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { PanelShell } from './panel-shell.tsx';
-import { nfcWired } from './use-kiosk-input.ts';
+import { useManagerReader } from './use-manager-reader.ts';
 
 export function ManagerPanel({
   screen,
@@ -18,19 +19,35 @@ export function ManagerPanel({
   const choice = (action: 'reset' | 'skip' | 'card') =>
     dispatch({ type: 'managerAction', epoch, action });
   const reading = screen.step === 'tap' || screen.step === 'cardTap';
+  const reader = useManagerReader(reading, epoch, dispatch);
   const title = reading
-    ? nfcWired()
+    ? reader.available
       ? 'Tap the card'
       : 'Card reader unavailable'
-    : screen.step === 'choices'
-      ? 'Review check'
-      : screen.step === 'display' || screen.step === 'form'
-        ? 'Card only'
-        : 'Checking…';
+    : screen.step === 'handoff'
+      ? 'Customer confirmation'
+      : screen.step === 'choices'
+        ? 'Review check'
+        : screen.step === 'display' || screen.step === 'form'
+          ? 'Card only'
+          : 'Checking…';
   return (
     <PanelShell title={title} focusKey={screen.step} testId="private-manager-review" onBack={close}>
-      {reading && nfcWired() ? (
-        <SheetButton onClick={() => dispatch({ type: 'touch' })}>Start reader</SheetButton>
+      {screen.step === 'handoff' ? (
+        <div className="grid justify-items-center gap-3">
+          <div className="w-full max-w-48 p-3 bg-white rounded-xl">
+            <QrTile
+              value={`${location.origin}/account#desk=${screen.challenge.locator}`}
+              label="Open sharing review"
+            />
+          </div>
+          <SheetButton onClick={() => dispatch({ type: 'managerReady', epoch })}>
+            Customer confirmed
+          </SheetButton>
+        </div>
+      ) : null}
+      {reading && reader.available ? (
+        <SheetButton onClick={reader.start}>Start reader</SheetButton>
       ) : null}
       {screen.step === 'choices' ? (
         <div className="grid gap-3">

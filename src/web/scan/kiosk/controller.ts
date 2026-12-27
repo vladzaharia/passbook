@@ -122,6 +122,7 @@ export function createKioskController(deps: KioskDeps) {
       const current = state.screen;
       const privateReview =
         !!deps.manager &&
+        (deps.managerReaderReady?.() ?? true) &&
         !!referral &&
         state.config?.mode === 'test' &&
         state.config.nfcReader.use &&

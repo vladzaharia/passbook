@@ -39,6 +39,11 @@ export function cleanupOf(screen: KioskScreen): KioskEffect[] {
   if (screen.s === 'manager')
     return [
       ...('current' in screen ? [{ t: 'managerCancel' as const, current: screen.current }] : []),
+      ...(screen.step === 'handoff'
+        ? [{ t: 'managerDiscard' as const, challengeId: screen.challenge.challengeId }]
+        : 'challengeId' in screen
+          ? [{ t: 'managerDiscard' as const, challengeId: screen.challengeId }]
+          : []),
       { t: 'staffSignOut' },
     ];
   if (screen.s === 'profile' && screen.step === 'review')

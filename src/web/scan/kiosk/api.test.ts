@@ -3,6 +3,7 @@ import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-ap
 import { kioskProfileAttemptCalls } from '../api/scan-api-kiosk-profile-attempt.ts';
 import { scanId } from '../platform/id.ts';
 import { CONFIG } from './fixtures.test-support.ts';
+import { managerDesk } from './manager-desk.ts';
 import { cancelManagerPresentation, prepareManagerPresentation } from './manager-presentation.ts';
 import { fakeKioskServer } from './test-kit.ts';
 
@@ -12,7 +13,53 @@ const help = () => ({ id: 'h1', state: 'open', expiresAt: 5, onTheWay: false });
 describe('kiosk api', () => {
   it('has a typed call for every device endpoint on the allowlist, and no other path', async () => {
     const reservation = { state: 'reserved', presentation: 'A'.repeat(43), expiresAt: 1000 };
+    let serial = 0;
     const s = fakeKioskServer({
+      'POST /scan/kiosk/staff/profile-desk/card-only/preview': () => ({
+        caseId: 'case',
+        presentation: 'form',
+        recipient: 'Arc',
+        purpose: 'day_pass_eligibility',
+        outputs: ['full_name'],
+        hint: '4821',
+        expiresAt: 1000,
+        revision: 1,
+      }),
+      'POST /scan/kiosk/staff/profile-desk/card-only/save': () => ({
+        step: 'continue',
+        continuation: 'done',
+      }),
+      'POST /scan/kiosk/staff/profile-desk/card-only/view': () => ({
+        step: 'display',
+        receiptId: 'receipt',
+        expiresAt: 1000,
+        values: { full_name: 'Sample A' },
+      }),
+      'POST /scan/kiosk/staff/profile-desk/card-only/outcome': () => ({ step: 'desk' }),
+      'POST /scan/kiosk/staff/profile-desk/challenge': () => ({
+        challengeId: 'desk',
+        locator: 'H'.repeat(43),
+        expiresAt: 1000,
+      }),
+      'POST /scan/kiosk/staff/profile-desk/challenge/cancel': () => ({ cancelled: true }),
+      'POST /scan/kiosk/staff/profile-desk/open': () => ({
+        caseId: 'case',
+        presentationId: 'tap',
+        revision: 1,
+        expiresAt: 1000,
+        choices: ['reset', 'card'],
+      }),
+      'POST /scan/kiosk/staff/profile-desk/resolve': () => ({
+        caseId: 'case',
+        revision: 2,
+        step: 'reopen',
+        invitationId: 'invite',
+      }),
+      'POST /scan/kiosk/staff/profile-desk/cancel': () => ({
+        caseId: 'case',
+        revision: 2,
+        state: 'cancelled',
+      }),
       'POST /scan/kiosk/staff/profile-attempt/action': () => ({ actionId: 'visit' }),
       'POST /scan/kiosk/staff/profile-presentations/intent': (body) => ({
         ...(body as object),
@@ -22,7 +69,10 @@ describe('kiosk api', () => {
       'POST /scan/kiosk/staff/profile-presentations': () => {
         throw new Error('Lost response');
       },
-      'POST /scan/kiosk/staff/profile-presentations/status': () => reservation,
+      'POST /scan/kiosk/staff/profile-presentations/status': () => ({
+        ...reservation,
+        presentation: String(++serial).padStart(43, 'A'),
+      }),
       'POST /scan/kiosk/staff/profile-presentations/cancel': () => ({
         ...reservation,
         state: 'cancelled',
@@ -89,6 +139,68 @@ describe('kiosk api', () => {
       ndef: { type: 'U', value: 'https://example.test/card' },
     });
     await cancelManagerPresentation(s.request, proof.reference);
+    if (
+      KIOSK_ALLOWED_ENDPOINTS.some(
+        (ep) => String(ep.path) === '/scan/kiosk/staff/profile-desk/challenge',
+      )
+    ) {
+      for (const kind of ['save', 'view']) {
+        const desk = managerDesk(
+          { request: s.request, ...kioskProfileAttemptCalls(s.request) },
+          scanId,
+          () => 1,
+          true,
+        );
+        const signal = new AbortController().signal;
+        const challenge = await desk.challenge(scanId(), signal);
+        const idempotencyKey = scanId();
+        await desk.arm(challenge.challengeId, idempotencyKey, signal);
+        const reserved = await desk.reserve(
+          {
+            idempotencyKey,
+            tag: {
+              source: 'webnfc',
+              uid: '04abccaabbee01',
+              tech: 'unknown',
+              ndef: { type: 'U', value: 'https://example.test/card' },
+            },
+          },
+          signal,
+        );
+        const opened = await desk.open(reserved, signal, challenge.challengeId);
+        if (
+          desk.card &&
+          KIOSK_ALLOWED_ENDPOINTS.some(
+            (ep) => String(ep.path) === '/scan/kiosk/staff/profile-desk/card-only/preview',
+          )
+        ) {
+          const key = scanId();
+          await desk.card.arm(opened, key, signal);
+          const second = await desk.card.reserve(
+            {
+              idempotencyKey: key,
+              tag: {
+                source: 'reader',
+                tech: 'a',
+                uid: '04abccaabbee01',
+                ndef: { type: 'U', value: 'https://example.test/card' },
+              },
+            },
+            signal,
+          );
+          const notice = await desk.card.preview(opened, second, signal);
+          if (kind === 'save')
+            await desk.card.save(opened, notice, { full_name: 'Sample A' }, signal);
+          else {
+            const display = await desk.card.view(opened, notice, signal);
+            await desk.card.outcome(opened, display.receiptId, 'mismatch', signal);
+          }
+        }
+        await desk.resolve(opened, 'reset', signal);
+        await desk.cancel(opened);
+        await desk.cancelChallenge(challenge.challengeId);
+      }
+    }
     await a.lookup({ kind: 'email', value: 'a@b.co' });
     await a.code({ code: 'h6k3-4v5j' });
     await a.confirm({ handles: ['h'] });

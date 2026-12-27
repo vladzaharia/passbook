@@ -1,7 +1,6 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
-import type { RawRead } from '../../input/types.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
@@ -103,23 +102,7 @@ export function KioskStage({
   const badgeReadable =
     (scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null) ||
     (scr.s === 'approve' && scr.error === STALE_CODE);
-  const managerTap =
-    scr.s === 'manager' && (scr.step === 'tap' || scr.step === 'cardTap') && nfcWired();
-  const candidate = useCallback(
-    (raw: RawRead) => {
-      if (raw.method === 'nfc' && raw.tag)
-        dispatch({ type: 'managerTap', epoch: state.epoch, tag: raw.tag });
-    },
-    [dispatch, state.epoch],
-  );
-  useKioskInput(
-    controller,
-    video,
-    readable || badgeReadable || managerTap,
-    useCallback(setCamera, []),
-    refused,
-    managerTap ? candidate : undefined,
-  );
+  useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const body = (() => {
