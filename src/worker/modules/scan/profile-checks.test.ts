@@ -25,6 +25,34 @@ describe('private scan review', () => {
     expect(await act.json()).toMatchObject({ kind: 'ok' });
   });
 
+  it('advances only the first eligible required review, without granting consent or recording admission', async () => {
+    const f = await fixture(true, true, {}, undefined, { askAt: 'first_scan' });
+    const state = () =>
+      first(f.db, 'SELECT state,revision FROM profile_requests WHERE id=?', [f.request.id]);
+    const untouched = { state: 'upcoming', revision: 1 };
+    expect(await state()).toEqual(untouched);
+    const denied = await f.preflight(f.scanner.headers, {
+      ...f.body,
+      input: { method: 'manual', passId: f.pass.id },
+    });
+    expect(await denied.json()).toEqual({ step: 'desk' });
+    expect(await state()).toEqual(untouched);
+    const step = await (await f.preflight()).json();
+    expect(step).toMatchObject({ step: 'review', request: { askAt: 'first_scan' } });
+    const pending = { state: 'pending', revision: 2 };
+    expect(await state()).toEqual(pending);
+    expect(await (await f.preflight()).json()).toEqual(step);
+    const other = await f.device();
+    expect(await (await f.preflight(other.headers)).json()).toMatchObject({ step: 'review' });
+    expect(await state()).toEqual(pending);
+    expect(
+      await first(f.db, 'SELECT id FROM profile_decisions WHERE request_id=?', [f.request.id]),
+    ).toBeNull();
+    expect(await first(f.db, 'SELECT id FROM scans WHERE pass_id=?', [f.pass.id])).toBeNull();
+    await f.decide('accept');
+    expect(await (await f.preflight()).json()).toMatchObject({ step: 'wait' });
+  });
+
   it('shares the request without sharing the attempt or disclosing private details', async () => {
     const { db, pass, linked, request, device, scanner, body, preflight, decide } =
       await fixture(true);
