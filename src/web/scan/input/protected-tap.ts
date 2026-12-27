@@ -1,4 +1,8 @@
-import type { PresentationReceipt } from '../../../shared/contracts/scan-credentials.ts';
+import type {
+  PresentationIntent,
+  PresentationReceipt,
+} from '../../../shared/contracts/scan-credentials.ts';
+import type { SharedReaderEnvelope } from '../../../shared/contracts/shared-sun-presentation.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { InputClaims } from './claim.ts';
 
@@ -7,6 +11,12 @@ type CaptureApi = Pick<
   'presentationIntent' | 'reservePresentation' | 'presentationStatus'
 >;
 
+export interface SharedTap {
+  /** From a separately qualified phone, with a pinned private issuer. */
+  capture(intent: PresentationIntent, signal: AbortSignal): Promise<SharedReaderEnvelope>;
+  reserve: ScanApi['reserveSharedPresentation'];
+}
+
 /** A separate, explicitly armed sheet owns every input source. The only recovery request names the operation. */
 export function beginProtectedTap(
   claims: InputClaims,
@@ -14,6 +24,7 @@ export function beginProtectedTap(
   operation: { idempotencyKey: string; actionId: string },
   signal: AbortSignal,
   ready: () => void,
+  shared?: SharedTap,
 ): Promise<PresentationReceipt> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) return reject(signal.reason);
@@ -33,9 +44,22 @@ export function beginProtectedTap(
     };
     let sent = false;
     let intent: Awaited<ReturnType<CaptureApi['presentationIntent']>> | undefined;
+    const recover = (capture: Promise<PresentationReceipt>) => {
+      void capture
+        .catch(() => {
+          if (run.signal.aborted) throw new Error('Presentation cancelled.');
+          return api.presentationStatus(operation.idempotencyKey, run.signal);
+        })
+        .then((receipt) => {
+          if (run.signal.aborted) return;
+          end();
+          resolve(receipt);
+        }, failed);
+    };
     const release = claims.acquire('presentation', {
       read(read) {
         if (
+          shared ||
           sent ||
           !intent ||
           !('tag' in read) ||
@@ -51,16 +75,7 @@ export function beginProtectedTap(
           { intent, evidence: { kind: 'sun', tag: read.tag } },
           run.signal,
         );
-        void capture
-          .catch(() => {
-            if (run.signal.aborted) throw new Error('Presentation cancelled.');
-            return api.presentationStatus(operation.idempotencyKey, run.signal);
-          })
-          .then((receipt) => {
-            if (run.signal.aborted) return;
-            end();
-            resolve(receipt);
-          }, failed);
+        recover(capture);
       },
       reset: abort,
     });
@@ -72,6 +87,12 @@ export function beginProtectedTap(
         if (run.signal.aborted) return;
         intent = value;
         ready();
+        if (shared) {
+          sent = true;
+          void shared.capture(value, run.signal).then((sealed) => {
+            if (!run.signal.aborted) recover(shared.reserve({ intent: value, sealed }, run.signal));
+          }, failed);
+        }
       })
       .catch(failed);
   });

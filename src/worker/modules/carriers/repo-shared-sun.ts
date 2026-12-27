@@ -6,9 +6,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
 import { unavailable } from './repo.ts';
 
-type Purpose = 'register_target' | 'stock' | 'assign' | 'link' | 'loss';
+type Purpose =
+  | 'prepare_claim'
+  | 'prove_claim'
+  | 'activate_claim'
+  | 'register_target'
+  | 'stock'
+  | 'assign'
+  | 'link'
+  | 'loss';
 
-function issuerGrant(
+export function issuerGrant(
   ctx: ServiceContext,
   admin: SessionAuth,
   operation: Purpose,

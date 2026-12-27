@@ -1,6 +1,6 @@
 import type { SharedPresentation } from '../../../shared/contracts/shared-sun-presentation.ts';
 import { run } from '../../platform/db.ts';
-import { fromBase64Url, toBase64Url } from '../../platform/ids.ts';
+import { fromBase64Url, sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { scannerActor, withRole } from '../scan/actor.ts';
@@ -15,7 +15,14 @@ import { bindScanningSession } from '../scan/scanning-workspace.ts';
 import { boundStaff } from '../scan/staff-binding.ts';
 import { sunKeyset, sunTap } from '../scan/sun-test-fixtures.ts';
 import { proofedScanActor, setupScanKit } from '../scan/test-kit.ts';
-import { readerContext, readerPayload, readerSealKey } from './shared-reader.ts';
+import { claim } from './service.ts';
+import { claimSharedRpc, prepareSharedClaim } from './shared-claim.ts';
+import {
+  type ReaderAuthority,
+  readerContext,
+  readerPayload,
+  readerSealKey,
+} from './shared-reader.ts';
 import {
   addSharedHandle,
   assignSharedStock,
@@ -87,8 +94,53 @@ export async function sharedFixture() {
   ]);
   if ('publicKey' in signingKey) throw new Error('Expected symmetric Test key');
   const signer: CryptoKey = signingKey;
-  async function prepare(f: Tenant, assignmentId: string) {
-    await addSharedHandle(ctx, admin, f.owner.principal, assignmentId, f.linked.relationshipId);
+  async function capture(
+    intent: SharedPresentation['intent'],
+    authority: ReaderAuthority,
+    signer: CryptoKey,
+    count: number,
+  ) {
+    const input: SharedPresentation = {
+      intent,
+      sealed: {
+        version: 1,
+        readerId: authority.readerId,
+        readerGeneration: authority.readerGeneration,
+        ephemeral: '',
+        iv: toBase64Url(crypto.getRandomValues(new Uint8Array(12))),
+        ciphertext: '',
+        signature: '',
+      },
+    };
+    const ephem = await pair(ecdh);
+    const publicPoint = await crypto.subtle.exportKey('raw', ephem.publicKey);
+    if (!(publicPoint instanceof ArrayBuffer)) throw new Error('Expected a raw point');
+    input.sealed.ephemeral = toBase64Url(new Uint8Array(publicPoint));
+    const context = readerContext(authority, input);
+    const key = await readerSealKey(ephem.privateKey, verifyPair.publicKey, context, 'encrypt');
+    const tap = await sunTap({ ...keyset, slug: stock.slug }, uid, count);
+    const clear = utf8.encode(JSON.stringify({ uid, url: tap.ndef.value }));
+    const bytes = await crypto.subtle.encrypt(
+      {
+        name: 'AES-GCM',
+        iv: fromBase64Url(input.sealed.iv) as BufferSource,
+        additionalData: context,
+      },
+      key,
+      clear,
+    );
+    input.sealed.ciphertext = toBase64Url(new Uint8Array(bytes));
+    const signature = await crypto.subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      signer,
+      readerPayload(authority, input),
+    );
+    input.sealed.signature = toBase64Url(new Uint8Array(signature));
+    return input;
+  }
+  async function prepare(f: Tenant, assignmentId: string, already = false) {
+    if (!already)
+      await addSharedHandle(ctx, admin, f.owner.principal, assignmentId, f.linked.relationshipId);
     const actor = await actorOf(f);
     const reader = await pair(signing);
     const verifier: IssuerVerifier = {
@@ -107,45 +159,11 @@ export async function sharedFixture() {
         verifierKey: verifyPair.privateKey,
       },
     };
-    const input: SharedPresentation = {
-      intent: await issueIntent(f.ctx, actor, {
-        actionId: 'check_in',
-        idempotencyKey: f.body.idempotencyKey,
-      }),
-      sealed: {
-        version: 1,
-        readerId: verifier.authority.readerId,
-        readerGeneration: verifier.authority.readerGeneration,
-        ephemeral: '',
-        iv: toBase64Url(crypto.getRandomValues(new Uint8Array(12))),
-        ciphertext: '',
-        signature: '',
-      },
-    };
-    const ephem = await pair(ecdh);
-    const publicPoint = await crypto.subtle.exportKey('raw', ephem.publicKey);
-    if (!(publicPoint instanceof ArrayBuffer)) throw new Error('Expected a raw point');
-    input.sealed.ephemeral = toBase64Url(new Uint8Array(publicPoint));
-    const context = readerContext(verifier.authority, input);
-    const key = await readerSealKey(ephem.privateKey, verifyPair.publicKey, context, 'encrypt');
-    const tap = await sunTap({ ...keyset, slug: stock.slug }, uid, 2);
-    const clear = utf8.encode(JSON.stringify({ uid, url: tap.ndef.value }));
-    const bytes = await crypto.subtle.encrypt(
-      {
-        name: 'AES-GCM',
-        iv: fromBase64Url(input.sealed.iv) as BufferSource,
-        additionalData: context,
-      },
-      key,
-      clear,
-    );
-    input.sealed.ciphertext = toBase64Url(new Uint8Array(bytes));
-    const signature = await crypto.subtle.sign(
-      { name: 'ECDSA', hash: 'SHA-256' },
-      reader.privateKey,
-      readerPayload(verifier.authority, input),
-    );
-    input.sealed.signature = toBase64Url(new Uint8Array(signature));
+    const intent = await issueIntent(f.ctx, actor, {
+      actionId: 'check_in',
+      idempotencyKey: f.body.idempotencyKey,
+    });
+    const input = await capture(intent, verifier.authority, reader.privateKey, already ? 3 : 2);
     const verify = (body = input) =>
       verifyRpc(f.ctx, verifier, {
         orgId: actor.orgId,
@@ -160,5 +178,49 @@ export async function sharedFixture() {
     const { assignmentId } = await assignSharedStock(ctx, admin, a.owner.principal, mediaId);
     return { a: await prepare(a, assignmentId), b: await prepare(b, assignmentId) };
   };
-  return { ctx, db, admin, mediaId, register, assign, tagId, uid };
+  async function paired() {
+    const reader = await pair(signing);
+    const holder = a.owner.principal;
+    const verifier = {
+      admin,
+      holder,
+      issuerOrgId,
+      authority: {
+        readerId: ctx.ids.id(),
+        readerGeneration: 1,
+        writerGeneration: 1,
+        orgId: issuerOrgId,
+        mode: 'test' as const,
+        scannerId: ctx.ids.id(),
+        sessionId: holder.sessionId,
+        actorDigest: await sha256Hex(
+          JSON.stringify(['handover', holder.userId, holder.sessionId, a.pass.id]),
+        ),
+        readerKey: reader.publicKey,
+        verifierKey: verifyPair.privateKey,
+      },
+    };
+    const turn = await prepareSharedClaim(ctx, verifier, mediaId, a.linked.relationshipId);
+    const sharedProof = await capture(turn.intent, verifier.authority, reader.privateKey, 2);
+    const input = { expectedUserId: holder.userId, handoff: turn.handoff, sharedProof };
+    const finish = async (body = input) => {
+      ctx.env.CARRIER_VERIFIER = {
+        reserve: async () => {
+          throw new Error('No scanner here.');
+        },
+        claim: (value) => claimSharedRpc(ctx, verifier, value),
+      };
+      try {
+        return await claim(ctx, holder, a.pass.id, body);
+      } finally {
+        delete ctx.env.CARRIER_VERIFIER;
+      }
+    };
+    const activate = async () => {
+      const { assignmentId } = await finish();
+      return { a: await prepare(a, assignmentId, true), b: await prepare(b, assignmentId) };
+    };
+    return { finish, activate, input, holder, verifier };
+  }
+  return { ctx, db, admin, mediaId, register, assign, tagId, uid, paired, clock: issuer.clock };
 }

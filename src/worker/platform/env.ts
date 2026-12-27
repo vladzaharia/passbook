@@ -8,6 +8,13 @@ export interface AppEnv
   > {
   /** Private Test issuer service. Provisioned only in the isolated verifier environment. */
   CARRIER_VERIFIER?: {
+    claim?(input: {
+      holderId: string;
+      sessionHash: string;
+      passId: string;
+      handoffDigest: string;
+      proof: import('../../shared/contracts/shared-sun-presentation.ts').SharedPresentation;
+    }): Promise<import('../../shared/contracts/carriers.ts').AssignedCarrier>;
     reserve(input: {
       orgId: string;
       scannerId: string;

@@ -74,6 +74,11 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.check_in',
     ],
     profile_viewer_receipts: ['org_mode.scan.profile_view', 'org_mode.scan.profile_outcome'],
+    shared_sun_claims: [
+      'platform.carrier.prepare_claim',
+      'platform.carrier.prove_claim',
+      'platform.carrier.activate_claim',
+    ],
     shared_sun_targets: ['platform.carrier.register_target'],
     shared_sun_verdicts: [
       'org_mode.scan.shared_presentation',
@@ -83,9 +88,13 @@ export const profileRestricted: RestrictedEntries = {
     profile_first_uses: [],
     profile_deliveries: ['org_mode.job.profile.first_use'],
     shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
-    shared_sun_assignments: ['platform.carrier.assign'],
-    shared_sun_components: ['platform.carrier.link'],
-    shared_sun_handles: ['platform.carrier.link', 'org_mode.carrier.unlink'],
+    shared_sun_assignments: ['platform.carrier.assign', 'platform.carrier.activate_claim'],
+    shared_sun_components: ['platform.carrier.link', 'platform.carrier.activate_claim'],
+    shared_sun_handles: [
+      'platform.carrier.link',
+      'platform.carrier.activate_claim',
+      'org_mode.carrier.unlink',
+    ],
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
     carrier_handoffs: [
@@ -163,12 +172,13 @@ export const profileRestricted: RestrictedEntries = {
     admission_scopes: ['org_mode.scan.event.create'],
     scan_presentations: ['org_mode.scan.presentation'],
     profile_review_attempts: ['org_mode.scan.profile_check'],
+    shared_sun_claims: ['platform.carrier.prepare_claim'],
     shared_sun_targets: ['platform.carrier.register_target'],
     shared_sun_verdicts: ['org_mode.scan.shared_presentation'],
     shared_sun_media: ['platform.carrier.stock'],
-    shared_sun_assignments: ['platform.carrier.assign'],
-    shared_sun_components: ['platform.carrier.link'],
-    shared_sun_handles: ['platform.carrier.link'],
+    shared_sun_assignments: ['platform.carrier.assign', 'platform.carrier.activate_claim'],
+    shared_sun_components: ['platform.carrier.link', 'platform.carrier.activate_claim'],
+    shared_sun_handles: ['platform.carrier.link', 'platform.carrier.activate_claim'],
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
     carrier_handoffs: ['org_mode.carrier.handoff'],
@@ -248,6 +258,12 @@ export const profileRestricted: RestrictedEntries = {
     'org_mode.profile.decision': {
       profile_requests: ['state', 'revision'],
       profile_checks: ['suppressed', 'required_lock', 'revision', 'updated_at'],
+    },
+    'platform.carrier.prove_claim': {
+      shared_sun_claims: ['state', 'evidence_digest', 'counter', 'proved_at'],
+    },
+    'platform.carrier.activate_claim': {
+      shared_sun_claims: ['state', 'assignment_id', 'handle_id'],
     },
     'platform.carrier.loss': { shared_sun_media: ['state'] },
     'org_mode.carrier.unlink': { shared_sun_handles: ['ended_at'] },

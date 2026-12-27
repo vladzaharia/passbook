@@ -52,7 +52,19 @@ export async function claim(
   input: ClaimCarrier,
 ) {
   if (session.userId !== input.expectedUserId) throw new ForbiddenError();
-  return claimRegistered(ctx, session, passId, await sha256Hex(input.handoff));
+  const handoffDigest = await sha256Hex(input.handoff);
+  if (input.sharedProof) {
+    const verifier = ctx.env.CARRIER_VERIFIER;
+    if (!verifier?.claim) throw new ForbiddenError();
+    return verifier.claim({
+      holderId: session.userId,
+      sessionHash: session.sessionId,
+      passId,
+      handoffDigest,
+      proof: input.sharedProof,
+    });
+  }
+  return claimRegistered(ctx, session, passId, handoffDigest);
 }
 
 export function guestCardPasses(ctx: ServiceContext, session: SessionAuth) {

@@ -37,6 +37,45 @@ function fixture() {
 }
 
 describe('protected tap ownership', () => {
+  it('uses only the authenticated phone envelope and recovers by operation without a raw tag fallback', async () => {
+    const f = fixture();
+    const sealed = {
+      version: 1 as const,
+      readerId: 'paired',
+      readerGeneration: 1,
+      ephemeral: 'a'.repeat(87),
+      iv: 'x'.repeat(16),
+      ciphertext: 'b'.repeat(24),
+      signature: 'c'.repeat(86),
+    };
+    const capture = vi.fn().mockResolvedValue(sealed);
+    const reserve = vi.fn().mockRejectedValue(new Error('Lost response'));
+    const answer = beginProtectedTap(f.claims, f.api, operation, f.signal.signal, f.ready, {
+      capture,
+      reserve,
+    });
+    expect(f.claims.route(read)).toBe(true);
+    expect(await answer).toEqual(receipt);
+    expect(capture).toHaveBeenCalledWith(intent, expect.anything());
+    expect(reserve).toHaveBeenCalledWith({ intent, sealed }, expect.anything());
+    expect(f.api.reservePresentation).not.toHaveBeenCalled();
+    expect(f.api.presentationStatus).toHaveBeenCalledOnce();
+    expect(f.claims.held()).toBe(false);
+  });
+  it('discards the phone capture when the reader is reset', async () => {
+    const f = fixture();
+    const capture = vi.fn().mockImplementation(() => new Promise(() => {}));
+    const reserve = vi.fn();
+    const answer = beginProtectedTap(f.claims, f.api, operation, f.signal.signal, f.ready, {
+      capture,
+      reserve,
+    });
+    await Promise.resolve();
+    f.claims.reset();
+    await expect(answer).rejects.toThrow('cancelled');
+    expect(reserve).not.toHaveBeenCalled();
+    expect(f.api.reservePresentation).not.toHaveBeenCalled();
+  });
   it('isolates one tag and recovers a lost reply by operation key', async () => {
     const { api, claims, ready, start } = fixture();
     api.reservePresentation.mockRejectedValueOnce(new Error('Lost response'));

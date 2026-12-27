@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { SharedPresentationSchema } from './shared-sun-presentation.ts';
 
 const Token = z.string().regex(/^[a-zA-Z0-9_-]{32,128}$/);
 const Target = {
@@ -24,7 +25,12 @@ export const IssueSchema = z.strictObject({
   kind: z.enum(['bearer', 'loan']),
   expiresAt: TimestampSchema,
 });
-export const ClaimCarrierSchema = z.strictObject({ expectedUserId: IdSchema, handoff: Token });
+export const ClaimCarrierSchema = z.strictObject({
+  expectedUserId: IdSchema,
+  handoff: Token,
+  /** Trusted phone envelope, sealed to the private Test issuer. */
+  sharedProof: SharedPresentationSchema.optional(),
+});
 export const AssignedCarrierSchema = z.strictObject({
   bindingId: IdSchema,
   assignmentId: IdSchema,
@@ -34,6 +40,7 @@ export type Commission = z.infer<typeof CommissionSchema>;
 export type Handoff = z.infer<typeof HandoffSchema>;
 export type Issue = z.infer<typeof IssueSchema>;
 export type ClaimCarrier = z.infer<typeof ClaimCarrierSchema>;
+export type AssignedCarrier = z.infer<typeof AssignedCarrierSchema>;
 
 export const HolderCardSchema = z.strictObject({
   assignmentId: IdSchema,

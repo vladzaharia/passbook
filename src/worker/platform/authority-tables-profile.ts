@@ -26,6 +26,13 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   beneficiary_invites: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_sharing_policies: { org: 'org_id', mode: 'mode' },
   pass_profile_policies: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  shared_sun_claims: {
+    org: null,
+    platform: {
+      rows: true,
+      columns: ['state', 'evidence_digest', 'counter', 'proved_at', 'assignment_id', 'handle_id'],
+    },
+  },
   shared_sun_targets: { org: null, platform: { rows: true, columns: [] } },
   shared_sun_verdicts: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   shared_sun_media: { org: null, platform: { rows: true, columns: ['state'] } },

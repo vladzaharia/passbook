@@ -1,11 +1,93 @@
 import { describe, expect, it } from 'vitest';
-import { first } from '../../platform/db.ts';
+import { SharedPresentationSchema } from '../../../shared/contracts/shared-sun-presentation.ts';
+import { first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { reviewed } from '../scan/profile-checks-fixture.ts';
+import { prove, storedClaim } from './repo-shared-claim.ts';
 import { loseSharedStock } from './shared-sun.ts';
 import { verifyRpc } from './verifier-service.ts';
 import { sharedFixture } from './verify-presentation-test-fixtures.ts';
 
 describe('private shared SUN verifier', () => {
+  it('binds one private phone handover, recovers the exact receipt and allows independent enrollment', async () => {
+    const f = await sharedFixture();
+    await f.register();
+    const pair = await f.paired();
+    await expect(pair.finish({ ...pair.input, expectedUserId: 'different' })).rejects.toMatchObject(
+      { status: 403 },
+    );
+    const taken = await pair.finish();
+    expect(await pair.finish()).toEqual(taken);
+    const { a } = await pair.activate();
+    expect((await a.verify()).state).toBe('reserved');
+    expect(await first(f.db, 'SELECT ctr FROM nfc_tag_sun WHERE tag_id=?', [f.tagId])).toEqual({
+      ctr: 3,
+    });
+    await loseSharedStock(f.ctx, f.admin, f.mediaId);
+    await expect(pair.finish()).rejects.toThrow();
+  });
+  it('recovers an interrupted proof once and fences a suspended credential at redemption', async () => {
+    const f = await sharedFixture();
+    await f.register();
+    const pair = await f.paired();
+    const row = await first<{ pass_id: string }>(
+      f.db,
+      'SELECT pass_id FROM shared_sun_claims WHERE media_id=?',
+      [f.mediaId],
+    );
+    if (!row) throw new Error('Missing Test handover');
+    const staged = await storedClaim(
+      f.db,
+      await sha256Hex(pair.input.handoff),
+      pair.holder.userId,
+      pair.holder.sessionId,
+      row.pass_id,
+    );
+    if (!staged) throw new Error('Missing Test claim');
+    await prove(
+      f.ctx,
+      f.admin,
+      pair.holder,
+      staged,
+      2,
+      await sha256Hex(JSON.stringify(SharedPresentationSchema.parse(pair.input.sharedProof))),
+    );
+    await expect(f.assign()).rejects.toThrow();
+    const { a, b } = await pair.activate();
+    const receipt = await a.verify();
+    await run(f.db, 'UPDATE shared_sun_handles SET ended_at=? WHERE id=?', [
+      f.ctx.clock.now(),
+      (await pair.finish()).bindingId,
+    ]);
+    await expect(pair.finish()).rejects.toThrow();
+    expect(
+      (
+        await a.tenant.preflight(a.tenant.scanner.headers, {
+          ...a.tenant.body,
+          input: { presentation: receipt.presentation },
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      await first(f.db, 'SELECT pass_id FROM shared_sun_active_handles WHERE pass_id=?', [
+        b.tenant.pass.id,
+      ]),
+    ).toEqual({ pass_id: b.tenant.pass.id });
+  });
+  it('refuses a changed handover and leaves expired proof reserved from other holders', async () => {
+    const f = await sharedFixture();
+    await f.register();
+    const pair = await f.paired();
+    const proof = structuredClone(pair.input);
+    proof.sharedProof.intent.actionId = 'check_in';
+    await expect(pair.finish(proof)).rejects.toMatchObject({ status: 403 });
+    expect(await first(f.db, 'SELECT ctr FROM nfc_tag_sun WHERE tag_id=?', [f.tagId])).toEqual({
+      ctr: 1,
+    });
+    f.clock.advance(300000);
+    await expect(pair.finish()).rejects.toMatchObject({ status: 403 });
+    await expect(f.assign()).rejects.toThrow();
+  });
   it('requires an active commissioned target and rejects duplicate or stale registration', async () => {
     const f = await sharedFixture();
     await expect(
