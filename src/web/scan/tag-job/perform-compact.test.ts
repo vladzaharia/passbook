@@ -82,16 +82,19 @@ it('sends the held predecessor once and completes only with its verified success
   const read = await programCompact(tag, image(), f.c.relay);
   f.c.writes.length = 0;
   f.open.mockResolvedValueOnce({ type: 'tag', session: 'session', read });
-  f.startTagJobItem.mockResolvedValueOnce(image(1, 2));
+  const successor = image(1, 2);
+  expect(successor.payload).not.toEqual(read.ndef);
+  f.startTagJobItem.mockResolvedValueOnce(successor);
   expect(await f.run()).toEqual({ type: 'written' });
   expect(f.startTagJobItem).toHaveBeenCalledExactlyOnceWith('job', {
     compact: true,
     idem: 'operation',
     read,
   });
-  expect(f.completeTagWrite.mock.calls[0]?.[1].readback.record.bytes).toBe(
-    image(1, 2).record?.bytes,
-  );
+  expect(f.completeTagWrite.mock.calls[0]?.[1].readback).toMatchObject({
+    ndef: successor.payload,
+    record: { bytes: successor.record?.bytes },
+  });
   expect(f.end).toHaveBeenCalledExactlyOnceWith('session');
 });
 

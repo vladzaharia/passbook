@@ -38,7 +38,13 @@ export function image(
     expiresAt: 100,
     lock: 'none',
     password: null,
-    payload: { type: 'U', value: 'https://passbook.mobile/t/abcdefghijklmnopqrstuv' },
+    payload: {
+      type: 'U',
+      value:
+        serial === 1
+          ? 'https://passbook.mobile/t/abcdefghijklmnopqrstuv'
+          : 'https://passbook.mobile/t/zyxwvutsrqponmlkjihgfe',
+    },
     record: { id: 'a'.repeat(64), bytes: recordToBase64Url(bytes) },
   };
 }

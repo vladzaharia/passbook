@@ -126,8 +126,9 @@ export function planCompact(chip: Chip, data: number[], image: TagWriteStarted, 
   const tlv = compactTlv(chip, prefix, payload.value, bytes, next.entries.length);
   let span = tlv.length;
   if (prior) {
+    // The hold authenticates the old URI before issuing a new one for this write.
     if (
-      prior.uri !== payload.value ||
+      prior.uri === payload.value ||
       prior.record.handle !== next.handle ||
       next.serial !== prior.record.serial + 1 ||
       issuedToMs(next.issued) < recordExpiresMs(prior.record)

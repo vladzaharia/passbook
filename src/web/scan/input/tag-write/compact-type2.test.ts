@@ -74,6 +74,8 @@ describe('a compact successor on the same held tag', () => {
         if (frames[0]?.startsWith('A2')) batches.push(frames);
         return c.relay(frames);
       });
+      expect(next.payload).not.toEqual(read.ndef);
+      expect(result.ndef).toEqual(next.payload);
       expect(result.record).toMatchObject({ state: 'present', bytes: next.record?.bytes });
       expect(c.writes[0]).toBe('A2040300FE00');
       expect(batches.at(-1)).toEqual([c.writes.at(-1)]);
@@ -110,13 +112,29 @@ describe('a compact successor on the same held tag', () => {
       image(1, 3),
       image(1, 2, 182),
       image(1, 2, 183, '0123456789abcdee'),
+      { ...image(1, 2), payload: image().payload },
+      { ...image(1, 2), payload: { type: 'U' as const, value: 'https://passbook.mobile/t/short' } },
       {
         ...image(1, 2),
-        payload: { type: 'U' as const, value: 'https://passbook.mobile/t/abcdefghijklmnopqrstuX' },
+        payload: { type: 'U' as const, value: 'https://example.test/t/abcdefghijklmnopqrstuX' },
       },
       { ...image(1, 2), record: { id: 'id', bytes: 'invalid' } },
     ]) {
       await expect(programCompact(read, next, c.relay)).rejects.toThrow();
+      expect(c.writes).toHaveLength(0);
+    }
+  });
+
+  it('refuses a valid but different predecessor URI or malformed predecessor before writing', async () => {
+    const c = card();
+    const read = await programCompact(tag, image(), c.relay);
+    c.writes.length = 0;
+    for (const value of [
+      'https://passbook.mobile/t/abcdefghijklmnopqrstuX',
+      'https://passbook.mobile/t/short',
+    ]) {
+      const capture = { ...read, ndef: { type: 'U' as const, value } };
+      await expect(programCompact(capture, image(1, 2), c.relay)).rejects.toThrow();
       expect(c.writes).toHaveLength(0);
     }
   });
