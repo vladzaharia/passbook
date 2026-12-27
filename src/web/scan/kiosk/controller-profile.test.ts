@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
+import { ScanApiError } from '../api/scan-api.ts';
 import { createKioskController } from './controller.ts';
 import { CONFIG, T0 } from './fixtures.test-support.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 import { KIOSK_TIMING } from './timing.ts';
 
+const refused = new ScanApiError({
+  status: 409,
+  code: 'PROFILE_REVIEW_REQUIRED',
+  detail: 'Review required',
+});
 const review: ProfilePreflightResult = {
   step: 'review',
   request: {
@@ -32,7 +38,7 @@ function start() {
   const profileCustomer = vi
     .fn<typeof server.api.profileCustomer>()
     .mockResolvedValue({ step: 'stopped' });
-  const scan = vi.fn<typeof server.api.scan>().mockResolvedValue({ screen: 'welcome' });
+  const scan = vi.fn<typeof server.api.scan>().mockRejectedValue(refused);
   const controller = createKioskController({
     clock,
     scannerId: 'lobby',
@@ -44,7 +50,7 @@ function start() {
 }
 
 describe('a private Lobby visit', () => {
-  it('freezes other inputs during preflight and review and never sends the held credential as an act', async () => {
+  it('freezes other inputs during preflight and review and never replays the refused credential', async () => {
     const f = start();
     f.controller.read('private-ticket-code', 'camera');
     f.controller.read('next', 'hid');
@@ -66,7 +72,7 @@ describe('a private Lobby visit', () => {
       view: { screen: 'welcome' },
     });
     expect(f.profilePreflight).toHaveBeenCalledTimes(1);
-    expect(f.scan).not.toHaveBeenCalled();
+    expect(f.scan).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(f.controller.getState())).not.toContain('private-ticket-code');
     expect(f.controller.getState().screen).toMatchObject({ s: 'profile', step: 'review' });
     f.controller.dispatch({
@@ -84,26 +90,26 @@ describe('a private Lobby visit', () => {
 
   it('scans an ordinary ticket with the same operation, but never promotes a refused response', async () => {
     const f = start();
-    f.profilePreflight
-      .mockResolvedValueOnce({ step: 'none' })
-      .mockResolvedValueOnce({ step: 'desk' });
+    f.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+    f.scan.mockResolvedValueOnce({ screen: 'welcome' });
     f.controller.read('card', 'hid');
     await f.clock.advance(0);
+    expect(f.profilePreflight).not.toHaveBeenCalled();
+    expect(f.scan).toHaveBeenCalledWith(
+      { code: 'card', method: 'hid', scanId: '01900000-0000-7000-8000-000000000001' },
+      expect.objectContaining({ retry: false }),
+    );
+    f.controller.read('second', 'hid');
+    await f.clock.advance(0);
+    expect(f.scan).toHaveBeenCalledTimes(2);
     expect(f.profilePreflight).toHaveBeenCalledWith(
       {
-        input: { code: 'card', method: 'wedge' },
+        input: { code: 'second', method: 'wedge' },
         actionId: 'auto',
         idempotencyKey: '01900000-0000-7000-8000-000000000001',
       },
       expect.any(AbortSignal),
     );
-    expect(f.scan).toHaveBeenCalledWith(
-      { code: 'card', method: 'hid', scanId: '01900000-0000-7000-8000-000000000001' },
-      expect.objectContaining({ retry: false }),
-    );
-    f.controller.read('second', 'camera');
-    await f.clock.advance(0);
-    expect(f.scan).toHaveBeenCalledTimes(1);
     expect(f.controller.getState().screen).toMatchObject({
       s: 'view',
       view: { screen: 'see_desk' },
@@ -148,19 +154,38 @@ describe('a private Lobby visit', () => {
         }),
     );
     f.controller.read('first', 'camera');
+    await f.clock.advance(0);
     f.controller.hide();
     f.controller.dispatch({ type: 'open', to: 'lookup', kind: 'email' });
     resolve(review);
     await f.clock.advance(0);
     expect(f.profileCustomer).toHaveBeenCalledExactlyOnceWith('attempt', { operation: 'cancel' });
     expect(f.controller.getState().screen).toMatchObject({ s: 'lookup', value: '' });
-    expect(f.scan).not.toHaveBeenCalled();
+    expect(f.scan).toHaveBeenCalledTimes(1);
+    f.controller.stop();
+  });
+
+  it('never preflights other failures or replays an act after the protected pass disappears', async () => {
+    const f = start();
+    f.scan.mockRejectedValueOnce(
+      new ScanApiError({ status: 409, code: 'SCAN_PASS_CHANGED', detail: 'Changed' }),
+    );
+    f.controller.read('unknown', 'camera');
+    await f.clock.advance(0);
+    expect(f.profilePreflight).not.toHaveBeenCalled();
+    f.profilePreflight.mockResolvedValueOnce({ step: 'none' });
+    f.controller.read('protected', 'hid');
+    await f.clock.advance(0);
+    expect(f.scan).toHaveBeenCalledTimes(2);
+    expect(f.controller.getState().screen).toMatchObject({
+      s: 'view',
+      view: { screen: 'see_desk' },
+    });
     f.controller.stop();
   });
 
   it('clears an unclaimed offer on disconnect before another visitor starts', async () => {
     const f = start();
-    f.profilePreflight.mockResolvedValueOnce({ step: 'none' });
     const view = { screen: 'welcome' as const, receiptOffer: true };
     f.scan.mockResolvedValueOnce(view);
     f.controller.read('pass', 'camera');
@@ -175,7 +200,6 @@ describe('a private Lobby visit', () => {
 
   it('pins a deliberate receipt to the original successful hold and rejects a stale offer', async () => {
     const f = start();
-    f.profilePreflight.mockResolvedValueOnce({ step: 'none' });
     const view = { screen: 'welcome' as const, receiptOffer: true };
     f.scan.mockResolvedValueOnce(view);
     f.controller.read('first', 'camera');
@@ -193,7 +217,7 @@ describe('a private Lobby visit', () => {
     expect(f.controller.getState().screen).toEqual({ s: 'home' });
     f.controller.dispatch({ type: 'receiptOffer', epoch });
     expect(f.controller.getState().screen).toEqual({ s: 'home' });
-    expect(f.profilePreflight).toHaveBeenCalledTimes(1);
+    expect(f.profilePreflight).not.toHaveBeenCalled();
     f.controller.stop();
   });
 });
