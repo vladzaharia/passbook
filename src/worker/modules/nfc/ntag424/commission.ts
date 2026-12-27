@@ -3,7 +3,7 @@ import { parseSunUrl } from '../sun-url.ts';
 import { expectSw, splitResponse } from './apdu.ts';
 import { concat, Ntag424Error, u24 } from './bytes.ts';
 import type { Ev2Session } from './ev2.ts';
-import { sdmFileSettings } from './file-settings.ts';
+import { issuerLocalFileSettings, sdmFileSettings } from './file-settings.ts';
 import { sunTemplate } from './sdm-layout.ts';
 import { checkResponse, getFileSettings, type Sent } from './secure-messaging.ts';
 
@@ -34,6 +34,13 @@ export const issuerContainer = Uint8Array.of(
   0x83,
 );
 
+/** Only the explicitly admitted issuer-local profile changes the proprietary descriptor. */
+export function issuerLocalContainer() {
+  const cc = issuerContainer.slice();
+  cc[21] = 0;
+  return cc;
+}
+
 const invalid = () => new Ntag424Error('NTAG_BAD_RESPONSE', 'The issuer profile did not verify.');
 
 export async function issuerSettings(session: Ev2Session) {
@@ -49,12 +56,13 @@ export async function verifyIssuerSettings(
   replies: Uint8Array[],
   host: string,
   slug: string,
+  localFile = false,
 ) {
   const settings = sdmFileSettings(sunTemplate(host, slug));
   const expected = [
     Uint8Array.of(0, 0, 0, 0xe0, ...u24(32)),
     concat(Uint8Array.of(0), settings.slice(0, 3), u24(256), settings.slice(3)),
-    Uint8Array.of(0, 3, 0x30, 0x23, ...u24(128)),
+    Uint8Array.of(0, ...(localFile ? issuerLocalFileSettings() : [3, 0x30, 0x23]), ...u24(128)),
   ];
   if (sent.length !== expected.length || replies.length !== expected.length) throw invalid();
   for (const [i, value] of expected.entries()) {
@@ -78,9 +86,10 @@ export async function verifyIssuerImage(
   fileKey: Uint8Array,
   ccResponse: Uint8Array,
   ndefResponse: Uint8Array,
+  localFile = false,
 ): Promise<number> {
   const cc = expectSw(splitResponse(ccResponse), 0x9000).data;
-  if (!constantTimeEqual(cc, issuerContainer)) throw invalid();
+  if (!constantTimeEqual(cc, localFile ? issuerLocalContainer() : issuerContainer)) throw invalid();
   const image = expectSw(splitResponse(ndefResponse), 0x9000).data;
   const template = sunTemplate(host, slug);
   if (image.length !== template.file.length) throw invalid();

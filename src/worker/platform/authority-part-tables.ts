@@ -54,6 +54,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'apns_keys',
   'auth_native_flows',
   'carrier_programs',
+  'carrier_issuer_file_trials',
   'carrier_station_evidence',
   'authority_grant_leaks',
   'console_email_grace',
