@@ -111,6 +111,20 @@ export function createNativeRuntime(d: Deps) {
       usbReader: () => usbKeyReader(native?.readers?.readers() ?? []),
     },
     advertiseReaders: d.readers?.advertise,
+    managedShared() {
+      const s = d.session();
+      return (
+        s.principal === 'scanner' &&
+        s.state === 'ready' &&
+        !s.pausedBy &&
+        s.scanner?.mode === 'test' &&
+        s.scanner.deviceRole === 'scan' &&
+        !!s.workspace?.session.id &&
+        !!s.staff &&
+        !s.staff.pinResetRequired &&
+        ['manager', 'desk'].includes(s.staff.role)
+      );
+    },
     shell: {
       crashReports: (reports) => void forward(reports),
     },
