@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import { createKioskController } from './controller.ts';
-import { CONFIG, T0 } from './fixtures.test-support.ts';
+import { CONFIG, privateReview, T0 } from './fixtures.test-support.ts';
 import type { KioskManagerPort, ManagerCase } from './manager-port.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 
@@ -15,6 +15,7 @@ const current: ManagerCase = {
 };
 const tag = { uid: '04aabbccddee01', source: 'webnfc' as const, tech: 'unknown' as const };
 const now = T0 + 60000;
+const attemptId = '01900000-0000-7000-8000-000000000002';
 function setup(enabled = true) {
   const clock = fakeClock(T0);
   const server = fakeKioskServer({});
@@ -58,7 +59,7 @@ function setup(enabled = true) {
     ),
     profilePreflight: vi
       .fn<typeof server.api.profilePreflight>()
-      .mockResolvedValue({ step: 'desk' }),
+      .mockResolvedValue({ step: 'desk', attemptId }),
   };
   const controller = createKioskController({
     api,
@@ -86,7 +87,7 @@ function setup(enabled = true) {
     controller.dispatch({ type: 'managerTap', epoch: controller.getState().epoch, tag });
     await clock.advance(0);
   };
-  return { controller, clock, manager, staffBadge, staffBadgePin, server, open, pin, tap };
+  return { controller, clock, manager, staffBadge, staffBadgePin, server, open, pin, tap, api };
 }
 
 it('requires a new badge and personal PIN before a separate server-proved presentation', async () => {
@@ -104,7 +105,8 @@ it('requires a new badge and personal PIN before a separate server-proved presen
   await f.clock.advance(0);
   expect(f.manager.open).not.toHaveBeenCalled();
   await f.tap();
-  expect(f.manager.open).toHaveBeenCalledWith('opaque', expect.any(AbortSignal));
+  expect(f.manager.open).toHaveBeenCalledWith('opaque', expect.any(AbortSignal), attemptId);
+  expect(JSON.stringify(f.controller.getState())).not.toContain(attemptId);
   expect(f.controller.getState().screen).toMatchObject({ s: 'manager', step: 'choices' });
   const epoch = f.controller.getState().epoch;
   f.controller.dispatch({ type: 'managerAction', epoch, action: 'skip' });
@@ -127,7 +129,70 @@ it('retains only the availability of a private staff review across a help reques
   await f.pin();
   expect(f.controller.getState().screen).toMatchObject({ s: 'manager', step: 'tap' });
   expect(JSON.stringify(f.controller.getState())).not.toContain('guest');
+  expect(JSON.stringify(f.controller.getState())).not.toContain(attemptId);
+  await f.tap();
+  expect(f.manager.open).toHaveBeenCalledWith('opaque', expect.any(AbortSignal), attemptId);
   f.controller.stop();
+});
+
+it('uses the original review only after a direct decline, without showing it on the desk screen', async () => {
+  const f = setup();
+  f.api.profilePreflight.mockResolvedValueOnce(privateReview);
+  f.controller.read('guest', 'camera');
+  await f.clock.advance(0);
+  f.controller.dispatch({
+    type: 'profileFinish',
+    epoch: f.controller.getState().epoch,
+    result: 'desk',
+  });
+  expect(f.controller.getState().screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
+  expect(JSON.stringify(f.controller.getState())).not.toContain('attempt');
+  f.controller.dispatch({ type: 'open', to: 'staff' });
+  f.controller.read('badge', 'hid');
+  await f.clock.advance(0);
+  await f.pin();
+  await f.tap();
+  expect(f.manager.open).toHaveBeenCalledExactlyOnceWith(
+    'opaque',
+    expect.any(AbortSignal),
+    'attempt',
+  );
+  f.controller.stop();
+});
+
+it('does not activate private review for a desk result without a confirmed referral', async () => {
+  const f = setup();
+  f.api.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+  await f.open();
+  expect(f.staffBadge).toHaveBeenCalledWith({ read: { code: 'badge', method: 'wedge' } });
+  await f.pin();
+  expect(f.controller.getState().screen).toMatchObject({ s: 'staff', phase: 'menu' });
+  expect(f.manager.reserve).not.toHaveBeenCalled();
+  f.controller.stop();
+});
+
+it('clears the referral after a hidden page, offline event or a different guest', async () => {
+  for (const end of ['done', 'offline', 'new-guest']) {
+    const f = setup();
+    f.controller.read('first', 'camera');
+    await f.clock.advance(0);
+    expect(JSON.stringify(f.controller.getState())).not.toContain(attemptId);
+    if (end === 'done') f.controller.hide();
+    if (end === 'offline') {
+      f.controller.dispatch({ type: 'net', online: false });
+      f.controller.dispatch({ type: 'net', online: true });
+    }
+    if (end === 'new-guest') {
+      f.api.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+      f.controller.read('other', 'camera');
+      await f.clock.advance(0);
+    }
+    f.controller.dispatch({ type: 'open', to: 'staff' });
+    f.controller.read('badge', 'hid');
+    await f.clock.advance(0);
+    expect(f.staffBadge).toHaveBeenCalledWith({ read: { code: 'badge', method: 'wedge' } });
+    f.controller.stop();
+  }
 });
 
 it('keeps the existing staff flow when the approved bridge is unavailable', async () => {

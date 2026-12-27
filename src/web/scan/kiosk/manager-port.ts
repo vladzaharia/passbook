@@ -10,7 +10,7 @@ type Tap = { tag: TagRead; idempotencyKey: string };
 // Only the opaque reservation may be opened. Nothing here can approve an ordinary guest scan.
 export interface KioskManagerPort {
   reserve(tap: Tap, signal: AbortSignal): Promise<{ reference: string; expiresAt: number }>;
-  open(reference: string, signal: AbortSignal): Promise<ManagerCase>;
+  open(reference: string, signal: AbortSignal, attemptId: string): Promise<ManagerCase>;
   resolve(current: ManagerCase, action: 'reset' | 'skip', signal: AbortSignal): Promise<void>;
   preview(current: ManagerCase, reference: string, signal: AbortSignal): Promise<CardOnlyNotice>;
   save(

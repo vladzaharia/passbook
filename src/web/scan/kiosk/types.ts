@@ -180,7 +180,12 @@ export type KioskEvent = { now: number } & (
   | { type: 'managerSave'; epoch: number; values: CardValues }
   | { type: 'managerOutcome'; epoch: number; outcome: 'matched' | 'mismatch' }
   | { type: 'profileReview'; epoch: number; request: KioskReview }
-  | { type: 'profileFinish'; epoch: number; result: 'cancel' | 'desk' | 'refresh' }
+  | {
+      type: 'profileFinish';
+      epoch: number;
+      result: 'cancel' | 'desk' | 'refresh';
+      attemptId?: string;
+    }
   | { type: 'receiptOffer'; epoch: number }
   | { type: 'tick' }
   | { type: 'touch' }

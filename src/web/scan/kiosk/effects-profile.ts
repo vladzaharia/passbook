@@ -50,6 +50,13 @@ export async function profileScan(fx: Scan, env: EffectEnv) {
       return;
     }
     if (step.step === 'wait') await api.profileCustomer(step.attemptId, { operation: 'cancel' });
+    if (step.step === 'desk' && step.attemptId)
+      return dispatch({
+        type: 'profileFinish',
+        epoch: fx.epoch,
+        result: 'desk',
+        attemptId: step.attemptId,
+      });
     // A mismatched or retired request on this second read may not replay the original act.
     return desk();
   } catch {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 import { ScanApiError } from '../api/scan-api.ts';
 import { createKioskController } from './controller.ts';
-import { CONFIG, T0 } from './fixtures.test-support.ts';
+import { CONFIG, privateReview as review, T0 } from './fixtures.test-support.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 import { KIOSK_TIMING } from './timing.ts';
 
@@ -12,26 +12,6 @@ const refused = new ScanApiError({
   code: 'PROFILE_REVIEW_REQUIRED',
   detail: 'Review required',
 });
-const review: ProfilePreflightResult = {
-  step: 'review',
-  request: {
-    attemptId: 'attempt',
-    termsDigest: 'A'.repeat(43),
-    recipient: 'Arc',
-    audience: 'Front desk',
-    required: true,
-    purpose: 'day_pass_eligibility',
-    askAt: 'first_scan',
-    outputs: ['full_name'],
-    use: 'once',
-    history: 'none',
-    updates: 'reauthorize',
-    durationSeconds: 120,
-    retention: 'Until checkout',
-    expiresAt: T0 + 60000,
-  },
-};
-
 function start() {
   const clock = fakeClock(T0);
   const server = fakeKioskServer({ 'POST /scan': () => ({ screen: 'welcome' }) });

@@ -11,7 +11,7 @@ import { guardKioskApi } from './guard.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
-import { hasReceiptOffer } from './reduce-profile.ts';
+import { hasReceiptOffer, privateReferral } from './reduce-profile.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
 
@@ -38,6 +38,8 @@ export function createKioskController(deps: KioskDeps) {
   let stopped = false;
   let abort = new AbortController();
   let lastScanId: string | null = null;
+  // Never include a private referral in the shared screen, a help message or a heartbeat.
+  let referral: string | undefined;
   let deadline: unknown = null;
   let configLoad: Promise<KioskConfig | null> | null = null;
   /** Counts pause and resume actions: a heartbeat answer older than the latest one is stale. */
@@ -60,6 +62,11 @@ export function createKioskController(deps: KioskDeps) {
     api,
     ...(deps.manager ? { manager: deps.manager } : {}),
     dispatch: (e) => dispatch(e),
+    takeReferral() {
+      const attemptId = referral;
+      referral = undefined;
+      return attemptId;
+    },
     state: () => state,
     signal: () => abort.signal,
     newId,
@@ -115,6 +122,7 @@ export function createKioskController(deps: KioskDeps) {
       const current = state.screen;
       const privateReview =
         !!deps.manager &&
+        !!referral &&
         state.config?.mode === 'test' &&
         state.config.nfcReader.use &&
         state.net.online &&
@@ -135,6 +143,7 @@ export function createKioskController(deps: KioskDeps) {
       abort.abort();
       abort = new AbortController();
     }
+    referral = privateReferral(referral, state, input, step.state.screen);
     state = step.state;
     if (state.screen.s === 'profile') lastScanId = null;
     if (reconnected) offline.kick();
@@ -275,6 +284,7 @@ export function createKioskController(deps: KioskDeps) {
         sc.s === 'staff' ||
         sc.s === 'profile' ||
         (sc.s === 'view' && hasReceiptOffer(sc.view)) ||
+        ((sc.s === 'view' || sc.s === 'help') && sc.protectedReferral) ||
         typed
       )
         dispatch({ type: 'done' });
@@ -288,6 +298,7 @@ export function createKioskController(deps: KioskDeps) {
     for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
     state = initialState(null, clock.now());
     lastScanId = null;
+    referral = undefined;
     abort.abort();
     if (deadline !== null) clock.clearTimeout(deadline);
     loops.clear();

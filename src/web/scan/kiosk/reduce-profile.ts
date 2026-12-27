@@ -1,7 +1,7 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { holdOf, type Step, toHome } from './reduce.ts';
 import { KIOSK_TIMING } from './timing.ts';
-import type { KioskEvent, KioskState } from './types.ts';
+import type { KioskEvent, KioskInput, KioskScreen, KioskState } from './types.ts';
 
 export function hasReceiptOffer(view: KioskView) {
   return (
@@ -34,10 +34,12 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
     };
   }
   if (
-    sc.s === 'view' &&
-    hasReceiptOffer(sc.view) &&
+    ((sc.s === 'view' && hasReceiptOffer(sc.view)) ||
+      ((sc.s === 'view' || sc.s === 'help') && sc.protectedReferral)) &&
     ((event.type === 'net' && !event.online) ||
-      (event.type === 'config' && event.config.configEpoch !== state.config?.configEpoch))
+      (event.type === 'config' &&
+        (event.config.configEpoch !== state.config?.configEpoch ||
+          event.config.mode !== state.config.mode)))
   ) {
     const reset = toHome(state, event.now);
     return {
@@ -111,4 +113,27 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
   }
   if (sc.step === 'checking' && event.type === 'view' && event.source === 'pass') return undefined;
   return keep;
+}
+
+// Carry only the eligible refusal across help and the manager's sign-in, never onto a public screen.
+export function privateReferral(
+  held: string | undefined,
+  before: KioskState,
+  event: KioskInput,
+  next: KioskScreen,
+): string | undefined {
+  if ((next.s === 'view' || next.s === 'help') && next.protectedReferral) {
+    if (
+      event.type === 'profileFinish' &&
+      before.screen.s === 'profile' &&
+      event.epoch === before.epoch &&
+      event.result === 'desk'
+    ) {
+      if (before.screen.step === 'review') return before.screen.request.attemptId;
+      if (before.screen.step === 'checking') return event.attemptId;
+    }
+    return held;
+  }
+  if ((next.s === 'staff' && next.privateReview) || next.s === 'manager') return held;
+  return undefined;
 }

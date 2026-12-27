@@ -46,7 +46,9 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
     if (!proof.reference || proof.expiresAt <= env.state().now)
       throw new Error('Stale presentation.');
     if (!fx.current) {
-      const current = DeskCaseSchema.parse(await manager.open(proof.reference, signal));
+      const attemptId = env.takeReferral();
+      if (!attemptId) throw new Error('Private referral expired.');
+      const current = DeskCaseSchema.parse(await manager.open(proof.reference, signal, attemptId));
       if (!alive()) return await manager.cancel(current);
       if (!current.choices.length || current.expiresAt <= env.state().now) {
         await manager.cancel(current);

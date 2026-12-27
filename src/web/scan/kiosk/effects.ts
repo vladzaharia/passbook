@@ -11,6 +11,7 @@ import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.t
 export interface EffectEnv {
   api: KioskApi;
   manager?: KioskManagerPort;
+  takeReferral(): string | undefined;
   dispatch(e: KioskInput): void;
   state(): KioskState;
   /** Aborted when the screen is wiped (epoch moves) or the kiosk stops: a guest request in flight is cancelled. */
