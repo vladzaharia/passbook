@@ -147,7 +147,7 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
     return {
       transport: 'builtin',
       compact: {
-        open: (signal) => tap('Hold the blank Test tag to the device', signal),
+        open: (signal) => tap('Hold the Test tag to the device', signal),
         async hold(session, hold, expiresAt) {
           const raw = await ask(
             { op: 'tagSessionHold', hold, expiresAt, intent: 'write' },

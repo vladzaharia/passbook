@@ -10,6 +10,7 @@ import { tagsRefusal } from './policy.ts';
 import { issueRecord } from './record-issuer.ts';
 import { creatorLost } from './repo-tag-creator.ts';
 import { isLiveJob, jobExpiresAt, jobRow } from './repo-tag-jobs.ts';
+import { ringTagJob } from './tag-job-ring.ts';
 
 export async function issueForJob(
   ctx: ServiceContext,
@@ -53,6 +54,12 @@ export async function issueForJob(
       },
     },
     job,
+  );
+  // Job creation can reach the scanner before signing. The nudge only asks it to reread current.
+  await ringTagJob(
+    ctx,
+    { orgId: job.orgId, mode: job.mode, scannerId: job.scannerId },
+    { id: job.id, expiresAt: jobExpiresAt(job) },
   );
   return { recordId: image.id };
 }

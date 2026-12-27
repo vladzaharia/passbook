@@ -65,7 +65,20 @@ export function useDeviceKeyJob(o: {
     };
   }, [keying]);
   const handle = useTagJob({
-    api: o.api.tagJobs,
+    api: {
+      ...o.api.tagJobs,
+      async currentTagJob(call) {
+        const result = await o.api.tagJobs.currentTagJob(call);
+        // A Test write can arrive before its signed image. Leave it pending until the issuer rings again.
+        if (
+          o.session.scanner?.mode === 'test' &&
+          result.job?.kind === 'write' &&
+          !result.job.compact
+        )
+          return { job: null };
+        return result;
+      },
+    },
     enabled: isStaffDeviceRole(o.session.scanner?.deviceRole) && keying.shell,
     busy: o.busy,
     bridge: keying.view,

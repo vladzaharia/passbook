@@ -5,7 +5,10 @@ import { keysetFixture } from './keysets-test-fixtures.ts';
 import { catalogFixture } from './record-catalog-test-fixtures.ts';
 import { readyIssue } from './record-issue-test-fixtures.ts';
 import { prepareCompactJob } from './record-write-test-fixtures.ts';
-import { shownTagJob } from './tag-job-device.ts';
+import { currentTagJob, shownTagJob } from './tag-job-device.ts';
+import { ringTagJob } from './tag-job-ring.ts';
+
+vi.mock('./tag-job-ring.ts', () => ({ ringTagJob: vi.fn(async () => 1) }));
 
 async function setup() {
   const f = await keysetFixture();
@@ -35,12 +38,25 @@ it('uses private signing only for the same administrator’s current Test job, r
     (await t.f.call(t.i.admin.headers, 'POST', '/record-catalogs/issue', t.req, 'live')).status,
   ).toBe(403);
   expect(t.sign).not.toHaveBeenCalled();
+  const { job: early } = await currentTagJob(t.ctx, t.actor);
+  expect(early).toMatchObject({ id: t.req.jobId, state: 'pending', kind: 'write' });
+  expect(early?.compact).toBeUndefined();
+  expect(ringTagJob).not.toHaveBeenCalled();
   const response = await t.post();
   expect(response.status).toBe(200);
   expect(response.headers.get('cache-control')).toContain('no-store');
   const result = await response.json<{ recordId: string }>();
   expect(result).toEqual({ recordId: expect.stringMatching(/^[0-9a-f]{64}$/) });
   expect(t.sign).toHaveBeenCalledOnce();
+  expect(ringTagJob).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    { orgId: t.admin.orgId, mode: 'test', scannerId: t.actor.actor.id },
+    { id: t.req.jobId, expiresAt: early?.expiresAt },
+  );
+  expect((await currentTagJob(t.ctx, t.actor)).job).toMatchObject({
+    compact: true,
+    state: 'pending',
+  });
   const job = await shownTagJob(t.ctx, t.actor, t.req.jobId);
   expect(job.compact).toBe(true);
   expect(await (await t.post()).json()).toEqual(result);

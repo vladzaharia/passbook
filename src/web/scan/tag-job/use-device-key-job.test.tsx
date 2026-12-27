@@ -12,9 +12,13 @@ import { ScanStoreContext } from '../machine/use-scan-machine.ts';
 import type { KeyBridge } from './perform-key.ts';
 import { performKeyOn, useDeviceKeyJob } from './use-device-key-job.tsx';
 
-const s = vi.hoisted(() => ({ onOpen: null as null | (() => void) }));
-const connect = ((o: { onOpen(): void }) => {
+const s = vi.hoisted(() => ({
+  onOpen: null as null | (() => void),
+  onNudge: null as null | ((n: unknown) => void),
+}));
+const connect = ((o: { onOpen(): void; onNudge(n: unknown): void }) => {
   s.onOpen = o.onOpen;
+  s.onNudge = o.onNudge;
   return { close: vi.fn() };
 }) as never;
 
@@ -50,16 +54,17 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer'; compact?: bo
   const compact = vi.fn(async () => ({ type: 'aborted' as const }));
   const api = {
     currentTagJob: vi.fn(async () => ({
-      job: over.compact
-        ? {
-            ...KEY_JOB,
-            kind: 'write',
-            compact: true,
-            passTitle: 'Public skating',
-            targetCount: 1,
-            doneCount: 0,
-          }
-        : KEY_JOB,
+      job:
+        over.compact !== undefined
+          ? {
+              ...KEY_JOB,
+              kind: 'write',
+              ...(over.compact ? { compact: true } : {}),
+              passTitle: 'Public skating',
+              targetCount: 1,
+              doneCount: 0,
+            }
+          : KEY_JOB,
     })),
     shownTagJob: vi.fn(async () => undefined),
     abortItem: vi.fn(),
@@ -78,7 +83,13 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer'; compact?: bo
   const base = sessionFixture();
   const session: ScanSession = {
     ...base,
-    scanner: base.scanner ? { ...base.scanner, deviceRole: over.role ?? 'scan' } : null,
+    scanner: base.scanner
+      ? {
+          ...base.scanner,
+          mode: over.compact !== undefined ? 'test' : 'live',
+          deviceRole: over.role ?? 'scan',
+        }
+      : null,
   };
   // The nearest real container: the hook, the capsule builder and the app shell that ScanLoop composes.
   function Host() {
@@ -127,6 +138,32 @@ describe('the device key job, mounted', () => {
     expect(t.api.cancelTagJob).toHaveBeenCalled();
     expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
     expect(screen.getByTestId('scan-capsule').textContent).not.toContain('Keying tags');
+  });
+
+  it('waits for the same Test job to be signed before showing it or requesting a tap', async () => {
+    const state = { compact: false };
+    const t = setup(state);
+    await tick();
+    act(() => s.onOpen?.());
+    await tick();
+    expect(t.api.shownTagJob).not.toHaveBeenCalled();
+    expect(t.api.cancelTagJob).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
+    const nudge = () => s.onNudge?.({ kind: 'tagJob', id: KEY_JOB.id, takeOver: false });
+    act(nudge);
+    await tick();
+    expect(t.api.shownTagJob).not.toHaveBeenCalled();
+    state.compact = true;
+    act(nudge);
+    await tick();
+    act(nudge);
+    await tick();
+    expect(t.api.shownTagJob).toHaveBeenCalledExactlyOnceWith(KEY_JOB.id);
+    expect(t.compact).not.toHaveBeenCalled();
+    expect(t.bridge).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Write or renew' }));
+    await tick();
+    expect(t.compact).toHaveBeenCalledOnce();
   });
 
   it('waits for an explicit Test write before opening the reader', async () => {
