@@ -1,11 +1,13 @@
 import type { SessionAuth } from '../../platform/auth.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
+import type { CardControlAuthority } from '../../platform/authority-card-control.ts';
 import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error, first } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
 import type { Target } from './repo.ts';
+import { writeControl } from './repo-holder-command.ts';
 
 export async function commitCustody(g: Grant) {
   try {
@@ -16,6 +18,7 @@ export async function commitCustody(g: Grant) {
       info?.kind === 'unique' ||
       (info?.kind === 'trigger' &&
         [
+          'card control changed',
           'carrier is not available',
           'carrier evidence mismatch',
           'carrier binding does not match assignment',
@@ -116,6 +119,7 @@ export async function claimRegistered(
   session: SessionAuth,
   passId: string,
   tokenHash: string,
+  replacing?: CardControlAuthority,
 ) {
   const now = ctx.clock.now();
   const guard = personalSessionGuard(session, now, true);
@@ -160,10 +164,16 @@ export async function claimRegistered(
       sessionIdHash: session.sessionId,
       identity,
       carrier,
+      ...(replacing ? { cardControl: replacing } : {}),
     },
-    purpose: 'org_mode.carrier.claim',
+    purpose: replacing ? 'org_mode.carrier.replace' : 'org_mode.carrier.claim',
     target: passId,
-    tables: ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
+    tables: [
+      'carrier_handoffs',
+      'carrier_assignments',
+      'credential_bindings',
+      ...(replacing ? ['carrier_holder_actions'] : []),
+    ],
     checks: [
       rawCheck('actor', guard.sql, guard.params),
       rowIs('test_people', row.profileId, { recovery_epoch: row.recoveryEpoch }),
@@ -188,6 +198,7 @@ export async function claimRegistered(
     },
     ids,
   );
+  if (replacing) writeControl(g, ctx, passId, row.profileId, replacing, now, ids.assignmentId);
   await commitCustody(g);
   return result;
 }

@@ -595,6 +595,7 @@ describe('the corpus: every table with a template column is covered', () => {
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
     shared_sun_verdicts: 'only the scoped scanner grant may issue or redeem the verdict',
     shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
+    carrier_holder_actions: 'an existing registered beneficiary controls one card',
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
     profile_first_uses: 'first committed qualifying action only',

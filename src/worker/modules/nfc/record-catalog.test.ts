@@ -101,6 +101,11 @@ describe('issuer reservations', () => {
       req.subjects[0]?.assignmentId,
     ]);
     await expect(issueRecord(ctx, admin, req, custody)).rejects.toThrow();
+    expect(
+      await first(ctx.env.DB, 'SELECT state,signature FROM tag_record_issues WHERE id=?', [
+        retry.id,
+      ]),
+    ).toEqual({ state: 'revoked', signature: null });
   });
 
   it('rejects a signer response after assignment closure', async () => {

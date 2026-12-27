@@ -34,3 +34,46 @@ export type Commission = z.infer<typeof CommissionSchema>;
 export type Handoff = z.infer<typeof HandoffSchema>;
 export type Issue = z.infer<typeof IssueSchema>;
 export type ClaimCarrier = z.infer<typeof ClaimCarrierSchema>;
+
+export const HolderCardSchema = z.strictObject({
+  assignmentId: IdSchema,
+  bindingId: IdSchema,
+  generation: z.number().int().positive().safe(),
+  tagId: IdSchema,
+  label: z.string().nullable(),
+  hint: z.string().regex(/^[0-9A-F]{4}$/),
+  profile: z.enum(['basic', 'sun']),
+  assignedAt: TimestampSchema,
+  preferred: z.boolean(),
+});
+export const HolderCardsSchema = z.strictObject({
+  ownerGeneration: z.number().int().positive().safe(),
+  beneficiary: z.boolean(),
+  canClaim: z.boolean(),
+  canInvite: z.boolean(),
+  preferenceRevision: z.number().int().nonnegative().safe(),
+  cards: z.array(HolderCardSchema),
+});
+const Selection = {
+  expectedUserId: IdSchema,
+  assignmentId: IdSchema,
+  bindingId: IdSchema,
+  generation: z.number().int().positive().safe(),
+  preferenceRevision: z.number().int().nonnegative().safe(),
+};
+export const CardControlSchema = z.discriminatedUnion('operation', [
+  z.strictObject({ ...Selection, operation: z.enum(['primary', 'lost', 'unbind', 'return']) }),
+  z.strictObject({ ...Selection, operation: z.literal('replace'), handoff: Token }),
+]);
+export type HolderCard = z.infer<typeof HolderCardSchema>;
+export type HolderCards = z.infer<typeof HolderCardsSchema>;
+export type CardControl = z.infer<typeof CardControlSchema>;
+
+export const BeneficiaryCardPassesSchema = z.array(
+  z.strictObject({
+    passId: IdSchema,
+    name: z.string(),
+    organization: z.string(),
+  }),
+);
+export type BeneficiaryCardPasses = z.infer<typeof BeneficiaryCardPassesSchema>;

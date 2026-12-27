@@ -20,6 +20,8 @@ export const profileRestricted: RestrictedEntries = {
     passage_receipts: ['org_mode.scan.passage_deliver', 'org_mode.scan.passage_finish'],
     admission_allocations: ['org_mode.scan.unit_reserve', 'org_mode.scan.unit_close'],
     admission_allocation_receipts: ['org_mode.scan.unit_close'],
+    carrier_holder_actions: ['org_mode.carrier.control', 'org_mode.carrier.replace'],
+    person_card_preferences: [],
     profile_desk_permissions: ['org_mode.scan.profile_desk_permissions'],
     profile_desk_challenges: [
       'org_mode.scan.profile_desk_challenge',
@@ -85,9 +87,21 @@ export const profileRestricted: RestrictedEntries = {
     shared_sun_handles: ['platform.carrier.link', 'org_mode.carrier.unlink'],
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
-    carrier_handoffs: ['org_mode.carrier.handoff', 'org_mode.carrier.claim'],
-    carrier_assignments: ['org_mode.carrier.issue', 'org_mode.carrier.claim'],
-    credential_bindings: ['org_mode.carrier.issue', 'org_mode.carrier.claim'],
+    carrier_handoffs: [
+      'org_mode.carrier.handoff',
+      'org_mode.carrier.claim',
+      'org_mode.carrier.replace',
+    ],
+    carrier_assignments: [
+      'org_mode.carrier.issue',
+      'org_mode.carrier.claim',
+      'org_mode.carrier.replace',
+    ],
+    credential_bindings: [
+      'org_mode.carrier.issue',
+      'org_mode.carrier.claim',
+      'org_mode.carrier.replace',
+    ],
     person_delegations: [
       'org_mode.profile.delegate',
       'org_mode.profile.accept_delegation',
@@ -128,6 +142,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_reset',
       'org_mode.scan.profile_desk_skip',
     ],
+    carrier_holder_actions: ['org_mode.carrier.control', 'org_mode.carrier.replace'],
     profile_desk_challenges: ['org_mode.scan.profile_desk_challenge'],
     profile_desk_proofs: ['org_mode.profile.desk_handoff'],
     profile_desk_cases: ['org_mode.scan.profile_desk_open'],
@@ -156,8 +171,16 @@ export const profileRestricted: RestrictedEntries = {
     carriers: ['org_mode.carrier.commission'],
     carrier_environments: ['org_mode.carrier.commission'],
     carrier_handoffs: ['org_mode.carrier.handoff'],
-    carrier_assignments: ['org_mode.carrier.issue', 'org_mode.carrier.claim'],
-    credential_bindings: ['org_mode.carrier.issue', 'org_mode.carrier.claim'],
+    carrier_assignments: [
+      'org_mode.carrier.issue',
+      'org_mode.carrier.claim',
+      'org_mode.carrier.replace',
+    ],
+    credential_bindings: [
+      'org_mode.carrier.issue',
+      'org_mode.carrier.claim',
+      'org_mode.carrier.replace',
+    ],
     person_delegations: ['org_mode.profile.delegate'],
     test_people: ['org_mode.profile.enroll'],
     credential_subjects: ['org_mode.profile.claim'],
@@ -188,6 +211,7 @@ export const profileRestricted: RestrictedEntries = {
     'org_mode.scan.unit_close': {
       admission_allocations: ['state', 'close_digest', 'closed_at', 'spent'],
     },
+    'org_mode.carrier.replace': { carrier_handoffs: ['used_at'] },
     'org_mode.scan.profile_desk_permissions': {
       profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'revision'],
     },

@@ -40,3 +40,12 @@ export const BeneficiarySchema = z.strictObject({
 export type BeneficiaryInvite = z.infer<typeof BeneficiaryInviteSchema>;
 export type ClaimBeneficiary = z.infer<typeof ClaimBeneficiarySchema>;
 export type EnrollTestProfile = z.infer<typeof EnrollTestProfileSchema>;
+
+export const SeatPreviewInputSchema = z.strictObject({ ...Account, invitation: Token });
+export const SeatPreviewSchema = z.strictObject({
+  passId: IdSchema,
+  ownerGeneration: Generation,
+  beneficiarySlot: Slot,
+  mode: z.literal('test'),
+});
+export type SeatPreview = z.infer<typeof SeatPreviewSchema>;

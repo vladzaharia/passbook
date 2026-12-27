@@ -2,6 +2,7 @@ import type {
   BeneficiaryInvite,
   ClaimBeneficiary,
   EnrollTestProfile,
+  SeatPreview,
 } from '../../../shared/contracts/pass-beneficiaries.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
@@ -14,6 +15,7 @@ import {
   type ClaimTarget,
   commitRelationship,
   enrollTest,
+  invitationTarget,
   issueInvitation,
   nextGeneration,
   openSubject,
@@ -42,6 +44,17 @@ async function profileFor(ctx: ServiceContext, session: SessionAuth, target: Cla
   const profile = await testProfile(ctx.env.DB, target, session.userId);
   if (!profile) throw new ForbiddenError('Enable your Test profile first.');
   return profile;
+}
+
+export async function previewSeat(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  input: { expectedUserId: string; invitation: string },
+): Promise<SeatPreview> {
+  if (input.expectedUserId !== session.userId) throw new ForbiddenError();
+  const target = await invitationTarget(ctx, session, await sha256Hex(input.invitation));
+  if (!target) throw new NotFoundError('Invitation unavailable.');
+  return target;
 }
 
 export async function enrollTestProfile(

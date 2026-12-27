@@ -1,4 +1,5 @@
 import { bindPreselection } from './authority-admission.ts';
+import { bindCardControl } from './authority-card-control.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Principal } from './authority-principal.ts';
 
@@ -29,6 +30,7 @@ export function profileBind(
 ) {
   if (p.kind !== 'profile') return;
   if (verb && !profileUpdateAllowed(verb, table)) throw denied();
+  if (table === 'carrier_holder_actions') return bindCardControl(p, named, verb);
   if (p.admission) return bindPreselection(p, table, named, verb);
   if (p.existingRelationship) {
     const rel = p.existingRelationship;

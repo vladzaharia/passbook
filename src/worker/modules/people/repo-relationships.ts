@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import type { SeatPreview } from '../../../shared/contracts/pass-beneficiaries.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
@@ -53,6 +54,26 @@ export async function beneficiaryTarget(
     ownerGeneration,
     ...(tokenHash && inviteId && slot ? { invitation: { id: inviteId, tokenHash, slot } } : {}),
   };
+}
+
+export async function invitationTarget(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  tokenHash: string,
+) {
+  const guard = personalSessionGuard(session, ctx.clock.now(), true);
+  return first<SeatPreview>(
+    ctx.env.DB,
+    `SELECT p.id AS passId,p.mode,p.owner_generation AS ownerGeneration,i.beneficiary_slot AS beneficiarySlot
+    FROM beneficiary_invites i JOIN passes p ON p.id=i.pass_id AND p.org_id=i.org_id AND p.mode=i.mode
+    JOIN orgs org ON org.id=p.org_id AND org.status='active'
+    WHERE i.token_hash=? AND i.used_at IS NULL AND i.expires_at>? AND p.mode='test'
+      AND p.owner_user_id=i.issuer_user_id AND p.owner_generation=i.owner_generation
+      AND p.status='active' AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined=0
+      AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
+      AND ${guard.sql}`,
+    [tokenHash, ctx.clock.now(), ...guard.params],
+  );
 }
 
 export function testProfile(db: D1Database, target: ClaimTarget, userId: string) {

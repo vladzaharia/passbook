@@ -1,12 +1,12 @@
 import type { Mode } from '../../shared/contracts/common.ts';
 import { STEP_UP_SECONDS } from '../../shared/sign-in.ts';
 import { admissionBeneficiaryProof } from './authority-admission.ts';
+import { type CardControlAuthority, cardControlProof } from './authority-card-control.ts';
 import { AuthorityError } from './authority-error.ts';
 import type { Binds, GrantScope, Principal } from './authority-principal.ts';
 import { relationshipProof } from './authority-profile-relationship.ts';
 
 export { profileBind, profileUpdateAllowed } from './authority-profile-bind.ts';
-
 export interface ProfilePrincipal {
   kind: 'profile';
   userId: string;
@@ -31,6 +31,7 @@ export interface ProfilePrincipal {
   };
   identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
   delegation?: { id: string; relationshipId: string; requestId: string; tokenHash?: string };
+  cardControl?: CardControlAuthority;
   carrier?: {
     id: string;
     handoffId: string;
@@ -43,6 +44,13 @@ export interface ProfilePrincipal {
 }
 
 const TABLES = {
+  'org_mode.carrier.control': ['carrier_holder_actions'],
+  'org_mode.carrier.replace': [
+    'carrier_holder_actions',
+    'carrier_handoffs',
+    'carrier_assignments',
+    'credential_bindings',
+  ],
   'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
   'org_mode.profile.desk_handoff': ['profile_desk_proofs'],
   'org_mode.profile.party': ['admission_preselections'],
@@ -122,7 +130,21 @@ export function assertProfileGrant(
     throw denied();
   if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
     throw denied();
-  if ((input.purpose === 'org_mode.carrier.claim') !== !!p.carrier) throw denied();
+  const replacing = input.purpose === 'org_mode.carrier.replace';
+  if ((input.purpose === 'org_mode.carrier.control' || replacing) !== !!p.cardControl)
+    throw denied();
+  if ((input.purpose === 'org_mode.carrier.claim' || replacing) !== !!p.carrier) throw denied();
+  if (
+    p.cardControl &&
+    (p.mode !== 'test' ||
+      !p.identity ||
+      p.invitation ||
+      p.delegation ||
+      p.admission ||
+      p.existingRelationship ||
+      replacing !== (p.cardControl.operation === 'replace'))
+  )
+    throw denied();
   if (p.carrier && (!p.identity || p.mode !== 'test' || p.invitation)) throw denied();
   if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
   if (input.purpose === 'org_mode.profile.invite' && p.invitation) throw denied();
@@ -150,21 +172,23 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
           AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
           AND person.org_id = pass.org_id AND person.mode = pass.mode)`
     : '1';
-  const proof = p.admission
-    ? admissionBeneficiaryProof(p, b)
-    : p.existingRelationship
-      ? relationshipProof(p, b)
-      : p.carrier
-        ? carrierProof(p, now, b)
-        : p.delegation
-          ? delegationProof(p, now, b)
-          : p.invitation
-            ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+  const proof = p.cardControl
+    ? `(${cardControlProof(p, b)})${p.carrier ? ` AND (${carrierProof(p, now, b)})` : ''}`
+    : p.admission
+      ? admissionBeneficiaryProof(p, b)
+      : p.existingRelationship
+        ? relationshipProof(p, b)
+        : p.carrier
+          ? carrierProof(p, now, b)
+          : p.delegation
+            ? delegationProof(p, now, b)
+            : p.invitation
+              ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
         AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
         AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
         AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
         AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
-            : `pass.owner_user_id = ${b.bind(p.userId)}`;
+              : `pass.owner_user_id = ${b.bind(p.userId)}`;
   return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
         AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
         AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}

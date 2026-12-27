@@ -31,6 +31,7 @@ function metaOf(tag: MyTag): string {
 
 /** The tags that open this pass. A holder reports one lost; only the org restores it. */
 export function TagsCard({ tags, orgName }: { tags: readonly MyTag[]; orgName: string }) {
+  tags = tags.filter((tag) => !tag.managed);
   const client = useQueryClient();
   const [target, setTarget] = useState<MyTag | null>(null);
   const report = useMutation({

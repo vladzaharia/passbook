@@ -19,6 +19,7 @@ interface TagRaw {
   pass_id: string;
   bound_at: number;
   lost_at: number | null;
+  managed?: 1;
 }
 
 const COLUMNS = `t.id, t.label, t.hint, s.assurance AS tier, t.org_id, t.mode, b.scope, b.pass_id, b.bound_at, t.lost_at`;
@@ -65,7 +66,7 @@ export async function tagsByPass(
     ),
     all<TagRaw>(
       db,
-      `SELECT t.id, t.label, t.hint, s.assurance AS tier, t.org_id, t.mode, 'pass' AS scope,
+      `SELECT t.id, t.label, t.hint, s.assurance AS tier, t.org_id, t.mode, 'pass' AS scope, 1 AS managed,
          b.pass_id, a.starts_at AS bound_at, t.lost_at
        FROM credential_bindings b JOIN carrier_assignments a ON a.id = b.assignment_id
        JOIN carriers c ON c.id = a.carrier_id AND c.generation = a.generation AND c.custody_state = 'assigned'
@@ -89,6 +90,7 @@ export async function tagsByPass(
   for (const row of [...active, ...lost, ...registered]) {
     const tag: MyTag = {
       id: row.id,
+      ...(row.managed === 1 ? { managed: true as const } : {}),
       label: row.label,
       tier: row.tier,
       hint: row.hint,

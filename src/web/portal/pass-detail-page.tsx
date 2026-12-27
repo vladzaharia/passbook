@@ -9,6 +9,7 @@ import { PassCardStage } from '../pass-card/index.tsx';
 import { Buddy, detailError, Skeleton } from '../ui/index.ts';
 import { myPassesKey, myPassQuery } from './api.ts';
 import { browserDevice } from './device.ts';
+import { HolderCardsPanel } from './holder-cards.tsx';
 import { HolderPassView } from './holder-pass-view.tsx';
 import { LiveCode } from './live-code.tsx';
 import { PassDetails } from './pass-details.tsx';
@@ -46,6 +47,7 @@ export function Detail({
   panel?: boolean;
 }) {
   const [dip, setDip] = useState(0);
+  const [claimRevision, setClaimRevision] = useState(0);
   const [device] = useState(browserDevice);
   const { authed } = useSession();
   const title = holderPassName(pass, authed?.user);
@@ -106,7 +108,20 @@ export function Detail({
             <TagsCard tags={pass.tags} orgName={pass.orgName} />
           ) : null}
           {state === 'active' && pass.mode === 'test' && authed ? (
-            <ProfileSharing session={authed} passId={pass.id} />
+            <>
+              {authed.amr === 'oidc' ? (
+                <HolderCardsPanel
+                  key={`${authed.user.id}:${pass.id}`}
+                  userId={authed.user.id}
+                  passId={pass.id}
+                  canAdd={pass.channels?.nfc.on !== false}
+                  onClaim={() => setClaimRevision((n) => n + 1)}
+                />
+              ) : null}
+              <div id="test-sharing">
+                <ProfileSharing key={claimRevision} session={authed} passId={pass.id} />
+              </div>
+            </>
           ) : null}
           <PassDetails
             passJson={pass.passJson}

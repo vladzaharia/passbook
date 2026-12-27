@@ -1,4 +1,5 @@
 import type {
+  CardControl,
   ClaimCarrier,
   Commission,
   Handoff,
@@ -11,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { commissionStock, issueAnonymous, saveHandoff } from './repo.ts';
 import { claimRegistered } from './repo-assignment.ts';
+import { beneficiaryPasses, changeCard, holderControl, listHolderCards } from './repo-holder.ts';
 
 function authorize(authority: TenantPassWrite) {
   if (
@@ -51,4 +53,25 @@ export async function claim(
 ) {
   if (session.userId !== input.expectedUserId) throw new ForbiddenError();
   return claimRegistered(ctx, session, passId, await sha256Hex(input.handoff));
+}
+
+export function guestCardPasses(ctx: ServiceContext, session: SessionAuth) {
+  return beneficiaryPasses(ctx, session);
+}
+
+export function cards(ctx: ServiceContext, session: SessionAuth, passId: string) {
+  return listHolderCards(ctx, session, passId);
+}
+export async function controlCard(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  passId: string,
+  input: CardControl,
+) {
+  if (input.expectedUserId !== session.userId) throw new ForbiddenError();
+  const target = await holderControl(ctx, session, passId, input);
+  if (input.operation === 'replace')
+    await claimRegistered(ctx, session, passId, await sha256Hex(input.handoff), target.control);
+  else await changeCard(ctx, session, passId, target);
+  return { ok: true as const };
 }
