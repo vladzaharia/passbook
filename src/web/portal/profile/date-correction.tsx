@@ -70,7 +70,7 @@ export function DateForm({ close, save, remove, correction }: EditProps) {
   return (
     <FormDialog
       open
-      title={initial ? 'Add date of birth' : 'Correct date of birth'}
+      title={initial ? 'Add date of birth' : 'Date correction'}
       onOpenChange={back}
       extra={remove}
       submitLabel={initial ? 'Review date' : 'Request correction'}

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sessionQuery } from '../../lib/session.ts';
@@ -40,12 +40,14 @@ async function mount(
   read: FetchHandler,
   history?: FetchHandler,
   amr: 'oidc' | 'magic_link' = 'oidc',
+  extra: Record<string, FetchHandler> = {},
 ) {
   const user = userEvent.setup();
   const app = await renderApp('/account', {
     amr,
     handlers: {
       [path]: read,
+      ...extra,
       [`${path}/history`]: history ?? (() => json({ items: [] })),
       '/api/v1/me/emails': () => json({ items: [], nextCursor: null }),
       '/api/v1/me/sessions': () => json({ items: [], nextCursor: null }),
@@ -165,5 +167,131 @@ describe('Personal details in Account', () => {
       '/auth/oidc/start?next=/account',
     );
     expect(screen.queryByRole('button', { name: 'Add preferred name' })).toBeNull();
+  });
+});
+describe('Profile contact and dates', () => {
+  it('confirms a first date and requires a correction even after removal', async () => {
+    const writes: unknown[] = [];
+    const { user, show } = await mount(
+      (_, init) => {
+        if (init?.method === 'PATCH') {
+          writes.push(JSON.parse(String(init.body)));
+          return json({ etag: etag('B') });
+        }
+        const active = profile(null);
+        return json({
+          ...active,
+          fields: { ...active.fields, birthDate: writes.length === 1 ? '1999-04-04' : null },
+          verification: { ...active.verification, birthDateLocked: writes.length > 0 },
+        });
+      },
+      undefined,
+      'oidc',
+      { [`${path}/corrections`]: () => json({ request: null }) },
+    );
+    await user.click(show);
+    await user.click(await button('Add date of birth'));
+    fireEvent.change(await screen.findByLabelText('Date of birth'), {
+      target: { value: '1999-04-04' },
+    });
+    await user.click(await button('Review date'));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(writes).toHaveLength(0);
+    expect(confirm).toHaveTextContent('An administrator must verify');
+    await user.click(await button('Set date of birth'));
+    await user.click(await button('Review date of birth'));
+    await user.click(await button('Remove'));
+    await user.click(await button('Remove date of birth'));
+    await user.click(await button('Review date of birth'));
+    expect(await button('Request correction')).toBeInTheDocument();
+    expect(writes).toEqual([{ birthDate: '1999-04-04' }, { birthDate: null }]);
+  });
+  it('submits a private proposal only on demand and withdraws by case', async () => {
+    const active = profile(null);
+    const item = {
+      caseId: 'case-v',
+      state: 'pending',
+      createdAt: 1760000000000,
+      expiresAt: 1760500000000,
+    };
+    const call = vi.fn((_: URL, init?: RequestInit) =>
+      json(init?.method === 'POST' ? item : { request: null }),
+    );
+    const withdraw = vi.fn(() => json({ ...item, state: 'cancelled' }));
+    const { user, show, queryClient } = await mount(
+      () => json({ ...active, verification: { ...active.verification, birthDateLocked: true } }),
+      undefined,
+      'oidc',
+      {
+        [`${path}/corrections`]: call,
+        [`${path}/corrections/case-v/cancel`]: withdraw,
+      },
+    );
+    await user.click(show);
+    const review = await button('Review date of birth');
+    expect(call).not.toHaveBeenCalled();
+    await user.click(review);
+    fireEvent.change(await screen.findByLabelText('Correct date of birth'), {
+      target: { value: '2004-02-29' },
+    });
+    await user.click(await button('Request correction'));
+    await screen.findByText('Pending review');
+    const init = call.mock.calls[1]?.[1];
+    const headers = new Headers(init?.headers);
+    expect(headers.get('if-match')).toBe(etag('A'));
+    expect(headers.get('x-passbook-account')).toBe('u1');
+    expect(headers.get('idempotency-key')).toBeTruthy();
+    expect(JSON.parse(String(init?.body))).toEqual({ birthDate: '2004-02-29' });
+    expect(JSON.stringify(queryClient.getQueriesData({}))).not.toContain('2004-02-29');
+    await user.click(await button('Withdraw request'));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Withdraw request',
+      }),
+    );
+    await waitFor(() => expect(withdraw).toHaveBeenCalledOnce());
+  });
+  it('keeps address slots distinct and rejects a missing country code', async () => {
+    const active = profile(null);
+    const writes: unknown[] = [];
+    const { user, show } = await mount((_, init) => {
+      if (init?.method === 'PATCH') {
+        writes.push(JSON.parse(String(init.body)));
+        return json({ etag: etag('B') });
+      }
+      return json(active);
+    });
+    await user.click(show);
+    await user.click(await button('Add mailing address'));
+    await user.type(await screen.findByLabelText('Street address'), '1 Palm Street');
+    await user.type(screen.getByLabelText('City'), 'Seattle');
+    await user.click(await button('Save address'));
+    expect(await screen.findByText('Enter a two-letter code.')).toBeInTheDocument();
+    expect(writes).toHaveLength(0);
+    await user.type(screen.getByLabelText('Country code'), 'us');
+    await user.click(await button('Save address'));
+    await waitFor(() =>
+      expect(writes).toEqual([
+        { mailingAddress: { line1: '1 Palm Street', city: 'Seattle', country: 'US' } },
+      ]),
+    );
+  });
+  it('offers only verified endpoints', async () => {
+    const active = profile(null);
+    const { user, show } = await mount(() =>
+      json({
+        ...active,
+        verification: { ...active.verification, emailChoices: ['verified@example.test'] },
+      }),
+    );
+    await user.click(show);
+    await user.click(await button('Add contact email'));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.queryByRole('textbox')).toBeNull();
+    await user.click(dialog.getByRole('combobox'));
+    expect(
+      await screen.findByRole('option', { name: 'verified@example.test' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('option')).toHaveLength(1);
   });
 });

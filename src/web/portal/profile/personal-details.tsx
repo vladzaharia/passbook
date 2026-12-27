@@ -46,7 +46,7 @@ function Details({ user }: { user: AuthedSession['user'] }) {
   return (
     <>
       <PortraitDetails userId={user.id} etag={view.etag} refresh={refresh} />
-      <ListRows label="Personal details">
+      <ListRows label="Personal details" className="mt-3 border-t border-border pt-3">
         <ListRow
           title="Preferred name"
           meta={name ?? 'Not set'}
@@ -63,7 +63,7 @@ function Details({ user }: { user: AuthedSession['user'] }) {
         />
       </ListRows>
       {view.preferredNameChangedAt !== null ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className="min-w-0 flex-1 basis-40 text-xs text-fg-muted">
             You · {formatDateTime(view.preferredNameChangedAt)}
           </span>

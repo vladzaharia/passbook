@@ -139,7 +139,7 @@ export function DetailFields({ view, userId, save, refresh, current }: Props) {
   };
   return (
     <>
-      <ListRows label="Profile fields">
+      <ListRows label="Profile fields" className="mt-3 border-t border-border pt-3">
         {(Object.keys(labels) as Detail[]).map((key) => {
           const disabled = key === 'email' && !verification.emailChoices.length && !values[key];
           return (
