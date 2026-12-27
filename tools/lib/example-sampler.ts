@@ -405,6 +405,8 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
       return 'daypass';
     case 'reason':
       return /Apns/.test(ctx.op) ? 'BadDeviceToken' : undefined;
+    case 'profileActionId':
+      return 'check_in';
     case 'actionId':
     case 'defaultActionId':
       return 'admit';

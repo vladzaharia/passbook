@@ -5042,7 +5042,8 @@
         "max": null,
         "reason": "Already scanned today.",
         "holder": "Ada Example",
-        "device": "iPhone 15"
+        "device": "iPhone 15",
+        "profileActionId": "check_in"
       },
       "notes": [
         {
@@ -7574,7 +7575,8 @@
         "max": 2,
         "reason": null,
         "holder": "Ada Example",
-        "device": "iPhone 15"
+        "device": "iPhone 15",
+        "profileActionId": "check_in"
       },
       "expiresAt": 1798790399999
     }
@@ -7747,7 +7749,8 @@
             "max": 2,
             "reason": "Already scanned today.",
             "holder": "Ada Example",
-            "device": "iPhone 15"
+            "device": "iPhone 15",
+            "profileActionId": "check_in"
           },
           "outcome": "granted",
           "level": "low"
@@ -8405,6 +8408,9 @@
   "scan.postScanProfileDeskOpen": {
     "request": {
       "challengeId": "0193a1b2-7c00-7000-8000-2c28ecf74200",
+      "approval": {
+        "overrideId": "0193a1b2-7c00-7000-8000-2b3156be866b"
+      },
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
     },
     "response": {
@@ -9054,6 +9060,70 @@
     "response": {
       "step": "continue",
       "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
+  },
+  "scan.postScanKioskStaffProfilePresentationsIntent": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "actionId": "admit"
+    },
+    "response": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "actionId": "admit",
+      "expiresAt": 1798790399999,
+      "signature": "demo-token-northwind-17baaacb20ae5bca82e89e"
+    }
+  },
+  "scan.postScanKioskStaffProfilePresentations": {
+    "request": {
+      "intent": {
+        "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "actionId": "admit",
+        "expiresAt": 1798790399999,
+        "signature": "demo-token-northwind-627b9d2b12f2a69bb609b2"
+      },
+      "evidence": {
+        "kind": "sun",
+        "tag": {
+          "uid": "04A3B2C1D5E680",
+          "uidRandom": false,
+          "tech": "a",
+          "source": "native"
+        }
+      }
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-378db07a99ad0c4ea88116",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanKioskStaffProfilePresentationsStatus": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-0f5be828fab5a6ff6fa053",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanKioskStaffProfilePresentationsCancel": {
+    "request": {
+      "presentation": "demo-token-northwind-9bf748c5ee683c8905c1dc"
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-9bf748c5ee683c8905c1dc",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanKioskStaffProfileAttemptAction": {
+    "request": {
+      "attemptId": "0193a1b2-7c00-7000-8000-fbe4db95c0c8"
+    },
+    "response": {
+      "actionId": "admit"
     }
   }
 }

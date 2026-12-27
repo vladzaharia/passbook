@@ -4527,6 +4527,7 @@
   "me get /history": [
     "PERSONAL_SESSION_REQUIRED",
     "PROFILE_ACCOUNT_CHANGED",
+    "PROFILE_CHANGED",
     "PROFILE_UNAVAILABLE"
   ],
   "me get /orgs": [
@@ -11078,6 +11079,7 @@
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "BADGE_NOT_ACCEPTED",
+    "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -11823,6 +11825,34 @@
     "SCAN_MODE_LIVE_ONLY",
     "STAFF_NOT_BOUND",
     "STAFF_REQUIRED"
+  ],
+  "scan post /kiosk/staff/profile-attempt/action": [
+    "FORBIDDEN",
+    "KIOSK_ONLY",
+    "PROFILE_DESK_UNAVAILABLE",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /kiosk/staff/profile-presentations/cancel": [
+    "FORBIDDEN",
+    "KIOSK_ONLY",
+    "PRESENTATION_CHANGED",
+    "PROFILE_REVIEW_REQUIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_PASS_CHANGED"
+  ],
+  "scan post /kiosk/staff/profile-presentations/intent": [
+    "FORBIDDEN",
+    "KIOSK_ONLY",
+    "PRESENTATION_CHANGED",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /kiosk/staff/profile-presentations/status": [
+    "FORBIDDEN",
+    "KIOSK_ONLY",
+    "PRESENTATION_CHANGED",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/staff/resume": [
     "FORBIDDEN",

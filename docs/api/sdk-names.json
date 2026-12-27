@@ -5076,5 +5076,35 @@
     "method": "updateSample",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanKioskStaffProfileAttemptAction": {
+    "resource": "terminal.kiosk",
+    "method": "profileAction",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentations": {
+    "resource": "terminal.kiosk",
+    "method": "reserveProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsIntent": {
+    "resource": "terminal.kiosk",
+    "method": "prepareProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsCancel": {
+    "resource": "terminal.kiosk",
+    "method": "cancelProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsStatus": {
+    "resource": "terminal.kiosk",
+    "method": "profileTapStatus",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
   }
 }

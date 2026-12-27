@@ -7479,6 +7479,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "people",
         "scan"
       ]
