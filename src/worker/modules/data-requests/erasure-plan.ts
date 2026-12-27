@@ -94,6 +94,10 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'platform_invitations.email': 'not-holder',
   'platform_invitations.name': 'not-holder',
   'platform_invitations.personal': 'not-holder',
+  'profile_decisions.body_digest': 'erase',
+  'tag_record_issues.body':
+    'kept:opaque issuer aliases and ordered units for signed exposure accounting',
+  'tag_record_issues.signature': 'kept:the public issuer proof for signed exposure accounting',
   'request_log.headers': 'scrub',
   'request_log.request_body': 'scrub',
   'request_log.response_body': 'scrub',

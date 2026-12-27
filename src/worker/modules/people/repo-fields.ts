@@ -3,6 +3,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all, batch, first, stmt } from '../../platform/db.ts';
 import { type ProfileAccess, profileGuard } from './repo-access.ts';
+import { HISTORY_MS } from './repo-retention.ts';
 
 export interface FieldHead {
   fieldId: string;
@@ -177,10 +178,19 @@ export function profileActivityRows(
     db,
     `SELECT v.id, f.field, v.operation, v.created_at AS createdAt
      FROM person_field_versions v JOIN person_fields f ON f.id=v.field_id
-     WHERE v.person_id=? AND ${guard.sql}
+     JOIN retained_person_versions retained ON retained.id=v.id
+     WHERE v.person_id=? AND retained.person_id=? AND (retained.rank=1 OR retained.created_at>?)
+       AND ${guard.sql}
        ${cursor ? 'AND (v.revision,v.id)<(SELECT revision,id FROM person_field_versions WHERE id=? AND person_id=?)' : ''}
      ORDER BY v.revision DESC,v.id DESC LIMIT ?`,
-    [profile.id, ...guard.params, ...(cursor ? [cursor, profile.id] : []), limit + 1],
+    [
+      profile.id,
+      profile.id,
+      now - HISTORY_MS,
+      ...guard.params,
+      ...(cursor ? [cursor, profile.id] : []),
+      limit + 1,
+    ],
   );
 }
 export function historyRows(
@@ -197,9 +207,11 @@ export function historyRows(
       v.operation,v.assurance,v.created_at AS createdAt,v.kek_version AS kekVersion,
       v.iv,v.wrapped_dek AS wrappedDek,v.ciphertext
     FROM person_fields f JOIN person_field_versions v ON v.field_id=f.id
-    WHERE f.person_id=? AND f.field=? AND f.slot='primary' AND ${guard.sql}
-    ORDER BY v.revision DESC LIMIT 12`,
-    [profile.id, field, ...guard.params],
+    JOIN retained_person_versions retained ON retained.id=v.id
+    WHERE f.person_id=? AND f.field=? AND f.slot='primary' AND retained.person_id=?
+      AND (retained.rank=1 OR retained.created_at>?) AND ${guard.sql}
+    ORDER BY v.revision DESC LIMIT 6`,
+    [profile.id, field, profile.id, now - HISTORY_MS, ...guard.params],
   );
 }
 

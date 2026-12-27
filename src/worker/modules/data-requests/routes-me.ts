@@ -11,6 +11,7 @@ import { limitBody } from '../../platform/body-limit.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerProfilePrivacy } from './routes-profile.ts';
 import {
   createMyDataRequest,
   myDataRequestOrgs,
@@ -26,6 +27,7 @@ const sessionId = (c: Context<AppBindings>) =>
 export const myDataRequestRoutes = createRouter();
 guard(myDataRequestRoutes, requireHolderSession);
 myDataRequestRoutes.use('*', limitBody(8 * 1024));
+registerProfilePrivacy(myDataRequestRoutes);
 
 register(
   myDataRequestRoutes,
