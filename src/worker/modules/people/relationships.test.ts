@@ -4,7 +4,7 @@ import { first, run } from '../../platform/db.ts';
 import { createUser } from '../auth/account-claims.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
-import type { PrepareRelationship } from './relationship-types.ts';
+import { prepareRelationshipRequests } from './repo-requests.ts';
 import { enrollTestProfile, inviteBeneficiary, linkBeneficiary } from './service-relationships.ts';
 
 async function fixture(mode: 'live' | 'test' = 'live') {
@@ -31,7 +31,7 @@ async function fixture(mode: 'live' | 'test' = 'live') {
   const guest = await signIn();
   const pass = await kit.pass({ mode, holderEmail: owner.user.primary_email });
   const request = { mode, ownerGeneration: pass.ownerGeneration, expectedUserId: owner.user.id };
-  const prepare: PrepareRelationship = async () => ({ checks: [], write: () => {} });
+  const prepare = prepareRelationshipRequests;
   return { ctx, kit, owner, guest, pass, request, prepare };
 }
 
@@ -96,7 +96,35 @@ describe('private pass beneficiaries', () => {
       expectedUserId: owner.user.id,
       optIn: true,
     });
-    await linkBeneficiary(ctx, owner.session, pass.id, input, prepare);
+    const policyId = ctx.ids.id();
+    await run(
+      ctx.env.DB,
+      `INSERT INTO profile_sharing_policies
+      (org_id,mode,policy_id,version,terms_json,approved_by,approved_at)
+      VALUES (?, 'test', ?, 1, ?, ?, ?)`,
+      [
+        pass.orgId,
+        policyId,
+        JSON.stringify({ policyId, version: 1 }),
+        owner.user.id,
+        ctx.clock.now(),
+      ],
+    );
+    await run(
+      ctx.env.DB,
+      `INSERT INTO pass_profile_policies
+      (id,org_id,mode,pass_id,release_id,policy_id,policy_version,family_id,action,required,ask_at,terms_json,created_at)
+      VALUES (?, ?, 'test', ?, ?, ?, 1, 'member', 'check_in', 1, 'when_added', '{}', ?)`,
+      [ctx.ids.id(), pass.orgId, pass.id, pass.releaseId, policyId, ctx.clock.now()],
+    );
+    const linked = await linkBeneficiary(ctx, owner.session, pass.id, input, prepare);
+    expect(
+      await first(
+        ctx.env.DB,
+        'SELECT relationship_id, state FROM profile_requests WHERE pass_id = ?',
+        [pass.id],
+      ),
+    ).toEqual({ relationship_id: linked.relationshipId, state: 'pending' });
     const row = await first(
       ctx.env.DB,
       `SELECT l.person_id, t.user_id, t.recovery_epoch
@@ -108,7 +136,7 @@ describe('private pass beneficiaries', () => {
 
   it('rolls back a claim when the account changes after the first read', async () => {
     const { ctx, owner, pass, request } = await fixture();
-    const prepare: PrepareRelationship = async () => {
+    const prepare = async () => {
       await run(ctx.env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [owner.user.id]);
       await run(ctx.env.DB, "UPDATE users SET status = 'active' WHERE id = ?", [owner.user.id]);
       return { checks: [], write: () => {} };

@@ -37,6 +37,7 @@ import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
 import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
 import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
+import { profilePassRoutes } from './modules/me/routes-profile-passes.ts';
 import { profileRoutes } from './modules/me/routes-profile.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
@@ -54,6 +55,7 @@ import { orgEntitlementsRoutes } from './modules/orgs/routes-entitlements.ts';
 import { orgRolesRoutes } from './modules/orgs/routes-roles.ts';
 import { passesRoutes } from './modules/passes/routes.ts';
 import { passImportRoutes } from './modules/passes/routes-import.ts';
+import { prepareRelationshipRequests } from './modules/people/repo-requests.ts';
 import { printDesignsRoutes } from './modules/print-designs/routes.ts';
 import { quadCodesRoutes } from './modules/quad-codes/routes.ts';
 import { practiceRoutes } from './modules/rehearsal/routes.ts';
@@ -114,6 +116,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
+    ['/api/v1/me/profile/passes', profilePassRoutes(prepareRelationshipRequests)],
     ['/api/v1/me/profile', profileRoutes],
     ['/api/v1/me', meRoutes],
     ['/api/v1/practice', practiceRoutes],
