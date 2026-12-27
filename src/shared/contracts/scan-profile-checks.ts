@@ -56,7 +56,7 @@ export const ProfileReviewSchema = z.strictObject({
 export const ProfilePreflightResultSchema = z.discriminatedUnion('step', [
   z.strictObject({ step: z.literal('none') }),
   z.strictObject({ step: z.literal('retap') }),
-  z.strictObject({ step: z.literal('desk') }),
+  z.strictObject({ step: z.literal('desk'), attemptId: IdSchema.optional() }),
   z.strictObject({ step: z.literal('review'), request: ProfileReviewSchema }),
   z.strictObject({ step: z.literal('wait'), attemptId: IdSchema }),
   z.strictObject({ step: z.literal('continue'), continuation: IdSchema }),
