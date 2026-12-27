@@ -15,6 +15,7 @@ import { MyRequestsCard } from './privacy/my-requests-card.tsx';
 import { AdmissionDetails } from './profile/admission-details.tsx';
 import { PersonalDetails } from './profile/personal-details.tsx';
 import { AccountSharing } from './sharing/account-sharing.tsx';
+import { VisitSharing } from './sharing/visit-sharing.tsx';
 import './portal.css';
 
 export interface AccountPageProps {
@@ -60,6 +61,9 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
     <>
       <PageHeader title="Account" />
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+        {authed?.amr === 'oidc' ? (
+          <VisitSharing key={authed.user.id} userId={authed.user.id} />
+        ) : null}
         <div className="min-w-0 lg:col-span-2">
           <AccessSection />
         </div>
