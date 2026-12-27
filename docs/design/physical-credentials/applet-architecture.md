@@ -1,12 +1,14 @@
 # Java Card packages and ownership
 
-**Decision.** Develop one presentation application with bounded audience slots. Include admission counters where exclusive ticket state is needed. The [public programmable candidate](public-supply.md) has one PassBook CAP, one instance and one supplementary Security Domain. Its [158 KiB budget](java-card.md) covers eight audiences, sixteen offline rights and two service journals. Use the service with TrueTags independently of the Java Card qualification effort.
+**[On hold](hardware-hold.md).** Basic and TrueTags need no PassBook applet. A future Java Card study would compare one bounded presentation application with separate packages only where independent authority or certification warrants the extra capacity. Applet development, acquisition and installation are outside the active scope.
 
-Keep monetary debit in a separate purse package and domain, enabled only on a larger qualified build for an audited program. A partner scheme may require a licensed purse, PIV, FIDO2 or transit implementation. Keep those on independent products unless rights, isolation, memory and certification are proven for the combined load. No private application, shared vendor library or delegated installation service is required for presentation.
+**Reference design.** One PassBook CAP, one instance and one supplementary Security Domain would provide audience slots and admission counters for exclusive ticket state. The [158 KiB budget](java-card.md) covers eight audiences, sixteen offline rights and two service journals. The [public listing](public-supply.md) does not establish that this configuration is installed or qualified.
+
+Monetary debit would require a separate purse package and domain, enabled only on a larger qualified build for an audited program. A partner scheme may require a licensed purse, PIV, FIDO2 or transit implementation. Keep those on independent products unless rights, isolation, memory and certification are proven for the combined load. No private application, shared vendor library or delegated installation service is required for presentation.
 
 ## Isolation choices
 
-| Option | Value | Failure mode and cost | Decision |
+| Option | Value | Failure mode and cost | Design choice if reopened |
 | --- | --- | --- | --- |
 | One general application for everything | Small directory and one selection | A parsing defect, upgrade or deletion affects every key and every purse. Unrelated certifications and release schedules become coupled. | Reject. Keep common presentation and service rights together only. |
 | Multiple instances of one package | Shares code. Instance-specific state and selectable names. | Instances in the same package share a Java Card context. Extra AIDs reveal relationships and require reader changes. No independent code upgrade. | Use only for products sharing an owner and risk domain. |
@@ -20,7 +22,7 @@ Keep monetary debit in a separate purse package and domain, enabled only on a la
 
 ## Proposed contents and AID registry
 
-The values below are hexadecimal **private laboratory identifiers**. The issuer must obtain an appropriate registered identifier and allocate unique proprietary extensions before public deployment. Apply the same registry to reader allow-lists, mobile declarations, issuance manifests and revocation policy. Use full-name matching on logical channel 0 and deny partial-name, default and multiselected access. [Oracle's AID description](https://www.oracle.com/java/technologies/java-card/javacard-applet.html) explains the provider identifier and extension.
+The values below are hexadecimal **private laboratory identifiers**. Any future public deployment would require an appropriate registered identifier and unique proprietary extensions. Apply the same registry to reader allow-lists, mobile declarations, issuance manifests and revocation policy. Use full-name matching on logical channel 0 and deny partial-name, default and multiselected access. [Oracle's AID description](https://www.oracle.com/java/technologies/java-card/javacard-applet.html) explains the provider identifier and extension.
 
 | Package and CAP | Lab package / module / instance AID | Domain and owner | Responsibilities |
 | --- | --- | --- | --- |
@@ -39,7 +41,7 @@ The issuer Security Domain (ISD) and registry stay with the physical card issuer
 - A partner requiring independent executable logic receives an independently reviewed load file, package, SSD, allowed privileges and storage quota. Use GlobalPlatform Delegated Management only on a proven configuration with issuer tokens, receipts and scoped removal. Exclude the ability to reset the card, manage unrelated content, use another application's interfaces or change default selection. Native DESFire delegation is a different mechanism.
 - If an organization requires isolation even from the carrier issuer, offer its own independently controlled product or an external operator credential. A common card with an ultimate manager cannot guarantee that property.
 
-## Management lifecycle
+## Conditional management lifecycle
 
 [Oracle's public development tools](https://www.oracle.com/java/technologies/javacard-downloads.html) target Classic 3.0.5 among other versions. Check the [tool licence](https://docs.oracle.com/en/java/javacard/3.2/jcliu/java-card-development-kit-licensing-information-user-manual.pdf), GP library, export files and each distributed component separately from the right to issue cards. If a required export, installation token or key is available only through a private agreement, exclude that build from the public program.
 

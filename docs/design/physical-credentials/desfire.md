@@ -1,8 +1,10 @@
 # Standalone MIFARE DESFire
 
-**Decision.** Qualify a genuine Type A DESFire EV3 **8K** PICC, AES-only applications, protected random identifier mode and an issuer-controlled management path. Use 16K only for a larger measured requirement with confirmed supply. Prefer native applications for existing DESFire estates, lockers, transit products and managed terminals. The card works without Java Card. It can protect data, authenticate a reader and maintain transaction state. It cannot execute a custom eligibility engine, show consent, authenticate a human, sign arbitrary documents or synchronize a ledger by itself.
+**[On hold](hardware-hold.md).** A separate review would have to establish a need for native reader interoperability or protected local state beyond the [active tag options](public-supply.md). No application provisioning or purchase is planned.
 
-[ABC RFID ABC004035](https://www.abcrfid.com/product/13-56mhz-mifare-desfire-ev3-8k-blank-smart-rfid-nfc-card/) and [Shop NFC 471-1171](https://shopnfc.com/en/nfc-cards/471-1171-nfc-cards-nxp-mifare-desfire-ev3.html) are the 8K sample sources. The [16K variant](https://shopnfc.com/en/nfc-cards/471-1172-nfc-cards-nxp-mifare-desfire-ev3.html) was out of stock on 26 December 2026. Verify blank PICC control, rights to personalize and distribute, genuine memory and independent key rotation on the lot. The [ordinary membership service](public-supply.md) has no DESFire dependency.
+**Reference layout.** The comparison assumes a genuine Type A DESFire EV3 **8K** PICC, AES-only applications, protected random identifier mode and an issuer-controlled management path. A 16K variant would require a larger measured need and confirmed supply. Likely applications for comparison include existing DESFire estates, lockers, transit products and managed terminals. The card works without Java Card. It can protect data, authenticate a reader and maintain transaction state. It cannot execute a custom eligibility engine, show consent, authenticate a human, sign arbitrary documents or synchronize a ledger by itself.
+
+[ABC RFID ABC004035](https://www.abcrfid.com/product/13-56mhz-mifare-desfire-ev3-8k-blank-smart-rfid-nfc-card/) and [Shop NFC 471-1171](https://shopnfc.com/en/nfc-cards/471-1171-nfc-cards-nxp-mifare-desfire-ev3.html) listed 8K blanks. The [16K variant](https://shopnfc.com/en/nfc-cards/471-1172-nfc-cards-nxp-mifare-desfire-ev3.html) was out of stock on 26 December 2026. Unverified lot requirements include blank PICC control, rights to personalize and distribute, genuine memory and independent key rotation.
 
 ## Established capabilities
 
@@ -83,7 +85,7 @@ The native anti-tear mechanism protects participating files within the documente
 
 ## Space, management and end of life
 
-These byte budgets are planning estimates. Obtain an actual free-space report before provisioning. Allow 512 per application for metadata and key sets, 16 for the seed, reserve twice the backup payload, and reserve 512 globally. A read-only application costs `656 + 96N`. A mutable one adds 64 for backed 04, 1,024 for a conservative double allowance for 05 and 128 for Value/TMAC internals. Total `1,872 + 96N` excluding 06. Optional 06 adds a budgeted 256. The vendor can allocate space differently.
+These byte budgets are planning estimates. Any future provisioning would require a measured free-space report. Allow 512 per application for metadata and key sets, 16 for the seed, reserve twice the backup payload, and reserve 512 globally. A read-only application costs `656 + 96N`. A mutable one adds 64 for backed 04, 1,024 for a conservative double allowance for 05 and 128 for Value/TMAC internals. Total `1,872 + 96N` excluding 06. Optional 06 adds a budgeted 256. The vendor can allocate space differently.
 
 | Load | Calculation including global reserve | Decision |
 | --- | --- | --- |
