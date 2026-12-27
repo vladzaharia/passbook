@@ -4,6 +4,7 @@ import {
   CorrectionReviewSchema,
   type ReviewSubject,
 } from '@/shared/contracts/person-corrections.ts';
+import { BirthDateSchema } from '@/shared/contracts/person-details.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { Button, CheckboxField, FormField, Input, Select } from '@/web/ui/index.ts';
 import { Capture } from './capture.tsx';
@@ -73,9 +74,10 @@ export function ReviewForm({
           />
         )}
       </FormField>
-      {source === 'government_id' &&
+      {(source === 'government_id' || source === 'passport') &&
         (camera ? (
           <Capture
+            {...(source === 'passport' ? { printed: date } : {})}
             onClose={() => setCamera(false)}
             onDate={(value) => {
               changeDate(value, true);
@@ -85,18 +87,29 @@ export function ReviewForm({
         ) : (
           <Button
             variant="outline"
+            disabled={source === 'passport' && !BirthDateSchema.safeParse(date).success}
             onClick={() => {
-              changeDate('');
+              changeDate(source === 'passport' ? date : '');
               setCamera(true);
             }}
           >
-            Scan Nebraska ID with consent
+            {source === 'passport'
+              ? 'Check US passport with consent'
+              : 'Scan Nebraska ID with consent'}
           </Button>
         ))}
       {!camera && (
         <>
           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-            <FormField label={candidate ? 'Scanned birth date' : 'Birth date'}>
+            <FormField
+              label={
+                candidate
+                  ? source === 'passport'
+                    ? 'Matched printed birth date'
+                    : 'Scanned birth date'
+                  : 'Birth date'
+              }
+            >
               {(props) => (
                 <Input
                   {...props}

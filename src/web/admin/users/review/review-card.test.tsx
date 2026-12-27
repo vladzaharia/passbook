@@ -64,6 +64,25 @@ describe('private identity review', () => {
     expect(await screen.findByText('Correction approved')).toBeTruthy();
   });
 
+  it('requires a printed full date before assisted passport capture and clears the checks', async () => {
+    const { user, post } = panel();
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.click(await screen.findByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: 'Passport' }));
+    const scan = screen.getByRole('button', { name: 'Check US passport with consent' });
+    expect(scan).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: '2000-02-29' } });
+    expect(scan).toBeEnabled();
+    await user.click(screen.getByLabelText('I matched the holder to this account'));
+    await user.click(screen.getByLabelText('I checked the original and its printed date'));
+    await user.click(scan);
+    await user.click(screen.getByRole('button', { name: 'Close camera' }));
+    expect(screen.getByLabelText('Birth date')).toHaveValue('2000-02-29');
+    expect(screen.getByLabelText('I matched the holder to this account')).not.toBeChecked();
+    expect(screen.getByLabelText('I checked the original and its printed date')).not.toBeChecked();
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it('clears in-progress evidence on page hide and ignores a late response', async () => {
     const { get, user } = panel();
     await user.click(screen.getByRole('button', { name: 'Open' }));

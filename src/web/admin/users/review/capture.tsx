@@ -1,14 +1,27 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/web/ui/index.ts';
 
-function frame(video: HTMLVideoElement) {
+function frame(video: HTMLVideoElement, passport = false) {
   const canvas = document.createElement('canvas');
   canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+  canvas.height = passport ? Math.round(video.videoHeight / 3) : video.videoHeight;
   try {
     const context = canvas.getContext('2d');
     if (!context || canvas.width * canvas.height > 12_000_000) return null;
-    context.drawImage(video, 0, 0);
+    if (passport) {
+      const top = Math.round((video.videoHeight - canvas.height) / 2);
+      context.drawImage(
+        video,
+        0,
+        top,
+        canvas.width,
+        canvas.height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+    } else context.drawImage(video, 0, 0);
     return context.getImageData(0, 0, canvas.width, canvas.height);
   } finally {
     canvas.width = 0;
@@ -19,17 +32,25 @@ function frame(video: HTMLVideoElement) {
 export function Capture({
   onDate,
   onClose,
+  printed,
 }: {
   onDate: (date: string) => void;
   onClose: () => void;
+  printed?: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const worker = useRef<Worker | null>(null);
+  const waiting = useRef<{ first: ImageData; id: number } | null>(null);
   const [stage, setStage] = useState<'starting' | 'ready' | 'reading' | 'failed'>('starting');
 
   const stop = useCallback(() => {
     const preview = video.current;
-    if (preview?.srcObject instanceof MediaStream) {
+    if (waiting.current) {
+      preview?.cancelVideoFrameCallback(waiting.current.id);
+      waiting.current.first.data.fill(0);
+      waiting.current = null;
+    }
+    if (typeof MediaStream !== 'undefined' && preview?.srcObject instanceof MediaStream) {
       for (const track of preview.srcObject.getTracks()) track.stop();
       preview.srcObject = null;
     }
@@ -66,6 +87,39 @@ export function Capture({
     };
   }, [stop]);
 
+  function decode(first: ImageData, second?: ImageData) {
+    const failed = () => {
+      stop();
+      setStage('failed');
+    };
+    try {
+      stop();
+      setStage('reading');
+      const decoder = printed
+        ? new Worker(new URL('./passport.worker.ts', import.meta.url), { type: 'module' })
+        : new Worker(new URL('./decode.worker.ts', import.meta.url), { type: 'module' });
+      worker.current = decoder;
+      decoder.onerror = failed;
+      decoder.onmessageerror = failed;
+      decoder.onmessage = ({ data }: MessageEvent<string | null>) => {
+        if (worker.current !== decoder) return;
+        stop();
+        if (data && (!printed || data === printed)) onDate(data);
+        else failed();
+      };
+      if (second && printed)
+        decoder.postMessage({ frames: [first, second], printed }, [
+          first.data.buffer,
+          second.data.buffer,
+        ]);
+      else decoder.postMessage(first, [first.data.buffer]);
+    } catch {
+      first.data.fill(0);
+      second?.data.fill(0);
+      failed();
+    }
+  }
+
   function read() {
     const preview = video.current;
     if (!preview || stage !== 'ready') return;
@@ -73,43 +127,59 @@ export function Capture({
       stop();
       setStage('failed');
     };
+    let image: ImageData | null = null;
     try {
-      const image = frame(preview);
-      stop();
+      image = frame(preview, Boolean(printed));
       if (!image) return failed();
+      if (!printed) return decode(image);
+      if (!preview.requestVideoFrameCallback) {
+        image.data.fill(0);
+        return failed();
+      }
       setStage('reading');
-      const decoder = new Worker(new URL('./decode.worker.ts', import.meta.url), {
-        type: 'module',
-      });
-      worker.current = decoder;
-      decoder.onerror = failed;
-      decoder.onmessageerror = failed;
-      decoder.onmessage = ({ data }: MessageEvent<string | null>) => {
-        if (worker.current !== decoder) return;
-        stop();
-        if (data) onDate(data);
-        else failed();
+      waiting.current = {
+        first: image,
+        id: preview.requestVideoFrameCallback(() => {
+          if (!waiting.current) return;
+          try {
+            const second = frame(preview, true);
+            if (!second) return failed();
+            const waitingFirst = waiting.current.first;
+            waiting.current = null;
+            decode(waitingFirst, second);
+          } catch {
+            failed();
+          }
+        }),
       };
-      decoder.postMessage(image, [image.data.buffer]);
     } catch {
+      image?.data.fill(0);
       failed();
     }
   }
 
   return (
     <div className="grid gap-2">
-      <video
-        ref={video}
-        className="aspect-video w-full rounded-md bg-black object-contain"
-        playsInline
-        muted
-        hidden={stage === 'failed'}
-      />
+      <div className="relative">
+        <video
+          ref={video}
+          className="aspect-video w-full rounded-md bg-black object-contain"
+          playsInline
+          muted
+          hidden={stage === 'failed'}
+        />
+        {printed && stage === 'ready' && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-1/3 h-1/3 rounded-sm border-2 border-white"
+          />
+        )}
+      </div>
       {stage === 'failed' && <span role="alert">Enter the printed date manually.</span>}
       <div className="flex flex-wrap gap-2">
         {stage !== 'failed' && (
           <Button onClick={read} disabled={stage !== 'ready'} loading={stage === 'reading'}>
-            Read date
+            {printed ? 'Check passport lines' : 'Read date'}
           </Button>
         )}
         <Button variant="outline" onClick={onClose}>
