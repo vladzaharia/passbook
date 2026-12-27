@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
-import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
+import { macKeyVersion } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import { authorizeDeskHandoff, previewDeskHandoff } from '../people/desk-proof.ts';
 import { fixture } from './profile-checks-test-fixtures.ts';
+import { hashBadgePin } from './staff-pin-hash.ts';
+import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 it.each(['current', 'revoked'] as const)(
@@ -23,6 +25,49 @@ it.each(['current', 'revoked'] as const)(
       "INSERT INTO settings (scope,key,value,updated_at) VALUES (?, 'scan.badges.enabled', 'true', 1)",
       [`org:${f.pass.orgId}`],
     );
+    const other = await f.device();
+    const manager = await first<{ id: string }>(
+      f.db,
+      'SELECT staff_id AS id FROM scanners WHERE id=?',
+      [other.id],
+    );
+    if (!manager) throw new Error('Missing responding manager');
+    const now = f.ctx.clock.now();
+    const keyset = await sunKeyset(f.kit, f.pass.orgId, { mode: 'test' });
+    const pin = '937254';
+    const badgeRead = async (staffId: string, uid: string) => {
+      const badge = await f.kit.scanPass(f.tpl, {}, { mode: 'test' });
+      const { bindingId } = await enrolledSunTag(f.kit, keyset, uid, badge, 1);
+      const badgeId = f.ctx.ids.id();
+      const version = macKeyVersion(f.kit.env);
+      await run(
+        f.db,
+        'UPDATE scan_staff SET badge_pin_hash=?,badge_pin_set_at=?,badge_pin_mac_version=? WHERE id=?',
+        [await hashBadgePin(f.kit.env, staffId, pin, version), now, version, staffId],
+      );
+      await run(
+        f.db,
+        "INSERT INTO scan_staff_badges(id,org_id,mode,staff_id,pass_id,created_at) VALUES (?,?,'test',?,?,?)",
+        [badgeId, f.pass.orgId, staffId, badge.id, now + 1],
+      );
+      await run(
+        f.db,
+        "INSERT INTO scan_staff_badge_tags(badge_id,binding_id,org_id,mode,created_at) VALUES (?,?,?,'test',?)",
+        [badgeId, bindingId, f.pass.orgId, now + 1],
+      );
+      return { read: { method: 'nfc', tag: await sunTap(keyset, uid, 2) } };
+    };
+    await run(
+      f.db,
+      "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
+      [f.pass.orgId, manager.id],
+    );
+
+    const ownBadge = await badgeRead(requester.staff_id, '04AABBCCDDEE11');
+    const read = await badgeRead(manager.id, '04AABBCCDDEE22');
+    expect(
+      (await f.kit.post(other.headers, '/staff', { staffId: manager.id, pin: '467259' })).status,
+    ).toBe(200);
     expect(
       (
         await f.kit.post(f.scanner.headers, '/staff', {
@@ -36,6 +81,7 @@ it.each(['current', 'revoked'] as const)(
       "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
       [f.pass.orgId, requester.staff_id],
     );
+    f.kit.clock.advance(1000);
     const step = ProfilePreflightResultSchema.parse(await (await f.preflight()).json());
     if (step.step !== 'review') throw new Error('Expected review');
     await f.decide('decline');
@@ -45,60 +91,63 @@ it.each(['current', 'revoked'] as const)(
     });
     expect(opened.status, await opened.clone().text()).toBe(200);
     const { challenge: overrideId } = (await opened.json()) as { challenge: string };
-    // Fixture a completed badge-and-personal-PIN grant; badge verification has separate tests.
-    const manager = await makeScanStaff(f.kit.fx, {
-      orgId: f.pass.orgId,
-      role: 'manager',
-      pin: '937254',
+    const call = await f.kit.post(f.scanner.headers, '/help', {
+      kind: 'help',
+      topic: 'scanner_help',
+      idempotencyKey: key(),
     });
-    const badge = await f.kit.scanPass(f.tpl, {}, { mode: 'test' });
-    const badgeId = f.ctx.ids.id();
-    const now = f.ctx.clock.now();
-    await run(
-      f.db,
-      "INSERT INTO scan_staff_badges(id,org_id,mode,staff_id,pass_id,created_at) VALUES (?,?,'test',?,?,?)",
-      [badgeId, f.pass.orgId, manager.id, badge.id, now],
-    );
-    await run(
-      f.db,
-      "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
-      [f.pass.orgId, manager.id],
-    );
-    const facts = await first<{
-      auth_epoch: number;
-      config_revision: number;
-      credential_generation: number;
-      lifecycle_generation: number;
-    }>(
-      f.db,
-      'SELECT s.auth_epoch,o.config_revision,p.credential_generation,p.lifecycle_generation FROM scan_staff s JOIN orgs o ON o.id=s.org_id JOIN passes p ON p.id=? WHERE s.id=?',
-      [badge.id, manager.id],
-    );
-    if (!facts) throw new Error('Missing manager facts');
-    await run(
-      f.db,
-      `UPDATE scan_overrides SET state='granted',approver_staff_id=?,approver_badge_id=?,approver_auth_epoch=?,
-    approver_pass_id=?,approver_credential_gen=?,approver_lifecycle_gen=?,factor='rolling',pin_kind='personal',decided_level='high',
-    config_revision=?,granted_at=?,grant_expires_at=? WHERE id=?`,
-      [
-        manager.id,
-        badgeId,
-        facts.auth_epoch,
-        badge.id,
-        facts.credential_generation,
-        facts.lifecycle_generation,
-        facts.config_revision,
-        now,
-        now + 60_000,
-        overrideId,
-      ],
-    );
-    const handoff = await f.kit.post(f.scanner.headers, '/profile-desk/challenge', {
+    expect(call.status, await call.clone().text()).toBe(200);
+    const { request } = (await call.json()) as { request: { id: string; version: number } };
+    const claimed = await f.kit.post(other.headers, `/help/${request.id}/claim`, {
+      version: request.version,
+    });
+    expect(claimed.status, await claimed.clone().text()).toBe(200);
+    const detail = await claimed.text();
+    expect(JSON.parse(detail)).toMatchObject({ state: 'claimed' });
+    for (const privateValue of [step.request.attemptId, f.request.id, f.pass.id, f.body.input.code])
+      expect(detail).not.toContain(privateValue);
+    expect(
+      (
+        await f.kit.post(other.headers, `/help/${request.id}/resolve`, {
+          outcome: 'approved',
+          version: request.version + 1,
+          idempotencyKey: key(),
+        })
+      ).status,
+    ).not.toBe(200);
+    const confirm = (body: object, headers = f.scanner.headers) =>
+      f.kit.post(headers, `/approvals/override/${overrideId}`, body);
+    expect((await confirm(ownBadge)).status).not.toBe(200);
+    expect((await confirm(read, other.headers)).status).not.toBe(200);
+    const challengeResponse = await confirm(read);
+    expect(challengeResponse.status, await challengeResponse.clone().text()).toBe(401);
+    expect(await challengeResponse.json()).toMatchObject({
+      challenge: overrideId,
+      code: 'BADGE_PIN_REQUIRED',
+    });
+    expect(await (await confirm({ challenge: overrideId, pin: '111111' })).json()).toMatchObject({
+      code: 'PIN_INVALID',
+    });
+    expect(await first(f.db, 'SELECT state FROM scan_overrides WHERE id=?', [overrideId])).toEqual({
+      state: 'pin',
+    });
+    const approved = await confirm({ challenge: overrideId, pin });
+    expect(approved.status, await approved.clone().text()).toBe(200);
+    expect(await approved.json()).toMatchObject({ overrideId });
+    expect((await confirm({ challenge: overrideId, pin })).status).not.toBe(200);
+    expect(await first(f.db, 'SELECT COUNT(*) n FROM scans WHERE pass_id=?', [f.pass.id])).toEqual({
+      n: 0,
+    });
+    const handoffInput = {
       approval: { overrideId },
       actionId: 'check_in',
       admissionOperationKey: f.body.idempotencyKey,
       idempotencyKey: key(),
-    });
+    };
+    expect(
+      (await f.kit.post(other.headers, '/profile-desk/challenge', handoffInput)).status,
+    ).not.toBe(200);
+    const handoff = await f.kit.post(f.scanner.headers, '/profile-desk/challenge', handoffInput);
     expect(handoff.status, await handoff.clone().text()).toBe(200);
     const challenge = (await handoff.json()) as { challengeId: string; locator: string };
     const preview = await previewDeskHandoff(
@@ -126,6 +175,7 @@ it.each(['current', 'revoked'] as const)(
         })
       ).status,
     ).toBe(404);
+    expect((await f.kit.post(other.headers, '/profile-desk/open', openInput)).status).not.toBe(200);
     const open = await f.kit.post(f.scanner.headers, '/profile-desk/open', openInput);
     expect(open.status, await open.clone().text()).toBe(200);
     const caseInfo = (await open.json()) as {
@@ -161,6 +211,9 @@ it.each(['current', 'revoked'] as const)(
       ).toEqual({ state: 'opened' });
       return;
     }
+    expect(
+      (await f.kit.post(other.headers, '/profile-desk/resolve', decisionInput)).status,
+    ).not.toBe(200);
     const decision = await f.kit.post(f.scanner.headers, '/profile-desk/resolve', decisionInput);
     expect(decision.status, await decision.clone().text()).toBe(200);
     const { continuation } = await decision.json<{ continuation: string }>();
@@ -173,6 +226,22 @@ it.each(['current', 'revoked'] as const)(
         })
       ).status,
     ).toBe(409);
+    const wrong = await f.kit.scanPass(f.tpl, {}, { mode: 'test' });
+    const wrongCode = await f.kit.codeOf(wrong.id);
+    const uid = '04AABBCCDDEE33';
+    await enrolledSunTag(f.kit, keyset, uid, wrong, 1);
+    const wrongTag = await sunTap(keyset, uid, 2);
+    const submit = (input: object, headers = f.scanner.headers) =>
+      f.kit.post(headers, '/actions', { ...admission, input });
+    expect((await submit(f.body.input, other.headers)).status).not.toBe(200);
+    expect((await submit({ method: 'camera', code: wrongCode })).status).not.toBe(200);
+    expect((await submit({ method: 'nfc', tag: wrongTag })).status).not.toBe(200);
+    expect(
+      await first(f.db, 'SELECT COUNT(*) n FROM scans WHERE pass_id IN (?,?)', [
+        f.pass.id,
+        wrong.id,
+      ]),
+    ).toEqual({ n: 0 });
     const checkIn = await f.kit.post(f.scanner.headers, '/actions', admission);
     expect(checkIn.status, await checkIn.clone().text()).toBe(200);
     const { scanId } = await checkIn.json<{ scanId: string }>();
