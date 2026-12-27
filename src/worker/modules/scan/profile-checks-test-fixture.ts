@@ -120,7 +120,7 @@ export async function fixture(
   const scanner = await device();
   const input = { code: await kit.codeOf(pass.id), method: 'camera' };
   const body = { idempotencyKey: key(), input, actionId: 'check_in' };
-  const preflight = (headers = scanner.headers, request = body) =>
+  const preflight = (headers = scanner.headers, request: object = body) =>
     kit.post(headers, '/profile-checks', request);
   const decide = async (operation: 'accept' | 'decline' | 'withdraw') => {
     const notice = await profileDecisionNotice(ctx, owner.principal, request.id);

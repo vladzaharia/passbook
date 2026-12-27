@@ -7,6 +7,7 @@ import { profileNoticeDigest } from '../people/decision.ts';
 import { prepareProfileOutputs } from '../people/profile-outputs.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
+import { consumePresentation, presentationChecks, readPresentation } from './presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
 import { attemptOf, type Review, reviewOf } from './repo-profile-checks.ts';
 import {
@@ -118,7 +119,7 @@ export async function authorizeProfileAdmission(
   requireProfileScanner(actor);
   if (
     actor.mode !== 'test' ||
-    req.input.method === 'nfc' ||
+    (req.input.method === 'nfc') !== !!req.presentation ||
     req.group ||
     req.origin ||
     req.approval ||
@@ -154,9 +155,29 @@ export async function authorizeProfileAdmission(
   if (!row || !receipt || receipt.outcome !== 'matched' || receipt.state !== 'ready')
     throw declined();
   const { checks, once } = await approvalChecks(ctx, actor, row, receipt);
-  req.profileAdmission = { passId: row.passId, checks };
-  req.onWinTables = ['profile_review_attempts', ...(once ? ['profile_requests'] : [])];
+  const proof = req.presentation ? await readPresentation(ctx, actor, req.presentation) : undefined;
+  if (
+    proof &&
+    (proof.passId !== row.passId ||
+      proof.operationKey !== req.idempotencyKey ||
+      proof.actionId !== req.actionId ||
+      proof.relationshipId !== row.relationshipId ||
+      proof.subjectId !== row.subjectId ||
+      proof.policyEpoch !== row.policyEpoch)
+  )
+    throw declined();
+  const now = ctx.clock.now();
+  req.profileAdmission = {
+    passId: row.passId,
+    checks: proof ? [...checks, ...presentationChecks(actor, proof, now)] : checks,
+  };
+  req.onWinTables = [
+    'profile_review_attempts',
+    ...(proof ? ['scan_presentations'] : []),
+    ...(once ? ['profile_requests'] : []),
+  ];
   req.onWin = (g, _scanId, won) => {
+    if (proof) consumePresentation(g, proof, ctx.clock.now(), won);
     g.update('profile_review_attempts', {
       where: { id: attempt.id, pass_id: row.passId, state: 'ready' },
       set: { state: 'used' },

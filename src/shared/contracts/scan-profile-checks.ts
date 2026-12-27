@@ -2,10 +2,14 @@ import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { ScanInputSchema } from './scan-act.ts';
 import { UuidV7Schema } from './scan-base.ts';
+import { PresentationReferenceSchema } from './scan-credentials.ts';
 
 export const ProfilePreflightSchema = z.strictObject({
   idempotencyKey: UuidV7Schema,
-  input: ScanInputSchema,
+  input: z.union([
+    PresentationReferenceSchema,
+    z.object({ presentation: z.never().optional() }).passthrough().pipe(ScanInputSchema),
+  ]),
   actionId: z.string().min(1).max(32),
 });
 export const ProfileReviewSchema = z.strictObject({

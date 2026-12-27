@@ -23,6 +23,12 @@ export const profileRestricted: RestrictedEntries = {
     admission_visits: [],
     ticket_reservations: [],
     event_seats: [],
+    scan_presentations: [
+      'org_mode.scan.presentation',
+      'org_mode.scan.presentation_cancel',
+      'org_mode.scan.check_in',
+      'org_mode.scan.profile_desk_open',
+    ],
     profile_review_attempts: [
       'org_mode.scan.profile_check',
       'org_mode.scan.profile_outcome',
@@ -68,6 +74,7 @@ export const profileRestricted: RestrictedEntries = {
     profile_viewer_receipts: ['org_mode.scan.profile_view'],
     profile_access_events: ['org_mode.scan.profile_view'],
     admission_scopes: ['org_mode.scan.event.create'],
+    scan_presentations: ['org_mode.scan.presentation'],
     profile_review_attempts: ['org_mode.scan.profile_check'],
     shared_sun_media: ['platform.carrier.stock'],
     shared_sun_assignments: ['platform.carrier.assign'],
@@ -92,17 +99,22 @@ export const profileRestricted: RestrictedEntries = {
     'org_mode.scan.profile_desk_permissions': {
       profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'revision'],
     },
-    'org_mode.scan.profile_desk_open': { profile_desk_proofs: ['consumed_at'] },
+    'org_mode.scan.profile_desk_open': {
+      profile_desk_proofs: ['consumed_at'],
+      scan_presentations: ['state', 'consumed_at'],
+    },
     'org_mode.scan.profile_desk_cancel': {
       profile_desk_challenges: ['cancelled_at', 'cancel_key'],
       profile_desk_cases: ['state', 'revision'],
       profile_desk_presentations: ['consumed_at'],
     },
+    'org_mode.scan.presentation_cancel': { scan_presentations: ['state', 'consumed_at'] },
     'org_mode.scan.profile_outcome': {
       profile_viewer_receipts: ['outcome', 'outcome_key', 'recorded_at'],
       profile_review_attempts: ['state'],
     },
     'org_mode.scan.check_in': {
+      scan_presentations: ['state', 'consumed_at'],
       profile_review_attempts: ['state'],
       profile_requests: ['state', 'revision'],
     },

@@ -593,6 +593,7 @@ describe('the corpus: every table with a template column is covered', () => {
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
     profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',
+    scan_presentations: 'only a paired scanner may reserve a protected presentation',
     profile_review_attempts: 'only a paired scanner may prepare a private profile check',
     profile_desk_proofs: 'the beneficiary authorizes one private attended handoff',
     profile_desk_cases: 'only a paired staff session may open a private case',

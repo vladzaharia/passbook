@@ -3,8 +3,7 @@ import type {
   ProfilePreflightResult,
 } from '../../../shared/contracts/scan-profile-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkStep } from '../people/check.ts';
 import { requestHashOf } from './act-claim.ts';
@@ -12,45 +11,17 @@ import type { ScanActor } from './actor.ts';
 import { narrowForCandidates } from './admits.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
+import { presentationChecks, readPresentation } from './presentation-proof.ts';
+import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 import { type Attempt, attemptOf, reserveReview, reviewOf } from './repo-profile-checks.ts';
 import { findCandidates } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import { defaultAction } from './resolve-outcome.ts';
-import { scanEpochsOf } from './scan-epochs.ts';
+
+export { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 
 const invalid = () =>
   new ConflictError('Start a new check for this presentation.', 'PROFILE_ATTEMPT_CHANGED');
-
-export function requireProfileScanner(actor: ScanActor) {
-  if (
-    actor.scanner?.deviceRole !== 'scan' ||
-    actor.terminal ||
-    actor.apiKeyId ||
-    actor.scanningSession?.status !== 'active' ||
-    actor.role === null ||
-    actor.invalidScannerScope
-  )
-    throw new ForbiddenError();
-  return { scannerId: actor.scanner.id, sessionId: actor.scanningSession.id };
-}
-
-export function profileActorDigest(actor: ScanActor) {
-  const epochs = scanEpochsOf(actor);
-  return sha256Hex(
-    JSON.stringify([
-      actor.orgId,
-      actor.mode,
-      actor.scanner?.id,
-      actor.scanningSession?.id,
-      actor.staff?.id,
-      actor.scanner?.staffSince,
-      actor.event?.id,
-      epochs?.scanner,
-      epochs?.staff,
-      epochs?.session,
-    ]),
-  );
-}
 
 export async function profilePreflight(
   ctx: ServiceContext,
@@ -59,24 +30,30 @@ export async function profilePreflight(
 ): Promise<ProfilePreflightResult> {
   const device = requireProfileScanner(actor);
   // A physical presentation needs an independently reserved proof. It cannot fall back to a UID or a code.
-  if ('tag' in req.input || req.input.method === 'nfc') return { step: 'retap' };
-  assertPickAllowed(actor, req.input);
-  const refs = await credentialTombstoneRefsForInput(ctx, actor.orgId, actor.mode, req.input);
+  const presentation = 'presentation' in req.input ? req.input.presentation : undefined;
+  const proof = presentation ? await readPresentation(ctx, actor, presentation) : undefined;
+  if (proof && (proof.actionId !== req.actionId || proof.operationKey !== req.idempotencyKey))
+    throw invalid();
+  const input = proof ? { method: 'nfc' as const, passId: proof.passId } : req.input;
+  if ('presentation' in input || 'tag' in input || (!proof && input.method === 'nfc'))
+    return { step: 'retap' };
+  if (!proof && !('presentation' in req.input)) assertPickAllowed(actor, req.input);
+  const refs = await credentialTombstoneRefsForInput(ctx, actor.orgId, actor.mode, input);
   actor = { ...actor, credentialKeysetCommitment: refs.credentialKeysetCommitment };
   if (actor.events)
     actor = narrowForCandidates(
       actor,
-      await findCandidates(ctx, actor, req.input, refs),
+      await findCandidates(ctx, actor, input, refs),
       ctx.clock.now(),
     );
-  const evaluation = await evaluate(ctx, actor, req.input, {}, refs);
+  const evaluation = await evaluate(ctx, actor, input, {}, refs);
   if (evaluation.stop) {
     ctx.log.warn('scan.profile_preflight_refused', { orgId: actor.orgId, code: evaluation.reason });
     return { step: 'desk' };
   }
   const found = evaluation.found;
   if (!found.liveCandidate) return { step: 'desk' };
-  if (!found.liveCandidate.profileRequired) return { step: 'none' };
+  if (!found.liveCandidate.profileRequired) return { step: proof ? 'desk' : 'none' };
   const action =
     req.actionId === 'auto'
       ? defaultAction(actor, found.scan)
@@ -85,6 +62,10 @@ export async function profilePreflight(
   const row = await reviewOf(ctx.env.DB, actor, found.pass.id);
   if (
     !row ||
+    (proof &&
+      (proof.relationshipId !== row.relationshipId ||
+        proof.policyEpoch !== row.policyEpoch ||
+        proof.subjectId !== row.subjectId)) ||
     row.ownerGeneration !== found.pass.ownerGeneration ||
     row.credentialGeneration !== found.pass.credentialGeneration
   )
@@ -92,7 +73,7 @@ export async function profilePreflight(
   const now = ctx.clock.now();
   const [actorDigest, inputDigest] = await Promise.all([
     profileActorDigest(actor),
-    requestHashOf({ ...req, clientTs: now }),
+    requestHashOf({ ...req, input, presentation, clientTs: now }),
   ]);
   const current = await attemptOf(ctx.env.DB, actor, req.idempotencyKey);
   if (current) {
@@ -119,13 +100,20 @@ export async function profilePreflight(
     actionId: action.id,
     operationKey: req.idempotencyKey,
     id: ctx.ids.id(),
-    expiresAt: now + 90_000,
+    expiresAt: Math.min(now + 90_000, proof?.expiresAt ?? Infinity),
     state: 'waiting',
   };
   const result = await checkStep(row, attempt.id, attempt.expiresAt, now);
   if (result.step === 'desk') return result;
   try {
-    await reserveReview(ctx, actor, found, row, attempt);
+    await reserveReview(
+      ctx,
+      actor,
+      found,
+      row,
+      attempt,
+      proof ? presentationChecks(actor, proof, now) : [],
+    );
   } catch (error) {
     if (classifyD1Error(error)?.kind === 'unique') throw invalid();
     throw error;

@@ -27,6 +27,7 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   /** The staff id Approve as names (`never` mode, Desk-level acts). */
   approveAs?: string | undefined;
   /** Internal result of validating a continuation. Never accepted from the client. */
+  presentation?: string | undefined;
   profileAdmission?: import('./profile-admission.ts').ProfileAdmission | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
@@ -81,6 +82,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       ...(req.expectedVersion === undefined ? [] : [req.expectedVersion]),
       ...(req.origin ? ['identify', req.origin.identifyId] : []),
       ...(req.approval?.alone ? ['alone'] : []),
+      ...(req.presentation ? ['presentation', req.presentation] : []),
       ...(req.continuation ? ['profile', req.continuation] : []),
       ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),

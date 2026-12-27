@@ -1,4 +1,4 @@
-import { rowIs } from '../../platform/authority-checks.ts';
+import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -178,6 +178,7 @@ export async function reserveReview(
   found: Found,
   row: Review,
   a: Attempt,
+  proofs: Check[] = [],
 ) {
   const now = ctx.clock.now();
   const g = scanWriteGrant(ctx, actor, {
@@ -188,6 +189,7 @@ export async function reserveReview(
     pass: { id: row.passId, facts: { pass: found.pass, credential: {} } },
     credentialRefs: found.credentialTombstoneRefs,
     checks: [
+      ...proofs,
       currentReview(row),
       rowIs('passes', row.passId, { row_version: found.pass.rowVersion }),
     ],

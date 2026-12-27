@@ -18,7 +18,7 @@ import type { ClockPort } from '../machine/ports.ts';
 import { normalizeRead } from './normalize.ts';
 import type { RawRead } from './types.ts';
 
-export type InputIntent = 'badge';
+export type InputIntent = 'badge' | 'presentation';
 
 /** After a release, the same badge read is dropped for this long. */
 export const BADGE_QUIET_MS = 1500;
@@ -142,7 +142,7 @@ export function createInputClaims(deps: {
         return true;
       }
       const read = badgeReadOf(raw, deps.origins);
-      if (read) to.read(read);
+      if (read && (holder?.intent === 'badge' || 'tag' in read)) to.read(read);
       else to.refused?.();
       return true;
     },
