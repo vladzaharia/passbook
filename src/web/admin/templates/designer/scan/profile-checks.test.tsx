@@ -1,14 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import '../../../../lib/test-utils.tsx';
 import { DesignerProvider } from '../context.tsx';
 import { sampleDoc } from '../fixtures.ts';
 import { initialState } from '../reducer.ts';
 import { ProfileChecks } from './profile-checks.tsx';
 
-const get = vi.fn().mockResolvedValue({
+const post = vi.fn();
+let canApprove = false;
+let mode = 'test';
+const approved = {
   nextCursor: null,
   items: [
     {
@@ -35,13 +38,27 @@ const get = vi.fn().mockResolvedValue({
       outputs: ['full_name'],
     },
   ],
+};
+const get = vi.fn();
+beforeEach(() => {
+  canApprove = false;
+  mode = 'test';
+  post.mockReset();
+  get.mockReset().mockResolvedValue(approved);
 });
 vi.mock('../host.tsx', () => ({
-  useDesignerHost: () => ({ orgId: 'o', mode: 'test', kind: 'admin', api: { get } }),
+  useDesignerHost: () => ({
+    orgId: 'o',
+    orgName: 'Arc',
+    mode,
+    kind: 'admin',
+    canApproveProfilePolicies: canApprove,
+    api: { get, post },
+  }),
   useHostKey: () => ['test'],
 }));
 
-it('adds an approved group as optional at addition and edits each setting', async () => {
+function setup() {
   const user = userEvent.setup();
   const doc = sampleDoc();
   const edit = vi.fn();
@@ -65,6 +82,11 @@ it('adds an approved group as optional at addition and edits each setting', asyn
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { rerender } = render(mount());
+  return { user, doc, edit, client, rerender, mount };
+}
+
+it('adds an approved group as optional at addition and edits each setting', async () => {
+  const { user, doc, edit, client, rerender, mount } = setup();
   await user.click(await screen.findByRole('combobox', { name: 'Add detail sharing' }));
   await user.click(await screen.findByRole('option', { name: 'Arc: day pass eligibility · v1' }));
   const check = { policyId: 'p', policyVersion: 1, required: false, askAt: 'when_added' };
@@ -110,4 +132,91 @@ it('adds an approved group as optional at addition and edits each setting', asyn
     op: 'profile-checks',
     checks: [{ ...check, required: true, askAt: 'first_scan' }],
   });
+});
+
+it('approves a first Test policy, selects it and explicitly adopts a later version', async () => {
+  canApprove = true;
+  const rows: unknown[] = [];
+  get.mockImplementation(async () => ({ items: [...rows], nextCursor: null }));
+  post.mockImplementation(async (_path, _schema, body) => {
+    rows.push(body);
+    return body;
+  });
+  const { user, edit, doc, rerender, mount } = setup();
+  await user.click(await screen.findByRole('button', { name: 'New policy' }));
+  await user.click(screen.getByRole('checkbox', { name: 'Full name' }));
+  await user.type(
+    screen.getByRole('textbox', { name: 'Alternative for a required check' }),
+    'See the desk',
+  );
+  await user.type(screen.getByRole('textbox', { name: 'Retention' }), 'Until checkout');
+  await user.click(screen.getByRole('button', { name: 'Approve policy' }));
+  await user.click(await screen.findByRole('combobox', { name: 'Add detail sharing' }));
+  await user.click(await screen.findByRole('option', { name: 'Arc: day pass eligibility · v1' }));
+  const check = {
+    policyId: expect.any(String),
+    policyVersion: 1,
+    required: false,
+    askAt: 'when_added',
+  };
+  expect(edit).toHaveBeenCalledWith({ op: 'profile-checks', checks: [check] });
+  const selected = edit.mock.calls[0]?.[0].checks[0];
+  doc.manifest.scan = { profileChecks: [selected] };
+  rerender(mount());
+  await user.click(await screen.findByRole('button', { name: 'Revise policy' }));
+  await user.click(screen.getByRole('checkbox', { name: 'City' }));
+  await user.click(screen.getByRole('button', { name: 'Approve policy' }));
+  const use = await screen.findByRole('button', { name: 'Use version 2' });
+  expect(edit).toHaveBeenCalledTimes(1);
+  expect(post).toHaveBeenLastCalledWith(
+    '/api/v1/templates/profile-policies',
+    expect.anything(),
+    expect.objectContaining({
+      policyId: selected.policyId,
+      version: 2,
+      outputs: ['full_name', 'city'],
+    }),
+    expect.objectContaining({ query: { orgId: 'o' } }),
+  );
+  await user.click(use);
+  expect(edit).toHaveBeenLastCalledWith({
+    op: 'profile-checks',
+    checks: [{ ...selected, policyVersion: 2 }],
+  });
+});
+
+it('keeps policy approval separate from selection and off in Live mode', async () => {
+  const { mount, rerender } = setup();
+  await screen.findByRole('combobox', { name: 'Add detail sharing' });
+  expect(screen.queryByRole('button', { name: 'New policy' })).toBeNull();
+  canApprove = true;
+  mode = 'live';
+  rerender(mount());
+  expect(screen.queryByRole('region', { name: 'Detail sharing' })).toBeNull();
+  expect(post).not.toHaveBeenCalled();
+});
+
+it('limits a receipt to voluntary endpoint delivery', async () => {
+  canApprove = true;
+  get.mockResolvedValue({ items: [], nextCursor: null });
+  post.mockImplementation(async (_path, _schema, body) => body);
+  const { user } = setup();
+  await user.click(await screen.findByRole('button', { name: 'New policy' }));
+  await user.click(screen.getByRole('radio', { name: 'Visit receipt' }));
+  expect(screen.queryByRole('checkbox', { name: 'Photo' })).toBeNull();
+  await user.type(screen.getByRole('textbox', { name: 'Retention' }), 'One receipt');
+  await user.click(screen.getByRole('button', { name: 'Approve policy' }));
+  expect(post).toHaveBeenCalledWith(
+    '/api/v1/templates/profile-policies',
+    expect.anything(),
+    expect.objectContaining({
+      purpose: 'visit_receipt',
+      allowedRequired: [false],
+      outputs: ['email'],
+      assurance: 'endpoint',
+      use: 'once',
+      channel: 'email_delivery',
+    }),
+    expect.objectContaining({ query: { orgId: 'o' } }),
+  );
 });

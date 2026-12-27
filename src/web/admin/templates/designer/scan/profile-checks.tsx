@@ -6,10 +6,11 @@ import { Button, SegmentedControl } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
 import { useDesignerHost, useHostKey } from '../host.tsx';
+import { ProfilePolicyEditor } from './profile-policy-editor.tsx';
 
 export function ProfileChecks() {
   const { doc, edit, readOnly } = useDesigner();
-  const { orgId, mode, api, kind } = useDesignerHost();
+  const { orgId, mode, api, kind, canApproveProfilePolicies } = useDesignerHost();
   const key = useHostKey();
   const policies = useInfiniteQuery({
     queryKey: ['profile-policies', orgId, ...key],
@@ -26,11 +27,29 @@ export function ProfileChecks() {
   const checks = profileChecks(doc.manifest);
   if (kind !== 'admin' || mode !== 'test') return null;
   const loaded = policies.data?.pages.flatMap((page) => page.items) ?? [];
+  const latest = new Map(loaded.map((p) => [p.policyId, p]));
   const choices = loaded.filter((p) => !checks?.some((c) => c.policyId === p.policyId));
   const write = (next: PassCheck[]) => edit({ op: 'profile-checks', checks: next });
   return (
     <section className="grid gap-3" aria-label="Detail sharing">
       <h3 className="text-sm font-medium text-fg-strong">Detail sharing</h3>
+      {policies.isError ? (
+        <Button variant="outline" onClick={() => void policies.refetch()}>
+          Retry policies
+        </Button>
+      ) : null}
+      {canApproveProfilePolicies &&
+      orgId &&
+      !readOnly &&
+      policies.isSuccess &&
+      !policies.hasNextPage ? (
+        <ProfilePolicyEditor
+          key={orgId}
+          orgId={orgId}
+          policies={[...latest.values()]}
+          reload={() => policies.refetch()}
+        />
+      ) : null}
       {checks === null ? (
         <p>Invalid detail sharing settings.</p>
       ) : (
@@ -38,6 +57,7 @@ export function ProfileChecks() {
           const policy = loaded.find(
             (p) => p.policyId === check.policyId && p.version === check.policyVersion,
           );
+          const newer = latest.get(check.policyId);
           const patch = (value: Partial<PassCheck>) =>
             write(checks.map((c, i) => (i === index ? { ...c, ...value } : c)));
           return (
@@ -47,6 +67,24 @@ export function ProfileChecks() {
                   ? `${policy.recipient}: ${policy.purpose.replaceAll('_', ' ')} · v${policy.version}`
                   : 'Unavailable policy'}
               </strong>
+              {newer && newer.version > check.policyVersion && !readOnly ? (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    patch({
+                      policyVersion: newer.version,
+                      required: newer.allowedRequired.some((r) => r === check.required)
+                        ? check.required
+                        : !!newer.allowedRequired[0],
+                      askAt: newer.allowedAskAt.includes(check.askAt)
+                        ? check.askAt
+                        : (newer.allowedAskAt[0] ?? 'first_scan'),
+                    })
+                  }
+                >
+                  Use version {newer.version}
+                </Button>
+              ) : null}
               {policy && (
                 <>
                   <SegmentedControl
