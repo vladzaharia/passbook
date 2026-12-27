@@ -4851,7 +4851,7 @@
   },
   "scan.postScanPartiesIncludedVisit": {
     "resource": "scan.parties",
-    "method": "moveIncludedGuest",
+    "method": "updateIncludedGuestVisit",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
