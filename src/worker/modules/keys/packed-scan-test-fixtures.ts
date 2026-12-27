@@ -14,16 +14,30 @@ export async function packedEnvelopeColumns(db: D1Database): Promise<string[]> {
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%'",
   );
   const found: string[] = [];
-  for (const { name } of tables) {
-    const columns = await all<{ name: string; type: string }>(db, `PRAGMA table_info("${name}")`);
-    for (const column of columns) {
-      if (REGISTERED.has(`${name}.${column.name}`)) continue;
-      if (!/^(TEXT|BLOB|CHAR|CLOB|)/i.test(column.type)) continue;
-      const hit = await all<{ x: number }>(
+  // Most tables in this fixture are empty. Ask SQLite about 40 tables per trip
+  // before walking the columns: the prior loop crossed D1 once per column.
+  const quoted = (name: string) => `"${name.replaceAll('"', '""')}"`;
+  for (let offset = 0; offset < tables.length; offset += 40) {
+    const part = tables.slice(offset, offset + 40);
+    const probes = part.map(({ name }, i) => `EXISTS(SELECT 1 FROM ${quoted(name)}) AS t${i}`);
+    const [populated] = await all<Record<string, number>>(db, `SELECT ${probes.join(',')}`);
+    for (const [n, { name }] of part.entries()) {
+      if (!populated?.[`t${n}`]) continue;
+      const table = quoted(name);
+      const columns = await all<{ name: string }>(db, `PRAGMA table_info(${table})`);
+      const scanned = columns.filter((c) => !REGISTERED.has(`${name}.${c.name}`));
+      if (scanned.length === 0) continue;
+      const expr = scanned.map((column, i) => {
+        const value = `CAST(${quoted(column.name)} AS TEXT)`;
+        return `MAX(${value} GLOB 'enc1:*' OR ${value} GLOB 'sc1.*') AS c${i}`;
+      });
+      const [hits] = await all<Record<string, number>>(
         db,
-        `SELECT 1 AS x FROM "${name}" WHERE CAST("${column.name}" AS TEXT) GLOB 'enc1:*' OR CAST("${column.name}" AS TEXT) GLOB 'sc1.*' LIMIT 1`,
+        `SELECT ${expr.join(',')} FROM ${table}`,
       );
-      if (hit.length > 0) found.push(`${name}.${column.name}`);
+      for (const [i, column] of scanned.entries()) {
+        if (hits?.[`c${i}`]) found.push(`${name}.${column.name}`);
+      }
     }
   }
   return found;
