@@ -3,6 +3,8 @@ import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import {
   AssignedCarrierSchema,
   CarrierStockSchema,
+  CommissionedSchema,
+  HandoffResultSchema,
   HolderCardsSchema,
 } from '../../../shared/contracts/carriers.ts';
 import { MODE_HEADER } from '../../../shared/contracts/common.ts';
@@ -14,7 +16,7 @@ import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { profileHttp } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
-import { claim, commission, handoff, issue } from './service.ts';
+import { claim, handoff, issue } from './service.ts';
 import { preparePrivateStock } from './stock-test-fixtures.ts';
 
 vi.mock(
@@ -65,6 +67,16 @@ async function setup() {
       kit.env,
     );
   const operator = await tenant.authority('test');
+  const post = async (suffix: '' | '/handoffs', body: unknown) =>
+    app.request(
+      `https://wallet.test/api/v1/nfc/orgs/${orgId}/carriers${suffix}`,
+      {
+        method: 'POST',
+        headers: { ...session.headers, [MODE_HEADER]: 'test', 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      kit.env,
+    );
   const add = async (hint: string, condition: 'verified_stock' | 'unknown' = 'verified_stock') => {
     const tagId = ctx.ids.id();
     await run(
@@ -72,9 +84,14 @@ async function setup() {
       "INSERT INTO nfc_tags(id,org_id,mode,tag_ref,system,hint,created_at) VALUES (?,?,'test',?,'uid',?,?)",
       [tagId, orgId, hint.toLowerCase().padEnd(64, '0'), hint, ctx.clock.now()],
     );
-    return commission(ctx, operator, { tagId, lotId: ctx.ids.id(), condition });
+    const input = { tagId, lotId: ctx.ids.id(), condition };
+    const response = await post('', input);
+    expect(response.status, await response.clone().text()).toBe(200);
+    const card = CommissionedSchema.parse(await response.json());
+    expect((await post('', input)).status).toBe(409);
+    return card;
   };
-  return { f, kit, ctx, tenant, orgId, owner, pass, get, linked, add, operator, db, session };
+  return { f, kit, ctx, tenant, orgId, owner, pass, get, linked, add, operator, db, session, post };
 }
 
 it('lists only commissioned Test stock and active seats for an authorized pass', async () => {
@@ -154,7 +171,7 @@ it('reserves a generation once against racing handoffs and direct issue until ex
 });
 
 it('claims a Basic and a locally prepared TrueTag through the signed-in holder routes', async () => {
-  const { get, pass, kit, ctx, operator, add, linked, orgId, owner } = await setup();
+  const { get, pass, kit, ctx, post, add, linked, orgId, owner } = await setup();
   await add('A002');
   const prepared = await preparePrivateStock(kit, orgId);
   await prepared.complete();
@@ -172,12 +189,15 @@ it('claims a Basic and a locally prepared TrueTag through the signed-in holder r
     origin: 'https://wallet.test',
   };
   for (const { carrierId, expectedGeneration } of cards) {
-    const invite = await handoff(ctx, operator, {
+    const handoffResponse = await post('/handoffs', {
       carrierId,
       expectedGeneration,
       passId: pass.id,
       relationshipId: linked.relationshipId,
     });
+    expect(handoffResponse.status).toBe(200);
+    expect(handoffResponse.headers.get('cache-control')).toContain('no-store');
+    const invite = HandoffResultSchema.parse(await handoffResponse.json());
     const res = await owner.app.request(
       `${endpoint}/carriers`,
       {
