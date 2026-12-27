@@ -22,6 +22,10 @@ function setup() {
   const f = fakeDeps(clock);
   const claims = createInputClaims({ origins: [], clock, ids: f.deps.ids });
   const api = {
+    prepareProfileReferral: vi
+      .fn()
+      .mockResolvedValue({ dispatchRef: 'private', expiresAt: clock.now() + 80000 }),
+    cancelProfileReferral: vi.fn().mockResolvedValue({ cancelled: true }),
     profileCustomer: vi.fn().mockResolvedValue({ step: 'stopped' }),
     profilePreflight: vi.fn().mockResolvedValue(review),
     presentationIntent: vi.fn().mockResolvedValue({ signature: 'signed' }),
@@ -232,4 +236,64 @@ describe('one private visit', () => {
       store.dispose();
     },
   );
+});
+it('prepares one private manager referral only after handback, and releases it on dismissal', async () => {
+  const { visit, read, api, store } = setup();
+  await read();
+  expect(api.prepareProfileReferral).not.toHaveBeenCalled();
+  visit.respond('desk');
+  const first = await visit.referral();
+  expect(first).toMatchObject({ dispatchRef: 'private' });
+  expect(await visit.referral()).toEqual(first);
+  expect(api.prepareProfileReferral).toHaveBeenCalledTimes(1);
+  expect(visit.snapshot()).toEqual({ step: 'desk' });
+  visit.cancel();
+  expect(api.cancelProfileReferral).toHaveBeenCalledWith({ dispatchRef: 'private' });
+  expect(visit.referral()).toBeNull();
+  store.dispose();
+});
+
+it('drops a delayed manager locator and never transfers it to another visit', async () => {
+  const { visit, read, api, store, clock } = setup();
+  await read();
+  visit.respond('desk');
+  let complete!: (o: object) => void;
+  api.prepareProfileReferral.mockReturnValueOnce(
+    new Promise<object>((resolve) => {
+      complete = resolve;
+    }),
+  );
+  const result = visit.referral();
+  visit.invalidate();
+  complete({ dispatchRef: 'stale', expiresAt: clock.now() + 2000 });
+  await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  expect(api.cancelProfileReferral).toHaveBeenCalledWith({ dispatchRef: 'stale' });
+  expect(visit.snapshot()).toBeNull();
+  store.dispose();
+});
+
+it('keeps the visit key across an uncertain mint and rejects expired dispatch', async () => {
+  const { visit, read, api, store, clock } = setup();
+  await read();
+  visit.respond('desk');
+  api.prepareProfileReferral.mockRejectedValueOnce(new TypeError('Network failure'));
+  await expect(visit.referral()).rejects.toBeInstanceOf(TypeError);
+  api.prepareProfileReferral.mockResolvedValueOnce({ dispatchRef: 'gone', expiresAt: clock.now() });
+  await expect(visit.referral()).rejects.toMatchObject({ name: 'AbortError' });
+  expect(api.prepareProfileReferral.mock.calls[1]?.[1]).toEqual(
+    api.prepareProfileReferral.mock.calls[0]?.[1],
+  );
+  expect(api.cancelProfileReferral).toHaveBeenCalledWith({ dispatchRef: 'gone' });
+  store.dispose();
+});
+it('calls from the desk for an earlier refusal without exposing the attempt in the panel', async () => {
+  const { visit, read, api, store } = setup();
+  api.profilePreflight.mockResolvedValueOnce({ step: 'desk', attemptId: 'private-attempt' });
+  await read();
+  expect(visit.snapshot()).toEqual({ step: 'desk' });
+  expect(api.profileCustomer).not.toHaveBeenCalled();
+  await visit.referral();
+  expect(api.prepareProfileReferral.mock.calls[0]?.[0]).toBe('private-attempt');
+  visit.cancel();
+  store.dispose();
 });

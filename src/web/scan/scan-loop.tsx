@@ -4,7 +4,7 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
-import { CallManagerHost } from './help/call-manager-host.tsx';
+import { CallManagerHost, useHandheldManager } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
 import { LoopBuddy } from './loop-buddy.tsx';
@@ -100,6 +100,12 @@ export function ScanLoop({
   const verdictKey = verdictKeyOf(l);
   const hub = useHub(s.online && s.started);
   const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
+  const manager = useHandheldManager(
+    help,
+    session,
+    handheld && !workspace && s.online && s.started,
+    runtime.visit,
+  );
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
@@ -282,11 +288,7 @@ export function ScanLoop({
           accepted={acc.button}
         />
       }
-      callManager={
-        handheld && !workspace ? (
-          <CallManagerHost help={help} session={session} online={s.online && s.started} />
-        ) : null
-      }
+      callManager={manager ? <CallManagerHost handle={manager} /> : null}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -311,7 +313,7 @@ export function ScanLoop({
       ) : (
         appView
       )}
-      {runtime.visit ? <VisitHost visit={runtime.visit} api={api} /> : null}
+      {runtime.visit ? <VisitHost visit={runtime.visit} api={api} manager={manager} /> : null}
       {access.layer}
       {practice.layer}
       {acc.layer}

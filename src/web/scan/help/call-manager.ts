@@ -58,25 +58,25 @@ export function createCallManager(c: CallManagerDeps) {
       note?: string;
       referral?: { dispatchRef: string; expiresAt: number };
     }): Promise<ScanHelpRequest> {
-      if (o.referral) {
-        if (pendingReferral && pendingReferral.dispatchRef !== o.referral.dispatchRef)
-          return Promise.reject(new Error('Finish the current referral first.'));
-        pendingReferral = o.referral;
-      }
       const held = id ? c.request(id) : undefined;
       if (held && c.live(held)) {
-        if (pendingReferral) return Promise.reject(new Error('Finish the current call first.'));
+        if (o.referral) return Promise.reject(new Error('Finish the current call first.'));
         return Promise.resolve(held);
       }
       if (calling) {
-        if (o.referral && !inFlightReferral)
+        if (
+          inFlightReferral ? pendingReferral?.dispatchRef !== o.referral?.dispatchRef : o.referral
+        )
           return Promise.reject(new Error('Finish the current call first.'));
         return calling;
       }
       const note = o.note || null;
-      if (pendingReferral && note)
+      if (o.referral && note)
         return Promise.reject(new Error('A private referral cannot include a note.'));
-      const referral = pendingReferral;
+      // An unrelated tap must never retry a previous visitor's exchange.
+      const referral = o.referral ?? null;
+      if (referral?.dispatchRef !== pendingReferral?.dispatchRef) referralKey.done();
+      pendingReferral = referral;
       inFlightReferral = !!referral;
       const body: ScanHelpRaise = {
         kind: 'help',
@@ -126,8 +126,10 @@ export function createCallManager(c: CallManagerDeps) {
       else if (pendingReferral) {
         const referral = pendingReferral;
         await c.d.api.cancelProfileReferral({ dispatchRef: referral.dispatchRef });
-        pendingReferral = null;
-        referralKey.done();
+        if (pendingReferral === referral) {
+          pendingReferral = null;
+          referralKey.done();
+        }
       }
     },
     /** Adds a line to the request while it is live. A retry of the same line keeps its key. */

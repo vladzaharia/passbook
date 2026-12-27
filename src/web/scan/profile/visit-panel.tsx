@@ -1,4 +1,6 @@
+import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { type CallManagerHandle, callLine } from '../help/use-call-manager.ts';
 import { PanelShell } from '../kiosk/screens/panel-shell.tsx';
 import { ProfileReview } from '../operator/record/profile-review.tsx';
 import { SheetButton } from '../staff-sheet/sheet-frame.tsx';
@@ -9,6 +11,7 @@ interface Props {
   api: ScanApi;
   visit: VisitController;
   screen: VisitScreen;
+  manager?: CallManagerHandle | undefined;
 }
 const titles = {
   opening: 'Checking…',
@@ -19,7 +22,26 @@ const titles = {
   wait: 'Check details',
 };
 
-export function VisitPanel({ api, visit, screen }: Props) {
+function DeskCall({ manager: m }: { manager: CallManagerHandle }) {
+  const copy = SCAN_HELP_COPY.requester;
+  if (m.status === 'idle')
+    return (
+      <SheetButton disabled={m.busy} onClick={m.call}>
+        {copy.callManager}
+      </SheetButton>
+    );
+  return (
+    <>
+      <div role="status">{callLine(m.status, m.name)}</div>
+      {m.status !== 'none' ? (
+        <SheetButton disabled={m.busy} onClick={() => void m.cancel()}>
+          {copy.cancel}
+        </SheetButton>
+      ) : null}
+    </>
+  );
+}
+export function VisitPanel({ api, visit, screen, manager }: Props) {
   const { respond } = visit;
   if (screen.step === 'review')
     return (
@@ -48,6 +70,7 @@ export function VisitPanel({ api, visit, screen }: Props) {
         {screen.step === 'wait' ? (
           <ProfileReview api={api} attemptId={screen.attemptId} onFinish={respond} />
         ) : null}
+        {screen.step === 'desk' && manager ? <DeskCall manager={manager} /> : null}
         {screen.step === 'desk' ? (
           <SheetButton tone="quiet" onClick={visit.cancel}>
             Back to scanning

@@ -1,11 +1,20 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import type { ScanApi } from '../api/scan-api.ts';
+import type { CallManagerHandle } from '../help/use-call-manager.ts';
 import type { VisitController } from './visit-controller.ts';
 import './visit-host.css';
 
 const VisitPanel = lazy(() => import('./visit-panel.tsx').then((m) => ({ default: m.VisitPanel })));
 
-export function VisitHost({ visit, api }: { visit: VisitController; api: ScanApi }) {
+export function VisitHost({
+  visit,
+  api,
+  manager,
+}: {
+  visit: VisitController;
+  api: ScanApi;
+  manager?: CallManagerHandle | undefined;
+}) {
   const screen = useSyncExternalStore(visit.subscribe, visit.snapshot);
   const ref = useRef<HTMLDialogElement>(null);
   const active = !!screen;
@@ -43,7 +52,7 @@ export function VisitHost({ visit, api }: { visit: VisitController; api: ScanApi
       }}
     >
       <Suspense fallback={<span role="status">Checking…</span>}>
-        <VisitPanel api={api} visit={visit} screen={screen} />
+        <VisitPanel manager={manager} api={api} visit={visit} screen={screen} />
       </Suspense>
     </dialog>
   );

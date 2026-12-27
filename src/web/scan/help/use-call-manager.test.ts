@@ -82,3 +82,24 @@ describe('useCallManager with nobody to answer', () => {
     expect(result.current.status).toBe('idle');
   });
 });
+it('uses only the explicit, current referral and never raises an ordinary call after cancellation', async () => {
+  const raiseScannerHelp = vi.fn().mockResolvedValue(undefined);
+  const help = {
+    store: { raiseScannerHelp, cancelScannerHelp: vi.fn() },
+    snapshot: { scannerHelp: { s: 'idle' }, mine: [] },
+  } as unknown as UseHelp;
+  const referral = { dispatchRef: 'A'.repeat(43), expiresAt: 10000 };
+  const take = vi
+    .fn()
+    .mockRejectedValueOnce(new DOMException('Expired', 'AbortError'))
+    .mockResolvedValueOnce(referral);
+  const { result } = renderHook(() => useCallManager(help, take));
+  await act(async () => {
+    result.current.call();
+  });
+  expect(raiseScannerHelp).not.toHaveBeenCalled();
+  await act(async () => {
+    result.current.call();
+  });
+  expect(raiseScannerHelp).toHaveBeenCalledWith({ referral });
+});

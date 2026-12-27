@@ -231,10 +231,38 @@ it('exchanges an opaque referral once, retains its key across a lost response an
     responders: 0,
     reachable: false,
   } as never);
-  await store.raiseScannerHelp();
+  await store.raiseScannerHelp({ referral });
   const bodies = api.exchangeProfileReferral.mock.calls.map((c) => c[0]);
   expect(bodies[0]).toEqual(bodies[1]);
   expect(api.raiseHelp).not.toHaveBeenCalled();
   expect(store.getSnapshot().scannerHelp).toEqual({ s: 'none' });
   expect(JSON.stringify(store.getSnapshot())).not.toContain(referral.dispatchRef);
+});
+it('never exchanges a prior visit when another customer calls for help', async () => {
+  const { api, store } = setup();
+  const referral = { dispatchRef: 'B'.repeat(43), expiresAt: 100000 };
+  api.exchangeProfileReferral.mockRejectedValueOnce(
+    new ScanApiError({ status: 0, code: 'network' }),
+  );
+  await expect(store.raiseScannerHelp({ referral })).rejects.toBeInstanceOf(ScanApiError);
+  api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
+  await store.raiseScannerHelp();
+  expect(api.exchangeProfileReferral).toHaveBeenCalledTimes(1);
+  expect(api.raiseHelp).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify(api.raiseHelp.mock.calls)).not.toContain(referral.dispatchRef);
+});
+it('releases the pending referral after an uncertain private help call', async () => {
+  const { api, store } = setup();
+  const referral = { dispatchRef: 'C'.repeat(43), expiresAt: 100000 };
+  api.exchangeProfileReferral.mockRejectedValueOnce(
+    new ScanApiError({ status: 0, code: 'network' }),
+  );
+  await expect(store.raiseScannerHelp({ referral })).rejects.toBeInstanceOf(ScanApiError);
+  api.cancelProfileReferral.mockResolvedValueOnce({ cancelled: true });
+  await store.cancelScannerHelp();
+  await store.cancelScannerHelp();
+  expect(api.cancelProfileReferral).toHaveBeenCalledExactlyOnceWith({
+    dispatchRef: referral.dispatchRef,
+  });
+  expect(api.raiseHelp).not.toHaveBeenCalled();
 });

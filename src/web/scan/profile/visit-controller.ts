@@ -9,22 +9,25 @@ import type { InputClaims } from '../input/claim.ts';
 import { beginProtectedTap } from '../input/protected-tap.ts';
 import type { ActBody, ClockPort } from '../machine/ports.ts';
 
+import { type ReferralApi, visitReferral } from './visit-referral.ts';
+
 type Customer = Extract<ProfilePreflightResult, { step: 'review' }>;
 export type VisitScreen =
   | Customer
   | { step: 'opening' | 'desk' | 'retap' | 'tap' }
   | { step: 'staff' | 'wait'; attemptId: string };
 export type Resume = { continuation: string; presentation?: string };
-type VisitApi = Pick<
-  ScanApi,
-  | 'profileCustomer'
-  | 'profilePreflight'
-  | 'presentationIntent'
-  | 'reservePresentation'
-  | 'presentationStatus'
-  | 'cancelPresentation'
-  | 'redeemPresentation'
->;
+type VisitApi = ReferralApi &
+  Pick<
+    ScanApi,
+    | 'profileCustomer'
+    | 'profilePreflight'
+    | 'presentationIntent'
+    | 'reservePresentation'
+    | 'presentationStatus'
+    | 'cancelPresentation'
+    | 'redeemPresentation'
+  >;
 type End = (resume: Resume | null) => void;
 export type VisitController = ReturnType<typeof createVisitController>;
 type Event = 'desk' | 'cancel' | 'staff' | 'refresh' | 'retap' | 'matched' | 'mismatch';
@@ -54,6 +57,7 @@ export function visitForSession(
 }
 export function createVisitController(api: VisitApi, claims: InputClaims, clock: ClockPort) {
   let generation = 0;
+  let referral: ReturnType<typeof visitReferral> | null = null;
   const listeners = new Set<() => void>();
   let screen: VisitScreen | null = null;
   let respond: ((event: Event) => void) | null = null;
@@ -88,6 +92,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       activeId = undefined;
       presentation = undefined;
       respond = null;
+      referral = null;
       publish(null);
       end(resume);
     }
@@ -95,6 +100,9 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     const hold = () => claims.acquire('presentation', { read: () => {}, reset: cancel });
     let release = hold();
     if (!release) return false;
+    referral = visitReferral(api, clock, signal, () =>
+      screen?.step === 'desk' ? activeId : undefined,
+    );
     timeout = clock.setTimeout(cancel, 90_000);
     const desk = () => {
       if (!signal.aborted) publish({ step: 'desk' });
@@ -116,6 +124,11 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
         ) {
           publish({ step: 'retap' });
           return;
+        }
+        if (step.step === 'desk' && step.attemptId && source !== 'matched') {
+          if (activeId && activeId !== step.attemptId) return cancel();
+          activeId = step.attemptId;
+          return desk();
         }
         if (step.step === 'review' && source !== 'matched') {
           if (activeId && activeId !== step.request.attemptId) return desk();
@@ -196,6 +209,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
   return {
     start,
     generation: () => generation,
+    referral: () => referral?.() ?? null,
     invalidate() {
       generation++;
       respond?.('cancel');
