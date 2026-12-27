@@ -151,7 +151,7 @@ export function ReviewForm({
             checked={original}
             onCheckedChange={(v) => setOriginal(v === true)}
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap max-sm:[&>button]:px-2">
             <Button
               disabled={
                 !approval.success ||

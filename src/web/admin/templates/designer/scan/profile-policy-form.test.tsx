@@ -71,8 +71,8 @@ it('requires explicit bounds for card checks and desk skips and preserves them w
   await basics(user);
   await user.click(screen.getByRole('button', { name: 'Approve policy' }));
   expect(post).not.toHaveBeenCalled();
-  await user.type(screen.getByLabelText('Allow card-only check deadline'), '2099-12-31T12:00');
-  await user.type(screen.getByLabelText('Allow desk skip deadline'), '2099-12-31T13:00');
+  await user.type(screen.getByLabelText('Card-only deadline'), '2099-12-31T12:00');
+  await user.type(screen.getByLabelText('Skip deadline'), '2099-12-31T13:00');
   await user.click(screen.getByRole('button', { name: 'Approve policy' }));
   await waitFor(() => expect(post).toHaveBeenCalled());
   const saved = post.mock.calls[0]?.[2] as ProfileSharingPolicy;
@@ -146,12 +146,12 @@ it('rejects a past exception deadline', async () => {
   await user.click(screen.getByRole('checkbox', { name: 'Full name' }));
   await user.click(screen.getByRole('checkbox', { name: 'Allow desk skip' }));
   await basics(user);
-  await user.type(screen.getByLabelText('Allow desk skip deadline'), '2000-01-01T12:00');
+  await user.type(screen.getByLabelText('Skip deadline'), '2000-01-01T12:00');
   await user.click(screen.getByRole('button', { name: 'Approve policy' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Choose a future deadline.');
   expect(post).not.toHaveBeenCalled();
-  await user.clear(screen.getByLabelText('Allow desk skip deadline'));
-  await user.type(screen.getByLabelText('Allow desk skip deadline'), '2099-01-01T12:00');
+  await user.clear(screen.getByLabelText('Skip deadline'));
+  await user.type(screen.getByLabelText('Skip deadline'), '2099-01-01T12:00');
   await user.click(screen.getByRole('button', { name: 'Approve policy' }));
   await waitFor(() => expect(post).toHaveBeenCalled());
 });

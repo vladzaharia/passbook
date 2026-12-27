@@ -33,11 +33,12 @@ export function PolicyException({
   change,
   disabled,
 }: {
-  label: string;
+  label: 'Allow card-only check' | 'Allow desk skip';
   bound: Bound;
   change: (value: Bound) => void;
   disabled: boolean;
 }) {
+  const term = label === 'Allow card-only check' ? 'Card-only' : 'Skip';
   return (
     <div className="grid gap-2">
       <CheckboxField
@@ -48,7 +49,7 @@ export function PolicyException({
       />
       {bound.enabled ? (
         <>
-          <FormField label={`${label} maximum seconds`}>
+          <FormField label={`${term} limit (seconds)`}>
             {(props) => (
               <Input
                 {...props}
@@ -61,7 +62,7 @@ export function PolicyException({
               />
             )}
           </FormField>
-          <FormField label={`${label} deadline`}>
+          <FormField label={`${term} deadline`}>
             {(props) => (
               <Input
                 {...props}
