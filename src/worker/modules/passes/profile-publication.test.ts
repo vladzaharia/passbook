@@ -95,3 +95,76 @@ it('publishes all four combinations and preserves every pin when a template drop
   }
   for (const pass of issued) expect(await pins(pass.id)).toEqual(pass.expected);
 });
+
+it.each([
+  'optional history',
+  'unknown audience',
+  'unsupported assurance',
+  'two staff checks',
+  'separate receipt',
+] as const)(
+  'enforces the Test viewer and receipt boundaries at publication for %s',
+  async (scenario) => {
+    const kit = await setupKit({ approvedReleases: false });
+    const staff = {
+      ...sharingPolicyFixture,
+      ...(scenario === 'optional history'
+        ? { use: 'ongoing', updates: 'follow_updates', history: 'permitted_names' }
+        : {}),
+      ...(scenario === 'unknown audience' ? { audienceId: 'other' } : {}),
+      ...(scenario === 'unsupported assurance' ? { assurance: 'verified' } : {}),
+    };
+    const policies = [staff];
+    if (scenario === 'two staff checks' || scenario === 'separate receipt') {
+      policies.push({
+        ...sharingPolicyFixture,
+        policyId: 'p2',
+        familyId: 'f2',
+        recipientId: 'r2',
+        ...(scenario === 'separate receipt'
+          ? {
+              purpose: 'visit_receipt',
+              outputs: ['email'],
+              channel: 'email_delivery',
+              assurance: 'endpoint',
+              allowedRequired: [false],
+              audienceId: 'beneficiary',
+              audience: 'Beneficiary',
+            }
+          : {}),
+      });
+    }
+    for (const policy of policies)
+      await run(
+        kit.env.DB,
+        `INSERT INTO profile_sharing_policies(org_id,mode,policy_id,version,terms_json,approved_by,approved_at)
+          VALUES (?,'test',?,1,?,'reviewer',?)`,
+        [kit.org.id, policy.policyId, JSON.stringify(policy), kit.clock.now()],
+      );
+    const id = kit.template.id;
+    const resolved = kit.registry.add({
+      id,
+      version: 'v2',
+      orgId: kit.template.orgId,
+      manifest: {
+        ...kit.template.manifest,
+        scan: {
+          actions: [{ id: 'check_in', kind: 'check_in', label: 'Check in' }],
+          profileChecks: policies.map((policy, i) => ({
+            policyId: policy.policyId,
+            policyVersion: 1,
+            required: i === 0 && scenario === 'separate receipt',
+            askAt: 'when_added',
+          })),
+        },
+      },
+      passJson: structuredClone(kit.template.passJson) as PassJson,
+      assets: { 'icon.png': TINY_PNG },
+    });
+    await persistTemplate(kit.fx, resolved, { registry: kit.registry });
+    const release = approveAppleRelease(kit, { templateId: id, version: 'v2', mode: 'test' });
+    if (scenario === 'separate receipt')
+      await expect(release).resolves.toMatchObject({ version: 'v2' });
+    else await expect(release).rejects.toMatchObject({ code: 'TEMPLATE_RELEASE_CONFLICT' });
+  },
+);

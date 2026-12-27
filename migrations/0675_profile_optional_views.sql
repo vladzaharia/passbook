@@ -57,3 +57,34 @@ BEGIN SELECT RAISE(ABORT,'first use marker is immutable'); END;
 
 UPDATE passes SET profile_first_use=1 WHERE id IN (
   SELECT pass_id FROM pass_profile_policies WHERE required=0);
+
+-- The Test viewer resolves one staff policy. Receipt approval is independent.
+-- Reject unsupported combinations at publication, including imports and rollback.
+CREATE TRIGGER profile_view_release_guard BEFORE INSERT ON template_releases
+WHEN NEW.mode='test' AND EXISTS (
+  SELECT 1 FROM template_versions v
+  JOIN json_each(v.manifest,'$.scan.profileChecks') selection
+  JOIN profile_sharing_policies policy ON policy.org_id=NEW.org_id AND policy.mode=NEW.mode
+    AND policy.policy_id=json_extract(selection.value,'$.policyId')
+    AND policy.version=json_extract(selection.value,'$.policyVersion')
+  WHERE v.template_id=NEW.template_id AND v.version=NEW.version
+  GROUP BY json_extract(policy.terms_json,'$.channel')
+  HAVING count(*)>1 OR max(CASE
+    WHEN json_extract(policy.terms_json,'$.purpose')='visit_receipt' THEN
+      json_extract(policy.terms_json,'$.channel')!='email_delivery'
+      OR json_extract(policy.terms_json,'$.assurance')!='endpoint'
+      OR json_extract(policy.terms_json,'$.use')!='once'
+      OR json_extract(policy.terms_json,'$.history')!='none'
+      OR json_extract(selection.value,'$.required')!=0
+    ELSE
+      json_extract(policy.terms_json,'$.channel')!='staff_view'
+      OR json_extract(policy.terms_json,'$.assurance')!='self'
+      OR (json_extract(policy.terms_json,'$.audienceId') NOT IN ('staff','front-desk','manager')
+        AND json_extract(policy.terms_json,'$.audienceId') NOT GLOB 'session/?*')
+      OR (json_extract(selection.value,'$.required')=0 AND (
+        json_extract(policy.terms_json,'$.history')!='none'
+        OR json_type(policy.terms_json,'$.cardOnly') IS NOT NULL
+        OR json_extract(policy.terms_json,'$.deskSkip.allowed')=1))
+    END)=1
+)
+BEGIN SELECT RAISE(ABORT,'profile sharing policy unavailable'); END;
