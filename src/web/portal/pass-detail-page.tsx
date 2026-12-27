@@ -105,7 +105,7 @@ export function Detail({
           {state === 'active' && pass.channels?.nfc.on !== false ? (
             <TagsCard tags={pass.tags} orgName={pass.orgName} />
           ) : null}
-          {state === 'active' && authed ? (
+          {state === 'active' && pass.mode === 'test' && authed ? (
             <ProfileSharing session={authed} passId={pass.id} />
           ) : null}
           <PassDetails

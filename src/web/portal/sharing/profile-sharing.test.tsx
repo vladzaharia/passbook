@@ -3,7 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sessionQuery } from '../../lib/session.ts';
-import { sessionFixture } from '../../lib/test-utils.tsx';
+import { json, renderApp, sessionFixture } from '../../lib/test-utils.tsx';
 import { ProfileSharing } from './profile-sharing.tsx';
 
 const policy = {
@@ -32,6 +32,7 @@ const policy = {
 const item = {
   requestId: 'request',
   passId: 'pass',
+  templateName: 'Day ticket',
   state: 'pending',
   required: true,
   askAt: 'when_added',
@@ -147,4 +148,32 @@ it('shows a prior required refusal as a desk referral instead of a new choice', 
   expect(await screen.findByText('Please see the desk.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+});
+it('distinguishes two tickets in Account and closes the private list without caching it', async () => {
+  const user = userEvent.setup();
+  const inbox = vi.fn(() =>
+    json({
+      items: [
+        { ...item, passId: 'first-bc4511' },
+        { ...item, passId: 'second-bc4599', requestId: 'other' },
+      ],
+      nextCursor: null,
+    }),
+  );
+  const { queryClient } = await renderApp('/account', {
+    amr: 'oidc',
+    handlers: {
+      '/api/v1/me/emails': () => json({ items: [], nextCursor: null }),
+      '/api/v1/me/sessions': () => json({ items: [], nextCursor: null }),
+      '/api/v1/me/profile/sharing': inbox,
+    },
+  });
+  const open = await screen.findByRole('button', { name: 'Show pass sharing' });
+  expect(inbox).not.toHaveBeenCalled();
+  await user.click(open);
+  expect(await screen.findByText(/Day ticket · BC4511/)).toBeInTheDocument();
+  expect(screen.getByText(/Day ticket · BC4599/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Hide pass sharing' }));
+  expect(screen.queryByText(/Day ticket · BC4511/)).toBeNull();
+  expect(JSON.stringify(queryClient.getQueriesData({}))).not.toContain('first-bc4511');
 });

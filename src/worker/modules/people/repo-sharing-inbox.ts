@@ -5,6 +5,7 @@ import { personalSessionGuard } from './repo-access.ts';
 interface SharingRow {
   requestId: string;
   passId: string;
+  templateName: string;
   state: 'upcoming' | 'pending' | 'approved' | 'declined' | 'withdrawn' | 'used' | 'expired';
   required: number;
   askAt: 'when_added' | 'first_scan';
@@ -20,13 +21,14 @@ export function sharingRows(
   const guard = personalSessionGuard(session, now, false);
   return all<SharingRow>(
     db,
-    `SELECT q.id AS requestId,q.pass_id AS passId,q.state,t.required,t.ask_at AS askAt,t.terms_json AS termsJson
+    `SELECT q.id AS requestId,q.pass_id AS passId,template.name AS templateName,q.state,t.required,t.ask_at AS askAt,t.terms_json AS termsJson
     FROM profile_requests q
     JOIN profile_relationships r ON r.org_id=q.org_id AND r.mode=q.mode AND r.pass_id=q.pass_id
       AND r.id=q.relationship_id AND r.relationship_generation=q.relationship_generation AND r.ended_at IS NULL
     JOIN passes pass ON pass.id=q.pass_id AND pass.org_id=q.org_id AND pass.mode=q.mode
       AND pass.owner_generation=r.owner_generation AND pass.status='active' AND pass.deleted_at IS NULL
       AND pass.removed_at IS NULL AND pass.test_data_quarantined=0
+    JOIN templates template ON template.id=pass.template_id
     JOIN orgs o ON o.id=q.org_id AND o.status='active'
     JOIN subject_links l ON l.org_id=r.org_id AND l.mode=r.mode AND l.id=r.subject_link_id
       AND l.subject_id=r.subject_id AND l.ended_at IS NULL

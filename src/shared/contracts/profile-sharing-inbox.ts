@@ -6,6 +6,7 @@ export const ProfileSharingQuerySchema = PageQuerySchema.extend({ passId: IdSche
 export const ProfileSharingItemSchema = z.strictObject({
   requestId: IdSchema,
   passId: IdSchema,
+  templateName: z.string(),
   state: z.enum(['upcoming', 'pending', 'approved', 'declined', 'withdrawn', 'used', 'expired']),
   required: z.boolean(),
   askAt: z.enum(['when_added', 'first_scan']),
