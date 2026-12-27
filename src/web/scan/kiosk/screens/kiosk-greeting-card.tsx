@@ -2,6 +2,7 @@ import { Check, DoorOpen, Gift, Mail, Smartphone } from 'lucide-react';
 import type { KioskView } from '../../../../shared/contracts/scan-kiosk.ts';
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { hasReceiptOffer } from '../reduce-profile.ts';
 import { HandoffQr } from './handoff-qr.tsx';
 import {
   type Brand,
@@ -22,6 +23,7 @@ export function ResultCard({
   dispatch,
   now = 0,
   liveCode = false,
+  receiptOffer,
 }: {
   view: KioskView;
   brand: Brand;
@@ -30,6 +32,7 @@ export function ResultCard({
   now?: number;
   /** Show the sealed LiveCode mark: the flag is on and the read was online. */
   liveCode?: boolean;
+  receiptOffer?: number | undefined;
 }) {
   const out = view.screen === 'goodbye' || view.card?.band === 'out';
   const name = view.greet ?? '';
@@ -116,6 +119,16 @@ export function ResultCard({
         >
           {KIOSK_COPY.handoff.done}
         </KioskButton>
+        {receiptOffer !== undefined && hasReceiptOffer(view) ? (
+          <KioskButton
+            full
+            tone="quiet"
+            testId="kiosk-receipt-offer"
+            onClick={() => dispatch({ type: 'receiptOffer', epoch: receiptOffer })}
+          >
+            Visit receipt
+          </KioskButton>
+        ) : null}
       </div>
     </main>
   );

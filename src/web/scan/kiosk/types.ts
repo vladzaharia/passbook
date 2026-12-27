@@ -7,6 +7,7 @@ import type {
   KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskHelpViewSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
+import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 
 export type KioskFindMeKind = z.infer<typeof KioskFindMeKindSchema>;
 export type KioskHelpView = z.infer<typeof KioskHelpViewSchema>;
@@ -59,7 +60,12 @@ export interface AdmitGrant {
   handle: string;
 }
 
+export type KioskReview = Extract<ProfilePreflightResult, { step: 'review' }>['request'];
+
 export type KioskScreen =
+  | { s: 'profile'; step: 'checking'; until: number }
+  | { s: 'profile'; step: 'review'; request: KioskReview; until: number }
+  | { s: 'profile'; step: 'receipt'; until: number }
   | { s: 'home' }
   | { s: 'checking'; source: KioskSource; since: number; visible: boolean }
   /** "Opened on your phone": the guest took the handoff. */
@@ -154,6 +160,9 @@ export type KioskOpen =
   | { to: 'staff' };
 
 export type KioskEvent = { now: number } & (
+  | { type: 'profileReview'; epoch: number; request: KioskReview }
+  | { type: 'profileFinish'; epoch: number; result: 'cancel' | 'desk' | 'refresh' }
+  | { type: 'receiptOffer'; epoch: number }
   | { type: 'tick' }
   | { type: 'touch' }
   | { type: 'config'; config: KioskConfig }
@@ -207,6 +216,7 @@ export type KioskEvent = { now: number } & (
 
 /** What the controller runs after a transition. Each answer comes back as an event under `epoch`. */
 export type KioskEffect =
+  | { t: 'profileCancel'; attemptId: string }
   | { t: 'scan'; epoch: number; code: string; method: KioskInputMethod; approves?: string }
   | { t: 'approve'; epoch: number; grant: string }
   | { t: 'approvePin'; epoch: number; grant: string; pin: string }

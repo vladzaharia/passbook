@@ -13,6 +13,8 @@ describe('kiosk api', () => {
       'GET /scan/kiosk/config': () => CONFIG,
       'POST /scan/kiosk/heartbeat': () => ({ configEpoch: 1, paused: false }),
       'POST /scan': view,
+      'POST /scan/profile-checks': () => ({ step: 'none' }),
+      'POST /scan/profile-checks/{id}/customer': () => ({ step: 'stopped' }),
       'POST /scan/kiosk/lookup': view,
       'POST /scan/kiosk/code': view,
       'POST /scan/kiosk/confirm': view,
@@ -46,6 +48,14 @@ describe('kiosk api', () => {
     });
     await a.heartbeat({ screen: 'home', camera: 'unknown' });
     await a.scan({ code: 'X', method: 'camera' });
+    const signal = new AbortController().signal;
+    if (KIOSK_ALLOWED_ENDPOINTS.some((e) => String(e.path) === '/scan/profile-checks')) {
+      await a.profilePreflight(
+        { idempotencyKey: scanId(), input: { method: 'camera', code: 'X' }, actionId: 'auto' },
+        signal,
+      );
+      await a.profileCustomer('attempt', { operation: 'cancel' }, signal);
+    }
     await a.lookup({ kind: 'email', value: 'a@b.co' });
     await a.code({ code: 'h6k3-4v5j' });
     await a.confirm({ handles: ['h'] });

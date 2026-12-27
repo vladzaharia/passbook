@@ -1,8 +1,10 @@
 import { entriesOf, type Step, startsFlow, tick, toHome } from './reduce.ts';
 import { approvesOf, onApprove } from './reduce-approve.ts';
 import { onStaff, onStaffRead } from './reduce-badge.ts';
+import { reduceProfile } from './reduce-profile.ts';
 import { onFail, onView, to } from './reduce-view.ts';
 import { reduceWalkin, walkInOpen } from './reduce-walkin.ts';
+import { KIOSK_TIMING } from './timing.ts';
 import type { KioskEffect, KioskEvent, KioskHelpView, KioskScreen, KioskState } from './types.ts';
 
 type Ev<K extends KioskEvent['type']> = Extract<KioskEvent, { type: K }>;
@@ -94,6 +96,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
   if (e.type === 'tick') return tick(state, e.now);
   const s: KioskState = { ...state, now: e.now };
   const sc = s.screen;
+  const visit = reduceProfile(s, e);
+  if (visit) return visit;
   switch (e.type) {
     case 'config':
       return { state: { ...s, config: e.config }, effects: [] };
@@ -191,7 +195,16 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
         };
       }
       return {
-        state: { ...home, screen: checking },
+        state: {
+          ...home,
+          screen:
+            s.config.mode === 'test' &&
+            e.method !== 'nfc' &&
+            !approves &&
+            s.config.direction === 'in'
+              ? { s: 'profile', step: 'checking', until: e.now + KIOSK_TIMING.CHECK_TIMEOUT }
+              : checking,
+        },
         effects: [
           ...effects,
           {

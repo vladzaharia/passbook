@@ -1,0 +1,110 @@
+import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import { holdOf, type Step, toHome } from './reduce.ts';
+import type { KioskEvent, KioskState } from './types.ts';
+
+export function hasReceiptOffer(view: KioskView) {
+  return (
+    view.screen === 'welcome' &&
+    'receiptOffer' in view &&
+    view.receiptOffer === true &&
+    !view.handoff
+  );
+}
+
+export function reduceProfile(state: KioskState, event: KioskEvent): Step | undefined {
+  const sc = state.screen;
+  const keep = { state, effects: [] };
+  if (event.type === 'receiptOffer') {
+    if (
+      sc.s !== 'view' ||
+      event.epoch !== state.epoch ||
+      state.config?.mode !== 'test' ||
+      !state.net.online ||
+      state.halt ||
+      sc.via !== 'pass' ||
+      !hasReceiptOffer(sc.view)
+    )
+      return keep;
+    const until = sc.since + (holdOf(sc.view) ?? 0);
+    if (until <= event.now) return toHome(state, event.now);
+    return {
+      state: { ...state, screen: { s: 'profile', step: 'receipt', until }, epoch: state.epoch + 1 },
+      effects: [],
+    };
+  }
+  if (
+    sc.s === 'view' &&
+    hasReceiptOffer(sc.view) &&
+    ((event.type === 'net' && !event.online) ||
+      (event.type === 'config' && event.config.configEpoch !== state.config?.configEpoch))
+  ) {
+    const reset = toHome(state, event.now);
+    return {
+      state: {
+        ...reset.state,
+        ...(event.type === 'net'
+          ? { net: { online: false, since: event.now } }
+          : { config: event.config }),
+      },
+      effects: reset.effects,
+    };
+  }
+  if (sc.s !== 'profile')
+    return event.type === 'profileReview' || event.type === 'profileFinish' ? keep : undefined;
+  if (event.type === 'config') {
+    if (
+      event.config.configEpoch === state.config?.configEpoch &&
+      event.config.mode === state.config.mode
+    )
+      return undefined;
+    return toHome({ ...state, config: event.config }, event.now);
+  }
+  if (event.type === 'net' && !event.online)
+    return toHome({ ...state, net: { online: false, since: event.now } }, event.now);
+  if (event.type === 'net' || event.type === 'halt' || event.type === 'roster') return undefined;
+  if (event.type === 'done' || event.now >= sc.until) return toHome(state, event.now);
+  if (event.type === 'touch' && sc.step === 'review')
+    return { state: { ...state, idle: { lastInputAt: event.now, warning: false } }, effects: [] };
+  if (event.type === 'profileReview' && event.epoch === state.epoch && sc.step === 'checking') {
+    if (event.request.expiresAt <= event.now)
+      return {
+        state: toHome(state, event.now).state,
+        effects: [{ t: 'profileCancel', attemptId: event.request.attemptId }],
+      };
+    return {
+      state: {
+        ...state,
+        screen: {
+          s: 'profile',
+          step: 'review',
+          request: event.request,
+          until: event.request.expiresAt,
+        },
+        idle: { lastInputAt: event.now, warning: false },
+      },
+      effects: [],
+    };
+  }
+  if (event.type === 'profileFinish' && event.epoch === state.epoch) {
+    if (event.result === 'cancel') return toHome(state, event.now);
+    // A public button cannot turn a customer answer into an admission or a badge override.
+    const { state: home } = toHome(state, event.now);
+    return {
+      state: {
+        ...home,
+        screen: {
+          s: 'view',
+          view: { screen: 'see_desk' },
+          since: event.now,
+          picked: [],
+          via: 'pass',
+        },
+        lastRefusal: null,
+        lastRefusalId: null,
+      },
+      effects: [],
+    };
+  }
+  if (sc.step === 'checking' && event.type === 'view' && event.source === 'pass') return undefined;
+  return keep;
+}

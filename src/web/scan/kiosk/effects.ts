@@ -3,6 +3,7 @@ import { ScanApiError } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
 import { runApprove } from './effects-approve.ts';
+import { profileScan } from './effects-profile.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
 export interface EffectEnv {
@@ -59,7 +60,13 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     }
   };
   switch (fx.t) {
+    case 'profileCancel':
+      return api.profileCustomer(fx.attemptId, { operation: 'cancel' }).then(
+        () => undefined,
+        () => env.report('kiosk.profile_cancel_failed', new Error('Unable to cancel the review.')),
+      );
     case 'scan':
+      if (env.state().screen.s === 'profile') return profileScan(fx, env);
       try {
         const id = env.newId();
         const send = (approves?: string) =>

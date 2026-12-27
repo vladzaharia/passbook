@@ -11,6 +11,7 @@ import { guardKioskApi } from './guard.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
+import { hasReceiptOffer } from './reduce-profile.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
 
@@ -108,6 +109,7 @@ export function createKioskController(deps: KioskDeps) {
   }
 
   function dispatch(input: KioskInput) {
+    if (stopped) return;
     const step = reduce(state, { ...input, now: clock.now() } as Parameters<typeof reduce>[1]);
     const changed = step.state !== state;
     const reconnected = !state.net.online && step.state.net.online;
@@ -117,6 +119,7 @@ export function createKioskController(deps: KioskDeps) {
       abort = new AbortController();
     }
     state = step.state;
+    if (state.screen.s === 'profile') lastScanId = null;
     if (reconnected) offline.kick();
     arm();
     if (changed) for (const l of listeners) l();
@@ -169,6 +172,7 @@ export function createKioskController(deps: KioskDeps) {
       return () => void listeners.delete(listener);
     },
     dispatch,
+    profileCustomer: api.profileCustomer,
     /** A pass read by the camera, the HID wedge or NFC. */
     read: (code: string, method: KioskInputMethod) => dispatch({ type: 'scan', code, method }),
     /** Loads the config, then the heartbeat, the hub poll and the list start. Resolves once the config is in. */
@@ -249,7 +253,13 @@ export function createKioskController(deps: KioskDeps) {
     hide() {
       const sc = state.screen;
       const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
-      if (sc.s === 'staff' || typed) dispatch({ type: 'done' });
+      if (
+        sc.s === 'staff' ||
+        sc.s === 'profile' ||
+        (sc.s === 'view' && hasReceiptOffer(sc.view)) ||
+        typed
+      )
+        dispatch({ type: 'done' });
     },
     stop: stopAll,
   };
@@ -258,6 +268,8 @@ export function createKioskController(deps: KioskDeps) {
     stopped = true;
     // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
     for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
+    state = initialState(null, clock.now());
+    lastScanId = null;
     abort.abort();
     if (deadline !== null) clock.clearTimeout(deadline);
     loops.clear();
