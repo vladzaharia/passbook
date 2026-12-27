@@ -100,6 +100,16 @@ const sharedProof = {
     signature: hex('envelope', 86),
   },
 };
+const notice = {
+  deskRequired: false,
+  policy,
+  noticeDigest,
+  state: 'pending',
+  required: true,
+  askAt: 'when_added',
+  revision: 1,
+  fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+};
 const cardPresentation = { presentation: IDS.session };
 const cardContinuation = { continuation: IDS.session };
 export const PROFILE_SEEDS: Record<string, unknown> = {
@@ -272,16 +282,15 @@ export const PROFILE_SEEDS: Record<string, unknown> = {
       },
     ],
   },
-  'me.getMeProfileSharingById response': {
-    deskRequired: false,
-    policy,
-    noticeDigest,
-    state: 'pending',
-    required: true,
-    askAt: 'when_added',
-    revision: 1,
-    fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+  'me.getMeProfileSharingById response': notice,
+  'me.postMeProfileSharingByIdSample response': {
+    ...notice,
+    sample: { revision: 2, projection: 'inactive' },
   },
+  'me.postMeAdmissionPreselectionsInvite request': { ...selectionKey, expectedUserId: IDS.user },
+  'me.postMeAdmissionPreselectionsGuestOptions response': [
+    { ...selectionKey, event, device, title: 'Guest ticket' },
+  ],
   'me.postMeProfileSharingById request': { operation: 'accept', expectedRevision: 1, noticeDigest },
   'me.postMeProfileSharingById response': { state: 'approved', revision: 2 },
   'templates.getTemplatesProfilePolicies response': { items: [policy] },

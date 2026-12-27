@@ -107,6 +107,21 @@ DELETE /api/v1/me/admission-preselections/:id
 DELETE /api/v1/me/admission-preselections/:id
 DELETE /api/v1/me/admission-preselections/:id
 DELETE /api/v1/me/admission-preselections/:id orgSso:undecided
+POST /api/v1/me/admission-preselections/invite
+POST /api/v1/me/admission-preselections/invite
+POST /api/v1/me/admission-preselections/invite
+POST /api/v1/me/admission-preselections/invite
+POST /api/v1/me/admission-preselections/invite orgSso:undecided
+POST /api/v1/me/admission-preselections/guest-options
+POST /api/v1/me/admission-preselections/guest-options
+POST /api/v1/me/admission-preselections/guest-options
+POST /api/v1/me/admission-preselections/guest-options
+POST /api/v1/me/admission-preselections/guest-options orgSso:undecided
+POST /api/v1/me/admission-preselections/invite-status
+POST /api/v1/me/admission-preselections/invite-status
+POST /api/v1/me/admission-preselections/invite-status
+POST /api/v1/me/admission-preselections/invite-status
+POST /api/v1/me/admission-preselections/invite-status orgSso:undecided
 ALL /api/v1/me/profile/passes/*
 ALL /api/v1/me/profile/passes/*
 POST /api/v1/me/profile/passes/:id/test-enrollment
@@ -210,6 +225,12 @@ GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history
 GET /api/v1/me/profile/history orgSso:undecided
 ALL /api/v1/me/profile/sharing/*
+POST /api/v1/me/profile/sharing/:id/sample
+POST /api/v1/me/profile/sharing/:id/sample
+POST /api/v1/me/profile/sharing/:id/sample
+POST /api/v1/me/profile/sharing/:id/sample
+POST /api/v1/me/profile/sharing/:id/sample
+POST /api/v1/me/profile/sharing/:id/sample orgSso:undecided
 POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/preview
 POST /api/v1/me/profile/sharing/visit/preview

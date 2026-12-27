@@ -1143,5 +1143,95 @@
     "response": {
       "ok": true
     }
+  },
+  "me.postMeAdmissionPreselectionsInvite": {
+    "request": {
+      "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-385a346455b6",
+      "code": "demo-token-northwind-37472c98119e87ea451d12",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeAdmissionPreselectionsGuestOptions": {
+    "request": {
+      "code": "demo-token-northwind-5d04187cb1d2adea22ce47"
+    },
+    "response": [
+      {
+        "event": "Public skating",
+        "device": "West entrance",
+        "title": "Guest ticket",
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+      }
+    ]
+  },
+  "me.postMeAdmissionPreselectionsInviteStatus": {
+    "request": {
+      "id": "0193a1b2-7c00-7000-8000-4deb14c3f295"
+    },
+    "response": {
+      "status": "waiting"
+    }
+  },
+  "me.postMeProfileSharingByIdSample": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "expectedRevision": 3,
+      "sampleRevision": 3
+    },
+    "response": {
+      "requestId": "0193a1b2-7c00-7000-8000-87e55d594086",
+      "state": "pending",
+      "revision": 1,
+      "required": true,
+      "deskRequired": false,
+      "sample": {
+        "revision": 2,
+        "projection": "inactive"
+      },
+      "askAt": "when_added",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
   }
 }

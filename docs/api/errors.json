@@ -1782,6 +1782,15 @@
       ]
     },
     {
+      "code": "CARD_REVIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
       "code": "CARRIER_CHANGED",
       "statuses": [
         409
@@ -3507,8 +3516,12 @@
     {
       "code": "IDEMPOTENCY_KEY_REUSED",
       "statuses": [
-        422,
-        409
+        409,
+        422
+      ],
+      "primary": [
+        409,
+        422
       ],
       "modules": [
         "delivery",
@@ -7504,6 +7517,15 @@
       ],
       "modules": [
         "people"
+      ]
+    },
+    {
+      "code": "PROFILE_REFERRAL_UNAVAILABLE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

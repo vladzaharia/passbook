@@ -171808,6 +171808,10 @@
                             "enum": [
                               "guest"
                             ]
+                          },
+                          "code": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{43}$"
                           }
                         },
                         "required": [
@@ -171817,7 +171821,8 @@
                           "passId",
                           "operationKey",
                           "expectedUserId",
-                          "role"
+                          "role",
+                          "code"
                         ],
                         "additionalProperties": false
                       }
@@ -172049,6 +172054,10 @@
                         "enum": [
                           "guest"
                         ]
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
                       }
                     },
                     "required": [
@@ -172058,7 +172067,8 @@
                       "passId",
                       "operationKey",
                       "expectedUserId",
-                      "role"
+                      "role",
+                      "code"
                     ],
                     "additionalProperties": false
                   }
@@ -172260,6 +172270,499 @@
           "PROFILE_ACCOUNT_CHANGED",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/admission-preselections/invite": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Create a one-use guest ticket invitation",
+        "tags": [
+          "me"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scopeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "scannerId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "passId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "operationKey": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                  },
+                  "expectedUserId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "scopeId",
+                  "scannerId",
+                  "sessionId",
+                  "passId",
+                  "operationKey",
+                  "expectedUserId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{43}$"
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-385a346455b6",
+                  "code": "demo-token-northwind-37472c98119e87ea451d12",
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeAdmissionPreselectionsInvite",
+        "x-sdk": {
+          "resource": "me.admissionPreselections",
+          "method": "invite",
+          "sdk": false,
+          "reason": "Requires the account holder's personal browser session."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "BUNDLE_EMPTY",
+          "BUNDLE_SNAPSHOT_INVALID",
+          "BUNDLE_TOO_LARGE",
+          "EMAIL_CONFIRMATION_REQUIRED",
+          "EMAIL_INVALID",
+          "EMAIL_NOT_FOUND",
+          "EMAIL_RATE_LIMITED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDP_SIGN_IN_REQUIRED",
+          "LAST_EMAIL",
+          "NO_RECIPIENT",
+          "OPERATION_RUNNING",
+          "PASS_CHANGING",
+          "PASS_CREDENTIAL_FIXED",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "PRIMARY_EMAIL",
+          "RATE_LIMITED",
+          "REMOVAL_NOT_FOUND",
+          "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
+          "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "TAG_LENT",
+          "TAG_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/admission-preselections/guest-options": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Review your held tickets for an invitation",
+        "tags": [
+          "me"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "code": "demo-token-northwind-5d04187cb1d2adea22ce47"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      },
+                      "device": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "scopeId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "scannerId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "sessionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "passId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "operationKey": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                      }
+                    },
+                    "required": [
+                      "event",
+                      "device",
+                      "title",
+                      "scopeId",
+                      "scannerId",
+                      "sessionId",
+                      "passId",
+                      "operationKey"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 30
+                },
+                "example": [
+                  {
+                    "event": "Public skating",
+                    "device": "West entrance",
+                    "title": "Guest ticket",
+                    "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeAdmissionPreselectionsGuestOptions",
+        "x-sdk": {
+          "resource": "me.admissionPreselections",
+          "method": "guestOptions",
+          "sdk": false,
+          "reason": "Requires the account holder's personal browser session."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "BUNDLE_EMPTY",
+          "BUNDLE_SNAPSHOT_INVALID",
+          "BUNDLE_TOO_LARGE",
+          "EMAIL_CONFIRMATION_REQUIRED",
+          "EMAIL_INVALID",
+          "EMAIL_NOT_FOUND",
+          "EMAIL_RATE_LIMITED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDP_SIGN_IN_REQUIRED",
+          "LAST_EMAIL",
+          "NO_RECIPIENT",
+          "OPERATION_RUNNING",
+          "PASS_CHANGING",
+          "PASS_CREDENTIAL_FIXED",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "PRIMARY_EMAIL",
+          "RATE_LIMITED",
+          "REMOVAL_NOT_FOUND",
+          "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
+          "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "TAG_LENT",
+          "TAG_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/admission-preselections/invite-status": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Check one guest approval",
+        "tags": [
+          "me"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "0193a1b2-7c00-7000-8000-4deb14c3f295"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "waiting"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "approved"
+                          ]
+                        },
+                        "approvalId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "approvalId",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "example": {
+                  "status": "waiting"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeAdmissionPreselectionsInviteStatus",
+        "x-sdk": {
+          "resource": "me.admissionPreselections",
+          "method": "inviteStatus",
+          "sdk": false,
+          "reason": "Requires the account holder's personal browser session."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "BUNDLE_EMPTY",
+          "BUNDLE_SNAPSHOT_INVALID",
+          "BUNDLE_TOO_LARGE",
+          "EMAIL_CONFIRMATION_REQUIRED",
+          "EMAIL_INVALID",
+          "EMAIL_NOT_FOUND",
+          "EMAIL_RATE_LIMITED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDP_SIGN_IN_REQUIRED",
+          "LAST_EMAIL",
+          "NO_RECIPIENT",
+          "OPERATION_RUNNING",
+          "PASS_CHANGING",
+          "PASS_CREDENTIAL_FIXED",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "PRIMARY_EMAIL",
+          "RATE_LIMITED",
+          "REMOVAL_NOT_FOUND",
+          "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
+          "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "TAG_LENT",
+          "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -175173,6 +175676,851 @@
         ]
       }
     },
+    "/api/v1/me/profile/sharing/{id}/sample": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Change my sample profile for this Test organization",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedUserId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "sampleRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "expectedUserId",
+                  "expectedRevision",
+                  "sampleRevision"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+                "expectedRevision": 3,
+                "sampleRevision": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "upcoming",
+                        "pending",
+                        "approved",
+                        "declined",
+                        "withdrawn",
+                        "used",
+                        "expired"
+                      ]
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "deskRequired": {
+                      "type": "boolean"
+                    },
+                    "sample": {
+                      "type": "object",
+                      "properties": {
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "projection": {
+                          "type": "string",
+                          "enum": [
+                            "inactive",
+                            "pending",
+                            "current",
+                            "closed"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "revision",
+                        "projection"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "askAt": {
+                      "type": "string",
+                      "enum": [
+                        "when_added",
+                        "first_scan"
+                      ]
+                    },
+                    "policy": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "policyId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "version": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "familyId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "recipientId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "recipient": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "audienceId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "audience": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "check_in"
+                              ]
+                            },
+                            "beneficiary": {
+                              "type": "string",
+                              "enum": [
+                                "pass_beneficiary",
+                                "beneficiary_slot"
+                              ]
+                            },
+                            "assurance": {
+                              "type": "string",
+                              "enum": [
+                                "self",
+                                "endpoint",
+                                "verified"
+                              ]
+                            },
+                            "use": {
+                              "type": "string",
+                              "enum": [
+                                "once",
+                                "ongoing"
+                              ]
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": [
+                                "staff_view",
+                                "email_delivery"
+                              ]
+                            },
+                            "durationSeconds": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 31536000
+                            },
+                            "ageThreshold": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            "datePolicy": {
+                              "type": "object",
+                              "properties": {
+                                "ruleId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "timeZone": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "jurisdiction": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                }
+                              },
+                              "required": [
+                                "ruleId",
+                                "version",
+                                "timeZone",
+                                "jurisdiction"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "necessity": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "history": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "permitted_names",
+                                "permitted_portraits",
+                                "permitted_names_and_portraits"
+                              ]
+                            },
+                            "retention": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "updates": {
+                              "type": "string",
+                              "enum": [
+                                "reauthorize",
+                                "follow_updates"
+                              ]
+                            },
+                            "alternative": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "cardOnly": {
+                              "type": "object",
+                              "properties": {
+                                "maxDurationSeconds": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 86400
+                                },
+                                "notAfter": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "maxDurationSeconds",
+                                "notAfter"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "deskSkip": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowed": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        false
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "allowed"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowed": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "maxDurationSeconds": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 86400
+                                    },
+                                    "notAfter": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "allowed",
+                                    "maxDurationSeconds",
+                                    "notAfter"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "allowedAskAt": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "when_added",
+                                  "first_scan"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            },
+                            "purpose": {
+                              "type": "string",
+                              "enum": [
+                                "day_pass_eligibility"
+                              ]
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "full_name",
+                                  "age_threshold",
+                                  "age_range",
+                                  "age",
+                                  "birth_date",
+                                  "email",
+                                  "city",
+                                  "address",
+                                  "portrait"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 9
+                            },
+                            "allowedRequired": {
+                              "type": "array",
+                              "items": {
+                                "type": "boolean"
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": [
+                            "policyId",
+                            "version",
+                            "familyId",
+                            "recipientId",
+                            "recipient",
+                            "audienceId",
+                            "audience",
+                            "action",
+                            "beneficiary",
+                            "assurance",
+                            "use",
+                            "channel",
+                            "durationSeconds",
+                            "history",
+                            "retention",
+                            "updates",
+                            "allowedAskAt",
+                            "purpose",
+                            "outputs",
+                            "allowedRequired"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "policyId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "version": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "familyId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "recipientId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "recipient": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "audienceId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "audience": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "check_in"
+                              ]
+                            },
+                            "beneficiary": {
+                              "type": "string",
+                              "enum": [
+                                "pass_beneficiary",
+                                "beneficiary_slot"
+                              ]
+                            },
+                            "assurance": {
+                              "type": "string",
+                              "enum": [
+                                "self",
+                                "endpoint",
+                                "verified"
+                              ]
+                            },
+                            "use": {
+                              "type": "string",
+                              "enum": [
+                                "once",
+                                "ongoing"
+                              ]
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": [
+                                "staff_view",
+                                "email_delivery"
+                              ]
+                            },
+                            "durationSeconds": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 31536000
+                            },
+                            "ageThreshold": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            "datePolicy": {
+                              "type": "object",
+                              "properties": {
+                                "ruleId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "timeZone": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                "jurisdiction": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                }
+                              },
+                              "required": [
+                                "ruleId",
+                                "version",
+                                "timeZone",
+                                "jurisdiction"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "necessity": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "history": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "permitted_names",
+                                "permitted_portraits",
+                                "permitted_names_and_portraits"
+                              ]
+                            },
+                            "retention": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "updates": {
+                              "type": "string",
+                              "enum": [
+                                "reauthorize",
+                                "follow_updates"
+                              ]
+                            },
+                            "alternative": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "cardOnly": {
+                              "type": "object",
+                              "properties": {
+                                "maxDurationSeconds": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 86400
+                                },
+                                "notAfter": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "maxDurationSeconds",
+                                "notAfter"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "deskSkip": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowed": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        false
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "allowed"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "allowed": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "maxDurationSeconds": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 86400
+                                    },
+                                    "notAfter": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "allowed",
+                                    "maxDurationSeconds",
+                                    "notAfter"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "allowedAskAt": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "when_added",
+                                  "first_scan"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            },
+                            "purpose": {
+                              "type": "string",
+                              "enum": [
+                                "visit_receipt"
+                              ]
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "email"
+                                  ]
+                                }
+                              ]
+                            },
+                            "allowedRequired": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "boolean",
+                                  "enum": [
+                                    false
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "policyId",
+                            "version",
+                            "familyId",
+                            "recipientId",
+                            "recipient",
+                            "audienceId",
+                            "audience",
+                            "action",
+                            "beneficiary",
+                            "assurance",
+                            "use",
+                            "channel",
+                            "durationSeconds",
+                            "history",
+                            "retention",
+                            "updates",
+                            "allowedAskAt",
+                            "purpose",
+                            "outputs",
+                            "allowedRequired"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "noticeDigest": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "output": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "assurance": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "self",
+                              "endpoint",
+                              "verified",
+                              null
+                            ]
+                          }
+                        },
+                        "required": [
+                          "output",
+                          "available",
+                          "assurance"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "state",
+                    "revision",
+                    "required",
+                    "deskRequired",
+                    "askAt",
+                    "policy",
+                    "noticeDigest",
+                    "fields"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "requestId": "0193a1b2-7c00-7000-8000-87e55d594086",
+                  "state": "pending",
+                  "revision": 1,
+                  "required": true,
+                  "deskRequired": false,
+                  "sample": {
+                    "revision": 2,
+                    "projection": "inactive"
+                  },
+                  "askAt": "when_added",
+                  "policy": {
+                    "policyId": "rink-entry",
+                    "version": 1,
+                    "familyId": "rink-check-in",
+                    "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "recipient": "Northwind Ice Arena",
+                    "audienceId": "front-desk",
+                    "audience": "Front desk",
+                    "action": "check_in",
+                    "beneficiary": "pass_beneficiary",
+                    "assurance": "self",
+                    "use": "once",
+                    "channel": "staff_view",
+                    "durationSeconds": 300,
+                    "history": "none",
+                    "retention": "Until checkout",
+                    "updates": "reauthorize",
+                    "alternative": "Show ID at the desk",
+                    "allowedAskAt": [
+                      "when_added",
+                      "first_scan"
+                    ],
+                    "purpose": "day_pass_eligibility",
+                    "outputs": [
+                      "full_name"
+                    ],
+                    "allowedRequired": [
+                      true
+                    ]
+                  },
+                  "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+                  "fields": [
+                    {
+                      "output": "full_name",
+                      "available": true,
+                      "assurance": "self"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeProfileSharingByIdSample",
+        "x-sdk": {
+          "resource": "me.profile.sharing",
+          "method": "changeSample",
+          "sdk": false,
+          "reason": "Requires the account holder's personal browser session."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "BUNDLE_EMPTY",
+          "BUNDLE_SNAPSHOT_INVALID",
+          "BUNDLE_TOO_LARGE",
+          "EMAIL_CONFIRMATION_REQUIRED",
+          "EMAIL_INVALID",
+          "EMAIL_NOT_FOUND",
+          "EMAIL_RATE_LIMITED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDP_SIGN_IN_REQUIRED",
+          "LAST_EMAIL",
+          "NOT_FOUND",
+          "NO_RECIPIENT",
+          "OPERATION_RUNNING",
+          "PASS_CHANGING",
+          "PASS_CREDENTIAL_FIXED",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "PRIMARY_EMAIL",
+          "RATE_LIMITED",
+          "REMOVAL_NOT_FOUND",
+          "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
+          "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "TAG_LENT",
+          "TAG_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/me/profile/sharing/visit/preview": {
       "post": {
         "security": [
@@ -175269,6 +176617,29 @@
                         },
                         "deskRequired": {
                           "type": "boolean"
+                        },
+                        "sample": {
+                          "type": "object",
+                          "properties": {
+                            "revision": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "projection": {
+                              "type": "string",
+                              "enum": [
+                                "inactive",
+                                "pending",
+                                "current",
+                                "closed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "revision",
+                            "projection"
+                          ],
+                          "additionalProperties": false
                         },
                         "askAt": {
                           "type": "string",
@@ -176940,6 +178311,29 @@
                     },
                     "deskRequired": {
                       "type": "boolean"
+                    },
+                    "sample": {
+                      "type": "object",
+                      "properties": {
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "projection": {
+                          "type": "string",
+                          "enum": [
+                            "inactive",
+                            "pending",
+                            "current",
+                            "closed"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "revision",
+                        "projection"
+                      ],
+                      "additionalProperties": false
                     },
                     "askAt": {
                       "type": "string",
@@ -274224,6 +275618,9 @@
                         "additionalProperties": false
                       }
                     ]
+                  },
+                  "requirePersonalPin": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -274235,7 +275632,8 @@
                 "read": {
                   "code": "NW7K2Q",
                   "method": "camera"
-                }
+                },
+                "requirePersonalPin": false
               }
             }
           }
@@ -305814,6 +307212,9 @@
                   "idempotencyKey"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
             }
           }
@@ -305840,6 +307241,10 @@
                     "expiresAt"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "dispatchRef": "demo-token-northwind-d23c5a1d3db9b5f9793dba",
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -305856,6 +307261,12 @@
           }
         },
         "operationId": "scan.postScanProfileChecksByIdReferral",
+        "x-sdk": {
+          "resource": "scan.profileChecks",
+          "method": "prepareReferral",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -306166,6 +307577,10 @@
                   "idempotencyKey"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "dispatchRef": "demo-token-northwind-3414c3f0004cc49b9b6c26",
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
             }
           }
@@ -306534,6 +307949,48 @@
                     "request",
                     "responders"
                   ]
+                },
+                "example": {
+                  "request": {
+                    "id": "0193a1b2-7c00-7000-8000-ea53efadcc56",
+                    "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                    "zoneId": null,
+                    "requesterScannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "requesterStaffId": "0193a1b2-7c00-7000-8000-000000000022",
+                    "requesterRole": "door",
+                    "requesterClass": "scan",
+                    "kind": "help",
+                    "topic": "scanner_help",
+                    "needs": "manager",
+                    "requestHash": null,
+                    "passId": null,
+                    "scanId": null,
+                    "reasonCode": null,
+                    "actionId": null,
+                    "amount": null,
+                    "max": null,
+                    "state": "open",
+                    "level": "normal",
+                    "decidedLevel": null,
+                    "comingName": null,
+                    "extendedAt": null,
+                    "raisedAt": 1795570500000,
+                    "expiresAt": 1798790399999,
+                    "claimedByStaffId": null,
+                    "claimedByScannerId": null,
+                    "claimedAt": null,
+                    "decidedByStaffId": null,
+                    "decidedByScannerId": null,
+                    "decidedAt": null,
+                    "denyReason": null,
+                    "resolvedBy": null,
+                    "grantExpiresAt": null,
+                    "usedScanId": null,
+                    "version": 1,
+                    "noteCount": 0
+                  },
+                  "responders": 0,
+                  "reachable": false
                 }
               }
             }
@@ -306550,6 +308007,12 @@
           }
         },
         "operationId": "scan.postScanProfileReferralsExchange",
+        "x-sdk": {
+          "resource": "scan.profileReferrals",
+          "method": "exchange",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -306855,6 +308318,9 @@
                   "dispatchRef"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "dispatchRef": "demo-token-northwind-48487944713eab2f8d28e0"
               }
             }
           }
@@ -306878,6 +308344,9 @@
                     "cancelled"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "cancelled": true
                 }
               }
             }
@@ -306894,6 +308363,12 @@
           }
         },
         "operationId": "scan.postScanProfileReferralsCancel",
+        "x-sdk": {
+          "resource": "scan.profileReferrals",
+          "method": "cancel",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -308643,6 +310118,16 @@
                   "idempotencyKey"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "caseId": "0193a1b2-7c00-7000-8000-205388b06e2d",
+                "presentationId": "0193a1b2-7c00-7000-8000-6326fdd493af",
+                "expectedRevision": 3,
+                "evidence": {
+                  "presentation": "demo-token-northwind-e9342f6fc1f2fb82b121b1",
+                  "kind": "sun"
+                },
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
             }
           }
@@ -308720,6 +310205,18 @@
                     "revision"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "caseId": "0193a1b2-7c00-7000-8000-205388b06e2d",
+                  "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+                  "recipient": "Northwind Ice Arena",
+                  "purpose": "day_pass_eligibility",
+                  "outputs": [
+                    "full_name"
+                  ],
+                  "hint": "C02E",
+                  "expiresAt": 1798790399999,
+                  "revision": 3
                 }
               }
             }
@@ -308736,6 +310233,12 @@
           }
         },
         "operationId": "scan.postScanProfileDeskCardOnlyPreview",
+        "x-sdk": {
+          "resource": "scan.profileDesk",
+          "method": "previewCard",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -309151,6 +310654,22 @@
                   "volunteered"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "caseId": "0193a1b2-7c00-7000-8000-5a1315dddbab",
+                "presentationId": "0193a1b2-7c00-7000-8000-d0a1bd9c6305",
+                "expectedRevision": 3,
+                "evidence": {
+                  "presentation": "demo-token-northwind-a08edfbe80579127e557f9",
+                  "kind": "sun"
+                },
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+                "values": {
+                  "full_name": "Sample A",
+                  "age_range": "under_18"
+                },
+                "volunteered": true
               }
             }
           }
@@ -309180,6 +310699,10 @@
                     "continuation"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "step": "continue",
+                  "continuation": "0193a1b2-7c00-7000-8000-000000000091"
                 }
               }
             }
@@ -309196,6 +310719,12 @@
           }
         },
         "operationId": "scan.postScanProfileDeskCardOnlySave",
+        "x-sdk": {
+          "resource": "scan.profileDesk",
+          "method": "saveCard",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -309569,6 +311098,17 @@
                   "presentation"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "caseId": "0193a1b2-7c00-7000-8000-56ed9e8be62b",
+                "presentationId": "0193a1b2-7c00-7000-8000-196ca8e9f719",
+                "expectedRevision": 3,
+                "evidence": {
+                  "presentation": "demo-token-northwind-18292e05601d75786a16a4",
+                  "kind": "sun"
+                },
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                "presentation": "0193a1b2-7c00-7000-8000-000000000091"
               }
             }
           }
@@ -309657,6 +311197,16 @@
                       "additionalProperties": false
                     }
                   ]
+                },
+                "example": {
+                  "step": "display",
+                  "receiptId": "0193a1b2-7c00-7000-8000-0f3d19e20ea6",
+                  "expiresAt": 1798790399999,
+                  "values": {
+                    "full_name": "Sample A",
+                    "age_range": "under_18",
+                    "city": "Example City"
+                  }
                 }
               }
             }
@@ -309673,6 +311223,12 @@
           }
         },
         "operationId": "scan.postScanProfileDeskCardOnlyView",
+        "x-sdk": {
+          "resource": "scan.profileDesk",
+          "method": "viewCard",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -309992,6 +311548,11 @@
                   "idempotencyKey"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "receiptId": "0193a1b2-7c00-7000-8000-a00b79f71f00",
+                "outcome": "matched",
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
             }
           }
@@ -310040,6 +311601,10 @@
                       "additionalProperties": false
                     }
                   ]
+                },
+                "example": {
+                  "step": "continue",
+                  "continuation": "0193a1b2-7c00-7000-8000-000000000091"
                 }
               }
             }
@@ -310056,6 +311621,12 @@
           }
         },
         "operationId": "scan.postScanProfileDeskCardOnlyOutcome",
+        "x-sdk": {
+          "resource": "scan.profileDesk",
+          "method": "cardOutcome",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
         "security": [
           {
             "scanner": []
@@ -335080,6 +336651,7 @@
                   "mayOpen": false,
                   "mayReset": false,
                   "maySkip": false,
+                  "mayCard": false,
                   "revision": 3
                 }
               }
@@ -335189,6 +336761,7 @@
                 "mayOpen": false,
                 "mayReset": false,
                 "maySkip": false,
+                "mayCard": false,
                 "revision": 3
               }
             }
@@ -335231,6 +336804,7 @@
                   "mayOpen": false,
                   "mayReset": false,
                   "maySkip": false,
+                  "mayCard": false,
                   "revision": 3
                 }
               }

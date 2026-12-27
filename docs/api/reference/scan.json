@@ -6313,7 +6313,8 @@
       "read": {
         "code": "NW7K2Q",
         "method": "camera"
-      }
+      },
+      "requirePersonalPin": false
     },
     "response": {
       "unitAuthority": {

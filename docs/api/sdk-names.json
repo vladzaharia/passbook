@@ -4539,25 +4539,25 @@
   },
   "me.postMeProfilePassesByIdTestEnrollment": {
     "resource": "me.profile.passes",
-    "method": "enrollTest",
+    "method": "enableTest",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
   "me.postMeProfilePassesByIdInvitations": {
     "resource": "me.profile.passes",
-    "method": "invite",
+    "method": "createInvitation",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
   "me.postMeProfilePassesByIdBeneficiaries": {
     "resource": "me.profile.passes",
-    "method": "claim",
+    "method": "acceptInvitation",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
   "me.postMeProfilePassesByIdDelegations": {
     "resource": "me.profile.passes",
-    "method": "delegate",
+    "method": "assignDelegate",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -4575,7 +4575,7 @@
   },
   "me.postMeProfilePassesByIdCarriers": {
     "resource": "me.profile.passes",
-    "method": "claimCard",
+    "method": "linkCard",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -4635,7 +4635,7 @@
   },
   "nfc-tags.postNfcOrgsByOrgIdCarriersHandoffs": {
     "resource": "nfc.carriers",
-    "method": "handoff",
+    "method": "createHandoff",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4647,7 +4647,7 @@
   },
   "nfc-keysets.postNfcRecordCatalogsTrust": {
     "resource": "nfc.recordTrust",
-    "method": "propose",
+    "method": "submitProposal",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4659,13 +4659,13 @@
   },
   "nfc-keysets.postNfcRecordCatalogsTrustByIdCompromise": {
     "resource": "nfc.recordTrust",
-    "method": "compromise",
+    "method": "markCompromised",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "nfc-keysets.postNfcRecordCatalogs": {
     "resource": "nfc.recordCatalogs",
-    "method": "propose",
+    "method": "submitProposal",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4725,7 +4725,7 @@
   },
   "me.postMeProfileSharingById": {
     "resource": "me.profile.sharing",
-    "method": "decide",
+    "method": "submitDecision",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -4736,14 +4736,14 @@
     "reason": "Requires the account holder's personal browser session."
   },
   "users.postUsersProfileCorrectionsByIdReview": {
-    "resource": "users.profile_corrections",
-    "method": "review",
+    "resource": "users.profileCorrections",
+    "method": "submitReview",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "users.postUsersProfileCorrectionsReviewers": {
-    "resource": "users.profile_corrections",
-    "method": "assign_reviewer",
+    "resource": "users.profileCorrections",
+    "method": "assignReviewer",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4772,26 +4772,26 @@
     "reason": "Requires the account holder's personal browser session."
   },
   "scan.postScanProfileChecks": {
-    "resource": "scan.profile_checks",
+    "resource": "scan.profileChecks",
     "method": "create",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanProfileChecksByIdOutcome": {
-    "resource": "scan.profile_checks",
-    "method": "outcome",
+    "resource": "scan.profileChecks",
+    "method": "recordOutcome",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanProfileChecksByIdView": {
-    "resource": "scan.profile_checks",
-    "method": "view",
+    "resource": "scan.profileChecks",
+    "method": "retrieveView",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "users.getUsersProfileCorrectionsSubjectByUserId": {
-    "resource": "users.profile_corrections",
-    "method": "subject",
+    "resource": "users.profileCorrections",
+    "method": "retrieveSubject",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4821,7 +4821,7 @@
   },
   "me.postMeProfileSharingByIdDeskAuthorize": {
     "resource": "me.profileSharing",
-    "method": "authorizeDesk",
+    "method": "approveDesk",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -4833,7 +4833,7 @@
   },
   "scan-staff.getScanStaffByIdDeskPermissions": {
     "resource": "scanStaff.deskPermissions",
-    "method": "get",
+    "method": "retrieve",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4845,19 +4845,19 @@
   },
   "scan.postScanParties": {
     "resource": "scan.parties",
-    "method": "admit",
+    "method": "commitAdmission",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanPartiesReview": {
     "resource": "scan.parties",
-    "method": "review",
+    "method": "previewAdmission",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanPresentations": {
     "resource": "scan.presentations",
-    "method": "reserve",
+    "method": "createReservation",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4869,25 +4869,25 @@
   },
   "scan.postScanPresentationsIntent": {
     "resource": "scan.presentations",
-    "method": "intent",
+    "method": "createIntent",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanPresentationsRedeem": {
     "resource": "scan.presentations",
-    "method": "redeem",
+    "method": "consumeReservation",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanPresentationsShared": {
     "resource": "scan.presentations",
-    "method": "shared",
+    "method": "createSharedReservation",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanPresentationsStatus": {
     "resource": "scan.presentations",
-    "method": "status",
+    "method": "checkStatus",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4899,7 +4899,7 @@
   },
   "scan.postScanProfileDeskChallenge": {
     "resource": "scan.profileDesk",
-    "method": "challenge",
+    "method": "createChallenge",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4917,7 +4917,7 @@
   },
   "scan.postScanProfileDeskReceipt": {
     "resource": "scan.profileDesk",
-    "method": "receipt",
+    "method": "retrieveReceipt",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4935,7 +4935,7 @@
   },
   "me.postMeProfileSharingVisitDecision": {
     "resource": "me.profileSharing",
-    "method": "decideVisit",
+    "method": "submitVisitDecision",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -4947,7 +4947,7 @@
   },
   "scan.postScanProfileChecksByIdCustomer": {
     "resource": "scan.profileChecks",
-    "method": "customer",
+    "method": "submitCustomerAction",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4971,7 +4971,7 @@
   },
   "scan.postScanUnitAllocations": {
     "resource": "scan.unitAllocations",
-    "method": "reserve",
+    "method": "createReservation",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -4995,7 +4995,7 @@
   },
   "me.postMeProfilePassesByIdCards": {
     "resource": "me.profile.passes",
-    "method": "manageCard",
+    "method": "updateCard",
     "sdk": false,
     "reason": "Requires the account holder's personal browser session."
   },
@@ -5013,13 +5013,13 @@
   },
   "scan.postScanProfileChecksByIdReferral": {
     "resource": "scan.profileChecks",
-    "method": "prepareReferral",
+    "method": "createReferral",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
   "scan.postScanProfileDeskCardOnlyOutcome": {
     "resource": "scan.profileDesk",
-    "method": "cardOutcome",
+    "method": "recordCardOutcome",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -5037,7 +5037,7 @@
   },
   "scan.postScanProfileDeskCardOnlyView": {
     "resource": "scan.profileDesk",
-    "method": "viewCard",
+    "method": "retrieveCard",
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
@@ -5049,8 +5049,32 @@
   },
   "scan.postScanProfileReferralsExchange": {
     "resource": "scan.profileReferrals",
-    "method": "exchange",
+    "method": "consumeReferral",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.postMeAdmissionPreselectionsGuestOptions": {
+    "resource": "me.admissionPreselections",
+    "method": "listGuestOptions",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsInvite": {
+    "resource": "me.admissionPreselections",
+    "method": "createInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsInviteStatus": {
+    "resource": "me.admissionPreselections",
+    "method": "checkInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdSample": {
+    "resource": "me.profile.sharing",
+    "method": "updateSample",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
   }
 }
