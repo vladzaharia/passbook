@@ -78,6 +78,7 @@ export interface Review {
 
 // Only the unique, required check for the actual beneficiary may start a review. Multiple seats or
 // multiple necessary checks need an explicit selection. There is no fallback to the holder's account.
+// A family suppresses later prompts. Only the current request can withdraw its own grant.
 const scope = `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id AND e.org_id=p.org_id AND e.mode=p.mode
   JOIN pass_profile_policies pin ON pin.pass_id=p.id AND pin.org_id=p.org_id AND pin.mode=p.mode
     AND pin.required=1 AND pin.action='check_in'
@@ -93,7 +94,12 @@ const scope = `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id
   LEFT JOIN profile_checks c ON c.subject_id=r.subject_id AND c.family_id=pin.family_id AND c.action=pin.action
     AND c.recipient_id=json_extract(pin.terms_json,'$.recipientId') AND c.org_id=p.org_id AND c.mode=p.mode
   LEFT JOIN profile_decisions d ON d.request_id=req.id AND d.request_revision=req.revision AND d.operation='accept'
-    AND d.check_revision=c.revision AND d.actor_user_id=u.id
+    AND d.check_revision<=c.revision AND d.actor_user_id=u.id
+    AND EXISTS(SELECT 1 FROM profile_view_outbox dest WHERE dest.id=d.id AND dest.check_id=c.id
+      AND dest.org_id=p.org_id AND dest.mode=p.mode AND dest.pass_id=p.id AND dest.request_id=req.id
+      AND dest.owner_generation=p.owner_generation AND dest.policy_epoch=e.epoch AND dest.relationship_id=r.id
+      AND dest.person_id=person.id AND dest.recovery_epoch=person.recovery_epoch
+      AND dest.desired_revision=person.profile_revision AND dest.closed=0)
   WHERE p.org_id=? AND p.mode=? AND p.id=? AND p.profile_required=1 AND p.status='active'
     AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined=0
     AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
@@ -110,7 +116,8 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
     req.revision AS requestRevision, req.state, pin.terms_json AS terms,pin.ask_at AS askAt,
     d.id AS decisionId,CASE WHEN json_extract(pin.terms_json,'$.use')='ongoing' AND EXISTS(
       SELECT 1 FROM profile_review_attempts ret WHERE ret.id=d.return_attempt AND ret.state='used'
-    ) THEN NULL ELSE d.return_attempt END AS boundAttempt,c.revision AS checkRevision,c.suppressed,d.created_at AS approvedAt,
+    ) THEN NULL ELSE d.return_attempt END AS boundAttempt,COALESCE(d.check_revision,c.revision) AS checkRevision,
+    CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END AS suppressed,d.created_at AS approvedAt,
     person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId
     ${scope} LIMIT 2`,
     [actor.orgId, actor.mode, passId],
@@ -152,7 +159,8 @@ export function currentReview(row: Review) {
     `EXISTS (SELECT 1 ${reviewScope}
     AND e.epoch=? AND req.id=? AND req.revision=? AND req.state=?
     AND r.id=? AND r.relationship_generation=? AND p.owner_generation=? AND p.credential_generation=?
-    AND p.lifecycle_generation=? AND r.subject_id=? AND c.revision IS ? AND c.suppressed IS ? AND d.id IS ?
+    AND p.lifecycle_generation=? AND r.subject_id=? AND COALESCE(d.check_revision,c.revision) IS ?
+    AND (CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END) IS ? AND d.id IS ?
     AND person.profile_revision=? AND person.recovery_epoch=? AND u.id=? AND u.access_revision=? AND person.id=? AND l.id=? AND pin.terms_json=?)`,
     params,
   );

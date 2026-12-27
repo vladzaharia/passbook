@@ -8,6 +8,7 @@ import {
   ProfileDecisionInputSchema,
   ProfileDecisionNoticeSchema,
   ProfileDecisionReceiptSchema,
+  UpdateSampleSchema,
 } from '../../../shared/contracts/profile-decision.ts';
 import {
   ProfileSharingListSchema,
@@ -20,10 +21,35 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { visitChoice, visitNotice } from '../people/customer-return.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
 import { PROFILE_READ, PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
+import { updateProfileSample } from '../people/sample.ts';
 import { profileSharingInbox } from '../people/sharing-inbox.ts';
 
 export function registerProfileDecisions(routes: ReturnType<typeof createRouter>) {
   routes.use('/sharing/*', limitBody(4096));
+  register(
+    routes,
+    'me',
+    {
+      method: 'post',
+      path: '/sharing/{id}/sample',
+      auth: PROFILE_WRITE,
+      summary: 'Change my sample profile for this Test organization',
+      params: IdParamSchema,
+      body: UpdateSampleSchema,
+      response: ProfileDecisionNoticeSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'private, no-store');
+      return c.json(
+        await updateProfileSample(
+          serviceContext(c),
+          profileSession(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+      );
+    },
+  );
   register(
     routes,
     'me',

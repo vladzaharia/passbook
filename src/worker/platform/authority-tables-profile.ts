@@ -47,6 +47,7 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   carrier_handoffs: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   carrier_assignments: { org: 'org_id', mode: 'mode' },
   credential_bindings: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  profile_view_outbox: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_first_uses: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_deliveries: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   profile_viewer_receipts: { org: 'org_id', mode: 'mode', pass: 'pass_id' },

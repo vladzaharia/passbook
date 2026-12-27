@@ -5,10 +5,12 @@ import { BadRequestError, ConflictError, NotFoundError } from '../../platform/er
 import { assertKeyNotReserved } from '../../platform/idempotency.ts';
 import { sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { notifyProjection } from './deliveries.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
 import { profileEnabled } from './profile-rollout.ts';
 import { type DecisionRequest, decisionReceipt, decisionRequest } from './repo-decision-read.ts';
 import { familyCheck, writeDecision } from './repo-decision-write.ts';
+import { projectionStatus } from './repo-deliveries.ts';
 
 const unavailable = () =>
   new ConflictError('Review the current sharing request.', 'PROFILE_DECISION_CONFLICT');
@@ -71,6 +73,14 @@ export async function profileDecisionNotice(
     state: row.state,
     revision: row.revision,
     required: !!row.required,
+    ...(n.policy.channel === 'staff_view'
+      ? {
+          sample: {
+            revision: n.outputs.profileRevision,
+            projection: await projectionStatus(ctx, row),
+          },
+        }
+      : {}),
     deskRequired:
       !!check?.requiredLock || (!!row.required && ['declined', 'withdrawn'].includes(row.state)),
     askAt: row.askAt,
@@ -191,6 +201,7 @@ export async function decideProfileRequest(
       ctx.waitUntil(
         ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: row.orgId, passId: row.passId }),
       );
+    if (n.policy.channel === 'staff_view') ctx.waitUntil(notifyProjection(ctx, row));
     return written;
   } catch (error) {
     if (!(error instanceof ConflictError)) throw error;

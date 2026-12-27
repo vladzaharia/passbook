@@ -11,6 +11,7 @@ export function profileUpdateAllowed(verb: string, table: string) {
     verb === 'updating' &&
     [
       'admission_preselections',
+      'test_people',
       'beneficiary_invites',
       'person_delegations',
       'carrier_handoffs',
@@ -34,6 +35,17 @@ export function profileBind(
   if (p.admission) return bindPreselection(p, table, named, verb);
   if (p.existingRelationship) {
     const rel = p.existingRelationship;
+    if (
+      table === 'test_people' &&
+      verb === 'updating' &&
+      p.mode === 'test' &&
+      named.id === rel.profileId &&
+      named.user_id === p.userId &&
+      named.status === 'active' &&
+      Number.isSafeInteger(named.profile_revision) &&
+      Number.isSafeInteger(named.recovery_epoch)
+    )
+      return;
     if (
       table === 'profile_checks' &&
       named.subject_id === rel.subjectId &&

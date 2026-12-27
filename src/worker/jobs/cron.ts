@@ -63,6 +63,7 @@ import { convertScanCodesAtRest } from '../modules/passes/scan-code-at-rest-job.
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
+import { recoverProjections } from '../modules/people/deliveries.ts';
 import { reconcilePeople, recoverProfileFirstUse } from '../modules/people/jobs.ts';
 import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
@@ -147,6 +148,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'people.reconcile', run: reconcilePeople },
     { name: 'people.first_use', run: recoverProfileFirstUse },
+    { name: 'people.projections', run: recoverProjections },
     { name: 'quad.backfill_start', run: startQuadBackfill },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },

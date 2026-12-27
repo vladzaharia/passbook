@@ -34,6 +34,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   /** One chunk of the daily scan retention audit (`modules/scan/retention-audit-job.ts`). */
   RETENTION_AUDIT_JOB,
+  z.strictObject({
+    kind: z.literal('profile.refresh'),
+    orgId: IdSchema,
+    passId: IdSchema,
+    decisionId: IdSchema,
+    generation: z.number().int().positive().safe(),
+  }),
   z.strictObject({ kind: z.literal('profile.first_use'), orgId: IdSchema, passId: IdSchema }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),

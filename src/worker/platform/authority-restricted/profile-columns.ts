@@ -1,6 +1,16 @@
 import type { RestrictedEntries } from './types.ts';
 
 export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> = {
+  'org_mode.profile.sample': { test_people: ['profile_revision'] },
+  'org_mode.job.profile.refresh': {
+    profile_view_outbox: [
+      'closed',
+      'generation',
+      'acknowledged',
+      'acknowledged_at',
+      'applied_revision',
+    ],
+  },
   'platform.job.profile.retention': {
     profile_access_events: [],
     profile_review_attempts: [],

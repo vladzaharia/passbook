@@ -9,12 +9,25 @@ export const ProfileDecisionInputSchema = z.strictObject({
 });
 export type ProfileDecisionInput = z.infer<typeof ProfileDecisionInputSchema>;
 
+export const UpdateSampleSchema = z.strictObject({
+  expectedUserId: IdSchema,
+  expectedRevision: z.number().int().positive().safe(),
+  sampleRevision: z.number().int().nonnegative().safe(),
+});
+export type UpdateSample = z.infer<typeof UpdateSampleSchema>;
+
 export const ProfileDecisionNoticeSchema = z.strictObject({
   requestId: IdSchema,
   state: z.enum(['upcoming', 'pending', 'approved', 'declined', 'withdrawn', 'used', 'expired']),
   revision: z.number().int().positive(),
   required: z.boolean(),
   deskRequired: z.boolean(),
+  sample: z
+    .strictObject({
+      revision: z.number().int().nonnegative().safe(),
+      projection: z.enum(['inactive', 'pending', 'current', 'closed']),
+    })
+    .optional(),
   askAt: z.enum(['when_added', 'first_scan']),
   policy: ProfileSharingPolicySchema,
   noticeDigest: z.string(),

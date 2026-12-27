@@ -1,5 +1,6 @@
 import type { JobOf } from '../../jobs/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { refreshProjection } from './deliveries.ts';
 import { firstUse } from './first-use.ts';
 import { expireCardDetails } from './repo-card-expiry.ts';
 import { readyReceipts } from './repo-first-use.ts';
@@ -19,4 +20,7 @@ export async function handleProfileFirstUse(job: JobOf<'profile.first_use'>, ctx
 export async function recoverProfileFirstUse(ctx: ServiceContext) {
   await expireCardDetails(ctx);
   for (const row of await readyReceipts(ctx)) await firstUse(ctx, row.orgId, row.passId);
+}
+export async function handleProfileRefresh(job: JobOf<'profile.refresh'>, ctx: ServiceContext) {
+  await refreshProjection(ctx, job);
 }

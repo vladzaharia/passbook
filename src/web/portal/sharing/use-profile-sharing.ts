@@ -125,5 +125,39 @@ export function useProfileSharing(userId: string, passId?: string) {
       if (current()) setBusy(false);
     }
   }
-  return { view, notice, busy, current, refresh, review, decide, close: () => setNotice(null) };
+  async function updateSample() {
+    if (!notice?.sample || !current()) return;
+    pending.current?.abort();
+    const run = new AbortController();
+    pending.current = run;
+    setBusy(true);
+    try {
+      const next = await api.post(
+        `${path}/${encodeURIComponent(notice.requestId)}/sample`,
+        ProfileDecisionNoticeSchema,
+        {
+          expectedUserId: userId,
+          expectedRevision: notice.revision,
+          sampleRevision: notice.sample.revision,
+        },
+        {
+          headers: { 'x-passbook-account': userId },
+          signal: run.signal,
+          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+        },
+      );
+      if (current() && !run.signal.aborted && next.requestId === notice.requestId) {
+        retry.current = null;
+        setNotice((value) => (value === notice ? next : value));
+      }
+    } finally {
+      if (current() && !run.signal.aborted) setBusy(false);
+    }
+  }
+  function close() {
+    pending.current?.abort();
+    setBusy(false);
+    setNotice(null);
+  }
+  return { view, notice, busy, current, refresh, review, decide, updateSample, close };
 }

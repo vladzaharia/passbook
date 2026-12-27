@@ -173,6 +173,7 @@ export function DeskHandoff({
     );
   return (
     <div className="mt-4 space-y-2">
+      {!locator ? <p className="text-sm font-medium">Please see the desk.</p> : null}
       <FormField label="Desk code">
         {(field) => (
           <Input

@@ -20,7 +20,7 @@ import { handleLentWindow } from '../modules/nfc/lent-window.ts';
 import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
-import { handleProfileFirstUse } from '../modules/people/jobs.ts';
+import { handleProfileFirstUse, handleProfileRefresh } from '../modules/people/jobs.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
 import { handleQuadBackfill, handleQuadReset } from '../modules/quad-codes/jobs.ts';
@@ -58,6 +58,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
   'profile.first_use': handleProfileFirstUse,
+  'profile.refresh': handleProfileRefresh,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
   'kiosk.guest_window': handleGuestWindow,
@@ -104,6 +105,8 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
 export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
   switch (job.kind) {
     case 'push.deliver':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'profile.refresh':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'profile.first_use':
       return JOB_HANDLERS[job.kind](job, ctx);

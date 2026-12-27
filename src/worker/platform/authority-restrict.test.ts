@@ -601,6 +601,7 @@ describe('the corpus: every table with a template column is covered', () => {
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
     profile_help_referrals: 'only one private help exchange may consume a referral',
+    profile_view_outbox: 'one approved pass destination, refreshed by a private job only',
     profile_first_uses: 'first committed qualifying action only',
     profile_deliveries: 'deduplicated private visit receipt capture',
     profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',

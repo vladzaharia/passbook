@@ -71,6 +71,7 @@ const TABLES = {
   'org_mode.profile.accept_delegation': ['person_delegations'],
   'org_mode.profile.revoke_delegation': ['person_delegations'],
   'org_mode.profile.enroll': ['test_people'],
+  'org_mode.profile.sample': ['test_people'],
   'org_mode.profile.invite': ['beneficiary_invites'],
   'org_mode.profile.claim': [
     'beneficiary_invites',
@@ -118,6 +119,7 @@ export function assertProfileGrant(
   if (
     [
       'org_mode.profile.decision',
+      'org_mode.profile.sample',
       'org_mode.profile.desk_handoff',
       'org_mode.profile.reset_decision',
     ].includes(input.purpose) !== !!p.existingRelationship
@@ -151,7 +153,7 @@ export function assertProfileGrant(
   )
     throw denied();
   if (p.carrier && (!p.identity || p.mode !== 'test' || p.invitation)) throw denied();
-  if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
+  if (tables.includes('test_people') && p.mode !== 'test') throw denied();
   if (input.purpose === 'org_mode.profile.invite' && p.invitation) throw denied();
   if (input.purpose === 'org_mode.profile.claim' && !p.identity) throw denied();
   if (tables.includes('person_delegations') !== !!p.delegation) throw denied();

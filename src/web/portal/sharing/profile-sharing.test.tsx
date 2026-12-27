@@ -177,3 +177,33 @@ it('distinguishes two tickets in Account and closes the private list without cac
   expect(screen.queryByText(/Day ticket · BC4511/)).toBeNull();
   expect(JSON.stringify(queryClient.getQueriesData({}))).not.toContain('first-bc4511');
 });
+it('advances only the reviewed Test profile and refreshes its revision without giving consent', async () => {
+  const writes: RequestInit[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input), 'https://wallet.test').pathname;
+      if (init?.method === 'POST') {
+        expect(path).toBe('/api/v1/me/profile/sharing/request/sample');
+        writes.push(init);
+        return reply({ ...notice, sample: { revision: 2, projection: 'pending' } });
+      }
+      if (path.endsWith('/request'))
+        return reply({ ...notice, sample: { revision: 1, projection: 'inactive' } });
+      return reply({ items: [item], nextCursor: null });
+    }),
+  );
+  const user = userEvent.setup();
+  const { session } = mount();
+  await user.click(await screen.findByRole('button', { name: 'Review' }));
+  expect(await screen.findByText('Test profile · Version 1')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Change Test profile' }));
+  expect(await screen.findByText('Test profile · Version 2 · Updating')).toBeInTheDocument();
+  expect(writes).toHaveLength(1);
+  expect(JSON.parse(String(writes[0]?.body))).toEqual({
+    expectedUserId: session.user.id,
+    expectedRevision: 1,
+    sampleRevision: 1,
+  });
+  expect(screen.getByRole('button', { name: 'Allow' })).toBeEnabled();
+});

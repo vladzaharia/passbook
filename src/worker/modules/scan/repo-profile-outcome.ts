@@ -104,7 +104,7 @@ export function receiptConditions(
   return [
     tenantSql(
       `EXISTS (SELECT 1 ${reviewScope}
-      AND req.state='approved' AND c.suppressed=0
+      AND req.state='approved' AND d.id IS NOT NULL
       AND d.session_id_hash IS NOT NULL
       ${
         once
@@ -129,9 +129,9 @@ export function receiptConditions(
            AND json_extract(pin.terms_json,'$.use')='ongoing' AND json_extract(pin.terms_json,'$.updates')='follow_updates'))
         AND v.recovery_epoch=person.recovery_epoch
         AND v.user_access_revision=u.access_revision AND v.request_revision=req.revision
-        AND v.check_revision=c.revision AND
+        AND v.check_revision=d.check_revision AND
         json_array(req.id,r.id,r.relationship_generation,p.owner_generation,p.credential_generation,
-          p.lifecycle_generation,r.subject_id,req.revision,c.revision,d.id,person.profile_revision,person.recovery_epoch,
+          p.lifecycle_generation,r.subject_id,req.revision,d.check_revision,d.id,person.profile_revision,person.recovery_epoch,
           u.id,u.access_revision,e.epoch,person.id,l.id,d.notice_digest,v.id,ev.id,t.id,v.actor_digest,t.state,v.outcome)=?)
       AND (SELECT json_group_array(json_array(output,field_version,assurance))
         FROM (SELECT f.output,f.field_version,f.assurance FROM profile_grant_fields f
