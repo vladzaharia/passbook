@@ -144,7 +144,7 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
   'modules/join/links.ts': { calls: { issueToken: 2 }, tables: ['join_link_seals'] },
   'modules/join/repo-links.ts': { calls: { sealPart: 2 }, tables: ['join_link_seals'] },
   'modules/identities/pending-key.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
-  'modules/people/service.ts': { calls: { encryptSecret: 1 }, tables: ['person_field_versions'] },
+  'modules/people/fields.ts': { calls: { encryptSecret: 1 }, tables: ['person_field_versions'] },
   'modules/auth/native-service.ts': { calls: { encryptSecret: 1 }, tables: ['auth_native_flows'] },
   'modules/identities/push-key-service.ts': { calls: { encryptSecret: 1 }, tables: ['apns_keys'] },
   'modules/identities/service.ts': { calls: { encryptSecret: 2 }, tables: ['credentials'] },

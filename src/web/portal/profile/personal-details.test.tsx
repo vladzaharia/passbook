@@ -16,7 +16,20 @@ function profile(name: string | null, version = 'A') {
   return {
     state: 'ready',
     etag: etag(version),
-    fields: { preferredName: name },
+    fields: {
+      preferredName: name,
+      fullName: null,
+      birthDate: null,
+      email: null,
+      address: null,
+      mailingAddress: null,
+    },
+    verification: {
+      birthDateLocked: false,
+      birthDateSource: null,
+      verifiedUntil: null,
+      emailChoices: [],
+    },
     preferredNameChangedAt: name || version !== 'A' ? 1234 : null,
   };
 }

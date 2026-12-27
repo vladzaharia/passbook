@@ -5,19 +5,15 @@ import {
   ProfileETagSchema,
 } from '../../../shared/contracts/person-profile.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
-import {
-  decryptSecretText,
-  encryptSecret,
-  keyedDigest,
-  loadKekRing,
-} from '../../platform/crypto.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { BadRequestError, ConflictError } from '../../platform/errors.ts';
 import { assertKeyNotReserved } from '../../platform/idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileAccess, profileChanged, profileETag } from './access.ts';
-import { fieldAad } from './field-seal.ts';
+import { editsFor, myDetails, openField } from './fields.ts';
 import type { ProfileAccess } from './repo-access.ts';
 import {
+  birthLocked,
   type FieldHead,
   historyRows,
   profileActivityRows,
@@ -34,17 +30,7 @@ async function ownerFields(ctx: ServiceContext, session: SessionAuth, profile: P
 
 async function preferredName(ctx: ServiceContext, profile: ProfileAccess, head?: FieldHead) {
   if (!head || head.operation === 'remove') return null;
-  const text = await decryptSecretText(
-    await loadKekRing(ctx.env),
-    {
-      kekVersion: head.kekVersion,
-      iv: new Uint8Array(head.iv),
-      wrappedDek: new Uint8Array(head.wrappedDek),
-      ciphertext: new Uint8Array(head.ciphertext),
-    },
-    fieldAad(head.versionId, profile.id, head.fieldId, head.revision),
-  );
-  return PreferredNameSchema.parse(JSON.parse(text));
+  return PreferredNameSchema.parse(await openField(ctx, profile.id, head));
 }
 
 export async function myProfile(
@@ -53,12 +39,10 @@ export async function myProfile(
 ): Promise<PersonalProfile> {
   const profile = await profileAccess(ctx, session);
   const heads = await ownerFields(ctx, session, profile);
-  const name = heads.find((h) => h.field === 'preferred_name' && h.slot === 'primary');
   return {
     state: 'ready',
     etag: await profileETag(profile),
-    preferredNameChangedAt: name?.createdAt ?? null,
-    fields: { preferredName: await preferredName(ctx, profile, name) },
+    ...(await myDetails(ctx, profile, heads, await birthLocked(ctx.env.DB, profile.id))),
   };
 }
 
@@ -98,31 +82,19 @@ export async function saveProfile(ctx: ServiceContext, session: SessionAuth, edi
     if (raced) return raced;
     throw profileChanged();
   }
-  const slot = 'primary';
-  const field = 'preferred_name';
-  const fieldId = heads.find((h) => h.field === field && h.slot === slot)?.fieldId ?? ctx.ids.id();
-  const id = ctx.ids.id();
   const revision = profile.revision + 1;
-  const envelope = await encryptSecret(
-    await loadKekRing(ctx.env),
-    JSON.stringify(body.preferredName),
-    fieldAad(id, profile.id, fieldId, revision),
+  const details = await editsFor(
+    ctx,
+    profile,
+    heads,
+    body,
+    await birthLocked(ctx.env.DB, profile.id),
   );
   const saved = await saveChanges(ctx.env.DB, session, profile, ctx.clock.now(), {
     id: ctx.ids.id(),
     keyDigest,
     requestDigest,
-    changes: [
-      {
-        fieldId,
-        id,
-        field,
-        slot,
-        operation: body.preferredName === null ? 'remove' : 'set',
-        assurance: 'self',
-        envelope,
-      },
-    ],
+    ...details,
   });
   if (saved) return { etag: await profileETag({ ...profile, revision }) };
   const concurrent = await replay(await profileAccess(ctx, session, true));
