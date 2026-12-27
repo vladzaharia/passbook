@@ -72,6 +72,67 @@ describe('a user-bound tag picks one pass', () => {
     expect(await passOf(done.scanId)).toBe(gold.id);
   });
 
+  it('requires confirmation for a finite benefit and never spends it instead of a membership', async () => {
+    const access = await accessTemplate();
+    const scanner = await kit.scanner({
+      templateIds: [access],
+      settings: { roleWithoutSignIn: 'desk', tags: { confirmBasic: 'none' } },
+    });
+    const user = await holder();
+    const paid = await ownedPass(access, user, { plan: 'guest' });
+    const uid = nextUid();
+    await bindTag(uid, paid, { userId: user });
+    expect(await actTag(scanner.headers, uid)).toMatchObject({ kind: 'heads_up' });
+    const member = await ownedPass(access, user, { plan: 'gold' });
+    const done = await actTag(scanner.headers, uid);
+    expect(done.kind).toBe('ok');
+    expect(await passOf(done.scanId)).toBe(member.id);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM scan_gates WHERE pass_id = ?', [paid.id]),
+    ).toBeNull();
+  });
+
+  it('does not silently choose between two tickets for the same event', async () => {
+    const event = await kit.event({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      eventId: event.id,
+      settings: { roleWithoutSignIn: 'desk', tags: { confirmBasic: 'none' } },
+    });
+    const { a, b, uid } = await twoPasses();
+    expect(await actTag(scanner.headers, uid)).toMatchObject({
+      kind: 'refused',
+      reason: 'ambiguous',
+    });
+    expect(await actTag(scanner.headers, uid, {}, { passId: b.id })).toMatchObject({
+      kind: 'refused',
+      reason: 'ambiguous',
+    });
+    const selected = await actTag(scanner.headers, uid, { confirmed: true }, { passId: b.id });
+    expect(selected.kind).toBe('ok');
+    expect(await passOf(selected.scanId)).toBe(b.id);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM scan_gates WHERE pass_id = ?', [a.id]),
+    ).toBeNull();
+  });
+
+  it('refuses when a previously excluded benefit appears before the commit', async () => {
+    const scanner = await desk();
+    const { a, b, uid } = await twoPasses();
+    await setPass(kit, b.id, "status = 'voided'", []);
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      RACE_GATE_WRITE,
+      (db) => run(db, "UPDATE passes SET status='active' WHERE id = ?", [b.id]),
+      () => act(scanner.headers, tagInput(uid)),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).not.toBe(200);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM scan_gates WHERE pass_id = ?', [a.id]),
+    ).toBeNull();
+  });
+
   it('reads only the user’s live passes in this org and mode', async () => {
     const scanner = await desk();
     const user = await makeUser(kit.fx);

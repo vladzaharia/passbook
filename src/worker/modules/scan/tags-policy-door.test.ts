@@ -147,7 +147,7 @@ describe('a second factor', () => {
         inside: new Set<string>(),
       };
       const choice = await chooseTagPass(f.kit.ctx, actor as never, found as never);
-      return choice?.actor.tag?.confirm;
+      return choice === 'ambiguous' ? undefined : choice?.actor.tag?.confirm;
     };
     expect(await chosenConfirm('scan', 'kiosk')).toBe('staff');
     expect(await chosenConfirm('scan', 'scan')).not.toBe('staff');

@@ -170,6 +170,8 @@ export interface ScanTagAuthority {
   scope: 'pass' | 'user';
   userId: string | null;
   passId: string;
+  ownerGeneration: number;
+  selectionRevision: string | null;
   /** What the tag proves: a template that asks for more refuses it at commit too. */
   assurance: TagAssurance;
   /** The tag's type (null: Standard): the template and its uses are re-checked against it at commit. */

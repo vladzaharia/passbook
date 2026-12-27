@@ -5,11 +5,8 @@ import { type SqlValue, stmt } from '../../platform/db.ts';
 import type { TagTypeFacts } from '../nfc/policy.ts';
 import type { TagSystemId } from '../nfc/systems/types.ts';
 import type { ScanTagAuthority } from './actor.ts';
-import { byIdsInStmt } from './repo-lookup.ts';
 import { missWindow } from './repo-miss-authority.ts';
-
-/** At most this many of a user's passes are read for one tag (design §3.5). */
-const TAG_CANDIDATES_READ = 8;
+import { tagSelectionRevision } from './repo-tag-selection.ts';
 
 /** The tag row and its active binding, in the actor's org and mode. */
 export interface TagState {
@@ -26,6 +23,7 @@ export interface TagState {
     passId: string;
     userId: string | null;
     userActive: boolean;
+    revision: string | null;
     /** The binding ends by itself at this time (the type's `binding_days`). */
     expiresAt: number | null;
   } | null;
@@ -57,6 +55,7 @@ export const tagStateStmt = (db: D1Database, orgId: string, mode: Mode, ref: str
   stmt(
     db,
     `SELECT t.id, t.system, t.status, t.hint, t.lost_at, b.id AS binding_id, b.scope, b.pass_id, b.user_id,
+      CASE WHEN b.scope = 'user' THEN ${tagSelectionRevision('t', 'b')} END AS selection_revision,
       b.expires_at, (SELECT u.status FROM users u WHERE u.id = b.user_id) AS user_status,
       y.id AS type_id, y.name AS type_name, y.use AS type_use, y.confirm AS type_confirm,
       (SELECT group_concat(tt.template_id) FROM nfc_tag_type_templates tt WHERE tt.type_id = y.id) AS type_templates
@@ -85,17 +84,6 @@ export const tagsSwitchStmt = (db: D1Database, orgId: string) =>
     `SELECT key, value FROM settings
      WHERE (scope = ? AND key = 'nfc.tags') OR (scope = 'platform' AND key = 'nfc.tagsEnabled')`,
     [`org:${orgId}`],
-  );
-
-/** Full candidate rows for the tag's passes: active before voided or removed, then oldest. */
-export const tagCandidatesStmt = (db: D1Database, orgId: string, mode: Mode, ref: string) =>
-  byIdsInStmt(
-    db,
-    orgId,
-    mode,
-    tagPassIds(orgId, mode, ref),
-    "(p.status <> 'voided' AND p.removed_at IS NULL) DESC, p.created_at, p.id",
-    TAG_CANDIDATES_READ,
   );
 
 /** Which of the tag's passes are inside one of the session's zones now (an exit prefers them). */
@@ -135,6 +123,7 @@ interface RawTag {
   pass_id: string | null;
   user_id: string | null;
   user_status: string | null;
+  selection_revision: string | null;
   expires_at: number | null;
   type_id: string | null;
   type_name: string | null;
@@ -171,6 +160,7 @@ export function tagStateOf(result: D1Result | undefined): TagState | null {
             passId: row.pass_id,
             userId: row.user_id,
             userActive: row.user_status === 'active',
+            revision: row.selection_revision,
             expiresAt: row.expires_at,
           }
         : null,
@@ -213,9 +203,13 @@ export function tagBindingCheck(tag: ScanTagAuthority): Check {
           AND tb.ended_at IS NULL AND tb.scope = ${b.bind(tag.scope)}
           AND t.status = 'active' AND t.lost_at IS NULL AND ${tenantMatch('nfc_tags', 't', scope)}
           AND tp.org_id = t.org_id AND tp.mode = t.mode AND tp.deleted_at IS NULL
+          AND tp.owner_generation = ${b.bind(tag.ownerGeneration)}
+          AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers pending
+            WHERE pending.pass_id = tp.id AND pending.state = 'pending')
           AND (tb.scope = 'pass' AND tb.pass_id = tp.id
               AND tp.credential_generation = tb.holder_generation AND tp.owner_user_id IS tb.holder_owner
             OR tb.scope = 'user' AND tp.owner_user_id = tb.user_id
+              AND ${tagSelectionRevision('t', 'tb')} = ${b.bind(tag.selectionRevision)}
               AND EXISTS (SELECT 1 FROM users tu WHERE tu.id = tb.user_id AND tu.status = 'active')))`,
   };
 }

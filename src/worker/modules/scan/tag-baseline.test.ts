@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { type CardSession, toBytes } from '../../../web/scan/input/reader/card-link.ts';
 import { readTag } from '../../../web/scan/input/reader/read-tag.ts';
 import { scanBaseline } from '../../../web/scan/input/reader/scan-baseline-test-support.ts';
@@ -112,7 +113,8 @@ describe('NFC scan fixtures', () => {
     expect(await sunCounter(kit, tagId)).toBe(6);
   });
 
-  it('loads eight user candidates and evaluates four, leaving the eligible fifth unchecked', async () => {
+  it.each([5, 9, 17, 33, 65])('selects the only eligible pass at position %i', async (position) => {
+    kit.clock.set(TEST_NOW);
     const access = await accessTemplate();
     const scanner = await kit.scanner({
       templateIds: [access],
@@ -121,26 +123,19 @@ describe('NFC scan fixtures', () => {
     const user = await holder();
     const uid = nextUid();
     const passes = [];
-    for (let i = 0; i < 9; i++) {
-      const pass = await ownedPass(access, user, { plan: i === 4 ? 'gold' : 'off_peak' });
+    for (let i = 0; i < Math.max(9, position); i++) {
+      const pass = await ownedPass(access, user, {
+        plan: i === position - 1 ? 'gold' : 'off_peak',
+      });
       passes.push(pass);
       if (i === 0) await bindTag(uid, pass, { userId: user });
       kit.clock.advance(1);
     }
-    kit.clock.advance(6 * HOUR);
+    kit.clock.set(TEST_NOW + 6 * HOUR);
     const answer = await resolveTag(scanner.headers, uid);
-    expect(answer.tag?.count).toBe(8);
-    expect(answer.tag?.passes?.map((p) => p.passId)).toEqual(passes.slice(0, 8).map((p) => p.id));
-    expect(answer.tag?.passes?.map((p) => p.state)).toEqual([
-      'used',
-      'refused',
-      'refused',
-      'refused',
-      'unchecked',
-      'unchecked',
-      'unchecked',
-      'unchecked',
-    ]);
+    expect(answer).toMatchObject({ kind: 'ready', card: { passId: passes[position - 1]?.id } });
+    expect(answer.tag?.count).toBeUndefined();
+    expect(answer.tag?.passes).toBeUndefined();
   });
 
   it('routes an approved NDEF link and its QR equivalent to the same pass', async () => {
