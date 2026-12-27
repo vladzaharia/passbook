@@ -583,6 +583,8 @@ describe('the corpus: every table with a template column is covered', () => {
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',
     pass_assets: 'checked through its pass (an org-less child)',
+    beneficiary_invites: 'only a personal profile grant may issue or redeem an invitation',
+    profile_relationships: 'only a personal profile grant may link a beneficiary',
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
     token_remac_marks: 'checked through its pass (an org-less child)',
     channel_apply_marks: 'reached through a run; no direct template read',
