@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlainLineSchema } from './common.ts';
+import { IdSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 
 export const ProfileSetupSchema = z.strictObject({
   state: z.literal('setup'),
@@ -24,3 +24,11 @@ export const SavedProfileSchema = z.strictObject({ etag: ProfileETagSchema });
 export type EditProfile = z.infer<typeof EditProfileSchema>;
 export type MyProfile = z.infer<typeof MyProfileSchema>;
 export type PersonalProfile = z.infer<typeof PersonalProfileSchema>;
+export const ProfileActivitySchema = z.strictObject({
+  id: IdSchema,
+  field: z.enum(['preferred_name']),
+  operation: z.enum(['set', 'remove']),
+  createdAt: TimestampSchema,
+});
+export const ProfileActivityListSchema = pageOf(ProfileActivitySchema);
+export type ProfileActivity = z.infer<typeof ProfileActivitySchema>;

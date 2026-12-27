@@ -359,6 +359,7 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/profile', // Setup only until a personal OIDC sign-in.
   'GET /api/v1/me/data-requests',
   'GET /api/v1/me/data-requests/:id/export',
   'GET /api/v1/me/data-requests/orgs',
