@@ -4536,5 +4536,143 @@
   "scans.postScansPassesByPassIdNotes": {
     "resource": "scans.notes",
     "method": "create"
+  },
+  "me.postMeProfilePassesByIdTestEnrollment": {
+    "resource": "me.profile.passes",
+    "method": "enrollTest",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdInvitations": {
+    "resource": "me.profile.passes",
+    "method": "invite",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdBeneficiaries": {
+    "resource": "me.profile.passes",
+    "method": "claim",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegations": {
+    "resource": "me.profile.passes",
+    "method": "delegate",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegationsAccept": {
+    "resource": "me.profile.passes",
+    "method": "acceptDelegation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegationsByDelegationIdRevoke": {
+    "resource": "me.profile.passes",
+    "method": "revokeDelegation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdCarriers": {
+    "resource": "me.profile.passes",
+    "method": "claimCard",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfile": {
+    "resource": "me.profile",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.patchMeProfile": {
+    "resource": "me.profile",
+    "method": "update",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileActivity": {
+    "resource": "me.profile.activity",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileHistory": {
+    "resource": "me.profile.history",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "templates.getTemplatesProfilePolicies": {
+    "resource": "templates.profilePolicies",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "templates.postTemplatesProfilePolicies": {
+    "resource": "templates.profilePolicies",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "passes.getPassesByIdProfilePolicies": {
+    "resource": "passes.profilePolicies",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "passes.postPassesByIdProfilePolicies": {
+    "resource": "passes.profilePolicies",
+    "method": "attach",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriers": {
+    "resource": "nfc.carriers",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersHandoffs": {
+    "resource": "nfc.carriers",
+    "method": "handoff",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersIssues": {
+    "resource": "nfc.carriers",
+    "method": "issue",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrust": {
+    "resource": "nfc.recordTrust",
+    "method": "propose",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdApprove": {
+    "resource": "nfc.recordTrust",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdCompromise": {
+    "resource": "nfc.recordTrust",
+    "method": "compromise",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogs": {
+    "resource": "nfc.recordCatalogs",
+    "method": "propose",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsByIdApprove": {
+    "resource": "nfc.recordCatalogs",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

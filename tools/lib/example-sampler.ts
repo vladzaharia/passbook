@@ -482,6 +482,8 @@ const t =
 const id12: Maker = (ctx, path) => `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}${path}`, 12)}`;
 /** Plain strings with no better rule: a real value for each field, never the field's name. */
 const FIELD: Record<string, Maker> = {
+  jurisdiction: t('US-WA'),
+  necessity: t('Required to match the beneficiary record'),
   turnstileToken: t('0.demo-turnstile-response-northwind'),
   turnstileSiteKey: t('0x4AAAAAAAdemoNorthwind'),
   csrfToken: t('csrf_demo_northwind'),
@@ -891,6 +893,10 @@ const PATTERNS: [string, (seed: string) => string][] = [
   ['^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$', () => '09:00-21:00'],
   ['^(zone|event):\\S{1,64}$', () => 'zone:main-hall'],
   ['^[0-9A-F]{4}$', (s) => hex(s, 4).toUpperCase()],
+  ['^[A-Za-z0-9_-]{32,128}$', (s) => hex(s, 43)],
+  ['^[a-zA-Z0-9_-]{32,128}$', (s) => hex(s, 43)],
+  ['^"[A-Za-z0-9_-]{43}"$', (s) => `"${hex(s, 43)}"`],
+  ['^[0-9a-f]{128}$', (s) => hex(s, 128)],
   ['^[0-9a-f]{40}$', (s) => hex(s, 40)],
   ['^[0-9a-f]{64}$', (s) => hex(s, 64)],
   ['^[0-9a-f]{8}$', (s) => hex(s, 8)],
