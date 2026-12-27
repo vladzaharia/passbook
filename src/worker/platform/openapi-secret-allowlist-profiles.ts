@@ -19,11 +19,15 @@ export const PROFILE_METADATA: readonly Allowed[] = [
   }),
   meta('operationKey', 'public operation UUID for party selection, never an authorization', {
     at: [''],
-    ops: ['me.getMeAdmissionPreselections'],
+    ops: ['me.getMeAdmissionPreselections', 'me.postMeAdmissionPreselectionsGuestOptions'],
   }),
   meta('idempotencyKey', 'retry UUID matching the submitted visit', {
     at: [''],
-    ops: ['scan.postScanPartiesReview', 'scan.postScanPresentationsIntent'],
+    ops: [
+      'scan.postScanPartiesReview',
+      'scan.postScanPresentationsIntent',
+      'scan.postScanKioskStaffProfilePresentationsIntent',
+    ],
   }),
 
   meta('issuerKey', 'public verification key for a device ticket allocation', {

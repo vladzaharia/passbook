@@ -804,6 +804,13 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
   if (s.pattern === '^[0-9]{2}$') return '42';
   if (s.pattern === '^[0-9a-f]{6}$') return 'a1b2c3';
   if (s.pattern === '^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$') return 'K7M2 R9WX';
+  // Two public P-256 points for offline allocation examples. Their private keys were discarded.
+  if (s.pattern === '^B[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$') {
+    if (key === 'issuerKey')
+      return 'BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw';
+    if (key === 'readerKey')
+      return 'BDBRgfU035jYQdqHu3doVgYSWXdWWqe5l6PE4SM_mNjCiUbL-iXjKYJF-cJvI8OPNt5oCVc4IlM7pdH0XOG9Eyo';
+  }
   if (key === 'quadCode') return 'K7M2 R9WX';
   if (key === 'maskedEmail' || key === 'holderEmailMasked')
     return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';

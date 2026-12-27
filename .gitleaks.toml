@@ -64,6 +64,9 @@ paths = [
 [allowlist]
 description = "Demo shapes, identifiers and public keys, each anchored"
 regexes = [
+  # Exactly the two public P-256 verification points in the unit allocation examples.
+  '''^BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw$''',
+  '''^BDBRgfU035jYQdqHu3doVgYSWXdWWqe5l6PE4SM_mNjCiUbL-iXjKYJF-cJvI8OPNt5oCVc4IlM7pdH0XOG9Eyo$''',
   # The demo print code (DEMO_PRINT_CODE, src/shared/print-code.ts), flat and grouped, and the mint vector in
   # prints/codes.test.ts (derived from a test key).
   '''^H6K34V5JW3T834MM494VM3W59W3WWK9J$''',

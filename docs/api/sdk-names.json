@@ -5184,5 +5184,17 @@
     "method": "listStock",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "scan-events.getScanEventsByIdGuestTickets": {
+    "resource": "scanEvents",
+    "method": "listGuestTickets",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.postScanEventsByIdGuestTickets": {
+    "resource": "scanEvents",
+    "method": "issueGuestTicket",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }
