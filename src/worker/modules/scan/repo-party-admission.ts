@@ -74,6 +74,7 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
         AND approval.id IN (SELECT value FROM json_each(?)) AND approval.expires_at>?
         AND approval.revoked_at IS NULL AND approval.consumed_by IS NULL
         AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
+        AND NOT EXISTS(SELECT 1 FROM admission_allocations unit WHERE unit.pass_id=p.id AND unit.state='active')
         AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.scope_id=e.id AND existing.pass_id=p.id)
         AND (approval.role='member' OR EXISTS(SELECT 1 FROM ticket_reservations t
           WHERE t.scope_id=e.id AND t.pass_id=p.id AND t.state='held' AND (t.expires_at IS NULL OR t.expires_at>?)))

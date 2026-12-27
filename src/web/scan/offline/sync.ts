@@ -7,6 +7,7 @@ import type {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
 } from '../../../shared/contracts/scan-session.ts';
+import type { UnitClose } from '../../../shared/contracts/scan-unit-allocation.ts';
 import type { QueueStore } from './queue-store.ts';
 import type { RosterMeta } from './roster.ts';
 
@@ -14,6 +15,7 @@ type Request = z.infer<typeof ScanBatchRequestSchema>;
 type Result = z.infer<typeof ScanBatchResultSchema>;
 
 export interface BatchApi {
+  closeUnit?(body: UnitClose): Promise<{ id: string; spent: boolean; replay: boolean }>;
   batch(body: Request): Promise<Result>;
 }
 
@@ -31,9 +33,30 @@ export async function syncQueue(
   api: BatchApi,
   queue: QueueStore,
   roster: RosterMeta | null,
+  settled?: (id: string) => Promise<void>,
 ): Promise<SyncResult> {
   const total: SyncResult = { done: 0, conflicts: 0 };
-  const rows = await queue.all();
+  const saved = await queue.all();
+  for (const row of saved) {
+    const close = row.unit;
+    if (!close || !('frozenAt' in close) || !api.closeUnit || !settled) continue;
+    const result = await api.closeUnit(close);
+    if (result.id !== close.allocationId || result.spent !== !!close.receipt)
+      throw new Error('Unit close mismatch');
+    await settled(close.allocationId);
+    if (close.receipt) {
+      const entry = saved.find((r) => r.key === close.receipt?.operationKey);
+      if (
+        entry?.unit &&
+        !('frozenAt' in entry.unit) &&
+        entry.unit.signature === close.receipt.signature
+      )
+        await queue.remove(entry.key);
+    }
+    await queue.remove(row.key);
+    total.done++;
+  }
+  const rows = saved.filter((row) => !row.unit);
   for (let at = 0; at < rows.length; ) {
     const group = rows[at]?.tag?.stamp;
     let end = at + 1;

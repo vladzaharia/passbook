@@ -17,6 +17,8 @@ import {
 import type { Sealer } from '../offline/seal.ts';
 import { registerShell } from '../offline/sw-shell.ts';
 import { registerSync } from '../offline/sync-gate.ts';
+import { unitRuntime } from '../offline/unit-runtime.ts';
+import { unitStorage } from '../offline/unit-storage.ts';
 import type { KeyValue, LocalStores } from '../offline/wipe.ts';
 
 /** The roster's scope on the device: the scanning session and its config revision. */
@@ -28,6 +30,7 @@ export function connectOffline(a: {
   scanner: ScanSession['scanner'];
   api: ScanApi;
   stores: LocalStores;
+  db?: IDBDatabase | null;
   clock: ClockPort;
   store: ScanStore;
   /** The seal for queued codes; null refuses to queue. */
@@ -36,7 +39,8 @@ export function connectOffline(a: {
   session: () => ScanSession;
 }): OfflineController | null {
   const { scanner, store } = a;
-  const mode = scanner ? offlineModeOf(scanner.settings) : 'stop';
+  const exclusive = scanner?.mode === 'test' && a.session().event?.unitAdmission === true;
+  const mode = exclusive ? 'list' : scanner ? offlineModeOf(scanner.settings) : 'stop';
   if (!scanner || mode === 'stop') return null;
   const scope = (): ReaderScope | null => {
     const current = a.session();
@@ -58,8 +62,39 @@ export function connectOffline(a: {
       sessionId: current.workspace?.session?.id ?? null,
     };
   };
+  const queue = createQueueStore(a.stores.queue as KeyValue<StoredRow>, a.sealer);
+  const units =
+    exclusive && a.db && a.stores.journal
+      ? unitRuntime({
+          scope: () => {
+            const current = a.session();
+            const authority = current.unitAuthority;
+            const state = store.getSnapshot().state;
+            if (
+              !authority ||
+              current.scanner?.id !== scanner.id ||
+              current.scanner.mode !== 'test' ||
+              current.staff?.role !== 'manager' ||
+              current.state !== 'ready' ||
+              current.pausedBy ||
+              current.event?.id !== authority.scopeId ||
+              current.workspace?.session?.id !== authority.sessionId ||
+              current.staff.id !== authority.staffId ||
+              state.posture !== 'door' ||
+              (state.armed && state.armed.actionId !== 'check_in')
+            )
+              return null;
+            return authority;
+          },
+          storage: unitStorage(a.db),
+          journal: a.stores.journal,
+          clock: () => a.clock.now(),
+          queue,
+          reserve: a.api.reserveUnit,
+        })
+      : undefined;
   const cache =
-    a.stores.journal && scanner.mode === 'test' && mode === 'list'
+    !exclusive && a.stores.journal && scanner.mode === 'test' && mode === 'list'
       ? credentialCache(a.stores.meta, scope, () => a.clock.now(), a.stores.journal.prune)
       : undefined;
   const controller = createOfflineController({
@@ -68,8 +103,10 @@ export function connectOffline(a: {
       : {}),
     mode,
     scannerId: scanner.id,
+    ...(exclusive ? { exclusive: true } : {}),
+    ...(units ? { units } : {}),
     api: a.api,
-    queue: createQueueStore(a.stores.queue as KeyValue<StoredRow>, a.sealer),
+    queue,
     roster: createRosterStore(
       a.stores.roster as KeyValue<RosterEntry | QuadPointer>,
       a.stores.meta as KeyValue<RosterMeta>,

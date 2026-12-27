@@ -66,6 +66,7 @@ export const rosterPage = (
             (SELECT json_extract(ci.rules, '$.acceptedCodes') FROM pass_check_in ci WHERE ci.pass_id = p.id) AS pass_codes
      FROM passes p
      WHERE p.org_id = ? AND p.mode = ? AND p.id > ? AND p.profile_required = 0
+       AND NOT EXISTS (SELECT 1 FROM admission_allocations unit WHERE unit.pass_id=p.id AND unit.state='active')
        AND p.template_id IN (SELECT value FROM json_each(?))
        ${
          scope.since === null || scope.all

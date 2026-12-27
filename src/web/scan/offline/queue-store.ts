@@ -3,6 +3,7 @@
  * never a name or a card, and the code only sealed to the server (D13-04). It stays until the server
  * answers that key.
  */
+import type { UnitClose, UnitReceipt } from '../../../shared/contracts/scan-unit-allocation.ts';
 import { isSetupUrl } from '../input/setup-url.ts';
 import type { Sealed, Sealer } from './seal.ts';
 import { createMemoryKeyValue, type KeyValue } from './wipe.ts';
@@ -36,6 +37,7 @@ export type StoredRow = Omit<QueueRow, 'code'> & {
   sealed?: Sealed;
   code?: string;
   tag?: QueuedTag;
+  unit?: UnitReceipt | UnitClose;
 };
 
 export interface QueueStore {

@@ -1,6 +1,6 @@
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
-import { exists, type GrantCond, not } from '../../platform/authority-cond.ts';
+import { exists, type GrantCond, not, tenantCheck } from '../../platform/authority-cond.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -55,7 +55,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify' | 'profile_desk_reset' | 'profile_desk_skip' | 'profile_reset_view' | 'profile_reset_outcome' | 'profile_customer'}`;
+  purpose: `org_mode.scan.${'shared_presentation' | 'presentation' | 'presentation_cancel' | 'profile_check' | 'profile_desk_challenge' | 'profile_desk_open' | 'profile_desk_cancel' | 'profile_view' | 'profile_outcome' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify' | 'profile_desk_reset' | 'profile_desk_skip' | 'profile_reset_view' | 'profile_reset_outcome' | 'profile_customer' | 'unit_reserve' | 'unit_close'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;
@@ -110,6 +110,30 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
         ? i.profileAdmission?.passId === i.pass.id
           ? i.profileAdmission.checks
           : [rowIs('passes', i.pass.id, { profile_required: 0 })]
+        : []),
+      ...(i.pass &&
+      actor.mode === 'test' &&
+      ['org_mode.scan.check_in', 'org_mode.scan.value'].includes(i.purpose)
+        ? [
+            tenantCheck(
+              'lineage',
+              `NOT EXISTS (SELECT 1 FROM admission_allocations unit
+          WHERE unit.org_id={org} AND unit.mode={mode} AND unit.pass_id=?
+            AND (unit.state='active' OR (unit.spent=1 AND EXISTS(
+              SELECT 1 FROM admission_visits visit JOIN admission_units used ON used.id=visit.unit_id
+              WHERE used.scope_id=unit.scope_id AND used.pass_id=unit.pass_id AND visit.exit_id IS NULL
+                AND unit.scope_id=? AND ?=1))))`,
+              [
+                i.pass.id,
+                (i.event ?? actor.event)?.id ?? '',
+                i.purpose === 'org_mode.scan.check_in' &&
+                !i.safetyExit &&
+                actor.settings.direction !== 'out'
+                  ? 1
+                  : 0,
+              ],
+            ),
+          ]
         : []),
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag, i.now)] : []),

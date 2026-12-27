@@ -13,6 +13,7 @@ import {
 import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { unitAuthority } from '../credential-offline/venue-writer.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
 import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../settings/service.ts';
 import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
@@ -237,7 +238,12 @@ async function sessionFor(
   const help = { available: await helpAvailable(ctx, actor) };
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
+  const units =
+    !pausedBy && !resetRequired && stateOf(ctx, actor) === 'ready'
+      ? await unitAuthority(ctx, actor)
+      : undefined;
   return {
+    ...(units ? { unitAuthority: units } : {}),
     workspace,
     ...(offlineSeal ? { offlineSeal } : {}),
     principal: actor.principal,

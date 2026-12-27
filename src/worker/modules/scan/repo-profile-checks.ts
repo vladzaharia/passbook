@@ -35,7 +35,13 @@ export function profileCandidateChecks(
     tenantCheck(
       'lineage',
       `${expectedPass ? '' : 'NOT '}EXISTS (SELECT 1 FROM passes p WHERE p.org_id={org} AND p.mode={mode}
-      AND p.profile_required=1 AND p.deleted_at IS NULL AND (${predicate})
+      AND (p.profile_required=1 ${
+        expectedPass
+          ? ''
+          : `OR EXISTS (SELECT 1 FROM admission_allocations unit
+        WHERE unit.org_id={org} AND unit.mode={mode} AND unit.pass_id=p.id AND unit.state='active')`
+      })
+      AND p.deleted_at IS NULL AND (${predicate})
       ${expectedPass ? 'AND p.id=?' : ''})`,
       expectedPass ? [...match.params, expectedPass] : match.params,
     ),

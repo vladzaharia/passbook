@@ -24,6 +24,7 @@ import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
 import { ScanRosterEntrySchema } from './scan-session-roster.ts';
+import { UnitAuthoritySchema } from './scan-unit-allocation.ts';
 
 export {
   ScanDevicePauseSchema,
@@ -83,6 +84,7 @@ export const ScanInputFactsSchema = z.object({
 export type ScanInputFacts = z.infer<typeof ScanInputFactsSchema>;
 
 export const ScanSessionSchema = z.object({
+  unitAuthority: UnitAuthoritySchema.optional(),
   workspace: ScanWorkspaceSchema.nullable().optional(),
   offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),

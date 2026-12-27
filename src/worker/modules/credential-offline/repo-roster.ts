@@ -80,6 +80,7 @@ export const candidates = (
        JOIN template_versions tv ON tv.template_id=p.template_id AND tv.version=p.template_version
      WHERE p.org_id=? AND p.mode='test' AND p.profile_required=0 AND p.status='active' AND p.removed_at IS NULL
        AND p.deleted_at IS NULL AND p.test_data_quarantined=0
+       AND NOT EXISTS(SELECT 1 FROM admission_allocations unit WHERE unit.pass_id=p.id AND unit.state='active')
        AND p.template_id IN (SELECT value FROM json_each(?))
        AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers tr WHERE tr.pass_id=p.id AND tr.state='pending')
        AND NOT EXISTS(SELECT 1 FROM scan_gates g WHERE g.pass_id=p.id AND g.kind='check_in'

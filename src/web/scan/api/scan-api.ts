@@ -68,6 +68,7 @@ import {
   typedFetch,
 } from './scan-api-support.ts';
 import { tagCalls } from './scan-api-tags.ts';
+import { unitCalls } from './scan-api-unit.ts';
 import { noteServerDate } from './server-clock.ts';
 
 export { ScanApiError } from './errors.ts';
@@ -278,6 +279,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...pushCalls(request),
     ...presentationCalls(request),
     ...profileCalls(request),
+    ...unitCalls(request),
     ...rollCallCalls(request),
     ...acceptedCalls(request),
     ...typeCalls(request),

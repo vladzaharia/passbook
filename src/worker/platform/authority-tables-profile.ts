@@ -4,6 +4,8 @@ export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
   admission_preselections: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   admission_parties: { org: 'org_id', mode: 'mode' },
   admission_party_lines: { org: 'org_id', mode: 'mode' },
+  admission_allocations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  admission_allocation_receipts: { org: 'org_id', mode: 'mode' },
   admission_scopes: { org: 'org_id', mode: 'mode' },
   admission_capacity: { org: 'org_id', mode: 'mode' },
   membership_admission_rules: { org: 'org_id', mode: 'mode' },

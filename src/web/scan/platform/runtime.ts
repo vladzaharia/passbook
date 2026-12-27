@@ -118,6 +118,7 @@ export async function createRuntime(
     scanner,
     api,
     stores: localStores,
+    db,
     clock,
     store,
     sealer,
@@ -209,7 +210,12 @@ export async function createRuntime(
     const advertised = readers.native.advertise();
     scanner = next.scanner;
     if (advertised !== readers.native.advertise()) native?.rehello();
-    store.configure(scanner.settings, next.counts);
+    store.configure(
+      next.event?.unitAdmission && scanner.mode === 'test'
+        ? { ...scanner.settings, whenOffline: 'list' }
+        : scanner.settings,
+      next.counts,
+    );
     syncCameraMode();
     tapOnly.turn(() => wakeLock.requestQuiet());
   };
@@ -225,6 +231,7 @@ export async function createRuntime(
     clear: wipeAll,
     /** Send what is queued now: the shift sheet's Sync now. */
     syncNow: () => offline?.kick(),
+    units: () => (session.unitAuthority ? offline?.units : undefined),
     /** What is saved on the device and waiting to sync, for the shift sheet. */
     queueRows: (): Promise<QueueView[]> => offline?.queueRows() ?? Promise.resolve([]),
     rollCallQueue: localStores.meta,
