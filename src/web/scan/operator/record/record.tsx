@@ -12,6 +12,7 @@ import type { GateClock } from '../keys-gate.ts';
 import type { RecordRef } from '../operator-model.ts';
 import { focusHeading } from '../workspace/focus.ts';
 import { type PinDesk, PinDialog } from './pin-dialog.tsx';
+import { ProfileDesk } from './profile-desk.tsx';
 import { RecordActions } from './record-actions.tsx';
 import { RecordBand } from './record-band.tsx';
 import { type PersonPanels, type PickerDesk, RecordBody } from './record-body.tsx';
@@ -30,6 +31,7 @@ import {
   type Source,
 } from './record-model.ts';
 import { useMarkOut } from './use-mark-out.ts';
+import { useProfileDesk } from './use-profile-desk.ts';
 import { useQuietShortcut } from './use-quiet-shortcut.ts';
 import { useAbandon, useResolved } from './use-resolved.ts';
 import { useRunAct } from './use-run-act.ts';
@@ -134,7 +136,7 @@ function RecordView({
   }, [note]);
   const asking = pin && o.reason === 'needs_approval' && Boolean(desk);
 
-  const run = useRunAct({
+  const runBase = useRunAct({
     machine,
     runtime,
     release: ctx.release,
@@ -147,6 +149,8 @@ function RecordView({
     photo: photoInput,
     note: () => flushSync(() => setNoteSignal((n) => n + 1)),
   });
+  const profile = useProfileDesk(ctx, o, source, runBase);
+  const run = profile.run;
   const keys = ctx.keys;
   const wait = useQuietShortcut(ctx.type, ctx.quiet);
   useEffect(() => {
@@ -155,6 +159,7 @@ function RecordView({
         (a) => a.key === key && !a.lock,
       );
     keys.current = (command) => {
+      if (profile.busy || profile.flow) return false;
       if (command.c === 'primary') {
         const act = byKey('Enter');
         if (act) run(act);
@@ -219,7 +224,20 @@ function RecordView({
             }
           />
         ) : null}
-        <RecordActions actions={actions} busy={mark.busy} onRun={run} />
+        <RecordActions
+          actions={actions}
+          busy={mark.busy || profile.busy || profile.flow !== null}
+          onRun={run}
+        />
+        {profile.message ? <p role="status">{profile.message}</p> : null}
+        {profile.flow && o.card ? (
+          <ProfileDesk
+            key={profile.flow.idempotencyKey}
+            api={api}
+            preflight={profile.flow}
+            onFinish={profile.finish}
+          />
+        ) : null}
         <RecordBody
           outcome={o}
           desk={desk}
@@ -284,5 +302,13 @@ export function RecordPass({
         </p>
       </article>
     );
-  return <RecordView ctx={ctx} outcome={outcome} source="open" passId={record.passId} />;
+  return (
+    <RecordView
+      key={record.passId}
+      ctx={ctx}
+      outcome={outcome}
+      source="open"
+      passId={record.passId}
+    />
+  );
 }

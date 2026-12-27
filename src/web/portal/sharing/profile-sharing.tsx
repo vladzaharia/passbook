@@ -15,6 +15,7 @@ import {
   SkeletonRows,
   toast,
 } from '../../ui/index.ts';
+import { DeskHandoff } from './desk-handoff.tsx';
 import { useProfileSharing } from './use-profile-sharing.ts';
 
 const labels: Record<string, string> = {
@@ -56,10 +57,14 @@ export function Sharing({
   userId,
   passId,
   embedded = false,
+  deskLocator,
+  onDeskUsed,
 }: {
   userId: string;
   passId?: string | undefined;
   embedded?: boolean;
+  deskLocator?: string | undefined;
+  onDeskUsed?: (() => void) | undefined;
 }) {
   const { view, notice, busy, current, refresh, review, decide, close } = useProfileSharing(
     userId,
@@ -250,7 +255,17 @@ export function Sharing({
               </>
             ) : null}
           </dl>
-          {notice.deskRequired ? <p className="mt-4 text-sm">Please see the desk.</p> : null}
+          {notice.deskRequired ? (
+            <DeskHandoff
+              key={notice.requestId}
+              requestId={notice.requestId}
+              userId={userId}
+              current={current}
+              noticeDigest={notice.noticeDigest}
+              initialLocator={deskLocator}
+              onUsed={onDeskUsed}
+            />
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {!notice.deskRequired &&
             ['upcoming', 'pending', 'declined', 'withdrawn'].includes(notice.state) ? (
