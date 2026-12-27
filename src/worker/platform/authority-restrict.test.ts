@@ -583,6 +583,7 @@ describe('the corpus: every table with a template column is covered', () => {
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',
     pass_assets: 'checked through its pass (an org-less child)',
+    pass_owner_generation_marks: 'trigger-local mark checked through its pass',
     token_remac_marks: 'checked through its pass (an org-less child)',
     channel_apply_marks: 'reached through a run; no direct template read',
     data_request_passes: 'reached through a data request, which has no template',

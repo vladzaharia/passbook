@@ -83,6 +83,7 @@ export const sourceOf = (userId: string, row: repo.MyPassRow) => ({
   version: row.version,
   revision: row.revision,
   rowVersion: row.row_version,
+  ownerGeneration: row.owner_generation,
   credentialGeneration: row.credential_generation,
   lifecycleGeneration: row.lifecycle_generation,
   releaseId: row.release_id,

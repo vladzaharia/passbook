@@ -59,6 +59,7 @@ function startChecks(i: StartTransferInput): Check[] {
       p.id,
       {
         credential_generation: s.credentialGeneration,
+        owner_generation: p.ownerGeneration,
         lifecycle_generation: s.lifecycleGeneration,
         link_generation: p.linkGeneration,
         holder_email: p.holderEmail,

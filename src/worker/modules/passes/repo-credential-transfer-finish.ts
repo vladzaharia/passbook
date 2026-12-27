@@ -112,6 +112,7 @@ function finishChecks(i: FinishTransferInput, target: CredentialTransferTarget):
       p.id,
       {
         credential_generation: t.target_generation,
+        owner_generation: p.ownerGeneration,
         lifecycle_generation: t.source_lifecycle_generation,
         link_generation: t.source_link_generation,
         holder_email: p.holderEmail,

@@ -64,6 +64,7 @@ export function passWriteGrant(
         pass.id,
         {
           credential_generation: pass.credentialGeneration,
+          owner_generation: pass.ownerGeneration,
           lifecycle_generation: pass.lifecycleGeneration,
           link_generation: pass.linkGeneration,
           test_data_quarantined: 0,
