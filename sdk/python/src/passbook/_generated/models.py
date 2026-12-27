@@ -10845,6 +10845,7 @@ class NfcTagsRetrieveResponse(_Model):
     keysetId: str | None
     binding: _Dict[str, _Any] | None
     keyedBy: _Dict[str, _Any] | None = None
+    canRegisterStock: bool | None = None
 
 class NfcTagsUpdateParams(_Model):
     label: str | None = None

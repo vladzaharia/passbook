@@ -6869,6 +6869,7 @@ export type NfcTagsRetrieveResponse = {
     creatorId?: string;
     at: number;
   } | null;
+  canRegisterStock?: boolean;
 };
 
 export type NfcTagsUpdateParams = {

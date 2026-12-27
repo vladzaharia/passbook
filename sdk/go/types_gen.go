@@ -8058,22 +8058,23 @@ type NfcTagsRetireResponse struct {
 }
 
 type NfcTagsRetrieveResponse struct {
-	ID         string         `json:"id"`
-	Mode       string         `json:"mode"`
-	Kind       string         `json:"kind"`
-	System     *string        `json:"system,omitempty"`
-	Type       map[string]any `json:"type,omitempty"`
-	Assurance  string         `json:"assurance"`
-	Hint       string         `json:"hint"`
-	Label      *string        `json:"label"`
-	Pool       bool           `json:"pool"`
-	Status     string         `json:"status"`
-	State      string         `json:"state"`
-	CreatedAt  int64          `json:"createdAt"`
-	LastSeenAt *int64         `json:"lastSeenAt"`
-	KeysetID   *string        `json:"keysetId"`
-	Binding    map[string]any `json:"binding"`
-	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
+	ID               string         `json:"id"`
+	Mode             string         `json:"mode"`
+	Kind             string         `json:"kind"`
+	System           *string        `json:"system,omitempty"`
+	Type             map[string]any `json:"type,omitempty"`
+	Assurance        string         `json:"assurance"`
+	Hint             string         `json:"hint"`
+	Label            *string        `json:"label"`
+	Pool             bool           `json:"pool"`
+	Status           string         `json:"status"`
+	State            string         `json:"state"`
+	CreatedAt        int64          `json:"createdAt"`
+	LastSeenAt       *int64         `json:"lastSeenAt"`
+	KeysetID         *string        `json:"keysetId"`
+	Binding          map[string]any `json:"binding"`
+	KeyedBy          map[string]any `json:"keyedBy,omitempty"`
+	CanRegisterStock *bool          `json:"canRegisterStock,omitempty"`
 }
 
 type NfcTagsRetrieveResult = NfcTagsRetrieveResponse

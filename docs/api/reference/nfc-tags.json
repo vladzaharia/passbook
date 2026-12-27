@@ -591,7 +591,8 @@
         "jobId": "0193a1b2-7c00-7000-8000-000000000063",
         "creatorId": "0193a1b2-7c00-7000-8000-72b6bbbe4072",
         "at": 1795570500000
-      }
+      },
+      "canRegisterStock": true
     }
   },
   "nfc-tags.postNfcTagsByIdRetire": {
