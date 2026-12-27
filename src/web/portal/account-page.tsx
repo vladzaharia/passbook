@@ -12,6 +12,7 @@ import { SessionsSection } from './account-sessions.tsx';
 import { ApprovalsSection } from './approvals-card.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
 import { MyRequestsCard } from './privacy/my-requests-card.tsx';
+import { AdmissionDetails } from './profile/admission-details.tsx';
 import { PersonalDetails } from './profile/personal-details.tsx';
 import { AccountSharing } from './sharing/account-sharing.tsx';
 import './portal.css';
@@ -97,7 +98,10 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
             <PersonalDetails key={`${authed.user.id}:${authed.amr}`} session={authed} />
           ) : null}
           {authed?.amr === 'oidc' ? (
-            <AccountSharing key={authed.user.id} userId={authed.user.id} />
+            <Fragment key={authed.user.id}>
+              <AccountSharing userId={authed.user.id} />
+              <AdmissionDetails userId={authed.user.id} />
+            </Fragment>
           ) : null}
           <EmailsSection focusAdd={focusAdd} userId={authed?.user.id} />
         </div>

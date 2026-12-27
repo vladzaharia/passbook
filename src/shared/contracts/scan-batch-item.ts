@@ -8,7 +8,7 @@ import { ScanBatchTagSchema, TAG_BATCH_CODE_RE } from './tag-records.ts';
 
 /** One read a device queued offline (`ScanBatchRequestSchema.items`). */
 export const ScanBatchItemSchema = z
-  .strictObject({
+  .object({
     idempotencyKey: UuidV7Schema,
     code: z.string().min(1).max(1024).optional(),
     sealed: seal.ScanBatchSealSchema.optional(),
