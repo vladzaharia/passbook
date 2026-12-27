@@ -34,7 +34,7 @@ import { createKeyRuntime } from './key-runtime.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { nativeControls } from './native-controls.ts';
-import { createNativeRuntime } from './native-runtime.ts';
+import { createNativeRuntime, managedShared } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { watchPage } from './page-lifecycle.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
@@ -208,10 +208,11 @@ export async function createRuntime(
     const current = store.getSnapshot().state;
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
+    const changed = managedShared(session) !== managedShared(next);
     session = next;
     const advertised = readers.native.advertise();
     scanner = next.scanner;
-    if (advertised !== readers.native.advertise()) native?.rehello();
+    if (changed || advertised !== readers.native.advertise()) native?.rehello();
     store.configure(
       next.event?.unitAdmission && scanner.mode === 'test'
         ? { ...scanner.settings, whenOffline: 'list' }

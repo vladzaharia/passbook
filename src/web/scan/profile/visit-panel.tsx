@@ -24,6 +24,8 @@ const titles = {
   retap: 'Tap again',
   staff: 'Return to staff',
   wait: 'Check details',
+  'shared-result': 'Check at the desk',
+  'shared-tap': 'Tap Shared TrueTag',
   reset: 'Check details',
 };
 
@@ -84,18 +86,25 @@ export function VisitPanel({ api, visit, screen, manager, canApprove }: Props) {
     <div className="profile-customer">
       <PanelShell
         title={
-          approval
-            ? 'Desk review'
-            : screen.step === 'desk' && screen.resetUnavailable
-              ? 'Scan again'
-              : screen.step === 'desk' && manager && manager.status !== 'idle'
-                ? 'Manager help'
-                : titles[screen.step]
+          screen.step === 'shared-result' && screen.accepted
+            ? 'Checked in'
+            : approval
+              ? 'Desk review'
+              : screen.step === 'desk' && screen.resetUnavailable
+                ? 'Scan again'
+                : screen.step === 'desk' && manager && manager.status !== 'idle'
+                  ? 'Manager help'
+                  : titles[screen.step]
         }
         testId="visit-step"
         onBack={visit.cancel}
         focusKey={screen.step}
       >
+        {screen.step === 'shared-result' ? (
+          <SheetButton tone="quiet" onClick={visit.cancel}>
+            Back to scanning
+          </SheetButton>
+        ) : null}
         {screen.step === 'retap' ? (
           <SheetButton onClick={() => respond('retap')}>Start secure tap</SheetButton>
         ) : null}

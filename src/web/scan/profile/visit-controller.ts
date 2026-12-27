@@ -6,16 +6,21 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { InputClaims } from '../input/claim.ts';
-import { beginProtectedTap } from '../input/protected-tap.ts';
+import { beginProtectedTap, type SharedTap } from '../input/protected-tap.ts';
 import type { ActBody, ClockPort } from '../machine/ports.ts';
+import { scanId } from '../platform/id.ts';
+import { redeemShared } from './shared-visit.ts';
 
 import { createVisitApproval, type VisitApproval } from './visit-approval.ts';
 import { eligible } from './visit-eligibility.ts';
 import { type ReferralApi, visitReferral } from './visit-referral.ts';
+import { createVisitReset, type ResetResult } from './visit-reset.ts';
 
 type Customer = Extract<ProfilePreflightResult, { step: 'review' }>;
 export type VisitScreen =
   | Customer
+  | { step: 'shared-result'; accepted: boolean }
+  | { step: 'shared-tap' }
   | { step: 'opening' | 'retap' | 'tap' }
   | { step: 'desk'; resetUnavailable?: boolean }
   | { step: 'staff' | 'wait'; attemptId: string }
@@ -56,33 +61,38 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
   const listeners = new Set<() => void>();
   let screen: VisitScreen | null = null;
   let respond: ((event: Event) => void) | null = null;
-  let presentationForReset = () => false;
-  let openReset: (() => void) | null = null;
-  let finishReset:
-    | ((result: { step: 'continue'; continuation: string } | { step: 'cancel' }) => void)
-    | null = null;
+  let reset: ReturnType<typeof createVisitReset> | undefined;
   const publish = (next: VisitScreen | null) => {
     screen = next;
     for (const listener of listeners) listener();
   };
   function start(body: ActBody, end: End) {
-    if (screen || !eligible(body)) return false;
+    return (
+      eligible(body) &&
+      begin({ actionId: body.actionId, idempotencyKey: body.idempotencyKey }, end, body)
+    );
+  }
+  function begin(
+    operation: { actionId: string; idempotencyKey: string },
+    end: End,
+    body?: ActBody,
+    shared?: SharedTap,
+  ) {
+    if (screen) return false;
     const run = new AbortController();
     const { signal } = run;
-    const { actionId, idempotencyKey } = body;
-    const operation = { actionId, idempotencyKey };
-    let preflight: ProfilePreflight = { ...operation, input: body.input };
+    let preflight: ProfilePreflight | undefined = body && { ...operation, input: body.input };
     let activeId: string | undefined;
     let delegated = false;
     let presentation: string | undefined;
-    let resetTried = false;
     let timeout: unknown;
+    let redeemed = false;
     function finish(resume: Resume | null) {
       if (signal.aborted) return;
       run.abort();
       clock.clearTimeout(timeout);
       release?.();
-      if (!resume) {
+      if (!resume && !redeemed) {
         // The same device also expires attempts and proofs independently of cancellation delivery.
         if (activeId)
           void api
@@ -94,9 +104,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       activeId = undefined;
       presentation = undefined;
       respond = null;
-      presentationForReset = () => false;
-      openReset = null;
-      finishReset = null;
+      reset = undefined;
       referral = null;
       approval = null;
       publish(null);
@@ -110,7 +118,8 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       screen?.step === 'desk' ? activeId : undefined,
     );
     function sameCard(review: typeof operation, ready: () => void) {
-      const uid = 'tag' in body.input ? body.input.tag.uid : undefined;
+      if (shared) return beginProtectedTap(claims, api, review, signal, ready, shared);
+      const uid = body && 'tag' in body.input ? body.input.tag.uid : undefined;
       let sent = false;
       return beginProtectedTap(
         claims,
@@ -142,8 +151,8 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       finish,
       now: () => clock.now(),
       presentation: () => presentation,
-      originalCode: () => ('code' in body.input ? body.input.code : undefined),
-      attempt: () => (screen?.step === 'desk' && delegated ? activeId : undefined),
+      originalCode: () => (body && 'code' in body.input ? body.input.code : undefined),
+      attempt: () => (!shared && screen?.step === 'desk' && delegated ? activeId : undefined),
       yieldToBadge() {
         release?.();
         release = null;
@@ -158,6 +167,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       if (!signal.aborted) publish({ step: 'desk' });
     };
     async function check(source: 'begin' | 'refresh' | 'matched') {
+      if (!preflight) return cancel();
       publish({ step: 'opening' });
       try {
         const step = await api.profilePreflight(preflight, signal);
@@ -165,6 +175,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
         if (
           step.step === 'retap' &&
           source === 'begin' &&
+          body &&
           'tag' in body.input &&
           body.input.tag.ndef &&
           !body.input.tag.incomplete &&
@@ -194,7 +205,20 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
           return;
         }
         if (step.step === 'continue' && source === 'matched' && activeId === step.continuation) {
-          finish({ continuation: step.continuation, ...(presentation ? { presentation } : {}) });
+          if (shared && presentation) {
+            const accepted = await redeemShared(
+              api,
+              operation.idempotencyKey,
+              presentation,
+              step.continuation,
+              signal,
+            );
+            if (!signal.aborted) {
+              redeemed = accepted;
+              publish({ step: 'shared-result', accepted });
+            }
+          } else
+            finish({ continuation: step.continuation, ...(presentation ? { presentation } : {}) });
           return;
         }
         desk();
@@ -208,7 +232,7 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       release = null;
       try {
         const receipt = await sameCard(operation, () => {
-          if (!signal.aborted) publish({ step: 'tap' });
+          if (!signal.aborted) publish({ step: shared ? 'shared-tap' : 'tap' });
         });
         if (signal.aborted) return;
         release = hold();
@@ -224,62 +248,33 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
         desk();
       }
     }
-    presentationForReset = () =>
-      !resetTried &&
-      (!!presentation ||
-        ('tag' in body.input &&
-          !!body.input.tag.ndef &&
-          !body.input.tag.incomplete &&
-          !!body.input.tag.uid &&
-          !body.input.tag.uidRandom &&
-          body.input.tag.source !== 'keyboard'));
-    openReset = () => {
-      if (screen?.step !== 'desk' || !presentationForReset()) return;
-      resetTried = true;
-      publish({ step: 'opening' });
-      void (async () => {
-        try {
-          if (!presentation) {
-            release?.();
-            release = null;
-            const receipt = await sameCard(operation, () => {
-              if (!signal.aborted) publish({ step: 'tap' });
-            });
-            if (signal.aborted) return;
-            release = hold();
-            if (!release) return cancel();
-            if (receipt.state !== 'reserved' || receipt.expiresAt <= clock.now()) {
-              publish({ step: 'desk', resetUnavailable: true });
-              return;
-            }
-            presentation = receipt.presentation;
-          }
-          const proof = presentation;
-          publish({ step: 'opening' });
-          const target = await api.bindProfileResetTarget(
-            { presentation: proof, ...operation },
-            { signal },
-          );
-          if (!signal.aborted && presentation === proof) publish({ step: 'reset', ...target });
-        } catch {
-          if (signal.aborted) return;
-          if (presentation) {
-            void api.cancelPresentation(presentation).catch((error: unknown) => void error);
-            presentation = undefined;
-            preflight = { ...operation, input: body.input };
-          }
-          if (!release) release = hold();
-          if (!release) return cancel();
-          publish({ step: 'desk', resetUnavailable: true });
-        }
-      })();
-    };
-    finishReset = (result) => {
-      if (screen?.step !== 'reset' || !presentation) return;
-      if (result.step === 'continue')
-        finish({ continuation: result.continuation, presentation, actionId: screen.actionId });
-      else finish(null);
-    };
+    if (body) {
+      reset = createVisitReset({
+        api,
+        body,
+        operation,
+        signal,
+        clock,
+        sameCard,
+        publish,
+        finish,
+        screen: () => screen,
+        release: () => {
+          release?.();
+          release = null;
+        },
+        hold: () => {
+          release = hold();
+          return !!release;
+        },
+        hasClaim: () => !!release,
+        presentation: () => presentation,
+        setPresentation(value) {
+          presentation = value;
+          if (!value) preflight = { ...operation, input: body.input };
+        },
+      });
+    }
     respond = (event) => {
       if (event === 'cancel') return cancel();
       if (event === 'desk' || event === 'mismatch') return desk();
@@ -289,18 +284,21 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       if (event === 'matched' && screen?.step === 'wait') void check('matched');
       if (event === 'refresh' && screen?.step === 'review') void check('refresh');
     };
-    void check('begin');
+    if (shared) void retap();
+    else void check('begin');
     return true;
   }
   return {
     start,
+    startShared(shared: SharedTap, end: End) {
+      return begin({ idempotencyKey: scanId(), actionId: 'check_in' }, end, undefined, shared);
+    },
     generation: () => generation,
     referral: () => referral?.() ?? null,
     approval: () => (approval?.available() ? approval : null),
-    canOpenReset: () => screen?.step === 'desk' && !!openReset && !!presentationForReset(),
-    openReset: () => openReset?.(),
-    finishReset: (result: { step: 'continue'; continuation: string } | { step: 'cancel' }) =>
-      finishReset?.(result),
+    canOpenReset: () => screen?.step === 'desk' && !!reset?.available(),
+    openReset: () => reset?.open(),
+    finishReset: (result: ResetResult) => reset?.complete(result),
     invalidate() {
       generation++;
       respond?.('cancel');

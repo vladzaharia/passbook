@@ -49,7 +49,7 @@ describe('protected tap ownership', () => {
       signature: 'c'.repeat(86),
     };
     const capture = vi.fn().mockResolvedValue(sealed);
-    const reserve = vi.fn().mockRejectedValue(new Error('Lost response'));
+    const reserve = vi.fn().mockRejectedValue({ status: 0 });
     const answer = beginProtectedTap(f.claims, f.api, operation, f.signal.signal, f.ready, {
       capture,
       reserve,

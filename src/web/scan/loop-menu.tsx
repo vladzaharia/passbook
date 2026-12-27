@@ -13,6 +13,7 @@ import type { ScanState } from './machine/types.ts';
 import { saveDevicePref } from './platform/device-prefs.ts';
 import { canBuzz } from './platform/haptics.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
+import { useSharedVisit } from './profile/use-shared-visit.ts';
 import { usePush } from './push/use-push.ts';
 import { dropPush } from './push/web-push.ts';
 import { menuAccess } from './ui/menu-access.ts';
@@ -64,6 +65,7 @@ export function LoopMenu(p: {
       ? { orgId: session.workspace.session.orgId, sessionId: session.workspace.session.id }
       : null,
   });
+  const onShared = useSharedVisit(runtime, session, api, s, refetch);
   const menu = (
     <ScanMenu
       sound={s.prefs.sound}
@@ -98,6 +100,7 @@ export function LoopMenu(p: {
       onReaderTips={() => p.showPanel('tips')}
       onReader={() => setReaderSheet(true)}
       onAccepted={p.onAccepted}
+      onShared={onShared}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}

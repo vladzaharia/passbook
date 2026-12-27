@@ -53,12 +53,14 @@ export function beginProtectedTap(
     let intent: Awaited<ReturnType<CaptureApi['presentationIntent']>> | undefined;
     const recover = (capture: Promise<PresentationReceipt>) => {
       void capture
-        .catch(() => {
+        .catch((error: unknown) => {
+          if (shared && (error as { status?: number })?.status !== 0) throw error;
           if (run.signal.aborted) throw new Error('Presentation cancelled.');
           return api.presentationStatus(operation.idempotencyKey, run.signal);
         })
         .then((receipt) => {
           if (run.signal.aborted) return;
+          if (shared && receipt.expiresAt !== intent?.expiresAt) return failed();
           end();
           resolve(receipt);
         }, failed);
@@ -92,6 +94,12 @@ export function beginProtectedTap(
       .presentationIntent(operation, run.signal)
       .then((value) => {
         if (run.signal.aborted) return;
+        if (
+          shared &&
+          (value.idempotencyKey !== operation.idempotencyKey ||
+            value.actionId !== operation.actionId)
+        )
+          return failed();
         intent = value;
         ready();
         if (shared) {
