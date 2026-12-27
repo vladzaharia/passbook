@@ -186,7 +186,8 @@ export async function verifyTagRecord(input: VerifyInput): Promise<TagRecordVerd
     if (
       key.type !== 'public' ||
       key.algorithm.name !== 'ECDSA' ||
-      (key.algorithm as EcKeyAlgorithm).namedCurve !== 'P-256' ||
+      !('namedCurve' in key.algorithm) ||
+      key.algorithm.namedCurve !== 'P-256' ||
       !key.usages.includes('verify')
     )
       return { ok: false, reason: 'key' };

@@ -129,7 +129,9 @@ describe('issuer-bound compact v1 proof', () => {
       'sign',
       'verify',
     ])) as CryptoKeyPair;
-    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+    const exported = await crypto.subtle.exportKey('raw', pair.publicKey);
+    if (!(exported instanceof ArrayBuffer)) throw new Error('Expected raw public key bytes');
+    const raw = new Uint8Array(exported);
     const buf = new Uint8Array(raw.length + 3);
     buf.set(raw, 2);
     const parsed = parseTagRecord(base.bytes);

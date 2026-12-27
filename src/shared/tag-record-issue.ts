@@ -15,7 +15,8 @@ export async function signRecordBody(
     privateKey.type !== 'private' ||
     privateKey.extractable ||
     privateKey.algorithm.name !== 'ECDSA' ||
-    (privateKey.algorithm as EcKeyAlgorithm).namedCurve !== 'P-256' ||
+    !('namedCurve' in privateKey.algorithm) ||
+    privateKey.algorithm.namedCurve !== 'P-256' ||
     !privateKey.usages.includes('sign')
   )
     throw new TagRecordError('field', 'expected a protected P-256 signing key');
