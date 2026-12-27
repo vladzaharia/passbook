@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { ProfileCustomer } from '../../profile/profile-customer.tsx';
-import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
+import { ReceiptOffer } from '../../profile/receipt-offer.tsx';
 import type { KioskApi } from '../api.ts';
 import type { KioskState } from '../types.ts';
 import { ChooserPanel } from './chooser-panel.tsx';
 import { CodePanel } from './code-panel.tsx';
-import { HandoffQr } from './handoff-qr.tsx';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { LookupPanel } from './lookup-panel.tsx';
 import { ManagerPanel } from './manager-panel.tsx';
@@ -66,14 +65,8 @@ export function GuestPanel({
       );
     if (sc.step === 'receipt')
       return (
-        <PanelShell
-          title="Visit receipt"
-          testId="kiosk-receipt"
-          onBack={close}
-          foot={<SheetButton onClick={close}>Done</SheetButton>}
-        >
-          <p>Review sharing in your PassBook account.</p>
-          <HandoffQr url={`${location.origin}/account`} />
+        <PanelShell title="Visit receipt" testId="kiosk-receipt" onBack={close}>
+          <ReceiptOffer key={state.epoch} expiresAt={sc.until} onClose={close} />
         </PanelShell>
       );
     return (

@@ -42,11 +42,13 @@ export function ResultCard({
       ? CUSTOMER_COPY.checkedOut
       : CUSTOMER_COPY.checkedIn;
   const Icon = out ? DoorOpen : Check;
+  const offer = receiptOffer !== undefined && hasReceiptOffer(view);
   return (
     <main
       className="kview kiosk-result"
       data-testid="kiosk-result"
       data-kiosk-screen={view.screen}
+      data-receipt={offer ? '' : undefined}
       data-signal={out ? 'info' : 'success'}
     >
       <KioskBrand brand={brand} />
@@ -88,7 +90,7 @@ export function ResultCard({
           </small>
         </aside>
       ) : null}
-      <div className="kview-actions">
+      <div className="kview-actions" data-pair={offer ? '' : undefined}>
         {view.maskedEmail ? (
           <p className="kview-note" data-testid="kiosk-emailed">
             <span aria-hidden className="kview-note-icon">
@@ -119,7 +121,7 @@ export function ResultCard({
         >
           {KIOSK_COPY.handoff.done}
         </KioskButton>
-        {receiptOffer !== undefined && hasReceiptOffer(view) ? (
+        {offer ? (
           <KioskButton
             full
             tone="quiet"

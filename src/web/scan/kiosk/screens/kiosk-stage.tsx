@@ -84,6 +84,7 @@ export function KioskStage({
     scr.s === 'checking' ||
     scr.s === 'view' ||
     scr.s === 'opened' ||
+    (scr.s === 'profile' && scr.step === 'receipt') ||
     scr.s === 'lookup' ||
     scr.s === 'code' ||
     scr.s === 'walkin';

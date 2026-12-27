@@ -6,6 +6,7 @@ import { CONFIG, T0 } from './fixtures.test-support.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 import { KIOSK_TIMING } from './timing.ts';
 
+const receipt = { screen: 'welcome', card: { band: 'in' }, receiptOffer: true } as const;
 const refused = new ScanApiError({
   status: 409,
   code: 'PROFILE_REVIEW_REQUIRED',
@@ -186,8 +187,7 @@ describe('a private Lobby visit', () => {
 
   it('clears an unclaimed offer on disconnect before another visitor starts', async () => {
     const f = start();
-    const view = { screen: 'welcome' as const, receiptOffer: true };
-    f.scan.mockResolvedValueOnce(view);
+    f.scan.mockResolvedValueOnce(receipt);
     f.controller.read('pass', 'camera');
     await f.clock.advance(0);
     const epoch = f.controller.getState().epoch;
@@ -198,10 +198,41 @@ describe('a private Lobby visit', () => {
     f.controller.stop();
   });
 
-  it('pins a deliberate receipt to the original successful hold and rejects a stale offer', async () => {
+  it('removes the private QR on the next scan without sharing the offer again', async () => {
     const f = start();
-    const view = { screen: 'welcome' as const, receiptOffer: true };
-    f.scan.mockResolvedValueOnce(view);
+    f.scan.mockResolvedValueOnce(receipt).mockResolvedValueOnce({ screen: 'welcome' });
+    f.controller.read('first', 'camera');
+    await f.clock.advance(0);
+    const epoch = f.controller.getState().epoch;
+    f.controller.dispatch({ type: 'receiptOffer', epoch });
+    f.controller.read('next', 'hid');
+    await f.clock.advance(0);
+    expect(f.scan).toHaveBeenCalledTimes(2);
+    expect(f.controller.getState().screen).toMatchObject({
+      s: 'view',
+      view: { screen: 'welcome' },
+    });
+    expect(JSON.stringify(f.controller.getState())).not.toContain('receiptOffer');
+    f.controller.dispatch({ type: 'receiptOffer', epoch });
+    expect(f.controller.getState().screen.s).toBe('view');
+    f.controller.stop();
+  });
+
+  it('leaves the original welcome timeout intact without a voluntary action', async () => {
+    const f = start();
+    f.scan.mockResolvedValueOnce(receipt);
+    f.controller.read('first', 'camera');
+    await f.clock.advance(0);
+    const epoch = f.controller.getState().epoch;
+    await f.clock.advance(KIOSK_TIMING.OK_HOLD);
+    f.controller.dispatch({ type: 'receiptOffer', epoch });
+    expect(f.controller.getState().screen).toEqual({ s: 'home' });
+    f.controller.stop();
+  });
+
+  it('pins a deliberate receipt to the original arrival and rejects a stale offer', async () => {
+    const f = start();
+    f.scan.mockResolvedValueOnce(receipt);
     f.controller.read('first', 'camera');
     await f.clock.advance(0);
     const epoch = f.controller.getState().epoch;
@@ -210,10 +241,9 @@ describe('a private Lobby visit', () => {
     expect(f.controller.getState().screen).toEqual({
       s: 'profile',
       step: 'receipt',
-      until: T0 + KIOSK_TIMING.OK_HOLD,
+      until: T0 + KIOSK_TIMING.RECEIPT_HOLD,
     });
-    f.controller.read('second', 'camera');
-    await f.clock.advance(1);
+    await f.clock.advance(KIOSK_TIMING.RECEIPT_HOLD - KIOSK_TIMING.OK_HOLD + 1);
     expect(f.controller.getState().screen).toEqual({ s: 'home' });
     f.controller.dispatch({ type: 'receiptOffer', epoch });
     expect(f.controller.getState().screen).toEqual({ s: 'home' });

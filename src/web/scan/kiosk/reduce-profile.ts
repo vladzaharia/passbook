@@ -1,11 +1,12 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { holdOf, type Step, toHome } from './reduce.ts';
+import { KIOSK_TIMING } from './timing.ts';
 import type { KioskEvent, KioskState } from './types.ts';
 
 export function hasReceiptOffer(view: KioskView) {
   return (
     view.screen === 'welcome' &&
-    'receiptOffer' in view &&
+    view.card?.band === 'in' &&
     view.receiptOffer === true &&
     !view.handoff
   );
@@ -25,8 +26,8 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
       !hasReceiptOffer(sc.view)
     )
       return keep;
-    const until = sc.since + (holdOf(sc.view) ?? 0);
-    if (until <= event.now) return toHome(state, event.now);
+    if (event.now >= sc.since + (holdOf(sc.view) ?? 0)) return toHome(state, event.now);
+    const until = sc.since + KIOSK_TIMING.RECEIPT_HOLD;
     return {
       state: { ...state, screen: { s: 'profile', step: 'receipt', until }, epoch: state.epoch + 1 },
       effects: [],
@@ -62,6 +63,8 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
   if (event.type === 'net' && !event.online)
     return toHome({ ...state, net: { online: false, since: event.now } }, event.now);
   if (event.type === 'net' || event.type === 'halt' || event.type === 'roster') return undefined;
+  // A new pass ends the account QR and uses the ordinary fresh-visit path.
+  if (sc.step === 'receipt' && event.type === 'scan') return undefined;
   if (event.type === 'done' || event.now >= sc.until) return toHome(state, event.now);
   if (event.type === 'touch' && sc.step === 'review')
     return { state: { ...state, idle: { lastInputAt: event.now, warning: false } }, effects: [] };
