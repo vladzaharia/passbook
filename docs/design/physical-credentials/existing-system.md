@@ -83,6 +83,11 @@ The same claim and approval path calls `act-value.ts:commitValue`. `effects-valu
 
 `holders/routes.ts` → `service-operations.ts:changeHolder`, or `service-rotate.ts:rotateOwnPassCredentials` → `passes/credential-transfer.ts:startCredentialTransfer`. A fresh build checks the approved release, target authority, old and replacement references and tombstones. A static collision may require reissue. `repo-credential-transfer.ts:startTransferBatch` records a pending transfer, advances credential and link generations, rotates the download reference, retires old evidence in `pass_credential_tombstones`, clears affected registrations and queued work, and ends pass bindings on holder change. Same-holder rotation can keep bundle membership. `finishCredentialTransfer` waits for retirement proof, rebuilds the approved artifact, then `repo-credential-transfer-finish.ts:finishTransferBatch` settles it. A deferred finish stays pending. See `0042_pass_credential_generation.sql`. `passes/pass-replaced.ts:replacementOf` separately follows replacement links. Neither operation replaces the silicon.
 
+### Two design constraints from the current implementation
+
+- `nfc/systems/sun.ts:verifySunTap` refuses another organization's keyset before treating the read as verified. `nfc/repo-sun.ts:sunFreshCheck` and `consumeSun` guard the counter update. `nfc/tag-keying-create.ts:checkKeyJob` and `tag-key-start.ts:startKeyJob` cover live per-tag blank keying. A spare assignment alone cannot create a shared card. See the [proposed restricted physical issuer](public-supply.md).
+- `src/shared/tag-record.ts` and `tag-record-sign.ts` define a signed reference. `tag-record-fit.ts` estimates nominal capacity. `nfc/tag-writes.ts:startedOf` still returns a null record. The [actual offline gap](offline-tags.md) spans issuance, message preservation, roster completeness, reader verification and batch handling. A checksum or more storage alone cannot close it.
+
 ## Differences that affect a build
 
 | Concern | Local | Main |

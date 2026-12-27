@@ -26,16 +26,20 @@ Paths are in `src/worker/modules/scan/` on [main](existing-system.md).
 
 A gate **authorizes** passage. A sensor or staff observation **records** passage. Keep an admission reservation counted against the hard ceiling until its passage is observed or an authorized exception positively determines non-use. The current scanner can record a successful entry on the tap. In a sensor-equipped deployment link that entry to a separate passage record. Keep operator displays distinct for admitted, physically observed, unresolved and exited. A turnstile jam, tailgate or emergency evacuation requires reconciliation. Never represent a scan-derived occupancy figure as an audited headcount.
 
+### Membership with guests
+
+Use [one confirmed party transaction](party-admission.md) to admit a member and companions. A guest can use an independently issued pass, an allowance inside the membership, or a selected combination. Count each entrant and track each passage. The one-pass presence key is insufficient for built-in companions. Use one authority for all channels at this occurrence. See [fast venue entry](venue-speed.md) for preselection and lane calculations.
+
 ### Two tickets and one card
 
 T1 and T2 are assigned to rink seats 12 and 13. Both are reachable through one subject. The reader requests this game and quantity two. Show both seats on the customer display. Confirmation fixes both pass IDs and revisions. At a single writer revalidate both pass states, seat claims, capacity for two, anti-passback, gate predicates and operator authority. Atomically reserve both, record one group ID with two immutable child results, then issue distinct one-time passage authorizations. With one place left, return an explicit quantity choice and consume neither. If only one person arrives, T1 can enter alone and T2 stays unused.
 
-The proposed atomic path is a separate capability of the same check-in service, available only for a bounded group whose full predicates fit one commit. A card supports at most two rights in one service mutation and cannot also allocate independent door capacity. Reserve capacity first, hold during uncertainty, and release only with proof of non-use. Larger groups at one writer can use explicitly disclosed per-person results. Never offer an atomic guarantee from a loop over `act`.
+The proposed atomic path is a separate capability of the same check-in service, available only for a bounded group whose full predicates fit one commit. With no internet, one delegated venue or exclusive reader must control both tickets, seat claims, gates, visits and capacity. A Java service mutation can cover two rights but cannot commit the venue records. Refuse a group split between a card and a venue or between entrances. Offer separately approved individual admissions only after closing the group attempt. Never offer an atomic guarantee from a loop over `act`.
 
 ### Re-entry
 
 - The event policy distinguishes once-ever arrivals from maximum simultaneous occupants. Publish both if required. A departure frees only an occupancy place. It cannot replenish a sold ticket, a guest allowance or a once-ever arrival.
-- Scope an open visit by pass and occurrence. A duplicate in the same direction replays or reports already inside. An explicit exit closes the matching visit, including where commercial eligibility expired after entry. Always preserve the physical safety exit. A permitted return opens a new visit against the original admission with the current occupancy check.
+- Scope a solo open visit by pass and occurrence. For a party-enabled scope, use its individual admission units and link the ordinary pass projection. A duplicate in the same direction replays or reports already inside. An explicit exit closes the matching visit, including where commercial eligibility expired after entry. Always preserve the physical safety exit. A permitted return opens a new visit against the original admission with the current occupancy check.
 - Route a holder with several open visits to an explicit person or seat choice for checkout. Do not infer departure order from the most recent scan. Without a current coordinated visit or exclusive return token, refuse strict re-entry and send to an attended reconciliation desk.
 
 ## Allocation by event type
@@ -45,7 +49,7 @@ The proposed atomic path is a separate capability of the same check-in service, 
 | Connected counter, small event | Existing guarded check-in | Global gate and capacity at commit. A network outage stops this path. |
 | Stadium with reliable local LAN | One delegated venue writer | All gates share ticket and presence state. All remote issue, transfer and refund channels respect the venue fence. |
 | Disconnected assigned entrances | Partition ticket IDs **and** capacity per staffed reader | Once per assigned unit. Redirect the wrong lane. A failed reader can strand its allocation. |
-| Isolated lanes with secure mutable media | Exclusive card state and independently reserved local capacity | Once per card-backed right. Every other copy, including QR, is fenced. A receipt helps recovery. It cannot consume the right by itself. |
+| Isolated lanes with secure mutable media, solo entry | Reserve local capacity and visit authority before consuming one exclusive card right | Fence all other copies including QR. Hold the reservation through an unknown card result. Release only on proof of non-use or the applicable exit. |
 | Low-value public gathering | Existing eligible code roster or an explicitly limited risk decision | Detect duplicates on one reader. Reconcile overlaps later. No guarantee of unique attendance across readers. Never bypass a safety cap. |
 
 Example with 900 places and no coordination. East receives 400, West 350 and the desk 150. Each partition includes known tickets or independently enforceable card rights. If East fills and West has 80 spare, East cannot admit an extra person until a coordinated transfer retires West's allocation. At 100 at-risk entries per gate the worst-case number of at-risk decisions equals the sum of gate caps, even if every list was signed. Set limits from the organizer’s accepted exposure.

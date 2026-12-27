@@ -4,6 +4,38 @@
 
 One experience can cover all five profiles. One RF presentation is conditional. A door with the right application, a local decision and no holder interaction can finish in one hold. An OS that preselects an incompatible application, customer choice, verification after programming or recovery after a lost write can require a guided retap. No operator selects a protocol.
 
+## Keep the scanner surface
+
+![Current handheld ready state in the visual gallery with the venue capsule, camera, seated Buddy and input controls.](guide/ready.png) ![Current handheld admission result with the compact verdict and existing inputs.](guide/result.png)
+
+*Current visual gallery in dark mode, synthetic data. The camera placeholders contain no live footage. The five-profile routing below is proposed.*
+
+Keep `src/web/scan/ui/scan-shell.tsx`, `ui/input-bar.tsx:InputBar`, `result/result-sheet.tsx:ResultSheet` and their current focus and feedback behavior. The operator's choice stays at the level of the transaction. Use the paired reader status control for diagnostics and supported hardware. Show selection only for a real benefit choice. A status that requires a retap must say whether to keep holding, remove and present again, or contact staff. [Party review](party-admission.md) and [private history](operator-history.md) use expanded views away from the fast path.
+
+## Default deployment with publicly available components
+
+Use the existing [iPhone](ios.md) or [Android](android.md) scanner for mobile work and [USB PC/SC](desktop.md) at fixed desks. Android also has a direct USB CCID adapter. Specify Basic for explicitly accepted identifier risk and **TrueTag with hosted SUN verification** for authenticated dynamic reads. Their normal read paths need no proprietary reader SDK, negotiated hardware program, card-management license, MFi accessory integration or SAM. The proposed desktop host and improved routing still require engineering and qualification. Standard platform terms, app signing, scanner authorization and the issuer's own keys still apply.
+
+| Enabled service | Required evidence and authority | When unavailable |
+| --- | --- | --- |
+| Basic lookup or supervised low-risk use | Supported stable identifier, scoped binding and site policy. No authentication claim. | Refuse an uncertain or protected read. Offer a separately initiated staffed lookup. |
+| TrueTag admission | Capture the complete Type 4 message and observed identifier. PassBook verifies the [provisioned keyset and counter](credential-profiles.md) and commits the approved action. [NXP's public NTAG 424 DNA specification](https://www.nxp.com/docs/en/data-sheet/NT4H2421Gx.pdf) and [AN12196](https://www.nxp.com/docs/en/application-note/AN12196.pdf) document this interface. | Without a reachable verifier, stop secure admission unless a separately commissioned venue can verify and authorize under [offline policy](offline-architecture.md). A cached URL is insufficient. |
+| Optional Java, DESFire or dual application | Enable only the exact qualified route. Java needs installed code, issuer rights and proof keys. Native DESFire needs authorized application keys and a supported protocol implementation. [NXP identifies full EV3 documentation as NDA-controlled](https://community.nxp.com/t5/NFC/Mifare-DesFire-EV3/m-p/2113628). | Public retail stock or a successful SELECT grants no application rights. Leave an unsupported service disabled. Keep contact administration, optional SAMs and partner controller keys outside the ordinary scanner. |
+
+The default shopping list and binary distribution exclude optional libraries requiring private licenses. Inspectors, unattended locks, regulated payments and signing have separate acceptance requirements. Do not substitute Basic or a dynamic URL for the stronger proofs required there.
+
+**Shared TrueTag.** Today's `nfc/systems/sun.ts:verifySunTap` enforces the requesting organization's keyset. Preserve that path for organization-issued tags. The proposed [shared card](overview.md) uses a separately provisioned PassBook keyset. Only a trusted native host or local service sends the observed UID and exact dynamic message to its designated verifier. The verifier checks card freshness and the approved relationship, then returns a short-lived result bound to issuer, mode, audience, reader and transaction. Give the organization its own scoped reference. Never distribute a common key or global tag lookup to organizations, expose the raw evidence to a page or try another tenant after refusal. The fixed UID can still correlate physical observations. A lane without a trusted evidence path cannot accept shared cards.
+
+## Fixed event admission
+
+For a homogeneous event, configure the lane for one enrolled TrueTag layout before the first visitor. Bind a short-lived, single-use admission intent to the paired reader, actor, event, direction, current policy and permitted writer **before** presentation. Refresh unused intents out of band. Invalidate them on reconfiguration, expiry or authority change. The intent identifies the action, never the next person. A disconnected issuer must have explicit delegated authority.
+
+Run the [fixed USB sequence](desktop.md) in one native call. Capture once and release the card before submitting evidence. Skip VAS, alternative AIDs, generic NDEF discovery, writes and WAN calls during the hold. A release cue means the visitor can remove the card. Signal admission only after authenticated freshness, entitlement selection and durable commitment. A wrong layout or ambiguous read ends the attempt. Move exceptions to a staffed mixed lane with a new authorized presentation after resolving any pending effect.
+
+The default quantity is one. A member or authorized operator can preselect an explicit party count where [group admission policy](party-admission.md) permits. For automatic group entry, bind that count and the holder's confirmation of the exact benefits to the intent before the tap. A staff selection alone is insufficient. One verified presentation can cover that group when the writer can commit every requested right and capacity place under the agreed terms. Preserve one admission and passage authorization per entrant. Ordinary taps, RF bounces and additional eligible tickets never authorize a guest. Unresolved choices leave the automatic lane.
+
+The [venue speed targets](venue-speed.md) for qualified wired lanes are **p95 100 ms** through capture and release, **200 ms** through authorized hosted or venue SUN verification and **250 ms** through the durable decision. These are cumulative, unmeasured design budgets from detection. Measure removal, passage, rearming, exception traffic and actual people per minute separately. Mixed lanes and handhelds retain general discovery and separate budgets.
+
 ## Existing path and integration points
 
 Paths below are relative to `src/`. The supplied checkout is `06cb6d6fc1`. The fetched main comparison is `0cea716cf5`. Both have the following path except where noted.
@@ -67,7 +99,7 @@ The bridge uses ops `beginCredential`, `cancelCredential` and event `credentialR
 2. Intersect signed policy with measured capabilities and the local allow-list. Specify allowed profiles, exact application order, minimum evidence per operation, permitted legacy classes, terminal identity, consent, freshness, write permission, route per qualified card OS and allowed decision authority. Obtain an up-to-date signed time anchor where required. A software capability report can remove an option. It cannot elevate one.
 3. Acquire a single lease for the transaction across the built-in reader and allowed external slots. Competing card or barcode callbacks cannot create another transaction. Use a separate transaction per staffed lane. With multiple candidates already present at arbitration, clear the field and re-arm. Isolate the scanner from programming, badge sign-in and the [signing client](signing.md).
 4. A native driver produces `CredentialEvidence` for exactly one of `basic`, `sun`, `java`, `desfire`. Bind transport observations to the transaction using the registered device. Only a profile that can answer a challenge proves the card saw it. In particular a wrapped SUN URL does not authenticate the purchase amount.
-5. The designated authority authenticates the evidence, applies [entitlement selection](credential-selection.md) and checks rights at commit. On main this extends `scanActorChecks`, `scanCapabilityChecks`, `requestHashOf` and `claimOf` for scan actions. Where an action needs a second decision, issue a bounded continuation for the same transaction and step. Bind it to the selected beneficiary, credential generation, explicit choice and every amount. Use a fresh challenge. Never reuse an admission proof to authorize spending.
+5. The designated authority authenticates the evidence, applies [entitlement selection](credential-selection.md) and checks rights at commit. On main this extends `scanActorChecks`, `scanCapabilityChecks`, `requestHashOf` and `claimOf` for scan actions. Where an action needs a second decision, issue a bounded continuation for the same transaction and step. Bind it to the selected beneficiary, credential generation, explicit choice and every amount. Use a fresh challenge for changed scope, expired proof or a new card session. Never reuse an admission proof to authorize spending.
 
 ## Discovery and route selection
 
@@ -152,6 +184,8 @@ Extend `src/web/scan/input/{native-reader-tags,native-readers,normalize,claim,bu
 
 | Synthetic input and policy | Expected route | Forbidden outcome |
 | --- | --- | --- |
+| Enrolled event stock, fixed wired lane, slow verifier | Release after one complete capture. Keep the lane pending until a committed decision. | Approval on read, a speculative second capture or a different guest inheriting the outcome. |
+| Unexpected NLEN, missing required UID or expired admission permit | Stop before admission. Recover or direct the visitor to staff. | An extra read to guess a format, an unverified entry or a Basic fallback. |
 | Java SELECT `6A82`, known side-effect-free route, allowed DESFire service | Select the configured DESFire route, authenticate its keys and resolve that right. | Enumerating additional tenants after the match. |
 | Java SELECT succeeds, later operation returns `6A82` | End the Java attempt and report the failed stage. | A second application or UID lookup. |
 | Stable UID, protected NDEF with bad encoding, missing fragment or invalid MAC | Refuse or request a complete fresh read before any effect. | Basic, barcode or assignment flow. |

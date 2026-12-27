@@ -1,6 +1,6 @@
 # Research basis and evidence register
 
-**Evidence date 26 December 2026.** Commercial listings and documentation can change. Use the revision identified with each claim. Exact product options, rights and stock require a written offer. No purchase, supplier outreach or live personalization was performed for this design.
+**Evidence date 26 December 2026.** Commercial listings and documentation can change. Use the revision identified with each claim. Check the exact cart, business terms, stock and issuance rights. Obtain written evidence where public terms are insufficient. No purchase, supplier outreach or live personalization was performed for this design.
 
 ## Reading the evidence
 
@@ -21,6 +21,8 @@ The chapters cite specific pages, sections, product sheets, repositories, platfo
 
 | Decision | Primary sources and status | Interpretation |
 | --- | --- | --- |
+| Retail issuance and offline tags | [Public SKU evidence](public-supply.md), [Type 2 delivery bytes, tables 4–7](https://www.nxp.com/docs/en/data-sheet/NTAG213_215_216.pdf#page=16), [NTAG 424 DNA with SAM](https://www.nxp.com/docs/en/application-note/AN12697.pdf) and [signed reference sizing](offline-tags.md) | Published memory layouts and proposed byte budgets. No physical qualification. |
+| Profile and admission | [Field revisions](person-profile.md), [location history](operator-history.md), [AAMVA, ICAO and trust distribution](document-check.md) and [SGSA ingress guidance](https://sgsa.org.uk/physical-factors/circulation/ingress/) | Apply only authorized disclosure and local measured capacity. |
 | Tags and native media | [NXP AN10927 §§2–3](https://www.nxp.com/docs/en/application-note/AN10927.pdf), [NXP NT4H2421Gx §§2, 8–10](https://www.nxp.com/docs/en/data-sheet/NT4H2421Gx.pdf), [AN12196 §§3–4](https://www.nxp.com/docs/en/application-note/AN12196.pdf), [short data sheet, §§2, 3, 6–10](https://www.nxp.com/docs/en/data-sheet/MF3D_H_X3_SDS.pdf), [AN10922 AES diversification](https://www.nxp.com/docs/en/application-note/AN10922.pdf) | NXP documentation. Restricted command details and SAM integrations need authorized documentation and tests. |
 | Card OS and domains | [NXP fact sheet, p. 2](https://www.nxp.com/docs/en/fact-sheet/JCOPID2A4FS.pdf), [JCOP 4.5 P71 Security Target Lite, rev. 2.9](https://commoncriteriaportal.org/nfs/ccpfiles/files/epfiles/NSCIB-CC-2300127-02-STLite.pdf), [Oracle Java Card 3.0.5 runtime, chapters 6–7 and 11](https://docs.oracle.com/cd/E59935_01/JCCRE.pdf), [GlobalPlatform Card Specification 2.3.1](https://globalplatform.org/wp-content/uploads/2018/05/GPC_CardSpecification_v2.3.1_PublicRelease_CC.pdf), [SCP03 Amendment D v1.2](https://globalplatform.org/specs-library/secure-channel-protocol-03-amendment-d-v1-2/) | Separate advertised platform features, evaluated build and requested management privileges. |
 | Evidence encoding | [RFC 8949 §4.2.1](https://www.rfc-editor.org/rfc/rfc8949.html#section-4.2.1), [COSE_Sign1, RFC 9052 §§4.2, 4.4](https://www.rfc-editor.org/rfc/rfc9052.html#section-4.2), [RFC 9864 §2.1](https://www.rfc-editor.org/rfc/rfc9864.html#section-2.1), [RFC 9180 HPKE](https://www.rfc-editor.org/rfc/rfc9180.html#appendix-A.3) | Published formats and suites. The PassBook command profile and application IDs remain proposals. |

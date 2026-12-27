@@ -16,6 +16,18 @@ On [main](existing-system.md), preserve the following paths under `src/worker/mo
 
 Use the existing `nfc_tag_jobs`, `nfc_tag_programs`, `nfc_tag_keying`, `nfc_tag_writes`, `tag_enrollments`, `nfc_tag_device_caps` and `tag_bindings` for their own workflows. The shared desk and native shell can display several job types, each with its own validator. On the supplied checkout some later paths do not exist. See the source comparison in [existing system](existing-system.md).
 
+## Public stock and self-service
+
+The default issue uses an off-the-shelf blank NTAG 424 DNA. A PassBook inventory operator commissions it through the [restricted issuer job](public-supply.md). No application installation or bespoke bureau is involved. Keep existing organization-owned assignment and programming jobs intact.
+
+1. **Commission shared blanks.** `nfc/program.ts:newHold` starts with factory credentials. The first transition to issuer custody requires a supervised, RF-isolated single-card fixture and a managed native host. Qualify USB PC/SC first. Keep the fixture off public networks and isolate its RF field from other devices. The host retains an authenticated connection to the private programmer through a restricted gateway. Stop on loss of that connection. No offline issuance, browser relay, consumer phone, APDU recording or diagnostic capture on this path.
+2. **Release stock.** Bind the lot, station, operator, job and observed tag. Finish the [administrative proof and file checks](credential-profiles.md) before allowing a claim. Retain a protected recovery record and block assignment on any uncertain result. A phone able to read SUN has no authority to perform initial keying.
+3. **Registered issue on a phone.** Use a fresh account login and independent handover evidence. Bind the presented fixed UID and fresh SUN proof to the reserved stock in the private verifier. Check single ownership and consume the claim once under the same assignment grant. Later issuer joins are authorized online. Neither step writes new tag data.
+
+For [bearer issue](physical-identity.md), replace step 3 with release of one issuer-restricted pass after a verified handover. No person record or self-service claim. For a loan, record the accountable sponsor and return terms. The [physical card](card-art.md) may be preprinted or personalized. Personalization of the chip and printing the surface are independent jobs with a final check against the same assignment generation.
+
+[Optional signed terms](offline-tags.md) require a distinct write authorization, complete file read-back and reader support. Activate no-roster signed terms only when the issuer accepts that signing itself commits the validity window. Otherwise require active-record confirmation. The following factory and HSM steps apply to products that need those privileges.
+
 ## Stock and custody
 
 ```mermaid
@@ -27,11 +39,12 @@ stateDiagram-v2
   Commissioning --> Quarantined: partial or inconsistent
   Quarantined --> Commissioning: authorized recovery
   Stock --> Claiming: one job reserves carrier
-  Claiming --> Assigned: owner and carrier verified
+  Claiming --> Assigned: custody and carrier verified
   Assigned --> Active: required bindings enabled
   Active --> Suspended: incident or loss
   Suspended --> Active: authorized revalidation
-  Active --> Returning: temporary loan ends
+  Active --> Returning: loan ends or bearer stock returned
+  Active --> Retired: expired bearer issue closed and settled
   Returning --> Commissioning: keys erased and units settled
   Suspended --> Retired: replaced or destroyed
   Quarantined --> Retired: evidence unavailable
@@ -53,7 +66,9 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- |
 | Inspect and assign existing Basic or prepared TrueTag | C | C | Q | Q | — | Paired staff, or scoped online user claim with extra handover evidence |
 | NDEF write and read-back | Q | Q | Q | Q | — | Named write job, exact tag type and lock policy |
-| NTAG 424 secure keying or rekey | R | R | R | R | — | Existing authorized transport and verified program support. Restrict initial keying to supervised stock. |
+| Organization-owned 424 keying or rekey | R | R | R | R | — | Existing authorized transport and verified program support. Restrict initial keying to supervised stock. |
+| Initial shared-stock 424 keying | — | — | Q | Q | — | Restricted issuer job, managed wired host, isolated fixture and release checks |
+| Claim a commissioned shared TrueTag | Q | Q | Q | Q | — | Trusted evidence path, online verifier and private handover |
 | Establish ISD and load CAP | — | — | — | — | C | Bureau and HSM, approved GP management and contact station |
 | Initialize PICC, DAM or SAM | — | — | Q | Q | SAM fixture only | Bureau tooling, HSM and authorized chip management rights |
 | Claim an installed Java credential | R | R | R | R | C | Authenticated holder or authorized issuer and trusted claim component |
@@ -67,6 +82,8 @@ stateDiagram-v2
 RF support never implies that a bridge forwards management APDUs. The proposed relay requires enforced sequencing, response verification and a proven transport budget. An unqualified phone can still initiate a request and identify a desk for completion. The SAM slot of the ACR1555U cannot take a customer's full-size contact card.
 
 ## Claim and add a service
+
+The diagram covers a protected personalization that needs a key-service step. Linking an online membership to an existing shared TrueTag ends with a verified tap and an authorized binding. It skips installation and writes.
 
 ```mermaid
 sequenceDiagram
@@ -110,6 +127,7 @@ For Java generate a fresh audience key and prove possession, sign the scoped cre
 | Renewal or entitlement change | Publish new terms and validity under the current issuer. Increment selection revision. Reissue expiring grants before cutoff. Freeze and settle any affected exclusive state before replacing it. |
 | Suspension or revocation | Suspend reversibly or revoke terminally at credential, binding, issuer or carrier scope. Increment deny series and invalidate outstanding intents. Push signed updates, record per-controller receipt and remaining exposure. Restore only after revalidation and a new generation when needed. |
 | Remove an issuer | Disable new decisions, settle leases, outstanding value and disputes, retire its keys and rights, delete its application only where independent, retain required evidence and erase private links when allowed. No bulk card format. |
+| Bearer ticket | Issue one explicitly eligible unit with no owner or photo. Expire, redeem or revoke it without exposing other tickets. Require independent evidence and a new assignment to convert it. |
 | Loan or temporary guest | Issue a separate time-bounded nonfinancial assignment or right with sponsor, return time and approved resources. Never lend the personal signing, recovery, staff login or payment key. Prefer dedicated loan stock. |
 | Return | Stop access locally, close open visits and reconcile equipment, allocations and keys. Confirm erase, regenerate trust and prove clean stock in a controlled fixture. Retire non-erasable stock. |
 | Transfer a pass | Use `holders/service-operations.ts:changeHolder` and `passes/credential-transfer.ts`. Fence the selected right and old evidence across every channel, then issue to the new subject. Existing customer, membership, payment, signing and holder delegations do not transfer. |

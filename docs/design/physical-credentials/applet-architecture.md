@@ -1,6 +1,8 @@
 # Java Card packages and ownership
 
-**Decision.** Develop one presentation application with bounded audience slots. Include tightly bounded admission counters where exclusive ticket state is needed. Put monetary debit in a separate purse package and security domain, enabled only for an audited program. Buy a reviewed purse implementation when a partner scheme requires it. License interoperable credentials such as PIV, FIDO2 and transit products from the party maintaining their certifications. Do not install dormant sensitive applications on every card.
+**Decision.** Develop one presentation application with bounded audience slots. Include admission counters where exclusive ticket state is needed. The [public programmable candidate](public-supply.md) has one PassBook CAP, one instance and one supplementary Security Domain. Its [158 KiB budget](java-card.md) covers eight audiences, sixteen offline rights and two service journals. Use the service with TrueTags independently of the Java Card qualification effort.
+
+Keep monetary debit in a separate purse package and domain, enabled only on a larger qualified build for an audited program. A partner scheme may require a licensed purse, PIV, FIDO2 or transit implementation. Keep those on independent products unless rights, isolation, memory and certification are proven for the combined load. No private application, shared vendor library or delegated installation service is required for presentation.
 
 ## Isolation choices
 
@@ -23,7 +25,7 @@ The values below are hexadecimal **private laboratory identifiers**. The issuer 
 | Package and CAP | Lab package / module / instance AID | Domain and owner | Responsibilities |
 | --- | --- | --- | --- |
 | `mobile.passbook.presentation`, `presentation.cap` | `F050424B0121` / `F050424B0111` / `F050424B0101` | PassBook presentation supplementary Security Domain (SSD) | Audience trust pins, proof keys, issuer-signed credentials, bounded service grants, atomic use and recovery records. No PIN export, document signing or money. |
-| `mobile.passbook.purse`, `purse.cap` | `F050424B0122` / `F050424B0112` / `F050424B0102` | Financial program SSD, separate keys and review | One exclusive allocation per installed purse instance, receipts, limits, freeze and return. One program on the baseline configuration. |
+| `mobile.passbook.purse`, `purse.cap` | `F050424B0122` / `F050424B0112` / `F050424B0102` | Financial program SSD, separate keys and review | One exclusive allocation per installed purse instance, receipts, limits, freeze and return. At most one program on a qualified larger build. |
 | Identity disclosure | Uses presentation with a separate audience key and purpose | Proofing issuer controls claims | Release only an explicitly consented claim. Large evidence and consent UI live outside. |
 | Partner package | Partner's assigned AID and independent load file | Contracted SSD or independent native application | Transit, access, PIV or FIDO where qualified. Enforce resource quotas and contact/contactless exposure separately. |
 
@@ -39,7 +41,9 @@ The issuer Security Domain (ISD) and registry stay with the physical card issuer
 
 ## Management lifecycle
 
-1. A contracted bureau verifies the chip and OS build, replaces transport keys in a controlled ceremony, creates the authorized SSDs and loads verified CAPs. Prefer a minimal locked factory load and a signed manifest. Application creation and instance selection are separate privileges.
+[Oracle's public development tools](https://www.oracle.com/java/technologies/javacard-downloads.html) target Classic 3.0.5 among other versions. Check the [tool licence](https://docs.oracle.com/en/java/javacard/3.2/jcliu/java-card-development-kit-licensing-information-user-manual.pdf), GP library, export files and each distributed component separately from the right to issue cards. If a required export, installation token or key is available only through a private agreement, exclude that build from the public program.
+
+1. PassBook as card issuer verifies the chip, OS, transport-key custody, licensing and load privileges on a production lot. Its controlled station replaces transport keys, creates the presentation SSD and loads the verified CAP. Sign the resulting manifest. Application creation and instance selection are separate privileges. A factory bureau is optional for a separately qualified build. Keep [developer samples](https://dangerousthings.com/products/j3r180) in test inventory.
 2. Authenticate privileged management with [SCP03 Amendment D v1.2](https://globalplatform.org/specs-library/secure-channel-protocol-03-amendment-d-v1-2/) S16 with command and response authentication and encryption. Demand supported secure-channel options and test evidence. Production content management never negotiates down. [GP 2.4](https://globalplatform.org/specs-library/card-specification/) is published, but a GP 2.3.x chip does not inherit it.
 3. The associated domain validates the secure session for application-specific personalization. The applet checks effective security level, authorized operator, operation ID and issuer instructions even after the channel opens. A normal reader has neither management key nor management path. For phone enrollment, the phone can carry a bounded encrypted conversation initiated by the authorized service.
 4. Provision slots through the [application protocol](java-card.md). An installation or activation receipt is tied to card environment, build, version, purpose, issuer and nonce. Generate keys on card. Complete a challenge with the issued public key before activation. Installation logs alone prove no operational capability.

@@ -1,6 +1,6 @@
 # Programmable card specification
 
-**Proposed baseline.** Request the [qualified Java Card configuration](silicon.md) and install [these separate packages](applet-architecture.md). The application below is a new protocol. ISO selection, GlobalPlatform management and cryptographic envelopes use specified standards. No off-the-shelf Java Card is claimed to implement these commands.
+**Proposed baseline.** Qualify one [presentation package](applet-architecture.md) on the [publicly sold J3R180 test card](https://dangerousthings.com/products/j3r180). The bounded profile includes independent issuer slots and offline service receipts. It excludes a purse, partner applets and native DESFire dependencies. [Larger configurations](silicon.md) can add a separately authorized purse. The protocol below is proposed PassBook functionality. ISO selection, GlobalPlatform management and cryptographic envelopes use specified standards. No stock card is claimed to implement these commands or to have passed qualification.
 
 ## Persistent allocation
 
@@ -13,16 +13,21 @@ This is a **logical** map of bounded Java objects. It is not a physical flash ad
 | Offline right | 640 | Two 256-byte issuer-signed images, two 32-byte mutable records, 64 bytes of indexing/VM allowance |
 | Exclusive service slot | 2,048 extra | Eight 256-byte unacknowledged receipt entries for one mutating audience, shared across its rights |
 | Optional purse | 32,768 | 20 KiB CAP, 4 KiB domain and key objects, 4 KiB allocation, policy and counters, 16 × 256-byte durable receipts |
-| Expansion | 65,536 | Free after provisioning, for migration or a separately assessed partner. Do not count it twice. |
+| Expansion | 65,536 | Leave free after provisioning for upgrades and migration. Budget additional applets separately. |
 
 Each 256-byte trust set holds three P-256 public points for issuer updates, reader permits and synchronization checkpoints. Reserve 65 + 8 + 4 + 1 bytes per point for point, key ID, epoch and usage, leaving 22 bytes for headers. Store encoded public points and budget transient verification objects separately. The applet verifies the issuer authorization of the exact installed image and the permit or checkpoint under the corresponding role. Readers independently verify credential, grant and revocation signatures against their scoped trust bundles. The management service verifies these before authorizing the image. The purse reserves its own two 256-byte trust sets inside its 4 KiB policy area and follows the same rotation rules. A separate signing certificate chain and FIDO store are **excluded**. If a partner needs 48 KiB plus a retained 64 KiB upgrade reserve, obtain more net memory or reduce the issued footprint. Measure the complete key object, including provider overhead beyond the scalar.
 
 | Allocation profile | Audiences / rights / service journals | Purse | Occupied / with expansion |
 | --- | --- | --- | --- |
 | Small | 4 / 8 / 1 | No | 79 / 143 KiB |
-| Medium | 12 / 32 / 4 | Yes | 148 / 212 KiB |
-| Large | 24 / 48 / 8 | Yes | 190 / 254 KiB |
+| Bounded J3R180 candidate | 8 / 16 / 2 | No | 94 / 158 KiB |
+| Medium, conditional | 12 / 32 / 4 | Yes | 148 / 212 KiB |
+| Large, conditional | 24 / 48 / 8 | Yes | 190 / 254 KiB |
 | Excess demand | 32 / 96 / 12 | Yes | 244 / 308 KiB. Does not fit a 256 KiB guarantee. |
+
+**Fit calculation.** `65,536 + 8 × 2,048 + 16 × 640 + 2 × 2,048 = 96,256 B` occupied. Adding the 65,536 B reserve gives **161,792 B**. Against the supplier's advertised 167,736 B available, the planned margin is 5,944 B. The two journals serve at most two mutable audiences with eight unacknowledged entries each. The sixteen rights form one pool across the eight audiences. They do not cap the person's online passes. Assign journal capacity before issuing exclusive rights. Further mutations need separate authority or must wait for settlement and reassignment.
+
+**Qualification.** Measure the complete installed load with key rotation, all trust sets, both journals full and staging in use. Preserve the reserve and meet the same transient, commit, secure channel and privacy tests as on the larger build. If a different CAP, domain configuration or library consumes the margin, recalculate and requalify an explicit smaller profile or reject the build. Never reclaim reserve for ordinary issuance. The [public supply evidence](public-supply.md) establishes developer access only. Production requires proven issuance rights and key control independent of private services.
 
 Provision a bounded pool for the chosen class. Avoid frequent on-card allocation, compaction or reliance on garbage collection. Index by authenticated issuer, mode and audience, then right ID. Store offsets in separate bounded arrays to stay within the target VM's array/index limits. Equalize missing-audience errors and restrict lookup attempts. Catalog and closed historical rights remain server-side. At capacity, report which optional grants could be removed, settle or transfer exclusive units first and obtain user approval. Offer an online-only reference, second carrier or larger approved class. Never silently evict an active, unsynchronized or mandated credential.
 
@@ -60,6 +65,8 @@ The base profile uses contact T=1 and contactless T=CL. A command uses a single 
 | `80 44 / 46` | ACTIVATE / DISABLE | Commit a verified staged image by operation ID or stop an audience. A separate freeze of a purse must return its final state. |
 | `80 48 / 4A` | RETIRE / READ JOB | Erase a disabled, settled slot or return authenticated management status and image digest. |
 | `80 4C / 4E` | ALLOCATE / FREEZE | Purse only under management. Install a new exclusively reserved allocation into an empty settled purse, or freeze it and prove final counters and remaining amount. No general-purpose credit command. An issuer-signed cancellation on the exact target advances the persistent allocation generation floor, invalidates pending sessions and returns signed proof. If already active, FREEZE and reconcile first. |
+
+Apply only the commands for the installed application. The bounded build exposes no purse AID. Its presentation instance rejects DEBIT, ALLOCATE, FREEZE and any purse role. The purse state, transitions and example below specify the optional larger build only. No unsupported operation triggers a different funding source.
 
 For management, CLA is the logical value before the approved GP wrapper applies its secure-messaging bits. The associated Security Domain must expose authenticated security level and authorization to the selected applet on this OS. Card Manager LOAD, INSTALL, SELECTABLE, PUT KEY and DELETE are GlobalPlatform operations outside these instructions. The device never synthesizes them from web content.
 
@@ -153,7 +160,7 @@ INS uses the byte value shown in hexadecimal below. Use 16-byte IDs and unsigned
 
 **Closure.** Freeze the net state and journal bounds before signing. Hash the ordered concatenation of retained fixed-width journal entries at that instant. Keep this digest through synchronization. For a service, sort `[rightId,remaining]` pairs by right ID. Partition into pages of 16, with a shorter final page when needed. Hash the deterministic CBOR array of those page arrays, streaming the hash across the entire inventory. For no rights use an empty array. Return individual pages in a Sign1 over `[1,jobId,streamId,generation,stateDigest,page,pages,pairs]`. For a purse hash the frozen `purseState` from the [presentation grammar](card-data-formats.md) and return that original state as a single signed page. The closure digest is immutable even after further ACKs. Check all pages, including an authenticated zero page count for an empty inventory, and require a matching digest before releasing an allocation.
 
-**Closure vector.** For `i` from 0 to 16 inclusive, encode `i` as a 16-byte big-endian synthetic right ID and set remaining to `4294967295 − i`. Pages of 16 and 1 pairs give a 394-byte outer array and SHA-256 `3fac162c8bdc03c9254bb72550bbd8b812fa99b5aa2d2f592459404bf85ec1ad`. This checks serialization at a page boundary.
+**Closure vector.** For `i` from 0 to 16 inclusive, encode `i` as a 16-byte big-endian synthetic right ID and set remaining to `4294967295 − i`. Pages of 16 and 1 pairs give a 394-byte outer array and SHA-256 `3fac162c8bdc03c9254bb72550bbd8b812fa99b5aa2d2f592459404bf85ec1ad`. This checks serialization at a page boundary in software or a larger build. The bounded profile rejects a seventeenth live right.
 
 **Allocation example.** A reserved empty purse at revision 40, settled generation 2, already has a commissioned trust set. GENERATE the new key under a unique operation ID, preserving generation 2 and advancing revision to 41. Prove possession. INSTALL a kind 1 credential for generation 3, now at revision 42. Against revision 42 send ALLOCATE for generation 3, currency `USD`, ceiling 3,000 and per-sale cap 1,500. This instruction activates that staged credential and its balance together at revision 43. No separate ACTIVATE can make it spendable. After a lost reply, READ JOB at the same target must show the accepted operation and digest or prove that the earlier revision remains. A new card or a changed allocation is never the recovery path for that attempt.
 

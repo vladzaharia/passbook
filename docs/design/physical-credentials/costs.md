@@ -1,10 +1,10 @@
 # Cost model
 
-**Budget USD 533 for the two-bench development setup** if the existing ACR1555U, iPhone, Android phone, cables and two compatible computers are available. One developer can start at **USD 310**. These are incremental equipment subtotals. No defensible all-in production startup price is available without the [supplier responses](procurement.md). Keep unquoted items open in the budget.
+**Existing phones and the ACR1555U make USD 8 the incremental hardware minimum for a ten-TrueTag trial.** Include ten Basic tags for USD 11 total. One five-profile development bench costs USD 172. Budget **USD 267** for two benches with a shared card pool. This assumes compatible computers and cables are already available. These totals cover samples and equipment. Fully burdened production cost remains open until operating volume, labor, platform costs, configuration and assurance scope are priced.
 
-Public listings reviewed **26 December 2026 UTC**. No order, reservation or supplier confirmation. USD unless marked. For comparison, use an editable **1 EUR = 1.10 USD** planning assumption, independent of the exchange rate on purchase day. Round line totals to cents after multiplication. Exclude freight, duties, taxes and discounts unless included in the displayed price. A listing, an orderable configuration and a qualified production product require separate evidence.
+Public listings reviewed **26 December 2026, Pacific time**. No order, reservation or supplier confirmation. USD unless marked. For comparison, use an editable **1 EUR = 1.10 USD** planning assumption, independent of the exchange rate on purchase day. Round line totals to cents after multiplication. Exclude freight, duties, taxes and discounts unless included in the displayed price. A listing, an orderable configuration and a qualified production product require separate evidence.
 
-The companion `cost-model.xlsx` has editable FX, observed rate and lot inputs, ten equipment scenarios, quantity comparisons, supplier questions and an unpriced funding model. Blue cells accept input. An incomplete production model displays **Open**. Its initial 1,000 issues, 5% spare stock, 98% yield and three months of operating reserve are planning assumptions. The volume calculation takes the higher of minimum order and rounded-up stock need. Labor and exchange-rate assumptions are independent of supplier quotes.
+The companion `cost-model.xlsx` has editable FX, observed rate and lot inputs, ten equipment scenarios, a venue capacity and reader estimator, quantity comparisons, supplier questions and an unpriced funding model. Blue cells accept input. An incomplete production model displays **Open**. Its initial 1,000 issues, 5% spare stock, 98% yield and three months of operating reserve are planning assumptions. The volume calculation takes the higher of minimum order and rounded-up stock need. Labor and exchange-rate assumptions are independent of supplier quotes.
 
 ## Card comparisons
 
@@ -13,9 +13,12 @@ Values are **USD per unit × quantity = batch total**, before secure provisionin
 | Stock and source | 1 | 10 | 100 |
 | --- | ---: | ---: | ---: |
 | Basic, [ABC RFID NTAG213](https://www.abcrfid.com/product/ntag213-13-56mhz-blank-tap-nfc-card/) for one, [GoToTags 8QYX4QLEZU](https://store.gototags.com/nfc-pvc-card-ntag213/) thereafter | 0.32 | 0.30 × 10 = 3 | 0.29 × 100 = 29 |
+| Larger Basic, [GoToTags NTAG215 JKYLMEQ2VG](https://store.gototags.com/nfc-pvc-card-ntag215/) | — | 0.48 × 10 = 4.80 | 0.35 × 100 = 35 |
 | NTAG 424 DNA, [ID Cards Direct CR-NT424-PV](https://www.idcardsdirect.com/collections/id-cards-smart-cards-nfc-cards/products/ntag-424-dna-rfid-nfc-blank-white-iso-pvc-card) for one, [GoToTags 3E89WNJZVY](https://store.gototags.com/nfc-pvc-card-ntag-424-dna/) thereafter | 2.45¹ | 0.80 × 10 = 8 | 0.77 × 100 = 77 |
 | [ABC RFID ABC004035 DESFire EV3 8K](https://www.abcrfid.com/product/13-56mhz-mifare-desfire-ev3-8k-blank-smart-rfid-nfc-card/) | 2.40 | 2.40 × 10 = 24 | Repeat 10-packs, 240 |
 | [Standalone EV3 16K](https://www.rfidcard.com/product/rfid-pvc-card-nxp-mifare-desfire-ev3-16k/) | — | — | — |
+| [J3R180](https://dangerousthings.com/products/j3r180), development | 20 | Repeat singles, 200 | Repeat singles, 2,000 |
+| [MoTechno J3R452.DI](https://www.motechno.com/product/j3r452-di/)⁴ | 109.99 | 54.989 × 10 = 549.89 | 27.489 × 100 = 2,748.90 |
 | [J3R452.DI, Hitools Access](https://www.hitools-access.com/badge-combi-2-a-3-puces--5183/nxp-j3r452-di-124255.html), base listing, ex tax | 126.50 | 104.50 × 10 = 1,045 | 71.50 × 100 = 7,150 |
 | [J3R452 EV3C, Dangerous Things](https://dangerousthings.com/products/j3r452-jcop-4-5-smart-card?Emulation=EV3C), development | 35 | Repeat singles, 350 | Repeat singles, 3,500 |
 | [Printed NTAG213, GoToTags ZNRK4A6SDP](https://store.gototags.com/printed-pvc-nfc-card-ntag213-nfc-tag/), complete card | 21.99 | 7.95 × 10 = 79.50 | 2 × 100 = 200 |
@@ -25,10 +28,12 @@ Values are **USD per unit × quantity = batch total**, before secure provisionin
 | Stock | 1,000 | 10,000 | Other observed quantities |
 | --- | ---: | ---: | --- |
 | Basic, GoToTags | 0.27 × 1,000 = 270 | 0.23 × 10,000 = 2,300 | 50,000 at 0.20 = 10,000 |
+| NTAG215, GoToTags | 0.33 × 1,000 = 330 | 0.27 × 10,000 = 2,700 | Blank stock only |
 | NTAG 424 DNA, GoToTags | 0.62 × 1,000 = 620 | — | No displayed higher price |
 | [NTAG 424 DNA, Universal Smart Cards](https://www.usmartcards.com/ntag-424-dna-iso-card-with-white-gloss-finish)² | 0.60 × 1,000 = 600 | 0.53 × 10,000 = 5,300 | 5,000 at 0.52 and 25,000 at 0.47 = 11,750 for the latter |
 | ABC EV3 8K | 1.80 × 1,000 = 1,800 | Repeat 1,000-packs, 18,000 | 200 at 2.00, 600 at 1.90 |
 | [RFID.it 0501600830 EV3 16K](https://rfid.it/en/rfid-iso-cards-hf/1698-nfc-cards-in-pvc-mifare-desfire-ev3-16k.html)³ | Below minimum | Repeat 2,000 lots, 23,100 | Minimum 2,000 at €2.10 = €4,200 or USD 4,620 |
+| MoTechno J3R452.DI⁴ | 6.589 × 1,000 = 6,589 | Repeat 1,000 lots, 65,890 | 50 at €29.99 and 500 at €8.99 each |
 | Hitools J3R452.DI | — | — | 50 at €75 each, 500 at €50 each (USD 27,500 per 500) |
 | Combined PassBook profile | — | — | Quote all sizes, both 8 and 16 KiB |
 | Printed NTAG213 | 1.05 × 1,000 = 1,050 | 0.55 × 10,000 = 5,500 | 2,500 at 0.85 and 5,000 at 0.65 |
@@ -36,6 +41,8 @@ Values are **USD per unit × quantity = batch total**, before secure provisionin
 ² Reconfirm before comparison. The US listing for C-ND424-PAF describes Type 4, also lists Type 2 in its specifications and shows an increase at 10,000. [NXP specifies Type 4](https://www.nxp.com/docs/en/data-sheet/NT4H2421Gx.pdf). Reject unrelated substitute chips.
 
 ³ Indexed catalog indication, corroborated by the [category listing](https://rfid.it/en/397-nxp-mifare-desfire). Confirm tax status, actual module and availability. The minimum and expected dispatch window of two to eight weeks exclude this lot from the bench.
+
+⁴ MoTechno publishes thresholds of 1/10/50/100/500/1,000 at €99.99/49.99/29.99/24.99/8.99/5.99 excluding VAT. [Business terms and variant](public-supply.md) apply. Verify price at acceptance for variation 4465 (SCP03, no MIFARE), issuance rights, key delivery, actual capacity and lead time. The 10,000 calculation is arithmetic only. Do not apply this schedule to EV3C, an installed applet or any combined product.
 
 The Hitools tiers at 1/10/50/100/500 are €115/95/75/65/50. MIFARE is optional. No price for that option, operating rights, exact free memory, S16 or a licensed application is inferred. Retail developer cards with supplier preloads are a different SKU. For a finished combined comparison, [Cryptnox EV3 16K](https://shop.cryptnox.com/product/cryptnox-fido2-piv-smart-card-mifare-ev3-16k-white-pvc/) lists €35.71 (39.28) or [€577.31 per 25](https://shop.cryptnox.com/product/cryptnox-fido2-piv-smart-card-mifare-ev3-16k-white-pvc-pack-of-25/) (635.04 per pack, about 25.40 per card). Retail credentials do not supply PassBook installation rights.
 
@@ -61,21 +68,23 @@ The two benches share a 34-card development pool. For a single bench use the exi
 | Line | One bench | Two benches | What the price buys |
 | --- | ---: | ---: | --- |
 | NTAG213, NTAG 424 DNA, EV3 8K | 3 + 8 + 24 | 35 | Ten of each, from the first table |
-| [J3R452 Plus](https://dangerousthings.com/products/j3r452-jcop-4-5-smart-card?Emulation=MIFARE+Plus) | 2 × 25 | 50 | Java development only. [Plain J3R452](https://dangerousthings.com/products/j3r452-jcop-4-5-smart-card?Emulation=None) also listed at 25, sold out at review. |
-| J3R452 EV3C | 2 × 35 | 70 | Routing experiment, Classic mapping enabled. Full production layout may not fit. |
-| **Card subtotal** | **155** | **155** | Matched plain and combined engineering samples require a quote. |
+| [J3R180](https://dangerousthings.com/products/j3r180) | 2 × 20 | 40 | Bounded [programmable profile](java-card.md) qualification. |
+| [J3R452 EV3C](https://dangerousthings.com/products/j3r452-jcop-4-5-smart-card?Emulation=EV3C) | 2 × 35 | 70 | Routing experiment, Classic mapping enabled. Insufficient declared space for our presentation core. |
+| **Card subtotal** | **145** | **145** | 34 cards. No matched custom build assumed. |
 | [ACR39U-UF](https://store.acs.com.hk/products/422/acr39u-uf-smart-card-reader/application/) | 27 | 2 × 27 | USB-C contact |
-| [SAMAV3-CLRC663](https://www.nxp.com/design/design-center/development-boards-and-designs/MIFSAMAV3-DEV-KIT) | 128 | 2 × 128 | One SAM card per kit. Two included EV3 cards of unspecified capacity per kit are extra. |
 | [ACR1552U](https://store.acs.com.hk/products/575/acr1552u-usb-nfc-reader-iv/smart-card-readers/) | 0 | 68 | Second USB RF reader |
 | Phones, computers, [owned ACR1555U](https://store.acs.com.hk/products/622/acr1555u-secure-bluetooth%25C2%25AE-nfc-reader/smart-card-readers/) | 0 | 0 | Assumed existing. A replacement ACR1555U lists at 74. |
-| **Total** | **310** | **533** | No production keys or customer data |
+| **Total** | **172** | **267** | No production keys or customer data |
 
-Bench figures assume PC/SC access to the separate lab SAM. An embedded host, engineering kits for other platforms, cables beyond those available and a hardware-in-the-loop fault fixture require separate budgets.
+- **Admission only.** Two RF stations with the USD 11 media set and a second USB reader cost USD 79 total. Add ten 215s for USD 4.80 if testing the larger [offline-record layout](offline-tags.md). No SAM is needed for central verification.
+- **Alternate seller.** [SCB Solutions](https://www.scbsolutions.com/express/index.php?manufacturers_id=23) listed the ACR39U-UF at 19.75 and ACR1552U-M1 or MF at 53.75. Identical media plus 2 × 19.75 + 53.75 gives USD 238.25. Check seller, connector, firmware, shipment and warranty. The main basket uses the manufacturer store.
+- **Conditional local-verifier work.** Only with usable design resources, add two [SAMAV3-CLRC663](https://www.nxp.com/design/design-center/development-boards-and-designs/MIFSAMAV3-DEV-KIT) evaluation kits at an indicative 128 each, making USD 523. Verify kit access, form factor and licensing. Extra host, cables, approved key loading and a controlled field-interruption fixture are unpriced.
 
 | Optional purchases | USD | Scope |
 | --- | ---: | --- |
-| [NIST SD33 v2](https://www.nist.gov/srd/nist-special-database-33), Cryptnox single, [FEITIAN K40](https://www.datawaysecurity.com/pki/152-feitian-epass2003-pqc.html) | 800 + 39.28 + 102.30 = **941.58** | 16 legacy PIV test cards, combined reference and USB-C PQ token. €93 including VAT at reseller. [FEITIAN's USD 99 listing](https://www.ftsafe.com/store/product/epass2003-pqc-support/) lacked reliable stock. Two benches plus comparison set cost **1,474.58**. |
-| [IDP SMART-21S kit 653311K](https://www.bhphotovideo.com/c/product/1648127-REG/idp_653311k_smart_21s_single_sided_id_card.html/specs) | 574.99 | Includes 100-print ribbon. Two benches plus print kit cost **1,107.99**. |
+| [USB signing and FIDO recovery pair](signing.md) | 58 + 29 = **87** | One YubiKey 5C NFC and one independent Security Key C NFC, bringing two benches to **354**. FIPS token substitution adds 30. |
+| [NIST SD33 v2](https://www.nist.gov/srd/nist-special-database-33), Cryptnox single, [FEITIAN K40](https://www.datawaysecurity.com/pki/152-feitian-epass2003-pqc.html) | 800 + 39.28 + 102.30 = **941.58** | 16 legacy PIV test cards, combined reference and USB-C PQ token. €93 including VAT at reseller. [FEITIAN's USD 99 listing](https://www.ftsafe.com/store/product/epass2003-pqc-support/) lacked reliable stock. Two benches plus comparison set cost **1,208.58**. |
+| [IDP SMART-21S kit 653311K](https://www.bhphotovideo.com/c/product/1648127-REG/idp_653311k_smart_21s_single_sided_id_card.html/specs) | 574.99 | Includes 100-print ribbon. Two benches plus print kit cost **841.99**. |
 | [IDP 653313RK](https://catalog.idpprinters.com/view/635054475) | 86.28 MSRP | 100 color prints plus plain PVC. 0.8628 per print before rejects. Excludes chip cards. |
 | [YubiHSM 2 v2.4](https://www.yubico.com/us/product/yubihsm-2-series/yubihsm-2/) | 650 indexed | Optional local API development only. Validate mechanisms independently. |
 | [ACR39U USB-A](https://store.acs.com.hk/products/302/acr39u-/smart-card-reader/smart-card-readers/), [ACR3901U-S1 Bluetooth](https://store.acs.com.hk/products/392/acr3901u-s1-/-secure-bluetooth%C2%AE-contact-card-reader/smart-card-readers/) | 25 or 76 | Contact alternatives. An accessory integration is required for mobile Bluetooth. |
@@ -88,7 +97,7 @@ Two additional RF and contact desks start at 2 × (68 + 27) = **190** for reader
 
 | Budget component | Calculation and evidence required |
 | --- | --- |
-| Initial fixed | HSMs and backup, issuance fixtures, readers, site controller and power, spare units, secure facility or bureau setup, key ceremony, printer or manufacturing setup. Quote installed cost. |
+| Initial fixed | Restricted online custody and recovery, optional program HSMs and backup, issuance fixtures, readers, site controller and power, spare units, secure facility or bureau setup, key ceremony, printer or manufacturing setup. Quote installed cost. |
 | Non-recurring engineering | OS build and licence minimums, CAP development or vendor integration, signing and personalization tools, mobile SDK terms, independent assessment, RF compliance, partner certification, legal review and training. Quote by configuration and change. |
 | Each production batch | Greater of supplier minimum and units needed including spares and yield loss, times agreed delivered unit cost. Separate stock, printing, application licences, installation, key injection, chip and visual verification, freight, tax and rejects. Include each item once. |
 | Per issue | Labor, packaging, delivery, customer support, expected replacement, recovery and destruction. Divide full batch cost by successful issues for realized unit cost. |

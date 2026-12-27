@@ -8,8 +8,10 @@ Paths under `src/worker/modules/` are abbreviated by module. All proposed module
 
 ```text
 src/shared/contracts/
-  carriers.ts  credentials.ts  credential-bridge.ts  credential-jobs.ts
+  carriers.ts  carrier-fulfillment.ts  credentials.ts  credential-bridge.ts  credential-jobs.ts
   credential-readers.ts  credential-offline.ts  scan-credentials.ts
+  person-profile.ts  profile-sharing.ts  profile-corrections.ts
+  scan-profile-history.ts  scan-parties.ts  tag-records.ts (extend)
   identity-claims.ts  value-wallets.ts  payments.ts  certificates.ts
   access-control.ts  transit.ts
 src/worker/modules/
@@ -18,7 +20,8 @@ src/worker/modules/
   credential-jobs/      controlled provisioning and issuer receipts
   credential-readers/   device enrollment, capability policy and grants
   credential-offline/   site allocation, bundles, receipt verification
-  identity-claims/      person linking and consented assertions
+  people/               personal field history, disclosure scopes and corrections
+  identity-claims/      version-bound verified assertions
   scan/                 existing resolver and action writer extended
   value-wallets/        financial program adapter and holder views
   payments/             merchant, consent and provider lifecycle
@@ -27,6 +30,8 @@ src/worker/modules/
   transit/              fare policy, journey, inspection and reconciliation
 src/worker/workflows/
   credential-lot.ts  carrier-replacement.ts
+workers/carrier-verifier/    private presentation and handover verification
+workers/carrier-programmer/  private issuer programming and key changes
 workers/value-ledger/   optional private Worker for the financial authority
 ```
 
@@ -34,20 +39,33 @@ Names above are proposed. A new module owns a new responsibility. Do not move ex
 
 ## Integration map
 
+[Shared stock](public-supply.md) uses `carriers/{verify-presentation,repo-shared-sun,repo-verdicts}.ts` behind the presentation service. Deploy `workers/carrier-verifier/` and `workers/carrier-programmer/` separately. Each owns a different restricted envelope ring. Use independent verification and privileged programming bindings, separate secrets and role-specific deployment control. Support only typed private RPC, validate again on receipt and maintain compatibility with the previous main Worker. A cryptographic check returns data to the restricted grant service, never to a tenant. Atomic authority checks and the counter claim precede a signed presentation verdict or the distinct issuer-only handover result. The writer records one redemption with exact retry. Keep the normal organization `nfc` path and key ring separate.
+
+| Additional owner | Paths and integration |
+| --- | --- |
+| Physical issue | Proposed `modules/carriers/{routes-fulfillment,fulfillment,repo-impressions}.ts` and `credentials/{bearer,repo-bearer}.ts`. Reuse the [blueprint, pass, image and layout paths](physical-identity.md). Coordinate `src/shared/contracts/carrier-fulfillment.ts` with the pass designer, print preview, stock station and account consent screens. |
+| People | `modules/me/routes-profile.ts`, `modules/people/{service,repo-fields,repo-grants,repo-deliveries,jobs}.ts`, portal Account and pass field-source adapters. [Profile contract and write path](person-profile.md). |
+| Operator | `scan/{routes-profile-history,profile-history,repo-observations}.ts` and `src/web/scan/operator/`. Deliver [site-scoped differences](operator-history.md) on a private secondary channel. |
+| Proofing | `people/{routes-corrections,corrections,repo-corrections}.ts` with a dedicated, case-bound [administrator client](document-check.md). No general scanner authority. |
+| Admission | `scan/{party-admission,repo-admission-units,repo-admission-capacity}.ts` plus the existing grant path, roster, import, undo and controllers. [All-channel invariants](party-admission.md). |
+| Tag records | `src/shared/tag-record*.ts` and a new v2 codec, tag jobs, reader evidence, roster and sealed batch ownership must advance together. [Affected readers and tests](offline-tags.md). |
+
+### Existing operations
+
 | Scope and existing source | Proposed change, owning operation and durable effect |
 | --- | --- |
 | `src/worker/index.ts`, `app.ts:createApp`, `app-routes-tenant.ts:tenantMounts`, `app-routes-platform.ts:platformMounts` and `app-routes-hooks.ts:hooksMounts` | Mount new routers by authority, use `platform/openapi.ts:{createRouter,register}`, preserve host, request, version, logging and body gates. Keep processor hooks outside authenticated user mounts with their own verification. |
 | `platform/auth.ts:{requireCaller,requireStrictSession,requireHolderSession}`, `platform/api-scopes.ts:scopeCapability`, `src/shared/contracts/{common,api-keys}.ts` | Introduce explicit narrowly scoped permissions, step-up and role checks. Add role/plan entries and capability tests. Existing `wallet:*`, `nfc:*`, `scans:write` and admin status do not authorize financial action. |
 | `modules/holders/service-operations.ts:{toHolder,changeHolder}`, `holders/service-attach.ts:attachWaitingPassesForEmail`, `me/routes.ts` | `identity-claims/link.ts:linkSubject` ties consenting private `people` to `credential_subjects`. Verified email attachment remains pass ownership only. Claim updates add consent and rotate affected assertions. |
-| `apple/service.ts:registerDevice`, `wallet-providers/instance.ts:{getWalletInstance,getWalletInstanceById}` and `wallet-availability.ts:walletAvailability` | Preserve `devices`, `registrations` and `wallet_provider_instances` as channel records. Validate the associated pass, provider generation, release and retirement state before resolving its presented evidence. A registration or push token cannot prove a live device key. Give each separately provisioned app key an independent `credentials` row, scoped key origin and revocation path. Only physical credentials use `credential_components`. |
+| `apple/service.ts:registerDevice`, `wallet-providers/instance.ts:{getWalletInstance,getWalletInstanceById}` and `wallet-availability.ts:walletAvailability` | Preserve `devices`, `registrations` and `wallet_provider_instances` as channel records. Validate the associated pass, provider generation, release and retirement state before resolving its presented evidence. A registration or push token cannot prove a live device key. Give each separately provisioned app key an independent `issued_credentials` row, scoped key origin and revocation path. Only physical credentials use `credential_components`. |
 | `nfc/enrollments.ts:requestEnrollment`, `tag-jobs.ts:createTagJob`, `tag-job-start.ts:{startJobTag,startRekeyJob}`, `program-commit.ts:resultProgram` | Keep these for legacy jobs. `carriers/receive.ts:receiveLot`, `credential-jobs/advance.ts:advanceStep` and `carriers/assign.ts:claimCarrier` add `carrier_lots`, `carriers`, environments, job steps, proof references and assignment. Compare [enrollment](enrollment.md). |
-| `nfc/systems/registry.ts:recogniseTag`, `scan/tags-sun.ts:verifiedSunId`, `scan/tags-bind.ts:bindOnScanner` | Keep legacy static/dynamic recognition. Introduce `credentials/verify.ts:verifyPresentation` with typed adapters and `credentials/bind.ts:bindCredential`. Store issuer-specific `credentials` and `credential_bindings`. No selection by Java UID. |
+| `nfc/systems/registry.ts:recogniseTag`, `scan/tags-sun.ts:verifiedSunId`, `scan/tags-bind.ts:bindOnScanner` | Keep legacy static/dynamic recognition. Introduce `credentials/verify.ts:verifyPresentation` with typed adapters and `credentials/bind.ts:bindCredential`. Store issuer-specific `issued_credentials` and `credential_bindings`. No selection by Java UID. |
 | `passes/create-row.ts:createPassRowWithRelease`, `publish-flow-commit.ts:commitPublishArtifact`, `service-status.ts:setPassStatus`, `remove.ts`, `repo-credential-transfer.ts:startTransferBatch`, `repo-credential-transfer-finish.ts:finishTransferBatch` | `credentials/repo-rights.ts:rightStatements` maintains `service_rights` and increments affected selection revisions in the same grant. Source edition includes tenant, mode, membership, template policy and holder. An unresolved projection cannot authorize. Invalidate or fence delegated rights before destructive change. |
 | `src/passkit/template/scan.ts`, `template/access/`, `behaviors/registry.ts`, `modules/templates/` | Extend template-owned action metadata with purpose, covered resource, automatic selection policy and assurance requirement. Validate in the manifest and release approval. Keep behavior generation. A release swap advances a policy watermark before affected rights are reused. |
 | `modules/scan/pairing.ts:{createPairing,completePairing}`, `device-reader.ts:nfcReaderSettingsOf` and `guard.ts:requireScanActor` | `credential-readers/enroll.ts:attestInstallation` enrolls a key-bound reader on an existing device. `policy.ts:readerPolicy` intersects device, staff, session, site, firmware and route. Update `credential_readers`, policies, endorsements and device epoch. |
 | `scan/routes.ts:scanRoutes`, `resolve-tag.ts:{resolveTag,actTag}`, `evaluate-tag.ts:planTagReads`, `tag-choose.ts:chooseTagPass`, `repo-tags-resolve.ts:tagPassIds` | Add `routes-credentials.ts:registerCredentialRoutes`, `credential-intent.ts:issueIntent` and `choose-right.ts:chooseRight`. Both legacy expansion and new credentials use complete ordered candidate paging with opaque continuation, then `resolve-evaluate.ts:evaluate`. Preserve user-binding and type restrictions. |
 | `scan/act.ts:act`, `act-claim.ts:requestHashOf`, `act-claim-grant.ts:claimGrant`, `scan-write-grant.ts:scanWriteGrant` | Add internal `VerifiedPresentation` and `repo-credential-fence.ts:credentialFence` beside existing tag checks. Bind request hash, choice, credential, reader, generation, evidence and right. Commit `credential_transactions` and final receipt reference with the `scans` result. |
-| `scan/act-check-in-grant.ts:openCheckInGrant`, `act-check-in-statements.ts:addCheckInStatements`, `repo-gates.ts:capacityFullPredicate`, `repo-event-attendance.ts:liveEventPresenceSql`, `group.ts:actGroup` | Extend gate predicates and witness model for disjoint capacity, exact seats and imported decisions. Add bounded `admit-selection.ts:admitSelection`. Existing bundle fan-out stays separate. `scan_gates` and `scan_presence` remain the cloud state. |
+| `scan/act-check-in-grant.ts:openCheckInGrant`, `act-check-in-statements.ts:addCheckInStatements`, `repo-gates.ts:capacityFullPredicate`, `repo-event-attendance.ts:liveEventPresenceSql`, `group.ts:actGroup` | Extend gate predicates and witness model for disjoint capacity, exact seats and imported decisions. Add bounded `scan/party-admission.ts:admitSelection`. Existing bundle fan-out stays separate. Keep `scan_gates` and `scan_presence` as pass projections. Party scopes count admission units once across all channels. |
 | `scan/act-value.ts:commitValue`, `effects-value.ts:valueEffect`, `act-value-statements.ts:addValueStatements` | Keep nonfinancial units and publish effects. Add source and allocation checks in publish and undo. Block template edits from minting delegated or ledger value. A financial action exits to the financial service before pass-value execution. |
 
 ### Additional services
@@ -94,6 +112,7 @@ Extend `src/worker/jobs/types.ts:JobSchema` through an area-owned schema fragmen
 
 | Proposed work | Claim and completion key | Repair |
 | --- | --- | --- |
+| `carrier.impression` | Scoped job, reserved impression and lease | Read station status by print reference after a lost response. Never blindly print another. Quarantine unknown copies. Keep field values and files out of queues. |
 | `credential.bundle` | Site, policy and revision | Validate complete manifest, retry missing shards, expire old references |
 | `credential.revoke` | Scope, generation and recipient | Poll signed acknowledgment. Escalate before the service freshness ceiling. |
 | `credential.reconcile` | Stream, generation and contiguous range | Request missing evidence, resend checkpoints, quarantine conflicting digests |
