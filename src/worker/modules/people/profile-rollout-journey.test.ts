@@ -144,6 +144,31 @@ async function journey(timing: 'addition' | 'receipt' | 'required') {
   };
 }
 
+it.each(['addition', 'required'] as const)(
+  'does not change a hidden Test profile after rollout closes (%s)',
+  async (timing) => {
+    const f = await journey(timing);
+    const { revision, sample, state } = await f.notice();
+    expect(state).toBe(timing === 'addition' ? 'pending' : 'upcoming');
+    if (!sample) throw new Error('Missing sample');
+    const change = () =>
+      f.holder(`${f.path}/sample`, {
+        expectedRevision: revision,
+        sampleRevision: sample.revision,
+        expectedUserId: f.expectedUserId,
+      });
+    const { env } = f.kit;
+    env.PROFILE_PROMPTS_ENABLED = '0';
+    expect((await change()).status).toBe(404);
+    env.PROFILE_PROMPTS_ENABLED = '1';
+    expect((await f.notice()).sample?.revision).toBe(sample.revision);
+    env.PROFILE_TEST_ORG_IDS = f.ctx.ids.id();
+    expect((await change()).status).toBe(404);
+    env.PROFILE_TEST_ORG_IDS = f.pass.orgId;
+    expect((await f.notice()).sample?.revision).toBe(sample.revision);
+  },
+);
+
 it('permits holder correction and withdrawal at addition after switching off all Test surfaces', async () => {
   const f = await journey('addition');
   expect(f.item).toMatchObject({ state: 'pending', askAt: 'when_added', required: false });

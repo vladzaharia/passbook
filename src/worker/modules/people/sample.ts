@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileDecisionNotice } from './decision.ts';
 import { notifyProjection } from './deliveries.ts';
+import { profileEnabled } from './profile-rollout.ts';
 import { decisionRequest } from './repo-decision-read.ts';
 import { outputSubject } from './repo-outputs.ts';
 import { advanceSample } from './repo-sample.ts';
@@ -18,7 +19,9 @@ export async function updateProfileSample(
 ) {
   if (session.userId !== body.expectedUserId) throw new NotFoundError();
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), id, true);
-  if (!row || row.mode !== 'test' || !['pending', 'upcoming', 'approved'].includes(row.state))
+  if (row?.mode !== 'test' || !['pending', 'upcoming', 'approved'].includes(row.state))
+    throw new NotFoundError();
+  if (row.state !== 'approved' && !profileEnabled(ctx, 'prompts', row.mode, { orgId: row.orgId }))
     throw new NotFoundError();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   if (policy.channel !== 'staff_view') throw new NotFoundError();
