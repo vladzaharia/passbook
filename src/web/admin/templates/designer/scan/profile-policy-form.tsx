@@ -4,6 +4,7 @@ import {
   ProfileSharingPolicySchema,
   samePolicyVersion,
 } from '@/shared/contracts/profile-sharing.ts';
+import { UserMessageError } from '../../../../lib/errors.ts';
 import {
   CheckboxField,
   FormDialog,
@@ -14,16 +15,11 @@ import {
   toast,
 } from '../../../../ui/index.ts';
 import { useDesignerHost } from '../host.tsx';
+import { fields, PolicyDetails } from './profile-policy-details.tsx';
+import { exceptionBound, exceptionTerms, PolicyException } from './profile-policy-exceptions.tsx';
 
 type Policy = ProfileSharingPolicy;
 type Output = Policy['outputs'][number];
-const fields = [
-  ['full_name', 'Full name'],
-  ['portrait', 'Photo'],
-  ['city', 'City'],
-  ['age_range', 'Age range'],
-  ['age_threshold', 'Minimum age'],
-] as const;
 const audience = [
   { value: 'front-desk', label: 'Front desk' },
   { value: 'staff', label: 'Staff' },
@@ -38,8 +34,6 @@ export function canRevise(policy: Policy) {
   return (
     policy.purpose === 'visit_receipt' ||
     (policy.assurance === 'self' &&
-      !policy.cardOnly &&
-      !policy.deskSkip &&
       audience.some((item) => item.value === policy.audienceId) &&
       policy.outputs.every((name) => fields.some(([key]) => key === name)))
   );
@@ -72,6 +66,11 @@ export function PolicyForm({
   const [alternative, setAlternative] = useState(policy?.alternative ?? '');
   const [duration, setDuration] = useState(String(policy?.durationSeconds ?? 3600));
   const [age, setAge] = useState(String(policy?.ageThreshold ?? 18));
+  const [necessity, setNecessity] = useState(policy?.necessity ?? '');
+  const [card, setCard] = useState(() => exceptionBound(policy?.cardOnly));
+  const [skip, setSkip] = useState(() =>
+    exceptionBound(policy?.deskSkip?.allowed ? policy.deskSkip : undefined),
+  );
   const [id] = useState(() => policy?.policyId ?? crypto.randomUUID());
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -126,11 +125,19 @@ export function PolicyForm({
                   ? 'permitted_portraits'
                   : 'none',
           ...(alternative.trim() ? { alternative: alternative.trim() } : {}),
-          ...(policy?.necessity ? { necessity: policy.necessity } : {}),
+          ...(necessity.trim() ? { necessity: necessity.trim() } : {}),
+          ...(card.enabled ? { cardOnly: exceptionTerms(card) } : {}),
+          ...(skip.enabled
+            ? { deskSkip: { allowed: true, ...exceptionTerms(skip) } }
+            : policy?.deskSkip
+              ? { deskSkip: { allowed: false } }
+              : {}),
           ...(outputs.includes('age_threshold') ? { ageThreshold: Number(age) } : {}),
-          ...(outputs.includes('age_threshold') || outputs.includes('age_range')
+          ...(outputs.includes('age_threshold') ||
+          outputs.includes('age_range') ||
+          outputs.includes('age')
             ? {
-                datePolicy: {
+                datePolicy: policy?.datePolicy ?? {
                   ruleId: 'civil',
                   version: 1,
                   jurisdiction: 'US-WA',
@@ -142,8 +149,13 @@ export function PolicyForm({
   });
 
   async function approve() {
+    if (
+      (!receipt && card.enabled && exceptionTerms(card).notAfter <= Date.now()) ||
+      (!receipt && skip.enabled && exceptionTerms(skip).notAfter <= Date.now())
+    )
+      throw new UserMessageError('Choose a future deadline.');
     if (!candidate.success)
-      throw new Error(candidate.error.issues[0]?.message ?? 'Check this policy.');
+      throw new UserMessageError(candidate.error.issues[0]?.message ?? 'Check this policy.');
     const run = new AbortController();
     request.current = run;
     const result = await api.post(
@@ -214,44 +226,19 @@ export function PolicyForm({
           ) : (
             <SegmentedControl label="Use" block value={use} onValueChange={setUse} options={days} />
           )}
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">Details</legend>
-            {fields.map(([value, label]) => (
-              <CheckboxField
-                key={value}
-                label={label}
-                checked={outputs.includes(value)}
-                disabled={
-                  value === 'age_range'
-                    ? outputs.includes('age_threshold')
-                    : value === 'age_threshold' && outputs.includes('age_range')
-                }
-                onCheckedChange={(checked) =>
-                  setOutputs(
-                    checked ? [...outputs, value] : outputs.filter((item) => item !== value),
-                  )
-                }
-              />
-            ))}
-          </fieldset>
-          {outputs.includes('age_threshold') ? (
-            <FormField label="Minimum age in years">
-              {(props) => (
-                <Input
-                  {...props}
-                  required
-                  type="number"
-                  min={0}
-                  max={120}
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                />
-              )}
-            </FormField>
-          ) : null}
+          <PolicyDetails
+            outputs={outputs}
+            setOutputs={setOutputs}
+            card={card.enabled}
+            age={age}
+            setAge={setAge}
+            necessity={necessity}
+            setNecessity={setNecessity}
+          />
           {canRequire && ongoing && names ? (
             <CheckboxField
               label="Previous names"
+              disabled={card.enabled}
               checked={namesHistory}
               onCheckedChange={(v) => setNamesHistory(v === true)}
             />
@@ -259,10 +246,29 @@ export function PolicyForm({
           {canRequire && ongoing && portraits ? (
             <CheckboxField
               label="Previous photos"
+              disabled={card.enabled}
               checked={photoHistory}
               onCheckedChange={(v) => setPhotoHistory(v === true)}
             />
           ) : null}
+          <PolicyException
+            label="Allow card-only check"
+            bound={card}
+            change={setCard}
+            disabled={
+              !canRequire ||
+              includeNames ||
+              includePhotos ||
+              outputs.length === 0 ||
+              outputs.some((item) => !['full_name', 'city', 'age_range'].includes(item))
+            }
+          />
+          <PolicyException
+            label="Allow desk skip"
+            bound={skip}
+            change={setSkip}
+            disabled={!canRequire}
+          />
           <FormField label="Alternative for a required check">
             {(props) => (
               <Input
