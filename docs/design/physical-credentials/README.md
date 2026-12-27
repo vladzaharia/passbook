@@ -7,7 +7,7 @@
 | **1 · Design and architecture overview** | [Illustrated PDF](visual-overview.pdf) · [Markdown](visual-overview.md) | Follow one card, see what fits, compare trust levels and plan a venue. |
 | **2 · Technical specification** | [Full PDF](specification.pdf) · [Consolidated Markdown](specification.md) | Review the source traces, contracts, protocols, service rules and acceptance criteria. |
 
-[Edit the cost and venue model](cost-model.xlsx) · [Compare the five card layouts](card-layers.md) · [Physical card designs](card-art.md) · [Five-page proof PDF](cards/card-proofs.pdf)
+[Edit the cost and venue model](cost-model.xlsx) · [Compare two active and three deferred layouts](card-layers.md) · [Physical card designs](card-art.md) · [Five-page proof PDF](cards/card-proofs.pdf)
 
 **E3 Notch** · [Selected mark PNG](symbols/e3-notch.png) · [Mark PDF](symbols/e3-notch.pdf) · [Single-ink vector](symbols/corner/e3-notch-mono.svg) · [On dark stock](symbols/e3-dark-one.png) · [On light stock](symbols/e3-light-one.png)
 
@@ -18,17 +18,21 @@
 | Corner study | [E1–E8](symbols/corner/nfc-concepts.pdf) | [Dark](symbols/corner/nfc-concepts.png) · [Light](symbols/corner/nfc-concepts-light.png) |
 | Buddy study | [B1–B8](symbols/buddy/nfc-concepts.pdf) | [Dark](symbols/buddy/nfc-concepts.png) · [Light](symbols/buddy/nfc-concepts-light.png) |
 
-Use publicly sold TrueTags for routine admission. One person profile belongs to the account and supplies authorized fields to each issuer. Keep one scanner experience and one writer for each change. A group can use a membership and included or separate guest entries together. A single tap never spends an extra ticket by accident.
+**One account, one profile.** A registered card connects to the passes each organization issues. A customer can share selected details, see the effect on each card and withdraw access. Name or photo edits reach active, authorized views immediately. A previous refusal sends the customer to the desk. A manager can come to the same scanner or kiosk and resolve the check there.
 
-Design dedicated lanes for **250 ms p95 to a recorded admission**, subject to physical qualification. Existing phones and the ACR1555U put a secure-card trial at **USD 8** in blank media. The two-bench equipment basket for all five profiles totals **USD 267**, including those blanks. No custom factory build is required for the everyday path.
+[View all 18 customer and staff screens](consent/screens.pdf) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Account](consent/sharing.png) · [Operator](consent/operator.png) · [Manager at the device](consent/mchoice.png)
+
+**Two active NFC families.** Keep Basic for low-risk uses. Use publicly sold NTAG 424 DNA media for TrueTags. A normal tap uses one eligible benefit. A member can bring a guest in one confirmed transaction. Aim for a **250 ms p95 recorded admission** on qualified lanes. This is a target.
+
+The profile trial needs **USD 0** of incremental hardware on existing devices. Ten TrueTag blanks cost **USD 8**, or **USD 11** with ten Basic tags. The optional two-reader basket totals **USD 79** before delivery and tax. [Java Card, DESFire EV3 and combined cards are on hold](hardware-hold.md). Their technical studies remain available separately.
 
 ## Technical specification by chapter
 
 | Section | Chapters |
 | --- | --- |
 | 01 · Direction | [Architecture summary](overview.md) · [Five card diagrams](card-layers.md) · [Physical designs](card-art.md) · [E3 and the symbol studies](nfc-symbols.md) · [Public purchasing baseline](public-supply.md) · [30 decisions](decisions.md) · [Production architecture](architecture.md) · [Existing system and ten traces](existing-system.md) |
-| 02 · Identity and entitlement | [Domain model](domain-model.md) · [Physical ID and bearer issue](physical-identity.md) · [One account, one profile](person-profile.md) · [Operator view and change history](operator-history.md) · [ID and passport checks](document-check.md) · [Identity and disclosure](identity.md) · [Profiles and TrueTags](credential-profiles.md) · [Signed offline tag data](offline-tags.md) · [Selection and four-organization example](credential-selection.md) |
-| 03 · Cards | [Platform evidence](silicon.md) · [Applet boundaries](applet-architecture.md) · [Java Card](java-card.md) · [Data formats and vectors](card-data-formats.md) · [DESFire](desfire.md) · [Dual cards](dual-card.md) |
+| 02 · Identity and entitlement | [Domain model](domain-model.md) · [Physical ID and bearer issue](physical-identity.md) · [One account, one profile](person-profile.md) · [Field catalog](profile-catalog.md) · [Customer consent](customer-consent.md) · [Desk options](staff-exceptions.md) · [On-device manager](on-device-manager.md) · [Consent protocol](consent-protocol.md) · [Operator view and change history](operator-history.md) · [ID and passport checks](document-check.md) · [Identity and disclosure](identity.md) · [Profiles and TrueTags](credential-profiles.md) · [Signed offline tag data](offline-tags.md) · [Selection and four-organization example](credential-selection.md) |
+| 03 · Deferred card research | [Why these are on hold](hardware-hold.md) · [Platform evidence](silicon.md) · [Applet boundaries](applet-architecture.md) · [Java Card](java-card.md) · [Data formats and vectors](card-data-formats.md) · [DESFire](desfire.md) · [Dual cards](dual-card.md) |
 | 04 · Readers and issuance | [Automatic discovery](reader-architecture.md) · [iOS](ios.md) · [Android](android.md) · [Desktop and ACR1555U](desktop.md) · [Embedded readers](embedded-readers.md) · [Enrollment and lifecycle](enrollment.md) |
 | 05 · Offline services | [Authority and capability matrix](offline-architecture.md) · [Events](events.md) · [Membership and guest entry](party-admission.md) · [Fast venue entry](venue-speed.md) · [Access control](access-control.md) · [Transit](transit.md) |
 | 06 · Money | [Prepaid accounts and purse](stored-value.md) · [Linked payments and issuing](payments.md) · [Regulatory decisions](compliance.md) |
