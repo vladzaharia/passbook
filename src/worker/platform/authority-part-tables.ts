@@ -74,6 +74,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'magic_links',
   'oidc_flows',
   'org_invitation_setups',
+  'people',
   'platform_invitation_setups',
   'platform_invitations',
   'platform_role_grants',

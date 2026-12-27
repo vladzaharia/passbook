@@ -139,13 +139,6 @@ export function insertUserStmt(
   );
 }
 
-export async function insertUser(
-  db: Db,
-  user: { id: string; name: string | null; email: string; now: number },
-): Promise<void> {
-  await insertUserStmt(db, user).run();
-}
-
 export type EmailVia = 'magic_link' | 'oidc' | 'admin';
 
 /** Adds the email unless any user already has it. Returns the owning user id. */
