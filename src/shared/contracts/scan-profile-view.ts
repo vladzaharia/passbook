@@ -25,6 +25,7 @@ export type StaffOutput = z.infer<typeof StaffOutputSchema>;
 export const ViewProfileSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('open') }),
   z.strictObject({ operation: z.literal('refresh'), receiptId: IdSchema }),
+  z.strictObject({ operation: z.literal('history'), receiptId: IdSchema }),
 ]);
 export type ViewProfile = z.infer<typeof ViewProfileSchema>;
 export const StaffProfileViewSchema = z.discriminatedUnion('step', [
@@ -34,6 +35,13 @@ export const StaffProfileViewSchema = z.discriminatedUnion('step', [
     expiresAt: TimestampSchema,
     use: z.enum(['once', 'ongoing']),
     outputs: z.array(StaffOutputSchema).min(1).max(9),
+    nameChanged: z.literal(true).optional(),
+    earlierPortraits: z.array(IdSchema).min(1).max(3).optional(),
+  }),
+  z.strictObject({
+    step: z.literal('history'),
+    receiptId: IdSchema,
+    previousName: FullNameSchema,
   }),
   z.strictObject({ step: z.literal('viewed') }),
   z.strictObject({ step: z.literal('unchanged') }),

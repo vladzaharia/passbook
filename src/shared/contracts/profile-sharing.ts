@@ -66,7 +66,12 @@ const terms = {
     })
     .optional(),
   necessity: PlainLineSchema(240).optional(),
-  history: z.enum(['none', 'permitted_portraits']),
+  history: z.enum([
+    'none',
+    'permitted_names',
+    'permitted_portraits',
+    'permitted_names_and_portraits',
+  ]),
   retention: PlainLineSchema(240),
   updates: z.enum(['reauthorize', 'follow_updates']),
   alternative: PlainLineSchema(240).optional(),
@@ -125,7 +130,19 @@ export const ProfileSharingPolicySchema = z
     )
       issue('Email requires a separate purpose.', 'outputs');
     if (
-      policy.history === 'permitted_portraits' &&
+      policy.history !== 'none' &&
+      (policy.use !== 'ongoing' || policy.updates !== 'follow_updates')
+    )
+      issue('History requires ongoing sharing with updates.', 'history');
+    if (
+      (policy.history === 'permitted_names' ||
+        policy.history === 'permitted_names_and_portraits') &&
+      !policy.outputs.some((value) => value === 'full_name')
+    )
+      issue('Name history requires full name output.', 'history');
+    if (
+      (policy.history === 'permitted_portraits' ||
+        policy.history === 'permitted_names_and_portraits') &&
       !policy.outputs.some((value) => value === 'portrait')
     )
       issue('Portrait history requires portrait output.', 'history');

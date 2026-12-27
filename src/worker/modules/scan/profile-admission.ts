@@ -176,10 +176,11 @@ export async function authorizeProfileAdmission(
   };
   req.onWinTables = [
     'profile_review_attempts',
+    'profile_observations',
     ...(reserved ? [reserved.table] : []),
     ...(once ? ['profile_requests'] : []),
   ];
-  req.onWin = (g, _scanId, won) => {
+  req.onWin = (g, scanId, won) => {
     if (reserved) reserved.consume(g, ctx.clock.now(), won);
     g.update('profile_review_attempts', {
       where: { id: attempt.id, pass_id: row.passId, state: 'ready' },
@@ -189,6 +190,12 @@ export async function authorizeProfileAdmission(
     g.assert('lineage', [exists('profile_review_attempts', { id: attempt.id, state: 'used' })], {
       when: won,
     });
+    g.insertSelect(
+      'profile_observations',
+      ['pass_id', 'scan_id', 'view_id', 'created_at'],
+      [row.passId, scanId, receipt.viewId, ctx.clock.now()],
+      { when: won },
+    );
     if (once) {
       g.update('profile_requests', {
         where: {

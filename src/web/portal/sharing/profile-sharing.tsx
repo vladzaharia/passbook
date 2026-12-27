@@ -229,6 +229,20 @@ export function Sharing({
             <dd>{notice.policy.updates === 'reauthorize' ? 'Ask again' : 'Follow updates'}</dd>
             <dt className="text-fg-muted">Retention</dt>
             <dd>{notice.policy.retention}</dd>
+            {notice.policy.history !== 'none' ? (
+              <>
+                <dt>Earlier visits</dt>
+                <dd>
+                  {
+                    {
+                      permitted_names: 'Previous name',
+                      permitted_portraits: 'Earlier photos',
+                      permitted_names_and_portraits: 'Previous name and earlier photos',
+                    }[notice.policy.history]
+                  }
+                </dd>
+              </>
+            ) : null}
             {notice.policy.alternative ? (
               <>
                 <dt className="text-fg-muted">Alternative</dt>

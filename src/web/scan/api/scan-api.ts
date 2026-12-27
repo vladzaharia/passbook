@@ -52,6 +52,7 @@ import { helpCalls } from './scan-api-help.ts';
 import { identifyCalls } from './scan-api-identify.ts';
 import { personCalls } from './scan-api-person.ts';
 import { presentationCalls } from './scan-api-presentations.ts';
+import { profileCalls } from './scan-api-profile.ts';
 import { pushCalls } from './scan-api-push.ts';
 import { rollCallCalls } from './scan-api-roll-call.ts';
 import { askStepUp } from './scan-api-step-up.ts';
@@ -276,6 +277,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...badgeCalls(request),
     ...pushCalls(request),
     ...presentationCalls(request),
+    ...profileCalls(request),
     ...rollCallCalls(request),
     ...acceptedCalls(request),
     ...typeCalls(request),
