@@ -18,7 +18,7 @@ export function earlierVisits(
     AND s.state='done' AND s.outcome='ok' AND s.undone_by IS NULL AND s.action_kind='check_in'
   JOIN profile_access_events e ON e.id=o.view_id AND e.org_id=o.org_id AND e.mode=o.mode AND e.pass_id=o.pass_id
   JOIN profile_viewer_receipts v ON v.id=e.viewer_receipt AND v.outcome='matched'
-  WHERE o.org_id=? AND o.mode=? AND o.pass_id=? AND o.created_at>=?
+  WHERE o.org_id=? AND o.mode=? AND o.pass_id=? AND o.created_at>?
     AND v.session_id=? AND e.request_id=? AND e.decision_id=?
     AND v.recovery_epoch=? AND v.user_access_revision=? AND v.check_revision=?
   ORDER BY o.created_at DESC,o.rowid DESC LIMIT 8`,

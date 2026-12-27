@@ -18,8 +18,11 @@ const terms = {
   outputs: ['full_name', 'portrait'],
   retention: 'Through expiry',
 };
-async function setup(history: string = terms.history) {
-  const f = await fixture(true, true, { ...terms, history });
+async function setup(
+  history: string = terms.history,
+  durationSeconds = sharingPolicyFixture.durationSeconds,
+) {
+  const f = await fixture(true, true, { ...terms, history, durationSeconds });
   const edit = () =>
     run(
       f.db,
@@ -92,7 +95,28 @@ describe('private visit history', () => {
     }
     expect(await f.count()).toEqual({ n: 0 });
   });
-  it('expires the visit baseline and its dependent history without touching the current approval', async () => {
+  it.each([29, 30, 31])(
+    'limits staff comparisons at day %i independently of receipt retention',
+    async (days) => {
+      const f = await setup(terms.history, 60 * 86_400);
+      expect((await f.outcome()).status).toBe(200);
+      expect((await f.act()).status).toBe(200);
+      await f.edit();
+      f.kit.clock.advance(days * 86_400_000);
+      const { view, history } = await f.open();
+      expect(view.outputs).toContainEqual({ output: 'portrait', version: 'sample-2' });
+      if (days < 30) {
+        expect(view).toMatchObject({ nameChanged: true, earlierPortraits: ['sample-1'] });
+        expect(await (await history()).json()).toMatchObject({ step: 'history' });
+      } else {
+        expect(view).not.toHaveProperty('nameChanged');
+        expect(view).not.toHaveProperty('earlierPortraits');
+        expect(await (await history()).json()).toEqual({ step: 'desk' });
+      }
+      expect(await f.count()).toEqual({ n: 1 });
+    },
+  );
+  it('purges the retained visit receipt and its dependent history without touching the current approval', async () => {
     const f = await setup();
     expect((await f.outcome()).status).toBe(200);
     expect((await f.act()).status).toBe(200);
