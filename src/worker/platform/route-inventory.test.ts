@@ -203,6 +203,8 @@ const SCANNER = [
   'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
   // Scanner guard and per-visit authority at the service boundary.
+  'GET /api/v1/scan/parties/included',
+  'POST /api/v1/scan/parties/included/visit',
   'POST /api/v1/scan/parties',
   'POST /api/v1/scan/parties/review',
   'POST /api/v1/scan/presentations',

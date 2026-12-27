@@ -9292,5 +9292,29 @@
       "invitationId": "0193a1b2-7c00-7000-8000-0000000000e1",
       "actionId": "check_in"
     }
+  },
+  "scan.getScanPartiesIncluded": {
+    "response": [
+      {
+        "unitId": "0193a1b2-7c00-7000-8000-000000000062",
+        "visitId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "number": 1,
+        "inside": true,
+        "canReturn": false
+      }
+    ]
+  },
+  "scan.postScanPartiesIncludedVisit": {
+    "request": {
+      "unitId": "0193a1b2-7c00-7000-8000-000000000062",
+      "visitId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "direction": "out",
+      "confirmed": true,
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "receiptId": "0193a1b2-7c00-7000-8000-000000000091",
+      "replay": false
+    }
   }
 }

@@ -4843,6 +4843,18 @@
     "sdk": false,
     "reason": "Requires an authorized operator session."
   },
+  "scan.getScanPartiesIncluded": {
+    "resource": "scan.parties",
+    "method": "listIncludedGuests",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPartiesIncludedVisit": {
+    "resource": "scan.parties",
+    "method": "moveIncludedGuest",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
   "scan.postScanParties": {
     "resource": "scan.parties",
     "method": "commitAdmission",

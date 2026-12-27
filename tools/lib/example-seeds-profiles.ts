@@ -75,6 +75,17 @@ const conditions = [
   { recipient, audience, alternative, fields: ['Full name'], askAt: 'when_added' },
 ];
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'scan.getScanPartiesIncluded response': [
+    { unitId: IDS.visitor, visitId: IDS.event, number: 1, inside: true, canReturn: false },
+  ],
+  'scan.postScanPartiesIncludedVisit request': {
+    unitId: IDS.visitor,
+    visitId: IDS.event,
+    direction: 'out',
+    confirmed: true,
+    idempotencyKey,
+  },
+  'scan.postScanPartiesIncludedVisit response': { receiptId: IDS.session, replay: false },
   'me.postMeProfilePassesSeatPreview response': { conditions },
   'me.getMeProfilePassesByIdCards response': { conditions },
   'scan.postScanKioskStaffProfileDeskOpen request': {

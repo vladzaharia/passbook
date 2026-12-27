@@ -10662,6 +10662,10 @@
   "scan get /me/access": [
     "UNAUTHENTICATED"
   ],
+  "scan get /parties/included": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /passes/{passId}/assets/member.png": [
     "ASSET_NOT_FOUND",
     "DEVICE_REQUIRED",
@@ -12399,6 +12403,18 @@
     "VALIDATION",
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "scan post /parties/included/visit": [
+    "ADMISSION_CHANGED",
+    "FORBIDDEN",
+    "INVALID_API_KEY",
+    "PROFILE_REVIEW_REQUIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_KEY_REUSED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_TOO_MANY_OVERRIDES"
   ],
   "scan post /parties/review": [
     "ACTOR_CHANGED",

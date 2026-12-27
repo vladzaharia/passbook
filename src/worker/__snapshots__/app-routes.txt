@@ -3056,6 +3056,8 @@ ALL /api/v1/scan/unit-allocations
 ALL /api/v1/scan/unit-allocations/close
 ALL /api/v1/scan/parties
 ALL /api/v1/scan/parties/review
+ALL /api/v1/scan/parties/included
+ALL /api/v1/scan/parties/included/visit
 ALL /api/v1/scan/profile-checks
 ALL /api/v1/scan/profile-desk/*
 ALL /api/v1/scan/profile-checks/:id/customer
@@ -3465,6 +3467,11 @@ POST /api/v1/scan/unit-allocations
 POST /api/v1/scan/unit-allocations/close
 POST /api/v1/scan/unit-allocations/close
 POST /api/v1/scan/unit-allocations/close
+GET /api/v1/scan/parties/included
+GET /api/v1/scan/parties/included
+POST /api/v1/scan/parties/included/visit
+POST /api/v1/scan/parties/included/visit
+POST /api/v1/scan/parties/included/visit
 POST /api/v1/scan/parties/review
 POST /api/v1/scan/parties/review
 POST /api/v1/scan/parties/review

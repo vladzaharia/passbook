@@ -310617,6 +310617,252 @@
         ]
       }
     },
+    "/api/v1/scan/parties/included": {
+      "get": {
+        "summary": "Read included guest visits for an admitted member",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "passId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "unitId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "visitId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "number": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "enum": [
+                              1
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              2
+                            ]
+                          }
+                        ]
+                      },
+                      "inside": {
+                        "type": "boolean"
+                      },
+                      "canReturn": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "unitId",
+                      "visitId",
+                      "number",
+                      "inside",
+                      "canReturn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 2
+                },
+                "example": [
+                  {
+                    "unitId": "0193a1b2-7c00-7000-8000-000000000062",
+                    "visitId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "number": 1,
+                    "inside": true,
+                    "canReturn": false
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPartiesIncluded",
+        "x-sdk": {
+          "resource": "scan.parties",
+          "method": "listIncludedGuests",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/parties/included/visit": {
+      "post": {
+        "summary": "Confirm one included guest departure or return",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "unitId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "visitId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "out",
+                      "in"
+                    ]
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                  }
+                },
+                "required": [
+                  "unitId",
+                  "visitId",
+                  "direction",
+                  "confirmed",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "unitId": "0193a1b2-7c00-7000-8000-000000000062",
+                "visitId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                "direction": "out",
+                "confirmed": true,
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "receiptId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "replay": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "receiptId",
+                    "replay"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "receiptId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "replay": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanPartiesIncludedVisit",
+        "x-sdk": {
+          "resource": "scan.parties",
+          "method": "moveIncludedGuest",
+          "sdk": false,
+          "reason": "Requires an authorized operator session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ADMISSION_CHANGED",
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "PROFILE_REVIEW_REQUIRED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_KEY_REUSED",
+          "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_OVERRIDES",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/parties/review": {
       "post": {
         "summary": "Review an approved party",
