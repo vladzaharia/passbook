@@ -1,0 +1,227 @@
+import { useEffect, useState } from 'react';
+import type { z } from 'zod';
+import {
+  type AdmissionPreview,
+  GuestCodeSchema,
+  GuestInvitationSchema,
+  GuestOptionsSchema,
+  GuestResultSchema,
+  type PartyOptionsSchema,
+} from '@/shared/contracts/scan-parties.ts';
+import { api } from '../../lib/api.ts';
+import { Button, CopyButton, FormField, Input, ListRow, ListRows, toast } from '../../ui/index.ts';
+
+type Choice = z.infer<typeof PartyOptionsSchema>[number];
+type Invite = z.infer<typeof GuestInvitationSchema>;
+type Ticket = z.infer<typeof GuestOptionsSchema>[number];
+interface Props {
+  userId: string;
+  signal: AbortSignal;
+  busy: boolean;
+  onReview: (selection: AdmissionPreview, title: string) => Promise<void>;
+  onClose: () => void;
+}
+
+export function GuestTicket({ userId, signal, busy, onReview, onClose }: Props) {
+  const [code, setCode] = useState('');
+  const [tickets, setTickets] = useState<Ticket[]>();
+  const [loading, setLoading] = useState(false);
+  async function lookup() {
+    if (loading || busy) return;
+    setLoading(true);
+    try {
+      const list = await api.post(
+        '/api/v1/me/admission-preselections/guest-options',
+        GuestOptionsSchema,
+        { code: code.trim() },
+        { signal, headers: { 'x-passbook-account': userId } },
+      );
+      if (!signal.aborted) setTickets(list);
+    } catch (error) {
+      if (!signal.aborted) toast.error(error, 'Check the invitation code.');
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }
+  return (
+    <div className="grid min-w-0 gap-3">
+      {tickets ? (
+        <ListRows label="Your tickets">
+          {tickets.length === 0 ? (
+            <span>No available tickets</span>
+          ) : (
+            tickets.map((ticket) => (
+              <ListRow
+                key={ticket.passId}
+                title={ticket.title}
+                meta={`${ticket.event} · ${ticket.device}`}
+                trailing={
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    onClick={() =>
+                      void onReview(
+                        {
+                          role: 'guest',
+                          code: code.trim(),
+                          expectedUserId: userId,
+                          passId: ticket.passId,
+                          scopeId: ticket.scopeId,
+                          scannerId: ticket.scannerId,
+                          sessionId: ticket.sessionId,
+                          operationKey: ticket.operationKey,
+                        },
+                        ticket.title,
+                      )
+                    }
+                  >
+                    Review ticket
+                  </Button>
+                }
+              />
+            ))
+          )}
+        </ListRows>
+      ) : (
+        <FormField label="Guest invitation code">
+          {(props) => (
+            <Input
+              {...props}
+              value={code}
+              autoComplete="off"
+              maxLength={43}
+              spellCheck={false}
+              disabled={loading}
+              onChange={(e) => setCode(e.currentTarget.value)}
+            />
+          )}
+        </FormField>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" disabled={busy || loading} onClick={onClose}>
+          Back
+        </Button>
+        {!tickets ? (
+          <Button
+            size="sm"
+            disabled={loading || !GuestCodeSchema.safeParse({ code: code.trim() }).success}
+            onClick={() => void lookup()}
+          >
+            Find tickets
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function InviteTicket({
+  choice,
+  userId,
+  signal,
+  busy,
+  onReview,
+  onClose,
+}: Props & { choice: Choice }) {
+  const [invite, setInvite] = useState<Invite>();
+  const [guestId, setGuestId] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const headers = { 'x-passbook-account': userId };
+  const base = {
+    passId: choice.passId,
+    scopeId: choice.scopeId,
+    sessionId: choice.sessionId,
+    scannerId: choice.scannerId,
+    operationKey: choice.operationKey,
+    expectedUserId: userId,
+  };
+  useEffect(() => {
+    if (!invite) return;
+    const timer = setTimeout(
+      () => {
+        setExpired(true);
+        setInvite(undefined);
+        setGuestId(undefined);
+      },
+      Math.max(0, invite.expiresAt - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [invite]);
+  async function check() {
+    if (checking || expired) return;
+    setChecking(true);
+    try {
+      if (!invite) {
+        const result = await api.post(
+          '/api/v1/me/admission-preselections/invite',
+          GuestInvitationSchema,
+          base,
+          { headers, signal },
+        );
+        if (!signal.aborted) setInvite(result);
+      } else {
+        const state = await api.post(
+          '/api/v1/me/admission-preselections/invite-status',
+          GuestResultSchema,
+          { id: invite.id },
+          { headers, signal },
+        );
+        if (!signal.aborted && state.status === 'approved') {
+          setInvite({ ...invite, expiresAt: state.expiresAt });
+          setGuestId(state.approvalId);
+        }
+      }
+    } catch (error) {
+      if (!signal.aborted) toast.error(error, 'Start a new guest invitation.');
+    } finally {
+      if (!signal.aborted) setChecking(false);
+    }
+  }
+  return (
+    <div className="grid min-w-0 gap-3">
+      <ListRows label="Ticket invitation">
+        <ListRow title={choice.title} meta={`${choice.event} · ${choice.device}`} />
+        {invite && !guestId ? (
+          <ListRow
+            title="Guest invitation code"
+            trailing={<CopyButton label="Copy invitation code" value={invite.code} />}
+          />
+        ) : null}
+      </ListRows>
+      {invite && !guestId ? <code className="break-all text-sm">{invite.code}</code> : null}
+      {guestId ? (
+        <span role="status">Ticket approved</span>
+      ) : invite ? (
+        <span role="status">Waiting for approval</span>
+      ) : null}
+      {expired ? <span role="status">Invitation expired</span> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" disabled={busy || checking} onClick={onClose}>
+          Back
+        </Button>
+        {guestId ? (
+          [0, 1].map((included) => (
+            <Button
+              key={included}
+              size="sm"
+              disabled={busy}
+              onClick={() =>
+                void onReview(
+                  { ...base, role: 'member', guestApprovals: [guestId], included },
+                  choice.title,
+                )
+              }
+            >
+              {included ? 'Ticket + 1 included' : 'Ticket only'}
+            </Button>
+          ))
+        ) : expired ? null : (
+          <Button size="sm" disabled={checking} onClick={() => void check()}>
+            {invite ? 'Check approval' : 'Create invitation'}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

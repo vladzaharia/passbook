@@ -53,6 +53,7 @@ const TABLES = {
   ],
   'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
   'org_mode.profile.desk_handoff': ['profile_desk_proofs'],
+  'org_mode.profile.party_invite': ['admission_guest_invites'],
   'org_mode.profile.party': ['admission_preselections'],
   'org_mode.profile.party_revoke': ['admission_preselections'],
   'org_mode.profile.reset_decision': [
@@ -99,7 +100,11 @@ export function assertProfileGrant(
     input.tables.some((table) => !tables.includes(table))
   )
     throw denied();
-  if (tables.includes('admission_preselections') !== !!p.admission) throw denied();
+  if (
+    (tables.includes('admission_preselections') || tables.includes('admission_guest_invites')) !==
+    !!p.admission
+  )
+    throw denied();
   if (
     p.admission &&
     (p.mode !== 'test' ||

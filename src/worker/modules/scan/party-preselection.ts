@@ -7,13 +7,14 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { guestProof } from './repo-party-invites.ts';
 import { partyOptions } from './repo-party-options.ts';
 import {
   consentedGuests,
-  preselectionTarget,
   revokePreselection,
   savePreselection,
 } from './repo-party-preselection.ts';
+import { preselectionTarget } from './repo-party-target.ts';
 
 const invalid = () => new ConflictError('Choose the current entry again.', 'ADMISSION_CHANGED');
 
@@ -22,6 +23,13 @@ async function plan(ctx: ServiceContext, session: SessionAuth, input: AdmissionP
   const now = ctx.clock.now();
   const target = await preselectionTarget(ctx.env.DB, session, input, now);
   if (!target) throw invalid();
+  const invite =
+    input.role === 'guest'
+      ? await guestProof(ctx.env.DB, input, await sha256Hex(input.code), now)
+      : null;
+  if (input.role === 'guest' && !invite) throw invalid();
+  if (input.role === 'member' && input.guestApprovals.length && !target.allowanceId)
+    throw invalid();
   const included = input.role === 'member' ? input.included : 0;
   const guests = input.role === 'member' ? input.guestApprovals : [];
   if (new Set(guests).size !== guests.length) throw invalid();
@@ -40,6 +48,7 @@ async function plan(ctx: ServiceContext, session: SessionAuth, input: AdmissionP
   const digest = await sha256Hex(JSON.stringify(['party-v1', input, target, participants]));
   return {
     target,
+    invite,
     participants,
     view: {
       event: target.event,
@@ -66,12 +75,13 @@ export async function confirmAdmission(
   session: SessionAuth,
   input: z.infer<typeof AdmissionConfirmationSchema>,
 ) {
-  const { target, view, participants } = await plan(ctx, session, input.selection);
+  const { target, view, participants, invite } = await plan(ctx, session, input.selection);
   if (view.digest !== input.digest) throw invalid();
   const now = ctx.clock.now();
   const expiresAt = Math.min(
     now + 60_000,
     target.closesAt,
+    invite?.expiresAt ?? Infinity,
     ...participants.map((p) => p.expiresAt),
   );
   if (expiresAt <= now) throw invalid();
@@ -80,6 +90,7 @@ export async function confirmAdmission(
     id,
     expiresAt,
     digest: view.digest,
+    invite,
   });
   return { id, expiresAt };
 }

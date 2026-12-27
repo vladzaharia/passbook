@@ -2,103 +2,12 @@ import type { AdmissionPreview } from '../../../shared/contracts/scan-parties.ts
 import type { SessionAuth } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
-import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
-
-interface Target {
-  orgId: string;
-  event: string;
-  device: string;
-  relationshipId: string;
-  relationshipGeneration: number;
-  ownerGeneration: number;
-  credentialGeneration: number;
-  lifecycleGeneration: number;
-  profileRevision: number;
-  recoveryEpoch: number;
-  userAccessRevision: number;
-  scannerGeneration: number;
-  sessionGeneration: number;
-  eventGeneration: number;
-  allowanceId: string | null;
-  allowanceRevision: number | null;
-  remaining: number;
-  visitLimit: number;
-  places: number;
-  arrivals: number;
-  closesAt: number;
-}
-
-const targetScope = `FROM admission_scopes a
-  JOIN scan_events e ON e.id=a.id AND e.org_id=a.org_id AND e.mode=a.mode AND e.archived_at IS NULL
-  JOIN scanners s ON s.org_id=a.org_id AND s.mode=a.mode AND s.device_role='scan'
-    AND s.revoked_at IS NULL AND s.expires_at>?
-  JOIN scanning_devices sd ON sd.scanner_id=s.id
-  JOIN scanning_sessions ss ON ss.id=sd.session_id AND ss.org_id=a.org_id AND ss.mode=a.mode AND ss.status='active'
-  JOIN scan_event_templates t ON t.event_id=e.id
-  JOIN passes p ON p.org_id=a.org_id AND p.mode=a.mode AND p.template_id=t.template_id
-    AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.status='active' AND p.profile_required=0
-    AND p.test_data_quarantined=0
-  JOIN profile_relationships r ON r.org_id=p.org_id AND r.mode=p.mode AND r.pass_id=p.id
-    AND r.owner_generation=p.owner_generation AND r.ended_at IS NULL
-  JOIN subject_links link ON link.id=r.subject_link_id AND link.subject_id=r.subject_id AND link.ended_at IS NULL
-  JOIN credential_subjects subject ON subject.id=link.subject_id AND subject.status='active'
-  JOIN test_people person ON person.id=link.test_person_id AND person.status='active'
-  JOIN users u ON u.id=person.user_id AND u.status='active'
-  JOIN admission_capacity places ON places.scope_id=a.id AND places.dimension='places'
-  JOIN admission_capacity arrivals ON arrivals.scope_id=a.id AND arrivals.dimension='arrivals'
-  LEFT JOIN membership_admission_rules rule ON rule.scope_id=a.id AND rule.sponsor_pass_id=p.id
-  LEFT JOIN membership_allowances allowance ON allowance.rule_id=rule.id AND allowance.from_ms<=? AND allowance.until_ms>?
-  WHERE a.id=? AND a.mode='test' AND a.opens_at<=? AND a.closes_at>? AND s.id=? AND ss.id=? AND p.id=? AND u.id=?
-    AND json_extract(ss.accepts,'$.eventId')=a.id
-    AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.scope_id=a.id AND existing.pass_id=p.id)
-    AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
-    AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1`;
-
-const grantScope = targetScope
-  .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
-  .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
-  .replace("a.mode='test'", 'a.mode={mode}')
-  .replace(/\ba\b/g, 'scopeRow');
-
-function targetParams(input: AdmissionPreview, now: number) {
-  return [
-    now,
-    now,
-    now,
-    input.scopeId,
-    now,
-    now,
-    input.scannerId,
-    input.sessionId,
-    input.passId,
-    input.expectedUserId,
-  ];
-}
-
-export async function preselectionTarget(
-  db: D1Database,
-  session: SessionAuth,
-  input: AdmissionPreview,
-  now: number,
-) {
-  const guard = personalSessionGuard(session, now, true);
-  return first<Target>(
-    db,
-    `SELECT a.org_id AS orgId,e.name AS event,s.name AS device,
-    r.id AS relationshipId,r.relationship_generation AS relationshipGeneration,
-    p.owner_generation AS ownerGeneration,p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,
-    person.profile_revision AS profileRevision,person.recovery_epoch AS recoveryEpoch,u.access_revision AS userAccessRevision,
-    s.config_epoch AS scannerGeneration,ss.config_epoch AS sessionGeneration,e.config_epoch AS eventGeneration,
-    allowance.id AS allowanceId,allowance.revision AS allowanceRevision,
-    COALESCE(allowance.issued-allowance.used-allowance.delegated,0) AS remaining,rule.visit_guest_max AS visitLimit,
-    places.maximum-places.committed-places.delegated AS places,arrivals.maximum-arrivals.committed-arrivals.delegated AS arrivals,
-    a.closes_at AS closesAt ${targetScope} AND ${guard.sql}`,
-    [...targetParams(input, now), ...guard.params],
-  );
-}
+import { type GuestProof, guestChecks } from './repo-party-invites.ts';
+import { participantChecks, type Target } from './repo-party-target.ts';
 
 export async function consentedGuests(
   db: D1Database,
@@ -111,12 +20,14 @@ export async function consentedGuests(
   return all<{ id: string; expiresAt: number; passId: string }>(
     db,
     `SELECT x.id,x.expires_at AS expiresAt,x.pass_id AS passId
-    FROM admission_preselections x JOIN ticket_reservations ticket ON ticket.scope_id=x.scope_id AND ticket.pass_id=x.pass_id
+    FROM admission_preselections x JOIN admission_guest_invites invite ON invite.id=x.invite_id AND invite.pass_id=?
+      JOIN ticket_reservations ticket ON ticket.scope_id=x.scope_id AND ticket.pass_id=x.pass_id
       AND ticket.state='held' AND (ticket.expires_at IS NULL OR ticket.expires_at>?)
     WHERE x.org_id=? AND x.mode='test' AND x.scope_id=? AND x.scanner_id=? AND x.session_id=?
       AND x.operation_key=? AND x.role='guest' AND x.pass_id<>? AND x.revoked_at IS NULL AND x.consumed_by IS NULL
       AND x.expires_at>? AND x.id IN (SELECT value FROM json_each(?)) ORDER BY x.id`,
     [
+      input.passId,
       now,
       target.orgId,
       input.scopeId,
@@ -136,10 +47,9 @@ export async function savePreselection(
   input: AdmissionPreview,
   target: Target,
   guests: { id: string }[],
-  approval: { id: string; expiresAt: number; digest: string },
+  approval: { id: string; expiresAt: number; digest: string; invite: GuestProof | null },
 ) {
   const now = ctx.clock.now();
-  const auth = personalSessionGuard(session, now, true);
   const included = input.role === 'member' ? input.included : 0;
   const g = grant(ctx, {
     purpose: 'org_mode.profile.party',
@@ -160,32 +70,8 @@ export async function savePreselection(
       },
     },
     checks: [
-      rawCheck('actor', auth.sql, auth.params),
-      tenantCheck(
-        'lineage',
-        `EXISTS (SELECT 1 ${grantScope}
-        AND scopeRow.org_id={org} AND scopeRow.mode={mode} AND r.id=? AND r.relationship_generation=?
-        AND p.owner_generation=? AND p.credential_generation=? AND p.lifecycle_generation=?
-        AND person.profile_revision=? AND person.recovery_epoch=? AND u.access_revision=?
-        AND s.config_epoch=? AND ss.config_epoch=? AND e.config_epoch=?
-        AND allowance.id IS ? AND allowance.revision IS ?)`,
-        [
-          ...targetParams(input, now),
-          target.relationshipId,
-          target.relationshipGeneration,
-          target.ownerGeneration,
-          target.credentialGeneration,
-          target.lifecycleGeneration,
-          target.profileRevision,
-          target.recoveryEpoch,
-          target.userAccessRevision,
-          target.scannerGeneration,
-          target.sessionGeneration,
-          target.eventGeneration,
-          target.allowanceId,
-          target.allowanceRevision,
-        ],
-      ),
+      ...participantChecks(session, input, target, now),
+      ...guestChecks(input, approval.invite, guests, now),
     ],
   });
   g.insertSelect(
@@ -210,6 +96,7 @@ export async function savePreselection(
       'session_generation',
       'event_generation',
       'operation_key',
+      'invite_id',
       'guest_approvals',
       'role',
       'included_count',
@@ -239,6 +126,7 @@ export async function savePreselection(
       target.sessionGeneration,
       target.eventGeneration,
       input.operationKey,
+      approval.invite?.id ?? null,
       JSON.stringify(guests.map((g) => g.id)),
       input.role,
       included,

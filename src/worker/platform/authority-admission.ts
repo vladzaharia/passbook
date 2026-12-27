@@ -24,7 +24,8 @@ export function bindPreselection(
   verb: string | null,
 ) {
   if (
-    table !== 'admission_preselections' ||
+    (table !== 'admission_preselections' && table !== 'admission_guest_invites') ||
+    (table === 'admission_guest_invites' && !!verb) ||
     !p.admission ||
     named.id !== p.admission.approvalId ||
     named.pass_id !== p.passId ||

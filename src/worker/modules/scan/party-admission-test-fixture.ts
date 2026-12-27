@@ -4,6 +4,7 @@ import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
 import { occurrence } from './admission-units-test-fixture.ts';
+import { guestTicketOptions, invitationStatus, inviteGuest } from './party-invites.ts';
 import { confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { partyOptions } from './repo-party-options.ts';
 import { key } from './test-kit.ts';
@@ -100,7 +101,23 @@ export async function partyFixture() {
       [reservation, kit.org.id, event.id, paid.id, ctx.ids.id()],
     );
     const { scopeId, scannerId, sessionId, operationKey } = selection;
+    const invitation = await inviteGuest(ctx, member.principal, {
+      scopeId,
+      scannerId,
+      sessionId,
+      operationKey,
+      passId: ticket.id,
+      expectedUserId: user.id,
+    });
+    expect(await guestTicketOptions(ctx, member.principal, invitation.code)).toEqual([]);
+    expect(await guestTicketOptions(ctx, guest.principal, invitation.code)).toMatchObject([
+      { passId: paid.id, scopeId, scannerId, sessionId, operationKey },
+    ]);
+    expect(await invitationStatus(ctx, member.principal, invitation.id)).toEqual({
+      status: 'waiting',
+    });
     const guestSelection = {
+      code: invitation.code,
       role: 'guest' as const,
       scopeId,
       scannerId,
@@ -114,13 +131,28 @@ export async function partyFixture() {
       selection: guestSelection,
       digest: guestPreview.digest,
     });
+    expect(await guestTicketOptions(ctx, guest.principal, invitation.code)).toEqual([]);
+    expect(await invitationStatus(ctx, member.principal, invitation.id)).toEqual({
+      status: 'approved',
+      approvalId: guestApproval.id,
+      expiresAt: guestApproval.expiresAt,
+    });
     const mixedSelection = { ...selection, included: 1, guestApprovals: [guestApproval.id] };
     const result = await previewAdmission(ctx, member.principal, mixedSelection);
     const approval = await confirmAdmission(ctx, member.principal, {
       selection: mixedSelection,
       digest: result.digest,
     });
-    return { approval, guest, guestApproval, paid, reservation, result };
+    return {
+      approval,
+      guest,
+      guestApproval,
+      paid,
+      reservation,
+      result,
+      invitation,
+      guestSelection,
+    };
   };
   const confirm = () =>
     confirmAdmission(ctx, member.principal, { selection, digest: preview.digest });

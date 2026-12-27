@@ -2,6 +2,22 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { UuidV7Schema } from './scan-base.ts';
 
+const guestCode = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const GuestCodeSchema = z.strictObject({ code: guestCode });
+export const GuestInvitationSchema = z.strictObject({
+  id: IdSchema,
+  code: guestCode,
+  expiresAt: TimestampSchema,
+});
+export const GuestStatusSchema = z.strictObject({ id: IdSchema });
+export const GuestResultSchema = z.discriminatedUnion('status', [
+  z.strictObject({ status: z.literal('waiting') }),
+  z.strictObject({
+    status: z.literal('approved'),
+    approvalId: IdSchema,
+    expiresAt: TimestampSchema,
+  }),
+]);
 const partyFields = {
   scopeId: IdSchema,
   scannerId: IdSchema,
@@ -10,6 +26,22 @@ const partyFields = {
   operationKey: UuidV7Schema,
   expectedUserId: IdSchema,
 };
+export const GuestInviteSchema = z.strictObject(partyFields);
+export const GuestOptionsSchema = z
+  .array(
+    z.strictObject({
+      event: z.string(),
+      device: z.string(),
+      title: z.string(),
+      scopeId: IdSchema,
+      scannerId: IdSchema,
+      sessionId: IdSchema,
+      passId: IdSchema,
+      operationKey: UuidV7Schema,
+    }),
+  )
+  .max(30);
+export type GuestInvite = z.infer<typeof GuestInviteSchema>;
 export const AdmissionPreviewSchema = z.discriminatedUnion('role', [
   z
     .strictObject({
@@ -21,7 +53,7 @@ export const AdmissionPreviewSchema = z.discriminatedUnion('role', [
     .refine(
       (p) => p.included + p.guestApprovals.length >= 1 && p.included + p.guestApprovals.length <= 2,
     ),
-  z.strictObject({ ...partyFields, role: z.literal('guest') }),
+  z.strictObject({ ...partyFields, role: z.literal('guest'), code: guestCode }),
 ]);
 export type AdmissionPreview = z.infer<typeof AdmissionPreviewSchema>;
 

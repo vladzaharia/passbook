@@ -1,6 +1,7 @@
 import type { TableScope } from './authority-tables.ts';
 
 export const PROFILE_TABLES: Readonly<Record<string, TableScope>> = {
+  admission_guest_invites: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   admission_preselections: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   admission_parties: { org: 'org_id', mode: 'mode' },
   admission_party_lines: { org: 'org_id', mode: 'mode' },

@@ -68,6 +68,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_reset',
       'org_mode.scan.profile_desk_skip',
     ],
+    admission_guest_invites: ['org_mode.profile.party_invite'],
     admission_preselections: [
       'org_mode.profile.party',
       'org_mode.profile.party_revoke',
@@ -195,6 +196,7 @@ export const profileRestricted: RestrictedEntries = {
     admission_units: ['org_mode.scan.check_in'],
     admission_visits: ['org_mode.scan.check_in'],
     admission_unit_debits: ['org_mode.scan.check_in'],
+    admission_guest_invites: ['org_mode.profile.party_invite'],
     admission_preselections: ['org_mode.profile.party'],
     admission_parties: ['org_mode.scan.check_in'],
     admission_party_lines: ['org_mode.scan.check_in'],

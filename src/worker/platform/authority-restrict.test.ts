@@ -583,6 +583,7 @@ describe('the corpus: every table with a template column is covered', () => {
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',
     pass_assets: 'checked through its pass (an org-less child)',
+    admission_guest_invites: 'a verified member may invite one guest for an exact lane',
     admission_preselections: 'only an authenticated participant may approve party admission',
     passage_commands: 'one command from an authorized committed admission',
     passage_lanes: 'one named scanner installation',

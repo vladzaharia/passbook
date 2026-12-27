@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first } from '../../platform/db.ts';
 import { partyFixture } from './party-admission-test-fixture.ts';
-import { cancelAdmission, confirmAdmission } from './party-preselection.ts';
+import { invitationStatus } from './party-invites.ts';
+import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { key, startScanCredentialTransfer } from './test-kit.ts';
 
 describe('explicit party approval', () => {
@@ -77,7 +78,28 @@ describe('explicit party approval', () => {
 describe('a member, one included guest and a separate ticket', () => {
   it('spends only the three approved units and replays the entire result once', async () => {
     const f = await partyFixture();
-    const { approval, guestApproval, paid, reservation, result } = await f.mixed();
+    const {
+      approval,
+      guestApproval,
+      paid,
+      reservation,
+      result,
+      invitation,
+      guest,
+      guestSelection,
+    } = await f.mixed();
+    await expect(invitationStatus(f.ctx, guest.principal, invitation.id)).rejects.toMatchObject({
+      code: 'ADMISSION_CHANGED',
+    });
+    await expect(previewAdmission(f.ctx, guest.principal, guestSelection)).rejects.toMatchObject({
+      code: 'ADMISSION_CHANGED',
+    });
+    expect(
+      await first(f.db, 'SELECT token_hash<>? AS hashed FROM admission_guest_invites WHERE id=?', [
+        invitation.code,
+        invitation.id,
+      ]),
+    ).toEqual({ hashed: 1 });
     expect(result).toMatchObject({ entrants: 3, included: 1, remaining: 2 });
     const review = await f.kit.post(f.entry.headers, '/parties/review', {
       method: 'camera',
@@ -146,6 +168,29 @@ describe('a member, one included guest and a separate ticket', () => {
     ).toEqual({ n: 0 });
   });
 
+  it('leaves the reserved ticket and included allowance untouched if another entrant takes capacity', async () => {
+    const f = await partyFixture();
+    const { approval, guestApproval, reservation } = await f.mixed();
+    expect(await f.act((await f.pass()).id)).toMatchObject({ kind: 'ok' });
+    expect((await f.redeem(approval.id)).status).toBe(409);
+    expect(await f.totals()).toMatchObject([
+      { committed: 1, counted: 1 },
+      { committed: 1, counted: 1 },
+    ]);
+    expect(
+      await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+    ).toEqual({ used: 0 });
+    expect(
+      await first(f.db, 'SELECT state FROM ticket_reservations WHERE id=?', [reservation]),
+    ).toEqual({ state: 'held' });
+    expect(
+      await first(
+        f.db,
+        'SELECT count(*) AS n FROM admission_preselections WHERE id IN (?,?) AND consumed_by IS NULL',
+        [approval.id, guestApproval.id],
+      ),
+    ).toEqual({ n: 2 });
+  });
   it('refuses the entire mixed admission after the paid guest transfers the ticket', async () => {
     const f = await partyFixture();
     const { approval, paid, reservation } = await f.mixed();
