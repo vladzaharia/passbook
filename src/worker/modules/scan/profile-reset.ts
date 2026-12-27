@@ -4,7 +4,8 @@ import type { DeskResetOutcome } from '../../../shared/contracts/scan-profile-de
 import type { StaffProfileView } from '../../../shared/contracts/scan-profile-view.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
-import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { classifyD1Error } from '../../platform/db.ts';
+import { AppError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileNoticeDigest } from '../people/decision.ts';
 import { prepareProfileOutputs } from '../people/profile-outputs.ts';
@@ -198,7 +199,27 @@ export async function openResetView(
     ipPrefix: null,
     detail: null,
   });
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    if (
+      classifyD1Error(error)?.kind === 'unique' ||
+      (error instanceof AppError && error.status === 409)
+    ) {
+      const latest = await prepareResetReview(ctx, actor, id);
+      if (
+        latest.reset.viewId &&
+        latest.reset.actorDigest === latest.actorDigest &&
+        latest.reset.staffAuthEpoch === latest.staff.auth &&
+        latest.reset.outcome === null &&
+        latest.reset.consumedAt === null &&
+        latest.reset.viewExpiresAt &&
+        latest.reset.viewExpiresAt > ctx.clock.now()
+      )
+        return { step: 'viewed' };
+    }
+    throw error;
+  }
   if (ctx.clock.now() >= expiresAt) return { step: 'desk' };
   return { step: 'display', receiptId: viewId, expiresAt, use: 'once', outputs };
 }
@@ -254,7 +275,27 @@ export async function recordResetOutcome(
       outcome_key: input.idempotencyKey,
     }),
   ]);
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    if (error instanceof AppError && error.status === 409) {
+      const latest = await prepareResetReview(ctx, actor, input.invitationId);
+      if (
+        latest.reset.viewId === input.receiptId &&
+        latest.reset.actorDigest === latest.actorDigest &&
+        latest.reset.staffAuthEpoch === latest.staff.auth &&
+        latest.reset.outcome === input.outcome &&
+        latest.reset.outcomeKey === input.idempotencyKey &&
+        latest.reset.consumedAt === null &&
+        latest.reset.viewExpiresAt &&
+        latest.reset.viewExpiresAt > ctx.clock.now()
+      )
+        return input.outcome === 'matched'
+          ? { step: 'continue' as const, continuation: input.invitationId }
+          : { step: 'desk' as const };
+    }
+    throw error;
+  }
   return input.outcome === 'matched'
     ? { step: 'continue' as const, continuation: reset.invitationId }
     : { step: 'desk' as const };

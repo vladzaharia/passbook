@@ -233,32 +233,38 @@ it('records a fresh customer reset approval without clearing the family refusal'
     ),
   ).toEqual({ suppressed: 1, required_lock: 1 });
   expect(await first(db, 'SELECT COUNT(*) AS n FROM profile_access_events')).toEqual({ n: 0 });
-  const viewResponse = await kit.post(scanner.headers, '/profile-desk/reset-view', {
-    invitationId: resetPreview.invitationId,
-  });
-  expect(viewResponse.status, JSON.stringify(await viewResponse.clone().json())).toBe(200);
-  const view = (await viewResponse.json()) as { step: string; receiptId: string };
-  expect(view.step).toBe('display');
-  expect(
-    await (
-      await kit.post(scanner.headers, '/profile-desk/reset-view', {
-        invitationId: resetPreview.invitationId,
-      })
-    ).json(),
-  ).toEqual({ step: 'viewed' });
+  const [firstView, secondView] = await Promise.all([
+    kit.post(scanner.headers, '/profile-desk/reset-view', {
+      invitationId: resetPreview.invitationId,
+    }),
+    kit.post(scanner.headers, '/profile-desk/reset-view', {
+      invitationId: resetPreview.invitationId,
+    }),
+  ]);
+  expect(firstView.status).toBe(200);
+  expect(secondView.status).toBe(200);
+  const views = (await Promise.all([firstView.json(), secondView.json()])) as {
+    step: string;
+    receiptId: string;
+  }[];
+  expect(views.map((v) => v.step).sort()).toEqual(['display', 'viewed']);
+  const view = views.find((v) => v.step === 'display');
+  if (!view) throw new Error('Missing view');
   const outcomeInput = {
     invitationId: resetPreview.invitationId,
     receiptId: view.receiptId,
     outcome: 'matched',
     idempotencyKey: key(),
   };
-  const outcome = await kit.post(scanner.headers, '/profile-desk/reset-outcome', outcomeInput);
+  const [outcome, repeatOutcome] = await Promise.all([
+    kit.post(scanner.headers, '/profile-desk/reset-outcome', outcomeInput),
+    kit.post(scanner.headers, '/profile-desk/reset-outcome', outcomeInput),
+  ]);
   expect(outcome.status, JSON.stringify(await outcome.clone().json())).toBe(200);
+  expect(repeatOutcome.status, JSON.stringify(await repeatOutcome.clone().json())).toBe(200);
   const continuation = (await outcome.json()) as { step: string; continuation: string };
   expect(continuation.step).toBe('continue');
-  expect(
-    await (await kit.post(scanner.headers, '/profile-desk/reset-outcome', outcomeInput)).json(),
-  ).toEqual(continuation);
+  expect(await repeatOutcome.json()).toEqual(continuation);
   const act = {
     input: { code: await kit.codeOf(pass.id), method: 'camera' },
     actionId: 'check_in',
