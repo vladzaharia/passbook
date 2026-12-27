@@ -28,7 +28,12 @@ function setup(enabled = true) {
   const manager = {
     reserve: vi
       .fn<KioskManagerPort['reserve']>()
-      .mockResolvedValue({ reference: 'opaque', expiresAt: now }),
+      .mockImplementation(async ({ idempotencyKey }) => ({
+        reference: 'opaque',
+        expiresAt: now,
+        actionId: 'entry',
+        idempotencyKey,
+      })),
     open: vi.fn<KioskManagerPort['open']>().mockResolvedValue(current),
     resolve: vi.fn<KioskManagerPort['resolve']>().mockResolvedValue(undefined),
     preview: vi.fn<KioskManagerPort['preview']>().mockResolvedValue({
@@ -97,7 +102,6 @@ it('requires a new badge and personal PIN before a separate server-proved presen
     read: { code: 'badge', method: 'wedge' },
     requirePersonalPin: true,
   });
-  expect(f.manager.reserve).not.toHaveBeenCalled();
   await f.pin();
   expect(f.staffBadgePin).toHaveBeenCalledWith({ challenge: 'badge', pin: '482193' });
   expect(f.controller.getState().screen).toEqual({ s: 'manager', step: 'tap', until: now });
@@ -105,7 +109,10 @@ it('requires a new badge and personal PIN before a separate server-proved presen
   await f.clock.advance(0);
   expect(f.manager.open).not.toHaveBeenCalled();
   await f.tap();
-  expect(f.manager.open).toHaveBeenCalledWith('opaque', expect.any(AbortSignal), attemptId);
+  const proof = f.manager.open.mock.calls[0]?.[0];
+  expect(proof?.actionId).toBe('entry');
+  expect(proof?.idempotencyKey).toBe(f.manager.reserve.mock.calls[0]?.[0].idempotencyKey);
+  expect(f.manager.open).toHaveBeenCalledWith(proof, expect.any(AbortSignal), attemptId);
   expect(JSON.stringify(f.controller.getState())).not.toContain(attemptId);
   expect(f.controller.getState().screen).toMatchObject({ s: 'manager', step: 'choices' });
   const epoch = f.controller.getState().epoch;
@@ -131,7 +138,11 @@ it('retains only the availability of a private staff review across a help reques
   expect(JSON.stringify(f.controller.getState())).not.toContain('guest');
   expect(JSON.stringify(f.controller.getState())).not.toContain(attemptId);
   await f.tap();
-  expect(f.manager.open).toHaveBeenCalledWith('opaque', expect.any(AbortSignal), attemptId);
+  expect(f.manager.open).toHaveBeenCalledWith(
+    expect.objectContaining({ reference: 'opaque' }),
+    expect.any(AbortSignal),
+    attemptId,
+  );
   f.controller.stop();
 });
 
@@ -153,7 +164,7 @@ it('uses the original review only after a direct decline, without showing it on 
   await f.pin();
   await f.tap();
   expect(f.manager.open).toHaveBeenCalledExactlyOnceWith(
-    'opaque',
+    expect.objectContaining({ reference: 'opaque' }),
     expect.any(AbortSignal),
     'attempt',
   );

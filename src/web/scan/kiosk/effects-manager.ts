@@ -41,14 +41,21 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
     const tag = TagReadSchema.parse(fx.tag);
     if (!tag.uid || tag.uidRandom || tag.incomplete || tag.source === 'keyboard')
       throw new Error('Unsupported presentation.');
-    const proof = await manager.reserve({ tag, idempotencyKey: env.newId() }, signal);
+    const idempotencyKey = env.newId();
+    const proof = await manager.reserve({ tag, idempotencyKey }, signal);
     if (!alive()) return;
-    if (!proof.reference || proof.expiresAt <= env.state().now)
+    if (
+      !proof.reference ||
+      !proof.actionId ||
+      proof.actionId === 'auto' ||
+      proof.idempotencyKey !== idempotencyKey ||
+      proof.expiresAt <= env.state().now
+    )
       throw new Error('Stale presentation.');
     if (!fx.current) {
       const attemptId = env.takeReferral();
       if (!attemptId) throw new Error('Private referral expired.');
-      const current = DeskCaseSchema.parse(await manager.open(proof.reference, signal, attemptId));
+      const current = DeskCaseSchema.parse(await manager.open(proof, signal, attemptId));
       if (!alive()) return await manager.cancel(current);
       if (!current.choices.length || current.expiresAt <= env.state().now) {
         await manager.cancel(current);
@@ -66,9 +73,7 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
       });
     }
     const current = fx.current;
-    const notice = CardOnlyNoticeSchema.parse(
-      await manager.preview(current, proof.reference, signal),
-    );
+    const notice = CardOnlyNoticeSchema.parse(await manager.preview(current, proof, signal));
     if (!alive()) return;
     if (notice.caseId !== current.caseId || notice.revision !== current.revision)
       throw new Error('Different case.');

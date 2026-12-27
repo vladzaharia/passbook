@@ -4,15 +4,25 @@ import type { CardOnlyNotice, CardValues } from '../../../shared/contracts/scan-
 import type { DeskCaseSchema } from '../../../shared/contracts/scan-profile-desk.ts';
 
 export type ManagerCase = z.infer<typeof DeskCaseSchema>;
+export type ManagerPresentation = {
+  reference: string;
+  expiresAt: number;
+  actionId: string;
+  idempotencyKey: string;
+};
 type Tap = { tag: TagRead; idempotencyKey: string };
 
 // The server issues the reservation after a fresh physical tap under the manager's current binding.
 // Only the opaque reservation may be opened. Nothing here can approve an ordinary guest scan.
 export interface KioskManagerPort {
-  reserve(tap: Tap, signal: AbortSignal): Promise<{ reference: string; expiresAt: number }>;
-  open(reference: string, signal: AbortSignal, attemptId: string): Promise<ManagerCase>;
+  reserve(tap: Tap, signal: AbortSignal): Promise<ManagerPresentation>;
+  open(proof: ManagerPresentation, signal: AbortSignal, attemptId: string): Promise<ManagerCase>;
   resolve(current: ManagerCase, action: 'reset' | 'skip', signal: AbortSignal): Promise<void>;
-  preview(current: ManagerCase, reference: string, signal: AbortSignal): Promise<CardOnlyNotice>;
+  preview(
+    current: ManagerCase,
+    proof: ManagerPresentation,
+    signal: AbortSignal,
+  ): Promise<CardOnlyNotice>;
   save(
     current: ManagerCase,
     notice: CardOnlyNotice,
