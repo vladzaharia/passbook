@@ -1,121 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { first, run } from '../../platform/db.ts';
-import { profileOwner } from '../people/profile-test-fixtures.ts';
-import { prepareRelationshipRequests } from '../people/repo-requests.ts';
-import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
-import { occurrence } from './admission-units-test-fixture.ts';
-import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
-import { partyOptions } from './repo-party-options.ts';
-import { key } from './test-kit.ts';
-
-async function setup() {
-  const { kit, db, event, entry, templateId, totals, pass, act } = await occurrence(3, 3, true);
-  const { ctx } = kit;
-  const sessionId = ctx.ids.id();
-  await run(
-    db,
-    `INSERT INTO scanning_sessions(id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at)
-    SELECT ?,org_id,mode,name,'active',?,settings,time_zone,created_at,updated_at FROM scanners WHERE id=?`,
-    [sessionId, JSON.stringify({ eventId: event.id }), entry.id],
-  );
-  await run(
-    db,
-    `INSERT INTO scanning_devices(scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
-    SELECT id,?,org_id,mode,'phone','phone','{}' FROM scanners WHERE id=?`,
-    [sessionId, entry.id],
-  );
-  const staff = await kit.staff('manager');
-  expect(
-    (await kit.post(entry.headers, '/staff', { staffId: staff.id, pin: staff.pin })).status,
-  ).toBe(200);
-  const member = await profileOwner(ctx);
-  const user = member.owner;
-  await run(
-    db,
-    "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
-    [user.primary_email, user.id, ctx.clock.now()],
-  );
-  const ticket = await kit.scanPass(
-    templateId,
-    {},
-    { mode: 'test', holderEmail: user.primary_email },
-  );
-  await enrollTestProfile(ctx, member.principal, ticket.id, {
-    expectedUserId: user.id,
-    optIn: true,
-  });
-  await linkBeneficiary(
-    ctx,
-    member.principal,
-    ticket.id,
-    {
-      mode: 'test',
-      ownerGeneration: ticket.ownerGeneration,
-      expectedUserId: user.id,
-      beneficiarySlot: 'self',
-    },
-    prepareRelationshipRequests,
-  );
-  const rule = ctx.ids.id();
-  const allowance = ctx.ids.id();
-  await run(
-    db,
-    `INSERT INTO membership_admission_rules(id,org_id,mode,scope_id,sponsor_pass_id,visit_guest_max,period_guest_max)
-    VALUES (?,?,'test',?,?,2,3)`,
-    [rule, kit.org.id, event.id, ticket.id],
-  );
-  await run(
-    db,
-    `INSERT INTO membership_allowances(id,org_id,mode,scope_id,rule_id,period_ref,from_ms,until_ms,issued)
-    VALUES (?,?,'test',?,?,'cycle',?,?,3)`,
-    [allowance, kit.org.id, event.id, rule, ctx.clock.now() - 1000, ctx.clock.now() + 3600000],
-  );
-  const selection = {
-    scopeId: event.id,
-    scannerId: entry.id,
-    sessionId,
-    passId: ticket.id,
-    operationKey: key(),
-    expectedUserId: user.id,
-    role: 'member' as const,
-    included: 2,
-    guestApprovals: [],
-  };
-  const options = await partyOptions(ctx, member.principal);
-  expect(options).toMatchObject([
-    { scopeId: event.id, sessionId, scannerId: entry.id, passId: ticket.id, maxGuests: 2 },
-  ]);
-  const preview = await previewAdmission(ctx, member.principal, selection);
-  const confirm = () =>
-    confirmAdmission(ctx, member.principal, { selection, digest: preview.digest });
-  const redeem = (approvalId: string) =>
-    kit.post(entry.headers, '/parties', {
-      approvalId,
-      idempotencyKey: selection.operationKey,
-      input: { code: ticket.scanCode, method: 'camera' },
-      actionId: 'check_in',
-    });
-  return {
-    kit,
-    db,
-    event,
-    entry,
-    ctx,
-    member,
-    selection,
-    allowance,
-    preview,
-    confirm,
-    redeem,
-    totals,
-    pass,
-    act,
-  };
-}
+import { makeScanStaff } from '../../../../test/helpers/index.ts';
+import { first } from '../../platform/db.ts';
+import { partyFixture } from './party-admission-test-fixture.ts';
+import { cancelAdmission, confirmAdmission } from './party-preselection.ts';
+import { key, startScanCredentialTransfer } from './test-kit.ts';
 
 describe('explicit party approval', () => {
   it('admits three units and debits two included uses only once', async () => {
-    const f = await setup();
+    const f = await partyFixture();
     expect(f.preview).toMatchObject({ entrants: 3, included: 2, remaining: 1 });
     const approval = await f.confirm();
     expect(await f.totals()).toMatchObject([{ committed: 0 }, { committed: 0 }]);
@@ -150,7 +42,7 @@ describe('explicit party approval', () => {
     ).toEqual({ n: 3 });
   });
   it('leaves the whole party out if another gate takes a place after confirmation', async () => {
-    const f = await setup();
+    const f = await partyFixture();
     const approval = await f.confirm();
     expect(await f.act((await f.pass()).id)).toMatchObject({ kind: 'ok' });
     expect((await f.redeem(approval.id)).status).toBe(409);
@@ -168,7 +60,7 @@ describe('explicit party approval', () => {
     ).toEqual({ consumed_by: null });
   });
   it('rejects a changed plan or a revoked approval', async () => {
-    const f = await setup();
+    const f = await partyFixture();
     await expect(
       confirmAdmission(f.ctx, f.member.principal, {
         selection: { ...f.selection, included: 1 },
@@ -179,5 +71,132 @@ describe('explicit party approval', () => {
     await cancelAdmission(f.ctx, f.member.principal, approval.id);
     expect((await f.redeem(approval.id)).status).toBe(409);
     expect(await f.totals()).toMatchObject([{ committed: 0 }, { committed: 0 }]);
+  });
+});
+
+describe('a member, one included guest and a separate ticket', () => {
+  it('spends only the three approved units and replays the entire result once', async () => {
+    const f = await partyFixture();
+    const { approval, guestApproval, paid, reservation, result } = await f.mixed();
+    expect(result).toMatchObject({ entrants: 3, included: 1, remaining: 2 });
+    const review = await f.kit.post(f.entry.headers, '/parties/review', {
+      method: 'camera',
+      code: await f.kit.codeOf(f.selection.passId),
+    });
+    expect(await review.json()).toMatchObject({
+      approvalId: approval.id,
+      admitted: 3,
+      included: 1,
+    });
+    const response = await f.redeem(approval.id);
+    expect(response.status, JSON.stringify(await response.clone().json())).toBe(200);
+    const receipt = await response.json<{ receiptId: string }>();
+    expect(receipt).toMatchObject({ admitted: 3, replay: false });
+    expect(await (await f.redeem(approval.id)).json()).toMatchObject({
+      receiptId: receipt.receiptId,
+      replay: true,
+    });
+    expect(await f.totals()).toMatchObject([
+      { committed: 3, counted: 3 },
+      { committed: 3, counted: 3 },
+    ]);
+    expect(
+      await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+    ).toEqual({ used: 1 });
+    expect(
+      await first(f.db, 'SELECT state FROM ticket_reservations WHERE id=?', [reservation]),
+    ).toEqual({ state: 'used' });
+    expect(
+      await first(f.db, 'SELECT consumed_by FROM admission_preselections WHERE id=?', [
+        guestApproval.id,
+      ]),
+    ).toEqual({ consumed_by: receipt.receiptId });
+    expect(
+      await first(
+        f.db,
+        `SELECT count(*) AS n FROM admission_party_lines line JOIN admission_units u ON u.id=line.unit_id
+      WHERE line.party_id=? AND ((line.role='member' AND u.pass_id=?) OR (line.role='guest' AND u.pass_id=?)
+      OR (line.role='included' AND u.pass_id IS NULL AND u.sponsor_unit_id=?))`,
+        [receipt.receiptId, f.selection.passId, paid.id, receipt.receiptId],
+      ),
+    ).toEqual({ n: 3 });
+  });
+  it('rolls back the member and included guest when the paid guest revokes approval', async () => {
+    const f = await partyFixture();
+    const { approval, guest, guestApproval, reservation } = await f.mixed();
+    await cancelAdmission(f.ctx, guest.principal, guestApproval.id);
+    expect((await f.redeem(approval.id)).status).toBe(409);
+    expect(await f.totals()).toMatchObject([
+      { committed: 0, counted: 0 },
+      { committed: 0, counted: 0 },
+    ]);
+    expect(
+      await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+    ).toEqual({ used: 0 });
+    expect(
+      await first(f.db, 'SELECT state FROM ticket_reservations WHERE id=?', [reservation]),
+    ).toEqual({ state: 'held' });
+    expect(
+      await first(f.db, 'SELECT consumed_by FROM admission_preselections WHERE id=?', [
+        approval.id,
+      ]),
+    ).toEqual({ consumed_by: null });
+    expect(
+      await first(f.db, 'SELECT COUNT(*) AS n FROM admission_units WHERE scope_id=?', [f.event.id]),
+    ).toEqual({ n: 0 });
+  });
+
+  it('refuses the entire mixed admission after the paid guest transfers the ticket', async () => {
+    const f = await partyFixture();
+    const { approval, paid, reservation } = await f.mixed();
+    await startScanCredentialTransfer(f.kit, paid.id);
+    expect((await f.redeem(approval.id)).status).toBe(409);
+    expect(await f.totals()).toMatchObject([
+      { committed: 0, counted: 0 },
+      { committed: 0, counted: 0 },
+    ]);
+    expect(
+      await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+    ).toEqual({ used: 0 });
+    expect(
+      await first(f.db, 'SELECT state FROM ticket_reservations WHERE id=?', [reservation]),
+    ).toEqual({ state: 'held' });
+  });
+  it('does not debit the member when a separate gate has already admitted the guest', async () => {
+    const f = await partyFixture();
+    const { approval, paid } = await f.mixed();
+    const gate = await f.kit.scanner({
+      mode: 'test',
+      eventId: f.event.id,
+      settings: { direction: 'in', staffSignIn: true },
+    });
+    const staff = await makeScanStaff(f.kit.fx, {
+      orgId: f.kit.org.id,
+      role: 'manager',
+      pin: '467258',
+    });
+    expect(
+      (await f.kit.post(gate.headers, '/staff', { staffId: staff.id, pin: staff.pin })).status,
+    ).toBe(200);
+    const other = await f.kit.post(gate.headers, '/actions', {
+      input: { method: 'camera', code: paid.scanCode },
+      actionId: 'check_in',
+      idempotencyKey: key(),
+      clientTs: f.kit.clock.now(),
+    });
+    expect(await other.json()).toMatchObject({ kind: 'ok' });
+    expect((await f.redeem(approval.id)).status).toBe(409);
+    expect(await f.totals()).toMatchObject([
+      { committed: 1, counted: 1 },
+      { committed: 1, counted: 1 },
+    ]);
+    expect(
+      await first(f.db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]),
+    ).toEqual({ used: 0 });
+    expect(
+      await first(f.db, 'SELECT consumed_by FROM admission_preselections WHERE id=?', [
+        approval.id,
+      ]),
+    ).toEqual({ consumed_by: null });
   });
 });
