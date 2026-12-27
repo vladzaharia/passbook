@@ -1,6 +1,6 @@
 # Production architecture
 
-**Decision.** Issue one carrier that can host several independent credentials. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Make the programmable card the default for high-assurance multi-issuer use. Buy a combined card only for programs with a real native DESFire requirement.
+**Decision.** Issue one carrier that can host several independent credentials. Resolve a presentation against a specific transaction purpose, then spend a right at exactly one authority. Ordinary admission should work with a cheap tag or a digital pass. Require stronger evidence when the cost of an unauthorized action warrants it. Issue the [shared retail TrueTag](public-supply.md) for everyday participation. Qualify a programmable card for programs needing private challenge proofs or card-enforced rights. Choose a combined card only for an actual native DESFire requirement after both sides pass independently.
 
 ## Boundaries
 
@@ -10,7 +10,7 @@ flowchart TB
     P[Person and recovery] --> I[Carrier inventory]
     O[Organization issuer] --> C[Scoped credential and bindings]
     I --> C
-    K[Issuer HSM] --> C
+    K[Issuer key service] --> C
     C --> S[Personalization job]
   end
   S --> H[Physical carrier]
@@ -33,11 +33,13 @@ flowchart TB
   W -->|receipt via reader| API
 ```
 
+For the retail TrueTag, a trusted host sends a sealed message through the assigned writer to the central verifier. Only that verifier resolves the physical carrier. The organizational writer checks one scoped verdict before deciding. See the [fast lane sequence](venue-speed.md) and [five layer diagrams](card-layers.md).
+
 The paths from the verifier to the cloud, venue or card are alternatives for a given write. No operation waits on two independent authorities to commit atomically. The physical actuator is downstream of the decision. The diagram omits the separate, user-initiated certificate client and processor-hosted checkout by design.
 
 | Responsibility | Source of truth | What can be copied |
 | --- | --- | --- |
-| Person, account recovery, possession history | Restricted PassBook recovery service | An audience-specific opaque subject, only with permission |
+| Person, account recovery, possession history | Restricted [account and profile service](person-profile.md) | An audience-specific subject and the currently authorized fields or claims |
 | Membership, ticket terms, event, access policy | Existing tenant pass and scan modules, or a contracted partner | Signed, scoped facts or a time-bound delegated decision policy |
 | Current holder of a mutable right | Authority assignment and generation in the owning service | A read-only projection elsewhere. Only disjoint slices may be delegated. |
 | Admission, occupancy, route or spend decision | Designated writer during its generation | Authenticated receipt, reason and later projection |
@@ -45,7 +47,7 @@ The paths from the verifier to the cloud, venue or card are alternatives for a g
 | Bank authorization and payout | Provider records per merchant account | Idempotent intent, verified events and reconciliation references |
 | Card proof | Non-exportable key or issuer-verifiable MAC in its own domain | Public trust material and one transaction's evidence |
 
-## Sequence for a normal tap
+## Sequence for a programmable credential
 
 ```mermaid
 sequenceDiagram

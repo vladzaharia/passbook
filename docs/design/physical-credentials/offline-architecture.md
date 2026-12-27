@@ -29,6 +29,8 @@ For legacy offline identifiers use a short-lived **per-bundle** lookup index ove
 
 ## Capability matrix
 
+For Basic, “list” also permits [v1 signed handles](offline-tags.md) with their current list. For repeatable low-risk benefits only, a v2 entitlement can substitute for that list under a signed catalog, current denial state and issuer loss acceptance. A separately issued **static-only** 424 job has the same low-risk ceiling. Neither format creates a mutable right on a tag. The TrueTag column requires the exact local verifier and a fenced counter domain for dedicated stock. [Shared TrueTags](public-supply.md) require the central verifier and cannot enter that column during an internet outage. No fallback from a failed SUN attempt.
+
 This table covers **internet-down** use. A cell is the strongest permitted mode subject to all its qualifiers. `Local` means a reachable delegated venue or controller with the right assigned. `Isolated` means the verifier itself has a complete grant or exclusive state. `Risk` is a separately opted-in operational loss, never a guarantee. A dash refuses this carrier as the required proof. A dual card selects the named single component. Every financial and high-risk cell also requires its own consent and terminal policy.
 
 | Service | Basic | TrueTag with local verifier | Java Card | DESFire with SAM | Dual |
@@ -54,7 +56,7 @@ This table covers **internet-down** use. A cell is the strongest permitted mode 
 | Personal document signing | — | — | Separate approved signing app and client | — | Qualified signing side |
 | Account recovery, transfer, refund, replacement or change of trust root | — | — | — | — | — |
 
-A strict isolated ticket needs a challenge credential and one writer. The proposed DESFire profile has one mutable right per application. It cannot consume two independently numbered seats as one group write. Use the venue for those groups. Re-entry also needs authoritative presence or an exclusive permitted return token.
+A strict isolated ticket needs a challenge credential and one writer. For solo card consumption, reserve any limited capacity at the gate first and hold it through uncertainty. Re-entry also needs authoritative presence or an exclusive permitted return token. A [party](party-admission.md) needs one venue or exclusive reader controlling every ticket, allowance, seat, gate, visit and required place, including sponsor presence and exits where applicable. Neither a single DESFire right nor a two-right Java commit can supply that authority.
 
 A holder can report loss locally or receive a pending refund receipt while disconnected. No global reissue or credit occurs. An online-only sale may use any legacy medium as a lookup followed by independent authenticated customer approval. A separate authenticator can satisfy a higher policy in a new explicit flow. An unknown or failed secure credential is never converted into that lookup.
 
@@ -104,6 +106,8 @@ stateDiagram-v2
 3. During delegation, only that writer changes the unit. A site leader uses a single durable store and no disconnected standby writer. If availability justifies a cluster, require quorum and fencing at storage, with minority writes disabled. A cold spare needs the current journal and positive exclusion of the old writer. Internet reachability alone conveys no right to bypass it.
 4. End use with a signed freeze, final generation, last sequence, resulting quantity and journal digest. Import all outstanding receipts and attest the terminal cannot restart that generation. The owning service verifies the arithmetic and releases the residual under a new generation. A card-side freeze requires a protected operation on that card. A signed management request sent to a missing card does not freeze it.
 5. If a device never returns, expired readers may have stopped accepting new actions, yet prior transactions can still be in flight. Hold the entire unproved residual as exposure. Only a separately funded replacement, insured loss, documented contractual finality or eventual proof can resolve it. Never reissue the same value solely because a lease timed out. [Stored value](stored-value.md) gives the accounting.
+
+When several limits govern one allocation, reserve them all under one grant. Bind the parent IDs, quantities and periods to the signed assignment. A retry of issuance, spend import or closure returns the original result for the same operation and digest. Quarantine a conflicting digest. Import one business effect against every applicable parent together. Close once against the verified final sequence, returning only the proved remainder to each original parent. A missing receipt fences the unresolved quantity across all its parents.
 
 Use a controller within the physical venue for access, stock or passage sensors even when Internet is available. Issue nonoverlapping capacity budgets per disconnected entrance only when unused capacity can be stranded. A remote gate cannot assume another gate's exit created room in its budget. No universal capacity assertion follows from a card changing state by itself.
 

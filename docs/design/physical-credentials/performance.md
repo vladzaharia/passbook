@@ -1,10 +1,20 @@
 # Performance, endurance and operating capacity
 
-**Acceptance targets and sizing assumptions.** All PassBook numbers below are proposed budgets or arithmetic examples. There are no measured PassBook card timings in this design. A purchasing contract should specify the agreed reader, firmware, antenna, OS, applet mix, key version, RF data rate, network profile and test population. Refuse a deployment class that cannot meet its target without lowering assurance.
+**Acceptance targets and sizing assumptions.** All PassBook numbers below are proposed budgets or arithmetic examples. There are no measured PassBook card timings in this design. Record the exact [purchased variation](public-supply.md), reader, firmware, antenna, OS, applet mix, key version, RF data rate, network profile and test population. Refuse a deployment class that cannot meet its target without lowering assurance.
 
 ## Targets
 
 Time an armed reader from first stable field detection to its verified local decision or durable commit, excluding the person's approach. Measure launch, OS permission, orientation retries, confirmation and actuation separately and report user-perceived elapsed time too. Component targets overlap. Never add component percentiles and call the result a measured percentile.
+
+**Dedicated TrueTag entry.** The [qualified fixed lane](venue-speed.md) has three cumulative deadlines from the same detection, including driver notification. Test solo and preconfirmed party traffic separately. A shared card requires the central verifier. Only a separately issued, delegated cohort may use a qualified local verifier.
+
+| Milestone | p95 | p99 | Completion |
+| --- | ---: | ---: | --- |
+| Capture and release | 100 ms | 160 ms | Image, observed fixed UID and removal cue |
+| Verified proof | 200 ms | 330 ms | Scoped verdict checked after durable counter claim |
+| Durable decision | 250 ms | 400 ms | Writer commit and result at the lane. Time physical passage separately. |
+
+**Other stages and services.** Measure these in their stated environments. The general activation, local verification and network budgets below cannot be substituted for the dedicated lane's cumulative limits.
 
 | Stage or service | p95 target | p99 target | Scope and constraint |
 | --- | ---: | ---: | --- |
@@ -17,16 +27,19 @@ Time an armed reader from first stable field detection to its verified local dec
 | Local durable journal commit | 30 ms | 75 ms | Include flush under realistic concurrent load |
 | Online eligibility and commit | 400 ms | 900 ms | From native submit through Worker and authoritative write, one client RTT, no PSP, no human choice |
 | Staff mobile ordinary admission | 1.2 s | 2.0 s | Warm policy, one tap, no second negotiation. Use the [interaction deadlines](reader-architecture.md). |
-| Fixed multi-gate admission | 600 ms | 1 s | Local decision and authorization. If Java fails, require faster qualified media or re-size lanes. |
+| Fixed mixed-media admission | 600 ms | 1 s | Local decision and authorization. If Java fails, require faster qualified media or re-size lanes. |
+| [Private operator view](operator-history.md) refresh | 1 s | 3 s | Successful profile save through authorized connected repaint, including thumbnail. Optional history loads independently of admission. |
 | Door to controller output | 400 ms | 700 ms | Local short credential. Java deployment may require a separate attended 800 / 1,200 ms class. Measure mechanical opening separately. |
 | Transit validator | 250 ms | 400 ms | Dedicated fast native travel profile, local tariff. No cloud, generic applet sweep or human chooser. |
-| Prepaid debit | 900 ms | 1.6 s | Isolated purse, authenticated commit and durable receipt, after customer confirmation |
-| Linked payment decision | 3 s | 8 s | PSP request to first authoritative answer or explicit pending, excluding interactive authentication. Track final resolution separately. |
+| Prepaid debit | 900 ms | 1.6 s | Optional qualified purse, authenticated commit and durable receipt after customer confirmation. Excludes the bounded J3R180. |
+| Linked payment attempt | 3 s | 8 s | Approved method-bound request to first provider answer or explicit pending. Time holder authentication, hosted Checkout and final resolution separately. |
 | Personalization | 5 s | 10 s | Warm mobile update of one existing audience. Station target 60 / 120 s per fully commissioned Java card excluding print and cure. |
 | Document signature | 1.5 s | 3 s | P-384 with SHA-384, verification complete after holder authorization, warm certificate. Measure an approved P-256 variant separately. Time VCI and certificate discovery separately. |
 | ML-DSA-65 | 5 s | 10 s | Same conditions, [separate evaluation signer](post-quantum.md) |
 | Evidence sync | 1 s | 3 s | One 32-item signed batch to durable intake over 10 Mbit/s upstream, 50 ms RTT. Track time to posting and gaps independently. |
 | Revocation propagation | 30 s | 60 s | Connected enrolled sites, measured to acknowledged enforcement. Apply stricter local entry policy if acknowledgments are absent. |
+
+For [profile delivery](person-profile.md), require the current revision on every fresh authorized online read after commit, even with delayed invalidation. Measure open-view updates on the reference network with healthy and missed notifications reported separately. Target p95 under one minute for materialized secondary copies. Count pending, rejected and superseded revisions separately. A provider push alone cannot establish a device refresh. A required human photo comparison or [document check](document-check.md) has its own timing record. Separate optical capture, chip read, trust validation, review and correction commit.
 
 ### Radio and crypto budget
 
@@ -35,10 +48,12 @@ Count a command and its response as one exchange. Transport block splitting, dri
 | Path | Expected exchanges and bytes | Cost center to instrument |
 | --- | --- | --- |
 | Basic | UID may arrive with activation, or one reader-specific UID operation. 4, 7, 8 or 10 bytes before normalization. | RF acquisition, PC/SC and local lookup |
-| TrueTag | Roughly 4–7 Type 4 select and read commands, depending on CC and NLEN handling. Budget 256 B NDEF plus overhead. | One dynamic read, verifier decryption, key derivation, MAC and high-water claim. No redundant NDEF scan. |
+| TrueTag, commissioned lane | Three card exchanges, optional reader UID request. One 87 B E104 image for the pinned layout. | No WAN during hold. Measure post-release protected submission, verifier, counter claim and admission writer separately. |
+| TrueTag, general discovery | Two SELECTs and CC read, file SELECT, NLEN read and one or more body reads for `read-type4.ts`. NDEF file up to 256 B including NLEN. | One coherent dynamic image. Instrument OS probes, hidden reads, MAC and freshness. |
+| [Optional static record](offline-tags.md) | On factory-layout NTAG213, one entry with link consumes 137 B v1 or 144 B v2. Dedicated TrueTag E105 adds a file selection and up to 128 B of reads. | Measure framing, signature, catalog, clock and roster checks. Shared stock keeps E105 protected and the fixed lane never reads it. |
 | Java handle | SELECT + BEGIN + 4 OPEN + 3 NEXT = 9. Synthetic 670 B input and 703 B sealed reply, plus fixed APDU overhead. | On card verify permit and signed request, generate ephemeral material, sign presentation and seal to reader. On host verify issuer and proof and open HPKE. |
 | Java with two rights | 691 B OPEN and 726 B sealed response take 9 exchanges. A sealed 237 B RIGHTS query and 720 B reply add 2 commands and 3 NEXT calls, 14 exchanges total. A local index lookup or chooser may require a retap. | Authenticate grant set, verify signed rights and policy completeness. Use preselected products for speed. |
-| Java purse | Example 782–829 B state response, usually 10 exchanges through OPEN. Allow another 2–3 mutation fragments and 1 additional receipt read, roughly 13–14 total. | Additional HPKE open, instruction verification, persistent commit, receipt signing, seal, host verification and durable write |
+| Java purse, larger build only | Example 782–829 B state response, usually 10 exchanges through OPEN. Allow another 2–3 mutation fragments and 1 additional receipt read, roughly 13–14 total. | Additional HPKE open, instruction verification, persistent commit, receipt signing, seal, host verification and durable write |
 | DESFire | Estimate 7–10 for selection, discovery authentication, seed, role reauthentication and fact reads. Add roughly 5–9 for value, journal, reader binding and commit. | SAM round trips and terminal mode, AES secure messaging and write time. Profile a second selection explicitly. |
 | Dual | Selected component budget plus zero or one qualified engine select | RF reset and reacquisition count as a second presentation |
 | PIV | Plan 3–6 warm logical exchanges for selection, PIN and operation, plus secure messaging, pairing and GET RESPONSE as required. A 2 KiB certificate adds at least 9 chunks at 240 B. | Middleware, PIN, pairing and session renewal, device signing, certificate and trust validation |
@@ -52,9 +67,9 @@ Synthetic size checks use the exact deterministic CBOR field widths in [card for
 
 Planning cases below use decimal storage unless marked KiB/MiB. Include physical queueing, staff, scanner placement and venue evacuation capacity in a separate site assessment.
 
-- **Lanes.** 20,000 people arriving over 30 minutes require 11.1 passages/s on average. Design for twice the arrival rate. With an observed-in-pilot requirement of at most 2 seconds average between passages and 70% utilization, each lane serves 0.35/s. Provision at least 64 lanes plus spares or adjust the entry window. At 35 people/minute per transit lane, a 250 ms radio operation can fit within a 1.71 s human interval, subject to actual retries and barriers.
+- **Lanes.** The [20,000-person example](venue-speed.md) gives 64 theoretical active lanes at 2 s headway or 174 active entry points under the cited UK limit, both at twice the 30-minute average and 70% utilization. Apply the lower approved or observed rate. Count entrants even on one party tap. At 35 people/minute per transit lane, a 250 ms decision can fit within a 1.71 s human interval, subject to actual retries and barriers.
 - **Concurrency.** Stress one event with 100 staffed devices, each submitting 0.5 decisions/s, and 2,000 simultaneously connected spectator sessions with a 30 s average view interval. That is 50 decision writes/s and about 67 reads/s before refreshes. Sweep 2–4× bursts, one hot seat, contested last capacity and 10 venues simultaneously. Separate live admission traffic from operator displays and backlog uploads. A 20 ms serialized database operation saturates a single thread at a theoretical 50/s before other work. Measure the whole grant. Use site authority or tenant/venue partitioning before saturation. A financial transaction must never be split across posting stores just for throughput.
-- **Network budget.** Pre-arm purpose and policy locally. For ordinary entry aim at one client request to present and commit, with one further call for choices or confirmation. Budget 100 ms network RTT, 60 ms verification, 180 ms primary database work and 60 ms dispatch for the 400 ms service budget. Measure internal Worker-to-DB statements and latency separately. A ten-way choice or incomplete page may return pending. Ordinary dedicated validators use zero WAN round trips. Linked collection needs at least an authenticated order, approval and provider exchange plus asynchronous reconciliation.
+- **Network budget.** Pre-arm purpose and policy locally. For ordinary entry aim at one client request to present and commit, with one further call for choices or confirmation. Budget 100 ms network RTT, 60 ms verification, 180 ms primary database work and 60 ms dispatch for the 400 ms service budget. Measure internal Worker-to-DB statements and latency separately. A ten-way choice or incomplete page may return pending. Dedicated local transit validation uses zero WAN round trips. Shared TrueTag admission requires an online verifier round trip. Linked collection needs approval per attempt, a provider exchange and asynchronous reconciliation.
 - **Reader disk.** 50,000 eligible aliases at a planning 192 B each occupy 9.6 MB before indexes, twice that during bundle change. At 25,000 decisions/day, 2 KiB per envelope and three days of retained backlog need 153.6 MB. With 2× allowance for indexes, local journal and checkpoint, plus two snapshots, budget at least 326.4 MB. Reserve 512 MiB per heavy installation and qualify worst-case 8 KiB evidence separately. Reject new offline mutations at insufficient reserved space, irrespective of list length. Disk capacity never extends the freshness limit.
 - **Upload.** 25,000 × 2,048 B is 51.2 MB raw, about 68.3 MB base64 before JSON. At 32 per batch this needs at least 782 requests. At 10 Mbit/s upstream the raw network lower bound including base64 is about 55 s. At 100 ms serialized round-trip overhead per request add 78.2 s. Target less than 5 minutes to durable ingestion on that link, with live decisions retaining priority. Parallelize independent streams only. Verify receipt ordering separately from bandwidth. A fleet of 100 such readers sends roughly 6.83 GB per day before retries. Budget CPU for 2.5 million proofs and indexes per day. Never use one Worker heap for an entire import.
 - **Persistence.** At an assumed 1.5 KiB of hot transaction, receipt index and secondary index data per action, 100,000/day adds 153.6 MB/day and 4.608 GB in 30 days. One million/day adds 1.536 GB/day before existing data. At that rate even an otherwise empty [10 GB D1 database](https://developers.cloudflare.com/d1/platform/limits/) has under seven days of capacity. Measure actual bytes with representative documents, trigger effects and indexes. Track growth by tenant and authority. Alert by 60% provisioned capacity, require an executed retention/partition plan by 75%, block new high-volume onboarding at 85%. Keep long-lived ledger lines and evidence out of the shared hot scan store.

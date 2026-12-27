@@ -4,10 +4,13 @@
 
 ```mermaid
 erDiagram
-  PERSON ||--o{ ACCOUNT_LINK : controls
-  ACCOUNT ||--o{ ACCOUNT_LINK : authenticates
+  ACCOUNT ||--|| PERSON : owns
+  PERSON ||--o{ PROFILE_FIELD : maintains
   PERSON |o--o{ ASSIGNMENT : receives
   CARRIER ||--o{ ASSIGNMENT : has_history
+  BEARER_ISSUE |o--o| ASSIGNMENT : limits
+  ASSIGNMENT ||--o{ IMPRESSION : records
+  PASS ||--o{ BEARER_ISSUE : restricts
   CARRIER ||--|{ ENVIRONMENT : contains
   ENVIRONMENT |o--o{ CREDENTIAL : protects
   PERSON ||--o{ SUBJECT_LINK : consents
@@ -28,7 +31,7 @@ erDiagram
   TRANSACTION ||--o{ RECEIPT : evidences
 ```
 
-The diagram shows current relationships. A temporary loan can have custody without a linked person. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
+The diagram shows proposed relationships, including the one-to-one link for every personal account. A time-bounded loan or a temporary bearer issue can have custody without a linked person. Each assignment has exactly one of a personal account link through the person, a loan or a bearer issue. A physical credential has one active environment. Digital credentials use their own provider or device origin. Each right has a source and at least a pass or a subject. Where both are present, verify the beneficiary relationship and its version.
 
 A binding targets exactly one of a pass, an issuer subject, or an explicitly named membership. Each credential belongs to one issuer, organization, mode and audience. One scoped credential can be bound to a subject for discovery and narrowed by an explicit allowed-pass set. Do not interpret the three optional binding-target edges as permission to union distinct owners.
 
@@ -36,16 +39,18 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 
 | Term | Meaning and rule | Existing or proposed home |
 | --- | --- | --- |
-| Person | Private recovery principal. Can be accountless, pseudonymous or proofed. Multiple accounts can be linked with evidence. | New `people` and `person_accounts` behind a restricted service |
-| User account | Login and recovery mechanism with verified sign-in identities. May also be staff. | `users`, `auth_identities`, `user_emails`, `sessions` |
-| Holder | Who owns or awaits one pass. A parent may hold a dependent's ticket. | Existing `passes.owner_user_id` and `holder_email` projection |
+| Person | Canonical, optionally proofed personal record. One per personal account. | Private `people` with a unique `user_id` and [versioned fields](person-profile.md) |
+| User account | One owner for profile, consent and recovery with multiple linked sign-in identities. May also be staff. | `users`, `auth_identities`, `user_emails`, `sessions` |
+| Holder | Who owns or awaits one pass. A parent may hold a dependent's ticket without becoming its beneficiary. | Existing `passes.owner_user_id` and `holder_email` projection |
 | Organization | Tenant controlling products, roles and data. Test and live remain separate. | `orgs`, `org_memberships` |
 | Issuer | Organization or delegated trust service able to sign facts for a named namespace. May be distinct from the venue and merchant. | New `credential_issuers` and explicit trust policies |
 | Identity | Verified or asserted attributes plus evidence provenance. An Apple signing identity remains a pass-issuer object. | New `identity_claims`, separate from `signing_identities` |
 | Subject | Opaque party known to one organization. Can represent an unlinked visitor. | New `credential_subjects`, private `subject_links` |
 | Carrier | Physical stock item with independent custody episodes. Digital devices have a separate registration lifecycle. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
+| Bearer issue | One short-lived pass in an issuer and mode, with no account or alias for a person. Sale evidence remains restricted. | Proposed `bearer_issues` with existing `unassigned` holder state. |
+| Physical ID | A particular print of approved fields fixed at fulfillment. A registered card may have none. | Proposed `card_impressions` in the private issuance domain. |
 | Environment | Individually provisionable execution or key domain, for example native DESFire inside a combined card. | New `carrier_environments`. No visible common serial required. |
-| Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `credentials` and issuer key references. Preserve existing wallet projections. |
+| Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `issued_credentials` and issuer key references. Preserve existing wallet projections. |
 | Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for legacy, `credential_bindings` for richer scopes |
 | Membership | One customer relationship such as a family plan, staff benefit or season subscription. An organization can issue several. | Pass where sufficient, otherwise `program_memberships`. `org_memberships` stays console authorization. |
 | Pass | Existing, independently transferable lifecycle and displayed artifact. | `passes`, templates, releases and delivery channels |
@@ -65,8 +70,9 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 - The issuer, service operator, scanner operator, merchant of record and funds custodian can all be different. An explicit delegation names both parties, allowed purposes, territory or venue, keys, data fields, expiry and loss owner. There is no transitive default.
 - The primary account holder can manage a dependent, hold two tickets for different seats, own multiple cards and also work at the rink. A guardian delegation specifies affected passes and allowed operations. Never infer family, staff or billing authority from shared email or custody of a card.
 - A digital and physical credential can point to the same unlimited benefit. When both can consume a unit, they must call its one writer. If offline state moves to one of them, the other sees the restriction. A replaced device receives new keys and an incremented binding generation.
-- An unclaimed visitor credential has a bounded pass or visit binding and a return deadline. It cannot silently become a permanent organization subject or expose all passes upon account creation. Linking requires verified control and explicit expansion.
-- Household and guest admission select individual rights. A staff door requests a staff access right, a public door requests membership, a staff login requests authentication. Passing one policy does not satisfy either of the others.
+- A [bearer ticket](physical-identity.md) grants only the named unit to its presenter until use, expiry or revocation. The buyer may be a different party. The sale and the assignment confer no automatic rights to one another. Re-registration fences the old channels and transfers only remaining authorized rights. Printed names and colors never establish custody.
+- An unclaimed visitor credential on loan has a bounded pass or visit binding and a return deadline. It cannot silently become a permanent organization subject or expose all passes upon account creation. Linking requires verified control and explicit expansion.
+- [Household and guest admission](party-admission.md) can combine independent passes and an allowance built into a membership. Count people separately from passes. A staff door requests a staff access right, a public door requests membership, a staff login requests authentication. Passing one policy does not satisfy either of the others.
 
 ## Typical footprint for the running case
 

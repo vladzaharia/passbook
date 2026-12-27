@@ -2,6 +2,8 @@
 
 **Decision.** Keep the existing Java reader-mode lifecycle. Hand each connected card to a purpose-specific driver before the first VAS or NDEF command. Use built-in NFC by default, USB CCID where a fixed antenna or secure module is needed and managed Bluetooth only after separate qualification.
 
+Use [Android's public tag interfaces](https://developer.android.com/develop/connectivity/nfc/advanced-nfc) under the [standard SDK agreement](https://developer.android.com/studio/terms) on compatible phones. The normal deployment needs only NFC permission and an enabled adapter for built-in capture, plus connectivity and scanner authority for hosted decisions. A stable Basic identifier or Type 4 SUN read requires no TapLinx, ACS AAR, DESFire key or SAM. Leave vendor libraries out of the distribution. Retain the existing USB Host implementation for optional wired hardware after testing the exact model.
+
 ## Execution path in the repository
 
 The paths below are relative to `android/app/src/main/java/im/plrs/passbook/reader/`. Both `06cb6d6fc1` and fetched main `0cea716cf5` use Java 17, minimum API 26 and target/compile API 36 in `android/app/build.gradle`. The manifest declares NFC permission and optional NFC hardware. The core `NfcController` and `ScanHandler` paths agree across revisions. The programming controls evolved on main.
@@ -34,24 +36,27 @@ interface CredentialChannel extends AutoCloseable {
 void handleOnWorker(Tag tag, Lease lease) throws IOException {
     owner.requireCurrent(lease);
     ReaderPlan plan = policy.authorizedPlan(lease);
+    Evidence proof;
     try (CredentialChannel channel = channels.openWithoutProbe(tag, plan)) {
         Route route = router.select(channel, plan, lease);
-        Evidence proof = route.present(channel, plan.challenge());
+        proof = route.present(channel, plan.challenge());
         owner.requireCurrent(lease);
-        journal.recordSubmission(plan, proof.digest());
-        Decision decision = authority.decide(proof, plan);
-        if (decision.requiresCardCommit()) {
-            owner.requireCurrent(lease);
-            journal.prepare(plan, decision);
-            decision = route.commitOrRecover(channel, plan, decision);
+        if (plan.permitsCardMutation()) {
+            handleProtectedAction(channel, route, proof, plan, lease);
+            return;
         }
-        journal.record(plan, decision);
-        results.publishIfCurrent(lease, decision);
     }
+    owner.requireCurrent(lease);
+    journal.recordSubmission(plan, proof.digest());
+    Decision decision = authority.decideReadOnlyPresentation(proof, plan);
+    journal.record(plan, decision);
+    results.publishIfCurrent(lease, decision);
 }
 ```
 
-An outer error boundary preserves `pending` after a possible effect, even on `close` failure. For server effects, persist the transaction and request before calling the authority. The authorization step returns a reservation for card commits. A page reload never replays a mutating APDU. Use the current status and receipt to resume.
+The read-only branch refers to the card. The server can still commit an authorized admission. Persist the transaction and request before calling the authority. In `handleProtectedAction`, journal the submission, verify the returned reservation and current lease, persist the prepared effect and execute or recover only that command. An outer error boundary preserves `pending` after a possible effect, even on `close` failure. A page reload never replays a mutating APDU. Use the current status and receipt to resume.
+
+For an event, pre-arm the signed intent and request the `tag` format explicitly. A SUN-only lane omits `wallet-vas` and the VAS SELECT. Use `Tag.getId()` and the complete dynamic message from the same observation. Keep general CC-based discovery for mixed stock. Allow a single E104 file-image read on a dedicated, qualified stock and controller combination only. Close the channel and suppress repeat callbacks through removal before rearming. No WAN request, configuration command or write belongs in this capture. Measure handheld and direct-USB performance independently of the [fixed PC/SC targets](venue-speed.md).
 
 | Driver | Routing and constraints |
 | --- | --- |
@@ -76,7 +81,7 @@ On main, `HoldVerifier` fetches `GET /api/v1/scan/tags/writes/{id}/hold` at the 
 
 - **USB today.** `ReadersHandler` advertises `nfcReaders` on supported USB hosts. `UsbReaders` handles Android permission, detach, a monitor and serialized I/O. `protocol/ReaderModel` recognizes ACS vendor `072F` and product-name matches for ACR1555, ACR1552, ACR1252 and ACR122. `protocol/CcidSlot` reassembles transfers and checks sequence and slot. `ReaderCard` expires idle sessions after 10 s. A 2 s reconnect filter uses ATR, which can match unrelated cards. Keep it out of transaction identity. The current implementation addresses contactless slot zero only.
 - **USB proposal.** Keep [USB Host](https://developer.android.com/develop/connectivity/usb/host) permission per attachment. Validate the actual interface, endpoints, firmware and power budget before claiming. Add a separate SAM endpoint and allow only vetted module operations under a terminal policy. The [ACR1555U](desktop.md) uses distinct USB interfaces. Qualify concurrent use and unplug during a write. If a required module is unavailable, disable that operation. `ReaderModel.passThrough`'s firmware floor of 1.3.1 concerns an ACS raw command. It does not determine ISO-DEP capability.
-- **Bluetooth proposal.** `ReadersHandler` returns `READER_UNSUPPORTED` to `readerDiscover` and `readerPair`. The manifest's `BLUETOOTH_CONNECT` alone does not implement discovery. Add an ACS library adapter behind the same lease. Use [runtime scan and connect permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions) on Android 12+, or the appropriate legacy permissions and location policy on older versions. Confirm device identity, authenticate every connection and handle revocation, disconnect and stale callbacks. A keyboard reader stays text-only. Disable personalization over BLE pending separate approval.
+- **Bluetooth proposal.** `ReadersHandler` returns `READER_UNSUPPORTED` to `readerDiscover` and `readerPair`. The manifest's `BLUETOOTH_CONNECT` alone does not implement discovery. Gate any ACS adapter on documented host authentication and [production distribution rights](desktop.md). Keep BLE disabled when either requires unavailable private terms. Use [runtime scan and connect permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions) on Android 12+, or the appropriate legacy permissions and location policy on older versions. Confirm device identity, authenticate every connection and handle revocation, disconnect and stale callbacks. A keyboard reader stays text-only. Disable personalization over BLE pending separate approval.
 
 [Android HCE](https://developer.android.com/develop/connectivity/nfc/hce) would be a separate holder product using AID routing and `HostApduService`. Reader mode disables card emulation on that controller. A phone credential needs independent keys, revocation and allocations. HCE support establishes no native DESFire compatibility.
 
