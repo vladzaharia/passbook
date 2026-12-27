@@ -17,6 +17,7 @@ export function VisitManager({
   api: ScanApi;
   children: ReactNode;
 }) {
+  const [tap, setTap] = useState<'idle' | 'arming' | 'ready' | 'confirmed'>('idle');
   const [approved, setApproved] = useState(false);
   const badge = useBadgeOverride({
     api,
@@ -25,7 +26,9 @@ export function VisitManager({
     start: visit.start,
     onDone: visit.restore,
     onProfileGrant(value) {
-      if (visit.approved(value)) setApproved(true);
+      if (!visit.approved(value)) return;
+      if (visit.needsCode() && !visit.confirmCode(() => setTap('confirmed'))) return;
+      setApproved(true);
     },
   });
   useLayoutEffect(() => {
@@ -37,6 +40,33 @@ export function VisitManager({
     return () => clearTimeout(id);
   }, [approved, visit]);
   if (approved) {
+    if (visit.needsTap() || visit.needsCode()) {
+      return (
+        <>
+          {visit.needsCode() ? (
+            <div role="status">Scan the same pass</div>
+          ) : tap === 'idle' ? (
+            <SheetButton
+              onClick={() => {
+                setTap('arming');
+                void visit
+                  .confirmCard(() => setTap('ready'))
+                  .then((ok) => {
+                    if (ok) setTap('confirmed');
+                  });
+              }}
+            >
+              Check customer card
+            </SheetButton>
+          ) : (
+            <div role="status">{tap === 'ready' ? 'Tap the same card' : 'Checking…'}</div>
+          )}
+          <SheetButton tone="quiet" onClick={() => visit.complete({ step: 'cancel' })}>
+            Back to scanning
+          </SheetButton>
+        </>
+      );
+    }
     const details = visit.details();
     return details ? <ProfileDesk {...details} api={api} onFinish={visit.complete} /> : null;
   }

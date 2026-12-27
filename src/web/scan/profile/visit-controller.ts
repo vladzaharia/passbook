@@ -107,13 +107,40 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
     referral = visitReferral(api, clock, signal, () =>
       screen?.step === 'desk' ? activeId : undefined,
     );
+    function sameCard(review: typeof operation, ready: () => void) {
+      const uid = 'tag' in body.input ? body.input.tag.uid : undefined;
+      let sent = false;
+      return beginProtectedTap(
+        claims,
+        {
+          presentationIntent: api.presentationIntent,
+          reservePresentation(request, signal) {
+            // Only a continuity check. The Worker authenticates fresh SUN evidence.
+            if (!uid || uid !== request.evidence.tag.uid)
+              return Promise.reject(new Error('Card changed.'));
+            sent = true;
+            return api.reservePresentation(request, signal);
+          },
+          presentationStatus(key, signal) {
+            if (!sent) return Promise.reject(new Error('No reservation.'));
+            return api.presentationStatus(key, signal);
+          },
+        },
+        review,
+        signal,
+        ready,
+      );
+    }
     approval = createVisitApproval({
+      sameCard,
+      cancelPresentation: api.cancelPresentation,
       operation,
       claims,
       signal,
       finish,
       now: () => clock.now(),
       presentation: () => presentation,
+      originalCode: () => ('code' in body.input ? body.input.code : undefined),
       attempt: () => (screen?.step === 'desk' && delegated ? activeId : undefined),
       yieldToBadge() {
         release?.();
@@ -178,30 +205,9 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
       release?.();
       release = null;
       try {
-        const uid = 'tag' in body.input ? body.input.tag.uid : undefined;
-        let sent = false;
-        const receipt = await beginProtectedTap(
-          claims,
-          {
-            presentationIntent: api.presentationIntent,
-            reservePresentation(request, signal) {
-              // Only a continuity check. The Worker authenticates fresh SUN evidence.
-              if (!uid || uid !== request.evidence.tag.uid)
-                return Promise.reject(new Error('Card changed.'));
-              sent = true;
-              return api.reservePresentation(request, signal);
-            },
-            presentationStatus(key, signal) {
-              if (!sent) return Promise.reject(new Error('No reservation.'));
-              return api.presentationStatus(key, signal);
-            },
-          },
-          operation,
-          signal,
-          () => {
-            if (!signal.aborted) publish({ step: 'tap' });
-          },
-        );
+        const receipt = await sameCard(operation, () => {
+          if (!signal.aborted) publish({ step: 'tap' });
+        });
         if (signal.aborted) return;
         release = hold();
         if (!release) return cancel();

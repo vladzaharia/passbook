@@ -44,15 +44,19 @@ export function CardOnlyDesk({
   claims,
   scope,
   actionId,
+  confirmedTap,
   onFinish,
 }: {
   api: ScanApi;
   claims: InputClaims;
+  confirmedTap?: { idempotencyKey: string; presentation: string } | undefined;
   scope: Scope;
   actionId: string;
   onFinish: (result: Result) => void;
 }) {
-  const [state, setState] = useState<State>({ step: 'waiting' });
+  const confirmedKey = confirmedTap?.idempotencyKey,
+    confirmedReference = confirmedTap?.presentation;
+  const [state, setState] = useState<State>({ step: confirmedTap ? 'busy' : 'waiting' });
   const current = useRef<AbortController | null>(null);
   const inputRelease = useRef<(() => void) | null>(null);
   const finish = useRef(onFinish);
@@ -77,40 +81,52 @@ export function CardOnlyDesk({
       if (document.hidden) fail();
     };
     const timer = setTimeout(fail, Math.max(0, scope.expiresAt - Date.now()));
-    const release = claims.acquire('presentation', {
-      reset: fail,
-      read(read) {
-        if (signal.aborted || !('tag' in read)) return;
-        if (captured) return fail();
-        captured = true;
-        setState({ step: 'busy' });
-        const idempotencyKey = scanId();
-        void evidence(api, read.tag, actionId, idempotencyKey, signal)
-          .then(async (evidence) => {
-            if (signal.aborted) return;
-            const input = {
-              caseId: scope.caseId,
-              presentationId: scope.presentationId,
-              expectedRevision: scope.revision,
-              idempotencyKey,
-              evidence,
-            };
-            const notice = await api.previewCardOnly(input, signal);
-            if (signal.aborted) return;
-            if (!notice.existing) return setState({ step: 'form', notice, input });
-            const display = await api.viewCardOnly(
-              { ...input, presentation: notice.presentation },
-              signal,
-            );
-            if (signal.aborted) return;
-            if (display.step !== 'display' || display.expiresAt <= Date.now()) return fail();
-            setState(display);
-          })
-          .catch(fail);
-      },
-    });
+    async function preview(idempotencyKey: string, evidence: CardOnlyInput['evidence']) {
+      if (signal.aborted) return;
+      const input = {
+        caseId: scope.caseId,
+        presentationId: scope.presentationId,
+        expectedRevision: scope.revision,
+        idempotencyKey,
+        evidence,
+      };
+      const notice = await api.previewCardOnly(input, signal);
+      if (signal.aborted) return;
+      if (!notice.existing) return setState({ step: 'form', notice, input });
+      const display = await api.viewCardOnly(
+        { ...input, presentation: notice.presentation },
+        signal,
+      );
+      if (signal.aborted) return;
+      if (display.step !== 'display' || display.expiresAt <= Date.now()) return fail();
+      setState(display);
+    }
+    // The enclosing visit retains capture through an approved second presentation.
+    const held = !!confirmedKey && !!confirmedReference;
+    const release = held
+      ? null
+      : claims.acquire('presentation', {
+          reset: fail,
+          read(read) {
+            if (signal.aborted || !('tag' in read)) return;
+            if (captured) return fail();
+            captured = true;
+            setState({ step: 'busy' });
+            const idempotencyKey = scanId();
+            void evidence(api, read.tag, actionId, idempotencyKey, signal)
+              .then((value) => preview(idempotencyKey, value))
+              .catch(fail);
+          },
+        });
+    if (held) {
+      if (!claims.held()) fail();
+      else
+        queueMicrotask(() => {
+          void preview(confirmedKey, { kind: 'sun', presentation: confirmedReference }).catch(fail);
+        });
+    }
     inputRelease.current = release;
-    if (!release) fail();
+    if (!held && !release) fail();
     document.addEventListener('visibilitychange', hidden);
     window.addEventListener('pagehide', fail);
     return () => {
@@ -120,7 +136,7 @@ export function CardOnlyDesk({
       document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('pagehide', fail);
     };
-  }, [api, claims, scope, actionId]);
+  }, [api, claims, scope, actionId, confirmedKey, confirmedReference]);
   useEffect(() => {
     if (state.step !== 'display') return;
     const timer = setTimeout(close, Math.max(0, state.expiresAt - Date.now()));

@@ -98,3 +98,50 @@ it('requires the fresh physical read, releases the input before admitting and cl
   expect(screen.queryByText('Sample A')).toBeNull();
   claims.dispose();
 });
+it('keeps the approval capture until the visit closes without requesting a third tap', async () => {
+  const claims = createInputClaims({
+    origins: [],
+    ids: { id: () => 'visit' },
+    clock: {
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+    },
+  });
+  const release = claims.acquire('presentation', { read: () => {} });
+  const api = {
+    previewCardOnly: vi.fn(async () => ({ ...notice, existing: false })),
+    reservePresentation: vi.fn(),
+    saveCardOnly: vi.fn(),
+  };
+  const finish = vi.fn();
+  const { unmount } = render(
+    <CardOnlyDesk
+      claims={claims}
+      api={api as unknown as ScanApi}
+      confirmedTap={{ presentation: 'signed', idempotencyKey: 'manager' }}
+      scope={{
+        caseId: 'case',
+        presentationId: 'proof',
+        revision: 1,
+        expiresAt: Date.now() + 60000,
+      }}
+      actionId="check_in"
+      onFinish={finish}
+    />,
+  );
+  expect(await screen.findByRole('button', { name: 'Save for card 4821' })).toBeDisabled();
+  expect(api.previewCardOnly).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      idempotencyKey: 'manager',
+      evidence: { kind: 'sun', presentation: 'signed' },
+    }),
+    expect.any(AbortSignal),
+  );
+  expect(claims.route(read)).toBe(true);
+  expect(api.reservePresentation).not.toHaveBeenCalled();
+  expect(api.saveCardOnly).not.toHaveBeenCalled();
+  unmount();
+  expect(claims.held()).toBe(true);
+  release?.();
+  claims.dispose();
+});

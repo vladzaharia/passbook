@@ -12,6 +12,7 @@ import { fakeClock, fakeDeps, flush } from '../machine/store.test-support.ts';
 import { createScanStore } from '../machine/store.ts';
 import { createVisitController } from './visit-controller.ts';
 import { VisitPanel } from './visit-panel.tsx';
+import { tag } from './visit-test-fixtures.ts';
 
 vi.mock('../../ui/qr-tile.tsx', () => ({ QrTile: () => <span>Customer code</span> }));
 
@@ -100,6 +101,13 @@ it('requires a manager badge, PIN, fresh private confirmation and explicit actio
   await screen.findByTestId('scan-keypad');
   expect(api.overrideConfirm).toHaveBeenCalledTimes(1);
   for (const key of '587142') await click(key);
+  await screen.findByText('Scan the same pass');
+  expect(screen.queryByText('Get customer confirmation')).toBeNull();
+  act(() => {
+    expect(claims.route({ method: 'camera', code: fixtureInput().code ?? '', format: 'qr' })).toBe(
+      true,
+    );
+  });
   await screen.findByRole('button', { name: 'Get customer confirmation' });
   expect(screen.queryByTestId('scan-keypad')).toBeNull();
   expect(api.act).not.toHaveBeenCalled();
@@ -200,6 +208,10 @@ it('retires an outstanding customer code if the device loses staff authorization
   });
   await screen.findByTestId('scan-keypad');
   for (const key of '587142') await user.click(await screen.findByRole('button', { name: key }));
+  await screen.findByText('Scan the same pass');
+  act(() => {
+    f.claims.route({ method: 'camera', code: fixtureInput().code ?? '', format: 'qr' });
+  });
   await user.click(await screen.findByRole('button', { name: 'Get customer confirmation' }));
   await screen.findByText('Customer code');
   f.disable();
@@ -212,3 +224,33 @@ it('retires an outstanding customer code if the device loses staff authorization
   expect(f.actCall).toHaveBeenCalledTimes(1);
   f.store.dispose();
 });
+it.each(['different', 'card', 'reset', 'expired'] as const)(
+  'ends a manager handoff without opening a case on a %s repeat presentation',
+  async (scenario) => {
+    const f = await check();
+    const visit = f.visit.approval();
+    visit?.start();
+    expect(visit?.approved(f.grant)).toBe(true);
+    expect(visit?.details()).toBeNull();
+    const resumed = vi.fn();
+    expect(visit?.confirmCode(resumed)).toBe(true);
+    expect(visit?.confirmCode(resumed)).toBe(false);
+    if (scenario === 'expired') f.clock.advance(65_001);
+    act(() => {
+      if (scenario === 'reset') f.claims.reset();
+      else if (scenario === 'card') f.claims.route({ method: 'nfc', tag });
+      else
+        f.claims.route({
+          method: 'camera',
+          code: scenario === 'different' ? 'other-pass' : (fixtureInput().code ?? ''),
+          format: 'qr',
+        });
+    });
+    expect(resumed).not.toHaveBeenCalled();
+    expect(f.claims.held()).toBe(false);
+    expect(f.visit.active()).toBe(false);
+    expect(f.api.openProfileDesk).not.toHaveBeenCalled();
+    expect(f.actCall).toHaveBeenCalledTimes(1);
+    f.store.dispose();
+  },
+);

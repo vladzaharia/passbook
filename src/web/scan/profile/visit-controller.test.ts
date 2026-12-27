@@ -1,63 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/errors.ts';
-import { toFail } from '../api/to-fail.ts';
-import { createInputClaims } from '../input/claim.ts';
-import { fixtureInput, fixtureOutcome, states } from '../machine/fixtures.test-support.ts';
-import { fakeClock, fakeDeps, flush } from '../machine/store.test-support.ts';
-import { createScanStore } from '../machine/store.ts';
-import { createVisitController } from './visit-controller.ts';
+import { fixtureInput, fixtureOutcome } from '../machine/fixtures.test-support.ts';
+import { flush } from '../machine/store.test-support.ts';
+import { grant, review, setup, staff, start, stop, tag } from './visit-test-fixtures.ts';
 
-const stop = new ApiError({ code: 'SCAN_PASS_CHANGED', status: 409 });
-const review = { step: 'review', request: { attemptId: 'attempt' } };
-const staff = { step: 'wait', attemptId: 'attempt' };
-const grant = { step: 'continue', continuation: 'attempt' };
-const tag = {
-  uid: '04AABBCCDDEE01',
-  tech: 'isodep',
-  source: 'native',
-  ndef: { type: 'U', value: 'https://passbook.mobile/t/synthetic' },
-} as const;
-function setup() {
-  const clock = fakeClock();
-  const f = fakeDeps(clock);
-  const claims = createInputClaims({ origins: [], clock, ids: f.deps.ids });
-  const api = {
-    prepareProfileReferral: vi
-      .fn()
-      .mockResolvedValue({ dispatchRef: 'private', expiresAt: clock.now() + 80000 }),
-    cancelProfileReferral: vi.fn().mockResolvedValue({ cancelled: true }),
-    profileCustomer: vi.fn().mockResolvedValue({ step: 'stopped' }),
-    profilePreflight: vi.fn().mockResolvedValue(review),
-    presentationIntent: vi.fn().mockResolvedValue({ signature: 'signed' }),
-    reservePresentation: vi.fn().mockResolvedValue({
-      state: 'reserved',
-      presentation: 'opaque',
-      expiresAt: clock.now() + 15_000,
-    }),
-    presentationStatus: vi.fn(),
-    redeemPresentation: vi.fn().mockResolvedValue(fixtureOutcome('ok')),
-    cancelPresentation: vi.fn().mockResolvedValue({ state: 'cancelled' }),
-  };
-  const visit = createVisitController(api, claims, clock);
-  const initial = states.ready();
-  const decide = vi.fn();
-  const store = createScanStore(
-    { ...f.deps, toFail, visit, offline: { decide, identify: vi.fn() } },
-    { ...initial, offline: { ...initial.offline, mode: 'list' } },
-  );
-  async function read(denied = true) {
-    if (denied) f.api.act.mockRejectedValueOnce(stop);
-    store.dispatch({ type: 'read', input: fixtureInput() });
-    await flush();
-  }
-  return { api, visit, claims, clock, store, act: f.api.act, unsure: f.unsure, decide, read };
-}
-const start = {
-  clientTs: 1000,
-  actionId: 'auto',
-  idempotencyKey: 'key',
-  input: { method: 'nfc', tag },
-} as const;
 describe('one private visit', () => {
   it('does not open a late prompt or retry a proof in another staff session', async () => {
     const late = setup();

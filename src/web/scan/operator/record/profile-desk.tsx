@@ -43,12 +43,14 @@ export function ProfileDesk({
   api,
   preflight,
   approval,
+  confirmedTap,
   claims,
   onFinish,
 }: {
   api: ScanApi;
   preflight: Pick<ProfilePreflight, 'actionId' | 'idempotencyKey'>;
   approval?: { overrideId: string };
+  confirmedTap?: { idempotencyKey: string; presentation: string };
   claims?: InputClaims;
   onFinish: (result: Result) => void;
 }) {
@@ -173,6 +175,7 @@ export function ProfileDesk({
         <CardOnlyDesk
           api={api}
           claims={claims}
+          confirmedTap={confirmedTap}
           actionId={preflight.actionId}
           scope={deskCase}
           onFinish={finish}
@@ -228,7 +231,7 @@ export function ProfileDesk({
             })}
           </p>
           <div className="profile-desk-actions">
-            {claims && deskCase.choices.includes('card') ? (
+            {claims && (!approval || confirmedTap) && deskCase.choices.includes('card') ? (
               <Action disabled={busy} onClick={() => setCardReview(true)}>
                 Add to this card only
               </Action>
