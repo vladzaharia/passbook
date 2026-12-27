@@ -1,34 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import vectors from '../../test/vectors/tag-record.json';
+import { encodeTagRecord, hexToBytes, parseTagRecord } from './tag-record.ts';
 import {
-  maxRecordHandles,
-  type RecordChip,
+  e105File,
+  maxRecordEntries,
+  payloadBytes,
+  type RecordLayout,
+  readE105,
   recordFits,
   type2UserBytes,
   uriRecordBytes,
 } from './tag-record-fit.ts';
 
-describe('record fit vectors', () => {
-  it.each(vectors.fit.map((f, i) => [`${f.chip} link ${f.linkBytes} #${i}`, f] as const))(
-    '%s',
-    (_n, f) => {
-      const chip = f.chip as RecordChip;
-      if (chip !== 'ntag424') expect(type2UserBytes(chip)).toBe(f.userBytes);
-      expect(maxRecordHandles(chip, f.linkBytes)).toBe(f.max);
-      for (let n = 1; n <= 8; n++) expect(recordFits(chip, n, f.linkBytes)).toBe(f.fits[n - 1]);
-    },
-  );
-
-  it('assumes the SUN link on a 424 and a short record', () => {
-    expect(maxRecordHandles('ntag424')).toBe(maxRecordHandles('ntag424', 99));
-    expect(maxRecordHandles('ntag424')).toBe(8);
-    expect(uriRecordBytes(`https://${'a'.repeat(40)}`)).toBe(45);
-    expect(() => uriRecordBytes(`https://${'a'.repeat(260)}`)).toThrow();
+const layout: RecordLayout = {
+  chip: 'ntag213',
+  availableBytes: 144,
+  preservedBytes: 5,
+  linkBytes: 45,
+};
+describe('physical storage', () => {
+  it('counts the actual link, protected prefix, short TNF record and terminator', () => {
+    expect(uriRecordBytes('https://passbook.mobile/t/0123456789ABCDEFGHIJKL')).toBe(45);
+    expect(payloadBytes(1)).toBe(88);
+    expect(payloadBytes(8)).toBe(137);
+    expect(maxRecordEntries(layout)).toBe(1);
+    for (const change of [
+      { availableBytes: 143 },
+      { preservedBytes: 6 },
+      { linkBytes: 46 },
+      { availableBytes: undefined },
+      { preservedBytes: undefined },
+    ]) {
+      expect(recordFits({ ...layout, ...change }, 1)).toBe(false);
+    }
+    expect(maxRecordEntries({ ...layout, chip: 'ntag215', availableBytes: 504 })).toBe(8);
+    expect(type2UserBytes('ntag213')).toBe(144);
+    expect(recordFits({ ...layout, chip: 'mf0ul11' }, 1)).toBe(false);
+    expect(() => uriRecordBytes(`https://${'x'.repeat(260)}`)).toThrow();
+    for (const count of [0, 1.5, 9]) expect(recordFits(layout, count)).toBe(false);
   });
-
-  it('refuses counts outside 1 to 8', () => {
-    expect(recordFits('ntag216', 0)).toBe(false);
-    expect(recordFits('ntag216', 9)).toBe(false);
-    expect(recordFits('ntag216', 1.5)).toBe(false);
+  it('accounts for the four-byte length header on a longer Type 2 message', () => {
+    const long: RecordLayout = {
+      chip: 'ntag216',
+      preservedBytes: 0,
+      linkBytes: 164,
+      availableBytes: 259,
+    };
+    expect(recordFits(long, 1)).toBe(false);
+    expect(recordFits({ ...long, availableBytes: 260 }, 1)).toBe(true);
+  });
+  it('limits the separate 424 file to six entries with exact, zero-filled padding', () => {
+    const max = parseTagRecord(hexToBytes(vectors.records[1]!.bytes));
+    expect(maxRecordEntries({ chip: 'ntag424' })).toBe(6);
+    expect(recordFits({ chip: 'ntag424', linkBytes: 85 }, 1)).toBe(false);
+    const raw = encodeTagRecord({ ...max, entries: max.entries.slice(0, 6) }, max.sig);
+    expect(raw.length).toBe(123);
+    const file = e105File(raw);
+    expect(file).toHaveLength(128);
+    expect(file.slice(123)).toEqual(new Uint8Array(5));
+    expect(readE105(file)).toEqual(raw);
+    expect(() => e105File(encodeTagRecord(max, max.sig))).toThrow();
+    expect(() => readE105(file.slice(0, 127))).toThrow();
+    file[127] = 1;
+    expect(() => readE105(file)).toThrow();
+    file[2] = 6;
+    expect(() => readE105(file)).toThrow();
   });
 });

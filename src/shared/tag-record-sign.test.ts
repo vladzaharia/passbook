@@ -4,10 +4,11 @@ import {
   bytesToHex,
   encodeTagRecord,
   hexToBytes,
+  issuedToMs,
   parseTagRecord,
-  RECORD_EPOCH_MS,
+  recordExpiresMs,
 } from './tag-record.ts';
-import { deriveRecordHandle, signRecordBody } from './tag-record-issue.ts';
+import { newRecordHandle, signRecordBody } from './tag-record-issue.ts';
 import {
   canonicalRecordUid,
   P256,
@@ -15,169 +16,153 @@ import {
   recordSignedInput,
   subjectKey,
   type TagKeyLookup,
-  type TagRecordMode,
-  type TagTech,
   tagTechOf,
+  type VerifyInput,
   verifyTagRecord,
 } from './tag-record-sign.ts';
 
-const publicKey = hexToBytes(vectors.testKey.publicKey);
-type Rec = (typeof vectors.records)[number];
-const ctxOf = (c: { org: string; mode: string; tech: number; uid: string }) => ({
-  orgId: c.org,
-  mode: c.mode as TagRecordMode,
-  tech: c.tech as TagTech,
-  uid: c.uid,
-});
-const keysFor =
-  (alg: number | null, key: Uint8Array | CryptoKey = publicKey): TagKeyLookup =>
-  () =>
-    ({ alg, key }) as ReturnType<TagKeyLookup>;
-const verify = (r: Rec, bytes = hexToBytes(r.bytes)) =>
-  verifyTagRecord({
-    ...ctxOf(r.verifyAs),
+type Example = (typeof vectors.records)[number];
+function example(v: Example): VerifyInput {
+  const bytes = hexToBytes(v.bytes);
+  const keys: TagKeyLookup = (kid) =>
+    kid === 10 ? { alg: 1, key: hexToBytes(v.publicKey) } : null;
+  return {
+    orgId: v.signedFor.org,
+    mode: 'test',
+    uid: v.signedFor.uid,
+    tech: 1,
+    keys,
+    recognizes: () => true,
     bytes,
-    keys: (r as { keyKnown?: boolean }).keyKnown === false ? () => null : keysFor(r.keyAlg),
-    nowMs: r.nowMs ?? Number.NaN,
-  });
+    nowMs: issuedToMs(0x080520),
+  };
+}
+const base = example(vectors.records[0]!);
 
-describe('tag record verify vectors', () => {
-  it.each(vectors.records.map((r) => [r.name, r] as const))('%s', async (_n, r) => {
-    const v = await verify(r);
-    if (r.expect === 'ok') {
-      expect(v.ok).toBe(true);
-      if (v.ok) expect(v.id).toBe(r.id);
-    } else {
-      expect(v).toEqual({ ok: false, reason: r.expect });
-    }
-  });
-
-  it.each(vectors.records.filter((r) => r.signedFor).map((r) => [r.name, r] as const))(
-    'signed input and id of %s',
-    async (_n, r) => {
-      if (r.expect === 'malformed' || r.name.startsWith('tampered')) return;
-      const rec = parseTagRecord(hexToBytes(r.bytes));
-      expect(bytesToHex(recordSignedInput(ctxOf(r.signedFor), rec.body))).toBe(r.signedInput);
-      expect(await recordId(rec.body)).toBe(r.id);
+describe('issuer-bound compact v1 proof', () => {
+  it.each(vectors.records)(
+    'agrees with independent Node verification of $count entries',
+    async (v) => {
+      const input = example(v);
+      const parsed = parseTagRecord(input.bytes);
+      expect(bytesToHex(recordSignedInput(input, parsed.body))).toBe(v.signedInput);
+      expect(await recordId(input, parsed.body)).toBe(v.id);
+      expect(await verifyTagRecord(input)).toMatchObject({ ok: true, id: v.id });
+      const end = recordExpiresMs(parsed);
+      expect((await verifyTagRecord({ ...input, nowMs: end - 1 })).ok).toBe(true);
+      expect(await verifyTagRecord({ ...input, nowMs: end })).toEqual({
+        ok: false,
+        reason: 'expired',
+      });
+      expect(await verifyTagRecord({ ...input, nowMs: input.nowMs - 1 })).toEqual({
+        ok: false,
+        reason: 'not_started',
+      });
     },
   );
-
-  it('any single-byte change to a valid record stops it verifying', async () => {
-    const r = vectors.records[0] as Rec;
-    const good = hexToBytes(r.bytes);
-    for (let i = 0; i < good.length; i++) {
-      const bad = Uint8Array.from(good);
-      bad[i] = (bad[i] as number) ^ 0x01;
-      expect((await verify(r, bad)).ok, `byte ${i}`).toBe(false);
+  it('requires every product in the trusted issuer catalog', async () => {
+    const input = example(vectors.records[1]!);
+    const missing = parseTagRecord(input.bytes).entries.at(-1)!;
+    expect(
+      await verifyTagRecord({
+        ...input,
+        recognizes: (catalog, product) =>
+          catalog !== missing.catalog || product !== missing.product,
+      }),
+    ).toEqual({ ok: false, reason: 'catalog' });
+  });
+  it('rejects every one-byte change in the record', async () => {
+    for (let i = 0; i < base.bytes.length; i++) {
+      const bytes = base.bytes.slice();
+      bytes[i] = (bytes[i] ?? 0) ^ 1;
+      expect((await verifyTagRecord({ ...base, bytes })).ok, `byte ${i}`).toBe(false);
     }
   });
-
-  it('keeps one record id for the low-s and high-s signatures', () => {
-    expect(vectors.recordIdIgnoresSignature.high).toBe(vectors.recordIdIgnoresSignature.low);
+  it('binds issuer, mode, chip and UID to both the signature and the full digest', async () => {
+    const body = parseTagRecord(base.bytes).body;
+    const id = await recordId(base, body);
+    expect(id).toHaveLength(64);
+    for (const altered of [
+      { ...base, orgId: '019b76da-a800-7001-8000-000000000002' },
+      { ...base, mode: 'live' as const },
+      { ...base, tech: 2 as const },
+      { ...base, uid: '04123456789abd' },
+    ]) {
+      expect(await verifyTagRecord(altered)).toEqual({ ok: false, reason: 'signature' });
+      expect(await recordId(altered, body)).not.toBe(id);
+    }
   });
-
-  it('signs and verifies with WebCrypto', async () => {
-    const pair = (await crypto.subtle.generateKey(P256, true, ['sign', 'verify'])) as CryptoKeyPair;
-    const raw = new Uint8Array(
-      (await crypto.subtle.exportKey('raw', pair.publicKey)) as ArrayBuffer,
-    );
-    const ctx = ctxOf((vectors.records[0] as Rec).signedFor);
-    const base = parseTagRecord(hexToBytes((vectors.records[0] as Rec).bytes));
-    const sig = await signRecordBody(pair.privateKey, ctx, base.body);
-    const bytes = encodeTagRecord(base, sig);
-    const nowMs = RECORD_EPOCH_MS + (base.issued + 60) * 60_000;
-    const v = await verifyTagRecord({ ...ctx, bytes, keys: keysFor(1, raw), nowMs });
-    expect(v.ok).toBe(true);
-    const other = await verifyTagRecord({ ...ctx, bytes, keys: keysFor(1), nowMs });
-    expect(other).toEqual({ ok: false, reason: 'signature' });
-  });
-
-  it('answers a refusal, never a throw, for a key of the wrong type', async () => {
-    const pair = (await crypto.subtle.generateKey(P256, true, ['sign', 'verify'])) as CryptoKeyPair;
-    const hmac = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, true, ['sign']);
-    const r = vectors.records[0] as Rec;
-    const input = {
-      ...ctxOf(r.verifyAs),
-      bytes: hexToBytes(r.bytes),
-      nowMs: r.nowMs ?? Number.NaN,
-    };
-    for (const key of [pair.privateKey, hmac as CryptoKey, new Uint8Array(3)])
-      expect(await verifyTagRecord({ ...input, keys: keysFor(1, key) })).toEqual({
+  it('rejects unknown keys, algorithms, bad contexts, invalid public points and clocks', async () => {
+    const noKey = await verifyTagRecord({ ...base, keys: () => null });
+    expect(noKey).toEqual({ ok: false, reason: 'key' });
+    expect(
+      await verifyTagRecord({ ...base, keys: () => ({ alg: 2, key: new Uint8Array(65) }) }),
+    ).toEqual({ ok: false, reason: 'algorithm' });
+    const hmac = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, [
+      'sign',
+      'verify',
+    ]);
+    for (const key of [new Uint8Array(65), hmac as CryptoKey])
+      expect(await verifyTagRecord({ ...base, keys: () => ({ alg: 1, key }) })).toEqual({
         ok: false,
         reason: 'key',
       });
-  });
-
-  it('takes the key from a typed array of another view (a Buffer-like slice)', async () => {
-    const r = vectors.records[0] as Rec;
-    const padded = new Uint8Array(publicKey.length + 4);
-    padded.set(publicKey, 2);
-    const key = padded.subarray(2, 2 + publicKey.length);
-    const v = await verifyTagRecord({
-      ...ctxOf(r.verifyAs),
-      bytes: hexToBytes(r.bytes),
-      keys: keysFor(1, key),
-      nowMs: r.nowMs ?? Number.NaN,
+    for (const invalid of [
+      { mode: null },
+      { orgId: '019b76daa800-7001-8000-000000000001' },
+      { uid: '04AAAAAABBBBBB' },
+      { uid: '08abc123' },
+      { uid: 'aabbccdd', tech: 2 },
+      { tech: 3 },
+    ])
+      expect(await verifyTagRecord({ ...base, ...invalid } as VerifyInput)).toEqual({
+        ok: false,
+        reason: 'malformed',
+      });
+    expect(await verifyTagRecord({ ...base, nowMs: Number.NaN })).toEqual({
+      ok: false,
+      reason: 'clock',
     });
-    expect(v.ok).toBe(true);
   });
-
-  it('refuses a clock that is not finite, and any mode that is not live or test', async () => {
-    const r = vectors.records[0] as Rec;
-    const base = { ...ctxOf(r.verifyAs), bytes: hexToBytes(r.bytes), keys: keysFor(1) };
-    for (const nowMs of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])
-      expect(await verifyTagRecord({ ...base, nowMs })).toEqual({ ok: false, reason: 'clock' });
-    const noMode = {
-      ...base,
-      mode: undefined as unknown as TagRecordMode,
-      nowMs: r.nowMs ?? Number.NaN,
-    };
-    expect(await verifyTagRecord(noMode)).toEqual({ ok: false, reason: 'malformed' });
-    await expect(
-      deriveRecordHandle(new Uint8Array(32), {
-        orgId: r.verifyAs.org,
-        mode: 'prod' as TagRecordMode,
-        tagId: 't',
-        scope: 'pass',
-        subjectId: 's',
-      }),
-    ).rejects.toThrow();
+  it('signs only validated bodies with a non-exportable private key and accepts a public key slice', async () => {
+    const pair = (await crypto.subtle.generateKey(P256, false, [
+      'sign',
+      'verify',
+    ])) as CryptoKeyPair;
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+    const buf = new Uint8Array(raw.length + 3);
+    buf.set(raw, 2);
+    const parsed = parseTagRecord(base.bytes);
+    for (const key of [pair.publicKey, buf.subarray(2, -1)]) {
+      const sig = await signRecordBody(pair.privateKey, base, parsed.body);
+      const input = { ...base, bytes: encodeTagRecord(parsed, sig), keys: () => ({ alg: 1, key }) };
+      expect(await verifyTagRecord(input)).toMatchObject({ ok: true, id: vectors.records[0]!.id });
+    }
+    const open = (await crypto.subtle.generateKey(P256, true, ['sign', 'verify'])) as CryptoKeyPair;
+    await expect(signRecordBody(open.privateKey, base, parsed.body)).rejects.toThrow();
+    await expect(signRecordBody(pair.privateKey, base, parsed.body.subarray(1))).rejects.toThrow();
   });
+});
 
-  it('checks subject key input and maps a read to its chip technology', async () => {
-    await expect(subjectKey('ab')).rejects.toThrow();
-    await expect(subjectKey('AB'.repeat(8))).rejects.toThrow();
+describe('reader and subject identity', () => {
+  it.each(vectors.uids)('$in ($order)', (v) => {
+    const convert = () => canonicalRecordUid(v.in, v.order as 'msb' | 'lsb');
+    if (v.canonical === null) expect(convert).toThrow();
+    else expect(convert()).toBe(v.canonical);
+  });
+  it('requires positive product information for a 424', () => {
     expect(tagTechOf({ type: 'type2' })).toBe(1);
     expect(tagTechOf({ type: 'type4', chip: 'NTAG 424 DNA', source: 'native' })).toBe(2);
     expect(tagTechOf({ type: 'type4', chip: 'NTAG 424 DNA', source: 'webnfc' })).toBeNull();
     expect(tagTechOf({ type: 'type4' })).toBeNull();
     expect(tagTechOf({ type: 'type5' })).toBeNull();
   });
-});
-
-describe('record UIDs and handles', () => {
-  it.each(vectors.uids.map((u) => [`${u.in} ${u.order}`, u] as const))('uid %s', (_n, u) => {
-    const order = u.order as 'msb' | 'lsb';
-    if (u.canonical === null) expect(() => canonicalRecordUid(u.in, order)).toThrow();
-    else expect(canonicalRecordUid(u.in, order)).toBe(u.canonical);
-  });
-
-  it.each(vectors.handles.map((h) => [`${h.tagId} ${h.scope} ${h.subjectId}`, h] as const))(
-    'handle %s',
-    async (_n, h) => {
-      const handle = await deriveRecordHandle(hexToBytes(vectors.handleKey), {
-        orgId: h.orgId,
-        mode: h.mode as TagRecordMode,
-        tagId: h.tagId,
-        scope: h.scope as 'pass' | 'user',
-        subjectId: h.subjectId,
-      });
-      expect(handle).toBe(h.handle);
-      expect(await subjectKey(handle)).toBe(h.subjectLookup);
-    },
-  );
-
-  it('gives every case its own handle', () => {
-    expect(new Set(vectors.handles.map((h) => h.handle)).size).toBe(vectors.handles.length);
+  it('uses an opaque eight-byte handle and a domain-separated subject lookup', async () => {
+    expect(newRecordHandle()).toMatch(/^[0-9a-f]{16}$/);
+    const handle = '0818283848586878';
+    const digest = await crypto.subtle.digest('SHA-256', hexToBytes(`01${handle}`) as BufferSource);
+    expect(await subjectKey(handle)).toBe(bytesToHex(new Uint8Array(digest).slice(0, 16)));
+    await expect(subjectKey('ab')).rejects.toThrow();
+    await expect(subjectKey('AB'.repeat(8))).rejects.toThrow();
   });
 });
