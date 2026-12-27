@@ -3,10 +3,51 @@ package im.plrs.passbook.reader.protocol;
 import static org.junit.Assert.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Base64;
+import org.json.JSONArray;
 import org.junit.Test;
 
 public class NdefReaderTest {
+    @Test public void compactRecordsUseTheSameType2FramesAsTheWebReader() throws Exception {
+        Path root = Paths.get("").toAbsolutePath();
+        while (root != null && !Files.exists(root.resolve("test/vectors/tag-record-read.json"))) root = root.getParent();
+        assertNotNull(root);
+        JSONArray vectors = new JSONArray(new String(Files.readAllBytes(root.resolve("test/vectors/tag-record-read.json")), StandardCharsets.UTF_8));
+        int tested = 0;
+        for (int i = 0; i < vectors.length(); i++) {
+            var vector = vectors.getJSONObject(i);
+            if (!vector.getString("location").equals("type2")) continue;
+            byte[] message = CcidTest.hex(vector.getString("hex"));
+            String name = vector.getString("name");
+            var capture = Type2Capture.read(message);
+            assertEquals(name, vector.getString("state"), capture.state());
+            if (vector.has("payload"))
+                assertArrayEquals(name, CcidTest.hex(vector.getString("payload")), Base64.getUrlDecoder().decode(capture.bytes()));
+            else assertNull(name, capture.bytes());
+            if (name.equals("chunked URI")) {
+                assertThrows(IOException.class, () -> NdefReader.readType2(type2(message)));
+            } else {
+                var read = NdefReader.readType2(type2(message));
+                assertEquals(name, "https://passbook.mobile/t/abcdefghijklmnopqrstuv", read.value());
+                assertEquals(name, capture, read.capture());
+            }
+            if (name.equals("record 1")) {
+                var channel = type2(message);
+                assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
+                    if (command[1] >= 16) throw new IOException("lost after URI");
+                    return channel.exchange(command);
+                }));
+                assertEquals(capture, NdefReader.readType2(channel).capture());
+            }
+            tested++;
+        }
+        assertTrue(tested >= 12);
+    }
+
     private static final byte[] OK = {(byte) 0x90, 0};
 
     private static byte[] ascii(String value) { return value.getBytes(StandardCharsets.US_ASCII); }

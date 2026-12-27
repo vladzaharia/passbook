@@ -7,7 +7,9 @@ import java.util.Arrays;
 
 /** Reads the first URI or Text record of a Type 2 or Type 4 NDEF tag. Pure: the caller supplies the channel. */
 public final class NdefReader {
-    public record Ndef(String type, String value) {}
+    public record Ndef(String type, String value, Type2Capture capture) {
+        public Ndef(String type, String value) { this(type, value, null); }
+    }
     /** A read tag. {@code type}, {@code chip}, {@code ndefWritable}, {@code capacity} and {@code locked} are what the reader could tell; null when unknown. */
     public record Tag(String uid, boolean uidRandom, String tech, Ndef ndef, String type, String chip,
                       Boolean ndefWritable, Integer capacity, Boolean locked) {
@@ -140,7 +142,13 @@ public final class NdefReader {
             if (tag != 3) { at = start + length; continue; }
             if (length == 0) return null;
             if (length > MAX_MESSAGE || !fill(channel, data, start + length, area)) throw new IOException("Incomplete NDEF");
-            return decoded(Arrays.copyOfRange(data.toByteArray(), start, start + length));
+            byte[] message = Arrays.copyOfRange(data.toByteArray(), start, start + length);
+            Ndef first = decoded(message);
+            Type2Capture capture = Type2Capture.read(message);
+            if (capture.state().equals("absent") && !Type2Capture.isLink(first)) return first;
+            if (capture.state().equals("present") && !Type2Capture.isLink(first))
+                capture = new Type2Capture("malformed", null);
+            return new Ndef(first.type(), first.value(), capture);
         }
     }
 
