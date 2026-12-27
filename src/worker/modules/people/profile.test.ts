@@ -23,9 +23,10 @@ import { createServiceContext, type ServiceContext } from '../../platform/servic
 import { createAuthStores } from '../../stores.ts';
 import { profileHttp } from './profile-test-fixtures.ts';
 
+const clock = new ManualClock(TEST_NOW);
 let ctx: ServiceContext;
 beforeAll(async () => {
-  ctx = createServiceContext(await makeEnv(), { clock: new ManualClock(TEST_NOW) });
+  ctx = createServiceContext(await makeEnv(), { clock });
 });
 
 async function view(res: Response) {
@@ -86,7 +87,7 @@ describe('my private details', () => {
   });
   it('refuses real non-personal principals and a revoked step-up independently of pass access', async () => {
     const f = await profileHttp(ctx);
-    const fx = fixtures(ctx.env, ctx.clock);
+    const fx = fixtures(ctx.env, clock);
     const org = await makeOrg(fx);
     const pass = await makePass(fx, {
       orgId: org.id,
