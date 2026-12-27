@@ -24,7 +24,6 @@
   --scan-z-dock: 10;
   --scan-z-card: 11;
   --scan-z-buddy: 12;
-  --scan-z-frame: 13;
   --scan-z-capsule: 20;
 
   --dock-h: calc(48px + 2 * var(--bar-pad));
@@ -106,9 +105,9 @@
 .scan-cam {
   z-index: var(--scan-z-cam);
 }
-/* No stacking context of its own: the washes sit on the camera, the frame above the bar and sheet. */
+/* The cue follows the camera in paint order, behind the result, bar and capsule. */
 .scan-tint {
-  z-index: auto;
+  z-index: var(--scan-z-cam);
 }
 .scan-scrim,
 .scan-wash {

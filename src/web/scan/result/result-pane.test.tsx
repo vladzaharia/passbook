@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSOLE_MIN_WIDTH } from '../../../shared/scan-surfaces.ts';
 import { ScanShell } from '../ui/scan-shell.tsx';
 import {
+  CAMERA_MIN_WIDTH,
   PANE_WIDE_FROM,
   PANE_WIDTH,
   PANE_WIDTH_WIDE,
@@ -27,17 +28,19 @@ function wideWindow(matches: boolean) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('pane widths', () => {
-  it('is 400 from the console floor and 440 from 1180', () => {
+  it('keeps 320 for the camera until the 400 pane fits and grows to 440 from 1180', () => {
     expect(CONSOLE_MIN_WIDTH).toBe(640);
     expect(paneWidthFor(CONSOLE_MIN_WIDTH - 1)).toBeNull();
-    expect(paneWidthFor(CONSOLE_MIN_WIDTH)).toBe(PANE_WIDTH);
+    expect(paneWidthFor(CONSOLE_MIN_WIDTH)).toBe(320);
+    expect(paneWidthFor(667)).toBe(347);
+    expect(paneWidthFor(720)).toBe(PANE_WIDTH);
     expect(paneWidthFor(PANE_WIDE_FROM - 1)).toBe(400);
     expect(paneWidthFor(PANE_WIDE_FROM)).toBe(PANE_WIDTH_WIDE);
     expect(PANE_WIDTH_WIDE).toBe(440);
   });
   it('carries the same widths and breakpoints in CSS', () => {
     const css = read('result/result-pane.css');
-    expect(css).toContain(`--pane-w: ${PANE_WIDTH}px`);
+    expect(css).toContain(`--pane-w: min(${PANE_WIDTH}px, 100% - ${CAMERA_MIN_WIDTH}px)`);
     expect(css).toContain(`--pane-w: ${PANE_WIDTH_WIDE}px`);
     expect(css).toContain(`min-width: ${PANE_WIDE_FROM}px`);
     const short = read('ui/scan-short.css');
@@ -60,7 +63,7 @@ describe('ScanShell by width', () => {
     expect(screen.getByTestId('scan-pane')).toBeInTheDocument();
     // The camera panel's width is the pane's reserve alone, set by data-wide and never by the card.
     expect(read('result/result-pane.css')).toMatch(
-      /\[data-wide\] > \.scan-cam \{\s*inset-inline-end: var\(--pane-w\)/,
+      /\[data-wide\] > \.scan-tint,\s*\.scan-shell\[data-wide\] > \.scan-cam \{\s*inset-inline-end: var\(--pane-w\)/,
     );
   });
   it('orders the short stylesheet after the tokens it overrides', () => {
