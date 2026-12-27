@@ -33,6 +33,7 @@ export {
   ScanStaffSignInSchema,
 } from './scan-session-device.ts';
 
+import { CredentialDownloadSchema } from './credential-roster.ts';
 import { ScanSessionStatusShape } from './scan-session-notices.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
@@ -276,6 +277,7 @@ export const ScanRosterSchema = z.object({
   /** This device's key for `q` (base64url, 32 bytes). One per roster epoch; never sent to a kiosk. */
   quadKey: z.string().max(64).optional(),
   ...ScanRosterTagShape,
+  credentialDownload: CredentialDownloadSchema.optional(),
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */
 export const ScanRosterStampSchema = z.object({

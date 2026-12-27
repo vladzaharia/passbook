@@ -24,7 +24,12 @@ export async function readyIssue<
 >(
   f: Awaited<ReturnType<typeof keysetFixture>>,
   i: I,
-  signed: (issuer: I, rosterRequired: boolean, digest: string) => Promise<RecordSnapshot>,
+  signed: (
+    issuer: I,
+    rosterRequired: boolean,
+    digest: string,
+    resource: string,
+  ) => Promise<RecordSnapshot>,
 ) {
   const { ctx, env, clock, fx } = f.kit;
   const org = i.scope.orgId;
@@ -95,7 +100,10 @@ export async function readyIssue<
     ],
   );
   await i.approve('/trust', i.proposal);
-  await i.approve('', await signed(i, true, await subjectsDigest(i.scope, [subject])));
+  await i.approve(
+    '',
+    await signed(i, true, await subjectsDigest(i.scope, [subject]), pass.templateId),
+  );
   const req: RecordRequest = {
     scope: i.scope,
     subjects: [subject],
@@ -114,5 +122,5 @@ export async function readyIssue<
         await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, input as BufferSource),
       ),
   };
-  return { ctx, admin, req, custody };
+  return { ctx, admin, req, custody, pass, tag, carrier };
 }

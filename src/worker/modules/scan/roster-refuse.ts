@@ -13,11 +13,12 @@ import type { RosterRow } from './repo-roster.ts';
  * the online door's `orgCodesOf` and the template is the pinned version, as in `gatherLayers`; the roster has
  * rows, not candidates, so it merges the same layers with `mergeAcceptedLayers` (the one D4 rule).
  */
+type Row = Pick<RosterRow, 'template_id' | 'personalization' | 'template_codes' | 'pass_codes'>;
 export async function rosterRefuseOf(
   ctx: ServiceContext,
   actor: ScanActor,
   now: number,
-): Promise<(row: RosterRow) => AcceptedCodeKind[] | undefined> {
+): Promise<(row: Row) => AcceptedCodeKind[] | undefined> {
   const org = await orgCodesOf(ctx, actor.orgId);
   return (row) => {
     const pass = { templateId: row.template_id, personalization: JSON.parse(row.personalization) };

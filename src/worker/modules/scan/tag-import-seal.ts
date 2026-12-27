@@ -1,5 +1,11 @@
 import { TagEvidenceSchema } from '../../../shared/contracts/scan-batch-item.ts';
-import { ECDH_TAG, sealKind, tagAad, tagSealKey } from '../../../shared/credential-tag-seal.ts';
+import {
+  ECDH_TAG,
+  rosterKind,
+  sealKind,
+  tagAad,
+  tagSealKey,
+} from '../../../shared/credential-tag-seal.ts';
 import {
   credentialAad,
   decryptSecretText,
@@ -20,6 +26,7 @@ export async function provisionTagSeal(
   admin: Administrator,
   kid: number,
   validUntil: number,
+  purpose: 'seal' | 'roster' = 'seal',
 ) {
   requireAdministrator(admin, admin.orgId);
   if (
@@ -31,7 +38,13 @@ export async function provisionTagSeal(
   )
     throw invalid();
   const id = ctx.ids.id();
-  const pair = await crypto.subtle.generateKey(ECDH_TAG, true, ['deriveBits']);
+  const pair =
+    purpose === 'roster'
+      ? await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+          'sign',
+          'verify',
+        ])
+      : await crypto.subtle.generateKey(ECDH_TAG, true, ['deriveBits']);
   if (!('publicKey' in pair)) throw invalid();
   const point = await crypto.subtle.exportKey('raw', pair.publicKey);
   if (!(point instanceof ArrayBuffer)) throw invalid();
@@ -39,10 +52,10 @@ export async function provisionTagSeal(
   const envelope = await encryptSecret(
     await loadKekRing(ctx.env),
     JSON.stringify(material),
-    credentialAad(id, admin.orgId, sealKind(kid)),
+    credentialAad(id, admin.orgId, purpose === 'roster' ? rosterKind(kid) : sealKind(kid)),
   );
   const publicKey = toBase64Url(new Uint8Array(point));
-  await installSeal(ctx, admin, id, kid, publicKey, envelope, validUntil);
+  await installSeal(ctx, admin, id, kid, publicKey, envelope, validUntil, purpose);
   return { kid, publicKey };
 }
 
