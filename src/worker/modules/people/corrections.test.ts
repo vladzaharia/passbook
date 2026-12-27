@@ -39,7 +39,7 @@ async function request() {
   const first = await read();
   expect((await f.patch({ birthDate: '1999-11-30' }, first.etag, 'first')).status).toBe(200);
   const initial = await read();
-  const start = async (date = observedDate) =>
+  const start = async (date = observedDate, etag = initial.etag, key = 'correction') =>
     f.app.request(
       `${f.url}/corrections`,
       {
@@ -47,8 +47,8 @@ async function request() {
         headers: {
           ...f.headers,
           'content-type': 'application/json',
-          'idempotency-key': 'correction',
-          'if-match': initial.etag,
+          'idempotency-key': key,
+          'if-match': etag,
         },
         body: JSON.stringify({ birthDate: date }),
       },
@@ -153,6 +153,32 @@ describe('Attended correction', () => {
       state: 'approved',
     });
     expect((await read()).fields.birthDate).toBe(observedDate);
+  });
+  it('carries an unresolved second review across an edit without reusing the original key', async () => {
+    const { f, caseId, initial, start, read } = await request();
+    const director = await admin();
+    const a = await admin();
+    const b = await admin();
+    for (const reviewer of [a, b])
+      await designateReviewer(ctx, director.principal, reviewer.owner.id, true);
+    await reviewCorrection(ctx, a.principal, caseId, { decision: 'dispute' });
+    expect((await f.patch({ preferredName: 'Updated' }, initial.etag, 'another-name')).status).toBe(
+      200,
+    );
+    const updated = await read();
+    expect((await start(observedDate, updated.etag)).status).toBe(409);
+    const next = CorrectionReceiptSchema.parse(
+      await (await start(observedDate, updated.etag, 'recheck')).json(),
+    );
+    expect(next.state).toBe('disputed');
+    expect(next.caseId).not.toBe(caseId);
+    await expect(reviewCorrection(ctx, a.principal, next.caseId, approval)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(await reviewCorrection(ctx, b.principal, next.caseId, approval)).toMatchObject({
+      state: 'approved',
+    });
+    expect((await read()).fields.preferredName).toBe('Updated');
   });
   it('refuses stale, revoked and cross-account correction authority', async () => {
     const { caseId, f, initial, read } = await request();

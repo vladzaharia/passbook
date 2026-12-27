@@ -71,12 +71,16 @@ export async function requestCorrection(
   const requestKey = await keyedDigest(
     ctx.env,
     'person.correct.retry',
-    JSON.stringify([p.id, key, ifMatch]),
+    JSON.stringify([p.id, key]),
   );
   const find = async () => {
     const row = await correctionFor(ctx.env.DB, session, p, ctx.clock.now(), requestKey);
     if (!row) return null;
-    if (row.proposal !== (await digest(ctx, { ...p, revision: row.revision }, birthDate)))
+    const original = { ...p, revision: row.revision };
+    if (
+      (await profileETag(original)) !== ifMatch ||
+      row.proposal !== (await digest(ctx, original, birthDate))
+    )
       throw conflict();
     return view(row, ctx.clock.now(), p.revision);
   };
