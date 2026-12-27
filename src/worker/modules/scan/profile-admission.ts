@@ -162,11 +162,9 @@ export async function authorizeProfileAdmission(
       set: { state: 'used' },
       when: won,
     });
-    g.assert(
-      'lineage',
-      [exists('profile_review_attempts', { id: attempt.id, state: 'used' })],
-      won,
-    );
+    g.assert('lineage', [exists('profile_review_attempts', { id: attempt.id, state: 'used' })], {
+      when: won,
+    });
     if (once) {
       g.update('profile_requests', {
         where: {
@@ -188,7 +186,7 @@ export async function authorizeProfileAdmission(
             revision: row.requestRevision + 1,
           }),
         ],
-        won,
+        { when: won },
       );
     }
   };
