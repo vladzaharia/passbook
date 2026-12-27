@@ -92,5 +92,15 @@ export async function kioskScan(
     outcome.kind === 'ok' && outcome.scanId
       ? await passRowOfScan(ctx.env.DB, actor.orgId, actor.mode, outcome.scanId)
       : null;
-  return KioskViewSchema.parse(kioskViewOf(outcome, pass, leftOf(outcome, out)));
+  const view = kioskViewOf(outcome, pass, leftOf(outcome, out));
+  if (
+    actor.mode === 'test' &&
+    body.scanId &&
+    !body.approves &&
+    !outcome.replay &&
+    outcome.receiptOffer &&
+    view.screen === 'welcome'
+  )
+    view.receiptOffer = true;
+  return KioskViewSchema.parse(view);
 }

@@ -72,6 +72,20 @@ describe('scan contracts', () => {
     expect(ScanOutcomeSchema.safeParse({ ...outcome, milestone: 'party' }).success).toBe(false);
   });
 
+  it('never accepts receipt prompts on replays or refusals', () => {
+    const arrival = {
+      ...outcome,
+      kind: 'ok',
+      reason: null,
+      action: { id: 'check_in', label: 'Check in', kind: 'check_in' },
+      receiptOffer: true,
+    };
+    expect(ScanOutcomeSchema.safeParse(arrival).success).toBe(true);
+    expect(ScanOutcomeSchema.safeParse({ ...arrival, replay: true }).success).toBe(false);
+    expect(ScanOutcomeSchema.safeParse({ ...outcome, receiptOffer: true }).success).toBe(false);
+    expect(ScanOutcomeSchema.safeParse({ ...arrival, receiptOffer: false }).success).toBe(false);
+  });
+
   it('round trips a session', () => {
     const session = {
       principal: 'scanner',

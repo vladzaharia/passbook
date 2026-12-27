@@ -2,6 +2,7 @@ import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts'
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import { notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { planReceiptOffer } from '../people/first-use.ts';
 import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { scanAccessOf, waiveOf } from './access.ts';
 import { commitConditions, lostReason } from './act-check-in-facts.ts';
@@ -201,6 +202,10 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const done = doneOkPredicate(scanId);
   const bound = displayPlan.bind(finishAt, done);
   const places = occ ? occupancyReads(actor.orgId, found.pass.mode, occ) : null;
+  const offer =
+    found.liveCandidate?.profileFirstUse && occupancy?.direction !== 'out'
+      ? planReceiptOffer(ctx, actor, req, found.pass.id, scanId, now)
+      : null;
   const committed = await g.commitWith([
     ...afterReads([
       ...counts.stmts,
@@ -208,6 +213,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       ...(access ? [accessCountStmt(ctx.env.DB, found.pass.id)] : []),
     ]),
     ...(places?.reads ?? []),
+    ...(offer ? [offer.read] : []),
   ]);
   reservation?.markRefunded();
   const results = committed.writes;
@@ -219,7 +225,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const admitLost = !!closed?.admit;
   if (!wonIt) onFailureCommitted();
   const read = await counts.read(committed.after);
-  const rest = committed.after.slice(counts.stmts.length);
+  const rest = committed.after.slice(counts.stmts.length, offer ? -1 : undefined);
   const place =
     occ && places
       ? occupancyAfter(
@@ -305,5 +311,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     specHold,
     approver: approver && { ...approver, sole: undefined, redeem: undefined },
   });
-  return outcome;
+  return offer?.offered(committed.after.at(-1)) && outcome.checkIn?.direction !== 'out'
+    ? { ...outcome, receiptOffer: true }
+    : outcome;
 }

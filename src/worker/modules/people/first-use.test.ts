@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { handleProfileFirstUse, recoverProfileFirstUse } from './jobs.ts';
@@ -18,14 +19,14 @@ async function setup() {
   const job = createJobContext(kit.env, 'profile.first_use', { clock: kit.clock });
   const deliver = () =>
     handleProfileFirstUse({ kind: 'profile.first_use', orgId: pass.orgId, passId: pass.id }, job);
-  const scan = async (headers = scanner.headers) => {
+  const scan = async (headers = scanner.headers, operation = key(), clientTs = kit.clock.now()) => {
     const r = await kit.post(headers, '/actions', {
       ...body,
-      idempotencyKey: key(),
-      clientTs: kit.clock.now(),
+      idempotencyKey: operation,
+      clientTs,
     });
     expect(r.status).toBe(200);
-    return r.json<{ scanId: string; kind: string }>();
+    return r.json<{ scanId: string; kind: string; receiptOffer?: true; replay: boolean }>();
   };
   const offer = () =>
     first(db, 'SELECT scan_id,decision_id FROM profile_first_uses WHERE request_id=?', [
@@ -40,8 +41,12 @@ describe('an optional first-use receipt', () => {
   it('opens one offer at the winning action and records one synthetic delivery after approval', async () => {
     const f = await setup();
     expect(await f.offer()).toBeNull();
-    const visit = await f.scan();
-    expect(visit.kind).toBe('ok');
+    const operation = key();
+    const visit = await f.scan(f.scanner.headers, operation);
+    expect(visit).toMatchObject({ kind: 'ok', receiptOffer: true, replay: false });
+    const replay = await f.scan(f.scanner.headers, operation);
+    expect(replay).toMatchObject({ replay: true, scanId: visit.scanId });
+    expect(replay).not.toHaveProperty('receiptOffer');
     expect(await f.offer()).toEqual({ scan_id: visit.scanId, decision_id: null });
     expect(
       await first(f.db, 'SELECT state FROM profile_requests WHERE id=?', [f.request.id]),
@@ -67,6 +72,7 @@ describe('an optional first-use receipt', () => {
     const visits = await Promise.all([f.scan(), f.scan(other.headers)]);
     const won = visits.filter((v) => v.kind === 'ok');
     expect(won).toHaveLength(1);
+    expect(visits.every((visit) => !visit.receiptOffer)).toBe(true);
     expect(await f.offer()).toMatchObject({
       scan_id: won[0]?.scanId,
       decision_id: expect.any(String),
@@ -74,6 +80,52 @@ describe('an optional first-use receipt', () => {
     await f.deliver();
     expect(await f.receipt()).toEqual({ scan_id: won[0]?.scanId, status: 'captured' });
   });
+  it('offers only the winning new scan and never a delayed or suppressed result', async () => {
+    const f = await setup();
+    const other = await f.device();
+    const results = await Promise.all([f.scan(), f.scan(other.headers)]);
+    expect(results.filter((v) => v.receiptOffer)).toEqual(results.filter((v) => v.kind === 'ok'));
+    expect(await f.offer()).toMatchObject({ scan_id: results.find((v) => v.receiptOffer)?.scanId });
+    const delayed = await setup();
+    const late = await delayed.scan(
+      delayed.scanner.headers,
+      key(),
+      delayed.kit.clock.now() - 60_000,
+    );
+    expect(late.kind).toBe('ok');
+    expect(late).not.toHaveProperty('receiptOffer');
+    const declined = await setup();
+    await declined.decide('decline');
+    expect(await declined.scan()).not.toHaveProperty('receiptOffer');
+    expect(await declined.offer()).toBeNull();
+    const blocked = await setup();
+    blocked.kit.env.PROFILE_PROMPTS_ENABLED = '0';
+    expect(await blocked.scan()).not.toHaveProperty('receiptOffer');
+    const paused = await setup();
+    paused.kit.env.PROFILE_DELIVERY_ENABLED = '0';
+    expect(await paused.scan()).not.toHaveProperty('receiptOffer');
+  });
+
+  it('projects just the offer flag on a new kiosk welcome and no offer on replay', async () => {
+    const f = await setup();
+    const kiosk = await pairKiosk(f.kit, f.tpl, { direction: 'in' }, { mode: 'test' });
+    await run(
+      f.db,
+      `INSERT INTO scanning_devices(scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
+      SELECT ?,session_id,org_id,mode,'phone','phone','{}' FROM scanning_devices WHERE scanner_id=?`,
+      [kiosk.id, f.scanner.id],
+    );
+    const body = { ...f.body.input, scanId: key() };
+    const scan = () => f.kit.post(kiosk.headers, '', body);
+    const welcome = await (await scan()).json();
+    expect(welcome).toMatchObject({ screen: 'welcome', receiptOffer: true });
+    expect(welcome).not.toHaveProperty('maskedEmail');
+    expect(welcome).not.toHaveProperty('handoff');
+    expect(JSON.stringify(welcome)).not.toContain(f.pass.id);
+    expect(JSON.stringify(welcome)).not.toContain(f.request.id);
+    expect(await (await scan()).json()).not.toHaveProperty('receiptOffer');
+  });
+
   it('stops after endpoint change, withdrawal or reversal', async () => {
     const changed = await setup();
     await changed.decide('accept');

@@ -151,52 +151,67 @@ const MaskedEmailSchema = z
     'Send the masked form.',
   );
 /** What a kiosk is ever sent: no reason, sub, id (but the kiosk's own handoff), count (but `room`), full email or last name. `approval` is the one exception and holds the minimum above. */
-export const KioskViewSchema = z.strictObject({
-  screen: KioskScreenSchema,
-  /** First name only. */
-  greet: PlainLineSchema(24).optional(),
-  /** Fills `{host}`: the host's display first name. */
-  hostName: PlainLineSchema(24).optional(),
-  /** Fills `{maskedEmail}`. */
-  maskedEmail: MaskedEmailSchema.optional(),
-  /** The words come from `KIOSK_COPY.pass.in` or `out`. */
-  card: z.strictObject({ band: z.enum(['in', 'out']) }).optional(),
-  /** The words come from `CUSTOMER_COPY.rewardReady`. */
-  reward: z.strictObject({ ready: z.literal(true) }).optional(),
-  rows: z
-    .array(
-      z.strictObject({
-        handle: z.string().min(1).max(128),
-        firstName: PlainLineSchema(24),
-        /** Fills `{last2}`. */
-        serialTail: z.string().regex(/^[0-9]{2}$/),
-      }),
-    )
-    .max(4)
-    .optional(),
-  /** Partial groups only. */
-  room: z.number().int().min(1).max(999).optional(),
-  hostNotified: z.boolean().optional(),
-  approval: KioskApprovalSchema.optional(),
-  /** On `see_desk` after a scan: an override can lift this refusal. Absent means no. */
-  overridable: z.boolean().optional(),
-  /** On `see_desk` after a badge read that was not accepted. */
-  staffNote: z.enum(['not_accepted', 'locked']).optional(),
-  handoff: z
-    .strictObject({
-      id: IdSchema,
-      /** A QR for `/h/{token}` on this site: https, or http on a loopback host (local dev and e2e). */
-      url: z
-        .url({ protocol: /^https?$/ })
-        .max(512)
-        .refine((u) => {
-          const { protocol, hostname } = new URL(u);
-          return protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+export const KioskViewSchema = z
+  .strictObject({
+    /** No account, credential, destination or locator accompanies the prompt. */
+    receiptOffer: z.literal(true).optional(),
+    screen: KioskScreenSchema,
+    /** First name only. */
+    greet: PlainLineSchema(24).optional(),
+    /** Fills `{host}`: the host's display first name. */
+    hostName: PlainLineSchema(24).optional(),
+    /** Fills `{maskedEmail}`. */
+    maskedEmail: MaskedEmailSchema.optional(),
+    /** The words come from `KIOSK_COPY.pass.in` or `out`. */
+    card: z.strictObject({ band: z.enum(['in', 'out']) }).optional(),
+    /** The words come from `CUSTOMER_COPY.rewardReady`. */
+    reward: z.strictObject({ ready: z.literal(true) }).optional(),
+    rows: z
+      .array(
+        z.strictObject({
+          handle: z.string().min(1).max(128),
+          firstName: PlainLineSchema(24),
+          /** Fills `{last2}`. */
+          serialTail: z.string().regex(/^[0-9]{2}$/),
         }),
-      expiresAt: TimestampSchema,
-    })
-    .optional(),
-});
+      )
+      .max(4)
+      .optional(),
+    /** Partial groups only. */
+    room: z.number().int().min(1).max(999).optional(),
+    hostNotified: z.boolean().optional(),
+    approval: KioskApprovalSchema.optional(),
+    /** On `see_desk` after a scan: an override can lift this refusal. Absent means no. */
+    overridable: z.boolean().optional(),
+    /** On `see_desk` after a badge read that was not accepted. */
+    staffNote: z.enum(['not_accepted', 'locked']).optional(),
+    handoff: z
+      .strictObject({
+        id: IdSchema,
+        /** A QR for `/h/{token}` on this site: https, or http on a loopback host (local dev and e2e). */
+        url: z
+          .url({ protocol: /^https?$/ })
+          .max(512)
+          .refine((u) => {
+            const { protocol, hostname } = new URL(u);
+            return protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+          }),
+        expiresAt: TimestampSchema,
+      })
+      .optional(),
+  })
+  .refine(
+    (view) =>
+      !view.receiptOffer ||
+      (view.screen === 'welcome' &&
+        view.card?.band === 'in' &&
+        !view.handoff &&
+        !view.maskedEmail &&
+        !view.approval &&
+        !view.rows &&
+        !view.hostName),
+    { path: ['receiptOffer'], message: 'Only a new arrival can offer a receipt.' },
+  );
 export type KioskView = z.infer<typeof KioskViewSchema>;
 
 /** `GET /scan/kiosk/config`: the privacy boundary. Screen settings and agreement words only: no staff name, role, reason, CIDR, retention, member data or template id; accepted passes only as `ScreenInfo`. */

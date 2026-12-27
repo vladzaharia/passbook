@@ -1,10 +1,12 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { ActRequest } from '../scan/act-claim.ts';
+import type { ScanActor } from '../scan/actor.ts';
 import { profileNoticeDigest } from './decision.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
-import { profileEnabled, recordProfileEvent } from './profile-rollout.ts';
-import { captureReceipt, type Receipt, receipts } from './repo-first-use.ts';
+import { profileEnabled, profileEnabledForScanner, recordProfileEvent } from './profile-rollout.ts';
+import { captureReceipt, type Receipt, receiptOfferRead, receipts } from './repo-first-use.ts';
 
 async function currentReceipt(ctx: ServiceContext, row: Receipt) {
   const terms = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
@@ -62,4 +64,68 @@ export async function firstUse(ctx: ServiceContext, orgId: string, passId: strin
       ctx.log.info('profile.first_use_closed', { orgId, code: error.code });
     }
   }
+}
+
+// A stale response cannot prompt the next visitor. The receipt itself remains recoverable privately.
+const offerWindowMs = 15_000;
+
+export function planReceiptOffer(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+  passId: string,
+  scanId: string,
+  now: number,
+) {
+  const session = actor.scanningSession;
+  if (
+    actor.mode !== 'test' ||
+    actor.principal !== 'scanner' ||
+    !actor.scanner ||
+    session?.status !== 'active' ||
+    actor.terminal ||
+    actor.apiKeyId ||
+    actor.invalidScannerScope ||
+    actor.gateAt !== undefined ||
+    req.unverified ||
+    req.input.method === 'manual' ||
+    req.group ||
+    req.origin ||
+    req.approval ||
+    req.overrideOf ||
+    req.redeem ||
+    req.override ||
+    req.approveAs ||
+    req.partyApproval ||
+    req.amount !== undefined ||
+    req.value !== undefined ||
+    req.direction === 'out' ||
+    (req.via && req.via !== 'kiosk_scan') ||
+    Math.abs(now - req.clientTs) >= offerWindowMs ||
+    !profileEnabledForScanner(ctx, 'prompts', actor) ||
+    !profileEnabledForScanner(ctx, 'delivery', actor)
+  )
+    return null;
+  return {
+    read: receiptOfferRead(actor.orgId, passId, scanId, actor.scanner.id, session.id, now),
+    offered(result: D1Result | undefined) {
+      const row = result?.results?.[0] as { termsJson?: unknown } | undefined;
+      if (typeof row?.termsJson !== 'string' || ctx.clock.now() - now >= offerWindowMs)
+        return false;
+      try {
+        const terms = ProfileSharingPolicySchema.safeParse(JSON.parse(row.termsJson));
+        return (
+          terms.success &&
+          terms.data.purpose === 'visit_receipt' &&
+          terms.data.channel === 'email_delivery' &&
+          terms.data.use === 'once' &&
+          terms.data.assurance === 'endpoint' &&
+          terms.data.allowedAskAt.includes('first_scan')
+        );
+      } catch {
+        recordProfileEvent(ctx, 'prompts', 'error');
+        return false;
+      }
+    },
+  };
 }

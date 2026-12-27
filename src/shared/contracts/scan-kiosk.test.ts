@@ -302,6 +302,19 @@ describe('KioskViewSchema', () => {
       expect(KioskViewSchema.safeParse({ screen: 'see_desk', ...extra }).success).toBe(false);
     }
   });
+  it('limits a receipt offer to a clean arrival', () => {
+    const arrival = { screen: 'welcome', card: { band: 'in' }, receiptOffer: true };
+    expect(KioskViewSchema.safeParse(arrival).success).toBe(true);
+    for (const extra of [
+      { screen: 'goodbye' },
+      { screen: 'see_desk' },
+      { receiptOffer: false },
+      { card: { band: 'out' } },
+      { maskedEmail: 'a***@example.test' },
+      { handoff: { id: 'x', url: 'https://example.test/claim', expiresAt: 1 } },
+    ])
+      expect(KioskViewSchema.safeParse({ ...arrival, ...extra }).success).toBe(false);
+  });
   it('shows at most 4 rows and no sub', () => {
     const row = { handle: 'h', firstName: 'Dana', serialTail: '42' };
     expect(KioskViewSchema.safeParse({ screen: 'choose', rows: Array(5).fill(row) }).success).toBe(
@@ -450,6 +463,7 @@ describe('kiosk shape snapshots', () => {
       'hostNotified',
       'maskedEmail',
       'overridable',
+      'receiptOffer',
       'reward',
       'room',
       'rows',

@@ -1,4 +1,5 @@
 import { jobGrant } from '../../platform/authority.ts';
+import { afterRead } from '../../platform/authority-after.ts';
 import { exists, tenantCheck } from '../../platform/authority-cond.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -15,7 +16,7 @@ export interface Receipt extends DecisionRequest {
   committedAt: number;
 }
 
-const current = `FROM profile_first_uses mark
+const eligible = `FROM profile_first_uses mark
   JOIN scans scan ON scan.id=mark.scan_id AND scan.org_id=mark.org_id AND scan.mode=mark.mode
     AND scan.pass_id=mark.pass_id AND scan.state='done' AND scan.outcome='ok' AND scan.undone_by IS NULL
     AND scan.action_kind=mark.action AND scan.direction IS NOT 'out'
@@ -30,13 +31,20 @@ const current = `FROM profile_first_uses mark
   JOIN test_people person ON person.id=link.test_person_id AND person.status='active'
     AND person.recovery_epoch=mark.recovery_epoch AND person.profile_revision=mark.profile_revision
   JOIN users u ON u.id=person.user_id AND u.status='active' AND u.access_revision=mark.user_access_revision
-  JOIN profile_requests req ON req.id=mark.request_id AND req.pass_id=p.id AND req.state='approved'
+  JOIN profile_requests req ON req.id=mark.request_id AND req.pass_id=p.id
   JOIN pass_profile_policy_epochs epoch ON epoch.pass_id=p.id AND epoch.epoch=mark.policy_epoch
   JOIN pass_profile_policies pin ON pin.id=req.pass_policy_id AND pin.pass_id=p.id AND pin.required=0
     AND pin.ask_at='first_scan' AND pin.family_id=mark.family_id AND pin.action=mark.action
     AND json_extract(pin.terms_json,'$.recipientId')=mark.recipient_id
   JOIN profile_sharing_policies policy ON policy.policy_id=pin.policy_id AND policy.version=pin.policy_version
     AND policy.org_id=pin.org_id AND policy.mode=pin.mode AND policy.terms_json=pin.terms_json AND policy.retired_at IS NULL
+  `;
+const stillCurrent = `AND NOT EXISTS(SELECT 1 FROM profile_deliveries outbox WHERE outbox.request_id=req.id)
+    AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
+    AND EXISTS(SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id AND identity.provider='pocketid')
+    AND NOT EXISTS(SELECT 1 FROM scan_quarantine_exclusions quarantined WHERE quarantined.scan_id=scan.id)`;
+
+const current = `${eligible}
   JOIN profile_checks family ON family.subject_id=r.subject_id AND family.family_id=mark.family_id
     AND family.recipient_id=mark.recipient_id AND family.action=mark.action AND family.suppressed=0
   JOIN profile_decisions d ON d.request_id=req.id AND d.actor_user_id=u.id AND d.operation='accept'
@@ -44,11 +52,37 @@ const current = `FROM profile_first_uses mark
   JOIN profile_grant_fields field ON field.decision_id=d.id AND field.request_id=req.id AND field.output='email'
     AND field.assurance='endpoint'
   WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
-    AND d.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
-    AND NOT EXISTS(SELECT 1 FROM profile_deliveries outbox WHERE outbox.request_id=req.id)
-    AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
-    AND EXISTS(SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id AND identity.provider='pocketid')
-    AND NOT EXISTS(SELECT 1 FROM scan_quarantine_exclusions quarantined WHERE quarantined.scan_id=scan.id)`;
+    AND req.state='approved' AND d.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
+    ${stillCurrent}`;
+
+/** No profile values leave the winning grant. The response only needs the policy to validate its scope. */
+export function receiptOfferRead(
+  orgId: string,
+  passId: string,
+  scanId: string,
+  scannerId: string,
+  sessionId: string,
+  now: number,
+) {
+  return afterRead(
+    `SELECT pin.terms_json AS termsJson ${eligible}
+    WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
+      AND scan.id=? AND scan.scanner_id=? AND scan.session_id=? AND scan.actor_type='scanner'
+      AND scan.approved_by IS NULL AND scan.override_of IS NULL AND (scan.via IS NULL OR scan.via='kiosk_scan')
+      AND mark.decision_id IS NULL AND req.state='pending'
+      AND req.relationship_id=r.id AND req.relationship_generation=r.relationship_generation
+      AND mark.committed_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
+      AND json_extract(pin.terms_json,'$.purpose')='visit_receipt'
+      AND NOT EXISTS(SELECT 1 FROM profile_checks c WHERE c.org_id=mark.org_id AND c.mode=mark.mode
+        AND c.subject_id=mark.subject_id AND c.family_id=mark.family_id AND c.recipient_id=mark.recipient_id
+        AND c.action=mark.action AND (c.suppressed=1 OR c.required_lock=1))
+      AND NOT EXISTS(SELECT 1 FROM profile_decisions decision WHERE decision.request_id=req.id)
+      AND NOT EXISTS(SELECT 1 FROM profile_relationships other
+        WHERE other.pass_id=p.id AND other.ended_at IS NULL AND other.id<>r.id)
+      ${stillCurrent} LIMIT 1`,
+    [orgId, passId, scanId, scannerId, sessionId, now],
+  );
+}
 
 export function receipts(ctx: ServiceContext, orgId: string, passId: string) {
   return all<Receipt>(
