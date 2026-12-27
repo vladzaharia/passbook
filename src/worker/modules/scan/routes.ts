@@ -19,6 +19,7 @@ import { retryOnStaleGuard } from './guard-retry.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { ActLevelQuerySchema, outcomeCustomer } from './outcome-customer.ts';
+import { withPartyReview } from './party-admission.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
 import { practicePrintAliasOf } from './practice-print-alias.ts';
@@ -158,7 +159,12 @@ register(
       actor.scanner ? { id: await liveReadyId(actor.scanner.id, req.idempotencyKey) } : {},
     );
     return c.json(
-      'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+      await withPartyReview(
+        ctx,
+        actor,
+        input,
+        'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+      ),
     );
   },
 );

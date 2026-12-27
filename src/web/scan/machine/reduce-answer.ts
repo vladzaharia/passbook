@@ -35,6 +35,7 @@ function enterMember(s: MachineState, ev: Answer, env: Env): Out {
     ...raised.patch,
     loop: {
       s: 'member',
+      ...(ev.outcome.partyReady ? { partyReady: true as const } : {}),
       input: l.input,
       card,
       since: now,

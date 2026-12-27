@@ -2,9 +2,11 @@ import { UsersRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { PartyResultSchema, PartyReviewSchema } from '../../../shared/contracts/scan-parties.ts';
+import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ScanInput } from '../input/types.ts';
 import { ActionButton } from './action-button.tsx';
+import { partyInput } from './party-input.ts';
 
 type Review = z.infer<typeof PartyReviewSchema>;
 
@@ -27,6 +29,7 @@ export function PartyDock({
 }) {
   const [review, setReview] = useState<Review>();
   const [busy, setBusy] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
   const [result, setResult] = useState<string>();
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -39,8 +42,8 @@ export function PartyDock({
   }, []);
   async function submit() {
     const controller = active.current;
-    if (!controller || busy || !input.code || result) return;
-    const read = { code: input.code, method: input.method };
+    const read = partyInput(input);
+    if (!controller || busy || !read || result) return;
     setBusy(true);
     try {
       if (!review) {
@@ -66,8 +69,10 @@ export function PartyDock({
           setResult(receipt.replay ? 'Already admitted' : `Admitted ${receipt.admitted}`);
       }
     } catch (error) {
-      if (!controller.signal.aborted)
-        setResult(error instanceof Error ? 'See desk' : 'Check entry');
+      if (controller.signal.aborted) return;
+      if (review && error instanceof ScanApiError && (error.status === 0 || error.status >= 500)) {
+        setUncertain(true);
+      } else setResult('See desk');
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -81,11 +86,19 @@ export function PartyDock({
           primary
           variant="filled"
           disabled={busy}
-          aria-label={review ? `Admit ${review.admitted} ${partyDetails(review)}` : undefined}
+          aria-label={
+            uncertain
+              ? 'Retry admission'
+              : review
+                ? `Admit ${review.admitted} ${partyDetails(review)}`
+                : undefined
+          }
           onClick={() => void submit()}
         >
           <UsersRound aria-hidden size={20} className="scan-dock-icon-extra" />
-          {review ? (
+          {uncertain ? (
+            'Retry admission'
+          ) : review ? (
             <span className="grid justify-items-center">
               <span>Admit {review.admitted}</span>
               <span className="text-xs leading-4">{partyDetails(review)}</span>
@@ -96,7 +109,7 @@ export function PartyDock({
         </ActionButton>
       )}
       <ActionButton shape="fixed" disabled={busy} onClick={done}>
-        {result ? 'Done' : 'Cancel'}
+        {result ? 'Done' : uncertain ? 'Close' : 'Cancel'}
       </ActionButton>
     </>
   );

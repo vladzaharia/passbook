@@ -227,6 +227,8 @@ export const ScanOutcomeBaseSchema = z.object({
   /** A voluntary Test receipt prompt, on the winning online check-in response only. */
   receiptOffer: z.literal(true).optional(),
   optionalView: z.literal(true).optional(),
+  /** One preselected group for this Test staff device, on the private resolve response only. */
+  partyReady: z.literal(true).optional(),
   checkIn: CheckInStateSchema.optional(),
   scanId: IdSchema.nullable(),
   kind: ScanOutcomeKindSchema,

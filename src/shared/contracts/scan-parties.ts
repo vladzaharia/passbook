@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
 
 const guestCode = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
@@ -80,7 +81,10 @@ export const AdmissionApprovalSchema = z.strictObject({
 export const AdmissionPartySchema = z.strictObject({
   approvalId: IdSchema,
   idempotencyKey: UuidV7Schema,
-  input: z.strictObject({ code: z.string().min(1).max(1024), method: z.enum(['camera', 'wedge']) }),
+  input: z.union([
+    z.strictObject({ code: z.string().min(1).max(1024), method: z.enum(['camera', 'wedge']) }),
+    z.strictObject({ tag: TagReadSchema, method: z.literal('nfc') }),
+  ]),
   actionId: z.literal('check_in'),
 });
 export type AdmissionParty = z.infer<typeof AdmissionPartySchema>;

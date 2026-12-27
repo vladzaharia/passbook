@@ -1,0 +1,104 @@
+import { expect, it } from 'vitest';
+import { first, run } from '../../platform/db.ts';
+import { partyFixture } from './party-admission-test-fixtures.ts';
+import { enrolledSunTag, sunCounter, sunKeyset, sunTap } from './sun-test-fixtures.ts';
+import { key } from './test-kit.ts';
+
+async function prepare() {
+  const f = await partyFixture(true);
+  const { kit, db, entry, selection } = f;
+  await run(
+    db,
+    "INSERT INTO settings(scope,key,value,updated_at) VALUES (?, 'nfc.tags', ?, 1) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value",
+    [`org:${kit.org.id}`, JSON.stringify({ enabled: true })],
+  );
+  const uid = '04112233445566';
+  const approval = await f.confirm();
+  const post = (path: string, body: object) => kit.post(entry.headers, path, body);
+  const review = (tag: object) => post('/parties/review', { method: 'nfc', tag });
+  const admit = (tag: object) =>
+    post('/parties', {
+      idempotencyKey: selection.operationKey,
+      approvalId: approval.id,
+      input: { method: 'nfc', tag },
+      actionId: 'check_in',
+    });
+  const used = () => first(db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]);
+  async function secure() {
+    const ks = await sunKeyset(kit, kit.org.id, { mode: 'test' });
+    const { tagId } = await enrolledSunTag(
+      kit,
+      ks,
+      uid,
+      { id: selection.passId, orgId: kit.org.id, mode: 'test' },
+      20,
+    );
+    return { tag: await sunTap(ks, uid, 21), tagId, counter: () => sunCounter(kit, tagId) };
+  }
+  return { ...f, uid, post, approval, review, admit, used, secure };
+}
+
+it('reviews a TrueTag without consuming it and confirms one three-person party across response loss', async () => {
+  const f = await prepare();
+  const { tag, counter } = await f.secure();
+  const resolve = (input: object) =>
+    f.post('/resolve', { input, idempotencyKey: key(), clientTs: f.kit.ctx.clock.now() });
+  const group = await resolve({ method: 'nfc', tag });
+  expect(group.status, await group.clone().text()).toBe(200);
+  expect(await group.json()).toMatchObject({ kind: 'ready', partyReady: true });
+  const solo = await resolve({ method: 'camera', code: await f.kit.codeOf((await f.pass()).id) });
+  const result = await solo.json();
+  expect(result).toMatchObject({ kind: 'ready' });
+  expect(result).not.toHaveProperty('partyReady');
+  const review = await f.review(tag);
+  expect(review.status, await review.clone().text()).toBe(200);
+  expect(review.headers.get('cache-control')).toContain('no-store');
+  expect(await review.json()).toMatchObject({
+    approvalId: f.approval.id,
+    included: 2,
+    admitted: 3,
+  });
+  expect(await counter()).toBe(20);
+  expect(await f.used()).toEqual({ used: 0 });
+  for (const replay of [false, true]) {
+    const res = await f.admit(tag);
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await res.json()).toMatchObject({ replay, admitted: 3 });
+    expect(await counter()).toBe(21);
+  }
+  expect(await f.used()).toEqual({ used: 2 });
+  expect(await f.totals()).toMatchObject([{ committed: 3 }, { committed: 3 }]);
+});
+
+it('accepts an explicitly reviewed Basic membership and rejects an unbound NDEF pass link', async () => {
+  const f = await prepare();
+  const code = await f.kit.codeOf(f.selection.passId);
+  const tag = { uid: f.uid, source: 'native', tech: 'a' };
+  const link = { ...tag, ndef: { type: 'U', value: code } };
+  expect((await f.review(link)).status).toBe(409);
+  expect((await f.admit(link)).status).toBe(409);
+  expect(await f.used()).toEqual({ used: 0 });
+  const bound = await f.post('/tags/bind', {
+    idempotencyKey: key(),
+    card: { code, method: 'camera' },
+    tag,
+  });
+  expect(bound.status, await bound.clone().text()).toBe(200);
+  const review = await f.review(tag);
+  expect(review.status, await review.clone().text()).toBe(200);
+  expect(await f.used()).toEqual({ used: 0 });
+  const result = await f.admit(tag);
+  expect(result.status, await result.clone().text()).toBe(200);
+  expect(await result.json()).toMatchObject({ admitted: 3, replay: false });
+  expect(await f.used()).toEqual({ used: 2 });
+});
+
+it('declines an out-of-date TrueTag confirmation without admitting any party member', async () => {
+  const f = await prepare();
+  const { tag, tagId } = await f.secure();
+  expect((await f.review(tag)).status).toBe(200);
+  await run(f.db, 'UPDATE nfc_tag_sun SET ctr=22 WHERE tag_id=?', [tagId]);
+  expect((await f.admit(tag)).status).toBe(409);
+  expect(await f.used()).toEqual({ used: 0 });
+  expect(await f.totals()).toMatchObject([{ committed: 0 }, { committed: 0 }]);
+});

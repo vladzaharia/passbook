@@ -38,6 +38,7 @@ import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 import { PartyDock } from './ui/party-dock.tsx';
+import { canReviewParty } from './ui/party-input.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
@@ -253,9 +254,7 @@ export function ScanLoop({
             s.online &&
             session.staff &&
             ['manager', 'desk'].includes(session.staff.role) &&
-            l.s === 'member' &&
-            l.input.code &&
-            ['camera', 'wedge'].includes(l.input.method) ? (
+            canReviewParty(l) ? (
               <PartyDock
                 key={l.input.id}
                 api={api}

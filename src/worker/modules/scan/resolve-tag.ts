@@ -144,7 +144,15 @@ export async function actTag(
       evaluatedSnapshot: null,
       credentialContext: null,
     };
-  if ('code' in read) return act(ctx, actor, { ...req, input: { code: read.code, method: 'nfc' } });
+  if ('code' in read) {
+    if (req.partyApproval)
+      return {
+        outcome: tagRefusal('tag_invalid'),
+        evaluatedSnapshot: null,
+        credentialContext: null,
+      };
+    return act(ctx, actor, { ...req, input: { code: read.code, method: 'nfc' } });
+  }
   const credentials = await credentialTombstoneRefsForInput(
     ctx,
     actor.orgId,
@@ -154,7 +162,8 @@ export async function actTag(
     'defer',
   );
   // Only a follow-up of a heads-up may present a read its device already used.
-  const followUp = !!(req.confirmed || req.overrideOf || req.approval || req.approveAs);
+  const followUp =
+    !req.partyApproval && !!(req.confirmed || req.overrideOf || req.approval || req.approveAs);
   const plan = await planTagReads(ctx, actor, read.id, credentials, req.overrideOf, followUp);
   let view: TagChoice | null = null;
   const tag: TagAct = {

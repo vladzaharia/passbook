@@ -7,7 +7,7 @@ import { kioskPrincipal, type ScanActor } from './actor.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 
-export function requireProfileScanner(actor: ScanActor) {
+export function profileDeviceOf(actor: ScanActor) {
   if (
     !actor.scanner ||
     !isStaffDeviceRole(actor.scanner.deviceRole) ||
@@ -17,8 +17,14 @@ export function requireProfileScanner(actor: ScanActor) {
     actor.role === null ||
     actor.invalidScannerScope
   )
-    throw new ForbiddenError();
+    return null;
   return { scannerId: actor.scanner.id, sessionId: actor.scanningSession.id };
+}
+
+export function requireProfileScanner(actor: ScanActor) {
+  const device = profileDeviceOf(actor);
+  if (!device) throw new ForbiddenError();
+  return device;
 }
 
 /** Guest endpoints can request a private decision. Only the named employee guard can view it. */

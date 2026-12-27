@@ -53,6 +53,7 @@ export type Loop =
     }
   | {
       s: 'member';
+      partyReady?: true;
       input: ScanInput;
       card: Card;
       since: number;

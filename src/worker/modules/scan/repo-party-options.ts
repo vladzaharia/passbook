@@ -1,9 +1,10 @@
 import type { SessionAuth } from '../../platform/auth.ts';
-import { all, first } from '../../platform/db.ts';
+import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
 import type { ScanActor } from './actor.ts';
 import { partyEventOnly } from './repo-party-target.ts';
+import { scanRead, scanReadAuthority } from './repo-read-authority.ts';
 
 export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
   const now = ctx.clock.now();
@@ -49,30 +50,30 @@ export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
 }
 
 export async function pendingParty(db: D1Database, actor: ScanActor, passId: string, now: number) {
-  const row = await first<{
+  const guard = scanReadAuthority(actor, { now });
+  const row = await scanRead(
+    db,
+    guard,
+    `SELECT x.id AS approvalId,operation_key AS idempotencyKey,
+      1+included_count+json_array_length(guest_approvals) AS admitted,included_count AS included,
+      count(*) OVER () AS matches FROM ${guard.rows} admission_preselections x
+      WHERE ${guard.present} AND ${guard.tenantOnce('x', 'admission_preselections')} AND x.scanner_id=? AND x.session_id=? AND x.scope_id=?
+        AND x.pass_id=? AND x.role='member' AND x.expires_at>? AND x.revoked_at IS NULL AND x.consumed_by IS NULL
+      LIMIT 1`,
+    [
+      actor.scanner?.id,
+      actor.scanningSession?.id,
+      actor.event?.id ?? actor.events?.[0]?.event.id,
+      passId,
+      now,
+    ],
+  ).first<{
     approvalId: string;
     idempotencyKey: string;
     admitted: number;
     included: number;
     matches: number;
-  }>(
-    db,
-    `SELECT id AS approvalId,operation_key AS idempotencyKey,
-      1+included_count+json_array_length(guest_approvals) AS admitted,included_count AS included,
-      count(*) OVER () AS matches FROM admission_preselections x
-      WHERE x.org_id=? AND x.mode=? AND x.scanner_id=? AND x.session_id=? AND x.scope_id=?
-        AND x.pass_id=? AND x.role='member' AND x.expires_at>? AND x.revoked_at IS NULL AND x.consumed_by IS NULL
-      LIMIT 1`,
-    [
-      actor.orgId,
-      actor.mode,
-      actor.scanner?.id,
-      actor.scanningSession?.id,
-      actor.event?.id,
-      passId,
-      now,
-    ],
-  );
+  }>();
   if (row?.matches !== 1) return null;
   const { approvalId, idempotencyKey, admitted, included } = row;
   return { approvalId, idempotencyKey, admitted, included };
