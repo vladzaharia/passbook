@@ -19,6 +19,7 @@ import { ActivityTab } from './info-tabs.tsx';
 import { MemberPhotoCard } from './member-photo-card.tsx';
 import type { Notice } from './notify-preview.tsx';
 import { StampsCard } from './stamps-card.tsx';
+import { StockCard } from './stock-card.tsx';
 import { SyncTab } from './sync-tab.tsx';
 import { TagsCard } from './tags-card.tsx';
 import { TermCard } from './term-card.tsx';
@@ -81,6 +82,7 @@ export function PassTabs({
         <MemberPhotoCard pass={pass} readOnly={readOnly} />
         <ChannelsCard pass={pass} readOnly={readOnly} />
         <TagsCard pass={pass} readOnly={readOnly} />
+        <StockCard pass={pass} readOnly={readOnly} zone={zone} />
         <CheckInCard pass={pass} readOnly={readOnly} />
         <AgreementsCard pass={pass} />
       </TabsContent>
