@@ -38,6 +38,7 @@ export async function preparePrivateStock(kit: Kit, orgId: string) {
     orgId,
     'org:manage',
   );
+  if (authority.kind !== 'session') throw new Error('Missing issuer session.');
   const keyset = await sunKeyset(kit, orgId, { mode: 'test', perTag: true });
   const custody: Custody = {
     inventory: ctx.env.DB,
