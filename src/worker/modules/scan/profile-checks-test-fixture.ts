@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
@@ -82,6 +83,7 @@ export async function fixture(
   );
   if (!request) throw new Error('Missing request');
   const sessionId = ctx.ids.id();
+  let staffNumber = 0;
   const device = async () => {
     const scanner = await kit.scanner({
       templateIds: [tpl],
@@ -102,7 +104,11 @@ export async function fixture(
       [sessionId, scanner.id],
     );
     if (staffed) {
-      const staff = await kit.staff('manager');
+      const staff = await makeScanStaff(kit.fx, {
+        orgId: kit.org.id,
+        role: 'manager',
+        pin: String(467258 + staffNumber++),
+      });
       const signIn = await kit.post(scanner.headers, '/staff', {
         staffId: staff.id,
         pin: staff.pin,
@@ -126,5 +132,5 @@ export async function fixture(
       key(),
     );
   };
-  return { ctx, kit, db, pass, linked, request, device, scanner, body, preflight, decide };
+  return { ctx, kit, db, tpl, pass, linked, request, device, scanner, body, preflight, decide };
 }
