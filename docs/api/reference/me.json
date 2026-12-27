@@ -869,5 +869,92 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "me.getMeAdmissionPreselections": {
+    "response": [
+      {
+        "event": "Public skating",
+        "device": "West entrance",
+        "title": "Season membership",
+        "maxGuests": 2,
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+      }
+    ]
+  },
+  "me.postMeAdmissionPreselections": {
+    "request": {
+      "selection": {
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+        "role": "member",
+        "included": 1,
+        "guestApprovals": []
+      },
+      "digest": "7d3228bb3bef4bae86610b1cf06437f3ffaa66cf9b3989ee9ddc558621765e68"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-30f3186d53f4",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeAdmissionPreselectionsPreview": {
+    "request": {
+      "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "role": "member",
+      "included": 1,
+      "guestApprovals": []
+    },
+    "response": {
+      "event": "Public skating",
+      "device": "West entrance",
+      "role": "member",
+      "entrants": 2,
+      "included": 1,
+      "remaining": 2,
+      "digest": "7d3228bb3bef4bae86610b1cf06437f3ffaa66cf9b3989ee9ddc558621765e68"
+    }
+  },
+  "me.deleteMeAdmissionPreselectionsById": {
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfileSharingByIdDeskPreview": {
+    "request": {
+      "locator": "demo-token-northwind-203156575752a2bc99c5b3"
+    },
+    "response": {
+      "challengeId": "0193a1b2-7c00-7000-8000-000000000091",
+      "device": "West entrance",
+      "site": "Ice arena",
+      "expiresAt": 1796083200000,
+      "requestRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    }
+  },
+  "me.postMeProfileSharingByIdDeskAuthorize": {
+    "request": {
+      "locator": "demo-token-northwind-b7897b50ae1505a7dc8934",
+      "challengeId": "0193a1b2-7c00-7000-8000-000000000091",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "ok": true,
+      "expiresAt": 1798790399999
+    }
   }
 }

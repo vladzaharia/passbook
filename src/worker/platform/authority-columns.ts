@@ -117,6 +117,9 @@ export const EPOCH_TABLES: EpochTable[] = [
       'object_size',
       'content_hash',
       'download_token_rotated_at',
+      // Attachment triggers set these once. The scan grant checks them directly.
+      'profile_required',
+      'profile_first_use',
     ],
     fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },

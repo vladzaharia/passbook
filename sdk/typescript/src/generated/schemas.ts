@@ -19441,6 +19441,9 @@ export type ScanEventsCreateParams = {
   hardLimit?: boolean;
   note?: string | null;
   acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
+  unitAdmission?: {
+    arrivals: number;
+  };
 };
 
 export type ScanEventsListInsideResponse = {
@@ -20073,6 +20076,133 @@ export type ScanRoster = {
     }>;
   }>;
   subjectsEnded?: Array<string>;
+  credentialDownload?: {
+    anchor: {
+      trust: {
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        keys: Array<{
+          purpose: "record" | "catalog" | "snapshot";
+          kid: number;
+          publicKey: string;
+          validFrom: number;
+          validUntil: number;
+          retireAfter: number;
+        }>;
+      };
+      signingKey: {
+        kid: number;
+        use: "sign";
+        alg: 1;
+        x: string;
+      };
+    };
+    roster: {
+      manifest: {
+        version: 1;
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        purpose: "admission";
+        scannerId: string;
+        generation: number;
+        scopeKey: string;
+        resources: Array<string>;
+        policyDigest: string;
+        issuedAt: number;
+        expiresAt: number;
+        seal: {
+          kid: number;
+          use: "seal";
+          alg: 1;
+          x: string;
+        };
+        signer: number;
+        pageDigests: Array<string>;
+        count: number;
+      };
+      signature: string;
+      snapshot: {
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        issuedAt: number;
+        expiresAt: number;
+        trustDigest: string;
+        dictionaryDigest: string;
+        subjectsDigest: string;
+        denialWatermark: number;
+        denials: Array<{
+          ordinal: number;
+          subjectDigest: string;
+          effectiveAt: number;
+        }>;
+        keys: Array<{
+          purpose: "record" | "catalog" | "snapshot";
+          kid: number;
+          publicKey: string;
+          validFrom: number;
+          validUntil: number;
+          retireAfter: number;
+        }>;
+        catalogs: Array<{
+          catalog: {
+            scope: {
+              orgId: string;
+              mode: "test";
+              audience: string;
+              profile: "basic" | "sun";
+              epoch: number;
+            };
+            version: number;
+            validFrom: number;
+            validUntil: number;
+            products: Array<{
+              product: number;
+              resource: string;
+              purpose: "admission" | "eligibility";
+              action: string;
+              rosterRequired: boolean;
+              risk: "repeatable" | "staffed";
+              minimumProof: "record" | "record-and-sun";
+              validFrom: number;
+              validUntil: number;
+            }>;
+          };
+          kid: number;
+          signature: string;
+        }>;
+        kid: number;
+        signature: string;
+      };
+      pages: Array<{
+        index: number;
+        subjects: Array<{
+          k: string;
+          r: string;
+          until: number;
+          p: Array<{
+            h: string;
+            t: number;
+          }>;
+          generation: number;
+        }>;
+      }>;
+    };
+  };
 };
 
 export type ScanSession = {
@@ -20118,6 +20248,7 @@ export type ScanSession = {
     closesAt: number;
     timeZone: string;
     reentry: boolean;
+    unitAdmission?: boolean;
     note: string | null;
   } | null;
   templates: Array<{

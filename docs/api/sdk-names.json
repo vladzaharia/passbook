@@ -4794,5 +4794,131 @@
     "method": "subject",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.deleteMeAdmissionPreselectionsById": {
+    "resource": "me.admissionPreselections",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeAdmissionPreselections": {
+    "resource": "me.admissionPreselections",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselections": {
+    "resource": "me.admissionPreselections",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsPreview": {
+    "resource": "me.admissionPreselections",
+    "method": "preview",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskAuthorize": {
+    "resource": "me.profileSharing",
+    "method": "authorizeDesk",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskPreview": {
+    "resource": "me.profileSharing",
+    "method": "previewDesk",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan-staff.getScanStaffByIdDeskPermissions": {
+    "resource": "scanStaff.deskPermissions",
+    "method": "get",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-staff.putScanStaffByIdDeskPermissions": {
+    "resource": "scanStaff.deskPermissions",
+    "method": "update",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanParties": {
+    "resource": "scan.parties",
+    "method": "admit",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPartiesReview": {
+    "resource": "scan.parties",
+    "method": "review",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentations": {
+    "resource": "scan.presentations",
+    "method": "reserve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsCancel": {
+    "resource": "scan.presentations",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsIntent": {
+    "resource": "scan.presentations",
+    "method": "intent",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsRedeem": {
+    "resource": "scan.presentations",
+    "method": "redeem",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsShared": {
+    "resource": "scan.presentations",
+    "method": "shared",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsStatus": {
+    "resource": "scan.presentations",
+    "method": "status",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskChallenge": {
+    "resource": "scan.profileDesk",
+    "method": "challenge",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskChallengeCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancelChallenge",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskOpen": {
+    "resource": "scan.profileDesk",
+    "method": "open",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskReceipt": {
+    "resource": "scan.profileDesk",
+    "method": "receipt",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

@@ -67,7 +67,84 @@ const snapshot = {
   catalogs: [{ catalog, kid: 1, signature: hex('catalog-proof', 128) }],
 };
 const noticeDigest = hex('sharing-notice', 64);
+const selectionKey = {
+  scopeId: IDS.event,
+  scannerId: IDS.scanner,
+  sessionId: IDS.session,
+  passId: IDS.pass,
+  operationKey: IDS.idem,
+};
+const selection = {
+  ...selectionKey,
+  expectedUserId: IDS.user,
+  role: 'member',
+  included: 1,
+  guestApprovals: [],
+};
+const digest = hex('party-of-two', 64);
+const device = 'West entrance';
+const event = 'Public skating';
+const idempotencyKey = IDS.idem;
+const actionId = 'check_in';
+const expiresAt = validity.validUntil;
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'me.getMeAdmissionPreselections response': [
+    { ...selectionKey, event, device, title: 'Season membership', maxGuests: 2 },
+  ],
+  'me.postMeAdmissionPreselectionsPreview request': selection,
+  'me.postMeAdmissionPreselectionsPreview response': {
+    event,
+    device,
+    role: 'member',
+    entrants: 2,
+    included: 1,
+    remaining: 2,
+    digest,
+  },
+  'me.postMeAdmissionPreselections request': { selection, digest },
+  'me.postMeProfileSharingByIdDeskPreview response': {
+    challengeId: IDS.session,
+    device,
+    site: 'Ice arena',
+    expiresAt,
+    requestRevision: 1,
+    noticeDigest,
+  },
+  'me.postMeProfileSharingByIdDeskAuthorize request': {
+    challengeId: IDS.session,
+    expectedRevision: 1,
+    noticeDigest,
+  },
+  'scan.postScanProfileDeskChallenge request': {
+    idempotencyKey,
+    actionId,
+    admissionOperationKey: IDS.event,
+  },
+  'scan.postScanProfileDeskReceipt request': { idempotencyKey, receiptFor: IDS.event },
+  'scan.postScanPresentationsRedeem request': {
+    idempotencyKey,
+    presentation: hex('presentation', 43),
+    continuation: IDS.session,
+  },
+  'scan.postScanPresentationsShared request': {
+    intent: { idempotencyKey, actionId, expiresAt, signature: hex('intent', 43) },
+    sealed: {
+      version: 1,
+      readerId: IDS.scanner,
+      readerGeneration: 1,
+      ephemeral: hex('ephemeral', 87),
+      iv: hex('iv', 16),
+      ciphertext: hex('ciphertext', 240),
+      signature: hex('envelope', 86),
+    },
+  },
+  'scan.getScanRoster response': {
+    entries: [],
+    cursor: null,
+    asOf: validity.validFrom,
+    validUntil: validity.validUntil,
+    sig: hex('roster-stamp', 64),
+  },
   'me.getMeDataRequestsProfileExport response': {
     profile: {
       fields: {

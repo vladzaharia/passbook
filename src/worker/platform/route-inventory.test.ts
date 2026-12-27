@@ -202,6 +202,23 @@ const SCANNER = [
   'GET /api/v1/scan/tag-jobs/current',
   'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
+  // Scanner guard and per-visit authority at the service boundary.
+  'POST /api/v1/scan/parties',
+  'POST /api/v1/scan/parties/review',
+  'POST /api/v1/scan/presentations',
+  'POST /api/v1/scan/presentations/cancel',
+  'POST /api/v1/scan/presentations/intent',
+  'POST /api/v1/scan/presentations/redeem',
+  'POST /api/v1/scan/presentations/shared',
+  'POST /api/v1/scan/presentations/status',
+  'POST /api/v1/scan/profile-checks',
+  'POST /api/v1/scan/profile-checks/:id/outcome',
+  'POST /api/v1/scan/profile-checks/:id/view',
+  'POST /api/v1/scan/profile-desk/cancel',
+  'POST /api/v1/scan/profile-desk/challenge',
+  'POST /api/v1/scan/profile-desk/challenge/cancel',
+  'POST /api/v1/scan/profile-desk/open',
+  'POST /api/v1/scan/profile-desk/receipt',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/batch',
@@ -639,6 +656,10 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
 const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   // Names of personal organizations, which a key may not see.
   'GET /api/v1/platform/personal-org-labels',
+  // Independent, named reviewers for a correction of a protected identity attribute.
+  'GET /api/v1/users/profile-corrections/subject/:userId',
+  'POST /api/v1/users/profile-corrections/:id/review',
+  'POST /api/v1/users/profile-corrections/reviewers',
   // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
   'DELETE /api/v1/platform/idp/groups/:key/members/:id',
   'DELETE /api/v1/platform/idp/groups/:key/rules/:id',

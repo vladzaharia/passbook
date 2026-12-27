@@ -88,6 +88,25 @@ POST /api/v1/me/profile/corrections/:id/cancel
 POST /api/v1/me/profile/corrections/:id/cancel
 POST /api/v1/me/profile/corrections/:id/cancel
 POST /api/v1/me/profile/corrections/:id/cancel orgSso:undecided
+ALL /api/v1/me/admission-preselections/*
+ALL /api/v1/me/admission-preselections/*
+GET /api/v1/me/admission-preselections
+GET /api/v1/me/admission-preselections
+GET /api/v1/me/admission-preselections orgSso:undecided
+POST /api/v1/me/admission-preselections/preview
+POST /api/v1/me/admission-preselections/preview
+POST /api/v1/me/admission-preselections/preview
+POST /api/v1/me/admission-preselections/preview
+POST /api/v1/me/admission-preselections/preview orgSso:undecided
+POST /api/v1/me/admission-preselections
+POST /api/v1/me/admission-preselections
+POST /api/v1/me/admission-preselections
+POST /api/v1/me/admission-preselections
+POST /api/v1/me/admission-preselections orgSso:undecided
+DELETE /api/v1/me/admission-preselections/:id
+DELETE /api/v1/me/admission-preselections/:id
+DELETE /api/v1/me/admission-preselections/:id
+DELETE /api/v1/me/admission-preselections/:id orgSso:undecided
 ALL /api/v1/me/profile/passes/*
 ALL /api/v1/me/profile/passes/*
 POST /api/v1/me/profile/passes/:id/test-enrollment
@@ -187,6 +206,19 @@ POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id
 POST /api/v1/me/profile/sharing/:id orgSso:undecided
+ALL /api/v1/me/profile/sharing/*
+POST /api/v1/me/profile/sharing/:id/desk-preview
+POST /api/v1/me/profile/sharing/:id/desk-preview
+POST /api/v1/me/profile/sharing/:id/desk-preview
+POST /api/v1/me/profile/sharing/:id/desk-preview
+POST /api/v1/me/profile/sharing/:id/desk-preview
+POST /api/v1/me/profile/sharing/:id/desk-preview orgSso:undecided
+POST /api/v1/me/profile/sharing/:id/desk-authorize
+POST /api/v1/me/profile/sharing/:id/desk-authorize
+POST /api/v1/me/profile/sharing/:id/desk-authorize
+POST /api/v1/me/profile/sharing/:id/desk-authorize
+POST /api/v1/me/profile/sharing/:id/desk-authorize
+POST /api/v1/me/profile/sharing/:id/desk-authorize orgSso:undecided
 ALL /api/v1/me/*
 ALL /api/v1/me/*
 ALL /api/v1/me/*
@@ -2959,7 +2991,12 @@ ALL /api/v1/scan/staff/badge
 ALL /api/v1/scan/staff/badge/pin
 ALL /api/v1/scan/staff/step-up
 ALL /api/v1/scan/staff/extend
+ALL /api/v1/scan/presentations
+ALL /api/v1/scan/presentations/*
+ALL /api/v1/scan/parties
+ALL /api/v1/scan/parties/review
 ALL /api/v1/scan/profile-checks
+ALL /api/v1/scan/profile-desk/*
 ALL /api/v1/scan/profile-checks/:id/view
 ALL /api/v1/scan/profile-checks/:id/outcome
 ALL /api/v1/scan/actions
@@ -3298,6 +3335,12 @@ GET /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
+POST /api/v1/scan/parties/review
+POST /api/v1/scan/parties/review
+POST /api/v1/scan/parties/review
+POST /api/v1/scan/parties
+POST /api/v1/scan/parties
+POST /api/v1/scan/parties
 POST /api/v1/scan/profile-checks/:id/view
 POST /api/v1/scan/profile-checks/:id/view
 POST /api/v1/scan/profile-checks/:id/view
@@ -3309,6 +3352,39 @@ POST /api/v1/scan/profile-checks/:id/outcome
 POST /api/v1/scan/profile-checks/:id/outcome
 POST /api/v1/scan/profile-checks/:id/outcome
 POST /api/v1/scan/profile-checks/:id/outcome
+POST /api/v1/scan/profile-desk/challenge
+POST /api/v1/scan/profile-desk/challenge
+POST /api/v1/scan/profile-desk/challenge
+POST /api/v1/scan/profile-desk/open
+POST /api/v1/scan/profile-desk/open
+POST /api/v1/scan/profile-desk/open
+POST /api/v1/scan/profile-desk/cancel
+POST /api/v1/scan/profile-desk/cancel
+POST /api/v1/scan/profile-desk/cancel
+POST /api/v1/scan/profile-desk/receipt
+POST /api/v1/scan/profile-desk/receipt
+POST /api/v1/scan/profile-desk/receipt
+POST /api/v1/scan/profile-desk/challenge/cancel
+POST /api/v1/scan/profile-desk/challenge/cancel
+POST /api/v1/scan/profile-desk/challenge/cancel
+POST /api/v1/scan/presentations/shared
+POST /api/v1/scan/presentations/shared
+POST /api/v1/scan/presentations/shared
+POST /api/v1/scan/presentations/intent
+POST /api/v1/scan/presentations/intent
+POST /api/v1/scan/presentations/intent
+POST /api/v1/scan/presentations
+POST /api/v1/scan/presentations
+POST /api/v1/scan/presentations
+POST /api/v1/scan/presentations/status
+POST /api/v1/scan/presentations/status
+POST /api/v1/scan/presentations/status
+POST /api/v1/scan/presentations/cancel
+POST /api/v1/scan/presentations/cancel
+POST /api/v1/scan/presentations/cancel
+POST /api/v1/scan/presentations/redeem
+POST /api/v1/scan/presentations/redeem
+POST /api/v1/scan/presentations/redeem
 ALL /api/v1/scan/push
 GET /api/v1/scan/push
 PUT /api/v1/scan/push
@@ -3734,6 +3810,18 @@ POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss orgSso:undecided
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
+GET /api/v1/scan-staff/:id/desk-permissions
+GET /api/v1/scan-staff/:id/desk-permissions
+GET /api/v1/scan-staff/:id/desk-permissions
+GET /api/v1/scan-staff/:id/desk-permissions
+GET /api/v1/scan-staff/:id/desk-permissions orgSso:undecided
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions
+PUT /api/v1/scan-staff/:id/desk-permissions orgSso:undecided
 GET /api/v1/scan-staff/:id/badges
 GET /api/v1/scan-staff/:id/badges
 GET /api/v1/scan-staff/:id/badges

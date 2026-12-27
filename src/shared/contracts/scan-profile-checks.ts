@@ -8,7 +8,9 @@ export const ProfilePreflightSchema = z.strictObject({
   idempotencyKey: UuidV7Schema,
   input: z.union([
     PresentationReferenceSchema,
-    z.object({ presentation: z.never().optional() }).passthrough().pipe(ScanInputSchema),
+    ScanInputSchema.options[0].strict(),
+    ScanInputSchema.options[1].strict(),
+    ScanInputSchema.options[2].strict(),
   ]),
   actionId: z.string().min(1).max(32),
 });

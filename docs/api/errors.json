@@ -129,6 +129,15 @@
       ]
     },
     {
+      "code": "ADMISSION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -7114,6 +7123,16 @@
       ]
     },
     {
+      "code": "PRESENTATION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "carriers",
+        "scan"
+      ]
+    },
+    {
       "code": "PRESET_MOVE_FAILED",
       "statuses": [
         500
@@ -7414,9 +7433,27 @@
       ]
     },
     {
+      "code": "PROFILE_DESK_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
       "code": "PROFILE_DESK_REQUIRED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DESK_UNAVAILABLE",
+      "statuses": [
+        404
       ],
       "modules": [
         "people"

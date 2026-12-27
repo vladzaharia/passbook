@@ -3041,6 +3041,7 @@ __all__ = [
     "ScanEventsAttachScannersResult",
     "ScanEventsCreateBody",
     "ScanEventsCreateParams",
+    "ScanEventsCreateParamsUnitAdmission",
     "ScanEventsCreateResult",
     "ScanEventsListInsideResponse",
     "ScanEventsListInsideResponseItemsItem",
@@ -3080,6 +3081,27 @@ __all__ = [
     "ScanRecord",
     "ScanRecordActor",
     "ScanRoster",
+    "ScanRosterCredentialDownload",
+    "ScanRosterCredentialDownloadAnchor",
+    "ScanRosterCredentialDownloadAnchorSigningKey",
+    "ScanRosterCredentialDownloadAnchorTrust",
+    "ScanRosterCredentialDownloadAnchorTrustKeysItem",
+    "ScanRosterCredentialDownloadAnchorTrustScope",
+    "ScanRosterCredentialDownloadRoster",
+    "ScanRosterCredentialDownloadRosterManifest",
+    "ScanRosterCredentialDownloadRosterManifestScope",
+    "ScanRosterCredentialDownloadRosterManifestSeal",
+    "ScanRosterCredentialDownloadRosterPagesItem",
+    "ScanRosterCredentialDownloadRosterPagesItemSubjectsItem",
+    "ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem",
+    "ScanRosterCredentialDownloadRosterSnapshot",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope",
+    "ScanRosterCredentialDownloadRosterSnapshotDenialsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotKeysItem",
+    "ScanRosterCredentialDownloadRosterSnapshotScope",
     "ScanRosterEntriesItem",
     "ScanRosterKeysItem",
     "ScanRosterSubjectsItem",
@@ -23145,6 +23167,10 @@ class ScanEventsCreateParams(_Model):
     hardLimit: bool | None = None
     note: str | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+    unitAdmission: ScanEventsCreateParamsUnitAdmission | None = None
+
+class ScanEventsCreateParamsUnitAdmission(_Model):
+    arrivals: int
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -23515,6 +23541,154 @@ class ScanRoster(_Model):
     keys: _List[ScanRosterKeysItem] | None = None
     subjects: _List[ScanRosterSubjectsItem] | None = None
     subjectsEnded: _List[str] | None = None
+    credentialDownload: ScanRosterCredentialDownload | None = None
+
+class ScanRosterCredentialDownload(_Model):
+    anchor: ScanRosterCredentialDownloadAnchor
+    roster: ScanRosterCredentialDownloadRoster
+
+class ScanRosterCredentialDownloadAnchor(_Model):
+    trust: ScanRosterCredentialDownloadAnchorTrust
+    signingKey: ScanRosterCredentialDownloadAnchorSigningKey
+
+class ScanRosterCredentialDownloadAnchorSigningKey(_Model):
+    kid: int
+    use: _Literal["sign"] | str
+    alg: _Literal[1]
+    x: str
+
+class ScanRosterCredentialDownloadAnchorTrust(_Model):
+    scope: ScanRosterCredentialDownloadAnchorTrustScope
+    keys: _List[ScanRosterCredentialDownloadAnchorTrustKeysItem]
+
+class ScanRosterCredentialDownloadAnchorTrustKeysItem(_Model):
+    purpose: _Literal["record", "catalog", "snapshot"] | str
+    kid: int
+    publicKey: str
+    validFrom: int
+    validUntil: int
+    retireAfter: int
+
+class ScanRosterCredentialDownloadAnchorTrustScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRoster(_Model):
+    manifest: ScanRosterCredentialDownloadRosterManifest
+    signature: str
+    snapshot: ScanRosterCredentialDownloadRosterSnapshot
+    pages: _List[ScanRosterCredentialDownloadRosterPagesItem]
+
+class ScanRosterCredentialDownloadRosterManifest(_Model):
+    version: _Literal[1]
+    scope: ScanRosterCredentialDownloadRosterManifestScope
+    purpose: _Literal["admission"] | str
+    scannerId: str
+    generation: int
+    scopeKey: str
+    resources: _List[str]
+    policyDigest: str
+    issuedAt: int
+    expiresAt: int
+    seal: ScanRosterCredentialDownloadRosterManifestSeal
+    signer: int
+    pageDigests: _List[str]
+    count: int
+
+class ScanRosterCredentialDownloadRosterManifestScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRosterManifestSeal(_Model):
+    kid: int
+    use: _Literal["seal"] | str
+    alg: _Literal[1]
+    x: str
+
+class ScanRosterCredentialDownloadRosterPagesItem(_Model):
+    index: int
+    subjects: _List[ScanRosterCredentialDownloadRosterPagesItemSubjectsItem]
+
+class ScanRosterCredentialDownloadRosterPagesItemSubjectsItem(_Model):
+    k: str
+    r: str
+    until: int
+    p: _List[ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem]
+    generation: int
+
+class ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem(_Model):
+    h: str
+    t: int
+
+class ScanRosterCredentialDownloadRosterSnapshot(_Model):
+    scope: ScanRosterCredentialDownloadRosterSnapshotScope
+    issuedAt: int
+    expiresAt: int
+    trustDigest: str
+    dictionaryDigest: str
+    subjectsDigest: str
+    denialWatermark: int
+    denials: _List[ScanRosterCredentialDownloadRosterSnapshotDenialsItem]
+    keys: _List[ScanRosterCredentialDownloadRosterSnapshotKeysItem]
+    catalogs: _List[ScanRosterCredentialDownloadRosterSnapshotCatalogsItem]
+    kid: int
+    signature: str
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItem(_Model):
+    catalog: ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog
+    kid: int
+    signature: str
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog(_Model):
+    scope: ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope
+    version: int
+    validFrom: int
+    validUntil: int
+    products: _List[ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem]
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem(_Model):
+    product: int
+    resource: str
+    purpose: _Literal["admission", "eligibility"] | str
+    action: str
+    rosterRequired: bool
+    risk: _Literal["repeatable", "staffed"] | str
+    minimumProof: _Literal["record", "record-and-sun"] | str
+    validFrom: int
+    validUntil: int
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRosterSnapshotDenialsItem(_Model):
+    ordinal: int
+    subjectDigest: str
+    effectiveAt: int
+
+class ScanRosterCredentialDownloadRosterSnapshotKeysItem(_Model):
+    purpose: _Literal["record", "catalog", "snapshot"] | str
+    kid: int
+    publicKey: str
+    validFrom: int
+    validUntil: int
+    retireAfter: int
+
+class ScanRosterCredentialDownloadRosterSnapshotScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
 
 class ScanRosterEntriesItem(_Model):
     h: str

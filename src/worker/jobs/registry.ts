@@ -106,6 +106,7 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'push.deliver':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'profile.first_use':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'email.send':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'join.resend':
