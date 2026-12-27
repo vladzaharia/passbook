@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
+
+const PASS_POLICY_MIGRATION = '0615_pass_profile_policies.sql';
 
 it('keeps each request on its exact pass, policy and beneficiary generation', () => {
   const db = new DatabaseSync(':memory:');
@@ -14,8 +16,12 @@ it('keeps each request on its exact pass, policy and beneficiary generation', ()
     INSERT INTO template_versions VALUES ('t', 'v', '{}');
     INSERT INTO template_releases VALUES ('release', 't', 'v', 'o', 'test');
     INSERT INTO profile_relationships VALUES ('rel', 'o', 'test', 'pass', 1);`);
-  db.exec(readFileSync('migrations/0609_profile_sharing_policies.sql', 'utf8'));
-  db.exec(readFileSync('migrations/0615_pass_profile_policies.sql', 'utf8'));
+  const registryMigration = readdirSync('migrations').find((name) =>
+    name.endsWith('_profile_sharing_policies.sql'),
+  );
+  if (!registryMigration) throw new Error('Missing profile policy registry migration');
+  db.exec(readFileSync(`migrations/${registryMigration}`, 'utf8'));
+  db.exec(readFileSync(`migrations/${PASS_POLICY_MIGRATION}`, 'utf8'));
   const terms = JSON.stringify({
     policyId: 'p',
     version: 1,
@@ -28,11 +34,17 @@ it('keeps each request on its exact pass, policy and beneficiary generation', ()
     "INSERT INTO profile_sharing_policies VALUES ('o', 'test', 'p', 1, ?, 'reviewer', 1, NULL)",
   ).run(terms);
   const pin = db.prepare(
-    "INSERT INTO pass_profile_policies VALUES (?, ?, 'test', ?, 'release', 'p', 1, 'f', 'check_in', 0, 'first_scan', ?, 1)",
+    "INSERT INTO pass_profile_policies (id, org_id, mode, pass_id, release_id, policy_id, policy_version, family_id, action, required, ask_at, terms_json, created_at) VALUES (?, ?, 'test', ?, 'release', 'p', 1, 'f', 'check_in', 0, 'first_scan', ?, 1)",
   );
   pin.run('pin', 'o', 'pass', terms);
   expect(() => pin.run('other-pin', 'other', 'pass', terms)).toThrow();
   expect(() => pin.run('duplicate', 'o', 'pass', terms)).toThrow();
+  expect(
+    db.prepare("SELECT epoch FROM pass_profile_policy_epochs WHERE pass_id = 'pass'").get(),
+  ).toEqual({ epoch: 1 });
+  expect(() => db.exec("DELETE FROM pass_profile_policies WHERE id = 'pin'")).toThrow(
+    /cannot be deleted/,
+  );
   expect(() =>
     db.exec("UPDATE pass_profile_policies SET ask_at = 'when_added' WHERE id = 'pin'"),
   ).toThrow(/immutable/);
@@ -43,5 +55,12 @@ it('keeps each request on its exact pass, policy and beneficiary generation', ()
   expect(() => request.run('again', 'pass', 1)).toThrow();
   expect(() => request.run('wrong-pass', 'pass2', 1)).toThrow();
   expect(() => request.run('wrong-generation', 'pass', 2)).toThrow();
+  expect(() =>
+    db.exec("UPDATE pass_profile_policy_epochs SET epoch = 0 WHERE pass_id = 'pass'"),
+  ).toThrow(/invalid profile policy epoch/);
+  db.exec("DELETE FROM passes WHERE id = 'pass'");
+  expect(
+    db.prepare("SELECT count(*) AS n FROM pass_profile_policies WHERE pass_id = 'pass'").get(),
+  ).toEqual({ n: 0 });
   db.close();
 });

@@ -104,6 +104,6 @@ export function allowsProfileIssuance(
   return (
     !pins.some((pin) => pin.required) ||
     execution.kind === 'join' ||
-    (execution.kind === 'tenant' && execution.authority.kind === 'session')
+    (execution.kind === 'tenant' && execution.authority?.kind === 'session')
   );
 }

@@ -7,6 +7,12 @@ export const PassCheckSchema = z.strictObject({
   required: z.boolean(),
   askAt: z.enum(['when_added', 'first_scan']),
 });
+export const ProfileAttachmentSchema = z.strictObject({
+  check: PassCheckSchema,
+  expectedPolicyEpoch: z.number().int().nonnegative(),
+  expectedOwnerGeneration: z.number().int().positive(),
+});
+export type ProfileAttachment = z.infer<typeof ProfileAttachmentSchema>;
 export const PassChecksSchema = z
   .array(PassCheckSchema)
   .max(16)
@@ -14,6 +20,11 @@ export const PassChecksSchema = z
     (checks) => new Set(checks.map((check) => check.policyId)).size === checks.length,
     'A policy can appear only once.',
   );
+export const ProfileAttachmentStateSchema = z.strictObject({
+  expectedPolicyEpoch: z.number().int().nonnegative(),
+  expectedOwnerGeneration: z.number().int().positive(),
+  policies: PassChecksSchema,
+});
 export const PassQuestionSchema = PassCheckSchema.extend({
   requestId: IdSchema,
   state: z.enum(['upcoming', 'pending', 'approved', 'declined', 'withdrawn', 'used', 'expired']),

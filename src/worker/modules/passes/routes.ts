@@ -42,6 +42,7 @@ import { registerCheckInRoutes } from './routes-check-in.ts';
 import { registerListRoute } from './routes-list.ts';
 import { registerMemberPhotoRoutes } from './routes-member-photo.ts';
 import { registerPhotoImportRoutes } from './routes-photo-import.ts';
+import { registerPassProfilePolicies } from './routes-profile-policies.ts';
 import { registerSimulateRoutes } from './routes-simulate.ts';
 import { registerStampsRoutes } from './routes-stamps.ts';
 import { registerTermRoutes } from './routes-term.ts';
@@ -67,6 +68,7 @@ guard(
   }),
 );
 
+registerPassProfilePolicies(passesRoutes);
 registerListRoute(passesRoutes);
 registerViewRoutes(passesRoutes);
 registerBulkRunRoutes(passesRoutes);

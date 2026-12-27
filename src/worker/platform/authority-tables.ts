@@ -263,6 +263,7 @@ export function restrictedWriteRefusal(
 export const AUTHORITY_TABLES = [
   'authority_grants',
   'template_release_heads',
+  'pass_profile_policy_epochs',
   'retired_api_key_ids',
 ] as const;
 
