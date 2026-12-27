@@ -1,11 +1,16 @@
 import type { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import type { CardOnlyNotice, CardValues } from '../../../shared/contracts/scan-card-only.ts';
+import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import type { KioskDeskAdmit } from '../../../shared/contracts/scan-kiosk-profile-admit.ts';
 import type {
   DeskCaseSchema,
   DeskChallengeResultSchema,
 } from '../../../shared/contracts/scan-profile-desk.ts';
 
+export type ManagerDecision =
+  | { step: 'continue'; continuation: string }
+  | { step: 'reopen' | 'closed' | 'desk' };
 export type ManagerCase = z.infer<typeof DeskCaseSchema>;
 export type ManagerPresentation = {
   reference: string;
@@ -24,7 +29,12 @@ export interface KioskManagerPort {
   cancelChallenge(challengeId: string): Promise<void>;
   reserve(tap: Tap, signal: AbortSignal): Promise<ManagerPresentation>;
   open(proof: ManagerPresentation, signal: AbortSignal, challengeId: string): Promise<ManagerCase>;
-  resolve(current: ManagerCase, action: 'reset' | 'skip', signal: AbortSignal): Promise<void>;
+  resolve(
+    current: ManagerCase,
+    action: 'reset' | 'skip',
+    signal: AbortSignal,
+  ): Promise<ManagerDecision>;
+  admit(body: KioskDeskAdmit, signal: AbortSignal): Promise<KioskView>;
   // Card-only actions require a separate re-presentation service on this device.
   card?: KioskCardPort;
   cancel(current: ManagerCase): Promise<void>;
@@ -53,7 +63,7 @@ export interface KioskCardPort {
     notice: CardOnlyNotice,
     values: CardValues,
     signal: AbortSignal,
-  ): Promise<void>;
+  ): Promise<ManagerDecision>;
   view(
     current: ManagerCase,
     notice: CardOnlyNotice,
@@ -64,5 +74,5 @@ export interface KioskCardPort {
     receiptId: string,
     outcome: 'matched' | 'mismatch',
     signal: AbortSignal,
-  ): Promise<void>;
+  ): Promise<ManagerDecision>;
 }

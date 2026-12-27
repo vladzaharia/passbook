@@ -92,7 +92,7 @@ export function cardReview(
     },
     async save(current, notice, values, signal) {
       const input = take(current, notice.presentation, signal);
-      await request(
+      return request(
         'POST',
         `${path}/save`,
         CardOnlyResultSchema,
@@ -113,7 +113,7 @@ export function cardReview(
     },
     async outcome(current, receiptId, outcome, signal) {
       actionOf(current, signal);
-      await request(
+      return request(
         'POST',
         `${path}/outcome`,
         CardOnlyOutcomeResultSchema,

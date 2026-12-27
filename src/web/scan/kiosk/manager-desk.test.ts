@@ -64,6 +64,26 @@ it('requires fresh handoff and a single reservation under the resolved action', 
   expect(calls).toHaveBeenCalledTimes(4);
 });
 
+it('sends the original operation and continuation once, under the active case only', async () => {
+  const f = setup();
+  const reserved = await f.start();
+  const opened = await f.desk.open(reserved, f.signal, challenge.challengeId);
+  const body = { caseId: opened.caseId, idempotencyKey: id, continuation: 'one-use' };
+  await expect(f.desk.admit({ ...body, caseId: 'other' }, f.signal)).rejects.toThrow();
+  await expect(f.desk.admit(body, new AbortController().signal)).rejects.toThrow();
+  f.calls.mockRejectedValueOnce(new Error('Lost response'));
+  await expect(f.desk.admit(body, f.signal)).rejects.toThrow('Lost response');
+  await expect(f.desk.admit(body, f.signal)).rejects.toThrow();
+  expect(f.calls).toHaveBeenCalledTimes(5);
+  expect(f.calls.mock.calls[4]).toEqual([
+    'POST',
+    '/kiosk/staff/profile-desk/admit',
+    expect.anything(),
+    body,
+    { sensitive: true, retry: false, signal: f.signal },
+  ]);
+});
+
 it('wipes the pending reservation and challenge on a closed staff screen', async () => {
   const f = setup();
   const reserved = await f.start();

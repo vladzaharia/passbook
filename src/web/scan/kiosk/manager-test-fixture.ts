@@ -45,7 +45,10 @@ export function setup(enabled = true, readerReady = true, mode: 'live' | 'test' 
         idempotencyKey,
       })),
     open: vi.fn<KioskManagerPort['open']>().mockResolvedValue(current),
-    resolve: vi.fn<KioskManagerPort['resolve']>().mockResolvedValue(undefined),
+    resolve: vi.fn<KioskManagerPort['resolve']>().mockResolvedValue({ step: 'reopen' }),
+    admit: vi
+      .fn<KioskManagerPort['admit']>()
+      .mockResolvedValue({ screen: 'welcome', card: { band: 'in' } }),
     card: {
       arm: vi.fn<NonNullable<KioskManagerPort['card']>['arm']>().mockResolvedValue(undefined),
       reserve: vi
@@ -66,7 +69,9 @@ export function setup(enabled = true, readerReady = true, mode: 'live' | 'test' 
         outputs: ['full_name'],
         expiresAt: now,
       }),
-      save: vi.fn<NonNullable<KioskManagerPort['card']>['save']>().mockResolvedValue(undefined),
+      save: vi
+        .fn<NonNullable<KioskManagerPort['card']>['save']>()
+        .mockResolvedValue({ step: 'continue', continuation: 'continuation' }),
       view: vi.fn<NonNullable<KioskManagerPort['card']>['view']>(),
       outcome: vi.fn<NonNullable<KioskManagerPort['card']>['outcome']>(),
     },

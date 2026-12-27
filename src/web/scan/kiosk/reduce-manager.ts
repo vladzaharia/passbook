@@ -64,8 +64,22 @@ export function reduceManager(state: KioskState, event: KioskEvent): Step | unde
   if (event.type === 'touch')
     return { state: { ...state, idle: { lastInputAt: event.now, warning: false } }, effects: [] };
   if (!('epoch' in event) || event.epoch !== state.epoch) return keep;
-  if (event.type === 'managerDone' && screen.step === 'saving')
-    return { state: toHome(state, event.now).state, effects: [{ t: 'staffSignOut' }] };
+  if (event.type === 'managerDone' && screen.step === 'saving') {
+    const home = toHome(state, event.now).state;
+    const result =
+      event.result === 'welcome'
+        ? { screen: 'welcome' as const, card: { band: 'in' as const } }
+        : { screen: 'see_desk' as const };
+    return {
+      state: event.result
+        ? {
+            ...home,
+            screen: { s: 'view', view: result, via: 'pass', picked: [], since: event.now },
+          }
+        : home,
+      effects: [{ t: 'staffSignOut' }],
+    };
+  }
   if (event.type === 'managerState') {
     if (
       !['starting', 'arming', 'opening', 'checking', 'cardArming'].includes(screen.step) ||

@@ -40,6 +40,7 @@ export function createKioskController(deps: KioskDeps) {
   let lastScanId: string | null = null;
   // Never include a private referral in the shared screen, a help message or a heartbeat.
   let referral: string | undefined;
+  let admission: string | undefined;
   let deadline: unknown = null;
   let configLoad: Promise<KioskConfig | null> | null = null;
   /** Counts pause and resume actions: a heartbeat answer older than the latest one is stale. */
@@ -62,6 +63,14 @@ export function createKioskController(deps: KioskDeps) {
     api,
     ...(deps.manager ? { manager: deps.manager } : {}),
     dispatch: (e) => dispatch(e),
+    holdOperation(id) {
+      admission = id;
+    },
+    takeOperation() {
+      const operation = admission;
+      admission = undefined;
+      return operation;
+    },
     takeReferral() {
       const attemptId = referral;
       referral = undefined;
@@ -146,6 +155,12 @@ export function createKioskController(deps: KioskDeps) {
     }
     referral = privateReferral(referral, state, input, step.state.screen);
     state = step.state;
+    if (
+      !referral &&
+      state.screen.s !== 'manager' &&
+      !(state.screen.s === 'profile' && state.screen.step === 'review')
+    )
+      admission = undefined;
     if (state.screen.s === 'profile') lastScanId = null;
     if (reconnected) offline.kick();
     arm();
@@ -300,6 +315,7 @@ export function createKioskController(deps: KioskDeps) {
     state = initialState(null, clock.now());
     lastScanId = null;
     referral = undefined;
+    admission = undefined;
     abort.abort();
     if (deadline !== null) clock.clearTimeout(deadline);
     loops.clear();

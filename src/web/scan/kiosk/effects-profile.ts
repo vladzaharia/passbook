@@ -45,6 +45,7 @@ export async function profileScan(fx: Scan, env: EffectEnv) {
       }
       return;
     }
+    if (step.step === 'review' || (step.step === 'desk' && step.attemptId)) env.holdOperation(id);
     if (step.step === 'review') {
       dispatch({ type: 'profileReview', epoch: fx.epoch, request: step.request });
       return;

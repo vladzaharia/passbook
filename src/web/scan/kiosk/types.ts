@@ -174,7 +174,7 @@ export type KioskOpen =
 
 export type KioskEvent = { now: number } & (
   | { type: 'managerReady'; epoch: number }
-  | { type: 'managerDone'; epoch: number }
+  | { type: 'managerDone'; epoch: number; result?: 'welcome' | 'see_desk' }
   | { type: 'managerTap'; tag: TagRead; epoch: number }
   | { type: 'managerState'; epoch: number; screen: ManagerScreen }
   | { type: 'managerAction'; epoch: number; action: 'reset' | 'skip' | 'card' }

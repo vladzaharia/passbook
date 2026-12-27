@@ -1,4 +1,8 @@
 import {
+  KioskDeskAdmitSchema,
+  KioskDeskAdmittedSchema,
+} from '../../../shared/contracts/scan-kiosk-profile-admit.ts';
+import {
   DeskCancelledSchema,
   DeskCaseSchema,
   DeskChallengeCancelledSchema,
@@ -155,6 +159,19 @@ export function managerDesk(
       );
       if (answer.caseId !== current.caseId || answer.revision <= current.revision)
         throw new Error('Different case.');
+      return answer;
+    },
+    async admit(body, signal) {
+      if (!opened || opened.current.caseId !== body.caseId) throw new Error('Different case.');
+      caseAction(opened.current, signal);
+      opened = undefined;
+      return api.request(
+        'POST',
+        `${path}/admit`,
+        KioskDeskAdmittedSchema,
+        KioskDeskAdmitSchema.parse(body),
+        options(signal),
+      );
     },
     async cancelChallenge(challengeId) {
       const prior = handoff?.challengeId === challengeId ? handoff : undefined;

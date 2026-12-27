@@ -8,6 +8,7 @@ import {
   DeskChallengeResultSchema,
 } from '../../../shared/contracts/scan-profile-desk.ts';
 import type { EffectEnv } from './effects.ts';
+import type { ManagerDecision } from './manager-port.ts';
 import type { KioskEffect } from './types.ts';
 
 type ManagerEffect = Extract<KioskEffect, { t: `manager${string}` }>;
@@ -31,8 +32,26 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
   const screen = env.state().screen;
   if (screen.s !== 'manager' || env.state().epoch !== fx.epoch) return;
   const alive = () => !signal.aborted && env.state().epoch === fx.epoch;
-  const finish = () => {
-    if (alive()) dispatch({ type: 'managerDone', epoch: fx.epoch });
+  const finish = async (result: ManagerDecision) => {
+    if (!alive()) return;
+    if (
+      result.step !== 'continue' ||
+      (fx.t === 'managerAction' && fx.action === 'reset') ||
+      (fx.t === 'managerOutcome' && fx.outcome === 'mismatch')
+    )
+      return dispatch({ type: 'managerDone', epoch: fx.epoch });
+    const idempotencyKey = env.takeOperation();
+    if (!idempotencyKey || screen.step !== 'saving') throw new Error('Admission unavailable.');
+    const view = await manager.admit(
+      { caseId: screen.current.caseId, idempotencyKey, continuation: result.continuation },
+      signal,
+    );
+    if (alive())
+      dispatch({
+        type: 'managerDone',
+        epoch: fx.epoch,
+        result: view.screen === 'welcome' && view.card?.band === 'in' ? 'welcome' : 'see_desk',
+      });
   };
   try {
     if (fx.t === 'managerStart') {
@@ -78,18 +97,19 @@ export async function runManagerEffect(fx: ManagerEffect, env: EffectEnv) {
       return;
     }
     if (fx.t === 'managerAction') {
-      await manager.resolve(fx.current, fx.action, signal);
-      return finish();
+      return await finish(await manager.resolve(fx.current, fx.action, signal));
     }
     if (fx.t === 'managerSave') {
       if (!manager.card) throw new Error('Card service unavailable.');
-      await manager.card.save(fx.screen.current, fx.screen.notice, fx.values, signal);
-      return finish();
+      return await finish(
+        await manager.card.save(fx.screen.current, fx.screen.notice, fx.values, signal),
+      );
     }
     if (fx.t === 'managerOutcome') {
       if (!manager.card) throw new Error('Card service unavailable.');
-      await manager.card.outcome(fx.screen.current, fx.screen.receiptId, fx.outcome, signal);
-      return finish();
+      return await finish(
+        await manager.card.outcome(fx.screen.current, fx.screen.receiptId, fx.outcome, signal),
+      );
     }
     const tag = TagReadSchema.parse(fx.tag);
     if (!tag.uid || tag.uidRandom || tag.incomplete || tag.source === 'keyboard')

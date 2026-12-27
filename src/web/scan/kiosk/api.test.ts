@@ -55,6 +55,10 @@ describe('kiosk api', () => {
         step: 'reopen',
         invitationId: 'invite',
       }),
+      'POST /scan/kiosk/staff/profile-desk/admit': () => ({
+        screen: 'welcome',
+        card: { band: 'in' },
+      }),
       'POST /scan/kiosk/staff/profile-desk/cancel': () => ({
         caseId: 'case',
         revision: 2,
@@ -189,9 +193,25 @@ describe('kiosk api', () => {
             signal,
           );
           const notice = await desk.card.preview(opened, second, signal);
-          if (kind === 'save')
-            await desk.card.save(opened, notice, { full_name: 'Sample A' }, signal);
-          else {
+          if (kind === 'save') {
+            const result = await desk.card.save(opened, notice, { full_name: 'Sample A' }, signal);
+            if (
+              result.step === 'continue' &&
+              KIOSK_ALLOWED_ENDPOINTS.some(
+                (ep) => String(ep.path) === '/scan/kiosk/staff/profile-desk/admit',
+              )
+            ) {
+              await desk.admit(
+                {
+                  caseId: opened.caseId,
+                  continuation: result.continuation,
+                  idempotencyKey: scanId(),
+                },
+                signal,
+              );
+              continue;
+            }
+          } else {
             const display = await desk.card.view(opened, notice, signal);
             await desk.card.outcome(opened, display.receiptId, 'mismatch', signal);
           }
