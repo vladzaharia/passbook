@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
+import { kioskProfileAttemptCalls } from '../api/scan-api-kiosk-profile-attempt.ts';
 import { scanId } from '../platform/id.ts';
 import { CONFIG } from './fixtures.test-support.ts';
 import { cancelManagerPresentation, prepareManagerPresentation } from './manager-presentation.ts';
@@ -12,6 +13,7 @@ describe('kiosk api', () => {
   it('has a typed call for every device endpoint on the allowlist, and no other path', async () => {
     const reservation = { state: 'reserved', presentation: 'A'.repeat(43), expiresAt: 1000 };
     const s = fakeKioskServer({
+      'POST /scan/kiosk/staff/profile-attempt/action': () => ({ actionId: 'visit' }),
       'POST /scan/kiosk/staff/profile-presentations/intent': (body) => ({
         ...(body as object),
         signature: 'B'.repeat(43),
@@ -64,33 +66,29 @@ describe('kiosk api', () => {
     await a.heartbeat({ screen: 'home', camera: 'unknown' });
     await a.scan({ code: 'X', method: 'camera' });
     const signal = new AbortController().signal;
-    if (KIOSK_ALLOWED_ENDPOINTS.some((e) => String(e.path) === '/scan/profile-checks')) {
-      await a.profilePreflight(
-        { idempotencyKey: scanId(), input: { method: 'camera', code: 'X' }, actionId: 'auto' },
-        signal,
-      );
-      await a.profileCustomer('attempt', { operation: 'cancel' }, signal);
-    }
-    if (
-      KIOSK_ALLOWED_ENDPOINTS.some(
-        (e) => String(e.path) === '/scan/kiosk/staff/profile-presentations',
-      )
-    ) {
-      const capture = await prepareManagerPresentation(
-        s.request,
-        'visit',
-        scanId(),
-        signal,
-        () => 1,
-      );
-      const proof = await capture({
-        uid: '04abccaabbee01',
-        source: 'webnfc',
-        tech: 'unknown',
-        ndef: { type: 'U', value: 'https://example.test/card' },
-      });
-      await cancelManagerPresentation(s.request, proof.reference);
-    }
+    await a.profilePreflight(
+      { idempotencyKey: scanId(), input: { method: 'camera', code: 'X' }, actionId: 'auto' },
+      signal,
+    );
+    await a.profileCustomer('attempt', { operation: 'cancel' }, signal);
+    const { actionId } = await kioskProfileAttemptCalls(s.request).kioskProfileAttemptAction(
+      { attemptId: scanId() },
+      { signal },
+    );
+    const capture = await prepareManagerPresentation(
+      s.request,
+      actionId,
+      scanId(),
+      signal,
+      () => 1,
+    );
+    const proof = await capture({
+      uid: '04abccaabbee01',
+      source: 'webnfc',
+      tech: 'unknown',
+      ndef: { type: 'U', value: 'https://example.test/card' },
+    });
+    await cancelManagerPresentation(s.request, proof.reference);
     await a.lookup({ kind: 'email', value: 'a@b.co' });
     await a.code({ code: 'h6k3-4v5j' });
     await a.confirm({ handles: ['h'] });
