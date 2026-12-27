@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { profilePrivacy, updateProfilePrivacy } from '../data-requests/service-profile.ts';
 import { tagFixture } from '../nfc/tags-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
+import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
 import { profileHttp, profileOwner } from '../people/profile-test-fixtures.ts';
 import { cards, claim, commission, controlCard, handoff } from './service.ts';
 
-async function fixture() {
+async function fixture(required = false) {
   const { kit, org } = await tagFixture({ releases: true });
   const { ctx } = kit;
   const db = ctx.env.DB;
@@ -41,6 +43,22 @@ async function fixture() {
     mode: 'test',
     beneficiarySlot: 'self',
   };
+  if (required) {
+    const terms = JSON.stringify(sharingPolicyFixture);
+    await run(
+      db,
+      `INSERT INTO profile_sharing_policies(org_id,mode,policy_id,version,terms_json,approved_by,approved_at)
+      VALUES (?,'test','p',1,?,?,?)`,
+      [orgId, terms, expectedUserId, ctx.clock.now()],
+    );
+    await run(
+      db,
+      `INSERT INTO pass_profile_policies(id,org_id,mode,pass_id,release_id,policy_id,policy_version,
+      family_id,action,required,ask_at,terms_json,created_at)
+      VALUES (?,?,'test',?,?,'p',1,'f','check_in',1,'when_added',?,?)`,
+      [ctx.ids.id(), orgId, pass.id, pass.releaseId, terms, ctx.clock.now()],
+    );
+  }
   const linked = await (await post(`${path}/beneficiaries`, body)).json<{
     relationshipId: string;
   }>();
@@ -137,6 +155,59 @@ describe('verified Test card controls', () => {
       status: 409,
     });
   });
+  it('preserves a refusal across reissue and blocks that assignment after account erasure', async () => {
+    const f = await fixture(true);
+    const { ctx, db, path, selected, a } = f;
+    const request = await first<{ id: string }>(
+      db,
+      'SELECT id FROM profile_requests WHERE pass_id=?',
+      [path],
+    );
+    if (!request) throw new Error('Missing required request.');
+    const notice = await profileDecisionNotice(ctx, a.principal, request.id);
+    await decideProfileRequest(
+      ctx,
+      a.principal,
+      request.id,
+      {
+        operation: 'decline',
+        expectedRevision: notice.revision,
+        noticeDigest: notice.noticeDigest,
+      },
+      ctx.ids.id(),
+    );
+    const readLock = () =>
+      first(db, 'SELECT suppressed,required_lock,revision FROM profile_checks WHERE org_id=?', [
+        f.pass.orgId,
+      ]);
+    const refusal = await readLock();
+    expect(refusal).toMatchObject({ suppressed: 1, required_lock: 1 });
+    const replacement = await f.issue('9054');
+    f.kit.clock.advance(1);
+    await controlCard(ctx, a.principal, path, {
+      ...selected,
+      operation: 'replace',
+      handoff: replacement.handoff,
+    });
+    expect((await f.list()).cards.map((c) => c.hint)).toEqual(['9054']);
+    expect(await readLock()).toEqual(refusal);
+    const { etag } = await profilePrivacy(ctx, a.principal);
+    await updateProfilePrivacy(
+      ctx,
+      a.principal,
+      { expectedUserId: a.owner.id, status: 'erased' },
+      etag,
+    );
+    await expect(profileDecisionNotice(ctx, a.principal, request.id)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect((await f.list()).cards).toEqual([]);
+    expect(await readLock()).toMatchObject({ suppressed: 1, required_lock: 1 });
+    expect(
+      await first(db, 'SELECT id FROM profile_decisions WHERE request_id=?', [request.id]),
+    ).toBeNull();
+  });
+
   it.each(['lost', 'return', 'unbind'] as const)(
     'isolates %s and refuses a different user or stale generation',
     async (operation) => {
