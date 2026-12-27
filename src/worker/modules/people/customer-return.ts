@@ -18,7 +18,14 @@ export async function visitNotice(ctx: ServiceContext, session: SessionAuth, loc
     !['pending', 'upcoming'].includes(notice.state)
   )
     throw new NotFoundError();
-  return { notice, device: row.device, site: row.site, expiresAt: row.expiresAt };
+  return {
+    notice,
+    passId: row.passId,
+    templateName: row.templateName,
+    device: row.device,
+    site: row.site,
+    expiresAt: row.expiresAt,
+  };
 }
 
 export async function visitChoice(
