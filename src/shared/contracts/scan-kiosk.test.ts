@@ -535,6 +535,7 @@ describe('kiosk shape snapshots', () => {
       'POST /scan/kiosk/staff/profile-presentations',
       'POST /scan/kiosk/staff/profile-presentations/status',
       'POST /scan/kiosk/staff/profile-presentations/cancel',
+      'POST /scan/kiosk/staff/profile-attempt/action',
       'POST /scan/kiosk/staff/admit',
       'POST /scan/kiosk/staff/pause',
       'POST /scan/kiosk/staff/resume',

@@ -31,6 +31,10 @@ import {
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
 import { KioskApprovePinSchema, KioskApproveSchema } from './scan-kiosk-approval.ts';
+import {
+  KioskProfileAttemptActionResultSchema,
+  KioskProfileAttemptActionSchema,
+} from './scan-kiosk-profile-attempt.ts';
 import { ProfilePreflightResultSchema, ProfilePreflightSchema } from './scan-profile-checks.ts';
 
 /** `POST /scan`: camera, HID or NFC only. No manual entry, no raw pass id. */
@@ -213,6 +217,13 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
     'refuse',
     PresentationReferenceSchema,
     PresentationReceiptSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-attempt/action',
+    'refuse',
+    KioskProfileAttemptActionSchema,
+    KioskProfileAttemptActionResultSchema,
   ),
   ep('POST', '/scan/kiosk/staff/admit', 'answer', KioskStaffAdmitSchema, KioskViewSchema),
   ep('POST', '/scan/kiosk/staff/pause', 'answer', null, KioskPausedSchema),

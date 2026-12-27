@@ -249,6 +249,7 @@ const SCANNER = [
   'POST /api/v1/scan/kiosk/staff/exit',
   'POST /api/v1/scan/kiosk/staff/lookup',
   'POST /api/v1/scan/kiosk/staff/pause',
+  'POST /api/v1/scan/kiosk/staff/profile-attempt/action',
   'POST /api/v1/scan/kiosk/staff/profile-presentations',
   'POST /api/v1/scan/kiosk/staff/profile-presentations/cancel',
   'POST /api/v1/scan/kiosk/staff/profile-presentations/intent',
