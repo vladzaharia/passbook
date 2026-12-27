@@ -1,6 +1,7 @@
 import { FILE_NDEF } from './ntag424/apdu.ts';
 import { ZERO16 } from './ntag424/bytes.ts';
 import { changeKey } from './ntag424/change-key.ts';
+import { issuerContainer } from './ntag424/commission.ts';
 import type { Ev2Session } from './ntag424/ev2.ts';
 import { changeFileSettings, sdmFileSettings, writeData } from './ntag424/file-settings.ts';
 import { sunTemplate } from './ntag424/sdm-layout.ts';
@@ -8,7 +9,7 @@ import { checkBare, checkResponse, getKeyVersion, type Sent } from './ntag424/se
 import { type Expect, hex, type SessionState, unhex } from './program-seal.ts';
 
 /** The session a hold opened, as the next call finds it. Never `dead`: a dead one is not stored. */
-export const sessionOf = (state: SessionState): Ev2Session => {
+export const sessionOf = (state: Pick<SessionState, 'ses'>): Ev2Session => {
   const ses = state.ses;
   if (!ses) throw new RangeError('The hold has no session yet.');
   return {
@@ -52,6 +53,8 @@ export interface ScriptPlan {
   keyed: boolean;
   /** Slots the script leaves alone: a rekey of a tag whose old key there is unknown (a supplier's K3 and K4). */
   skip?: number[];
+  /** Only the restricted issuer job commissions the capability container. */
+  issuer?: true;
 }
 
 /**
@@ -70,6 +73,7 @@ export async function scriptBatch(
     apdus.push(hex(built.apdu));
     expect.push({ ctr: built.sent.ctr, kind });
   };
+  if (plan.issuer) add(await writeData(s, 1, 0, issuerContainer), 'bare');
   add(await writeData(s, FILE_NDEF, 0, template.file), 'bare');
   add(await changeFileSettings(s, FILE_NDEF, sdmFileSettings(template)), 'mac');
   if (!plan.keyed)
