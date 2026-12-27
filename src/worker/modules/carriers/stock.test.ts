@@ -1,15 +1,21 @@
 import { expect, it } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
-import { CarrierStockSchema } from '../../../shared/contracts/carriers.ts';
+import {
+  AssignedCarrierSchema,
+  CarrierStockSchema,
+  HolderCardsSchema,
+} from '../../../shared/contracts/carriers.ts';
 import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
+import { tagRef } from '../nfc/tag-ref.ts';
 import { tagFixture } from '../nfc/tags-test-fixtures.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
-import { profileOwner } from '../people/profile-test-fixtures.ts';
+import { profileHttp } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
+import { sunKeyset } from '../scan/sun-test-fixtures.ts';
 import { commission, handoff, issue } from './service.ts';
 
 async function setup() {
@@ -27,7 +33,7 @@ async function setup() {
     roles: ['user'],
     authTime: kit.clock.now(),
   });
-  const owner = await profileOwner(ctx);
+  const owner = await profileHttp(ctx);
   await run(
     db,
     "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
@@ -141,4 +147,88 @@ it('reserves a generation once against racing handoffs and direct issue until ex
   kit.clock.advance(15 * 60_000);
   expect(await lend()).toMatchObject({ generation: 1 });
   await expect(create()).rejects.toMatchObject({ status: 404 });
+});
+
+it('claims a Basic and a locally prepared TrueTag through the signed-in holder routes', async () => {
+  const { get, pass, kit, ctx, operator, add, linked, orgId, db, owner } = await setup();
+  await add('A002');
+  const { ref, hint } = await tagRef(ctx.env, orgId, 'test', '04AABBCCDDEE01');
+  const keyset = await sunKeyset(kit, orgId, { mode: 'test' });
+  const now = ctx.clock.now();
+  const tagId = ctx.ids.id(),
+    lot = ctx.ids.id(),
+    program = ctx.ids.id(),
+    carrier = ctx.ids.id();
+  await run(
+    db,
+    `INSERT INTO nfc_tags(id,org_id,mode,tag_ref,system,hint,created_at)
+    VALUES(?,?,'test',?,'sun',?,?)`,
+    [tagId, orgId, ref, hint, now],
+  );
+  await run(
+    db,
+    `INSERT INTO nfc_tag_sun(tag_id,keyset_id,key_version,ctr,ctr_at,uid_fixed)
+    VALUES(?,?,1,1,?,1)`,
+    [tagId, keyset.id, now],
+  );
+  await run(
+    db,
+    `INSERT INTO carrier_programs(id,issuer_ref,lot_ref,station_ref,operator_ref,target_ref,keyset_ref,key_version,slug,lease_digest,expires_at)
+    VALUES(?,?,?,'station','operator',?,?,1,?,?,?)`,
+    [program, orgId, lot, ref, keyset.id, keyset.slug, 'a'.repeat(64), now + 60000],
+  );
+  await run(
+    db,
+    "UPDATE carrier_programs SET state='quarantined',revision=1,attempts=1 WHERE id=?",
+    [program],
+  );
+  await run(
+    db,
+    "UPDATE carrier_programs SET state='commissioned',revision=2,counter=1,receipt_digest=? WHERE id=?",
+    ['b'.repeat(64), program],
+  );
+  await run(
+    db,
+    `INSERT INTO carriers(id,org_id,mode,lot_id,inventory_ref,profile,custody_state,created_at)
+    VALUES(?,?,'test',?,?,'sun','commissioned',?)`,
+    [carrier, orgId, lot, ref, now],
+  );
+  await run(
+    db,
+    `INSERT INTO carrier_environments(id,org_id,mode,carrier_id,slot,system,program_id,tag_id,state)
+    VALUES(?,?,'test',?,1,'sun',?,?,'commissioned')`,
+    [ctx.ids.id(), orgId, carrier, program, tagId],
+  );
+  const { cards } = CarrierStockSchema.parse(await (await get()).json());
+  expect(cards.map((c) => c.profile).sort()).toEqual(['basic', 'sun']);
+  const endpoint = `${owner.url}/passes/${pass.id}`;
+  const headers = {
+    ...owner.headers,
+    'x-passbook-account': owner.owner.id,
+    'content-type': 'application/json',
+    origin: 'https://wallet.test',
+  };
+  for (const { carrierId, expectedGeneration } of cards) {
+    const invite = await handoff(ctx, operator, {
+      carrierId,
+      expectedGeneration,
+      passId: pass.id,
+      relationshipId: linked.relationshipId,
+    });
+    const res = await owner.app.request(
+      `${endpoint}/carriers`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ expectedUserId: owner.owner.id, handoff: invite.handoff }),
+      },
+      ctx.env,
+    );
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(AssignedCarrierSchema.parse(await res.json()).generation).toBe(1);
+  }
+  const list = await owner.app.request(`${endpoint}/cards`, { headers }, ctx.env);
+  const holder = HolderCardsSchema.parse(await list.json());
+  expect(holder.cards.map((c) => c.profile).sort()).toEqual(['basic', 'sun']);
+  expect(await (await get()).json()).toMatchObject({ cards: [] });
 });
