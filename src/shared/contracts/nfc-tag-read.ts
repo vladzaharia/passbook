@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TagRecordBytesSchema } from './tag-records.ts';
+import { acceptsCapture, RecordCaptureSchema } from './tag-record-capture.ts';
 
 /** One tag read from a reader. Split from `nfc-tags.ts` (which re-exports it) to keep files small. */
 
@@ -61,10 +61,11 @@ export const TagReadSchema = z
       })
       .optional(),
     incomplete: z.boolean().optional(),
-    /** The on-tag record body after the link, base64url (`tag-records.ts`). Untrusted until verified. */
-    record: TagRecordBytesSchema.optional(),
+    /** Separate from the UID and URI. A read reports evidence, never a verification verdict. */
+    record: RecordCaptureSchema.optional(),
     source: TagSourceSchema,
   })
+  .refine(acceptsCapture, 'The signed record does not match the reader or tag.')
   .refine((read) => read.uid !== undefined || read.ndef !== undefined, 'The read has no tag data.')
   .refine(
     (read) => read.source !== 'keyboard' || (read.ndef === undefined && read.record === undefined),
