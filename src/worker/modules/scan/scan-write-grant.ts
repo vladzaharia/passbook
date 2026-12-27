@@ -54,7 +54,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
+  purpose: `org_mode.scan.${'profile_check' | 'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark' | 'rolling_quad_mark' | 'identify'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;
@@ -96,6 +96,9 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
         ...(templateId ? { templateId } : {}),
       }),
       ...(i.pass ? scanPassChecks(i.pass.id, i.pass.facts) : []),
+      ...(i.pass && actor.mode === 'test' && i.purpose === 'org_mode.scan.check_in'
+        ? [rowIs('passes', i.pass.id, { profile_required: 0 })]
+        : []),
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag, i.now)] : []),
       ...(i.checks ?? []),

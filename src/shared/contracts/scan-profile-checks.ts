@@ -1,0 +1,47 @@
+import { z } from 'zod';
+import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
+import { ScanInputSchema } from './scan-act.ts';
+import { UuidV7Schema } from './scan-base.ts';
+
+export const ProfilePreflightSchema = z.strictObject({
+  idempotencyKey: UuidV7Schema,
+  input: ScanInputSchema,
+  actionId: z.string().min(1).max(32),
+});
+export const ProfileReviewSchema = z.strictObject({
+  attemptId: IdSchema,
+  termsDigest: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  recipient: PlainLineSchema(80),
+  audience: PlainLineSchema(80),
+  purpose: z.literal('day_pass_eligibility'),
+  required: z.literal(true),
+  askAt: z.enum(['when_added', 'first_scan']),
+  outputs: z
+    .array(
+      z.enum([
+        'full_name',
+        'age_threshold',
+        'age_range',
+        'age',
+        'birth_date',
+        'email',
+        'city',
+        'address',
+        'portrait',
+      ]),
+    )
+    .min(1)
+    .max(9),
+  use: z.enum(['once', 'ongoing']),
+  expiresAt: TimestampSchema,
+});
+export const ProfilePreflightResultSchema = z.discriminatedUnion('step', [
+  z.strictObject({ step: z.literal('none') }),
+  z.strictObject({ step: z.literal('retap') }),
+  z.strictObject({ step: z.literal('desk') }),
+  z.strictObject({ step: z.literal('review'), request: ProfileReviewSchema }),
+  z.strictObject({ step: z.literal('wait'), attemptId: IdSchema }),
+  z.strictObject({ step: z.literal('continue'), continuation: IdSchema }),
+]);
+export type ProfilePreflight = z.infer<typeof ProfilePreflightSchema>;
+export type ProfilePreflightResult = z.infer<typeof ProfilePreflightResultSchema>;

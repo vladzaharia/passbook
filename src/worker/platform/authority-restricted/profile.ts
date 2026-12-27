@@ -2,6 +2,7 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    profile_review_attempts: ['org_mode.scan.profile_check'],
     shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
     shared_sun_assignments: ['platform.carrier.assign'],
     shared_sun_components: ['platform.carrier.link'],
@@ -32,6 +33,7 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_review_attempts: ['org_mode.scan.profile_check'],
     shared_sun_media: ['platform.carrier.stock'],
     shared_sun_assignments: ['platform.carrier.assign'],
     shared_sun_components: ['platform.carrier.link'],

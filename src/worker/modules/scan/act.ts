@@ -184,7 +184,7 @@ async function actOnce(
       ...(actor.tag?.sun ? { sun: actor.tag.sun } : {}),
     };
     const overrideQuery = overrideEvidenceStmt(ctx, actor, req);
-    const g = claimGrant(ctx, actor, claim);
+    const g = claimGrant(ctx, actor, claim, plan.matchInput);
     // A fast claim, on a credential of its own, reads the preflight of the pass it names in the same trip.
     const spec =
       fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
