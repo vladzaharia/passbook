@@ -5,6 +5,7 @@ import { TimeZoneSchema } from '../../../shared/contracts/scan-base.ts';
 const NativeTag = z.object({
   uid: TagUidSchema.optional(),
   uidRandom: z.boolean().optional(),
+  incomplete: z.boolean().optional(),
   tech: TagTechSchema,
   ndef: z.object({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }).optional(),
 });

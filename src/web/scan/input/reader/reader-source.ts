@@ -47,14 +47,17 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
   function watch(slot: ReaderSlot): () => void {
     let last: { uid: string; at: number } | null = null;
     let relinked = false;
+    let pending: { cancelled: boolean } | null = null;
     const offState = slot.onState((s) => {
       if (
         s.state === 'connecting' ||
         s.state === 'disconnected' ||
         s.state === 'error' ||
         s.state === 'standby'
-      )
+      ) {
         relinked = true;
+        if (pending) pending.cancelled = true;
+      }
     });
     const offCard = slot.onCard((card) => {
       if (
@@ -64,9 +67,18 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
         card.done();
         return;
       }
+      if (pending) {
+        pending.cancelled = true;
+        card.done();
+        deps.onError?.('CARD_LOST', slot);
+        return;
+      }
       const out = emit;
+      const read = { cancelled: false };
+      pending = read;
       void readTag(card)
         .then((tag) => {
+          if (read.cancelled) return;
           const uid = tag.uid?.toLowerCase();
           const now = deps.clock.now();
           const again =
@@ -80,10 +92,15 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
           out({ method: 'nfc', tag });
         })
         .catch((e: unknown) => {
-          deps.onError?.(e instanceof ReaderError ? e.code : 'CARD_LOST', slot);
+          if (!read.cancelled)
+            deps.onError?.(e instanceof ReaderError ? e.code : 'CARD_LOST', slot);
+        })
+        .finally(() => {
+          pending = null;
         });
     });
     return () => {
+      if (pending) pending.cancelled = true;
       offState();
       offCard();
     };

@@ -76,7 +76,7 @@ public final class NdefReader {
     /** SELECT answered 6A82 means "not a VAS card": the tag is read as a plain tag instead. */
     public static boolean fallsThroughToTag(String vasCode) { return "UNSUPPORTED_CARD".equals(vasCode); }
 
-    /** Type 4 over IsoDep. Null when the tag has no NDEF application, an empty file or no URI/Text record. */
+    /** Type 4 over IsoDep. Null only for a missing NDEF application or an empty file. */
     public static Ndef readType4(VasReader.Channel channel) throws IOException {
         return readType4(channel, System::nanoTime);
     }
@@ -84,27 +84,30 @@ public final class NdefReader {
     /** As above; {@code nanos} is the clock, and the whole read must end within {@link #READ_DEADLINE_MS} or it throws. */
     public static Ndef readType4(VasReader.Channel raw, java.util.function.LongSupplier nanos) throws IOException {
         VasReader.Channel channel = timed(raw, nanos);
-        if (!ok(channel.exchange(select(0x04, NDEF_AID)))) return null;
-        if (!ok(channel.exchange(select(0x00, new byte[] {(byte) 0xe1, 0x03})))) return null;
+        byte[] app = channel.exchange(select(0x04, NDEF_AID));
+        if (Arrays.equals(app, new byte[] {0x6a, (byte) 0x82})) return null;
+        if (!ok(app)) throw new IOException("NDEF application selection failed");
+        if (!ok(channel.exchange(select(0x00, new byte[] {(byte) 0xe1, 0x03})))) throw new IOException("Incomplete NDEF");
         byte[] cc = data(channel.exchange(new byte[] {0, (byte) 0xb0, 0, 0, 15}));
-        if (cc == null || cc.length < 15 || cc[7] != 4 || cc[8] != 6) return null;
+        if (cc == null || cc.length < 15 || cc[7] != 4 || cc[8] != 6) throw new IOException("Incomplete NDEF");
         int chunk = ((cc[3] & 255) << 8 | (cc[4] & 255));
-        if (chunk < MIN_MLE) return null;
+        if (chunk < MIN_MLE) throw new IOException("Incomplete NDEF");
         chunk = Math.min(chunk, 255);
-        if (!ok(channel.exchange(select(0x00, new byte[] {cc[9], cc[10]})))) return null;
+        if (!ok(channel.exchange(select(0x00, new byte[] {cc[9], cc[10]})))) throw new IOException("Incomplete NDEF");
         byte[] header = data(channel.exchange(new byte[] {0, (byte) 0xb0, 0, 0, 2}));
-        if (header == null || header.length != 2) return null;
+        if (header == null || header.length != 2) throw new IOException("Incomplete NDEF");
         int length = (header[0] & 255) << 8 | (header[1] & 255);
-        if (length == 0 || length > MAX_MESSAGE) return null;
+        if (length == 0) return null;
+        if (length > MAX_MESSAGE) throw new IOException("NDEF too large");
         ByteArrayOutputStream message = new ByteArrayOutputStream(length);
         while (message.size() < length) {
             int offset = 2 + message.size();
             int want = Math.min(chunk, length - message.size());
             byte[] part = data(channel.exchange(new byte[] {0, (byte) 0xb0, (byte) (offset >> 8), (byte) offset, (byte) want}));
-            if (part == null || part.length == 0) return null;
-            message.write(part, 0, Math.min(part.length, length - message.size()));
+            if (part == null || part.length != want) throw new IOException("Incomplete NDEF");
+            message.write(part, 0, part.length);
         }
-        return parse(message.toByteArray());
+        return decoded(message.toByteArray());
     }
 
     /** Pages 4..255: the READ page byte wraps beyond that. */
@@ -119,23 +122,25 @@ public final class NdefReader {
     public static Ndef readType2(VasReader.Channel raw, java.util.function.LongSupplier nanos) throws IOException {
         VasReader.Channel channel = timed(raw, nanos);
         byte[] cc = page(channel, 3);
-        if (cc == null || (cc[0] & 255) != 0xe1) return null;
+        if (cc == null) throw new IOException("Short capability container");
+        if ((cc[0] & 255) != 0xe1) return null;
         int area = Math.min((cc[2] & 255) * 8, MAX_TYPE2_AREA);
         ByteArrayOutputStream data = new ByteArrayOutputStream();
         int at = 0;
         while (true) {
-            if (!fill(channel, data, at + 1, area)) return null;
+            if (!fill(channel, data, at + 1, area)) throw new IOException("Incomplete NDEF");
             int tag = data.toByteArray()[at] & 255;
             if (tag == 0xfe) return null;
             if (tag == 0) { at++; continue; }
-            if (!fill(channel, data, at + 4, area)) return null;
+            if (!fill(channel, data, at + 4, area)) throw new IOException("Incomplete NDEF");
             byte[] bytes = data.toByteArray();
             int length = bytes[at + 1] & 255;
             int start = at + 2;
             if (length == 0xff) { length = (bytes[at + 2] & 255) << 8 | (bytes[at + 3] & 255); start = at + 4; }
             if (tag != 3) { at = start + length; continue; }
-            if (length == 0 || length > MAX_MESSAGE || !fill(channel, data, start + length, area)) return null;
-            return parse(Arrays.copyOfRange(data.toByteArray(), start, start + length));
+            if (length == 0) return null;
+            if (length > MAX_MESSAGE || !fill(channel, data, start + length, area)) throw new IOException("Incomplete NDEF");
+            return decoded(Arrays.copyOfRange(data.toByteArray(), start, start + length));
         }
     }
 
@@ -163,36 +168,38 @@ public final class NdefReader {
         return block != null && block.length == 16 ? block : null;
     }
 
-    /** First well-known URI ('U') or Text ('T') record; anything else, a value over 1024 bytes or one with a control character is no NDEF. */
+    private static Ndef decoded(byte[] message) throws IOException {
+        Ndef record = parse(message);
+        if (record == null) throw new IOException("Unusable NDEF record");
+        return record;
+    }
+
+    /** First record when it is a well-known URI ('U') or Text ('T'); anything else, a value over 1024 bytes or one with a control character is no NDEF. */
     public static Ndef parse(byte[] message) {
+        if (message.length == 0) return null;
         int at = 0;
-        while (at < message.length) {
-            int header = message[at++] & 255;
-            boolean chunked = (header & 0x20) != 0, shortRecord = (header & 0x10) != 0, hasId = (header & 8) != 0;
+        int header = message[at++] & 255;
+        boolean chunked = (header & 0x20) != 0, shortRecord = (header & 0x10) != 0, hasId = (header & 8) != 0;
+        if (at >= message.length) return null;
+        int typeLength = message[at++] & 255;
+        long payloadLength;
+        if (shortRecord) {
             if (at >= message.length) return null;
-            int typeLength = message[at++] & 255;
-            long payloadLength;
-            if (shortRecord) {
-                if (at >= message.length) return null;
-                payloadLength = message[at++] & 255;
-            } else {
-                if (at + 4 > message.length) return null;
-                payloadLength = (message[at] & 255L) << 24 | (message[at + 1] & 255) << 16 | (message[at + 2] & 255) << 8 | (message[at + 3] & 255);
-                at += 4;
-            }
-            int idLength = 0;
-            if (hasId) { if (at >= message.length) return null; idLength = message[at++] & 255; }
-            if (payloadLength > MAX_MESSAGE || at + typeLength + idLength + payloadLength > message.length) return null;
-            byte[] type = Arrays.copyOfRange(message, at, at + typeLength);
-            int payloadAt = at + typeLength + idLength;
-            byte[] payload = Arrays.copyOfRange(message, payloadAt, payloadAt + (int) payloadLength);
-            at = payloadAt + (int) payloadLength;
-            if (chunked) return null;
-            if ((header & 7) == 1 && type.length == 1 && payload.length > 0) {
-                Ndef record = type[0] == 'U' ? uri(payload) : type[0] == 'T' ? text(payload) : null;
-                if (record != null) return record;
-            }
-            if ((header & 0x40) != 0) return null;
+            payloadLength = message[at++] & 255;
+        } else {
+            if (at + 4 > message.length) return null;
+            payloadLength = (message[at] & 255L) << 24 | (message[at + 1] & 255) << 16 | (message[at + 2] & 255) << 8 | (message[at + 3] & 255);
+            at += 4;
+        }
+        int idLength = 0;
+        if (hasId) { if (at >= message.length) return null; idLength = message[at++] & 255; }
+        if (payloadLength > MAX_MESSAGE || at + typeLength + idLength + payloadLength > message.length) return null;
+        byte[] type = Arrays.copyOfRange(message, at, at + typeLength);
+        int payloadAt = at + typeLength + idLength;
+        byte[] payload = Arrays.copyOfRange(message, payloadAt, payloadAt + (int) payloadLength);
+        if (chunked || (header & 0x80) == 0) return null;
+        if ((header & 7) == 1 && type.length == 1 && payload.length > 0) {
+            return type[0] == 'U' ? uri(payload) : type[0] == 'T' ? text(payload) : null;
         }
         return null;
     }

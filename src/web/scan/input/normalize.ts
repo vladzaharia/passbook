@@ -53,7 +53,8 @@ export function normalizeRead(raw: RawRead, origins: readonly string[]): Normali
     return { sig: 'setup', local: 'not_found' };
   if (raw.tag) {
     const { ndef, ...rest } = raw.tag;
-    const tag: TagRead = ndef && !NDEF_REFUSED.test(ndef.value) ? { ...rest, ndef } : rest;
+    const tag: TagRead =
+      ndef && NDEF_REFUSED.test(ndef.value) ? { ...rest, incomplete: true } : raw.tag;
     if (!tag.uid && !tag.ndef) return { tag, sig: 't:none', local: 'not_found' };
     return { tag, sig: tagSignature(tag) };
   }

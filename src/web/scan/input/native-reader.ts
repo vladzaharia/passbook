@@ -196,6 +196,7 @@ export function connectNativeReader(
         const tag: TagRead = {
           ...(scan.tag.uid ? { uid: scan.tag.uid.toLowerCase() } : {}),
           ...(scan.tag.uidRandom !== undefined ? { uidRandom: scan.tag.uidRandom } : {}),
+          ...(scan.tag.incomplete ? { incomplete: true } : {}),
           tech: scan.tag.tech,
           ...(scan.tag.ndef ? { ndef: scan.tag.ndef } : {}),
           source: 'native',

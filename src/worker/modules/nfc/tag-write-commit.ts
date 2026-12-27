@@ -34,6 +34,7 @@ async function verifyReadback(
 ): Promise<void> {
   const uid = uidOf(req.readback);
   if ((await tagRef(ctx.env, a.orgId, a.mode, uid)).ref !== row.tagRef) throw mismatch();
+  if (row.tier === 'link' && req.readback.ndef) throw mismatch();
   if (row.tier === 'basic') {
     const want = `${WRITE_PREFIX}${await writeRef(ctx.env, row.orgId, row.mode, row.id)}`;
     const got = req.readback.ndef;

@@ -35,6 +35,20 @@ describe('web nfc source', () => {
     expect(url.uid).toBeUndefined();
   });
 
+  it('does not replace malformed evidence with a later text record or the UID', () => {
+    const tag = tagOfReading({
+      serialNumber: '04:a2:b3:c4',
+      message: {
+        records: [
+          { recordType: 'url', data: new DataView(Uint8Array.of(0xff).buffer) },
+          { recordType: 'text', data: data('badge') },
+        ],
+      },
+    });
+    expect(tag).toMatchObject({ incomplete: true, uid: '04a2b3c4' });
+    expect(tag.ndef).toBeUndefined();
+  });
+
   it('is unsupported without NDEFReader', () => {
     expect(createWebNfcSource(undefined).supported).toBe(false);
   });

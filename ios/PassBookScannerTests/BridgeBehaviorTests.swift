@@ -166,6 +166,13 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertTrue(emitter.events.isEmpty)
     }
 
+    func testAnIncompleteReadKeepsItsRefusalFlagOnTheWire() {
+        var read = TagReadResult(uid: "04A1B2C3", uidRandom: false, tech: "isodep", ndef: nil)
+        XCTAssertNil(read.wire["incomplete"])
+        read.incomplete = true
+        XCTAssertEqual(read.wire["incomplete"] as? Bool, true)
+    }
+
     func testAnNdefOnlyReadIsAnNfcTagScanOnV2() throws {
         arm()
         let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")

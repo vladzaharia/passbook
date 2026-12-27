@@ -21,6 +21,7 @@ import { activeBinding, type PassFacts } from '../nfc/repo-tag-bindings.ts';
 import { orgTagCount, tagByRef } from '../nfc/repo-tags.ts';
 import { addBind, type BindPlan, bindChecks, type TagActor } from '../nfc/repo-tags-write.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
+import { assertLinkMatches } from '../nfc/tag-write-match.ts';
 import { decideBind, TAGS_PER_ORG_MODE, triggerRefusal } from '../nfc/tags.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import type { ScanActor } from './guard.ts';
@@ -81,6 +82,8 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   await ensureCredentialRefKeyset(db, ctx.env);
   const identity = await identifyRead(ctx, sunWhoOf(actor), req.tag, actor);
   const { ref, hint } = identity;
+  if (identity.system === 'uid' && req.tag.uid)
+    await assertLinkMatches(ctx, actor, req.tag.uid, req.tag.ndef?.value);
   const replayed = await replay(ctx, scannerId, req, ref);
   if (replayed) return replayed;
   assertSessionLevel(actor.settings.checkIn?.acceptedCodes, identity.system);
