@@ -2,6 +2,8 @@
 
 **Acceptance targets and sizing assumptions.** All PassBook numbers below are proposed budgets or arithmetic examples. There are no measured PassBook card timings in this design. Record the exact [purchased variation](public-supply.md), reader, firmware, antenna, OS, applet mix, key version, RF data rate, network profile and test population. Refuse a deployment class that cannot meet its target without lowering assurance.
 
+**Active measurements.** The account and consent trial uses existing devices. Qualify only Basic and TrueTag for NFC admission. Java, DESFire, dual, purse and signing rows, including their RF and endurance calculations, are isolated research budgets [on hold](hardware-hold.md). No held timing is an active acceptance gate.
+
 ## Targets
 
 Time an armed reader from first stable field detection to its verified local decision or durable commit, excluding the person's approach. Measure launch, OS permission, orientation retries, confirmation and actuation separately and report user-perceived elapsed time too. Component targets overlap. Never add component percentiles and call the result a measured percentile.
@@ -62,6 +64,22 @@ Count a command and its response as one exchange. Transport block splitting, dri
 At 106 kbit/s, 1,373 payload bytes alone take at least 103.6 ms. At 424 kbit/s the bound is 25.9 ms. For the 2,374 bytes in the example with two rights the bounds rise to approximately 179.2 and 44.8 ms. Include framing and direction changes. A 40 ms host round trip for each of nine commands adds 360 ms before computation. Keep normal proof and SAM processing local. Do not depend on a WAN relay per exchange at doors. For the 450 ms Java stage reserve roughly 150 ms for link and framing on the qualified route, 200 ms for on-card operations and 100 ms for host cryptography and OS scheduling. If measurements exceed the split, review the route, hardware and target. Keep the assurance requirement intact.
 
 Synthetic size checks use the exact deterministic CBOR field widths in [card formats](card-data-formats.md). The second case uses a six-byte AID, maximal u32 version fields and a u16 action. Two 16-byte right IDs appear only in the sealed query. The 720-byte response includes a 216-byte signed selection and two 202-byte grants with full u32 counts. The maximal two-right receipt example occupies 114 bytes of the 124-byte payload allowance. These check encoding fit only. Measure actual stack, transaction storage, card key objects, power and radio time on a fully occupied [production layout](java-card.md).
+
+## Separate profile and exception timing
+
+Proposed acceptance targets on a warm, managed reference connection. Record both client and server spans from one trace ID without attributes or values. Include authentication and policy in service timings. Count customer deliberation, waiting for staff, badge entry, document checks and physical retaps separately from a normal lane. Report p50, p95, p99, timeout and abandonment rates for each population, and the fraction diverted to assistance. Excluding a slow path from the normal denominator must never hide its volume.
+
+| Service | p95 objective | Stop condition |
+| --- | ---: | --- |
+| Ordinary admission needing no private field | 0 extra profile requests | Detect unexpected field lookups or photo bytes on the hot path |
+| Protected preflight to visible choice or referral | 500 ms | No success until any required check finishes |
+| Confirmed choice or desk decision to durable receipt | 600 ms | Recover the same operation after a timeout |
+| Help submission to call ID, then to online responder UI | 500 ms, then 2 s | A notification is never proof someone will arrive |
+| Current portrait after authorized open | 750 ms | Reserve layout space. No substitution of a prior photo |
+| Profile save to refresh on an authorized connected view | 1 s p95, 3 s p99 | Hide expired content. Never repaint on a later visit |
+| Confirmed manager command to cleared private display | 250 ms after server receipt | Clear immediately on lock or cancellation |
+
+Measure with at least one low-end supported handset, portrait and landscape kiosk, congested Wi-Fi and a fixed wired desk. Include repeated scans with 5, 9, 257 and 1,024 candidate matches. A full safe evaluation can continue outside the lane budget. It cannot be truncated to win a latency target.
 
 ## Capacity and synchronization
 

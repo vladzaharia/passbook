@@ -21,7 +21,7 @@ Keep `migrations/0001_platform.sql:credentials` exclusively for the platform's e
 | `profile_relationships` | `org_id, subject_link_id, subject_id, relationship_id, relationship_generation, scope_ref, ended_at?` | Unique org/mode/relationship/generation with one open generation. The tenant sees only its alias and generation. Pin the scoped subject and exact approved membership or pass set. Never reuse a closed generation. |
 | `identity_claims` | `person_id, issuer_ref, kind, encrypted_value_ref, proof_ref, assurance, verified_at, valid_until, status, version` | Unique person/issuer/kind/version. Index status and expiry. Preserve assertion provenance. |
 | `disclosure_consents` | `profile_relationship_id, issuer_ref, audience_ref, purpose, kind, request_id?, revision, fields_digest, terms_digest, granted_at, expires_at, withdrawn_at?` | FK to the exact private relationship generation. Unique revision per relationship/recipient/purpose/kind and one-time request where applicable. One effective revision per scope. A consumed one-time request cannot be revised. |
-| One-time disclosure | `profile_access_events(grant_id, revision, operation_id, request_digest, result_ref, expires_at)` | Partial unique index on grant/revision for successful one-time redemption. One grant binds all fields in one request. Keep the result reference private and recheck authorization on retrieval. |
+| One-time disclosure | `profile_access_events(grant_id, revision, operation_id, request_digest, result_ref, expires_at)` | Partial unique index on grant/revision for successful one-time redemption. One grant binds all fields in one request. Keep the result reference private. Return status only on retry. No second retrieval of one-time values. |
 | `person_delegations` | `person_id, delegate_user_id, resource_ref, actions, valid_from, valid_until, revoked_at?` | Parent or guardian powers require explicit resource and allowed acts. |
 | `carrier_lots` | `supplier_ref, order_ref, sku, mask, os_build, route_profile, manifest_digest, acceptance_state` | Unique supplier/order/lot digest. Approved configuration required. |
 | `carriers` | `lot_id, inventory_ref, profile, custody_state, generation, suspended_at?, retired_at?` | Unique inventory reference per mode. Restricted fulfillment lookup. |
@@ -42,6 +42,19 @@ Keep `migrations/0001_platform.sql:credentials` exclusively for the platform's e
 | `personal_certificates` | `user_id, issuer, serial, role, generation, fingerprint, encrypted_chain_ref, valid_until, status` | Unique issuer/serial, indexed expiry. Require certificate-to-key possession evidence. |
 | `signing_requests` and `signature_receipts` | Request user, optional tenant purpose, certificate, payload reference, format, digest, challenge, expiry and decision. Receipt references request, signature digest, status evidence and time. | Unique request nonce and one final result per request. No raw document in audit. See [signing](signing.md). |
 | `signing_request_proofs` | Request ID, proof role, algorithm, certificate generation, immutable input digest, approval ID, signature reference, status evidence and verification time | Unique request/role/algorithm. Require one approval per private-key operation. A PDF revision and a detached manifest are distinct roles. Finalize only after the required set verifies. |
+
+### Enrollment and staff decisions
+
+The [consent protocol](consent-protocol.md) defines the check, binding, decision and exception tables. Only a protected service may join those tables to Person. The [manager design](on-device-manager.md) adds two small relations. Keep help dispatch separate from authority. These are D1 constraints in addition to the generic IDs and timestamps above.
+
+| Proposed table | Constraints and indexes |
+| --- | --- |
+| `profile_help_links` | FK to the exact help row and scoped desk case. Match org, mode, requester device and session. Add unique composite keys to referenced parents where needed. Unique help reference, unique dispatch hash, stored operation digest and expiry index. Never expose this join on the help feed. |
+| `profile_manager_grants` | Unique token hash. FKs to paired device and actor. On opening bind a single scoped case, revision, assignment, staff binding and presentation. Index active grants by device and session, and by expiry. Permit at most one consuming desk event using a partial unique index on its optional grant reference. |
+| `profile_presentations` | New opaque operation reference. One verified read and counter transition per scoped operation. Unique current device, session and operation key. Store a digest, binding and reader epochs, expiry, status, consumed result and authority reference. The verifier retains cross-tenant replay state. Do not expose counters to tenants. |
+| `profile_access_events` extension | Index one-time display consumption separately from private preview. Unique display ID and at most one final reviewer outcome per display. Record approved version references, viewing actor, session, deadline and outcome. Never store personal fields in the receipt. |
+
+Enforce the relationships with composite keys or same-batch checks where legacy tables lack composite parents. Prevent new writes against closed generations. Expire one-use locators and pending challenges independently of the retention of decision receipts. No private payloads in `scan_help_requests` or `scan_help_notes`.
 
 ## Tenant credential records
 
@@ -162,6 +175,7 @@ The stream row includes the generation. Unsequenced decision receipts use nulls.
 | --- | --- | --- |
 | `event_seats` | `event_id → scan_events, occurrence_ref, section, row_label, seat_label, state` | Unique event/occurrence/section/row/seat. A new performance gets separate inventory. |
 | `ticket_reservations` | `event_id, seat_id?, pass_id?, right_id?, order_ref, unit_no, expires_at?, version, state` | Unique order/unit and one open claim per non-null seat. Enforce event match on seat and admission. Never use shared-null uniqueness to count general admission. |
+| Legacy comparisons | `profile_visit_observations` carries a source kind, nullable `scan_id` and optional child reference alongside the credential transaction path. | Unique scoped source, beneficiary and entry effect. Use separate partial indexes for solo and child cases to avoid nullable-key duplicates. Enforce scoped parent membership for each link. Resolve both with identical permission and freshness checks. |
 | Site comparisons | `profile_site_scopes`, `profile_visit_heads`, `profile_visit_observations` | [Baseline and observation keys](operator-history.md), scoped by site, subject, tenant relationship alias and generation, purpose and comparison scope. No cross-location change feed. |
 | `admission_scopes` | `event_id?, occurrence_ref?, site_id?, service_ref?, starts_at, ends_at, generation` | Exactly one named event occurrence or non-event service at a site. Unique per natural scope. Check validity and authorized session. |
 | `admission_passages` | `scope_id, transaction_id, unit_id, visit_id, effect_id, gate_ref, scan_id?, direction, state, sensor_ref?, observed_at?` | One authorization per effect and direction, one observed use per sensor event. A retained unresolved authorization still reserves capacity. |

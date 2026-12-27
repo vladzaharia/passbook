@@ -2,6 +2,18 @@
 
 **Proposal against [fetched main](existing-system.md).** Preserve the Hono Worker, generated shared contracts, D1 authority grants, scan decision engine, desktop and mobile surfaces, jobs and provider abstractions. Add a custody service for keys, a local authority only where independent venue operation is required, and a separate posting authority only for a real-money program. These are design boundaries. No files listed below are changed by this specification.
 
+## One service for desk and on-device assistance
+
+| Boundary | Proposed integration in this repository |
+| --- | --- |
+| `src/worker/app-routes-tenant.ts:tenantMounts`, `modules/me/routes-profile.ts` | Mount the private profile router before the general account router. Link account settings to a card-specific summary and review backed by the [field catalog](profile-catalog.md). Keep account sign-in and public display identity separate. |
+| `src/worker/modules/people/{check,decision,desk,release}.ts` | Purpose policy, decision history, alternate proofs, scoped release and one-use results. All scanner surfaces call the same services. The [protocol](consent-protocol.md) defines routes, service principals and checked writes. |
+| `src/worker/modules/scan/{routes-profile-manager,profile-manager,repo-profile-manager}.ts` | Badge proof, grant, privacy-safe re-presentation, role verification and exactly one desk resolution. Extend existing help delivery and kiosk guard under the [manager contract](on-device-manager.md). |
+| `src/web/scan/{help,operator,staff-sheet,kiosk}` | Keep separate public, staff and account state. One shared field renderer for named staff in Operator and the manager sheet. One adjudication policy on the server. The manager can handle the case even when the help call has ended. |
+| `src/shared/contracts/{scan-help,scan-kiosk-api,profile-sharing,scan-profile-checks,scan-profile-manager}.ts` | Coordinate affected owners, OpenAPI and bridge capability updates before use. A profile capability is independent of a reader technology version. No changes to holder or external SDK rights by default. |
+
+For all subsequent maps, hardware-specific applet or DESFire modules apply only to the [held alternatives](hardware-hold.md). They are unnecessary for the identity, consent and active tag path.
+
 ## Service shape
 
 Paths under `src/worker/modules/` are abbreviated by module. All proposed modules follow `routes.ts → service.ts → repo.ts`. Split by operation into `routes-*.ts`, named domain helpers and `repo-*.ts` near 300 lines. Worker SQL lives exclusively in repositories, including proposed repositories in a financial Worker. A domain service never imports Hono. Return typed rows and DTOs. Inject `ctx.clock.now()`, `ctx.ids.id()` and `ctx.ids.token()`. Classify database failures with `classifyD1Error`. Only platform error mapping emits HTTP. Use stable codes, redacted structured logs and explicitly classified failures.

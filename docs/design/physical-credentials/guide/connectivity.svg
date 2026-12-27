@@ -159,7 +159,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <path d="M859 188 L859 213" stroke="#65529E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M852 204 L859 213 L866 204" stroke="#65529E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M790 151v107" stroke="#48536b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="5 6"/>
-<text x="790" y="300" font-size="20" font-weight="600" fill="#060912" text-anchor="middle" letter-spacing="0">Local device or card</text>
+<text x="790" y="300" font-size="20" font-weight="600" fill="#060912" text-anchor="middle" letter-spacing="0">Assigned reader</text>
 <text x="790" y="333" font-size="19" font-weight="400" fill="#48536b" text-anchor="middle" letter-spacing="0">Exclusive units only</text>
 <text x="790" y="375" font-size="20" font-weight="600" fill="#65529E" text-anchor="middle" letter-spacing="0">Stop if uncertain</text>
 </g></svg>

@@ -36,6 +36,26 @@ The online resolver can follow a continuation internally. A displayed choice ret
 
 **Standard retail issue.** With the [shared TrueTag](public-supply.md), the reader takes the same dynamic link at the rink, gym and convention. A venue receives the verified A, B or D reference for this one action. For eligible public entries, guests, rentals and ordinary badge checks below, substitute that scoped verdict for the Java proof and keep the same selection, prompts and recorded effects. No online tag write. The rink cannot use it alone to pay. Require the merchant agreement and independent customer authorization. For staff doors, lockers, transit, high-risk zones or signing, use the operator-approved separate credential. A venue without a shared-card verification link must use its prearranged alternate channel.
 
+### Active journey with two tag families
+
+For every permitted shared-card tap below the input is a single sealed, dynamic NDEF read and the verifier returns one audience reference. The venue checks its scope, freshness and device context. The writer resolves the records shown. No pass, photo, ticket state or balance is rewritten on the shared card. An organization accepting Basic substitutes an identifier lookup only where its policy permits lower assurance and adds any required human check. A failed TrueTag never takes that path.
+
+| Context already known | Decision, count and evidence retained | When the internet fails |
+| --- | --- | --- |
+| A, scheduled public skating | One season visit. No paid ticket, skate unit or stored value. Record one admission and presence. | Shared verification unavailable. A prepared, accepted local proof and delegated inventory are required for the rest of this table. |
+| A, game and gate | Membership excludes games. Show two independent seats. Confirm one, or invite a guest and confirm T1 + T2 privately. One atomic action with one or two entry and passage records. A later explicit T2 entry ignores used T1. | Same writer must hold both seats, presence and places. No automatic second ticket on retap. |
+| A, equipment desk and pair number | One rental checkout and custody record in one commit. Explicitly use one of ten, leave nine. Return closes custody without another debit. | Local ownership of equipment and units or stop. |
+| A, concession till | One displayed order for USD 12.50. Approve one selected balance or linked method separately. One payment, journal and receipt. | Local reserved balance and independent buyer authorization, or separately approved risk. No new bank authorization. |
+| A, staff door | Staff-only policy selects a separate approved staff proof. Controller checks current role, schedule and zone, then records a single decision and a separate door event. | Local controller and current approved proof. Refuse ordinary public stock. |
+| B, gym location and membership | One eligible visit when the location is covered. If the photo is required use only an authorized view. A refusal routes to staff. | A fresh online profile request cannot complete. Use only an explicitly authorized local non-disclosure path. |
+| B, sponsored entry | Choose member + guest. One transaction, two admission lines. Take an included allowance or explicitly selected guest pass. Preserve unselected units. | Same local authority must cover all lines and required checks. |
+| B, locker 17 | Use the controller-approved credential and active lease. One unlock decision followed by one sensed outcome. | Local lease writer, compatible credential and clock only. |
+| C, route, direction and fare area | Operator proof. Match monthly coverage before charging, apply eligible concession. One tap-in and one tap-out for a distance trip. Fare service records the journey and settles any uncovered fare once. | Approved operator service and current policy. Shared stock cannot replace the operator application. |
+| D, weekend event | One badge admission. Restricted room and separately purchased experience each require their own check on arrival. Do not consume the experience at the main gate. | Require the relevant zone and experience allocations at the writer. |
+| Personal, document client | An independent signer presents the exact document and certificate. One fresh user-approved signature. No reader-side discovery of private keys. | A qualified signer can sign locally. Trust, revocation and time evidence may still be pending. |
+
+### Held comparison
+
 **Conditional combined issue.** The following fixtures use one combined carrier with Java presentation credentials for audiences A-public, A-staff, B, C and D. B's locker and C's validators are contracted native DESFire applications. The Java purse is allocated A concession value **only**. The C balance is a different operator account. A personal claim is requested separately. The signing path uses an opt-in compatible credential or companion. None of these combinations asserts that a retail card ships this way.
 
 | Visit and known context | Selected proof and eligibility | Effect and confirmation | Disconnected behavior |

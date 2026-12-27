@@ -1,6 +1,32 @@
 # Desktop, PC/SC and the ACR1555U
 
-**Decision.** Use the owned ACR1555U over USB as the first contactless test reader. Specify a wired ACR1552U for new fixed stations, subject to qualification. Add a full-size contact reader only for contact applications or recovery. A signed local host owns the card, protocol, journal and policy. Keep the existing `/scan` UI through a narrowly authorized extension on managed desktops. Use the same host with a native UI where extensions or a browser are unsuitable.
+**Decision.** Keep the existing `/scan` operator workspace. A customer can review a [Person sharing request](customer-consent.md) without a smart-card reader, extension or new desktop application. For contactless qualification use the owned ACR1555U over USB first. The ACR1552U is a candidate for additional wired stations. A proposed signed local host and narrowly authorized browser extension handle PC/SC. A native UI can use the same host where an extension is unsuitable.
+
+[Java Card, DESFire EV3 and dual credentials are on hold](hardware-hold.md). The following contact-reader, applet, dedicated SAM and protected-write scenarios preserve earlier technical findings. They incur no active purchase, implementation or release requirement. A listed transport capability alone never enables a service.
+
+## Proposed private desk and customer handoff
+
+Use `src/web/scan/operator/workspace/workspace.tsx:OperatorWorkspace` and `operator/record/record.tsx:RecordScan` under the same scanner root. An authenticated operator selects the intended person and current assignment under the organization's policy. The operator may see only [authorized fields and history](operator-history.md). A successful scan never creates a disclosure grant.
+
+| Station | Customer experience | Privacy boundary |
+| --- | --- | --- |
+| Staff touchscreen | Present regular facing for a handed-over device or rotate the whole consent surface 180° for a flat counter. Show recipient, purpose, duration, requested outputs and **Accept** / **Decline**. | Close private overlays. Hide the record, activity rail, search and shortcuts from display and accessibility traversal. Stop card, camera and wedge input. Cancel deferred keys in `operator/use-operator-keys.ts:useOperatorKeys` and `operator/keys-gate.ts:QuietGate.cancel`. Give initial focus to the heading. |
+| Desktop with visitor-facing monitor | Keep the monitor on a neutral status. Direct the customer to their own authenticated **Account → Cards → Sharing**, or to a separately paired [Kiosk](embedded-readers.md) if supported. | A second display, screen mirror or native accessory cannot make decisions. Do not move the operator session, a profile photo or a reusable sign-in token to it. |
+| No safe handoff | Offer a private alternative under the current policy. | If the terminal cannot isolate operator controls or prevent scanner keystrokes from activating a choice, disable shared-device decisions. Do not let staff answer for the customer. |
+
+Follow the [consent protocol](consent-protocol.md) for the acting customer and exact request. Keep field lists, owner proof and grants out of the extension, PC/SC host and reader journal. End the physical card transaction before the customer takes control. On tab loss, device replacement, session expiry or operator change, blank the interaction and invalidate input ownership. Recover an uncertain answer from the service by its original ID. Restore private data only after authorized staff regain control. No new permission is available offline.
+
+### A previous refusal
+
+Use a neutral desk referral on the public surface. A new tap, a second card or an alternate credential must not silently retry a refused request. In the private workspace, check the operator's authority, current organization, person and assignment before showing allowed actions. Audit the chosen action with its scope, actor and request revision. Keep the original refusal and exclude field values from logs.
+
+| Operator action | Effect |
+| --- | --- |
+| **Add to this card only** | Record permitted information the customer supplies at this desk against this organization's current card assignment on the server. Do not read hidden Person fields, update the central profile, write the tag or propagate this information to another card. |
+| **Reset consent check** | Explicitly open a fresh request for the customer under current terms. The previous revision remains closed. Only the customer can answer. |
+| **Skip for this person** | Record an allowed exception for that person under this organization's policy. It releases no information, waives no mandatory check and has no effect on another party member. |
+
+If no action is authorized, leave the dependent service unresolved and explain the available private alternative. Do not substitute a staff PIN, a door override or a fabricated value. The desk resolution and any later admission are independently authorized.
 
 ## Public acquisition and software boundary
 
@@ -10,7 +36,7 @@ These are individual listings checked on **2026-12-26 UTC**, before tax and ship
 | --- | --- | --- |
 | Existing desk or development | [ACS ACR1555U](https://store.acs.com.hk/products/622/acr1555u-secure-bluetooth%25C2%25AE-nfc-reader/smart-card-readers/), USD 74 replacement, listed available. The technical sheet names A1. The storefront leaves hardware revision unspecified. | USB CCID, desktop PC/SC. No Bluetooth pairing or EVK needed. |
 | Additional desk or fixed event lane | [ACS ACR1552U](https://store.acs.com.hk/products/575/acr1552u-usb-nfc-reader-iv/smart-card-readers/), USD 68. [ACS](https://www.acs.com.hk/en/products/575/acr1552u-usb-nfc-reader-iv/) identifies USB-A **M1** and USB-C **MF**. [SCB](https://www.scbsolutions.com/express/index.php?manufacturers_id=23) listed both [M1](https://www.scbsolutions.com/express/product_info.php?manufacturers_id=23&products_id=223) and [MF](https://www.scbsolutions.com/express/product_info.php?manufacturers_id=23&products_id=224) in stock at USD 53.75 each. | Buy the reader alone. Use its contactless interface. Qualify each variant for UID reporting, NDEF APDUs, field behavior and latency. The separate SDK kit and a SAM are unnecessary for hosted SUN. |
-| Optional contact | [ACS ACR39U-UF](https://store.acs.com.hk/products/422/acr39u-uf-smart-card-reader/application/), USB-C, USD 27, listed available. | PC/SC contact, separate slot. No RF. |
+| Deferred contact study | [ACS ACR39U-UF](https://store.acs.com.hk/products/422/acr39u-uf-smart-card-reader/application/), USB-C, USD 27, listed available. | PC/SC contact, separate slot. No RF. |
 
 Prefer the OS class driver on Windows or macOS. On Linux use distribution packages for [pcsc-lite](https://pcsclite.apdu.fr/) and [libccid](https://ccid.apdu.fr/). Its [untested reader list](https://ccid.apdu.fr/ccid/shouldwork.html) includes ACR1552 1S contactless and SAM interfaces from 1.5.3. Verify USB identifiers and real insertion, removal and transfer behavior on the selected OS image. Do not infer equivalent ACR1555U support. Where a vendor driver is required, use a signed public package under its end-user terms. Avoid redistributing it without corresponding rights. If a target requires private software terms, select a qualified public alternative or keep the phone path.
 
@@ -66,13 +92,13 @@ For BLE, bind a station to one approved device through supervised pairing and pr
 | --- | --- | --- |
 | Basic | Read supported stable IDs through PC/SC or the existing Android adapter. Read Type 2 where the transport supports the required frames. | Qualify UID format and byte order per family. A keyboard path can carry a string only. |
 | TrueTags | Read Type 4 NDEF on NTAG 424 DNA. Evaluate the Python station over USB for fresh stock, resume and read-back. | SUN verification and personalization still require the authorized verifier and program job. Verify chained responses, counter behavior, field loss and RF reset. |
-| Java Card and GlobalPlatform | Exchange ISO 7816-4 APDUs with an ISO-DEP card. Use authorized management tooling over contactless only if the card issuer permits it. | SCP03 support, keys, installation rights and permitted interface belong to the issued product. Use contact for contact-only administration. |
-| DESFire and dual | Wrapped DESFire and explicit Java selection are candidates on the same antenna. | Qualify each first-command route and any field reset. Verify SAM or service integration. Do not assume inter-environment calls or an atomic update. |
-| Enrollment | Prove possession and activate or update preinstalled applications in an approved host. | A personalizer still needs controlled stock, secure key services, authorization, audit and verification. |
+| Java Card and GlobalPlatform · on hold | Exchange ISO 7816-4 APDUs with an ISO-DEP card. Use authorized management tooling over contactless only if the card issuer permits it. | SCP03 support, keys, installation rights and permitted interface belong to the issued product. Use contact for contact-only administration. |
+| DESFire and dual · on hold | Wrapped DESFire and explicit Java selection are candidates on the same antenna. | Qualify each first-command route and any field reset. Verify SAM or service integration. Do not assume inter-environment calls or an atomic update. |
+| Enrollment | Inspect stock or verify a TrueTag under a scoped job. A later protected application could be activated or updated by an approved host. | A personalizer still needs controlled stock, secure key services, authorization, audit and verification. |
 | Personal signing | Candidate for contactless PIV secure messaging and VCI in a separate client. | Require the exact card, applet, policy, middleware and [fresh 9C NFC signature test](piv-vci.md). No trusted PIN pad or document display is specified. Use trusted host UI or a dedicated signing reader. |
 | Wallet and payments | Treat as a proprietary credential transport for an authorized purchase by reference. | No basis for ordinary EMV acceptance, approved VAS or Smart Tap service, or transaction confirmation from the reader alone. Even [WalletMate II certification](https://www.acs.com.hk/en/products/641/walletmate-ii-mobile-wallet-nfc-reader-apple-vas-google-smart-tap-certified/) leaves issuer integration and the PassBook verifier to be provided. |
 
-For full-size contact cards, add the [ACS ACR39U-UF](https://www.acs.com.hk/en/products/422/acr39u-uf-smart-card-reader/) for USB-C or [ACR39U-U1](https://www.acs.com.hk/en/products/302/acr39u-smart-card-reader/) for USB-A. Both are PC/SC contact readers supporting T=0/T=1. A trusted PIN-entry requirement calls for a separate verified PIN-pad product. Doors, transit, unattended payment and industrial issuance have different environmental, safety, throughput and certification requirements. See [dedicated readers](embedded-readers.md).
+If a full-size contact study resumes, candidates are the [ACS ACR39U-UF](https://www.acs.com.hk/en/products/422/acr39u-uf-smart-card-reader/) for USB-C or [ACR39U-U1](https://www.acs.com.hk/en/products/302/acr39u-smart-card-reader/) for USB-A. Both are PC/SC contact readers supporting T=0/T=1. A trusted PIN-entry requirement calls for a separate verified PIN-pad product. Doors, transit, unattended payment and industrial issuance have different environmental, safety, throughput and certification requirements. See [dedicated readers](embedded-readers.md).
 
 ## Fixed TrueTag lane
 
@@ -97,13 +123,14 @@ Adopt the [PC/SC interface](https://pcscworkgroup.com/specifications/) behind a 
 
 Use `SCardListReaders` and `SCardGetStatusChange` for approved slots, `SCardConnect`, bounded `SCardBeginTransaction`, `SCardTransmit`, `SCardEndTransaction` and `SCardDisconnect`. Distinguish host errors, card status and verified business receipts. The PC/SC transaction serializes access to a card handle. [Windows resets an idle transacted card after five seconds](https://learn.microsoft.com/en-us/windows/win32/api/winscard/nf-winscard-scardbegintransaction). Collect choices before the physical commit, release on timeout, and authenticate again after any reset. Never infer rollback of a card write from a disconnected handle.
 
+### Establish the browser and host session
+
 ```mermaid
 sequenceDiagram
     participant UI as Paired /scan tab
     participant Ext as Managed extension
     participant Host as Signed reader host
     participant Auth as Cloud or delegated authority
-    participant Card as PC/SC slot
     UI->>Ext: Open scanner session
     Ext->>Host: Native message with browser-verified context
     Host-->>Ext: Signed reader challenge
@@ -114,12 +141,25 @@ sequenceDiagram
     Ext->>Host: Forward for independent verification
     Host->>Auth: Prove reader possession over authenticated channel
     Auth-->>Host: Signed policy
+```
+
+### Read one credential
+
+Once the signed policy is in place, the page can request the intended operation. A change to the authenticated scanner session, origin or paired host invalidates the authorization first.
+
+```mermaid
+sequenceDiagram
+    participant UI as Scanner tab
+    participant Ext as Extension
+    participant Host as Reader host
+    participant Auth as Authority
+    participant Card as PC/SC slot
     UI->>Ext: beginCredential with authorized intent
     Ext->>Host: Bound request and sequence
     Host->>Card: Select and authenticate one application
     Host->>Auth: Evidence for this intent
     Auth-->>Host: Decision or write reservation
-    opt Card is the delegated authority
+    opt Deferred protected-card study only
         Host->>Host: Persist prepared step
         Host->>Card: Authorized commit
         Card-->>Host: Receipt or response loss
@@ -132,7 +172,7 @@ sequenceDiagram
 1. **Install and pair.** The signed host generates a non-exportable device key where available. Pair it through the existing scanner administration flow with a short-lived, single-use challenge displayed by the host. An authorized operator confirms scanner, organization, mode, physical reader and site. The authority binds a reader certificate to those limits. The host uses authenticated TLS with its registered key to fixed service endpoints. The scanner session and staff authorization remain separate requirements.
 2. **Constrain browser access.** A managed Chromium extension declares [`externally_connectable`](https://developer.chrome.com/docs/extensions/reference/manifest/externally-connectable) for the exact production site. Check browser-supplied sender origin, URL normalized to the approved `https://passbook.mobile/scan` route, top-level frame, tab, document ID and active profile on connection and dispatch. Bind to one visible tab. Reject nested, opaque, private, untrusted or navigated contexts. Use a separate extension identity, trust roots and host profile for Test. The [Native Messaging host](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) allows only the installed extension ID. No listener on a TCP port. A separate privileged service, if necessary, accepts only authenticated OS peers on a restricted local pipe.
 3. **Bind the session.** The host creates a nonce and signs its reader identity and session request. The paired page obtains a short-lived signed authorization binding that nonce, scanner, origin, reader, session, mode, epoch and allowed purposes. The host verifies it independently against a pinned authority. Only an opaque local lease handle, monotonically increasing request number and a bounded result travel back to the tab. Reject a stale nonce, repeated sequence with changed content, wrong document or expired lease. A duplicate transaction with the same content returns status. The extension cannot authorize a business operation by itself.
-4. **Limit commands.** Expose capability summary, `beginCredential`, `cancelCredential` and status by transaction ID through the [shared interface](reader-architecture.md). Use strict versioned schemas and a proposed 16 KiB control message limit. Resolve approved payloads from the authority directly. Disallow raw transmit, reader control, arbitrary paths and URLs, display injection, key export, PIN or document signing. Recheck signed intent and user authority at commit. The host displays sensitive details from signed data and obtains required consent through a trusted channel independent of page text.
+4. **Limit commands.** Expose capability summary, `beginCredential`, `cancelCredential` and status by transaction ID through the [shared interface](reader-architecture.md). Use strict versioned schemas and a proposed 16 KiB control message limit. Resolve approved payloads from the authority directly. Disallow raw transmit, reader control, arbitrary paths and URLs, display injection, key export, PIN or document signing. Recheck signed intent and user authority at commit. For a protected card operation, obtain any required transaction confirmation through a trusted channel independent of page text. Person sharing remains with the account service.
 5. **Handle loss.** If extension, tab or session disappears, invalidate the lease. Stop polling and keep a possible commit pending. A reconnected UI can only retrieve that station's authorized result. With no internet use a signed venue delegation. Isolated operation requires a pre-enrolled local host, valid cached policy, local staff authentication where required, secure time and a durable journal. If local authentication or the page cannot cold-start, use the approved native UI or refuse. Never grant an offline browser a new station pairing.
 6. **Contain compromise.** Minimize host privileges. Restrict native binaries and manifests to trusted installation paths, verify updates and maintain a minimum approved version. Rate-limit calls. Keep personal data, cryptograms, APDUs, UIDs, station keys and payment information out of browser storage, logs and crash reports. Record only state, route, duration, error code and opaque transaction references under the applicable retention rules.
 
