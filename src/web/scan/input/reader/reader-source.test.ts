@@ -6,6 +6,7 @@ import { normalizeRead } from '../normalize.ts';
 import type { RawRead } from '../types.ts';
 import { type CardSession, toBytes } from './card-link.ts';
 import { createReaderSource, type ReaderSlot } from './reader-source.ts';
+import { residentEncounter } from './resident.ts';
 
 const ATR = '3B8F8001804F0CA0000003060300030000000068';
 const state = (over: Partial<ReaderState> = {}): ReaderState => ({
@@ -76,6 +77,46 @@ function setup(settings = { use: true }, role: 'scan' | 'kiosk' = 'scan') {
   return { clock, reads, errors, source };
 }
 
+describe('resident antenna', () => {
+  const signed = {
+    installation: 'host',
+    antenna: 'usb',
+    readerId: 'reader',
+    session: 'session',
+    generation: 1,
+    encounter: 'one',
+    intent: {
+      idempotencyKey: '0193320a-e508-7000-8000-000000000001',
+      actionId: 'check_in',
+      expiresAt: 1_000_000,
+      signature: 'a'.repeat(43),
+    },
+  };
+  const { intent, ...scope } = signed;
+  const closed = { ...scope, idempotencyKey: intent.idempotencyKey, state: 'closed' };
+
+  it('never routes a commissioned antenna through ordinary card discovery', async () => {
+    const e = setup();
+    const a = fakeSlot({ transport: 'usb' });
+    e.source.attach({ ...a.slot, resident: true });
+    a.tap('04A1B2C3');
+    await flush();
+    expect(e.reads).toEqual([]);
+    expect(a.armed).toEqual([]);
+  });
+
+  it('rejects stale or altered disposition and does not retry by starting a new read', async () => {
+    const signal = new AbortController().signal;
+    const host = {
+      arm: async () => ({ ...closed, encounter: 'previous' }),
+      recover: async () => closed,
+      cancel: async () => ({ ...closed, state: 'approved' }),
+    };
+    await expect(residentEncounter(host, signed, 'arm', signal)).rejects.toThrow('changed');
+    expect(await residentEncounter(host, signed, 'recover', signal)).toEqual(closed);
+    await expect(residentEncounter(host, signed, 'cancel', signal)).rejects.toThrow();
+  });
+});
 describe('createReaderSource', () => {
   it('reads each card as an nfc tag read from the reader', async () => {
     const e = setup();

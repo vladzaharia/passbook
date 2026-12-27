@@ -65,6 +65,13 @@ class _PcscCard:
             self._closed = True
             raise CardLost() from None
 
+    def close(self) -> None:
+        self._closed = True
+        try:
+            self._connection.disconnect()  # type: ignore[attr-defined]
+        except self._lost:
+            raise CardLost() from None
+
     def transmit(self, apdu: bytes) -> bytes:
         # A lost hold cannot deliver a command to a replacement card on the same connection.
         if self._closed:
@@ -92,6 +99,19 @@ class PcscReader:
             connection.connect()
         except self._lost:
             return None
+        return _PcscCard(connection, self._lost)
+
+    def connect_lane(self, pinned_slot: str) -> _PcscCard:
+        """The resident watcher supplies an approved, exact slot after stable detection."""
+        if pinned_slot != self.name:
+            raise NoReader("The commissioned reader changed.")
+        from smartcard.scard import SCARD_SHARE_EXCLUSIVE
+
+        connection = self._reader.createConnection()  # type: ignore[attr-defined]
+        try:
+            connection.connect(mode=SCARD_SHARE_EXCLUSIVE)
+        except self._lost:
+            raise CardLost() from None
         return _PcscCard(connection, self._lost)
 
     def present(self) -> bool:

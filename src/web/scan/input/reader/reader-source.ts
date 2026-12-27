@@ -12,6 +12,8 @@ import { ReaderError } from './reader-error.ts';
 /** One external reader (design 3.1). Cards come one call per card; a card held still is one session. */
 export interface ReaderSlot {
   readonly id: string;
+  /** A reserved antenna is owned exclusively by the resident host, even while disconnected. */
+  readonly resident?: true;
   state(): ReaderState;
   onCard(cb: (card: CardSession) => void): () => void;
   onState(cb: (state: ReaderState) => void): () => void;
@@ -65,6 +67,7 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
     });
     const offCard = slot.onCard((card) => {
       if (
+        slot.resident ||
         !emit ||
         !readerMayRead({ role: deps.role, settings: deps.settings(), reader: slot.state() })
       ) {
@@ -122,6 +125,7 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
   return {
     method: 'nfc',
     attach(slot) {
+      if (slot.resident) return () => {};
       slots.add(slot);
       if (emit) stops.set(slot, watch(slot));
       return () => {
