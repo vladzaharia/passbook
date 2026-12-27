@@ -196,7 +196,7 @@ export async function issued(
     binding_id: string;
     tag_ref: string;
     ref_hash: string;
-    template_version: number;
+    template_version: string;
     personalization: string;
     template_id: string;
     signature: string;

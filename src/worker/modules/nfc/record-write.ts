@@ -7,7 +7,7 @@ import type {
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { trustedKey } from '../../../shared/credential-offline.ts';
 import { ALG_P256, hexToBytes, recordToBase64Url } from '../../../shared/tag-record.ts';
-import { LINK_RECORD_BYTES, recordFits } from '../../../shared/tag-record-fit.ts';
+import { LINK_RECORD_BYTES, type RecordLayout, recordFits } from '../../../shared/tag-record-fit.ts';
 import { TAG_TECH, verifyTagRecord } from '../../../shared/tag-record-sign.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -97,7 +97,7 @@ async function imageFor(ctx: ServiceContext, job: JobRow, read: TagRead) {
       ),
   });
   if (!result.ok || result.id !== image.id) throw mismatch();
-  const layout = {
+  const layout: RecordLayout = {
     chip,
     linkBytes: LINK_RECORD_BYTES,
     preservedBytes: chip === 'ntag213' ? 5 : 0,
