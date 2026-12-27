@@ -96,7 +96,12 @@ describe('an optional first-use receipt', () => {
     expect(late).not.toHaveProperty('receiptOffer');
     const declined = await setup();
     await declined.decide('decline');
-    expect(await declined.scan()).not.toHaveProperty('receiptOffer');
+    const refusal = await declined.scan();
+    expect(refusal.kind).toBe('ok');
+    expect(refusal).not.toHaveProperty('receiptOffer');
+    await declined.deliver();
+    await recoverProfileFirstUse(declined.job);
+    expect(await declined.receipt()).toBeNull();
     expect(await declined.offer()).toBeNull();
     const blocked = await setup();
     blocked.kit.env.PROFILE_PROMPTS_ENABLED = '0';
