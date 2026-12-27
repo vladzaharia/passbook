@@ -11,6 +11,7 @@ import { safeEqual, sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { sharedByReference } from '../carriers/repo-verdicts.ts';
 import { consumeSun, sunFreshCheck } from '../nfc/repo-sun.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import type { ScanActor } from './actor.ts';
 import { tagReadOf } from './evaluate-tag.ts';
 import {
@@ -48,6 +49,7 @@ export async function issueIntent(
   input: Pick<PresentationIntent, 'actionId' | 'idempotencyKey'>,
 ) {
   const { actorDigest } = await identity(ctx, actor);
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw presentationChanged();
   const expiresAt = ctx.clock.now() + 90_000;
   const signature = await sign(ctx, 'intent', [
     actorDigest,
@@ -138,6 +140,7 @@ export async function authenticateIntent(
   intent: PresentationIntent,
 ) {
   const device = await identity(ctx, actor);
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw presentationChanged();
   const signature = await sign(ctx, 'intent', [
     device.actorDigest,
     intent.idempotencyKey,

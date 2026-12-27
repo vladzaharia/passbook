@@ -26,6 +26,7 @@ import { readPresentation } from '../scan/presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from '../scan/profile-scanner.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
 import { scanEpochsOf } from '../scan/scan-epochs.ts';
+import { profileEnabledForScanner } from './profile-rollout.ts';
 import { commitCardReview, freshCardRead } from './repo-card-write.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
@@ -55,6 +56,7 @@ export function requireCardManager(actor: ScanActor) {
 
 async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInput) {
   const device = requireCardManager(actor);
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw changed();
   const now = ctx.clock.now();
   const digest = await profileActorDigest(actor);
   const db = ctx.env.DB;
@@ -204,10 +206,12 @@ function complete(notice: CardOnlyNotice, values: CardValues) {
 }
 
 export async function previewCardOnly(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInput) {
+  if (!profileEnabledForScanner(ctx, 'prompts', actor)) throw changed();
   return (await prepare(ctx, actor, input)).notice;
 }
 
 export async function saveCardOnly(ctx: ServiceContext, actor: ScanActor, input: CardOnlySave) {
+  if (!profileEnabledForScanner(ctx, 'prompts', actor)) throw changed();
   const prepared = await prepare(ctx, actor, input);
   if (prepared.record || prepared.notice.presentation !== input.presentation || !input.volunteered)
     throw changed();
@@ -248,6 +252,7 @@ export async function viewCardOnly(ctx: ServiceContext, actor: ScanActor, input:
   );
   complete(notice, values);
   const { receiptId, expiresAt } = await commitCardReview(ctx, actor, prepared);
-  if (expiresAt <= ctx.clock.now()) throw changed();
+  if (expiresAt <= ctx.clock.now() || !profileEnabledForScanner(ctx, 'views', actor))
+    throw changed();
   return { step: 'display' as const, receiptId, expiresAt, values };
 }

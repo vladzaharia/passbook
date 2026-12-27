@@ -6,6 +6,7 @@ import type { ScanActor } from '../scan/actor.ts';
 import { profileActorDigest } from '../scan/profile-scanner.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
 import { requireCardManager } from './card-only.ts';
+import { profileEnabledForScanner } from './profile-rollout.ts';
 import { cardReceipt, cardReceiptCheck, writeCardOutcome } from './repo-card-outcome.ts';
 import { cardCaseCheck, currentCard, currentCardReview } from './repo-exceptions.ts';
 
@@ -14,6 +15,7 @@ const changed = () => new ConflictError('Start a new card review.', 'CARD_REVIEW
 export async function cardReview(ctx: ServiceContext, actor: ScanActor, id: string) {
   const now = ctx.clock.now();
   const device = requireCardManager(actor);
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw changed();
   const digest = await profileActorDigest(actor);
   const receipt = await cardReceipt(ctx.env.DB, actor, device, digest, id, now);
   if (!receipt) throw changed();

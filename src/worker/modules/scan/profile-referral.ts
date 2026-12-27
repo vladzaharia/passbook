@@ -3,6 +3,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { minimumFor } from './badge-level.ts';
@@ -46,6 +47,11 @@ export async function prepareProfileReferral(
   mintKey: string,
 ) {
   const device = scanner(actor);
+  if (
+    !profileEnabledForScanner(ctx, 'prompts', actor) ||
+    !profileEnabledForScanner(ctx, 'views', actor)
+  )
+    throw missing();
   const now = ctx.clock.now();
   const [attempt, digest, prior] = await Promise.all([
     viewAttempt(ctx.env.DB, actor, attemptId),
@@ -145,6 +151,11 @@ export async function exchangeProfileReferral(
     return receipt(ctx, actor, r, 0);
   }
   if (r.state !== 'open' || r.expiresAt <= ctx.clock.now()) throw missing();
+  if (
+    !profileEnabledForScanner(ctx, 'prompts', actor) ||
+    !profileEnabledForScanner(ctx, 'views', actor)
+  )
+    throw missing();
   if (!(await helpAvailable(ctx, actor)))
     throw helpError('HELP_FORBIDDEN', 'No manager can be called here.');
   await requireApprovalsReach(ctx, actor);

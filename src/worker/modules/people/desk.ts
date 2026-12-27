@@ -11,6 +11,7 @@ import { reviewOf } from '../scan/repo-profile-checks.ts';
 import { findCandidates } from '../scan/resolve-candidates.ts';
 import { evaluate } from '../scan/resolve-evaluate.ts';
 import { requireDeskActor } from './desk-challenge.ts';
+import { profileEnabledForScanner } from './profile-rollout.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase, insertDeskCase } from './repo-desk-open.ts';
 import { hasCard } from './repo-exceptions.ts';
@@ -67,6 +68,8 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
     choices.push('skip');
   if (
     permission.mayCard &&
+    profileEnabledForScanner(ctx, 'prompts', actor) &&
+    profileEnabledForScanner(ctx, 'views', actor) &&
     actor.role === 'manager' &&
     policy.cardOnly &&
     policy.cardOnly.notAfter > now &&
