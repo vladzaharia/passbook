@@ -24,7 +24,7 @@ All three outputs in this example form the specified eligibility check. Reduce t
 ## Staffed scanner
 
 1. An authenticated member of staff resolves the pass and purpose. If a private holder decision already covers them, proceed. A prior refusal of a required check goes to staff. For a new request choose **Show to customer** or **Across counter** before handing over. A local preference can remember orientation only.
-2. Cover the whole workspace. Stop camera analysis, tag reading, wedge input, staff shortcuts, remote actions and any visible name, balance, recent scans, notifications or photo. Clear the previous customer's presentation. Show the verified request. An operator ID, previous scan receipt and membership number never appear on this surface.
+2. Cover the whole workspace. Stop camera analysis, tag reading, delivery of scanner keystrokes, staff shortcuts, remote actions and any visible name, balance, recent scans, notifications or photo. Clear the previous customer's presentation. Show the verified request. An operator ID, previous scan receipt and membership number never appear on this surface.
 3. Rotate the whole customer surface by 180° only in across-counter mode. Rotate the header, actions, pointer targets, focus outlines and any warning together. Keep the logical order and accessible names. Change orientation before input, cancel any in-flight pointer gesture and return focus to the title. Do not turn a device rotation or double tap into a decision.
 4. **Accept** starts the bound holder check below. **Decline** releases nothing. **Back**, cancellation, timeout and leaving the app release nothing and create no affirmative decision. Clear the guest view. Require an authenticated staff return before exposing the private workspace.
 5. Show a decision only for the same outstanding transaction. If admission still needs a card presentation, prompt for that card after the decision. Do not replay a cached dynamic read, spend a ticket or update the last-visit comparison on this step.
@@ -42,6 +42,42 @@ The step lives between matching the specific pass and the protected action. Reta
 ![The neutral existing kiosk desk screen with no indication of the customer's choice.](consent/desk.png)
 
 Use this same desk result on a refusal or matching prior decline of the required check. A device that cannot safely decide may also refer to the desk. Never show the reason to bystanders, the mirror, the activity rail or the next person. **Get help** can bring a [manager to this device](on-device-manager.md). **Done** returns to the empty home state. No “Admit anyway” on this path.
+
+## Existing customer inputs
+
+Use the current guest panel on both shared surfaces. The handheld presents it in the scanner shell. Lobby presents it within its existing journey. The customer chooses **Accept** or **Decline**. No typing is necessary to share an existing field. **Back** exits without either decision. Where a purpose needs a separate signed waiver, keep the existing waiver step and its own result.
+
+![Existing Lobby guest details and on-screen keyboard, illustrated separately from the day pass permission.](consent/guest-input.png)
+
+*Reference view of the current walk-in form. A day pass permission never adds the walk-in name and email requirements.*
+
+| Task | Reuse in `src/web/scan/` | Proposed boundary |
+| --- | --- | --- |
+| Show a request | `kiosk/screens/guest-panel.tsx:GuestPanel, panelOpen`, `panel-shell.tsx:PanelShell` over `staff-sheet/sheet-frame.tsx:SheetFrame` and `kiosk-chrome.tsx:KioskButton` | Add one typed review state to `kiosk/types.ts`, the reducer, panel switch and `panelOpen`. Mount the same body and footer on handheld. Bind `focusKey` to the step and request revision. Use the existing Back action, scrollable body, fixed footer and safe areas. |
+| Review before choosing | `kiosk/screens/{walkin-review,walkin-agreement}.tsx:WalkinReview, WalkinCheck, WalkinAgreement` | Use review rows and the existing explicit interaction pattern. Show the recipient and outputs only. Keep typed names, guardian signatures, terms acceptance, opt-in and disclosure separate. A previous walk-in cannot answer a sharing request. |
+| Enter permitted details | `kiosk/screens/{walkin-panel,walkin-details}.tsx:WalkinPanel, WalkinDetails`, `input/wedge-field.tsx:ScanTextField`, kit `FormField` and `Select` | Keep walk-in entry intact. Staff who choose **Add to this card only** use the same controls for an initially blank, purpose-specific set supplied directly by the customer. Use a choice for an age bracket. Never ask for birth date to fill it. No automatic pass personalization, Person update or hidden prefill. |
+| Enter characters on touch | `kiosk/screens/keys-portal.tsx:KeysPortal, showField` and `kiosk-keyboard.tsx:KioskKeyboard, applyKey` | Use the existing input layout for that field, restore focus after changes, apply the field-specific length cap, keep the active field in view. Next moves focus. It cannot approve. Support accessible text input and composition where the on-screen layout lacks required characters. |
+| Protect inputs | `kiosk/screens/panel-shell.tsx:PRIVATE_INPUT` and `input/wedge-field.tsx:useWedgeField` | Apply the existing private attributes, controlled value and `onValueRestore`. Disable autofill, correction, spelling, draft retention and mirroring. Keep PIN handling separate. Clear field values and pending callbacks on dismissal. |
+
+`shared/contracts/scan-kiosk-bodies.ts:KioskWalkInSchema` and `shared/contracts/scan-agreements.ts:AgreementAcceptanceInputSchema` continue to govern their own submissions. Reuse rendering and validation conventions from `src/web/admin/passes/schema-form/` for an allowlisted [field catalog](profile-catalog.md). The organization cannot introduce arbitrary profile paths. Send the exact choice via [SharedDecision](consent-protocol.md) or direct staff entry via `DeskCommit`. Keep `web/portal/approvals-card.tsx:ApprovalsSection` for staff approval receipts and disputes. The signed-in customer uses Cards → Sharing.
+
+### Who receives the next input
+
+| Screen | Permitted input | Excluded |
+| --- | --- | --- |
+| Customer question | Intentional activation of the two choices, Back or an accessible extension | Card, camera, reader keystrokes, staff shortcuts, default Enter and the pointer that opened the sheet |
+| Manager badge prompt | One read owned by the existing badge flow | Admission, guest and customer presentation handlers |
+| Personal PIN | Existing private PIN pad and explicitly supported accessible input | Camera, scanner data, guest keyboard and raw hardware bursts |
+| Present customer’s card | One fresh qualifying presentation for this case | Manager badge, old reads, unrelated card, admission and next visitor |
+| Details or confirmation | Focused form controls and an explicit staff decision | Ambient scans, swipe, Enter from a reader and automatic submission |
+
+**Handheld and Operator.** `input/claim.ts:createInputClaims` accepts only `badge` today. Add a typed customer presentation consumer to that same exclusive switch. Keep `badgeReadOf` for staff. Use `input/normalize.ts:normalizeRead` and the applicable customer evidence contract for the customer. Release on result, cancellation, staff change or unmount. A new acquisition currently ends the `BADGE_QUIET_MS` window of 1,500 ms. Preserve the outgoing badge exclusion across the handoff, require removal or a deliberate re-arm where removal is unobservable, and independently reject the manager’s own credential as customer evidence. A rolling tag message can change on each read. A timer or a byte comparison cannot prove which card is present.
+
+**Lobby.** `kiosk/screens/kiosk-stage.tsx` gates `useKioskInput` with `readable || badgeReadable`. Keep both false during the question, PIN and form. Only the dedicated re-presentation step can route a read to the desk. `use-kiosk-input.ts:codeOf` currently accepts a code or an NDEF value and discards a bare UID. Require the [qualified reader path](reader-architecture.md) for any stronger evidence. Use the desk when this kiosk cannot provide it.
+
+**Keyboard readers.** `paired.tsx` supplies `WedgeFieldsContext` from `platform/runtime.ts`. Lobby creates another `WedgeFields` in `use-kiosk-input.ts` and stops listening when inactive. Give its fields and source the same registration lifetime. Keep one discard-only mode in `input/wedge-source.ts:createWedgeSource` while normal scan delivery is paused. Restore the controlled value on a recognized burst, drop the suffix and suppress the read, scan event, human fallback and shortcut. Do not persist, validate remotely or submit a pending character sequence. `data-secret-input` bypasses that detector, so isolate the PIN pad at the device/input layer. If a keyboard reader and human input cannot be separated reliably, disable the reader for that interaction or move to a private accessible device. Never classify a person or grant authority by typing speed.
+
+**Secret input.** Use `result/use-pin-draft.ts:usePinDraft`, `PinDots` and `ui/keypad.tsx:Keypad`. Take the PIN once, clear on failure, idle, hide or unmount and keep it out of public drafts, event payloads and receipts. Existing approval controls may allow another scan during PIN entry. Suppress it for this purpose. Releasing an input owner advances the interaction epoch. Drop late callbacks from every prior owner before reopening ordinary scanning.
 
 ## Who may decide
 
@@ -68,7 +104,9 @@ Open **Account → Cards → Launch day · 4821 → Sharing**. Resolve the selec
 | This card only | A manual record is labeled with source, purpose and expiry. Offer correction or removal through the issuer. Keep it out of “Active” profile permissions. |
 | Previous | Expired, withdrawn, refused, superseded, used once and staff-resolved records have separate labels and dates. Never imply that a used-once receipt grants another view. |
 
-![Private customer decision with exact outputs.](consent/review.png) ![Managing a standing photo and name permission with Stop sharing.](consent/manage.png)
+![Private customer decision with exact outputs, self-reported status and a deadline.](consent/review.png) ![Managing a standing photo and name permission with Stop sharing.](consent/manage.png)
+
+In this example, the age band is calculated from a self-reported birth date. The request expires at 10:33 am Pacific time. A local day pass can run until 10 pm. The short permission for a single display cannot become a day-long permission.
 
 A **card** grant is bound to the current registration and assignment. A **membership** grant explicitly says it covers the named membership on linked cards. Display it on every relevant card, label the broader scope and warn before changing it everywhere. A current registration list is an index into existing rights. It never grants new rights. List pending invitations without a card separately under Account. Loss, return or transfer ends the old card's capabilities. A recipient never inherits the previous owner's decisions.
 
@@ -80,13 +118,13 @@ Use the same content model across devices. Copy the deployed spacing, typography
 
 | Surface | Existing components used in the static proofs | Proposed addition |
 | --- | --- | --- |
-| Staff phone | `src/web/scan/staff-sheet/sheet-frame.tsx:SheetFrame, SheetButton`, `scan/live/customer-buddy.tsx:CustomerBuddy` | Customer-only handoff with a rotated presentation option |
+| Staff phone | `scan/kiosk/screens/panel-shell.tsx:PanelShell`, `KioskButton`, `scan/live/customer-buddy.tsx:CustomerBuddy` | Customer-only handoff with a rotated presentation option |
 | Lobby | `scan/kiosk/screens/panel-shell.tsx:PanelShell`, `kiosk-chrome.tsx:KioskBrand, KioskButton`, the `walkin-review.tsx` row pattern and `slate.tsx:SlateCard` | Dedicated disclosure step and neutral desk state |
 | Operator | `scan/visual-operator.tsx:OperatorVisual` with `OperatorWorkspace`, `RecordNav`, `RecordBand`, `RecordIdentity` and `RecordActions` | Private action selection for the scoped record |
-| Manager at the device | Existing `scan/visual-call-manager.tsx:CallManagerVisual` states, Lobby `HelpCard`, staff `BadgeIn`, `SheetFrame`, `SheetButton` and the same kit form controls as Operator | [Attended case resolution](on-device-manager.md) after manager verification and a fresh customer tap |
+| Manager at the device | `scan/visual-call-manager.tsx:CallManagerVisual`, `OverrideTrays`, Lobby `HelpCard` and `StaffPanel` with `BadgeIn`, `SheetFrame`, `SheetButton` and `ScanTextField` | [Attended case resolution](on-device-manager.md) after manager verification and a fresh customer tap |
 | Account | `src/web/ui/layout/app-shell.tsx:AppShell` at holder width, `Wordmark`, `PageHeader`, `Card`, `ListRow`, `KeyValue` and `Button` | Account sections and card-specific review |
 
-The illustrations are static compositions using synthetic fixtures and proposed states. They do not imply these workflows exist in the product.
+The illustrations use the existing React controls and local styles with synthetic fixtures. They are static compositions of current controls and proposed states. They do not imply these workflows exist in the product.
 
 Use the [modal dialog focus pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), keyboard reachability and logical reading order. Reserve at least 56 CSS pixels for shared-screen actions. Keep the two choices in the fixed sheet footer. For large text or long translated lists use a paged review with **Next** and **Back** until the decision page. A user must be able to decline or exit at any time. Never clip mandatory terms. Make long text available to assistive technology without requiring scroll-position detection. Prefer a plain summary and a separate review for any sensitive change.
 

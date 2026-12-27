@@ -17,7 +17,12 @@ Complete the first five stages with existing devices and synthetic profiles. Onl
 
 ### Prior refusal and the desk
 
-Offer identical staff decisions at a private desk and on a qualified scanner or kiosk. Stage the live responder before advertising manager attendance. Verify badge-only and PIN paths, cancellation, new capture state, guest isolation, scope enforcement and cleanup. If the feature is rolled back, expire any live grants, preserve cases and refusal suppression, and route to the desk. Keep ordinary calls and unrelated approvals working.
+Offer identical staff decisions at a private desk and on a qualified scanner or kiosk. Stage the live responder before advertising manager attendance. Require badge plus personal PIN for an attending manager. Test ordinary badge-only policies separately and reject them for this purpose. Verify cancellation, guest isolation, keyboard reader handling, scope enforcement and cleanup. On rollback expire unused review attempts, preserve cases and prior refusals and route to the desk. Keep ordinary calls and unrelated approvals working.
+
+1. Coordinate the frozen badge, help, kiosk and scanner contracts. Install the additive case tables and expand `scan_overrides.kind` without changing an existing grant, immutability trigger or hash. Check old readers, historical approval receipts, index coverage and referential integrity against a migration fixture.
+2. Ship exhaustive purpose checks in the Worker, the grant writer, the approval feed and the web client before issuing anything new. Keep typed `profile` approvals disabled while any writer can interpret an unknown purpose as undo. Test the kiosk staff PIN policy independently of client hints.
+3. Enable the shared guest panel, controlled fields and claim transitions only on qualified surfaces. Enable the staff route and claims for one site. Exercise department permissions, receipt recovery and refusal lock with a real desk and a staffed kiosk.
+4. On reversal stop new review authority first. Wait out issued leases or invalidate the associated attempts. Keep a reader for previous receipt types, the widened table and all immutable history. Never resume an incompatible old writer while a new approval could still be spent.
 
 On a later visit, send a customer who previously declined to the desk without displaying the reason publicly. Preserve the earlier decision. Require a private operator session, permission at this organization and a current assignment before offering any of the following actions.
 

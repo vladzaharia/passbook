@@ -77,7 +77,9 @@ Compare [five card diagrams](#02-what-lives-on-each-card), [public purchasing li
 | 09 · Qualification | [Equipment and supplier questionnaire](#53-procurement-and-product-acceptance) · [Costs](#54-cost-model) · [Performance and capacity](#55-performance-endurance-and-operating-capacity) · [Acceptance tests](#56-conformance-and-acceptance) |
 | 10 · Delivery | [Migration roadmap](#57-implementation-and-migration-decisions) · [Open questions](#58-decisions-awaiting-evidence) · [Evidence and references](#59-research-basis-and-evidence-register) |
 
-The application baseline of the supplied checkout is `06cb6d6fc14f62cf023a2664afa160b1c45c0d92`. The fetched main branch is `0cea716cf562f949d6f1418ce9b21680cfc7fbe3`, the same commit as the previous investigation. Both were inspected. Integration paths target the latter. Existing raw NFC scans stop offline. The offline code roster has narrower guarantees than the proposed card protocols.
+The supplied checkout started at `06cb6d6fc14f62cf023a2664afa160b1c45c0d92`. The technical chapters trace that checkout and main at `0cea716cf562f949d6f1418ce9b21680cfc7fbe3`, the same commit as the previous investigation. Integration paths target the latter. Existing raw NFC scans stop offline. The offline code roster has narrower guarantees than the proposed card protocols.
+
+The subsequent [changes through main `aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1`](https://github.com/vladzaharia/passbook/compare/0cea716cf562f949d6f1418ce9b21680cfc7fbe3...aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1) adjust the scanner's result pane and verdict border, a session test clock and a development dependency. The Help, badge, kiosk and admission paths traced here are unchanged. Keep consent and manager decisions outside the admission verdict animation.
 
 This is a design artifact. The specifications, schemas, protocol examples and rollout gates are proposals. Commercial observations are dated. The exact card combination, licenses, RF behavior and acceptance by financial, identity, transport and building operators remain to be qualified.
 
@@ -500,7 +502,8 @@ Store only bounded references and optional [signed low-risk terms](#21-signed-of
 | Reference | Exact Git tree | How to read this chapter |
 | --- | --- | --- |
 | Local | [06cb6d6fc14f62cf023a2664afa160b1c45c0d92](https://github.com/vladzaharia/passbook/tree/06cb6d6fc14f62cf023a2664afa160b1c45c0d92) | Supplied checkout, sweep 36, migrations through `0523` |
-| Main | [0cea716cf562f949d6f1418ce9b21680cfc7fbe3](https://github.com/vladzaharia/passbook/tree/0cea716cf562f949d6f1418ce9b21680cfc7fbe3) | Fetched `origin/main`, sweep 141, migrations through `0606`. Matches the earlier investigation's SHA and contains 4,281 commits beyond local. Target for integrating the design. |
+| Main | [0cea716cf562f949d6f1418ce9b21680cfc7fbe3](https://github.com/vladzaharia/passbook/tree/0cea716cf562f949d6f1418ce9b21680cfc7fbe3) | Fetched `origin/main`, sweep 141, migrations through `0606`. Matches the earlier investigation's SHA and contains 4,281 commits beyond local. Initial integration baseline. |
+| Manager and input review | [aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1](https://github.com/vladzaharia/passbook/tree/aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1) | Main through sweep 146. Rechecked approval, staff, customer entry and kiosk paths. The intervening scanner result-pane and verdict-border changes leave the relevant services and contracts intact. |
 
 Unless qualified, paths and identifiers refer to main. Below, `scan/`, `passes/`, `nfc/` and other module names start at `src/worker/modules/`. `web/` starts at `src/web/`. Numeric prefixes name files in `migrations/`. The project rules in `AGENTS.md` and `docs/engineering-standards.md` govern layering. `docs/design/platform-architecture.md` and `docs/design/scanner/scanner-architecture.md` describe earlier intent. The conflicts that matter here are resolved by code.
 
@@ -1068,7 +1071,7 @@ All three outputs in this example form the specified eligibility check. Reduce t
 ### Staffed scanner
 
 1. An authenticated member of staff resolves the pass and purpose. If a private holder decision already covers them, proceed. A prior refusal of a required check goes to staff. For a new request choose **Show to customer** or **Across counter** before handing over. A local preference can remember orientation only.
-2. Cover the whole workspace. Stop camera analysis, tag reading, wedge input, staff shortcuts, remote actions and any visible name, balance, recent scans, notifications or photo. Clear the previous customer's presentation. Show the verified request. An operator ID, previous scan receipt and membership number never appear on this surface.
+2. Cover the whole workspace. Stop camera analysis, tag reading, delivery of scanner keystrokes, staff shortcuts, remote actions and any visible name, balance, recent scans, notifications or photo. Clear the previous customer's presentation. Show the verified request. An operator ID, previous scan receipt and membership number never appear on this surface.
 3. Rotate the whole customer surface by 180° only in across-counter mode. Rotate the header, actions, pointer targets, focus outlines and any warning together. Keep the logical order and accessible names. Change orientation before input, cancel any in-flight pointer gesture and return focus to the title. Do not turn a device rotation or double tap into a decision.
 4. **Accept** starts the bound holder check below. **Decline** releases nothing. **Back**, cancellation, timeout and leaving the app release nothing and create no affirmative decision. Clear the guest view. Require an authenticated staff return before exposing the private workspace.
 5. Show a decision only for the same outstanding transaction. If admission still needs a card presentation, prompt for that card after the decision. Do not replay a cached dynamic read, spend a ticket or update the last-visit comparison on this step.
@@ -1086,6 +1089,42 @@ The step lives between matching the specific pass and the protected action. Reta
 ![The neutral existing kiosk desk screen with no indication of the customer's choice.](../design/physical-credentials/consent/desk.png)
 
 Use this same desk result on a refusal or matching prior decline of the required check. A device that cannot safely decide may also refer to the desk. Never show the reason to bystanders, the mirror, the activity rail or the next person. **Get help** can bring a [manager to this device](#15-a-manager-at-the-scanner-or-kiosk). **Done** returns to the empty home state. No “Admit anyway” on this path.
+
+### Existing customer inputs
+
+Use the current guest panel on both shared surfaces. The handheld presents it in the scanner shell. Lobby presents it within its existing journey. The customer chooses **Accept** or **Decline**. No typing is necessary to share an existing field. **Back** exits without either decision. Where a purpose needs a separate signed waiver, keep the existing waiver step and its own result.
+
+![Existing Lobby guest details and on-screen keyboard, illustrated separately from the day pass permission.](../design/physical-credentials/consent/guest-input.png)
+
+*Reference view of the current walk-in form. A day pass permission never adds the walk-in name and email requirements.*
+
+| Task | Reuse in `src/web/scan/` | Proposed boundary |
+| --- | --- | --- |
+| Show a request | `kiosk/screens/guest-panel.tsx:GuestPanel, panelOpen`, `panel-shell.tsx:PanelShell` over `staff-sheet/sheet-frame.tsx:SheetFrame` and `kiosk-chrome.tsx:KioskButton` | Add one typed review state to `kiosk/types.ts`, the reducer, panel switch and `panelOpen`. Mount the same body and footer on handheld. Bind `focusKey` to the step and request revision. Use the existing Back action, scrollable body, fixed footer and safe areas. |
+| Review before choosing | `kiosk/screens/{walkin-review,walkin-agreement}.tsx:WalkinReview, WalkinCheck, WalkinAgreement` | Use review rows and the existing explicit interaction pattern. Show the recipient and outputs only. Keep typed names, guardian signatures, terms acceptance, opt-in and disclosure separate. A previous walk-in cannot answer a sharing request. |
+| Enter permitted details | `kiosk/screens/{walkin-panel,walkin-details}.tsx:WalkinPanel, WalkinDetails`, `input/wedge-field.tsx:ScanTextField`, kit `FormField` and `Select` | Keep walk-in entry intact. Staff who choose **Add to this card only** use the same controls for an initially blank, purpose-specific set supplied directly by the customer. Use a choice for an age bracket. Never ask for birth date to fill it. No automatic pass personalization, Person update or hidden prefill. |
+| Enter characters on touch | `kiosk/screens/keys-portal.tsx:KeysPortal, showField` and `kiosk-keyboard.tsx:KioskKeyboard, applyKey` | Use the existing input layout for that field, restore focus after changes, apply the field-specific length cap, keep the active field in view. Next moves focus. It cannot approve. Support accessible text input and composition where the on-screen layout lacks required characters. |
+| Protect inputs | `kiosk/screens/panel-shell.tsx:PRIVATE_INPUT` and `input/wedge-field.tsx:useWedgeField` | Apply the existing private attributes, controlled value and `onValueRestore`. Disable autofill, correction, spelling, draft retention and mirroring. Keep PIN handling separate. Clear field values and pending callbacks on dismissal. |
+
+`shared/contracts/scan-kiosk-bodies.ts:KioskWalkInSchema` and `shared/contracts/scan-agreements.ts:AgreementAcceptanceInputSchema` continue to govern their own submissions. Reuse rendering and validation conventions from `src/web/admin/passes/schema-form/` for an allowlisted [field catalog](#12-personal-details-and-field-requests). The organization cannot introduce arbitrary profile paths. Send the exact choice via [SharedDecision](#16-consent-desk-decisions-and-admission-authority) or direct staff entry via `DeskCommit`. Keep `web/portal/approvals-card.tsx:ApprovalsSection` for staff approval receipts and disputes. The signed-in customer uses Cards → Sharing.
+
+#### Who receives the next input
+
+| Screen | Permitted input | Excluded |
+| --- | --- | --- |
+| Customer question | Intentional activation of the two choices, Back or an accessible extension | Card, camera, reader keystrokes, staff shortcuts, default Enter and the pointer that opened the sheet |
+| Manager badge prompt | One read owned by the existing badge flow | Admission, guest and customer presentation handlers |
+| Personal PIN | Existing private PIN pad and explicitly supported accessible input | Camera, scanner data, guest keyboard and raw hardware bursts |
+| Present customer’s card | One fresh qualifying presentation for this case | Manager badge, old reads, unrelated card, admission and next visitor |
+| Details or confirmation | Focused form controls and an explicit staff decision | Ambient scans, swipe, Enter from a reader and automatic submission |
+
+**Handheld and Operator.** `input/claim.ts:createInputClaims` accepts only `badge` today. Add a typed customer presentation consumer to that same exclusive switch. Keep `badgeReadOf` for staff. Use `input/normalize.ts:normalizeRead` and the applicable customer evidence contract for the customer. Release on result, cancellation, staff change or unmount. A new acquisition currently ends the `BADGE_QUIET_MS` window of 1,500 ms. Preserve the outgoing badge exclusion across the handoff, require removal or a deliberate re-arm where removal is unobservable, and independently reject the manager’s own credential as customer evidence. A rolling tag message can change on each read. A timer or a byte comparison cannot prove which card is present.
+
+**Lobby.** `kiosk/screens/kiosk-stage.tsx` gates `useKioskInput` with `readable || badgeReadable`. Keep both false during the question, PIN and form. Only the dedicated re-presentation step can route a read to the desk. `use-kiosk-input.ts:codeOf` currently accepts a code or an NDEF value and discards a bare UID. Require the [qualified reader path](#30-one-scan-and-a-separate-customer-decision) for any stronger evidence. Use the desk when this kiosk cannot provide it.
+
+**Keyboard readers.** `paired.tsx` supplies `WedgeFieldsContext` from `platform/runtime.ts`. Lobby creates another `WedgeFields` in `use-kiosk-input.ts` and stops listening when inactive. Give its fields and source the same registration lifetime. Keep one discard-only mode in `input/wedge-source.ts:createWedgeSource` while normal scan delivery is paused. Restore the controlled value on a recognized burst, drop the suffix and suppress the read, scan event, human fallback and shortcut. Do not persist, validate remotely or submit a pending character sequence. `data-secret-input` bypasses that detector, so isolate the PIN pad at the device/input layer. If a keyboard reader and human input cannot be separated reliably, disable the reader for that interaction or move to a private accessible device. Never classify a person or grant authority by typing speed.
+
+**Secret input.** Use `result/use-pin-draft.ts:usePinDraft`, `PinDots` and `ui/keypad.tsx:Keypad`. Take the PIN once, clear on failure, idle, hide or unmount and keep it out of public drafts, event payloads and receipts. Existing approval controls may allow another scan during PIN entry. Suppress it for this purpose. Releasing an input owner advances the interaction epoch. Drop late callbacks from every prior owner before reopening ordinary scanning.
 
 ### Who may decide
 
@@ -1112,7 +1151,9 @@ Open **Account → Cards → Launch day · 4821 → Sharing**. Resolve the selec
 | This card only | A manual record is labeled with source, purpose and expiry. Offer correction or removal through the issuer. Keep it out of “Active” profile permissions. |
 | Previous | Expired, withdrawn, refused, superseded, used once and staff-resolved records have separate labels and dates. Never imply that a used-once receipt grants another view. |
 
-![Private customer decision with exact outputs.](../design/physical-credentials/consent/review.png) ![Managing a standing photo and name permission with Stop sharing.](../design/physical-credentials/consent/manage.png)
+![Private customer decision with exact outputs, self-reported status and a deadline.](../design/physical-credentials/consent/review.png) ![Managing a standing photo and name permission with Stop sharing.](../design/physical-credentials/consent/manage.png)
+
+In this example, the age band is calculated from a self-reported birth date. The request expires at 10:33 am Pacific time. A local day pass can run until 10 pm. The short permission for a single display cannot become a day-long permission.
 
 A **card** grant is bound to the current registration and assignment. A **membership** grant explicitly says it covers the named membership on linked cards. Display it on every relevant card, label the broader scope and warn before changing it everywhere. A current registration list is an index into existing rights. It never grants new rights. List pending invitations without a card separately under Account. Loss, return or transfer ends the old card's capabilities. A recipient never inherits the previous owner's decisions.
 
@@ -1124,13 +1165,13 @@ Use the same content model across devices. Copy the deployed spacing, typography
 
 | Surface | Existing components used in the static proofs | Proposed addition |
 | --- | --- | --- |
-| Staff phone | `src/web/scan/staff-sheet/sheet-frame.tsx:SheetFrame, SheetButton`, `scan/live/customer-buddy.tsx:CustomerBuddy` | Customer-only handoff with a rotated presentation option |
+| Staff phone | `scan/kiosk/screens/panel-shell.tsx:PanelShell`, `KioskButton`, `scan/live/customer-buddy.tsx:CustomerBuddy` | Customer-only handoff with a rotated presentation option |
 | Lobby | `scan/kiosk/screens/panel-shell.tsx:PanelShell`, `kiosk-chrome.tsx:KioskBrand, KioskButton`, the `walkin-review.tsx` row pattern and `slate.tsx:SlateCard` | Dedicated disclosure step and neutral desk state |
 | Operator | `scan/visual-operator.tsx:OperatorVisual` with `OperatorWorkspace`, `RecordNav`, `RecordBand`, `RecordIdentity` and `RecordActions` | Private action selection for the scoped record |
-| Manager at the device | Existing `scan/visual-call-manager.tsx:CallManagerVisual` states, Lobby `HelpCard`, staff `BadgeIn`, `SheetFrame`, `SheetButton` and the same kit form controls as Operator | [Attended case resolution](#15-a-manager-at-the-scanner-or-kiosk) after manager verification and a fresh customer tap |
+| Manager at the device | `scan/visual-call-manager.tsx:CallManagerVisual`, `OverrideTrays`, Lobby `HelpCard` and `StaffPanel` with `BadgeIn`, `SheetFrame`, `SheetButton` and `ScanTextField` | [Attended case resolution](#15-a-manager-at-the-scanner-or-kiosk) after manager verification and a fresh customer tap |
 | Account | `src/web/ui/layout/app-shell.tsx:AppShell` at holder width, `Wordmark`, `PageHeader`, `Card`, `ListRow`, `KeyValue` and `Button` | Account sections and card-specific review |
 
-The illustrations are static compositions using synthetic fixtures and proposed states. They do not imply these workflows exist in the product.
+The illustrations use the existing React controls and local styles with synthetic fixtures. They are static compositions of current controls and proposed states. They do not imply these workflows exist in the product.
 
 Use the [modal dialog focus pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), keyboard reachability and logical reading order. Reserve at least 56 CSS pixels for shared-screen actions. Keep the two choices in the fixed sheet footer. For large text or long translated lists use a paged review with **Next** and **Back** until the decision page. A user must be able to decline or exit at any time. Never clip mandatory terms. Make long text available to assistive technology without requiring scroll-position detection. Prefer a plain summary and a separate review for any sensitive change.
 
@@ -1168,7 +1209,7 @@ Keep cancellation available. When none of the alternatives is allowed or the cus
 
 1. Start empty. Staff explain the recipient, use, lifetime and separate storage to the customer. Record data volunteered directly or an independently permitted local check. If local collection itself requires consent, obtain and record it separately. A staff member cannot make that choice for the customer.
 2. Offer only the permitted manual outputs. For the Arc day pass these are a name, one fixed age band and a locality. Never prefill from Person after refusal. Never ask for a full address to save a city, or DOB to save an age band. A typed band is unverified. Do not manufacture an identity, qualification or verified date.
-3. Show the card label and expiry. Recheck the active, physically presented assignment and binding at commit. Use the same proof class as enrollment, including any additional check required for Basic. A different card or a changed assignment clears the draft. On success re-evaluate the local check and then the ordinary entry rules.
+3. Show the card label and expiry. **Save for card 4821** limits use to the active assignment. The sample day pass ends at 10 pm Pacific time on December 26. Recheck the active, physically presented assignment and binding at commit. Use the same proof class as enrollment, including any additional check required for Basic. A different card or a changed assignment clears the draft. On success re-evaluate the local check and then the ordinary entry rules.
 4. Store ciphertext against an organization-scoped alias of the assignment. **Card only** means the details are usable only through this specific active card in that program. Do not put personal data in a UID index, writable NDEF, SUN URL, signed offline hint, template personalization, other organization or shared Person field. Central storage enables expiry and correction without exposing information to anyone who can read the plastic.
 5. Never merge this local set with refused central fields to fill gaps. An incomplete, expired, contested or insufficiently proven set returns to the desk. If the holder wants live updates later, a new staff reset and customer choice can supersede the local set. Keep only the lawful minimum record of its use.
 
@@ -1245,10 +1286,12 @@ Keep **Please see the desk** on a prior decline. Retain **Get help** and **Done*
 ![Manager badge prompt on the scanner.](../design/physical-credentials/consent/mbadge.png) ![Staff PIN on the original scanner.](../design/physical-credentials/consent/mpin.png) ![Staff are prompted to read the customer’s card, with no previous details.](../design/physical-credentials/consent/mpresent.png) ![The three choices appear after the customer presents the card again.](../design/physical-credentials/consent/mchoice.png)
 
 1. **Take back the screen.** On a handheld, return it to staff and restore the staff orientation. In Lobby, use the existing two-second staff hotspot on the Help or desk result. Stop guest capture, clear the public display, advance the interaction epoch, discard the prior pending action and suppress the mirror. Do not pass guest state to the staff UI.
-2. **Authenticate locally.** Use the current badge reader and PIN controls. Require a named, current Manager with the relevant site and action permissions. The staff badge must never enter the customer scan loop. Do not fall back to a shared approval PIN, a claimed call or the original Door operator's authority.
-3. **Re-present the customer's card.** Take exactly one customer input with staff capture closed. Re-evaluate its current assignment, required check, eligibility and presenter evidence. A different card, handoff or visit cannot inherit the previous referral. A Basic UID alone cannot bind the person. Keep the staff form blank and the reason private.
+2. **Authenticate locally.** On the staff scanner choose **Use badge** for **Approve one card review?** In Lobby, use the staff sheet’s BadgeIn keypad. Require a named, current Manager with the relevant site and action permissions. The staff badge must never enter the customer scan loop. Do not fall back to a shared approval PIN, a claimed call or the original Door operator's authority.
+3. **Re-present the customer's card.** Take exactly one customer input with staff capture closed. Re-evaluate its current assignment, required check, eligibility and presenter evidence. For a staff hold, the read must match the current case. For an authorized desk or Lobby session, derive the live case from this read. A new card or visit cannot inherit a previous referral. A Basic UID alone cannot bind the person. Keep the staff form blank and the reason private.
 4. **Resolve one check.** Show only permitted actions. Apply the same rules, proof, fields, reason, expiry, audit and revocation as Operator. If other people can see the display or the form needs sensitive evidence, move to a private desk. A kiosk with no safe way to read this card cannot recover an assignment from its label.
 5. **Hand back.** Clear the staff draft, close the privilege and restore the original named operator or empty Lobby session. For reset, offer the ordinary customer choice only after leaving the staff sheet. A still-present customer can continue by presenting the same card. Perform a fresh ordinary admission check before entry.
+
+![Lobby’s existing staff PIN step after a manager badge.](../design/physical-credentials/consent/kpin.png)
 
 ![Lobby staff sheet after authentication and re-presentation.](../design/physical-credentials/consent/kchoice.png)
 
@@ -1264,23 +1307,29 @@ Keep **Please see the desk** on a prior decline. Retain **Get help** and **Done*
 
 ```mermaid
 sequenceDiagram
-  participant S as Original device
   participant H as Scan help
-  participant M as Manager
+  participant S as Original device
+  participant B as Badge approval
   participant P as Profile service
   participant W as Admission writer
-  S->>H: Get help (opaque referral, no profile facts)
-  H-->>M: Manager needed at West entrance
-  M->>H: Claim on a different staff device
-  H-->>S: Claimed
-  M->>S: Attend, open staff, present badge and PIN
-  S->>P: Fresh customer tap and site-bound manager proof
-  P-->>S: Permitted choices and current case revision
-  S->>P: Commit one choice
+  opt Manager needed
+    S->>H: Request help at West entrance
+    H-->>S: Manager claims the call
+  end
+  alt Staff scanner
+    S->>B: Verify manager badge and PIN
+    B-->>S: One profile override ID
+  else Lobby
+    S->>B: End visit and sign in with badge and PIN
+    B-->>S: Fresh manager session
+  end
+  S->>P: Customer presents the card again
+  P-->>S: Permitted choices for this case
+  S->>P: Confirm one staff decision
   P-->>S: Receipt and next step
-  S->>S: End manager authority, clear private state
+  S->>S: Close staff review and wipe
   opt Reset requested
-    S->>P: Customer decision with required proof
+    S->>P: Customer choice and proof
   end
   S->>W: Present again and recheck entry
   W-->>S: Ordinary result
@@ -1290,7 +1339,7 @@ sequenceDiagram
 
 ### Existing paths and required changes
 
-All paths below start in `src/`. The current source has call controls, staff sessions and admission approvals. **Profile cases and restricted local manager grants are proposed.** The delivery gaps below matter even though the screens already exist.
+All paths below start in `src/`. The current source has call controls, staff sessions and admission approvals. **Extend the existing override and BadgeIn systems for a profile case.** The delivery gaps below matter even though the screens already exist.
 
 | Today | Integration |
 | --- | --- |
@@ -1302,31 +1351,71 @@ All paths below start in `src/`. The current source has call controls, staff ses
 | `scan/help-claim.ts:assertNotSelf` excludes both the requesting device and employee. `help-come.ts:comeHere` is for approvals. `help-resolve.ts:resolveHelp` can handle generic help at Desk rank. | Retain the self-claim exclusion. Require a Manager on claim **and** handled resolution of this variant, including direct calls without a claim. Require relevant live permissions. Treat claiming this call as a promise to attend. No approval or remote resolution of personal data through help. |
 | `scan/help-raise-errors.ts:ringHelp`, `push.ts:pushHelp`, `help-expire.ts:sweepHelp` and existing help history. `web/scan/help/use-requester.ts` is requester-only. `help/request-card.tsx:RequestCard` has a visual fixture in `visual-override.tsx`. | Keep hub delivery, optional push, pull on reconnect and existing expiry. Wire a live responder in the eligible staff workspace using an attendance-only variant of the existing request card with location, Claim, Release and Handled. Replace the approval-specific accessible names. Never invoke `comeHere`, approve, deny or redeem. Filter delivery and repeat authorization on the server. Test a real two-device claim. A rendered fixture proves layout only. |
 
-#### Staff takeover and cleanup
+### Reuse the approval system
 
-- **Handheld.** Model the transaction on `web/scan/result/use-badge-override.ts:useBadgeOverride` and `worker/modules/scan/{override-start,override-grant,act-override-spend}.ts`. The original employee remains signed in. Keep a separate, transient manager actor. `shared/contracts/scan-badges.ts:OverrideStartSchema` currently covers act and undo. Never use an act override, `approval.ts:verifyApproval`, `staff-step-up.ts:stepUp` for another employee or `override-close-help.ts:closeHelpOnDevice` with a fabricated action hash.
-- **Lobby.** `kiosk/screens/kiosk-stage.tsx:StaffHotspot` and `web/scan/staff-sheet/idle.ts` provide the hold and sheet timeout. `kiosk/reduce-flow.ts:reduceInput` resets via `reduce.ts:toHome` before opening staff. Keep that wipe including cancellation of outstanding help and late guest results. The underlying staff case survives independently. Enter through `kiosk/reduce-badge.ts:onStaffRead`, `effects.ts` and `worker/modules/scan/{routes-staff-session,routes-staff-badge}.ts`. Use `POST /scan/staff/badge` and `/scan/staff/badge/pin` under `/api/v1` where supported. Keep `worker/modules/kiosk/staff-session-view.ts:kioskStaffSession` minimal. A medium-assurance badge can sign in without a PIN under `scan/staff-badge-sign-in.ts:signInWithBadgeRead` and `scan/badge-level.ts:pinNeeded`. When a fresh personal PIN is absent, require a purpose-bound PIN challenge at `/start` and validate at `/confirm`. Do not add a kiosk step-up route. A PIN-only login cannot identify an arbitrary named manager by supplying an ID and cannot satisfy this grant.
-- **Limit authority.** `scan/staff-session.ts:signInStaff` and `staff-binding.ts:boundStaff` still govern staff lifetime. Respect the kiosk sheet's 20 s inactivity close and 60 s session idle, five-minute absolute maximum. Require a fresh badge and PIN if the binding cannot meet the assurance level. Separate the new decision from `kiosk/approve.ts:issueApproval` and `scan/kiosk-approval-actor.ts:oneActApprover`. Use `DELETE /scan/staff` on return from Lobby staff. Never use `/scan/kiosk/staff/exit`, which unpairs the device.
-- **Private entry.** The ordinary Lobby UI cannot assume a raw UID, authenticated native reader or external reader. Qualify the staff input path separately. Today `web/scan/kiosk/reduce-flow.ts:reduceInput` delegates staff reads to `reduce-badge.ts:onStaffRead`. Introduce a distinct, armed `await_customer` state before that branch. After manager confirmation send exactly one customer read to `/open`. Do not dispatch it as a badge, `kioskScan`, lookup, act or approval. Return to a locked staff state on error. Require a protected, managed device with a suitable reader and private display. Block screen mirroring, screenshots where supported, passive previews, logs and drafts. Lock before background, timeout, card switch, pause, role change or sign-out. Never promise a browser can stop a camera pointed at the screen.
+**Existing code at `aa55d57f0d`.** A badge on somebody else’s scanner uses an override. A badge at a kiosk starts a staff session. An already authorized operator acts as themselves. The proposal adds a purpose to the first path and a stricter PIN option to the second. Both use the [same desk service](#16-consent-desk-decisions-and-admission-authority). There is no additional manager sign-in, approval queue, PIN store or grant table.
 
-### Proposed transaction contract
-
-Register `routes-profile-manager.ts` alongside `routes-profile-desk.ts`. In both cases call the same `people/desk.ts` with the effective actor. Unless marked DELETE, routes use POST under `/api/v1/scan/profile-manager` for handheld and `/api/v1/scan/kiosk/staff/profile-manager` for Lobby. Allowlist the latter exactly in `KIOSK_ALLOWED_ENDPOINTS` and enforce `scan/guard-kiosk.ts:kioskGate`, named staff binding, device token, origin and applicable CSRF checks, including on resume. Block actions when paused. New schemas live in `shared/contracts/scan-profile-manager.ts`. No generic access to Operator or Person.
-
-| Suffix | Input and authority | Response |
+| Who is holding the device | Existing path | Change for a profile case |
 | --- | --- | --- |
-| `/start` | On handheld, requesting staff and presented manager badge. On Lobby, fresh staff badge binding and its PIN state. One purpose only. | Challenge ID and next required proof. No profile or account hints. |
-| `/confirm` | Proof from the existing badge verification service and personal PIN, with its anti-hammering and assurance checks. On Lobby validate the just-completed PIN binding without asking twice. | Session-bound reference only. Maximum 120 s to complete challenge. |
-| `/open` | Authenticated manager and fresh customer evidence. Recompute case and verify it matches the active referral if the call is still attached. | Case ID, revision, opaque single-use `presentationId`, local display alias, public terms, allowed choices and expiry. No central values or past visitor list. |
-| `/resolve` | [DeskCommit](#16-consent-desk-decisions-and-admission-authority) plus manager grant ID. Require `profile.card_write`, `profile.reset` or `profile.skip` for the chosen action. | Receipt and neutral next step. One decision per grant within 60 s of opening or the shorter binding window. |
-| `/receipt` | After loss, fresh local proof of the original manager, same device and site, still authorized, original operation ID. No expired grant or form body required. | Receipt status only, never fields, authority or another write. Unavailable or unrelated results receive the same neutral response. |
-| `DELETE /grants/{id}` | Same device and still-bound staff, revoke only. Idempotent. No case payload. | Empty success. Never opens or renews a case. |
+| A manager helping a signed-in employee | `web/scan/ui/approval-dock.tsx:ApprovalDock` → `result/use-hold-badge.ts:useHoldBadge` → `result/use-badge-override.ts:useBadgeOverride` → `input/badge-flow.ts:openBadgeFlow`. `result/override-trays.tsx:OverrideListenTray, OverridePinTray` render the challenge. | Add a typed profile hold beside `needs_approval`. Keep **Use badge**, **Call manager** and **Done**. Never construct a pass verdict to activate the dock. Bind the flow to the staff interaction. Only offer factors that meet the policy. |
+| A manager at an Operator station | `operator/record/{record,pin-dialog,pin-keypad}.tsx` and `result/approval-sheet.tsx` already select the touch or keyboard workflow. | Mount the same badge override in the record. Keep the existing dialog and input-mode selection. The ordinary Manager PIN or manager-code submission is for its own actions. Use the private badge PIN draft for this challenge. |
+| Named staff with the requisite authority | Current staff binding, `boot/use-badge-step-up.ts` and `worker/modules/scan/staff-step-up.ts:stepUp` for the same person. | Open the desk case directly at an eligible staff station. Require fresh proof where needed. Never self-approve a second-person override or replace the requesting employee with another employee’s step-up. |
+| A manager in Lobby | `web/scan/kiosk/screens/{staff-hotspot,staff-panel}.tsx` → `staff-sheet/badge-in.tsx:BadgeIn` → `kiosk/reduce-badge.ts:onStaffRead` and `effects.ts` → `kiosk/api.ts`. | Keep the hotspot and staff session. For this staff action route the badge through `BadgeIn` with `allowStaffPin={false}`. Require the manager’s personal PIN challenge. Preserve `ApprovePanel` for its existing single admission. A profile referral is never an overridable admission refusal. |
 
-Clear the display and drafts immediately, independently of networking. Request deletion of the manager grant **before** Lobby's `DELETE /scan/staff`, then leave the guest device empty. For device pause, allow the grant DELETE with `paused: 'answer'` and a current binding as required by `guard-kiosk.ts:STAFF_ROUTE`. A parent scanning-session pause or closure blocks POST under `scan/guard-session-admits.ts:assertSessionAdmits`. No exception for a new decision or receipt query. Revoke on pause or binding loss and enforce expiry even if the terminal never returns. Resolve a lost decision after normal authenticated service resumes.
+#### Staff scanner and Operator
+
+Paths here are relative to `src/`. Reuse `web/scan/api/scan-api-badge.ts:badgeCalls` and `worker/modules/scan/routes-override.ts:registerScanOverrideRoutes`. Keep the current scanner authentication, CSRF, `passes:operate` guard and no-store responses. The service must also require a current named staff requester on a paired staff device, an enabled badge policy and the specific assistance capability. Exclude kiosk, terminal, API key and unsigned use.
+
+1. **Start on a held case.** Extend `shared/contracts/scan-badges.ts:OverrideStartSchema` with a strict `profile` variant. For a current referral use its staff-only review attempt. If the original visit ended, first let the customer present their card to obtain a fresh attempt. Help ID, QR display text, last pass, typed card number and the spent dispatch locator are insufficient.
+2. **Derive the scope.** In `scan/override-start.ts:startOverride` handle the variant explicitly before the act/undo split. Load the active case, revision and assignment from the server. Check device, site, org, mode, session, requester, authority epochs, policy version, check and purpose. Freeze them and the policy’s permitted action set in the request and binding hashes. Extend `summaryHashOf` and `bindingHashOf` without changing the serialized act or undo input. Use the existing summary with `action: "one card review"`, the device label and null holder, amount, max and reason. No decision or private value in approval history.
+3. **Verify the manager.** Keep `scan/override-grant.ts:confirmOverride`, `confirmRead`, `confirmPin`, `resolveBadgeRead`, badge commit checks, `override-pin.ts:verifyOverridePin`, factor floors and hourly budgets. Require a distinct active Manager and a personal PIN even when the badge alone would satisfy a routine approval. Refuse missing PIN enrollment or a disallowed factor. Reuse `BADGE_PIN_REQUIRED` and the same challenge. Do not substitute a shared approval code.
+4. **Stop before redeeming.** Today `useBadgeOverride` submits an act immediately on receiving a grant, with an else branch for undo. Split both it and the server dispatch exhaustively by kind. A profile grant arms one fresh customer presentation. It cannot call `act`, `undo`, `help/auto-redeem.ts` or an admit endpoint. Show the existing approval receipt as approval to review one case. The final staff decision needs its own desk receipt.
+5. **Resolve.** Check the fresh presentation against the frozen assignment and permitted set. Open once and bind the approved review to that presentation. The manager chooses and confirms one precise operation. Verify its additional permission and consume the override in the same D1 batch as the decision, as specified below. If the card differs, discard the attempt. A valid profile approval cannot move to another visit.
+
+Proposed first request to the existing `POST /api/v1/scan/approvals/override`, with synthetic IDs.
+
+```json
+{
+  "kind": "profile",
+  "request": {
+    "attemptId": "019d6567-2020-7123-8000-000000000075",
+    "idempotencyKey": "019d6567-2020-7123-8000-000000000076"
+  }
+}
+```
+
+Return the current `OverrideChallengeSchema`. Post the existing `{read}` and then `{challenge,pin}` to `/api/v1/scan/approvals/override/{id}`. An approved response has `{overrideId,expiresAt}`. Keep the handheld confirmation generic (“Manager verified”). The requesting employee stays signed in. Lobby can use its own signed-in staff name from `KioskStaffSessionSchema`. Keep the `BADGE_LIMITS` upper bounds of 120 seconds to present the badge, 60 seconds for the PIN and 60 seconds **from grant** for the intervention. An earlier parent deadline wins. Opening, retries and keyboard activity never renew authority. Require a new review on expiry.
+
+#### Lobby
+
+- On entry use `kiosk/reduce.ts:toHome` to advance the guest epoch, cancel the outstanding public interaction and clear the guest display. Finish any pending public help interaction as usual. A restricted server-side case survives. Keep the staff menu, the 20-second sheet inactivity close, 60-second staff idle limit and five-minute absolute maximum. Use the shorter attendance window for a profile decision.
+- Reuse `POST /api/v1/scan/staff/badge` and `/staff/badge/pin` under the same scan prefix. Add a tightening-only `requirePersonalPin: true` option to `shared/contracts/scan-badge-step-up.ts:BadgeSignInSchema`. Pass it through `scan/routes-staff-badge.ts`, which currently forwards only the read. In `scan/staff-badge-sign-in.ts:signInWithBadgeRead` use the existing `issueBadgeChallenge` for `sign_in` even if ordinary sign-in would be PIN-free. Require an enrolled personal PIN and retain the kiosk floor, attempt counters, replay checks and badge fences. Use `staff-badge-pin-sign-in.ts:signInWithBadgePin` to bind once. Keep `kiosk/staff-session-view.ts:kioskStaffSession` minimal.
+- Verify the server’s binding on every open and write independently of that client option. Require `staffVia='badge'`, `staffPinKind='personal'`, a current Manager, fresh `staffSince`, `staff-binding.ts:boundStaff`, `badgeBindingChecks`, device and binding epochs, site and specific permission. Allow one review within 60 seconds of this sign-in. Never request the PIN twice. Never admit a PIN-only or badge-only session. Keep staff step-up and the visitor’s override endpoints outside the kiosk allowlist.
+- While a staff pad is open `reduce-flow.ts:reduceInput` normally sends reads to `onStaffRead`. Add a single armed customer state before that branch. Give the customer read only to the desk open operation. Today `screens/use-kiosk-input.ts:codeOf` drops bare UIDs and `effects.ts` sends code and method. Qualify a typed reader path before relying on physical tag evidence. No read from a label, last refusal or old guest state.
+- `kiosk/approve.ts:issueApproval` and `scan/kiosk-approval-grant.ts` require a recent overridable refusal. Keep `kiosk_admit`, `oneActApprover` and `/kiosk/approve` isolated. The profile outcome can never be **Admit anyway**. On return use `DELETE /api/v1/scan/staff`. The existing kiosk staff exit unpairs a device and is inappropriate here.
+
+### Proposed desk operations
+
+Use `scan/routes-profile-desk.ts` → `people/desk.ts` for every surface. Staff devices share `/api/v1/scan/profile-desk` with Operator. Register only the matching staff operations at `/api/v1/scan/kiosk/staff/profile-desk` in `KIOSK_ALLOWED_ENDPOINTS`. Apply `guard-kiosk.ts:kioskGate`, current staff and device credentials, origin and CSRF. Retain `guard.ts` → `guard-session-admits.ts:assertDeviceAdmits` for device type and its internal `assertSessionAdmits` call for session restrictions. Keep the public guest paths separate.
+
+| POST suffix | Checks and outcome |
+| --- | --- |
+| `/open` | Fresh customer evidence and one of direct staff, visiting manager’s `approval: {overrideId}` or a fresh kiosk staff binding. Derive authority from the route and server actor. Reserve one `presentationId` against the exact case, revision, assignment and approval or binding. Return allowed actions, label, expiry and public terms. No central fields. An exact retry returns the same pending reference. |
+| `/resolve` | [DeskCommit](#16-consent-desk-decisions-and-admission-authority) from that same interaction. Lock the actor and authority through `presentationId`. Enforce `profile.card_write`, `profile.reset` or `profile.skip`, the approved set, command digest and expiry. Return one receipt and neutral next step. |
+| `/receipt` | Recover status for the original operation after fresh authentication of the same still-permitted manager on the same device and site. No expired grant, PIN replay, form, private fields or new decision. For an assisting manager use a strict receipt-only variant of the existing profile override bound to that operation. It can only read status and cannot open a case. Missing and unrelated look identical. |
+| `/cancel` | End the matching unconsumed attempt and presentation on dismissal. Revoke locally even if disconnected. Idempotent, no renewed authority, no data. On pause reject staff writes, clear all local input immediately and let invalidated server state expire if cancellation cannot be delivered. |
+
+For a receipt-only override use `request: {receiptFor, idempotencyKey}` instead of `attemptId`. Never accept both. Bind the hash to the operation, scope and status-only purpose. Reuse the badge and PIN challenge and spend only for the original manager. Return the same neutral challenge before checking ownership to avoid an operation lookup oracle. Keep recovery separate from the review permission and the existing **Not me** mechanism. Send the resulting override ID explicitly with the [status request](#16-consent-desk-decisions-and-admission-authority). Never infer it from the most recent grant.
+
+#### Persistence and cancellation
 
 Keep `scan_help_requests` and its checked topics (`migrations/0298_scan_help.sql`). Follow the existing webhook feed, interaction tombstones, help levels and notes in `0350_help_webhook_feed.sql`, `0536_kiosk_session_tombstone.sql`, `0545_scan_help_levels.sql` and `0563_scan_help_notes.sql`. Proposed private `profile_help_links` uniquely associates a help ID with an expiring locator hash, case revision and requesting interaction. Current `help-raise.ts` can return `helpByKey` on requester and key alone, and `repo-help.ts:insertHelp` inserts one request. Add a checked batch to validate and consume the locator, insert the request and private link, pin the original operation digest and enqueue notice before dispatch. On retry return the original call for an exact match only. Reject key collisions with unrelated calls. Disable freeform notes both on raise and on `/notes`. Never include case IDs, data, check type, purpose or refusal in pushes, help DTOs, notes, analytics or event feeds.
 
-Proposed `profile_manager_grants` stores opaque token hashes, phase, actor, requester, device, staff binding, org, mode, site, session, policy and authority epochs, expiry and consumption. At open, bind exactly one case, revision, assignment, presentation and set of permitted actions. At commit bind the chosen action digest. Use the desk writer's checked batch for grant spend, decision and receipt. Unique device, grant and idempotency key for receipt lookup. Replaying a lost response returns the same receipt after authorization. A different command cannot reuse it. Revoke all outstanding grants on staff or binding change.
+Use `scan_overrides` for a visiting manager. Its `kind` constraint in `migrations/0479_scan_overrides.sql` admits only `act` and `undo` today. A future table rebuild must add `profile`, preserve the immutability triggers, indexes, `0539` hourly index, `0543` summary, subsequent constraints and receipt links. Widen `repo-override.ts` and the relevant contract and audit inventories together. Keep `scan_badge_challenges` (`0449`, `0472`) for kiosk sign-in. Reuse the existing approval receipt and disown path with generic, server-derived copy. No details about the customer in mail or staff history.
+
+Scope the new purpose with the proposed `profile_review_attempts` and `profile_presentations`. A unique approval reference or fresh kiosk binding generation can open at most one staff presentation. Reserve the actual kiosk binding generation at open. A late or repeated status request cannot use that generation for a second case. Reserve a new attempt only on an exact, current staff hold. In `repo-override-grant.ts:overrideCheck` and `spendOverride` require an explicit kind on **every** arm. For a review also recheck personal PIN, badge, pass generations, actor, policy, requester, assignment, session and opening conditions. Include the checked override spend or kiosk attempt consumption, exactly one `profile_desk_events` row, scoped effect and receipt under the same write grant. Leave `used_scan_id` null for profile use. Uniquely link its actual desk event to the approval. Receipt-only consumption links to the existing operation, without another event or mutation.
+
+On cancel, administrative pause, badge revocation, role change, new customer, timeout or hidden page, invalidate the attempt and fail closed. An unused override with no live matching attempt has no effect. Do not shorten the audit history. Clear drafts, close readers, suppress mirroring and restore the original staff binding or empty kiosk. A local device cannot guarantee another camera is absent. Use the desk when privacy is inadequate.
 
 ### Failure tests
 
@@ -1441,7 +1530,7 @@ Use the existing [proposed Person tables](#11-one-account-one-personal-record), 
 | `profile_check_policies` | Tenant, mode, issuer, purpose family, version, purpose, audience, program, disclosure terms digest, permitted outputs, minimum proofs, allowed alternatives and hard end. Immutable versions, unique family/version. Effective time index. |
 | `profile_checks` | Restricted mapping of organization, mode, recipient, subject link and family. Unique active check per stable scope. Current revision and refusal reference. Archive mapping for lawful rotation. No cross-tenant search. |
 | `profile_check_scopes` | One private row per check, active relationship generation, assignment and binding version. Unique tuple with policy version. Optional explicit membership scope uses a separate scope kind and partial unique index. Foreign keys pin beneficiary and subject. |
-| `profile_review_attempts` | Check scope, request, transaction, actor and device generation, attempt epoch, evidence handle, reset revision if present, nonce hash, lease and state. Single redemption. Index open attempts by check, device and expiry. |
+| `profile_review_attempts` | Purpose (customer decision, staff review or receipt only), check scope, request, transaction, actor and device generation, attempt epoch, evidence handle, reset revision if present, nonce hash, lease and state. A staff attempt pins the current case revision and one authority. A receipt attempt pins the operation. Single use within that purpose. Index open attempts by check, device and expiry. |
 | `profile_decisions` | Append-only holder decision or withdrawal with grant reference if applicable, exact snapshot digest, request ID, method, proof reference, time, revision and consent notice version. One final holder choice per attempt. Store receipts without field values. |
 | `profile_review_holds` | Unique current assignment, generation, check family, program, org and mode. First stop time, immutable deadline at most 15 minutes later and resolution. Use one conditional insert with no deadline extension or account decision. |
 | `profile_desk_cases` | Tenant-local case with opaque scoped check, relationship generation, assignment alias, required outputs, state, reason code and revision. One open case per scope. Staff permissions filter this object. |
@@ -1496,7 +1585,7 @@ Today `src/worker/modules/scan/act.ts:act` attaches the verified SUN read to a c
 
 An idempotent retry returns the same status. An unrelated actor cannot replay the URL. Burn the reference on abandonment, cancellation, failed presenter proof, timeout or supersession. Never roll back the counter. Redeem a live reference once inside the guarded action or require a fresh tap. Never pass a consumed SUN URL back through `resolve-tag.ts:actTag` or use a general follow-up window as authorization. No reservation is needed on the ordinary one-step route.
 
-For Arc's one-time human review, the staff viewing session is independent of the customer terminal. It can be a private desk display, or a newly authenticated staff view on the same paired handheld after the customer UI closes. A manager intervention token alone confers no viewing right. If no authorized viewer is available, keep the attempt pending until expiry or route it to the desk.
+For Arc's one-time human review, the staff viewing session is independent of the customer terminal. It can be a private desk display, or a newly authenticated staff view on the same paired handheld after the customer UI closes. Approval for a manager to review the case confers no viewing right. If no authorized viewer is available, keep the attempt pending until expiry or route it to the desk.
 
 ### Wire contract
 
@@ -1523,6 +1612,19 @@ const SharedDecision = z.strictObject({
   attemptId: IdSchema, termsDigest: Summary.shape.termsDigest,
   decision: z.enum(['accept','decline']), idempotencyKey: UuidV7Schema,
 })
+// Staff-only reference after returning to a signed-in scanner.
+const StaffReview = z.strictObject({
+  step: z.literal('staff_review'), attemptId: IdSchema, expiresAt: TimestampSchema,
+})
+// The existing scan-base.ts schema permits only { overrideId }.
+const AssistedOpen = z.strictObject({
+  attemptId: IdSchema, approval: ScanOverrideApprovalSchema,
+  evidence: CustomerPresentationSchema, idempotencyKey: UuidV7Schema,
+})
+const DeskReceipt = z.strictObject({
+  receiptFor: UuidV7Schema, idempotencyKey: UuidV7Schema,
+})
+const AssistedReceipt = DeskReceipt.extend({ approval: ScanOverrideApprovalSchema })
 const DeskChoice = z.discriminatedUnion('action', [
   z.strictObject({
     action: z.literal('card_only'),
@@ -1541,6 +1643,10 @@ const DeskCommit = z.strictObject({
 
 Version 2 may include `dispatchRef` on any eligible assisted referral. It is an opaque random 256-bit locator (canonical unpadded base64url), minted at referral before the public wipe, never rendered. The paired help controller alone can exchange it once for dispatch within 90 s on this live device and interaction. Store a hash, bind the server-side case and invalidate on Done, true home, expiry or device change. The referral-to-Help transition clears the public view and transfers the isolated lease to Help without going through home. Retain only the call ID after exchange. An idempotent retry by the same requester returns the original call. If absent, retain ordinary help and use fresh manager authentication and customer presentation at the device. Do not expose this field to unversioned clients.
 
+**Staff continuation.** Only the authenticated, staff-facing response to `POST /scan/profile-checks` in explicit assistance mode may return `StaffReview`. Scope it to the just-ended referral on that paired staff session or a fresh, qualified presentation after an interruption. Derive the case server-side. Never promote the closed customer decision attempt or the call locator. No staff attempt ID travels in a guest response, push, staff message, deep link or QR code. Bind the [existing manager override](#15-a-manager-at-the-scanner-or-kiosk) to this attempt before `AssistedOpen`. Its `approval` uses `scan-base.ts:ScanOverrideApprovalSchema` only. The server checks its purpose, actor and exact scope. A PIN string, manager code, kiosk grant and caller-supplied staff ID all fail validation.
+
+`CustomerPresentationSchema` denotes the proposed purpose-bound variant of the existing qualified scan read. Reuse the [current reader evidence](#30-one-scan-and-a-separate-customer-decision) including trusted channel, device and read ID where required. Do not accept arbitrary profile, bearer or pass IDs. For open by an already-authorized desk employee or newly signed-in kiosk manager use a separate strict `{evidence,idempotencyKey}` body and derive the case and staff binding at that read. Both disallow `approval`. The same server service issues `presentationId`. No previous guest evidence or selected display row can substitute for the new read.
+
 The tuple describes only the illustrated purpose. Use distinct registered variants for each supported set and schema version. Validate locale-safe values and allowed proof level in the service. Do not allow arbitrary string field paths. The server derives expiry, audience, authority, scope and organization. A scanner cannot choose a principal or submit `approved: true`. A client cannot call Accept with a subset or superset that the holder never saw.
 
 Paths below are proposed under `/api/v1`. Apply [channel-specific idempotency and versioning](#52-api-bridge-and-event-contracts), origin and CSRF checks, no-store, rate limiting and existing problem responses. No API key scopes, public capabilities or general-purpose webhook grants for these routes.
@@ -1550,13 +1656,15 @@ Paths below are proposed under `/api/v1`. Apply [channel-specific idempotency an
 | `GET /me/profile/cards/{id}/sharing` | Strict owner session. Resolve private card alias, assignment generation, account control and any specific delegation. Return requested, active, desk, local and previous sections for this account only. |
 | `GET /me/profile/requests/{id}`, `POST /me/profile/requests/{id}/decisions` | Same owner, selected revision, fresh step-up for release. The first returns a private value preview. The second accepts or declines the exact snapshot. Header `Idempotency-Key` on writes. |
 | `POST /me/disclosure-consents` and `DELETE /me/disclosure-consents/{id}` | Same decision service for owner-initiated grants and withdrawals. Enforce any prior-refusal lock. A direct create cannot bypass the desk. |
-| `POST /scan/profile-checks` | Paired staff device, exact pass context and access policy. Evaluate without publishing a scan. Return only the next step. |
+| `POST /scan/profile-checks` | Paired staff device, exact pass context and access policy. Evaluate without publishing a scan. Return the next customer step, or the dedicated staff continuation after authenticated staff return. |
 | `POST /scan/profile-checks/{id}/decisions` and `POST /scan/profile-checks/{id}/resume` | Same paired device, session, presentation attempt and audience. Record intent or refusal. Resume an existing attempt, without an arbitrary search or sensitive response. |
 | `POST /scan/kiosk/profile-checks`, `POST /scan/kiosk/profile-checks/{id}/decisions` and `POST /scan/kiosk/profile-checks/{id}/resume` | Explicitly allowlisted guest-only equivalents, bound to a current interaction and check-in-enabled device. Exact method and pattern, `paused: 'refuse'`. No desk or profile values. |
-| `POST /scan/profile-desk/open` and `POST /scan/profile-desk/resolve` | Named desk operator, paired current site, fresh evidence and explicit per-action permission. Open returns the case ID, permitted choices, case revision and an opaque one-use `presentationId` bound to this exact staff session, subject, case, assignment and fresh read. The manager variant returns the same reference. Resolve consumes it with the staff decision in one grant. Resolve consumes a staff-authenticated command and returns a receipt plus next step. |
+| `POST /scan/profile-desk/open` and `POST /scan/profile-desk/resolve` | Named operator or badge-authorized assisting manager, paired current site and fresh customer evidence. Open returns case ID, revision, allowed choices and a single `presentationId` bound to actor, session, case, assignment and read. Resolve rechecks the selected permission and spends the presentation and any override with the decision, returning a receipt and next step. |
 | `POST /scan/profile-checks/{id}/view` | Named viewer with independent `profile.view` at the correct staffed endpoint. Recheck current consent or card-only authority, assignment, audience and versions. Atomically redeem once into the named private display and create a short-lived view receipt. No body replay after a lost response. |
 | `POST /scan/profile-checks/{id}/outcome` | Same viewer and session. Consume the view receipt once, recording the actual comparison result and reviewer under the current epochs. No raw facts. Only a passing required outcome may resume the exact attempt. |
-| `POST /scan/profile-desk/receipt` | Original operation key only. Re-authenticate the same still-permitted named actor on the original paired device and site. Return committed status and a non-sensitive receipt, never the submitted fields, invitation, grant or another decision. Manager and kiosk use the matching [manager receipt operation](#15-a-manager-at-the-scanner-or-kiosk). |
+| `POST /scan/profile-desk/receipt` | Identify the prior command by operation key only. Require the same still-permitted actor on the original device and site. A visiting manager uses fresh [status-only approval](#15-a-manager-at-the-scanner-or-kiosk). Return neutral status and a non-sensitive receipt. |
+| `POST /scan/profile-desk/cancel` | Cancel this pending staff attempt or presentation with its original binding. Lose local authority immediately even if the acknowledgment is lost. No effect on completed work. |
+| `POST /scan/kiosk/staff/profile-desk/` + `open`, `resolve`, `receipt` or `cancel` | Four exact allowlisted staff-only paths, `paused: 'refuse'`. Require the fresh personal-PIN BadgeIn binding and a single case. Never accept a visiting override or a public guest credential as authority. |
 | Existing scan commit routes | Include an optional versioned continuation when required. Missing on a protected case, wrong session, policy drift or reuse for a different action must reject or route to the desk. A server-minted continuation is only a lookup reference. |
 
 A customer decision can complete in the portal while the terminal waits. Poll with the same attempt and terminal session or deliver a content-free change signal. Never send an account or grant token to the shared device. A stale device receives only a neutral result.
@@ -1575,6 +1683,8 @@ Synthetic desk command after presenting card 4821. This branch has no personal v
 
 A failed proof or unsupported protocol cannot gain admission by falling back to a code, UID, alternate surface or a direct API call. For a committed resolution with a lost response return its same receipt to the same still-authorized principal. If the later admission needs new evidence, return `retap`. A different payload with the same key conflicts. An unrelated actor receives no case information.
 
+For `/receipt`, `receiptFor` is the original resolve key. Use a fresh lookup `idempotencyKey` and keep that key for retries of the same query. Direct staff and kiosk use `DeskReceipt`. A visiting manager uses `AssistedReceipt` with an explicit `approval: {overrideId}` from a new, receipt-only challenge. Use a separate start key for that challenge. Verify the requester, original decision actor, site, device and status-only binding. Record the neutral response and spend the lookup authority once in the same checked batch. An exact retry in that authenticated interaction returns that response. Do not infer a grant from recency. An unrelated lookup must not disclose whether a decision exists.
+
 Use the resolution idempotency key as the operation ID. Retain only that opaque reference in the protected device recovery journal. After a lost response erase sensitive inputs and recover status after fresh authorization. An expired single-use privilege is neither necessary nor sufficient to read the receipt. Missing and unrelated outcomes look alike. Keep an uncertain decision pending until reconciled, and never resubmit a form automatically.
 
 ### Integration map
@@ -1586,14 +1696,15 @@ All paths below are relative to `src/` on [the inspected application revision](#
 | `worker/app-routes-tenant.ts:tenantMounts` and `worker/modules/me/{routes,routes-approvals}.ts` | Register the more specific `/api/v1/me/profile` router **before** `/api/v1/me`. Keep the ordinary 64 KiB limit except on the exact protected photo upload (1,000,000 bytes). Mount `routes-profile.ts` under explicit `platform/auth.ts:requireStrictSession` and `platform/sign-in-guard.ts:assertStepUp` where required. Reuse the private decision UI patterns, never an unrelated prior approval. A general holder session alone cannot grant access. |
 | `worker/modules/people/`, proposed | `check.ts` evaluates precedence, `decision.ts` grants, declines or withdraws, `desk.ts` resolves staff cases. `repo-checks.ts`, `repo-desk.ts` and `repo-releases.ts` own scoped statements and encrypted data access. |
 | `worker/modules/scan/routes.ts`, `guard.ts:requireScanActor` | Register `routes-profile-checks.ts` and `routes-profile-desk.ts`. Introduce independent staff capabilities `profile.card_write`, `profile.reset` and `profile.skip`. Require live scope, site, device, role and named staff at each decision. Keep role checks separate from device surface. |
+| `shared/contracts/{scan-badges,scan-badge-step-up}.ts` and `worker/modules/scan/{routes-override,routes-staff-badge}.ts` | Extend the existing [in-person approval and staff sign-in](#15-a-manager-at-the-scanner-or-kiosk) paths. Separate a request to attend from authority to review. Preserve act and undo wire compatibility. |
 | `worker/modules/kiosk/routes-scan.ts:registerKioskScanRoute`, `scan.ts:kioskScan` | Existing code calls `act` and publishes a result. Add a preflight before any protected effect. Use the existing request principal, `lookup-gate.ts:requireSelfCheckIn` and `scan/guard-kiosk.ts:kioskGate`. Never use the public resolve path as a silent preflight. |
-| `shared/contracts/scan-kiosk-api.ts:KIOSK_ALLOWED_ENDPOINTS` | Add explicit guest route contracts with the restricted response union. No authority in a generic `KioskView`. Preserve existing kiosk refusal limits for all other routes. |
+| `shared/contracts/scan-kiosk-api.ts:KIOSK_ALLOWED_ENDPOINTS` | Add exact guest routes with the restricted response union. Allowlist staff-only paths separately and check the live staff binding. No authority in a generic `KioskView`. Preserve existing kiosk refusal limits for all other routes. |
 | `worker/modules/scan/resolve.ts:foundOf`, `tag-choose.ts`, `act.ts:act` and `act-claim-grant.ts:claimGrant` | Factor a no-publish resolution step. Resolve candidate first, consume dynamic evidence once and keep a scoped internal presentation reference. No plaintext tag or proof in a client continuation. Any expired SUN presentation requires another tap. |
 | `scan/act.ts:act`, `scan-write-grant.ts:scanWriteGrant`, `act-check-in-grant.ts:openCheckInGrant`, `group.ts:actGroup`, `act-value.ts:commitValue` | Pin effective policy and check epochs within the guarded business write. Consume a matching result with all required party lines, usage, capacity, audit and receipt. Check each gated entry point even when a legacy client skips preflight. |
 | `kiosk/confirm.ts:kioskConfirm`, `walk-in-signatures.ts:storeAcceptances`, `approve.ts:issueApproval`, `handoff.ts:issueHandoff` | Re-evaluate the same policy before completing protected actions. An admission override, terms acceptance, badge or pickup link never authorizes Person disclosure. |
 | `web/scan/kiosk/{controller,reduce,reduce-flow,types}.ts` and `screens/kiosk-stage.tsx` | New guest-only review and referral states, input exclusion and cleanup. `SlateCard` reuses the existing neutral refusal copy. Clear `lastRefusal` and omit `onAsk`. Do not issue `kiosk_admit`, a scan ID or approval grant. Report only the neutral home heartbeat. |
 | `web/scan/scan-loop.tsx` and `operator/workspace/record-slot.tsx` | Mount a private handoff and a staff-only case in the record slot. Enforce the [reader boundary](#30-one-scan-and-a-separate-customer-decision), staff return, named case permissions and projection privacy. No names or decisions in the activity feed. |
-| `web/portal/account-page.tsx`, `web/portal/approvals-card.tsx` | Add card-specific review and authenticated management. Render a private preview. Invalidate on decision, withdrawal, assignment change, account recovery or eligibility change. |
+| `web/portal/account-page.tsx`, `web/portal/approvals-card.tsx` | Keep personal manager approval receipts intact. Add card-specific review, private preview and authenticated management alongside them. Invalidate on decision, withdrawal, assignment change, account recovery or eligibility change. |
 | `scan/batch.ts:syncBatch` and `shared/scan-offline.ts` | Do not add private claims to the sealed scan queue. Deny protected service without a still-valid pre-issued decision within the leased writer's explicit scope. An independent offline reader cannot infer absence of a refusal from its cache. |
 
 Add the owner and scan contracts through the coordinated shared-contract process, version changes, changelog, surface and authority inventories, client capability gate, generated OpenAPI and SDKs. No general new SDK method reads private card grants. Extend job kinds for expiration, delivery repair and erasure. Metrics count outcomes, retries and latencies by policy cohort only. Suppress small cells. Keep raw terms, personal values, decisions, stable aliases, card identifiers and QR material out of general logs and analytics. No default external webhook for an individual decision.
@@ -5661,9 +5772,11 @@ Assign incident command, privacy, issuer, payment and site responsibilities at o
 | --- | --- |
 | `src/worker/app-routes-tenant.ts:tenantMounts`, `modules/me/routes-profile.ts` | Mount the private profile router before the general account router. Link account settings to a card-specific summary and review backed by the [field catalog](#12-personal-details-and-field-requests). Keep account sign-in and public display identity separate. |
 | `src/worker/modules/people/{check,decision,desk,release}.ts` | Purpose policy, decision history, alternate proofs, scoped release and one-use results. All scanner surfaces call the same services. The [protocol](#16-consent-desk-decisions-and-admission-authority) defines routes, service principals and checked writes. |
-| `src/worker/modules/scan/{routes-profile-manager,profile-manager,repo-profile-manager}.ts` | Badge proof, grant, privacy-safe re-presentation, role verification and exactly one desk resolution. Extend existing help delivery and kiosk guard under the [manager contract](#15-a-manager-at-the-scanner-or-kiosk). |
-| `src/web/scan/{help,operator,staff-sheet,kiosk}` | Keep separate public, staff and account state. One shared field renderer for named staff in Operator and the manager sheet. One adjudication policy on the server. The manager can handle the case even when the help call has ended. |
-| `src/shared/contracts/{scan-help,scan-kiosk-api,profile-sharing,scan-profile-checks,scan-profile-manager}.ts` | Coordinate affected owners, OpenAPI and bridge capability updates before use. A profile capability is independent of a reader technology version. No changes to holder or external SDK rights by default. |
+| `src/worker/modules/scan/{routes-override,override-start,override-grant,repo-override,repo-override-grant}.ts` | Add one scoped profile purpose to the existing in-person override. Keep grant limits, personal PIN, badge checks, receipt and disown. Require exact purpose on every spend. |
+| `src/worker/modules/scan/{routes-staff-badge,staff-badge-sign-in,staff-badge-pin-sign-in,guard-kiosk}.ts` | In Lobby reuse staff sign-in and require a fresh personal PIN. Keep admission-only operations separate. Extend existing Help under the [manager contract](#15-a-manager-at-the-scanner-or-kiosk). |
+| Proposed `src/worker/modules/scan/{routes-profile-checks,routes-profile-desk}.ts` | Guest decision or authenticated staff assistance. Check existing override or staff binding, re-presentation and one resolution through `people/desk.ts`. No second badge service or manager routes. |
+| `src/web/scan/{help,operator,staff-sheet,kiosk,result,input}` | Reuse `ApprovalDock`, `OverrideTrays`, `StaffPanel`, `BadgeIn` and [guest inputs](#13-customer-consent-on-a-scanner-kiosk-and-the-web). Add the typed case and one exclusive customer read. One field renderer for Operator and the staff sheet. Never restore guest state to the manager. |
+| `src/shared/contracts/{scan-help,scan-kiosk-api,scan-badges,scan-badge-step-up,profile-sharing,scan-profile-checks}.ts` | Coordinate affected owners, OpenAPI and bridge capability updates before use. A profile capability is independent of a reader technology version. No changes to holder or external SDK rights by default. |
 
 For all subsequent maps, hardware-specific applet or DESFire modules apply only to the [held alternatives](#23-decision-to-defer-programmable-and-desfire-cards). They are unnecessary for the identity, consent and active tag path.
 
@@ -5845,13 +5958,14 @@ Keep `migrations/0001_platform.sql:credentials` exclusively for the platform's e
 
 #### Enrollment and staff decisions
 
-The [consent protocol](#16-consent-desk-decisions-and-admission-authority) defines the check, binding, decision and exception tables. Only a protected service may join those tables to Person. The [manager design](#15-a-manager-at-the-scanner-or-kiosk) adds two small relations. Keep help dispatch separate from authority. These are D1 constraints in addition to the generic IDs and timestamps above.
+The [consent protocol](#16-consent-desk-decisions-and-admission-authority) defines the check, binding, decision and exception tables. Only a protected service may join those tables to Person. The [manager design](#15-a-manager-at-the-scanner-or-kiosk) reuses existing approvals and staff bindings. Keep help dispatch separate from authority. These are D1 constraints in addition to the generic IDs and timestamps above.
 
 | Proposed table | Constraints and indexes |
 | --- | --- |
 | `profile_help_links` | FK to the exact help row and scoped desk case. Match org, mode, requester device and session. Add unique composite keys to referenced parents where needed. Unique help reference, unique dispatch hash, stored operation digest and expiry index. Never expose this join on the help feed. |
-| `profile_manager_grants` | Unique token hash. FKs to paired device and actor. On opening bind a single scoped case, revision, assignment, staff binding and presentation. Index active grants by device and session, and by expiry. Permit at most one consuming desk event using a partial unique index on its optional grant reference. |
-| `profile_presentations` | New opaque operation reference. One verified read and counter transition per scoped operation. Unique current device, session and operation key. Store a digest, binding and reader epochs, expiry, status, consumed result and authority reference. The verifier retains cross-tenant replay state. Do not expose counters to tenants. |
+| `scan_overrides` extension | Widen the existing kind constraint to `act`, `undo` and `profile` in a future rebuild. Retain immutable request, summary and binding hashes, indexes and triggers. Keep `used_scan_id` null for a profile. Existing staff authentication uses `scan_badge_challenges`. No parallel grant table. |
+| `profile_review_attempts` and `profile_desk_events` extensions | Bind the visiting override or kiosk staff generation to one staff attempt and purpose. Unique scoped override ID and unique kiosk session plus binding generation for attended reviews. A consumed profile approval links to exactly one desk event or an existing receipt lookup, never both. Require unique event per consuming presentation. |
+| `profile_presentations` | New opaque operation reference. One verified read and counter transition per scoped operation. Unique current device, session and operation key. Store a digest, binding and reader epochs, expiry, status, consumed result and authority reference. For staff reviews enforce a unique scoped attempt FK and reserve once at open. The verifier retains cross-tenant replay state. Do not expose counters to tenants. |
 | `profile_access_events` extension | Index one-time display consumption separately from private preview. Unique display ID and at most one final reviewer outcome per display. Record approved version references, viewing actor, session, deadline and outcome. Never store personal fields in the receipt. |
 
 Enforce the relationships with composite keys or same-batch checks where legacy tables lack composite parents. Prevent new writes against closed generations. Expire one-use locators and pending challenges independently of the retention of decision receipts. No private payloads in `scan_help_requests` or `scan_help_notes`.
@@ -6075,6 +6189,14 @@ All referenced but externally owned IDs are opaque and authenticated through a s
 ### Customer and manager contracts
 
 The authoritative [profile check wire contract](#16-consent-desk-decisions-and-admission-authority) and [manager route table](#15-a-manager-at-the-scanner-or-kiosk) extend the same scan API. The staff and Lobby bodies are separate strict schemas. Negotiate a new profile-check capability before returning referral dispatch references. Incompatible clients receive a neutral referral without authority. Existing act, kiosk confirmation, batch and group routes must enforce the policy even if a client omits preflight. Keep media-specific Java and DESFire variants below disabled unless [separately qualified](#23-decision-to-defer-programmable-and-desfire-cards).
+
+| Operation | Existing contract to extend | Guarded result |
+| --- | --- | --- |
+| Manager assists a named requester | `scan-badges.ts:OverrideStartSchema` adds `kind: 'profile'` to `POST /scan/approvals/override`. Preserve `OverrideConfirmSchema` and `OverrideGrantSchema` on `POST /scan/approvals/override/{id}`. | One approval tied to one staff attempt or a status query. No automatic act or undo. Require a current personal PIN. |
+| Manager uses Lobby | `scan-badge-step-up.ts:BadgeSignInSchema` may request a personal PIN on `POST /scan/staff/badge`. Keep `BadgePinSchema` on `POST /scan/staff/badge/pin`. | Verify actual staff binding and PIN method on every private operation. No override endpoint on the kiosk. On exit clear the staff binding. |
+| Guest answers a question | Use `GuestPanel` and the scanner input controls. Define the [decision body](#16-consent-desk-decisions-and-admission-authority) in `scan-profile-checks.ts`. Leave `KioskWalkInSchema` and `AgreementAcceptanceInputSchema` unchanged. | Limit the response to the current request and surface. The staff receipt, walk-in details and waiver each confer no profile access. |
+
+Use a coordinated change to the frozen scanner and kiosk contracts, the staff UI, native capability declarations where relevant, generated route and authorization inventories and incompatible-client fixtures. A server that cannot represent the new purpose must reject it. A client that cannot distinguish the purpose never receives this flow. Leave existing generic approval clients on their original paths.
 
 ### Proposed routes
 
@@ -6801,6 +6923,20 @@ Use synthetic beneficiaries with two registered cards and one unrelated bearer. 
 | Failure and expiry | Disconnect during review, change device binding, transfer card, revoke manager mid-form, crash after grant spend, race desk save against skip. One authorized receipt or no write. No private pending data in offline scans, logs, public feeds or mirrors. |
 | Reader qualification | Use two real cards and an authorized test verifier to exercise one-use SUN reservation, second-reader replay, cancellation, late counters and clean retap. No consumption of the same read by both presentation and admission. |
 
+#### Regression points in the existing scanner
+
+Extend these suites. The existing tests cover the base systems. The expected profile outcomes in this table are proposed acceptance criteria.
+
+| Existing suites under `src/` | Add this assertion |
+| --- | --- |
+| `web/scan/ui/approval-dock.test.tsx`, `result/{use-badge-override.test.ts,override-trays.test.tsx}` | Show the existing badge and PIN trays. A valid profile response arms only re-presentation. No implicit act, undo, auto-redeem or shared code. Keep existing act and undo behavior unchanged. |
+| `web/scan/input/{claim,badge-flow-ends,badge-flow-retry}.test.ts` | Hold the badge across claim changes. Replay with a changing message, then remove and present the customer card. Accept one fresh customer read on the matching epoch. Never route a badge to admission. End the claim on every close or error. |
+| `web/scan/input/wedge-field.test.tsx`, `kiosk/screens/{kiosk-stage-input,guest-panels-privacy,kiosk-keyboard}.test.tsx` | Mix intentional entry, composition, keyboard navigation, reader bursts with Enter, focus changes, PIN pads and a delayed native callback. Restore the correct draft without network requests or accidental approval. Check rejection on unsupported hardware. |
+| `web/scan/kiosk/screens/{walkin-panel,walkin-agreement,staff-panel}.test.tsx` and `kiosk/reduce-badge.test.ts` | No new mandatory guest fields, no signature reuse. Preserve guest Back and keyboard behavior. Clear the guest on staff takeover. Sign out without unpairing. Test a manager who arrives after the guest screen expires. |
+| `worker/modules/scan/{override-flow,override-hardening,override-spend,override-approvals}.test.ts` | Cross every grant kind with every consuming endpoint. Reject wrong kind, requester, assignment, site, revision and terminal. Race two opens and saves. Only one presentation and event. Receipt-only authority cannot open, reset, skip or release. Check disown and generic receipt privacy. |
+| `worker/modules/scan/{badge-kiosk-sign-in,guard-kiosk-paused,kiosk-approval,badge-flow-fences,badge-flow-policy}.test.ts` | Omit the PIN hint, use PIN-free policy, change badge generation or pause at save. No profile write. Keep the existing `kiosk_admit` isolated. Require fresh authorization even on a direct private route. |
+| `worker/modules/scan/{help-approval,help-claim-release}.test.ts`, `web/scan/help/use-call-manager.test.ts` | Reject self-claim, forged manager routing, unauthorized handling and replay. A claim never releases data. The manager may still attend in person without a claim. |
+
 ### Physical issue and identity cards
 
 | Fixture | Required outcome |
@@ -6896,7 +7032,12 @@ Complete the first five stages with existing devices and synthetic profiles. Onl
 
 #### Prior refusal and the desk
 
-Offer identical staff decisions at a private desk and on a qualified scanner or kiosk. Stage the live responder before advertising manager attendance. Verify badge-only and PIN paths, cancellation, new capture state, guest isolation, scope enforcement and cleanup. If the feature is rolled back, expire any live grants, preserve cases and refusal suppression, and route to the desk. Keep ordinary calls and unrelated approvals working.
+Offer identical staff decisions at a private desk and on a qualified scanner or kiosk. Stage the live responder before advertising manager attendance. Require badge plus personal PIN for an attending manager. Test ordinary badge-only policies separately and reject them for this purpose. Verify cancellation, guest isolation, keyboard reader handling, scope enforcement and cleanup. On rollback expire unused review attempts, preserve cases and prior refusals and route to the desk. Keep ordinary calls and unrelated approvals working.
+
+1. Coordinate the frozen badge, help, kiosk and scanner contracts. Install the additive case tables and expand `scan_overrides.kind` without changing an existing grant, immutability trigger or hash. Check old readers, historical approval receipts, index coverage and referential integrity against a migration fixture.
+2. Ship exhaustive purpose checks in the Worker, the grant writer, the approval feed and the web client before issuing anything new. Keep typed `profile` approvals disabled while any writer can interpret an unknown purpose as undo. Test the kiosk staff PIN policy independently of client hints.
+3. Enable the shared guest panel, controlled fields and claim transitions only on qualified surfaces. Enable the staff route and claims for one site. Exercise department permissions, receipt recovery and refusal lock with a real desk and a staffed kiosk.
+4. On reversal stop new review authority first. Wait out issued leases or invalidate the associated attempts. Keep a reader for previous receipt types, the widened table and all immutable history. Never resume an incompatible old writer while a new approval could still be spent.
 
 On a later visit, send a customer who previously declined to the desk without displaying the reason publicly. Preserve the earlier decision. Require a private operator session, permission at this organization and a current assignment before offering any of the following actions.
 

@@ -106,7 +106,7 @@ Use **Call manager** on the scanner or **Get help** in Lobby. The manager sees w
 
 ![Call claimed on the scanner.](consent/claimed.png) ![The manager asks for a fresh tap.](consent/mpresent.png) ![The on-device private staff sheet offers the three permitted choices.](consent/mchoice.png)
 
-**At the device.** The manager opens Staff, uses their badge and PIN, then asks Alex to tap again. They can record local details, reset the question or skip a permitted check just as in Operator.
+**At the device.** Choose **Use badge** on a staff scanner or open **Staff** in Lobby. The manager uses their badge and PIN, then asks Alex to tap again. The same three choices apply here and in Operator.
 
 **Return to the visit.** Close staff access and clear the form. Only then hand back the device. Entry still has to pass the ordinary checks. Without privacy or a working connection, use the desk.
 

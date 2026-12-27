@@ -5,7 +5,8 @@
 | Reference | Exact Git tree | How to read this chapter |
 | --- | --- | --- |
 | Local | [06cb6d6fc14f62cf023a2664afa160b1c45c0d92](https://github.com/vladzaharia/passbook/tree/06cb6d6fc14f62cf023a2664afa160b1c45c0d92) | Supplied checkout, sweep 36, migrations through `0523` |
-| Main | [0cea716cf562f949d6f1418ce9b21680cfc7fbe3](https://github.com/vladzaharia/passbook/tree/0cea716cf562f949d6f1418ce9b21680cfc7fbe3) | Fetched `origin/main`, sweep 141, migrations through `0606`. Matches the earlier investigation's SHA and contains 4,281 commits beyond local. Target for integrating the design. |
+| Main | [0cea716cf562f949d6f1418ce9b21680cfc7fbe3](https://github.com/vladzaharia/passbook/tree/0cea716cf562f949d6f1418ce9b21680cfc7fbe3) | Fetched `origin/main`, sweep 141, migrations through `0606`. Matches the earlier investigation's SHA and contains 4,281 commits beyond local. Initial integration baseline. |
+| Manager and input review | [aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1](https://github.com/vladzaharia/passbook/tree/aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1) | Main through sweep 146. Rechecked approval, staff, customer entry and kiosk paths. The intervening scanner result-pane and verdict-border changes leave the relevant services and contracts intact. |
 
 Unless qualified, paths and identifiers refer to main. Below, `scan/`, `passes/`, `nfc/` and other module names start at `src/worker/modules/`. `web/` starts at `src/web/`. Numeric prefixes name files in `migrations/`. The project rules in `AGENTS.md` and `docs/engineering-standards.md` govern layering. `docs/design/platform-architecture.md` and `docs/design/scanner/scanner-architecture.md` describe earlier intent. The conflicts that matter here are resolved by code.
 

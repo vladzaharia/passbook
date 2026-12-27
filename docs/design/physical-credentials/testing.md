@@ -90,6 +90,20 @@ Use synthetic beneficiaries with two registered cards and one unrelated bearer. 
 | Failure and expiry | Disconnect during review, change device binding, transfer card, revoke manager mid-form, crash after grant spend, race desk save against skip. One authorized receipt or no write. No private pending data in offline scans, logs, public feeds or mirrors. |
 | Reader qualification | Use two real cards and an authorized test verifier to exercise one-use SUN reservation, second-reader replay, cancellation, late counters and clean retap. No consumption of the same read by both presentation and admission. |
 
+### Regression points in the existing scanner
+
+Extend these suites. The existing tests cover the base systems. The expected profile outcomes in this table are proposed acceptance criteria.
+
+| Existing suites under `src/` | Add this assertion |
+| --- | --- |
+| `web/scan/ui/approval-dock.test.tsx`, `result/{use-badge-override.test.ts,override-trays.test.tsx}` | Show the existing badge and PIN trays. A valid profile response arms only re-presentation. No implicit act, undo, auto-redeem or shared code. Keep existing act and undo behavior unchanged. |
+| `web/scan/input/{claim,badge-flow-ends,badge-flow-retry}.test.ts` | Hold the badge across claim changes. Replay with a changing message, then remove and present the customer card. Accept one fresh customer read on the matching epoch. Never route a badge to admission. End the claim on every close or error. |
+| `web/scan/input/wedge-field.test.tsx`, `kiosk/screens/{kiosk-stage-input,guest-panels-privacy,kiosk-keyboard}.test.tsx` | Mix intentional entry, composition, keyboard navigation, reader bursts with Enter, focus changes, PIN pads and a delayed native callback. Restore the correct draft without network requests or accidental approval. Check rejection on unsupported hardware. |
+| `web/scan/kiosk/screens/{walkin-panel,walkin-agreement,staff-panel}.test.tsx` and `kiosk/reduce-badge.test.ts` | No new mandatory guest fields, no signature reuse. Preserve guest Back and keyboard behavior. Clear the guest on staff takeover. Sign out without unpairing. Test a manager who arrives after the guest screen expires. |
+| `worker/modules/scan/{override-flow,override-hardening,override-spend,override-approvals}.test.ts` | Cross every grant kind with every consuming endpoint. Reject wrong kind, requester, assignment, site, revision and terminal. Race two opens and saves. Only one presentation and event. Receipt-only authority cannot open, reset, skip or release. Check disown and generic receipt privacy. |
+| `worker/modules/scan/{badge-kiosk-sign-in,guard-kiosk-paused,kiosk-approval,badge-flow-fences,badge-flow-policy}.test.ts` | Omit the PIN hint, use PIN-free policy, change badge generation or pause at save. No profile write. Keep the existing `kiosk_admit` isolated. Require fresh authorization even on a direct private route. |
+| `worker/modules/scan/{help-approval,help-claim-release}.test.ts`, `web/scan/help/use-call-manager.test.ts` | Reject self-claim, forged manager routing, unauthorized handling and replay. A claim never releases data. The manager may still attend in person without a claim. |
+
 ## Physical issue and identity cards
 
 | Fixture | Required outcome |
