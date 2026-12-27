@@ -15,10 +15,8 @@ export function useResultFrameSetting(): boolean {
 }
 
 /**
- * The verdict's colour over the camera: a wash that leaves the reticle window clear and a frame
- * band around the screen. One pre-painted layer per kind, so a verdict only changes opacity and
- * transform; the verdict text never waits on it. `windowed` is a scanner device (handheld or
- * tablet); other surfaces keep a full wash. A new scan with the frame already up restarts it.
+ * The wash leaves the reticle clear. A new scan restarts the border and wash together,
+ * even when two consecutive scans have the same verdict.
  */
 export function ResultFrame({
   tint,
@@ -31,10 +29,6 @@ export function ResultFrame({
   frame?: boolean;
   restartKey?: string | number | undefined;
 }) {
-  const pulses = useRef({ key: restartKey, n: 0 });
-  if (pulses.current.key !== restartKey) {
-    pulses.current = { key: restartKey, n: pulses.current.n + 1 };
-  }
   const last = useRef<Exclude<Tint, 'none'>>('slate');
   if (tint !== 'none') last.current = tint;
   return (
@@ -43,18 +37,13 @@ export function ResultFrame({
       className="scan-layer scan-tint"
       data-tint={tint}
       data-windowed={windowed ? '' : undefined}
-      data-frame={frame ? '' : undefined}
+      data-frame={frame && windowed ? '' : undefined}
     >
       {KINDS.map((kind) => (
-        <div key={`${kind}-${pulses.current.n}`} className="scan-wash" data-kind={kind} />
+        <div key={`${kind}-${restartKey}`} className="scan-wash" data-kind={kind} />
       ))}
-      {frame ? (
-        <div
-          key={pulses.current.n}
-          className="scan-frame"
-          data-kind={last.current}
-          data-restart={pulses.current.n > 0 ? '' : undefined}
-        />
+      {frame && windowed ? (
+        <div key={restartKey} className="scan-frame" data-kind={last.current} />
       ) : null}
     </div>
   );

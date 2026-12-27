@@ -125,7 +125,7 @@ export function ScanShell({
   const frameOn = useResultFrameSetting();
   const layer = useRef<HTMLDivElement>(null);
   useScrollCue(layer);
-  // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
+  // Only handheld and tablet scanners sweep the camera. Other surfaces get a light wash.
   const phone = surface === 'phone';
   // From the console floor a scanner device shows the result in a side pane; desk, operator and duo keep their own layouts.
   const wide = useWideLayout() && phone && cardMode === 'result';

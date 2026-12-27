@@ -1,6 +1,6 @@
-/* The wide result pane. Widths mirror result/pane.ts: 400, then 440 from 1180. Layout only. */
+/* Keep a phone width for the reticle, sweep and input bar. Widths mirror pane.ts. */
 :root {
-  --pane-w: 400px;
+  --pane-w: min(400px, 100% - 320px);
 }
 @media (min-width: 1180px) {
   :root {
@@ -29,6 +29,7 @@
 }
 
 /* Wide: camera panel left, the pane right. The shell sets data-wide only for scanner devices. */
+.scan-shell[data-wide] > .scan-tint,
 .scan-shell[data-wide] > .scan-cam {
   inset-inline-end: var(--pane-w);
 }
@@ -67,14 +68,15 @@
 }
 .scan-shell[data-wide] .scan-capsule {
   inset-inline-end: var(--pane-w);
-  width: min(560px, calc(100% - var(--pane-w) - 24px));
+  width: min(560px, calc(100% - var(--pane-w) - 32px));
+}
+@media (max-width: 1023px) {
+  .scan-shell[data-wide] .scan-capsule {
+    inset-block-start: max(16px, env(safe-area-inset-top, 0px) + 6px);
+  }
 }
 .scan-shell[data-wide] > .scan-buddy-seat {
   inset-inline-end: var(--pane-w);
-}
-/* The wash's clear window follows the camera panel's centre, not the screen's. */
-.scan-shell[data-wide] .scan-tint[data-windowed] .scan-wash {
-  inset-inline-start: calc((100% - var(--pane-w)) / 2 - var(--reticle-size) / 2 - 12px);
 }
 
 /* The LiveCode cue sits in the card's top-right, in a row of its own above the verdict; it grows leftward. */
