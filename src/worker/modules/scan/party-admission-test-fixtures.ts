@@ -122,7 +122,7 @@ export async function partyFixture(fromConsole = false, lists = false) {
     { scopeId: event.id, sessionId, scannerId: entry.id, passId: ticket.id, maxGuests: 2 },
   ]);
   const preview = await previewAdmission(ctx, member.principal, selection);
-  const invite = async (slot: 1 | 2 = 1) => {
+  const prepareGuest = async (slot: 1 | 2 = 1, afterIssue?: (passId: string) => Promise<void>) => {
     const { member: guest, ticket: paid, user: holder } = await admitMember();
     const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
     const path = `${ORIGIN}/api/v1/scan-events/${event.id}/guest-tickets`;
@@ -151,6 +151,7 @@ export async function partyFixture(fromConsole = false, lists = false) {
     );
     if (!row) throw new Error('Missing Test guest ticket');
     const reservation = row.id;
+    await afterIssue?.(paid.id);
     const { scopeId, scannerId, sessionId, operationKey } = selection;
     const invitation = await inviteGuest(ctx, member.principal, {
       scopeId,
@@ -160,13 +161,6 @@ export async function partyFixture(fromConsole = false, lists = false) {
       passId: ticket.id,
       expectedUserId: user.id,
       slot,
-    });
-    expect(await guestTicketOptions(ctx, member.principal, invitation.code)).toEqual([]);
-    expect(await guestTicketOptions(ctx, guest.principal, invitation.code)).toMatchObject([
-      { passId: paid.id, scopeId, scannerId, sessionId, operationKey },
-    ]);
-    expect(await invitationStatus(ctx, member.principal, invitation.id)).toEqual({
-      status: 'waiting',
     });
     const guestSelection = {
       code: invitation.code,
@@ -178,6 +172,18 @@ export async function partyFixture(fromConsole = false, lists = false) {
       passId: paid.id,
       expectedUserId: holder.id,
     };
+    return { guest, paid, reservation, invitation, guestSelection };
+  };
+  const invite = async (slot: 1 | 2 = 1) => {
+    const { guest, paid, reservation, invitation, guestSelection } = await prepareGuest(slot);
+    const { scopeId, scannerId, sessionId, operationKey } = guestSelection;
+    expect(await guestTicketOptions(ctx, member.principal, invitation.code)).toEqual([]);
+    expect(await guestTicketOptions(ctx, guest.principal, invitation.code)).toMatchObject([
+      { passId: paid.id, scopeId, scannerId, sessionId, operationKey },
+    ]);
+    expect(await invitationStatus(ctx, member.principal, invitation.id)).toEqual({
+      status: 'waiting',
+    });
     const guestPreview = await previewAdmission(ctx, guest.principal, guestSelection);
     const guestApproval = await confirmAdmission(ctx, guest.principal, {
       selection: guestSelection,
@@ -219,6 +225,7 @@ export async function partyFixture(fromConsole = false, lists = false) {
     member,
     mixed,
     invite,
+    prepareGuest,
     selection,
     allowance,
     preview,

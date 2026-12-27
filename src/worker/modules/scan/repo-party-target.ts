@@ -4,6 +4,15 @@ import { rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
+import { eventMatchSql } from './repo-event-match.ts';
+import { walletSnapshotPredicateSql } from './repo-wallet-snapshot.ts';
+
+/** A party line must meet the same event filter and current Wallet validity as a solo entry. */
+export function partyEligibilitySql(event: 'e' | 'event', pass: 'p' | 'paid' | 'pass') {
+  return `EXISTS(SELECT 1 FROM scan_event_templates et WHERE et.event_id=${event}.id AND et.template_id=${pass}.template_id)
+    AND ${eventMatchSql(event, pass)}
+    AND ${walletSnapshotPredicateSql({ passAlias: pass, nowSql: '?' })}`;
+}
 
 export interface Target {
   orgId: string;
@@ -44,10 +53,10 @@ const targetScope = `FROM admission_scopes a
     AND s.revoked_at IS NULL AND s.expires_at>?
   JOIN scanning_devices sd ON sd.scanner_id=s.id
   JOIN scanning_sessions ss ON ss.id=sd.session_id AND ss.org_id=a.org_id AND ss.mode=a.mode AND ss.status='active'
-  JOIN scan_event_templates t ON t.event_id=e.id
-  JOIN passes p ON p.org_id=a.org_id AND p.mode=a.mode AND p.template_id=t.template_id
+  JOIN passes p ON p.org_id=a.org_id AND p.mode=a.mode
     AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.status='active' AND p.profile_required=0
     AND p.test_data_quarantined=0
+    AND ${partyEligibilitySql('e', 'p')}
   JOIN profile_relationships r ON r.org_id=p.org_id AND r.mode=p.mode AND r.pass_id=p.id
     AND r.owner_generation=p.owner_generation AND r.ended_at IS NULL
   JOIN subject_links link ON link.id=r.subject_link_id AND link.subject_id=r.subject_id AND link.ended_at IS NULL
@@ -64,14 +73,18 @@ const targetScope = `FROM admission_scopes a
     AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
     AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1`;
 
-const grantScope = targetScope
-  .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
-  .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
+// The grant compiler requires each joined tenant column to match the authority markers.
+export function partyGrantSql(sql: string) {
+  return sql.replace(/=\w+\.org_id/g, '={org}').replace(/=\w+\.mode/g, '={mode}');
+}
+
+const grantScope = partyGrantSql(targetScope)
   .replace("a.mode='test'", 'a.mode={mode}')
   .replace(/\ba\b/g, 'scopeRow');
 
 function targetParams(input: GuestInvite, now: number) {
   return [
+    now,
     now,
     now,
     now,

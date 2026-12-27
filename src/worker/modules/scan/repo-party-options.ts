@@ -3,7 +3,7 @@ import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
 import type { ScanActor } from './actor.ts';
-import { partyEventOnly } from './repo-party-target.ts';
+import { partyEligibilitySql, partyEventOnly } from './repo-party-target.ts';
 import { scanRead, scanReadAuthority } from './repo-read-authority.ts';
 
 export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
@@ -33,7 +33,6 @@ export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
     JOIN membership_admission_rules r ON r.sponsor_pass_id=p.id
     JOIN membership_allowances l ON l.rule_id=r.id AND l.from_ms<=? AND l.until_ms>?
     JOIN scan_events e ON e.id=r.scope_id AND e.archived_at IS NULL AND e.opens_at<=? AND e.closes_at>?
-    JOIN scan_event_templates et ON et.event_id=e.id AND et.template_id=p.template_id
     JOIN scanning_sessions ss ON ss.org_id=p.org_id AND ss.mode=p.mode AND ss.status='active'
       AND ${partyEventOnly('e')}
     JOIN scanning_devices d ON d.session_id=ss.id
@@ -43,8 +42,9 @@ export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
       AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
       AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1
       AND NOT EXISTS (SELECT 1 FROM admission_units u WHERE u.scope_id=e.id AND u.pass_id=p.id)
+      AND ${partyEligibilitySql('e', 'p')}
       AND ${auth.sql} ORDER BY e.opens_at,s.name,p.id LIMIT 30`,
-    [now, now, now, now, now, session.userId, ...auth.params],
+    [now, now, now, now, now, session.userId, now, ...auth.params],
   );
   return rows.map((row) => ({ ...row, operationKey: ctx.ids.ordered() }));
 }

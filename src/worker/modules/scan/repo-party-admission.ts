@@ -5,6 +5,7 @@ import { gt } from '../../platform/authority-expr.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
+import { partyEligibilitySql, partyGrantSql } from './repo-party-target.ts';
 
 export interface Approval {
   id: string;
@@ -67,6 +68,7 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
         AND sess.expires_at>? AND sess.idle_expires_at>?
       JOIN scan_events e ON e.id=approval.scope_id AND e.config_epoch=approval.event_generation
         AND e.archived_at IS NULL AND e.opens_at<=? AND e.closes_at>?
+        AND ${partyGrantSql(partyEligibilitySql('e', 'p'))}
       JOIN scanners s ON s.id=approval.scanner_id AND s.config_epoch=approval.scanner_generation
       JOIN scanning_sessions ss ON ss.id=approval.session_id AND ss.config_epoch=approval.session_generation
           AND ss.status='active'
@@ -80,7 +82,7 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
           WHERE t.scope_id=e.id AND t.pass_id=p.id AND t.state='held' AND (t.expires_at IS NULL OR t.expires_at>?)))
         AND EXISTS(SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id
           AND identity.provider='pocketid' AND identity.created_at<=sess.created_at))=?`,
-      [now, now, now, now, member.scopeId, JSON.stringify(ids), now, now, ids.length],
+      [now, now, now, now, now, member.scopeId, JSON.stringify(ids), now, now, ids.length],
     ),
     tenantSql(
       `(SELECT count(*) FROM admission_capacity cap WHERE cap.org_id={org} AND cap.mode={mode}

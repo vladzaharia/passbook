@@ -6,7 +6,12 @@ import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
-import { participantChecks, type Target } from './repo-party-target.ts';
+import {
+  participantChecks,
+  partyEligibilitySql,
+  partyGrantSql,
+  type Target,
+} from './repo-party-target.ts';
 
 export interface GuestProof {
   id: string;
@@ -197,6 +202,8 @@ export const currentGuest = `EXISTS(SELECT 1 FROM ticket_reservations ticket
     AND paid.owner_generation=guest.owner_generation AND paid.credential_generation=guest.credential_generation
     AND paid.lifecycle_generation=guest.lifecycle_generation AND paid.status='active' AND paid.deleted_at IS NULL
     AND paid.removed_at IS NULL AND paid.test_data_quarantined=0 AND paid.profile_required=0
+  JOIN scan_events event ON event.id=ticket.scope_id AND event.org_id=ticket.org_id AND event.mode=ticket.mode
+    AND ${partyEligibilitySql('event', 'paid')}
   JOIN profile_relationships rel ON rel.id=guest.relationship_id AND rel.pass_id=paid.id
     AND rel.relationship_generation=guest.relationship_generation AND rel.ended_at IS NULL
   WHERE ticket.org_id=guest.org_id AND ticket.mode=guest.mode AND ticket.scope_id=guest.scope_id AND ticket.pass_id=guest.pass_id
@@ -242,7 +249,7 @@ export function guestChecks(
     WHERE guest.org_id={org} AND guest.mode={mode} AND guest.scope_id=? AND guest.operation_key=?
       AND guest.scanner_id=? AND guest.session_id=? AND invite.pass_id=? AND invite.user_id=?
       AND guest.id IN (SELECT value FROM json_each(?)) AND guest.revoked_at IS NULL AND guest.consumed_by IS NULL
-      AND guest.expires_at>? AND ${currentGuest.replaceAll('=guest.org_id', '={org}').replaceAll('=guest.mode', '={mode}')})=?`,
+      AND guest.expires_at>? AND ${partyGrantSql(currentGuest)})=?`,
       [
         input.scopeId,
         input.operationKey,
@@ -251,6 +258,7 @@ export function guestChecks(
         input.passId,
         input.expectedUserId,
         JSON.stringify(guests.map((g) => g.id)),
+        now,
         now,
         now,
         guests.length,
@@ -268,7 +276,7 @@ export function guestStatus(db: D1Database, session: SessionAuth, id: string, no
     ${activeCondition} AND invite.id=? AND invite.user_id=? AND invite.session_id_hash=?
     AND (guest.id IS NULL OR (guest.revoked_at IS NULL AND guest.consumed_by IS NULL AND guest.expires_at>? AND ${currentGuest}))
     AND ${guard.sql}`,
-    [...times(now), id, session.userId, session.sessionId, now, now, ...guard.params],
+    [...times(now), id, session.userId, session.sessionId, now, now, now, ...guard.params],
   );
 }
 
@@ -294,7 +302,6 @@ export function guestOptions(db: D1Database, session: SessionAuth, tokenHash: st
     JOIN passes pass ON pass.id=ticket.pass_id AND pass.id<>member.id AND pass.org_id=invite.org_id AND pass.mode=invite.mode
       AND pass.status='active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL AND pass.profile_required=0
       AND pass.test_data_quarantined=0
-    JOIN scan_event_templates et ON et.event_id=invite.scope_id AND et.template_id=pass.template_id
     JOIN templates template ON template.id=pass.template_id
     JOIN profile_relationships guest ON guest.pass_id=pass.id AND guest.owner_generation=pass.owner_generation AND guest.ended_at IS NULL
     JOIN subject_links memberLink ON memberLink.id=guest.subject_link_id AND memberLink.ended_at IS NULL
@@ -304,6 +311,7 @@ export function guestOptions(db: D1Database, session: SessionAuth, tokenHash: st
     AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=pass.id AND x.ended_at IS NULL)=1
     AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.pass_id=pass.id AND existing.scope_id=event.id)
     AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers transfer WHERE transfer.pass_id=pass.id AND transfer.state='pending')
+    AND ${partyEligibilitySql('event', 'pass')}
     AND ${guard.sql} ORDER BY pass.id LIMIT 30`,
     [
       ...times(now).slice(0, -1),
@@ -312,6 +320,7 @@ export function guestOptions(db: D1Database, session: SessionAuth, tokenHash: st
       now,
       tokenHash,
       session.userId,
+      now,
       ...guard.params,
     ],
   );

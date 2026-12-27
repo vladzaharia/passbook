@@ -32,6 +32,7 @@ export async function consentedGuests(
       target.relationshipId,
       target.relationshipGeneration,
       now,
+      now,
       target.orgId,
       input.scopeId,
       input.scannerId,
