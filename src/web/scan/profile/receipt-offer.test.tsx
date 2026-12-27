@@ -7,8 +7,12 @@ vi.mock('../../ui/qr-tile.tsx', () => ({
 }));
 
 describe('the voluntary account link', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('uses only the account route and closes once on the original deadline', () => {
     const expiresAt = Date.now() + 15_000;

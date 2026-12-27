@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import '../../pass-card/barcode-loader.ts';
 import { Button } from '../../ui/button.tsx';
 import { QrTile } from '../../ui/qr-tile.tsx';
 import './receipt-offer.css';

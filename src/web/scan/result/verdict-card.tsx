@@ -17,6 +17,7 @@ import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
 import { LiveCodeCue } from './livecode-cue.tsx';
+import { ReceiptAction } from './receipt-action.tsx';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
 import { VerdictHead } from './verdict-head.tsx';
@@ -35,6 +36,7 @@ function VerdictCardBase({
   onGroup,
   eventNote,
   holdMs,
+  receiptExpiresAt = 0,
   onPass,
   clock,
   desk,
@@ -60,6 +62,7 @@ function VerdictCardBase({
   onGroup?: () => void;
   eventNote?: string | null;
   holdMs?: number | null;
+  receiptExpiresAt?: number;
   onPass?: (card: ScanCard | null, outcome: ScanOutcome) => void;
   /** The machine's clock, for "3 min ago". */
   clock?: number;
@@ -225,6 +228,14 @@ function VerdictCardBase({
             />
           ) : chip ? (
             <GroupChip outcome={o} onGroup={onGroup} />
+          ) : null}
+          {size === 'stage' &&
+          o.receiptOffer &&
+          o.scanId &&
+          o.kind === 'ok' &&
+          !o.replay &&
+          !o.local ? (
+            <ReceiptAction key={o.scanId} expiresAt={receiptExpiresAt} />
           ) : null}
           {o.reason === 'needs_approval' && desk && o.approvals && !glance ? (
             <DeskApproval desk={desk} action={o.action?.label} pin={pin} setPin={setPin} />
