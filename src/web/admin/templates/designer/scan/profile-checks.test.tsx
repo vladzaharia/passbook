@@ -9,6 +9,7 @@ import { initialState } from '../reducer.ts';
 import { ProfileChecks } from './profile-checks.tsx';
 
 const get = vi.fn().mockResolvedValue({
+  nextCursor: null,
   items: [
     {
       policyId: 'p',
@@ -68,9 +69,30 @@ it('adds an approved group as optional at addition and edits each setting', asyn
   await user.click(await screen.findByRole('option', { name: 'Arc: day pass eligibility · v1' }));
   const check = { policyId: 'p', policyVersion: 1, required: false, askAt: 'when_added' };
   expect(edit).toHaveBeenCalledWith({ op: 'profile-checks', checks: [check] });
+  const selected = await get.mock.results[0]?.value;
+  get.mockResolvedValueOnce({
+    items: [
+      {
+        ...selected.items[0],
+        policyId: 'd',
+        recipient: 'Desk',
+        allowedRequired: [true],
+        allowedAskAt: ['first_scan'],
+      },
+    ],
+    nextCursor: null,
+  });
+  await client.invalidateQueries({ queryKey: ['profile-policies'] });
+  await user.click(await screen.findByRole('combobox', { name: 'Add detail sharing' }));
+  await user.click(await screen.findByRole('option', { name: 'Desk: day pass eligibility · v1' }));
+  expect(edit).toHaveBeenLastCalledWith({
+    op: 'profile-checks',
+    checks: [{ policyId: 'd', policyVersion: 1, required: true, askAt: 'first_scan' }],
+  });
+  await client.invalidateQueries({ queryKey: ['profile-policies'] });
   doc.manifest.scan = { profileChecks: [check] };
   rerender(mount());
-  expect(screen.getByText(/Preview: Arc requests/)).toBeInTheDocument();
+  expect(await screen.findByText(/Preview: Arc requests/)).toBeInTheDocument();
   await user.click(screen.getByRole('radio', { name: 'Required' }));
   expect(edit).toHaveBeenLastCalledWith({
     op: 'profile-checks',

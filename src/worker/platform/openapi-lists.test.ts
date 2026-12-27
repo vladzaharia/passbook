@@ -43,6 +43,9 @@ const NOT_COLLECTIONS = new Set([
   // Found once the filter read named schemas: each is a capped list, not a collection to page.
   '/api/v1/passes/views',
   '/api/v1/me/tours',
+  // The current version plus up to five retained versions. No older values are available.
+  '/api/v1/me/profile/photos',
+  '/api/v1/me/profile/history',
   '/api/v1/practice',
   '/api/v1/webhook-endpoints/{id}/tests',
   // One row per endpoint of an event: capped by the endpoint limit.

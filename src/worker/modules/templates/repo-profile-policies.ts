@@ -6,11 +6,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { membershipCapability, tenantPrincipal } from '../passes/repo-authority.ts';
 
-export async function listProfilePolicies(db: D1Database, orgId: string): Promise<string[]> {
+export async function listProfilePolicies(
+  db: D1Database,
+  orgId: string,
+  afterId: string,
+  afterVersion: number,
+  limit: number,
+): Promise<string[]> {
   const rows = await all<{ terms_json: string }>(
     db,
-    `SELECT terms_json FROM profile_sharing_policies WHERE org_id = ? AND mode = 'test' AND retired_at IS NULL ORDER BY policy_id, version`,
-    [orgId],
+    `SELECT terms_json FROM profile_sharing_policies WHERE org_id = ? AND mode = 'test' AND retired_at IS NULL AND (policy_id,version)>(?,?) ORDER BY policy_id, version LIMIT ?`,
+    [orgId, afterId, afterVersion, limit],
   );
   return rows.map((row) => row.terms_json);
 }

@@ -1,33 +1,32 @@
-import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
-import { type PassCheck, ProfileSharingPolicySchema } from '@/shared/contracts/profile-sharing.ts';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { ProfilePolicyPageSchema } from '@/shared/contracts/profile-policy-page.ts';
+import type { PassCheck } from '@/shared/contracts/profile-sharing.ts';
 import { profileChecks } from '@/shared/designer-ops/apply-profile-checks.ts';
 import { Button, SegmentedControl } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
 import { useDesignerHost, useHostKey } from '../host.tsx';
 
-const List = z.strictObject({ items: z.array(ProfileSharingPolicySchema) });
-
 export function ProfileChecks() {
   const { doc, edit, readOnly } = useDesigner();
   const { orgId, mode, api, kind } = useDesignerHost();
   const key = useHostKey();
-  const policies = useQuery({
+  const policies = useInfiniteQuery({
     queryKey: ['profile-policies', orgId, ...key],
-    queryFn: ({ signal }) =>
-      api.get('/api/v1/templates/profile-policies', List, { query: { orgId }, signal }),
+    initialPageParam: null as string | null,
+    queryFn: ({ signal, pageParam }) =>
+      api.get('/api/v1/templates/profile-policies', ProfilePolicyPageSchema, {
+        query: { orgId, ...(pageParam ? { cursor: pageParam } : {}) },
+        signal,
+      }),
+    getNextPageParam: (page) => page.nextCursor,
     enabled: kind === 'admin' && mode === 'test' && Boolean(orgId),
     retry: false,
   });
   const checks = profileChecks(doc.manifest);
   if (kind !== 'admin' || mode !== 'test') return null;
-  const choices = (policies.data?.items ?? []).filter(
-    (p) =>
-      !checks?.some((c) => c.policyId === p.policyId) &&
-      p.allowedRequired.some((r) => !r) &&
-      p.allowedAskAt.includes('when_added'),
-  );
+  const loaded = policies.data?.pages.flatMap((page) => page.items) ?? [];
+  const choices = loaded.filter((p) => !checks?.some((c) => c.policyId === p.policyId));
   const write = (next: PassCheck[]) => edit({ op: 'profile-checks', checks: next });
   return (
     <section className="grid gap-3" aria-label="Detail sharing">
@@ -36,7 +35,7 @@ export function ProfileChecks() {
         <p>Invalid detail sharing settings.</p>
       ) : (
         checks.map((check, index) => {
-          const policy = policies.data?.items.find(
+          const policy = loaded.find(
             (p) => p.policyId === check.policyId && p.version === check.policyVersion,
           );
           const patch = (value: Partial<PassCheck>) =>
@@ -156,7 +155,7 @@ export function ProfileChecks() {
           );
         })
       )}
-      {checks && !readOnly && choices.length > 0 && (
+      {checks && checks.length < 16 && !readOnly && choices.length > 0 && (
         <PickEdit
           label="Add detail sharing"
           value=""
@@ -175,13 +174,22 @@ export function ProfileChecks() {
                 {
                   policyId: policy.policyId,
                   policyVersion: policy.version,
-                  required: false,
-                  askAt: 'when_added',
+                  required: !policy.allowedRequired.some((r) => !r),
+                  askAt: policy.allowedAskAt.includes('when_added') ? 'when_added' : 'first_scan',
                 },
               ]);
           }}
         />
       )}
+      {policies.hasNextPage ? (
+        <Button
+          variant="outline"
+          loading={policies.isFetchingNextPage}
+          onClick={() => void policies.fetchNextPage()}
+        >
+          More policies
+        </Button>
+      ) : null}
     </section>
   );
 }

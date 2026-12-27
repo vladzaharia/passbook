@@ -106,6 +106,18 @@ it('authorizes only a Test reviewer in the same organization and preserves versi
     409,
   );
   expect((await call(org.id, 'test', { ...policy, version: 2 })).status).toBe(201);
+  const read = (cursor = '') =>
+    app.request(
+      `${ORIGIN}/api/v1/templates/profile-policies?orgId=${org.id}&limit=1&cursor=${encodeURIComponent(cursor)}`,
+      { headers: { ...session.headers, 'x-passbook-mode': 'test' } },
+      env,
+    );
+  expect(await (await read()).json()).toMatchObject({ items: [{ version: 1 }], nextCursor: '1:p' });
+  expect(await (await read('1:p')).json()).toMatchObject({
+    items: [{ version: 2 }],
+    nextCursor: null,
+  });
+  expect((await read('malformed')).status).toBe(422);
   const audit = await first<{ n: number }>(
     env.DB,
     "SELECT count(*) AS n FROM audit_log WHERE action = 'template.profile_policy_approve' AND org_id = ?",

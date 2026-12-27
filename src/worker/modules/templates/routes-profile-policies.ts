@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { IdSchema } from '../../../shared/contracts/common.ts';
+import {
+  ProfilePolicyPageSchema,
+  ProfilePolicyQuerySchema,
+} from '../../../shared/contracts/profile-policy-page.ts';
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -7,7 +11,6 @@ import { authOf } from '../passes/http.ts';
 import { approveProfilePolicy, profilePolicies } from './profile-policies.ts';
 
 const Query = z.strictObject({ orgId: IdSchema });
-const List = z.strictObject({ items: z.array(ProfileSharingPolicySchema) });
 export function registerProfilePolicies(router: ReturnType<typeof createRouter>): void {
   register(
     router,
@@ -17,13 +20,10 @@ export function registerProfilePolicies(router: ReturnType<typeof createRouter>)
       auth: { human: true, requestMode: true },
       path: '/profile-policies',
       summary: 'List approved Test detail sharing policies',
-      query: Query,
-      response: List,
+      query: ProfilePolicyQuerySchema,
+      response: ProfilePolicyPageSchema,
     },
-    async (c) =>
-      c.json({
-        items: await profilePolicies(serviceContext(c), authOf(c), c.req.valid('query').orgId),
-      }),
+    async (c) => c.json(await profilePolicies(serviceContext(c), authOf(c), c.req.valid('query'))),
   );
   register(
     router,

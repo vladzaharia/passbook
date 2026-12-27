@@ -305,6 +305,7 @@ export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
   'connection_conflicts',
   'connection_ops',
+  'people',
   'request_log',
   'scan_help_requests',
   'scan_kiosk_status',
