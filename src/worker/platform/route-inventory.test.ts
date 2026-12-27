@@ -229,6 +229,7 @@ const SCANNER = [
   'POST /api/v1/scan/profile-desk/receipt',
   'POST /api/v1/scan/profile-desk/reset-cancel',
   'POST /api/v1/scan/profile-desk/reset-outcome',
+  'POST /api/v1/scan/profile-desk/reset-target',
   'POST /api/v1/scan/profile-desk/reset-view',
   'POST /api/v1/scan/profile-desk/resolve',
   'POST /api/v1/scan/unit-allocations',
