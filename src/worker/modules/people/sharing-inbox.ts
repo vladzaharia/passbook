@@ -1,6 +1,7 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { promptOrganizations } from './profile-rollout.ts';
 import { sharingRows } from './repo-sharing-inbox.ts';
 
 export async function profileSharingInbox(
@@ -8,7 +9,8 @@ export async function profileSharingInbox(
   session: SessionAuth,
   query: { cursor?: string | undefined; passId?: string | undefined; limit: number },
 ) {
-  const rows = await sharingRows(ctx.env.DB, session, ctx.clock.now(), query);
+  const prompts = promptOrganizations(ctx);
+  const rows = await sharingRows(ctx.env.DB, session, ctx.clock.now(), query, prompts);
   const items = rows.slice(0, query.limit).map(({ termsJson, required, ...row }) => ({
     ...row,
     required: !!required,

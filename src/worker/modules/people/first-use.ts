@@ -3,6 +3,7 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileNoticeDigest } from './decision.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
+import { profileEnabled, recordProfileEvent } from './profile-rollout.ts';
 import { captureReceipt, type Receipt, receipts } from './repo-first-use.ts';
 
 async function currentReceipt(ctx: ServiceContext, row: Receipt) {
@@ -41,12 +42,23 @@ async function currentReceipt(ctx: ServiceContext, row: Receipt) {
 }
 
 export async function firstUse(ctx: ServiceContext, orgId: string, passId: string) {
+  if (!profileEnabled(ctx, 'delivery', 'test', { orgId })) return;
   for (const row of await receipts(ctx, orgId, passId)) {
     try {
-      if (await currentReceipt(ctx, row)) await captureReceipt(ctx, row);
+      if (
+        (await currentReceipt(ctx, row)) &&
+        profileEnabled(ctx, 'delivery', row.mode, { orgId, sessionId: row.sessionId ?? '' })
+      ) {
+        await captureReceipt(ctx, row);
+        recordProfileEvent(ctx, 'delivery', 'propagated', ctx.clock.now() - row.approvedAt);
+      }
     } catch (error) {
       // A revoked grant, superseded field or winning duplicate cannot release any value.
-      if (!(error instanceof ConflictError || error instanceof NotFoundError)) throw error;
+      if (!(error instanceof ConflictError || error instanceof NotFoundError)) {
+        recordProfileEvent(ctx, 'delivery', 'error');
+        throw error;
+      }
+      recordProfileEvent(ctx, 'delivery', 'conflict');
       ctx.log.info('profile.first_use_closed', { orgId, code: error.code });
     }
   }

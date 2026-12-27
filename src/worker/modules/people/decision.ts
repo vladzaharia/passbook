@@ -6,6 +6,7 @@ import { assertKeyNotReserved } from '../../platform/idempotency.ts';
 import { sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
+import { profileEnabled } from './profile-rollout.ts';
 import { type DecisionRequest, decisionReceipt, decisionRequest } from './repo-decision-read.ts';
 import { familyCheck, writeDecision } from './repo-decision-write.ts';
 
@@ -58,6 +59,11 @@ export async function profileDecisionNotice(
 ) {
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, false);
   if (!row) throw new NotFoundError();
+  if (
+    (row.state === 'upcoming' || row.state === 'pending') &&
+    !profileEnabled(ctx, 'prompts', row.mode, { orgId: row.orgId })
+  )
+    throw new NotFoundError();
   const n = await notice(ctx, row);
   const check = await familyCheck(ctx.env.DB, row, n.policy);
   return {
@@ -119,6 +125,11 @@ export async function decideProfileRequest(
     return { decisionId: receipt.id, requestId: row.id, state, revision: receipt.revision };
   }
   if (
+    input.operation === 'accept' &&
+    !profileEnabled(ctx, 'prompts', row.mode, { orgId: row.orgId })
+  )
+    throw unavailable();
+  if (
     input.expectedRevision !== row.revision ||
     ['used', 'expired'].includes(row.state) ||
     (input.operation === 'withdraw' && row.state !== 'approved') ||
@@ -174,7 +185,8 @@ export async function decideProfileRequest(
       input.operation === 'accept' &&
       n.policy.purpose === 'visit_receipt' &&
       row.askAt === 'first_scan' &&
-      !row.required
+      !row.required &&
+      profileEnabled(ctx, 'delivery', row.mode, { orgId: row.orgId })
     )
       ctx.waitUntil(
         ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: row.orgId, passId: row.passId }),

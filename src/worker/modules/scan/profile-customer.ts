@@ -8,6 +8,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkStep } from '../people/check.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import type { ScanActor } from './actor.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 import { reviewOf } from './repo-profile-checks.ts';
@@ -25,6 +26,8 @@ export async function customerReview(
   command: CustomerReviewCommand,
 ): Promise<CustomerReviewResult> {
   requireProfileScanner(actor);
+  if (command.operation === 'handoff' && !profileEnabledForScanner(ctx, 'prompts', actor))
+    throw changed();
   const epochs = scanEpochsOf(actor);
   if (
     actor.mode !== 'test' ||

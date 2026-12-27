@@ -9,6 +9,7 @@ import { AppError, ConflictError, ForbiddenError } from '../../platform/errors.t
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileNoticeDigest } from '../people/decision.ts';
 import { prepareProfileOutputs } from '../people/profile-outputs.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { staffOutputs } from '../people/release.ts';
 import type { DecisionRequest } from '../people/repo-decision-read.ts';
 import type { ScanActor } from './actor.ts';
@@ -40,6 +41,7 @@ function qualified(actor: ScanActor) {
   return { device, staff };
 }
 export async function prepareResetReview(ctx: ServiceContext, actor: ScanActor, id: string) {
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw changed();
   const { device, staff } = qualified(actor);
   const now = ctx.clock.now();
   const reset = await resetReview(ctx.env.DB, actor, id);

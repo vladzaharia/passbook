@@ -12,6 +12,7 @@ import { reviewOf } from '../scan/repo-profile-checks.ts';
 import { findCandidates } from '../scan/resolve-candidates.ts';
 import { evaluate } from '../scan/resolve-evaluate.ts';
 import { requireDeskActor } from './desk-challenge.ts';
+import { profileEnabledForScanner } from './profile-rollout.ts';
 import { deskPermission } from './repo-desk-challenge.ts';
 import { deskProofForDevice, existingDeskCase } from './repo-desk-open.ts';
 import { priorDeskResolution, resolveCaseOf, resolveDeskWrite } from './repo-desk-resolve.ts';
@@ -20,6 +21,8 @@ const missing = () =>
   new NotFoundError('This desk case is unavailable.', 'PROFILE_DESK_UNAVAILABLE');
 export async function resolveDeskCase(ctx: ServiceContext, actor: ScanActor, input: DeskResolve) {
   requireDeskActor(actor);
+  if (input.choice.action === 'reset' && !profileEnabledForScanner(ctx, 'prompts', actor))
+    throw missing();
   const now = ctx.clock.now();
   const permission = await deskPermission(ctx.env.DB, actor);
   if (

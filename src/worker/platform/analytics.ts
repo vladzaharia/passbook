@@ -4,6 +4,7 @@ import { createLogger, type Logger } from './log.ts';
 const fallbackLog = createLogger({ component: 'analytics' });
 
 export type EventName =
+  | 'profile.rollout'
   | 'pass.issued'
   | 'pass.updated'
   | 'pass.downloaded'

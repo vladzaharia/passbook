@@ -2,6 +2,7 @@ import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts'
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import { notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { scanAccessOf, waiveOf } from './access.ts';
 import { commitConditions, lostReason } from './act-check-in-facts.ts';
 import { checkInFinalizer, planCheckInDisplay } from './act-check-in-finalize.ts';
@@ -288,7 +289,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   if (
     found.liveCandidate?.profileFirstUse &&
     occupancy?.direction !== 'out' &&
-    actor.mode === 'test'
+    profileEnabledForScanner(ctx, 'delivery', actor)
   )
     ctx.waitUntil(
       ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: actor.orgId, passId: found.pass.id }),

@@ -7,6 +7,7 @@ import { sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileNoticeDigest } from './decision.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
+import { profileEnabled } from './profile-rollout.ts';
 import { decisionRequest } from './repo-decision-read.ts';
 import { familyCheck } from './repo-decision-write.ts';
 import { outputSubject } from './repo-outputs.ts';
@@ -17,7 +18,7 @@ const missing = () => new NotFoundError('This reset is unavailable.', 'PROFILE_R
 const assurance = { self: 0, endpoint: 1, verified: 2 } as const;
 export async function previewReset(ctx: ServiceContext, session: SessionAuth, requestId: string) {
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, false);
-  if (!row) throw missing();
+  if (!row || !profileEnabled(ctx, 'prompts', row.mode, { orgId: row.orgId })) throw missing();
   const invite = await activeReset(ctx.env.DB, row, ctx.clock.now());
   if (!invite) throw missing();
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
@@ -64,7 +65,7 @@ export async function approveReset(
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   assertKeyNotReserved(key);
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, true);
-  if (!row) throw missing();
+  if (!row || !profileEnabled(ctx, 'prompts', row.mode, { orgId: row.orgId })) throw missing();
   const keyHash = await sha256Base64Url(JSON.stringify(['profile-reset-key', session.userId, key]));
   const bodyDigest = await sha256Base64Url(
     JSON.stringify([

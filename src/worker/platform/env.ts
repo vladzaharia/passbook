@@ -6,6 +6,13 @@ export interface AppEnv
     Env,
     'APNS' | 'BREAKGLASS_TOKEN_SHA256' | 'JOBS' | 'JOBS_DLQ' | 'WEBHOOK_JOBS' | 'OIDC_CLIENT_SECRET'
   > {
+  /** Test-only rollout switches. Set each surface to exactly "1" to allow it. Unset and Live are closed. */
+  PROFILE_PROMPTS_ENABLED?: string;
+  PROFILE_VIEWS_ENABLED?: string;
+  PROFILE_DELIVERY_ENABLED?: string;
+  /** Optional comma-separated pilot IDs. An empty or malformed list authorizes no scope. */
+  PROFILE_TEST_ORG_IDS?: string;
+  PROFILE_TEST_SESSION_IDS?: string;
   /** Private Test issuer service. Provisioned only in the isolated verifier environment. */
   CARRIER_VERIFIER?: {
     claim?(input: {

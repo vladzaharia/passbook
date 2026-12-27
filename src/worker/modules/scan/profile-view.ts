@@ -3,6 +3,7 @@ import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sh
 import type { StaffProfileView, ViewProfile } from '../../../shared/contracts/scan-profile-view.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileEnabledForScanner, recordProfileEvent } from '../people/profile-rollout.ts';
 import { staffOutputs } from '../people/release.ts';
 import type { ScanActor } from './actor.ts';
 import { mayIdentify } from './identify-scope.ts';
@@ -29,6 +30,7 @@ export async function viewProfile(
   input: ViewProfile,
 ): Promise<StaffProfileView> {
   const device = requireProfileScanner(actor);
+  if (!profileEnabledForScanner(ctx, 'views', actor)) return desk;
   const staff = scanEpochsOf(actor)?.staff;
   if (
     actor.mode !== 'test' ||
@@ -156,6 +158,11 @@ export async function viewProfile(
   try {
     await grantView(ctx, actor, row, decision, receipt, existing ? 'refresh' : policy.use);
   } catch (error) {
+    recordProfileEvent(
+      ctx,
+      'views',
+      error instanceof AppError && error.status === 409 ? 'conflict' : 'error',
+    );
     // Only the original, authorized opener receives values. A concurrent retry gets status.
     if (error instanceof AppError && error.status === 409 && input.operation === 'open') {
       const winner = await viewerReceipt(ctx.env.DB, actor, attemptId);
@@ -163,7 +170,9 @@ export async function viewProfile(
     }
     throw error;
   }
-  if (ctx.clock.now() >= receipt.expiresAt) return desk;
+  if (ctx.clock.now() >= receipt.expiresAt || !profileEnabledForScanner(ctx, 'views', actor))
+    return desk;
+  recordProfileEvent(ctx, 'views', 'propagated', ctx.clock.now() - row.approvedAt);
   return {
     step: 'display',
     receiptId: receipt.viewId,

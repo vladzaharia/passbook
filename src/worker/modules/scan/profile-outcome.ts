@@ -1,6 +1,7 @@
 import type { ProfileOutcome } from '../../../shared/contracts/scan-profile-checks.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalChecks } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
@@ -36,6 +37,8 @@ export async function recordProfileOutcome(
   attemptId: string,
   input: ProfileOutcome,
 ) {
+  if (input.outcome === 'matched' && !profileEnabledForScanner(ctx, 'views', actor))
+    throw changed();
   const receipt = await prepareViewerReceipt(ctx, actor, attemptId, input.receiptId);
   if (receipt.outcome !== null) {
     if (receipt.outcomeKey !== input.idempotencyKey || receipt.outcome !== input.outcome)

@@ -6,6 +6,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkStep } from '../people/check.ts';
+import { profileEnabledForScanner, recordProfileEvent } from '../people/profile-rollout.ts';
 import { requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { narrowForCandidates } from './admits.ts';
@@ -56,6 +57,7 @@ export async function profilePreflight(
   const found = evaluation.found;
   if (!found.liveCandidate) return { step: 'desk' };
   if (!found.liveCandidate.profileRequired) return { step: proof ? 'desk' : 'none' };
+  if (!profileEnabledForScanner(ctx, 'views', actor)) return { step: 'desk' };
   // Selecting a record is enough for a desk referral, never evidence of a visit.
   if (!proof && 'passId' in input) return { step: 'desk' };
   const action =
@@ -73,6 +75,8 @@ export async function profilePreflight(
     row.ownerGeneration !== found.pass.ownerGeneration ||
     row.credentialGeneration !== found.pass.credentialGeneration
   )
+    return { step: 'desk' };
+  if (row.state !== 'approved' && !profileEnabledForScanner(ctx, 'prompts', actor))
     return { step: 'desk' };
   const now = ctx.clock.now();
   if (await customerHold(ctx.env.DB, actor, row.requestId, now)) return { step: 'desk' };
@@ -113,7 +117,11 @@ export async function profilePreflight(
   try {
     await reserveReview(ctx, actor, found, row, attempt, reserved?.checks(now) ?? []);
   } catch (error) {
-    if (classifyD1Error(error)?.kind === 'unique') throw invalid();
+    if (classifyD1Error(error)?.kind === 'unique') {
+      recordProfileEvent(ctx, 'prompts', 'conflict');
+      throw invalid();
+    }
+    recordProfileEvent(ctx, 'prompts', 'error');
     throw error;
   }
   return result;

@@ -17,6 +17,7 @@ export function sharingRows(
   session: SessionAuth,
   now: number,
   query: { cursor?: string | undefined; passId?: string | undefined; limit: number },
+  prompts: string[] | null,
 ) {
   const guard = personalSessionGuard(session, now, false);
   return all<SharingRow>(
@@ -36,11 +37,13 @@ export function sharingRows(
     JOIN test_people p ON p.org_id=l.org_id AND p.mode=l.mode AND p.id=l.test_person_id
       AND p.user_id=? AND p.status='active'
     JOIN pass_profile_policies t ON t.org_id=q.org_id AND t.mode=q.mode AND t.pass_id=q.pass_id AND t.id=q.pass_policy_id
-    WHERE q.mode='test' AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=pass.id AND x.state='pending')
+    WHERE q.mode='test' AND (q.state NOT IN ('upcoming','pending') OR ? IS NULL
+        OR q.org_id IN (SELECT value FROM json_each(?))) AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=pass.id AND x.state='pending')
       ${query.passId ? 'AND q.pass_id=?' : ''} ${query.cursor ? 'AND q.id>?' : ''} AND ${guard.sql}
     ORDER BY q.id LIMIT ?`,
     [
       session.userId,
+      ...(prompts === null ? [null, null] : [1, JSON.stringify(prompts)]),
       ...(query.passId ? [query.passId] : []),
       ...(query.cursor ? [query.cursor] : []),
       ...guard.params,

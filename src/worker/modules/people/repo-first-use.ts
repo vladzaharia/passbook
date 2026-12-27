@@ -6,6 +6,7 @@ import type { DecisionRequest } from './repo-decision-read.ts';
 
 export interface Receipt extends DecisionRequest {
   scanId: string;
+  sessionId: string | null;
   decisionId: string;
   checkRevision: number;
   fieldVersion: string;
@@ -56,7 +57,7 @@ export function receipts(ctx: ServiceContext, orgId: string, passId: string) {
     pin.id AS passPolicyId,pin.terms_json AS termsJson,pin.ask_at AS askAt,pin.required,
     req.state,req.revision,r.id AS relationshipId,r.relationship_generation AS relationshipGeneration,
     p.owner_generation AS ownerGeneration,r.subject_id AS subjectId,link.id AS linkId,person.id AS profileId,
-    epoch.epoch AS policyEpoch,scan.id AS scanId,d.id AS decisionId,d.notice_digest AS noticeDigest,
+    epoch.epoch AS policyEpoch,scan.id AS scanId,scan.session_id AS sessionId,d.id AS decisionId,d.notice_digest AS noticeDigest,
     family.revision AS checkRevision,field.field_version AS fieldVersion,d.created_at AS approvedAt,
     mark.committed_at AS committedAt ${current} LIMIT 16`,
     [orgId, passId, ctx.clock.now()],

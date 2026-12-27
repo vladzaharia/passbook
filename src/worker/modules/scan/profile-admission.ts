@@ -4,6 +4,7 @@ import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { cardReview } from '../people/card-outcome.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalChecks, declined } from './profile-approval.ts';
@@ -27,6 +28,7 @@ export async function authorizeProfileAdmission(
   req: ActRequest,
 ) {
   if (!req.continuation) return;
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw declined();
   requireProfileScanner(actor);
   if (
     actor.mode !== 'test' ||
