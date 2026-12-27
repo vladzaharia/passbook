@@ -8,11 +8,12 @@ import {
 import {
   type ProfileSharingItem,
   ProfileSharingListSchema,
+  ProfileSharingReviewSchema,
 } from '@/shared/contracts/profile-sharing-inbox.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../../lib/api.ts';
 import { sessionQuery } from '../../lib/session.ts';
 
-type Notice = typeof ProfileDecisionNoticeSchema._output;
+type Notice = typeof ProfileSharingReviewSchema._output;
 type View =
   | { state: 'loading' }
   | { state: 'failed'; error: unknown }
@@ -42,7 +43,11 @@ export function useProfileSharing(userId: string, passId?: string) {
       pending.current?.abort();
       const run = new AbortController();
       pending.current = run;
-      if (!cursor) setView({ state: 'loading' });
+      if (!cursor) {
+        setBusy(false);
+        setNotice(null);
+        setView({ state: 'loading' });
+      }
       try {
         const page = await api.get(path, ProfileSharingListSchema, {
           query: { ...(passId ? { passId } : {}), ...(cursor ? { cursor } : {}) },
@@ -79,25 +84,39 @@ export function useProfileSharing(userId: string, passId?: string) {
     setNotice(null);
     setBusy(true);
     try {
-      const value = await api.get(
-        `${path}/${encodeURIComponent(id)}`,
-        ProfileDecisionNoticeSchema,
-        {
-          headers: { 'x-passbook-account': userId },
-          signal: run.signal,
-          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
-        },
-      );
+      const value = await api.get(`${path}/${encodeURIComponent(id)}`, ProfileSharingReviewSchema, {
+        headers: { 'x-passbook-account': userId },
+        signal: run.signal,
+        timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+      });
       if (!run.signal.aborted && current()) {
         retry.current = null;
+        const selected =
+          view.state === 'ready' ? view.items.find((item) => item.requestId === id) : undefined;
+        if (
+          value.requestId !== id ||
+          ('delegation' in value
+            ? selected?.delegation !== 'preview' || value.passId !== selected.passId
+            : selected?.delegation)
+        )
+          throw new Error('Different sharing request');
         setNotice(value);
       }
+    } catch (error) {
+      if (
+        !run.signal.aborted &&
+        current() &&
+        view.state === 'ready' &&
+        view.items.some((item) => item.requestId === id && item.delegation)
+      )
+        await refresh();
+      throw error;
     } finally {
       if (!run.signal.aborted && current()) setBusy(false);
     }
   }
   async function decide(operation: ProfileDecisionInput['operation']) {
-    if (!notice || !current()) return;
+    if (!notice || 'delegation' in notice || !current()) return;
     const body = {
       operation,
       expectedRevision: notice.revision,
@@ -126,7 +145,7 @@ export function useProfileSharing(userId: string, passId?: string) {
     }
   }
   async function updateSample() {
-    if (!notice?.sample || !current()) return;
+    if (!notice || 'delegation' in notice || !notice.sample || !current()) return;
     pending.current?.abort();
     const run = new AbortController();
     pending.current = run;

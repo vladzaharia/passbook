@@ -1,6 +1,7 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileDecisionNotice } from './decision.ts';
 import { promptOrganizations } from './profile-rollout.ts';
 import { sharingRows } from './repo-sharing-inbox.ts';
 
@@ -11,13 +12,39 @@ export async function profileSharingInbox(
 ) {
   const prompts = promptOrganizations(ctx);
   const rows = await sharingRows(ctx.env.DB, session, ctx.clock.now(), query, prompts);
-  const items = rows.slice(0, query.limit).map(({ termsJson, required, ...row }) => ({
-    ...row,
-    required: !!required,
-    policy: ProfileSharingPolicySchema.parse(JSON.parse(termsJson)),
-  }));
+  const items = rows.slice(0, query.limit).map(sharingItem);
   return {
     items,
     nextCursor: rows.length > query.limit ? (items.at(-1)?.requestId ?? null) : null,
   };
+}
+
+function sharingItem({
+  termsJson,
+  required,
+  delegation,
+  ...row
+}: Awaited<ReturnType<typeof sharingRows>>[number]) {
+  return {
+    ...row,
+    ...(delegation ? { delegation } : {}),
+    required: !!required,
+    policy: ProfileSharingPolicySchema.parse(JSON.parse(termsJson)),
+  };
+}
+
+export async function reviewSharingRequest(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  requestId: string,
+) {
+  const [row] = await sharingRows(
+    ctx.env.DB,
+    session,
+    ctx.clock.now(),
+    { previewId: requestId, limit: 1 },
+    promptOrganizations(ctx),
+  );
+  if (row?.delegation === 'preview') return { ...sharingItem(row), delegation: 'preview' as const };
+  return profileDecisionNotice(ctx, session, requestId);
 }

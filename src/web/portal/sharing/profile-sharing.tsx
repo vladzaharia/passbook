@@ -48,6 +48,7 @@ export function Sharing({
     return passId ? null : <SkeletonRows label="Loading sharing" rows={2} />;
   if (view.state === 'failed')
     return <QueryFailed subject="Sharing" error={view.error} onRetry={() => refresh()} compact />;
+  const decision = notice && !('delegation' in notice) ? notice : null;
   const reviewed = notice
     ? view.items.find((item) => item.requestId === notice.requestId)
     : undefined;
@@ -137,15 +138,19 @@ export function Sharing({
               </>
             }
             trailing={
-              <Button
-                size="sm"
-                variant="outline"
-                className="min-w-20"
-                disabled={busy}
-                onClick={() => void open(item.requestId)}
-              >
-                {opening === item.requestId ? 'Loading' : 'Review'}
-              </Button>
+              item.delegation === 'list' ? (
+                <span className="text-sm text-fg-muted">Read only</span>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="min-w-20"
+                  disabled={busy}
+                  onClick={() => void open(item.requestId)}
+                >
+                  {opening === item.requestId ? 'Loading' : 'Review'}
+                </Button>
+              )
             }
           />
         ))}
@@ -162,73 +167,91 @@ export function Sharing({
       {notice ? (
         <section aria-label="Sharing details" className="mt-4 border-t border-border pt-4">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-semibold">{notice.policy.recipient}</h3>
+            <h3 className="font-semibold">
+              {notice.policy.recipient}
+              {decision ? '' : ' · Read only'}
+            </h3>
             <Button size="sm" variant="ghost" onClick={close}>
               Close
             </Button>
           </div>
           <SharingTerms notice={notice} reviewed={reviewed} />
-          {notice.sample && !notice.deskRequired ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span role="status">
-                Test profile · Version {notice.sample.revision}
-                {
-                  {
-                    inactive: '',
-                    current: ' · Up to date',
-                    pending: ' · Updating',
-                    closed: ' · Review needed',
-                  }[notice.sample.projection]
-                }
-              </span>
-              {['pending', 'approved', 'upcoming'].includes(notice.state) ? (
-                <Button size="sm" variant="outline" onClick={changeSample} disabled={busy}>
-                  Change Test profile
-                </Button>
+          {decision ? (
+            <>
+              {decision.sample && !decision.deskRequired ? (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span role="status">
+                    Test profile · Version {decision.sample.revision}
+                    {
+                      {
+                        inactive: '',
+                        current: ' · Up to date',
+                        pending: ' · Updating',
+                        closed: ' · Review needed',
+                      }[decision.sample.projection]
+                    }
+                  </span>
+                  {['pending', 'approved', 'upcoming'].includes(decision.state) ? (
+                    <Button size="sm" variant="outline" onClick={changeSample} disabled={busy}>
+                      Change Test profile
+                    </Button>
+                  ) : null}
+                </div>
               ) : null}
-            </div>
+              {decision.deskRequired ? (
+                <DeskHandoff
+                  key={decision.requestId}
+                  requestId={decision.requestId}
+                  userId={userId}
+                  current={current}
+                  noticeDigest={decision.noticeDigest}
+                  initialLocator={deskLocator}
+                  onUsed={onDeskUsed}
+                />
+              ) : null}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {!decision.deskRequired &&
+                ['upcoming', 'pending', 'declined', 'withdrawn'].includes(decision.state) ? (
+                  <Button
+                    size="sm"
+                    disabled={
+                      busy ||
+                      decision.fields.some(
+                        (f) =>
+                          !f.available ||
+                          !f.assurance ||
+                          assuranceRank[f.assurance] < assuranceRank[decision.policy.assurance],
+                      )
+                    }
+                    onClick={() => act('accept')}
+                  >
+                    Allow
+                  </Button>
+                ) : null}
+                {!decision.deskRequired &&
+                ['upcoming', 'pending', 'withdrawn'].includes(decision.state) ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => act('decline')}
+                  >
+                    Decline
+                  </Button>
+                ) : null}
+                {decision.state === 'approved' ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => act('withdraw')}
+                  >
+                    Withdraw
+                  </Button>
+                ) : null}
+              </div>
+            </>
           ) : null}
-          {notice.deskRequired ? (
-            <DeskHandoff
-              key={notice.requestId}
-              requestId={notice.requestId}
-              userId={userId}
-              current={current}
-              noticeDigest={notice.noticeDigest}
-              initialLocator={deskLocator}
-              onUsed={onDeskUsed}
-            />
-          ) : null}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {!notice.deskRequired &&
-            ['upcoming', 'pending', 'declined', 'withdrawn'].includes(notice.state) ? (
-              <Button
-                size="sm"
-                disabled={
-                  busy ||
-                  notice.fields.some(
-                    (f) =>
-                      !f.available ||
-                      !f.assurance ||
-                      assuranceRank[f.assurance] < assuranceRank[notice.policy.assurance],
-                  )
-                }
-                onClick={() => act('accept')}
-              >
-                Allow
-              </Button>
-            ) : null}
-            {!notice.deskRequired && ['upcoming', 'pending', 'withdrawn'].includes(notice.state) ? (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => act('decline')}>
-                Decline
-              </Button>
-            ) : null}
-            {notice.state === 'approved' ? (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => act('withdraw')}>
-                Withdraw
-              </Button>
-            ) : null}
-          </div>
         </section>
       ) : null}
     </CardBody>

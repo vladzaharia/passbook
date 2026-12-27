@@ -207,3 +207,51 @@ it('advances only the reviewed Test profile and refreshes its revision without g
   });
   expect(screen.getByRole('button', { name: 'Allow' })).toBeEnabled();
 });
+
+it('shows delegated terms without offering edits, decisions or ungranted previews', async () => {
+  const user = userEvent.setup();
+  const preview = { ...item, delegation: 'preview' };
+  const list = { ...item, requestId: 'listed', passId: 'listed-pass', delegation: 'list' };
+  const fetch = vi.fn(async (input: RequestInfo | URL) =>
+    String(input).endsWith('/request')
+      ? reply(preview)
+      : reply({ items: [preview, list], nextCursor: null }),
+  );
+  vi.stubGlobal('fetch', fetch);
+  mount();
+  const review = await screen.findByRole('button', { name: 'Review' });
+  expect(screen.getByText('Read only')).toBeInTheDocument();
+  await user.click(review);
+  expect(await screen.findByText('Shared with')).toBeInTheDocument();
+  expect(screen.getByText('Name')).toBeInTheDocument();
+  expect(screen.queryByText(/unavailable|Test profile · Version/)).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Allow|Decline|Withdraw|Change Test profile/ }),
+  ).toBeNull();
+  expect(
+    fetch.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/listed')),
+  ).toEqual([]);
+});
+
+it('clears an inbox item when the server refuses a withdrawn preview', async () => {
+  const user = userEvent.setup();
+  const preview = { ...item, delegation: 'preview' };
+  let revoked = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/request')) {
+        revoked = true;
+        return new Response(JSON.stringify({ code: 'not_found', detail: 'Unavailable' }), {
+          status: 404,
+          headers: { 'content-type': 'application/problem+json' },
+        });
+      }
+      return reply({ items: revoked ? [] : [preview], nextCursor: null });
+    }),
+  );
+  mount();
+  await user.click(await screen.findByRole('button', { name: 'Review' }));
+  expect(await screen.findByText('No sharing requests')).toBeInTheDocument();
+  expect(screen.queryByText('Arc')).toBeNull();
+});

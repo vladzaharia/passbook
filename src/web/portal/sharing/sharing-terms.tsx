@@ -1,5 +1,7 @@
-import type { ProfileDecisionNoticeSchema } from '@/shared/contracts/profile-decision.ts';
-import type { ProfileSharingItem } from '@/shared/contracts/profile-sharing-inbox.ts';
+import type {
+  ProfileSharingItem,
+  ProfileSharingReviewSchema,
+} from '@/shared/contracts/profile-sharing-inbox.ts';
 
 const labels: Record<string, string> = {
   full_name: 'Name',
@@ -32,7 +34,7 @@ export function SharingTerms({
   notice,
   reviewed,
 }: {
-  notice: typeof ProfileDecisionNoticeSchema._output;
+  notice: typeof ProfileSharingReviewSchema._output;
   reviewed: ProfileSharingItem | undefined;
 }) {
   return (
@@ -49,12 +51,14 @@ export function SharingTerms({
       <dd>{notice.policy.audience}</dd>
       <dt className="text-fg-muted">Details</dt>
       <dd>
-        {notice.fields
-          .map(
-            (f) =>
-              `${f.output === 'age_threshold' ? `Age ${notice.policy.ageThreshold} or older` : (labels[f.output] ?? f.output)}${f.available && f.assurance && assuranceRank[f.assurance] >= assuranceRank[notice.policy.assurance] ? '' : ' (unavailable)'}`,
-          )
-          .join(', ')}
+        {'delegation' in notice
+          ? notice.policy.outputs.map((output) => labels[output] ?? output).join(', ')
+          : notice.fields
+              .map(
+                (f) =>
+                  `${f.output === 'age_threshold' ? `Age ${notice.policy.ageThreshold} or older` : (labels[f.output] ?? f.output)}${f.available && f.assurance && assuranceRank[f.assurance] >= assuranceRank[notice.policy.assurance] ? '' : ' (unavailable)'}`,
+              )
+              .join(', ')}
       </dd>
       <dt className="text-fg-muted">When</dt>
       <dd>{notice.askAt === 'when_added' ? 'When added' : 'At first scan'}</dd>
