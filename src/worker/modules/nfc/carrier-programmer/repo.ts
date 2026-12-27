@@ -16,6 +16,8 @@ export interface Job {
   revision: number;
   state: 'prepared' | 'quarantined' | 'commissioned';
   receipt_digest: string | null;
+  counter: number | null;
+  test_stock: 0 | 1;
   attempts: number;
   expires_at: number;
 }

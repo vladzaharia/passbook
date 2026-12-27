@@ -73,6 +73,7 @@ async function target(ctx: ServiceContext, authority: TenantPassWrite, input: Ha
      JOIN passes p ON p.org_id = c.org_id AND p.mode = c.mode
      WHERE c.org_id = ? AND c.mode = 'test' AND c.id = ? AND c.custody_state = 'commissioned'
        AND c.generation = ? AND p.id = ? AND p.status = 'active' AND p.removed_at IS NULL
+       AND EXISTS (SELECT 1 FROM carrier_stock_candidates candidate WHERE candidate.credential_id=e.id)
        AND p.deleted_at IS NULL AND p.test_data_quarantined = 0
        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending')`,
     [authority.orgId, input.carrierId, input.expectedGeneration, input.passId],
@@ -85,6 +86,12 @@ async function target(ctx: ServiceContext, authority: TenantPassWrite, input: Ha
       carrier_id: row.carrierId,
       state: 'commissioned',
     }),
+    tenantCheck(
+      'lineage',
+      `EXISTS(SELECT 1 FROM carrier_stock_candidates candidate
+      WHERE candidate.org_id={org} AND candidate.mode={mode} AND candidate.credential_id=?)`,
+      [row.credentialId],
+    ),
     rowIs('passes', row.passId, {
       owner_generation: row.ownerGeneration,
       credential_generation: row.credentialGeneration,

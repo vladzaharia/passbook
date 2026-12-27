@@ -48,7 +48,7 @@ export async function availableStock(
       JOIN nfc_tags t ON t.id=e.tag_id AND t.org_id=c.org_id AND t.mode=c.mode AND t.system=e.system
       WHERE c.mode='test' AND c.custody_state='commissioned' AND e.state='commissioned'
       AND t.status='active' AND t.lost_at IS NULL AND c.id>?
-      AND NOT EXISTS (SELECT 1 FROM tag_bindings b WHERE b.tag_id=t.id AND b.ended_at IS NULL)
+      AND EXISTS (SELECT 1 FROM carrier_stock_candidates candidate WHERE candidate.credential_id=e.id)
       AND NOT EXISTS (SELECT 1 FROM carrier_handoffs h WHERE h.org_id=c.org_id AND h.mode=c.mode
         AND h.carrier_id=c.id AND h.expected_generation=c.generation AND h.used_at IS NULL AND h.expires_at>?)
       AND ${tenantPassAuthoritySql(authority, 'c')}

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import {
   AssignedCarrierSchema,
@@ -9,14 +9,18 @@ import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
-import { tagRef } from '../nfc/tag-ref.ts';
 import { tagFixture } from '../nfc/tags-test-fixtures.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { profileHttp } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
-import { sunKeyset } from '../scan/sun-test-fixtures.ts';
-import { commission, handoff, issue } from './service.ts';
+import { claim, commission, handoff, issue } from './service.ts';
+import { preparePrivateStock } from './stock-test-fixtures.ts';
+
+vi.mock(
+  '../nfc/ntag424/originality.ts',
+  () => import('../nfc/program-originality-test-fixtures.ts'),
+);
 
 async function setup() {
   const f = await tagFixture({ releases: true });
@@ -150,55 +154,14 @@ it('reserves a generation once against racing handoffs and direct issue until ex
 });
 
 it('claims a Basic and a locally prepared TrueTag through the signed-in holder routes', async () => {
-  const { get, pass, kit, ctx, operator, add, linked, orgId, db, owner } = await setup();
+  const { get, pass, kit, ctx, operator, add, linked, orgId, owner } = await setup();
   await add('A002');
-  const { ref, hint } = await tagRef(ctx.env, orgId, 'test', '04AABBCCDDEE01');
-  const keyset = await sunKeyset(kit, orgId, { mode: 'test' });
-  const now = ctx.clock.now();
-  const tagId = ctx.ids.id(),
-    lot = ctx.ids.id(),
-    program = ctx.ids.id(),
-    carrier = ctx.ids.id();
-  await run(
-    db,
-    `INSERT INTO nfc_tags(id,org_id,mode,tag_ref,system,hint,created_at)
-    VALUES(?,?,'test',?,'sun',?,?)`,
-    [tagId, orgId, ref, hint, now],
-  );
-  await run(
-    db,
-    `INSERT INTO nfc_tag_sun(tag_id,keyset_id,key_version,ctr,ctr_at,uid_fixed)
-    VALUES(?,?,1,1,?,1)`,
-    [tagId, keyset.id, now],
-  );
-  await run(
-    db,
-    `INSERT INTO carrier_programs(id,issuer_ref,lot_ref,station_ref,operator_ref,target_ref,keyset_ref,key_version,slug,lease_digest,expires_at)
-    VALUES(?,?,?,'station','operator',?,?,1,?,?,?)`,
-    [program, orgId, lot, ref, keyset.id, keyset.slug, 'a'.repeat(64), now + 60000],
-  );
-  await run(
-    db,
-    "UPDATE carrier_programs SET state='quarantined',revision=1,attempts=1 WHERE id=?",
-    [program],
-  );
-  await run(
-    db,
-    "UPDATE carrier_programs SET state='commissioned',revision=2,counter=1,receipt_digest=? WHERE id=?",
-    ['b'.repeat(64), program],
-  );
-  await run(
-    db,
-    `INSERT INTO carriers(id,org_id,mode,lot_id,inventory_ref,profile,custody_state,created_at)
-    VALUES(?,?,'test',?,?,'sun','commissioned',?)`,
-    [carrier, orgId, lot, ref, now],
-  );
-  await run(
-    db,
-    `INSERT INTO carrier_environments(id,org_id,mode,carrier_id,slot,system,program_id,tag_id,state)
-    VALUES(?,?,'test',?,1,'sun',?,?,'commissioned')`,
-    [ctx.ids.id(), orgId, carrier, program, tagId],
-  );
+  const prepared = await preparePrivateStock(kit, orgId);
+  await prepared.complete();
+  const stock = await prepared.publish();
+  expect(stock).toMatchObject({ generation: 0, state: 'commissioned' });
+  await expect(prepared.publish()).rejects.toThrow();
+  await prepared.verify();
   const { cards } = CarrierStockSchema.parse(await (await get()).json());
   expect(cards.map((c) => c.profile).sort()).toEqual(['basic', 'sun']);
   const endpoint = `${owner.url}/passes/${pass.id}`;
@@ -231,4 +194,91 @@ it('claims a Basic and a locally prepared TrueTag through the signed-in holder r
   const holder = HolderCardsSchema.parse(await list.json());
   expect(holder.cards.map((c) => c.profile).sort()).toEqual(['basic', 'sun']);
   expect(await (await get()).json()).toMatchObject({ cards: [] });
+});
+
+it('refuses unfinished, foreign and expired issuer programs without importing a card', async () => {
+  const { kit, orgId, get, f } = await setup();
+  const prepared = await preparePrivateStock(kit, orgId);
+  await expect(prepared.publish()).rejects.toThrow();
+  await prepared.complete();
+  const foreign = await f.org();
+  await expect(
+    prepared.publish({ ...prepared.authority, orgId: foreign.org.id }),
+  ).rejects.toThrow();
+  await expect(prepared.publish({ ...prepared.authority, mode: 'live' })).rejects.toThrow();
+  await expect(
+    prepared.publish({ ...prepared.authority, capability: 'passes:operate' }),
+  ).rejects.toThrow();
+  await expect(
+    prepared.publish({ ...prepared.authority, userId: foreign.operator.id }),
+  ).rejects.toThrow();
+  kit.clock.advance(300_000);
+  await expect(prepared.publish()).rejects.toThrow();
+  expect(await (await get()).json()).toMatchObject({ cards: [] });
+});
+
+it('keeps station evidence outside custody and blocks a retired key or superseded program', async () => {
+  const { kit, orgId, get, db, ctx, linked, pass, operator } = await setup();
+  const recorded = await preparePrivateStock(kit, orgId);
+  await recorded.complete();
+  await recorded.qualify();
+  await expect(recorded.publish()).rejects.toThrow();
+  const superseded = await preparePrivateStock(kit, orgId);
+  await superseded.complete();
+  const published = await superseded.publish();
+  expect(((await (await get()).json()) as { cards: unknown[] }).cards).toHaveLength(1);
+  await run(
+    db,
+    `INSERT INTO carrier_programs (id,issuer_ref,prior_job_id,lot_ref,station_ref,operator_ref,target_ref,
+    keyset_ref,key_version,slug,lease_digest,expires_at,test_stock)
+    SELECT ?,issuer_ref,id,lot_ref,station_ref,operator_ref,target_ref,keyset_ref,key_version+1,slug,lease_digest,
+    expires_at,test_stock FROM carrier_programs WHERE id=?`,
+    [ctx.ids.id(), superseded.station.job],
+  );
+  await expect(
+    handoff(ctx, operator, {
+      carrierId: published.carrierId,
+      expectedGeneration: 0,
+      passId: pass.id,
+      relationshipId: linked.relationshipId,
+    }),
+  ).rejects.toThrow();
+  const retired = await preparePrivateStock(kit, orgId);
+  await retired.complete();
+  await run(db, 'UPDATE nfc_tag_keysets SET disabled_at=? WHERE id=?', [
+    ctx.clock.now(),
+    retired.keyset.id,
+  ]);
+  await expect(retired.publish()).rejects.toThrow();
+  expect(await (await get()).json()).toMatchObject({ cards: [] });
+});
+
+it('withdraws a spare after key disablement, including an outstanding handoff', async () => {
+  const { kit, ctx, pass, orgId, get, db, operator, linked, owner } = await setup();
+  const prepared = await preparePrivateStock(kit, orgId);
+  await prepared.complete();
+  const stock = await prepared.publish();
+  const target = {
+    carrierId: stock.carrierId,
+    expectedGeneration: 0,
+    passId: pass.id,
+    relationshipId: linked.relationshipId,
+  };
+  const invite = await handoff(ctx, operator, target);
+  await run(db, 'UPDATE nfc_tag_keysets SET disabled_at=? WHERE id=?', [
+    ctx.clock.now(),
+    prepared.keyset.id,
+  ]);
+  await expect(
+    claim(ctx, owner.principal, pass.id, {
+      expectedUserId: owner.owner.id,
+      handoff: invite.handoff,
+    }),
+  ).rejects.toThrow();
+  expect(
+    await first(db, 'SELECT used_at FROM carrier_handoffs WHERE carrier_id=?', [stock.carrierId]),
+  ).toEqual({ used_at: null });
+  expect(await (await get()).json()).toMatchObject({ cards: [] });
+  kit.clock.advance(15 * 60_000);
+  await expect(handoff(ctx, operator, target)).rejects.toThrow();
 });

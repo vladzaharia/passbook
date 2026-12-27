@@ -2,6 +2,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import type { CardControlAuthority } from '../../platform/authority-card-control.ts';
 import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { classifyD1Error, first } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -135,6 +136,7 @@ export async function claimRegistered(
      JOIN carrier_environments e ON e.carrier_id = h.carrier_id AND e.state = 'commissioned'
      JOIN carriers c ON c.id = h.carrier_id AND c.generation = h.expected_generation AND c.custody_state = 'commissioned'
      WHERE h.pass_id = ? AND h.mode = 'test' AND h.token_hash = ? AND h.expires_at > ? AND h.used_at IS NULL
+       AND EXISTS (SELECT 1 FROM carrier_stock_candidates candidate WHERE candidate.credential_id=e.id)
        AND person.user_id = ? AND ${guard.sql}`,
     [passId, tokenHash, now, session.userId, ...guard.params],
   );
@@ -176,6 +178,12 @@ export async function claimRegistered(
     ],
     checks: [
       rawCheck('actor', guard.sql, guard.params),
+      tenantCheck(
+        'lineage',
+        `EXISTS(SELECT 1 FROM carrier_stock_candidates candidate
+        WHERE candidate.org_id={org} AND candidate.mode={mode} AND candidate.credential_id=?)`,
+        [row.credentialId],
+      ),
       rowIs('test_people', row.profileId, { recovery_epoch: row.recoveryEpoch }),
     ],
   });

@@ -29,6 +29,8 @@ export interface Custody {
   referenceRoot: object;
   issuer: string;
   host: string;
+  /** Only a private Test issuer can opt into the Test program namespace. */
+  testStock?: true;
 }
 
 const ref = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
@@ -119,7 +121,12 @@ async function release(ctx: Custody, job: repo.Job) {
   );
   const receipt = receiptSchema.parse(JSON.parse(new TextDecoder().decode(proof)));
   if (job.state === 'commissioned') {
-    if (job.receipt_digest !== receipt.digest) throw refused();
+    if (
+      job.receipt_digest !== receipt.digest ||
+      job.counter !== receipt.counter ||
+      saved.revision + 1 !== job.revision
+    )
+      throw refused();
   } else if (
     !(await repo.commission(ctx.inventory, job, ctx.clock.now(), receipt.digest, receipt.counter))
   ) {
@@ -133,6 +140,7 @@ async function finish(ctx: Custody, job: repo.Job, keys: Uint8Array[], counter: 
   if (!k0 || !k2 || !k3 || !k4) throw refused();
   const digest = await sha256Hex(
     JSON.stringify([
+      ...(job.test_stock ? ['test-stock'] : []),
       job.id,
       job.issuer_ref,
       job.lot_ref,
@@ -168,7 +176,12 @@ export async function exchange(ctx: Custody, input: unknown) {
     await sha256Hex(request.lease),
     ctx.clock.now(),
   );
-  if (!job || job.issuer_ref !== ctx.issuer || !/^[a-zA-Z0-9_-]{1,64}$/.test(job.slug))
+  if (
+    !job ||
+    job.test_stock !== (ctx.testStock ? 1 : 0) ||
+    job.issuer_ref !== ctx.issuer ||
+    !/^[a-zA-Z0-9_-]{1,64}$/.test(job.slug)
+  )
     throw refused();
   if (request.operation === 'recover') return release(ctx, job);
   if (job.state === 'commissioned' || request.revision !== job.revision) throw refused();
@@ -182,7 +195,10 @@ export async function exchange(ctx: Custody, input: unknown) {
   let resumed = job.attempts > 0;
   if (starting) {
     uid = identify(request.replies);
-    if ((await tagRef(ctx.referenceRoot, ctx.issuer, 'live', uid)).ref !== job.target_ref)
+    if (
+      (await tagRef(ctx.referenceRoot, ctx.issuer, ctx.testStock ? 'test' : 'live', uid)).ref !==
+      job.target_ref
+    )
       throw refused();
   } else {
     const saved = await repo.sealOf(ctx.privateDb, job.id, 'session');
