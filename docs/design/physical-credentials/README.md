@@ -5,7 +5,7 @@
 | Document | Read | Use it for |
 | --- | --- | --- |
 | **1 · Design and architecture overview** | [Illustrated PDF](visual-overview.pdf) · [Markdown](visual-overview.md) | Follow one card, see what fits, compare trust levels and plan a venue. |
-| **2 · Technical specification** | [Full PDF](specification.pdf) · [Consolidated Markdown](specification.md) | Review the source traces, contracts, protocols, service rules and acceptance criteria. |
+| **2 · Technical specification** | [Full PDF](specification.pdf) · [Consolidated Markdown](../../research/physical-credentials.md) · [Page index](specification.md) | Review the source traces, contracts, protocols, service rules and acceptance criteria. |
 
 [Edit the cost and venue model](cost-model.xlsx) · [Compare two active and three deferred layouts](card-layers.md) · [Physical card designs](card-art.md) · [Five-page proof PDF](cards/card-proofs.pdf)
 
