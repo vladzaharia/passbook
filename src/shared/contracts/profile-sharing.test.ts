@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PassCheckSchema,
+  PassQuestionSchema,
+  ProfileSharingPolicySchema,
+  policyAllowsCheck,
+  samePolicyVersion,
+} from './profile-sharing.ts';
+
+const raw = {
+  policyId: 'policy',
+  version: 1,
+  familyId: 'family',
+  recipientId: 'arc',
+  recipient: 'Arc',
+  action: 'check_in',
+  beneficiary: 'pass_beneficiary',
+  assurance: 'self',
+  use: 'once',
+  channel: 'staff_view',
+  durationSeconds: 3600,
+  history: 'none',
+  retention: 'Until the visit',
+  updates: 'reauthorize',
+  alternative: 'Staff review',
+  allowedAskAt: ['when_added', 'first_scan'],
+  allowedRequired: [true, false],
+  purpose: 'day_pass_eligibility',
+  outputs: ['full_name', 'age_range', 'city'],
+};
+
+describe('profile sharing policy', () => {
+  it('accepts each independent timing and requirement setting', () => {
+    const policy = ProfileSharingPolicySchema.parse(raw);
+    for (const required of [true, false])
+      for (const askAt of ['when_added', 'first_scan']) {
+        const check = PassCheckSchema.parse({
+          policyId: 'policy',
+          policyVersion: 1,
+          required,
+          askAt,
+        });
+        expect(policyAllowsCheck(policy, check)).toBe(true);
+        expect(
+          PassQuestionSchema.safeParse({
+            ...check,
+            requestId: 'request',
+            state: 'pending',
+            next: 'review',
+          }).success,
+        ).toBe(true);
+      }
+    expect(
+      policyAllowsCheck(policy, {
+        policyId: 'policy',
+        policyVersion: 2,
+        required: true,
+        askAt: 'when_added',
+      }),
+    ).toBe(false);
+  });
+  it('rejects unsupported or excessive terms', () => {
+    for (const patch of [
+      { outputs: ['unknown'] },
+      { outputs: ['email'] },
+      { outputs: ['city', 'address'] },
+      { outputs: ['age_range', 'birth_date'] },
+      { alternative: undefined },
+      { purpose: 'visit_receipt', outputs: ['email'] },
+      { history: 'permitted_portraits' },
+    ])
+      expect(ProfileSharingPolicySchema.safeParse({ ...raw, ...patch }).success).toBe(false);
+    expect(
+      ProfileSharingPolicySchema.safeParse({
+        ...raw,
+        purpose: 'visit_receipt',
+        channel: 'email_delivery',
+        outputs: ['email'],
+        allowedRequired: [false],
+        alternative: undefined,
+      }).success,
+    ).toBe(true);
+  });
+  it('detects changes to an existing version', () => {
+    const original = ProfileSharingPolicySchema.parse(raw);
+    expect(samePolicyVersion(original, ProfileSharingPolicySchema.parse(raw))).toBe(true);
+    expect(
+      samePolicyVersion(original, ProfileSharingPolicySchema.parse({ ...raw, recipient: 'Other' })),
+    ).toBe(false);
+    expect(
+      samePolicyVersion(original, ProfileSharingPolicySchema.parse({ ...raw, version: 2 })),
+    ).toBe(false);
+  });
+});

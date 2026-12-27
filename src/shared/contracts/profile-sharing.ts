@@ -1,0 +1,139 @@
+import { z } from 'zod';
+import { IdSchema, PlainLineSchema } from './common.ts';
+
+export const PassCheckSchema = z.strictObject({
+  policyId: IdSchema,
+  policyVersion: z.number().int().positive(),
+  required: z.boolean(),
+  askAt: z.enum(['when_added', 'first_scan']),
+});
+export const PassQuestionSchema = PassCheckSchema.extend({
+  requestId: IdSchema,
+  state: z.enum(['upcoming', 'pending', 'approved', 'declined', 'withdrawn', 'used', 'expired']),
+  next: z.enum(['review', 'desk', 'manage', 'details', 'none']),
+});
+
+const output = z.enum([
+  'full_name',
+  'age_threshold',
+  'age_range',
+  'age',
+  'birth_date',
+  'email',
+  'city',
+  'address',
+  'portrait',
+]);
+const terms = {
+  policyId: IdSchema,
+  version: z.number().int().positive(),
+  familyId: IdSchema,
+  recipientId: IdSchema,
+  recipient: PlainLineSchema(80),
+  action: z.literal('check_in'),
+  beneficiary: z.enum(['pass_beneficiary', 'beneficiary_slot']),
+  assurance: z.enum(['self', 'endpoint', 'verified']),
+  use: z.enum(['once', 'ongoing']),
+  channel: z.enum(['staff_view', 'email_delivery']),
+  durationSeconds: z.number().int().positive().max(31_536_000),
+  ageThreshold: z.number().int().min(0).max(120).optional(),
+  history: z.enum(['none', 'permitted_portraits']),
+  retention: PlainLineSchema(240),
+  updates: z.enum(['reauthorize', 'follow_updates']),
+  alternative: PlainLineSchema(240).optional(),
+  allowedAskAt: z
+    .array(z.enum(['when_added', 'first_scan']))
+    .min(1)
+    .max(2),
+};
+
+export const ProfileSharingPolicySchema = z
+  .discriminatedUnion('purpose', [
+    z.strictObject({
+      ...terms,
+      purpose: z.literal('day_pass_eligibility'),
+      outputs: z.array(output).min(1).max(9),
+      allowedRequired: z.array(z.boolean()).min(1).max(2),
+    }),
+    z.strictObject({
+      ...terms,
+      purpose: z.literal('visit_receipt'),
+      outputs: z.tuple([z.literal('email')]),
+      allowedRequired: z.tuple([z.literal(false)]),
+    }),
+  ])
+  .superRefine((policy, ctx) => {
+    const issue = (message: string, path: string) =>
+      ctx.addIssue({ code: 'custom', message, path: [path] });
+    if (new Set(policy.outputs).size !== policy.outputs.length)
+      issue('Outputs must be unique.', 'outputs');
+    if (new Set(policy.allowedAskAt).size !== policy.allowedAskAt.length)
+      issue('Timing choices must be unique.', 'allowedAskAt');
+    if (new Set(policy.allowedRequired).size !== policy.allowedRequired.length)
+      issue('Requirement choices must be unique.', 'allowedRequired');
+    if (policy.allowedRequired.some((value) => value) && !policy.alternative)
+      issue('Required checks need an alternative.', 'alternative');
+    if (
+      policy.outputs.some((value) => value === 'age_threshold') !==
+      (policy.ageThreshold !== undefined)
+    )
+      issue('A threshold output requires its fixed threshold.', 'ageThreshold');
+    if ((policy.purpose === 'visit_receipt') !== (policy.channel === 'email_delivery'))
+      issue('The channel must match the purpose.', 'channel');
+    if (
+      policy.purpose === 'day_pass_eligibility' &&
+      policy.outputs.some((value) => value === 'email')
+    )
+      issue('Email requires a separate purpose.', 'outputs');
+    if (
+      policy.history === 'permitted_portraits' &&
+      !policy.outputs.some((value) => value === 'portrait')
+    )
+      issue('Portrait history requires portrait output.', 'history');
+    if (
+      policy.outputs.some((value) => value === 'city') &&
+      policy.outputs.some((value) => value === 'address')
+    )
+      issue('Choose city or address.', 'outputs');
+    if (
+      policy.outputs.filter((v) => ['age_threshold', 'age_range', 'age', 'birth_date'].includes(v))
+        .length > 1
+    )
+      issue('Choose one age output.', 'outputs');
+  });
+
+export type PassCheck = z.infer<typeof PassCheckSchema>;
+export type PassQuestion = z.infer<typeof PassQuestionSchema>;
+export type ProfileSharingPolicy = z.infer<typeof ProfileSharingPolicySchema>;
+
+export function policyAllowsCheck(policy: ProfileSharingPolicy, check: PassCheck): boolean {
+  return (
+    policy.policyId === check.policyId &&
+    policy.version === check.policyVersion &&
+    policy.allowedRequired.some((value) => value === check.required) &&
+    policy.allowedAskAt.includes(check.askAt)
+  );
+}
+
+// Compare parsed terms structurally; object key order is not part of a policy version.
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.entries(value)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+export function samePolicyVersion(
+  existing: ProfileSharingPolicy,
+  candidate: ProfileSharingPolicy,
+): boolean {
+  return (
+    existing.policyId === candidate.policyId &&
+    existing.version === candidate.version &&
+    canonical(existing) === canonical(candidate)
+  );
+}
