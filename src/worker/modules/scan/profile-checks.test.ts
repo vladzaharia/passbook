@@ -144,3 +144,33 @@ describe('private check receipt', () => {
     expect((await expired.act()).status).toBe(409);
   });
 });
+it('routes an earlier account refusal to private in-person help without repeating the question', async () => {
+  const f = await fixture(true, true);
+  await f.decide('decline');
+  const result = ProfilePreflightResultSchema.parse(await (await f.preflight()).json());
+  if (result.step !== 'desk' || !result.attemptId) throw new Error('Expected a private referral');
+  expect(Object.keys(result).sort()).toEqual(['attemptId', 'step']);
+  expect(await (await f.preflight()).json()).toEqual(result);
+  const path = `/profile-checks/${result.attemptId}`;
+  const posted = (action: string, body: object) =>
+    f.kit.post(f.scanner.headers, path + action, body);
+  const referral = await posted('/referral', { idempotencyKey: f.ctx.ids.id() });
+  expect(referral.status).toBe(200);
+  expect(await referral.json()).toMatchObject({ dispatchRef: expect.any(String) });
+  expect(
+    (await posted('/customer', { operation: 'handoff', termsDigest: 'A'.repeat(43) })).ok,
+  ).toBe(false);
+  expect(await (await posted('/view', { operation: 'open' })).json()).not.toMatchObject({
+    step: 'display',
+  });
+  const action = await f.kit.post(f.scanner.headers, '/actions', {
+    ...f.body,
+    clientTs: f.kit.clock.now(),
+    continuation: result.attemptId,
+  });
+  expect(action.ok).toBe(false);
+  expect(
+    await first(f.db, 'SELECT id FROM profile_access_events WHERE pass_id=?', [f.pass.id]),
+  ).toBeNull();
+  expect(await first(f.db, 'SELECT id FROM scans WHERE pass_id=?', [f.pass.id])).toBeNull();
+});

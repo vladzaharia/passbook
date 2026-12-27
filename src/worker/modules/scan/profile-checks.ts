@@ -92,6 +92,10 @@ export async function profilePreflight(
     profileActorDigest(actor),
     requestHashOf({ ...req, input, presentation, clientTs: now }),
   ]);
+  const canRefer =
+    actor.principal === 'scanner' &&
+    (lobby || Boolean(actor.staff)) &&
+    (Boolean(proof) || ('code' in input && ['camera', 'wedge'].includes(input.method)));
   const current = await attemptOf(ctx.env.DB, actor, req.idempotencyKey);
   if (current) {
     if (
@@ -105,7 +109,7 @@ export async function profilePreflight(
       current.state === 'used'
     )
       throw invalid();
-    const step = await checkStep(row, current.id, current.expiresAt, now);
+    const step = await checkStep(row, current.id, current.expiresAt, now, canRefer);
     if (current.state === 'ready' && step.step === 'wait')
       return { step: 'continue', continuation: current.id };
     return step;
@@ -124,8 +128,8 @@ export async function profilePreflight(
     ),
     state: 'waiting',
   };
-  const result = await checkStep(row, attempt.id, attempt.expiresAt, now);
-  if (result.step === 'desk') return result;
+  const result = await checkStep(row, attempt.id, attempt.expiresAt, now, canRefer);
+  if (result.step === 'desk' && !result.attemptId) return result;
   try {
     await reserveReview(ctx, actor, found, row, attempt, reserved?.checks(now) ?? []);
   } catch (error) {

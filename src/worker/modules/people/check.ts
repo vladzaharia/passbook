@@ -9,12 +9,12 @@ export async function checkStep(
   attemptId: string,
   expiresAt: number,
   now: number,
+  canRefer = false,
 ): Promise<ProfilePreflightResult> {
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (
     policy.purpose !== 'day_pass_eligibility' ||
     policy.channel !== 'staff_view' ||
-    row.suppressed === 1 ||
     (row.boundAttempt &&
       row.boundAttempt !== attemptId &&
       (!row.lobbyDeadline || row.lobbyDeadline <= now)) ||
@@ -22,6 +22,12 @@ export async function checkStep(
     !policy.allowedAskAt.includes(row.askAt)
   )
     return { step: 'desk' };
+  if (row.suppressed === 1) {
+    // Only an authenticated stop can create a new private referral. Never ask for details again.
+    if (canRefer && (row.state === 'declined' || row.state === 'withdrawn'))
+      return { step: 'desk', attemptId };
+    return { step: 'desk' };
+  }
   if (row.state === 'approved') {
     if (
       !row.decisionId ||
