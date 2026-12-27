@@ -599,6 +599,7 @@ describe('the corpus: every table with a template column is covered', () => {
     carrier_holder_actions: 'an existing registered beneficiary controls one card',
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
+    profile_help_referrals: 'only one private help exchange may consume a referral',
     profile_first_uses: 'first committed qualifying action only',
     profile_deliveries: 'deduplicated private visit receipt capture',
     profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',

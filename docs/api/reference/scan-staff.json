@@ -591,6 +591,7 @@
       "mayOpen": false,
       "mayReset": false,
       "maySkip": false,
+      "mayCard": false,
       "revision": 3
     }
   },
@@ -599,12 +600,14 @@
       "mayOpen": false,
       "mayReset": false,
       "maySkip": false,
+      "mayCard": false,
       "revision": 3
     },
     "response": {
       "mayOpen": false,
       "mayReset": false,
       "maySkip": false,
+      "mayCard": false,
       "revision": 3
     }
   }

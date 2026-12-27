@@ -10,6 +10,7 @@ export async function expireVisits(ctx: ServiceContext, cutoff: number) {
     job: 'photos.retention',
     purpose: 'platform.job.profile.retention',
     tables: [
+      'shared_sun_claims',
       'profile_access_events',
       'profile_review_attempts',
       'profile_desk_proofs',
@@ -65,6 +66,16 @@ export async function expireVisits(ctx: ServiceContext, cutoff: number) {
       tenantSql(
         `{row}.id IN (
       SELECT id FROM profile_unheld_challenges WHERE expires_at<=? ORDER BY expires_at,id LIMIT 100)`,
+        [cutoff],
+      ),
+    ],
+  });
+  g.delete('shared_sun_claims', {
+    where,
+    when: [
+      tenantSql(
+        `{row}.id IN (SELECT id FROM profile_unheld_sun_claims
+           WHERE erased OR expires_at<=? ORDER BY expires_at,id LIMIT 100)`,
         [cutoff],
       ),
     ],

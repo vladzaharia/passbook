@@ -85,6 +85,8 @@ const params = (r: Reseal): SqlValue[] => [
 
 /** One statement per place: `?` are the new envelope, the key, then the envelope as read. */
 const CAS: Record<PlaceTable, string> = {
+  profile_card_details: `UPDATE profile_card_details SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   person_field_versions: `UPDATE person_field_versions SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   credentials: `UPDATE credentials SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?

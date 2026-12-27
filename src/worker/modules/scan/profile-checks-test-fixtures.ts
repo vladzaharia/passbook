@@ -13,8 +13,9 @@ export async function fixture(
   staffed = false,
   termsOverride: Record<string, unknown> = {},
   existingOwner?: Awaited<ReturnType<typeof profileOwner>>,
+  options?: Parameters<typeof setupScanKit>[0],
 ) {
-  const kit = await setupScanKit();
+  const kit = await setupScanKit(options);
   const { ctx } = kit;
   const db = ctx.env.DB;
   const tpl = await kit.scanTemplate('Test day pass', {

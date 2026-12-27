@@ -126,6 +126,10 @@
       "pass_scan_code_seals:be1a0785215f@use",
       "pass_scan_code_seals:be1a0785215f@use",
       "pass_scan_code_seals:be1a0785215f@use",
+      "profile_card_details:eb53f63bbabc",
+      "profile_card_details:eb53f63bbabc@use",
+      "profile_card_details:eb53f63bbabc@use",
+      "profile_card_details:eb53f63bbabc@use",
       "scan_tag_seal_keys:069025a4f35b",
       "scan_tag_seal_keys:069025a4f35b@use",
       "scan_tag_seal_keys:069025a4f35b@use",
@@ -153,6 +157,7 @@
       "nfc_tag_writes:a977f2c357b8",
       "pass_rolling:1cff7f5cde84",
       "pass_scan_code_seals:60a74518a9d1",
+      "profile_card_details:36610ccc9eb1",
       "scan_tag_seal_keys:56519967b145",
       "wallet_credential_versions:7751be830869",
       "webhook_endpoint_secrets:b1f2bc9c7907"

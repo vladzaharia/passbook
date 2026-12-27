@@ -43,16 +43,6 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
     FROM wallet_samsung_callback_receipts t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   wallet_google_callback_receipts: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.mode AS x2, t.instance_id AS x3, NULL AS x4
     FROM wallet_google_callback_receipts t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
-  bundle_token_seals: `SELECT t.bundle_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
-    FROM bundle_token_seals t WHERE t.bundle_id > ? AND t.kek_version < ? ORDER BY t.bundle_id LIMIT ?`,
-  join_link_seals: `SELECT t.link_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
-    FROM join_link_seals t WHERE t.link_id > ? AND t.kek_version < ? ORDER BY t.link_id LIMIT ?`,
-  webhook_endpoint_secrets: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.endpoint_id AS x2, t.mode AS x3, NULL AS x4
-    FROM webhook_endpoint_secrets t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
-  scan_agreement_acceptances: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
-    FROM scan_agreement_acceptances t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
-  scan_push_subscriptions: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
-    FROM scan_push_subscriptions t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   wallet_credential_versions: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, c.org_id AS x1, c.id AS x2, c.scope AS x3,
       c.mode || ':' || c.provider AS x4
     FROM wallet_credential_versions t JOIN wallet_credentials c ON c.id = t.credential_id
@@ -296,6 +286,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE scan_tag_seal_keys SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
+  profile_card_details: (db, m) =>
+    stmt(
+      db,
+      `UPDATE profile_card_details SET kek_version = ?, wrapped_dek = ?
        WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),

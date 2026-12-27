@@ -3,7 +3,7 @@ import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
-import type { fixture } from '../scan/profile-checks-test-fixture.ts';
+import type { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { authorizeDeskHandoff, previewDeskHandoff } from './desk-proof.ts';
 

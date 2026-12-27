@@ -8903,5 +8903,148 @@
     "response": {
       "cancelled": true
     }
+  },
+  "scan.postScanProfileChecksByIdReferral": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "dispatchRef": "demo-token-northwind-d23c5a1d3db9b5f9793dba",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanProfileReferralsExchange": {
+    "request": {
+      "dispatchRef": "demo-token-northwind-3414c3f0004cc49b9b6c26",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "request": {
+        "id": "0193a1b2-7c00-7000-8000-ea53efadcc56",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "zoneId": null,
+        "requesterScannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "requesterStaffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "requesterRole": "door",
+        "requesterClass": "scan",
+        "kind": "help",
+        "topic": "scanner_help",
+        "needs": "manager",
+        "requestHash": null,
+        "passId": null,
+        "scanId": null,
+        "reasonCode": null,
+        "actionId": null,
+        "amount": null,
+        "max": null,
+        "state": "open",
+        "level": "normal",
+        "decidedLevel": null,
+        "comingName": null,
+        "extendedAt": null,
+        "raisedAt": 1795570500000,
+        "expiresAt": 1798790399999,
+        "claimedByStaffId": null,
+        "claimedByScannerId": null,
+        "claimedAt": null,
+        "decidedByStaffId": null,
+        "decidedByScannerId": null,
+        "decidedAt": null,
+        "denyReason": null,
+        "resolvedBy": null,
+        "grantExpiresAt": null,
+        "usedScanId": null,
+        "version": 1,
+        "noteCount": 0
+      },
+      "responders": 0,
+      "reachable": false
+    }
+  },
+  "scan.postScanProfileReferralsCancel": {
+    "request": {
+      "dispatchRef": "demo-token-northwind-48487944713eab2f8d28e0"
+    },
+    "response": {
+      "cancelled": true
+    }
+  },
+  "scan.postScanProfileDeskCardOnlyPreview": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-205388b06e2d",
+      "presentationId": "0193a1b2-7c00-7000-8000-6326fdd493af",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-e9342f6fc1f2fb82b121b1",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-205388b06e2d",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+      "recipient": "Northwind Ice Arena",
+      "purpose": "day_pass_eligibility",
+      "outputs": ["full_name"],
+      "hint": "C02E",
+      "expiresAt": 1798790399999,
+      "revision": 3
+    }
+  },
+  "scan.postScanProfileDeskCardOnlySave": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-5a1315dddbab",
+      "presentationId": "0193a1b2-7c00-7000-8000-d0a1bd9c6305",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-a08edfbe80579127e557f9",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091",
+      "values": {
+        "full_name": "Sample A",
+        "age_range": "under_18"
+      },
+      "volunteered": true
+    },
+    "response": {
+      "step": "continue",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
+  },
+  "scan.postScanProfileDeskCardOnlyView": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-56ed9e8be62b",
+      "presentationId": "0193a1b2-7c00-7000-8000-196ca8e9f719",
+      "expectedRevision": 3,
+      "evidence": {
+        "presentation": "demo-token-northwind-18292e05601d75786a16a4",
+        "kind": "sun"
+      },
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "presentation": "0193a1b2-7c00-7000-8000-000000000091"
+    },
+    "response": {
+      "step": "display",
+      "receiptId": "0193a1b2-7c00-7000-8000-0f3d19e20ea6",
+      "expiresAt": 1798790399999,
+      "values": {
+        "full_name": "Sample A",
+        "age_range": "under_18",
+        "city": "Example City"
+      }
+    }
+  },
+  "scan.postScanProfileDeskCardOnlyOutcome": {
+    "request": {
+      "receiptId": "0193a1b2-7c00-7000-8000-a00b79f71f00",
+      "outcome": "matched",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "step": "continue",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
   }
 }

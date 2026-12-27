@@ -9,6 +9,7 @@ import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
+  | 'profile_card_details'
   | 'person_field_versions'
   | 'credentials'
   | 'pass_personalizations'
@@ -82,6 +83,10 @@ const text = (v: string | number | null): string | null => (v === null ? null : 
 export const R2_BACKED: readonly PlaceTable[] = ['scan_agreement_acceptances'];
 
 export const PLACES: readonly Place[] = [
+  {
+    table: 'profile_card_details',
+    aad: (r) => credentialAad(r.pk, String(r.x1), String(r.x2)),
+  },
   {
     table: 'person_field_versions',
     aad: (r) => fieldAad(r.pk, String(r.x1), String(r.x2), Number(r.x3)),

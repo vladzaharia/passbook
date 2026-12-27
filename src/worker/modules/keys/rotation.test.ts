@@ -95,6 +95,7 @@ async function rotate(macKeyRotation: boolean) {
 
   // 1. Secrets and evidence under KEK_V1, through the real services where there is one.
   const seeded = await seedEnvelopes(t);
+  await seedSealPlaces(t, kek1);
   // A join link's sealed token and an outbound webhook secret, through their writers.
   const joinLink = await makeJoinLink(kit.fx, { orgId: org, templateId: t.pass.templateId });
   const webhook = {
@@ -211,7 +212,6 @@ async function rotate(macKeyRotation: boolean) {
   seeded.plain.push(await seedNativeFlow(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
-  await seedSealPlaces(t, kek1);
   seeded.signatureId = await seedSignature(t);
   const epochsBefore = await epochs(db);
 

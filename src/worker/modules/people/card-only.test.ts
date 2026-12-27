@@ -2,8 +2,8 @@ import { expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { beforeBatch } from '../scan/batch-interceptor-test-support.ts';
-import { protectedTap } from '../scan/presentation-test-fixture.ts';
-import { fixture } from '../scan/profile-checks-test-fixture.ts';
+import { protectedTap } from '../scan/presentation-test-fixtures.ts';
+import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { RACE_GRANT_INSERT } from '../scan/race-tags.ts';
 import { key } from '../scan/test-kit.ts';
 import { assign, desk, policy, uid, values } from './card-only-test-fixture.ts';
@@ -70,6 +70,18 @@ it('stores only an encrypted local set and spends one operation-bound receipt', 
       [f.pass.id],
     ),
   ).toEqual({ sealed: 1, assignment_id: assignment });
+  await expect(
+    run(
+      f.db,
+      'UPDATE profile_card_details SET ciphertext=randomblob(20),iv=randomblob(12),wrapped_dek=randomblob(60) WHERE pass_id=?',
+      [f.pass.id],
+    ),
+  ).rejects.toThrow('card-only record immutable');
+  await expect(
+    run(f.db, 'UPDATE profile_card_details SET wrapped_dek=randomblob(60) WHERE pass_id=?', [
+      f.pass.id,
+    ]),
+  ).rejects.toThrow('card-only record immutable');
   expect((await d.act(continuation, key())).status).toBe(409);
   const admitted = await d.act(continuation);
   expect(admitted.status, JSON.stringify(await admitted.clone().json())).toBe(200);

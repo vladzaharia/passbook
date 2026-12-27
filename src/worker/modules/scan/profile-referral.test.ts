@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { first } from '../../platform/db.ts';
-import { fixture } from './profile-checks-test-fixture.ts';
+import { fixture } from './profile-checks-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 async function start() {

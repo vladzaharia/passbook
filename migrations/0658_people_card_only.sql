@@ -100,7 +100,12 @@ WHEN OLD.ended_at IS NOT NULL OR NEW.id<>OLD.id OR NEW.org_id<>OLD.org_id OR NEW
   OR NEW.request_revision<>OLD.request_revision OR NEW.policy_epoch<>OLD.policy_epoch
   OR NEW.scanner_id<>OLD.scanner_id OR NEW.staff_id<>OLD.staff_id OR NEW.created_at<>OLD.created_at
   OR NEW.expires_at<>OLD.expires_at OR NEW.payload_digest<>OLD.payload_digest OR NEW.idempotency_key<>OLD.idempotency_key
-  OR (NEW.ended_at IS NULL AND (NEW.ciphertext IS NOT OLD.ciphertext OR NEW.iv IS NOT OLD.iv))
+  OR (NEW.ended_at IS NULL AND (NEW.wrapped_dek IS OLD.wrapped_dek OR NOT (
+      (NEW.kek_version>OLD.kek_version AND NEW.ciphertext IS OLD.ciphertext AND NEW.iv IS OLD.iv)
+      OR (NEW.kek_version>=OLD.kek_version AND NEW.ciphertext IS NOT OLD.ciphertext AND NEW.iv IS NOT OLD.iv
+          AND EXISTS (SELECT 1 FROM key_reseal_marks m WHERE m.place='profile_card_details'
+             AND m.pk=NEW.id AND m.ciphertext=NEW.ciphertext))
+  )))
 BEGIN SELECT RAISE(ABORT,'card-only record immutable'); END;
 CREATE TRIGGER profile_card_end AFTER UPDATE OF state ON credential_bindings WHEN NEW.state='ended'
 BEGIN

@@ -5010,5 +5010,47 @@
     "method": "cancelReset",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdReferral": {
+    "resource": "scan.profileChecks",
+    "method": "prepareReferral",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyOutcome": {
+    "resource": "scan.profileDesk",
+    "method": "cardOutcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyPreview": {
+    "resource": "scan.profileDesk",
+    "method": "previewCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlySave": {
+    "resource": "scan.profileDesk",
+    "method": "saveCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyView": {
+    "resource": "scan.profileDesk",
+    "method": "viewCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileReferralsCancel": {
+    "resource": "scan.profileReferrals",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileReferralsExchange": {
+    "resource": "scan.profileReferrals",
+    "method": "exchange",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

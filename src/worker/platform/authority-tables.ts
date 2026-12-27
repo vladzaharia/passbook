@@ -252,6 +252,8 @@ export function restrictedWriteRefusal(
   op: 'insert' | 'change',
 ): string | null {
   const name = table.toLowerCase();
+  if (purpose === 'platform.job.profile.retention' && op === 'insert')
+    return 'Profile retention cannot create records.';
   const only = RESTRICTED_TABLES[name];
   if (only && !only.includes(purpose)) return `${table} is written only by ${only.join(' or ')}.`;
   if (op === 'change' && INSERT_ONLY_PURPOSES[name]?.includes(purpose))
