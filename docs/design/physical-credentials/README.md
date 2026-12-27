@@ -20,7 +20,9 @@
 
 **One account, one profile.** A registered card connects to the passes each organization issues. A customer can share selected details, see the effect on each card and withdraw access. Name or photo edits reach active, authorized views immediately. A previous refusal sends the customer to the desk. A manager can come to the same scanner or kiosk and resolve the check there.
 
-[View all 18 customer and staff screens](consent/screens.pdf) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Account](consent/sharing.png) · [Operator](consent/operator.png) · [Manager at the device](consent/mchoice.png)
+[View all 18 customer and staff screens](consent/screens.pdf) · [Scanner](consent/scanner.png) · [Facing the customer](consent/rotated.png) · [Lobby](consent/kiosk.png) · [Account](consent/sharing.png) · [Operator](consent/operator.png)
+
+[Manager handoff in four screens](consent/manager.png) · [Manager on the kiosk](consent/kchoice.png) · [Call, verify and return the device](on-device-manager.md)
 
 **Two active NFC families.** Keep Basic for low-risk uses. Use publicly sold NTAG 424 DNA media for TrueTags. A normal tap uses one eligible benefit. A member can bring a guest in one confirmed transaction. Aim for a **250 ms p95 recorded admission** on qualified lanes. This is a target.
 
@@ -43,6 +45,8 @@ The profile trial needs **USD 0** of incremental hardware on existing devices. T
 
 ## Scope of evidence
 
-The application baseline of the supplied checkout is `06cb6d6fc14f62cf023a2664afa160b1c45c0d92`. The fetched main branch is `0cea716cf562f949d6f1418ce9b21680cfc7fbe3`, the same commit as the previous investigation. Both were inspected. Integration paths target the latter. Existing raw NFC scans stop offline. The offline code roster has narrower guarantees than the proposed card protocols.
+The supplied checkout started at `06cb6d6fc14f62cf023a2664afa160b1c45c0d92`. The technical chapters trace that checkout and main at `0cea716cf562f949d6f1418ce9b21680cfc7fbe3`, the same commit as the previous investigation. Integration paths target the latter. Existing raw NFC scans stop offline. The offline code roster has narrower guarantees than the proposed card protocols.
+
+The subsequent [changes through main `aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1`](https://github.com/vladzaharia/passbook/compare/0cea716cf562f949d6f1418ce9b21680cfc7fbe3...aa55d57f0d7f7ff2d9aed28c8d93cec1fb02d3f1) adjust the scanner's result pane and verdict border, a session test clock and a development dependency. The Help, badge, kiosk and admission paths traced here are unchanged. Keep consent and manager decisions outside the admission verdict animation.
 
 This is a design artifact. The specifications, schemas, protocol examples and rollout gates are proposals. Commercial observations are dated. The exact card combination, licenses, RF behavior and acceptance by financial, identity, transport and building operators remain to be qualified.
