@@ -15,6 +15,12 @@ export function hasReceiptOffer(view: KioskView) {
 export function reduceProfile(state: KioskState, event: KioskEvent): Step | undefined {
   const sc = state.screen;
   const keep = { state, effects: [] };
+  const changed =
+    event.type === 'config' &&
+    (event.config.configEpoch !== state.config?.configEpoch ||
+      event.config.mode !== state.config.mode ||
+      event.config.readerEpoch !== state.config.readerEpoch ||
+      event.config.nfcReader.use !== state.config.nfcReader.use);
   if (event.type === 'receiptOffer') {
     if (
       sc.s !== 'view' ||
@@ -36,10 +42,7 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
   if (
     ((sc.s === 'view' && hasReceiptOffer(sc.view)) ||
       ((sc.s === 'view' || sc.s === 'help') && sc.protectedReferral)) &&
-    ((event.type === 'net' && !event.online) ||
-      (event.type === 'config' &&
-        (event.config.configEpoch !== state.config?.configEpoch ||
-          event.config.mode !== state.config.mode)))
+    ((event.type === 'net' && !event.online) || changed)
   ) {
     const reset = toHome(state, event.now);
     return {
@@ -55,11 +58,7 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
   if (sc.s !== 'profile')
     return event.type === 'profileReview' || event.type === 'profileFinish' ? keep : undefined;
   if (event.type === 'config') {
-    if (
-      event.config.configEpoch === state.config?.configEpoch &&
-      event.config.mode === state.config.mode
-    )
-      return undefined;
+    if (!changed) return undefined;
     return toHome({ ...state, config: event.config }, event.now);
   }
   if (event.type === 'net' && !event.online)

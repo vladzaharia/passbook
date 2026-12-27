@@ -158,3 +158,49 @@ it('discards a late successful response after the device is hidden', async () =>
   expect(f.server.staff.staffSignOut).toHaveBeenCalledOnce();
   f.controller.stop();
 });
+
+it('wipes the successful visit before the next guest and does not carry the manager session forward', async () => {
+  const f = await choose('skip');
+  await f.clock.advance(0);
+  expect(f.controller.getState().screen).toMatchObject({
+    s: 'view',
+    view: { screen: 'welcome', card: { band: 'in' } },
+  });
+  f.controller.dispatch({ type: 'done' });
+  expect(f.controller.getState().screen).toEqual({ s: 'home' });
+  f.api.profilePreflight.mockResolvedValueOnce({ step: 'desk' });
+  await f.open();
+  expect(f.staffBadge).toHaveBeenLastCalledWith({ read: { code: 'badge', method: 'wedge' } });
+  expect(f.manager.challenge).toHaveBeenCalledOnce();
+  expect(f.manager.admit).toHaveBeenCalledOnce();
+  f.controller.stop();
+});
+
+it.each(['mode', 'epoch', 'reader'] as const)(
+  'drops an unused private referral on a %s change',
+  async (property) => {
+    const f = setup();
+    f.controller.read('guest', 'camera');
+    await f.clock.advance(0);
+    const config = f.controller.getState().config!;
+    f.controller.dispatch({
+      type: 'config',
+      config: {
+        ...config,
+        mode: property === 'mode' ? 'live' : 'test',
+        readerEpoch: property === 'epoch' ? 1 : 0,
+        nfcReader: { ...config.nfcReader, use: property !== 'reader' },
+      },
+    });
+    expect(f.controller.getState().screen).toEqual({ s: 'home' });
+    f.controller.dispatch({ type: 'config', config });
+    f.controller.dispatch({ type: 'open', to: 'staff' });
+    f.controller.read('badge', 'hid');
+    await f.clock.advance(0);
+    expect(f.staffBadge).toHaveBeenCalledExactlyOnceWith({
+      read: { code: 'badge', method: 'wedge' },
+    });
+    expect(f.manager.challenge).not.toHaveBeenCalled();
+    f.controller.stop();
+  },
+);

@@ -1,11 +1,14 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ScanApi } from '../api/scan-api.ts';
+import { scanId } from '../platform/id.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
 import { systemClock as clock } from '../platform/system-clock.ts';
 import { createKioskApi } from './api.ts';
 import { createKioskController, type KioskController } from './controller.ts';
 import { readBattery } from './heartbeat.ts';
+import { managerDesk } from './manager-desk.ts';
 import { createKioskStores } from './offline-store.ts';
+import { managerReaderAvailable } from './screens/use-manager-reader.ts';
 
 /** Starts the kiosk's headless core for one paired device and follows its state. Null until built. */
 export function useKiosk(
@@ -17,6 +20,9 @@ export function useKiosk(
   useEffect(() => {
     const c = createKioskController({
       api: createKioskApi(api),
+      // The controller requires a Test refusal from this visit and a configured, available reader.
+      manager: managerDesk(api, scanId, () => clock.now(), true),
+      managerReaderReady: managerReaderAvailable,
       clock,
       scannerId,
       offlineStores: createKioskStores(undefined, logNativeCode),
