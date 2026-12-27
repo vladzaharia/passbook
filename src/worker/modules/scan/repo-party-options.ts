@@ -18,11 +18,13 @@ export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
     sessionId: string;
     passId: string;
     maxGuests: number;
+    maxIncluded: number;
   }>(
     ctx.env.DB,
     `SELECT e.name AS event,s.name AS device,coalesce(p.display_title,t.name) AS title,
       e.id AS scopeId,s.id AS scannerId,ss.id AS sessionId,p.id AS passId,
-      min(2,r.visit_guest_max,l.issued-l.used-l.delegated) AS maxGuests
+      min(2,r.visit_guest_max) AS maxGuests,
+      min(2,r.visit_guest_max,l.issued-l.used-l.delegated) AS maxIncluded
     FROM test_people person JOIN subject_links link ON link.test_person_id=person.id AND link.ended_at IS NULL
     JOIN credential_subjects subject ON subject.id=link.subject_id AND subject.status='active'
     JOIN profile_relationships rel ON rel.subject_link_id=link.id AND rel.ended_at IS NULL
@@ -38,7 +40,7 @@ export async function partyOptions(ctx: ServiceContext, session: SessionAuth) {
     JOIN scanning_devices d ON d.session_id=ss.id
     JOIN scanners s ON s.id=d.scanner_id AND s.org_id=p.org_id AND s.mode=p.mode
       AND s.device_role='scan' AND s.revoked_at IS NULL AND s.expires_at>?
-    WHERE person.user_id=? AND person.status='active' AND r.visit_guest_max>0 AND l.issued>l.used+l.delegated
+    WHERE person.user_id=? AND person.status='active' AND r.visit_guest_max>0
       AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
       AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1
       AND NOT EXISTS (SELECT 1 FROM admission_units u WHERE u.scope_id=e.id AND u.pass_id=p.id)

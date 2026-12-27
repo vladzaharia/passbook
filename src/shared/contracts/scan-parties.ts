@@ -95,6 +95,7 @@ export const PartyOptionsSchema = z.array(
     device: z.string(),
     title: z.string(),
     maxGuests: z.number().int().min(1).max(2),
+    maxIncluded: z.number().int().min(0).max(2),
     scopeId: IdSchema,
     scannerId: IdSchema,
     sessionId: IdSchema,

@@ -13,7 +13,6 @@ export async function inviteGuest(ctx: ServiceContext, session: SessionAuth, inp
   const target = await preselectionTarget(ctx.env.DB, session, input, now);
   if (
     !target?.allowanceId ||
-    target.remaining < 1 ||
     target.visitLimit < (input.slot ?? 1) ||
     target.places < 1 + (input.slot ?? 1) ||
     target.arrivals < 1 + (input.slot ?? 1)
