@@ -1,7 +1,8 @@
 import type { ProfileDecisionInput } from '../../../shared/contracts/profile-decision.ts';
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { BadRequestError, ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { assertKeyNotReserved } from '../../platform/idempotency.ts';
 import { sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { prepareProfileOutputs } from './profile-outputs.ts';
@@ -12,9 +13,8 @@ const unavailable = () =>
   new ConflictError('Review the current sharing request.', 'PROFILE_DECISION_CONFLICT');
 const assurance = { self: 0, endpoint: 1, verified: 2 } as const;
 
-async function notice(ctx: ServiceContext, row: DecisionRequest) {
-  const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
-  const digest = await sha256Base64Url(
+export async function profileNoticeDigest(row: DecisionRequest) {
+  return sha256Base64Url(
     JSON.stringify([
       'profile-notice-v1',
       row.orgId,
@@ -31,6 +31,11 @@ async function notice(ctx: ServiceContext, row: DecisionRequest) {
       row.termsJson,
     ]),
   );
+}
+
+async function notice(ctx: ServiceContext, row: DecisionRequest) {
+  const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
+  const digest = await profileNoticeDigest(row);
   const outputs = await prepareProfileOutputs(
     ctx,
     {
@@ -75,8 +80,10 @@ export async function decideProfileRequest(
   session: SessionAuth,
   requestId: string,
   input: ProfileDecisionInput,
-  key: string,
+  key: string | undefined,
 ) {
+  if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
+  assertKeyNotReserved(key);
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, true);
   if (!row) throw new NotFoundError();
   const keyHash = await sha256Base64Url(

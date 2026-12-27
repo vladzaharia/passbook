@@ -204,4 +204,11 @@ it('makes one private decision, replays only the same request, and withdraws wit
       attempts[0]?.decisionId,
     ]),
   ).toEqual({ check_revision: 3 });
+  await run(ctx.env.DB, "UPDATE users SET status='disabled' WHERE id=?", [owner.owner.id]);
+  await expect(profileDecisionNotice(ctx, owner.principal, row.id)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(
+    decideProfileRequest(ctx, owner.principal, row.id, again, 'concurrent'),
+  ).rejects.toMatchObject({ status: 404 });
 });
