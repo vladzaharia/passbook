@@ -36,7 +36,9 @@ function PortraitSection(props: Props) {
   const client = useQueryClient();
   const current = useCallback(() => {
     const session = client.getQueryState(sessionQuery.queryKey)?.data;
-    return session?.authenticated && session.user.id === props.userId && session.amr === 'oidc';
+    return (
+      session?.authenticated === true && session.user.id === props.userId && session.amr === 'oidc'
+    );
   }, [client, props.userId]);
   return (
     <>

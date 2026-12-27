@@ -36,8 +36,8 @@ describe('private portraits', () => {
     vi.stubGlobal(
       'URL',
       class extends URL {
-        static createObjectURL = create;
-        static revokeObjectURL = revoke;
+        static override createObjectURL = create;
+        static override revokeObjectURL = revoke;
       },
     );
     const user = userEvent.setup();
@@ -54,7 +54,7 @@ describe('private portraits', () => {
     );
     expect(client.getQueryCache().getAll()).toHaveLength(1);
     await act(async () => {
-      client.setQueryData(sessionQuery.queryKey, { authenticated: false });
+      client.setQueryData(sessionQuery.queryKey, sessionFixture('anon'));
     });
     await waitFor(() => expect(screen.queryByRole('img', { name: 'Your portrait' })).toBeNull());
     expect(revoke).toHaveBeenCalledWith('blob:private-photo');

@@ -24,11 +24,8 @@ export async function tagSealKey(
   to: TagRecipient,
   use: 'encrypt' | 'decrypt',
 ) {
-  const shared = await crypto.subtle.deriveBits(
-    { name: 'ECDH', public: pub } as unknown as SubtleCryptoDeriveKeyAlgorithm,
-    priv,
-    256,
-  );
+  const agreement = { name: 'ECDH', public: pub };
+  const shared = await crypto.subtle.deriveBits(agreement, priv, 256);
   const base = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     {
