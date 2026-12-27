@@ -41,6 +41,8 @@ export function startJobTag(
 ): Promise<ScanTagJobStartResponse> {
   return jobGuarded(ctx, actor, async () => {
     const job = await liveJob(ctx, actor, jobId);
+    if (req.read.incomplete || req.read.uidRandom || req.read.record?.state === 'malformed')
+      throw wrongKind('Present a complete tag read.');
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
     if (job.kind === 'spares') {
       if (recogniseTag(req.read, ctx.env)?.system === 'sun')

@@ -53,20 +53,26 @@ class _PcscCard:
         self._connection = connection
         self._lost = lost
         self._captured = False
+        self._closed = False
 
     def begin_capture(self) -> bytes:
-        if self._captured:
+        if self._closed or self._captured:
             raise CardLost()
         self._captured = True
         try:
             return bytes(self._connection.getATR())  # type: ignore[attr-defined]
         except self._lost:
+            self._closed = True
             raise CardLost() from None
 
     def transmit(self, apdu: bytes) -> bytes:
+        # A lost hold cannot deliver a command to a replacement card on the same connection.
+        if self._closed:
+            raise CardLost()
         try:
             data, sw1, sw2 = self._connection.transmit(list(apdu))  # type: ignore[attr-defined]
         except self._lost:
+            self._closed = True
             # `from None`: pyscard's own message is dropped with its traceback.
             raise CardLost() from None
         return bytes(data) + bytes((sw1, sw2))

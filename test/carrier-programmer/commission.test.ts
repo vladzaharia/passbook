@@ -6,6 +6,11 @@ import {
   exchange,
   rotateCustody,
 } from '../../src/worker/modules/nfc/carrier-programmer/service.ts';
+import {
+  expireIssuerHolds,
+  qualifyStation,
+  stationExchange,
+} from '../../src/worker/modules/nfc/carrier-programmer/station.ts';
 import { countingRandom } from '../../src/worker/modules/nfc/ntag424/sim/fixtures.ts';
 import { TagLostError } from '../../src/worker/modules/nfc/ntag424/sim/state.ts';
 import { Ntag424Sim } from '../../src/worker/modules/nfc/ntag424/sim/tag.ts';
@@ -219,5 +224,58 @@ describe('restricted issuer commissioning', () => {
     expect(await rotateCustody(ctx, 1)).toBe(0);
     await expect(f.call('continue', stage.revision, ['9100'])).rejects.toThrow();
     expect((await f.status())?.state).toBe('quarantined');
+  });
+});
+
+describe('unreleased station qualification', () => {
+  const observed = {
+    source: 'simulation' as const,
+    model: 'fixture-reader',
+    firmware: 'fixture-r1',
+    driver: 'simulator',
+    host: 'passbook.mobile',
+    settings: '0'.repeat(64),
+    outcome: 'passed' as const,
+  };
+  it('records only a scoped read-back, rejects changed evidence and cannot pass a failed model', async () => {
+    const f = await fixture();
+    await expect(qualifyStation(ctx, f.auth, observed)).rejects.toThrow();
+    await f.relay();
+    const receipt = await qualifyStation(ctx, f.auth, observed);
+    expect(receipt.source).toBe('simulation');
+    expect(await qualifyStation(ctx, f.auth, observed)).toEqual(receipt);
+    await expect(qualifyStation(ctx, { ...f.auth, operator: 'wrong' }, observed)).rejects.toThrow();
+    await expect(
+      qualifyStation(ctx, f.auth, { ...observed, host: 'other.test' }),
+    ).rejects.toThrow();
+    await expect(qualifyStation(ctx, f.auth, { ...observed, firmware: 'wrong' })).rejects.toThrow();
+    const interrupted = await fixture();
+    await interrupted.relay(0, 'script');
+    await qualifyStation(ctx, interrupted.auth, { ...observed, outcome: 'blocked' });
+    const other = await fixture();
+    await expect(
+      stationExchange(ctx, observed, {
+        ...other.auth,
+        operation: 'discover',
+        revision: 0,
+        replies: [],
+      }),
+    ).rejects.toThrow();
+    expect((await other.status())?.state).toBe('prepared');
+  });
+  it('expires an interrupted hold without releasing or discarding the intended keys', async () => {
+    const f = await fixture();
+    const step = await f.relay(0, 'script');
+    expect((await f.status())?.state).toBe('quarantined');
+    clock.advance(600_000);
+    expect(await expireIssuerHolds(ctx)).toBeGreaterThan(0);
+    expect((await f.status())?.state).toBe('revoked');
+    if ('revision' in step) await expect(f.call('recover', step.revision)).rejects.toThrow();
+    expect(
+      await first(privateDb, 'SELECT kind FROM carrier_seals WHERE id=? AND kind=?', [
+        f.auth.job,
+        'intended',
+      ]),
+    ).toEqual({ kind: 'intended' });
   });
 });

@@ -145,3 +145,16 @@ def test_unsupported_atr_sends_no_commands() -> None:
     with pytest.raises(StationError):
         read_tag(card(connection))
     assert not connection.commands
+
+
+def test_interrupted_station_never_reuses_a_lost_connection() -> None:
+    connection = FakeConnection(bytes(16))
+    connection.lost_at = 1
+    held = card(connection)
+    with pytest.raises(CardLost):
+        held.transmit(bytes.fromhex("FFCA000000"))
+    with pytest.raises(CardLost):
+        held.transmit(bytes.fromhex("FFCA000000"))
+    with pytest.raises(CardLost):
+        held.begin_capture()
+    assert len(connection.commands) == 1
