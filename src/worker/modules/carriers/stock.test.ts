@@ -3,14 +3,14 @@ import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { CarrierStockSchema } from '../../../shared/contracts/carriers.ts';
 import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
 import { tagFixture } from '../nfc/tags-test-fixtures.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
-import { commission, handoff } from './service.ts';
+import { commission, handoff, issue } from './service.ts';
 
 async function setup() {
   const f = await tagFixture({ releases: true });
@@ -114,4 +114,31 @@ it('excludes a wrong role, a foreign pass, Live and stale sessions', async () =>
   });
   kit.clock.advance(15 * 60_000);
   expect(await (await get()).json()).toMatchObject({ code: 'STEP_UP_REQUIRED' });
+});
+
+it('reserves a generation once against racing handoffs and direct issue until expiry', async () => {
+  const { get, pass, kit, ctx, operator, add, linked, orgId, db } = await setup();
+  const { carrierId } = await add('A001');
+  const target = { carrierId, expectedGeneration: 0 };
+  const create = () =>
+    handoff(ctx, operator, { ...target, passId: pass.id, relationshipId: linked.relationshipId });
+  const anonymous = await kit.pass({ orgId, mode: 'test' });
+  const lend = () =>
+    issue(ctx, operator, {
+      ...target,
+      passId: anonymous.id,
+      kind: 'loan',
+      expiresAt: ctx.clock.now() + 60000,
+    });
+  const results = await Promise.allSettled([create(), create()]);
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
+  await expect(lend()).rejects.toMatchObject({ status: 409 });
+  expect(await (await get()).json()).toMatchObject({ cards: [] });
+  expect(
+    await first(db, 'SELECT COUNT(*) n FROM carrier_handoffs WHERE carrier_id=?', [carrierId]),
+  ).toEqual({ n: 1 });
+  kit.clock.advance(15 * 60_000);
+  expect(await lend()).toMatchObject({ generation: 1 });
+  await expect(create()).rejects.toMatchObject({ status: 404 });
 });

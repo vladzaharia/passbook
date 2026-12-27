@@ -1,6 +1,7 @@
 import type { Commission, Handoff, Issue } from '../../../shared/contracts/carriers.ts';
 import { grant } from '../../platform/authority.ts';
 import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -96,6 +97,14 @@ async function target(ctx: ServiceContext, authority: TenantPassWrite, input: Ha
       'lineage',
       "NOT EXISTS (SELECT 1 FROM pass_credential_transfers WHERE pass_id = ? AND state = 'pending')",
       [row.passId],
+    ),
+    // A pending handoff reserves this generation against any other handoff or anonymous issue.
+    tenantCheck(
+      'lineage',
+      `NOT EXISTS (SELECT 1 FROM carrier_handoffs h
+        WHERE h.org_id={org} AND h.mode={mode} AND h.carrier_id=? AND h.expected_generation=?
+        AND h.used_at IS NULL AND h.expires_at>?)`,
+      [row.carrierId, row.generation, ctx.clock.now()],
     ),
   ];
   return { row, checks, principal: tenantPrincipal(authority) };
