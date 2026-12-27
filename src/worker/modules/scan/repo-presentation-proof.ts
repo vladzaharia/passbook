@@ -104,18 +104,29 @@ export function bindingCheck(proof: PresentationProof, now: number): Check {
   );
 }
 
+// 0638 makes every binding and generation column immutable. Compare the live assignment
+// to that exact snapshot inside the grant, without rebinding all its fields on admission.
 export function reservationChecks(proof: PresentationProof, now: number): Check[] {
   return [
-    bindingCheck(proof, now),
     tenantCheck(
       'lineage',
       `EXISTS(SELECT 1 FROM scan_presentations s
+    JOIN scan_presentation_bindings b ON b.org_id={org} AND b.mode={mode}
+      AND b.pass_id=s.pass_id AND b.binding_id=s.binding_id AND b.binding_revision=s.binding_revision
+      AND b.tag_id=s.tag_id AND b.credential_id=s.credential_id AND b.credential_generation=s.credential_generation
+      AND b.owner_generation=s.owner_generation AND b.lifecycle_generation=s.lifecycle_generation
+      AND b.assignment_id=s.assignment_id AND b.assignment_generation=s.assignment_generation
+      AND b.relationship_id=s.relationship_id AND b.relationship_generation=s.relationship_generation
+      AND b.subject_id=s.subject_id AND b.policy_epoch=s.policy_epoch
+      AND b.starts_at<=? AND (b.ends_at IS NULL OR b.ends_at>?)
     JOIN nfc_tag_sun n ON n.tag_id=s.tag_id AND n.ctr=s.counter AND n.keyset_id=s.keyset_id AND n.key_version=s.key_version
     JOIN nfc_tag_keysets keyset ON keyset.id=n.keyset_id AND keyset.disabled_at IS NULL
     JOIN nfc_tag_keys keyversion ON keyversion.keyset_id=n.keyset_id AND keyversion.version=n.key_version AND keyversion.state<>'retired'
     WHERE s.org_id={org} AND s.mode={mode} AND s.id=? AND s.pass_id=? AND s.binding_id=?
     AND s.actor_digest=? AND s.operation_key=? AND s.action_id=? AND s.expires_at>? AND s.state='reserved')`,
       [
+        now,
+        now,
         proof.id,
         proof.passId,
         proof.bindingId,
