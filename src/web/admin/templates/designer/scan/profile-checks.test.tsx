@@ -220,3 +220,59 @@ it('limits a receipt to voluntary endpoint delivery', async () => {
     expect.objectContaining({ query: { orgId: 'o' } }),
   );
 });
+
+it('keeps one eligible staff group and an independent optional receipt', async () => {
+  const staff = approved.items[0];
+  if (!staff) throw new Error('Missing approved fixture');
+  const receipt = {
+    ...staff,
+    policyId: 'receipt',
+    recipient: 'Arc email',
+    purpose: 'visit_receipt',
+    assurance: 'endpoint',
+    channel: 'email_delivery',
+    allowedRequired: [false],
+    outputs: ['email'],
+  };
+  const history = {
+    ...staff,
+    policyId: 'history',
+    recipient: 'Photos',
+    use: 'ongoing',
+    outputs: ['portrait'],
+    history: 'permitted_portraits',
+    updates: 'follow_updates',
+  };
+  get.mockResolvedValue({
+    items: [
+      staff,
+      history,
+      receipt,
+      { ...staff, policyId: 'unsupported', recipient: 'Unverified', assurance: 'verified' },
+    ],
+    nextCursor: null,
+  });
+  const { doc, user, mount, rerender, edit } = setup();
+  await user.click(await screen.findByRole('combobox', { name: 'Add detail sharing' }));
+  expect(screen.queryByRole('option', { name: /Unverified/ })).not.toBeInTheDocument();
+  await user.click(
+    await screen.findByRole('option', { name: 'Photos: day pass eligibility · v1' }),
+  );
+  const checks = [{ policyId: 'history', policyVersion: 1, required: true, askAt: 'when_added' }];
+  expect(edit).toHaveBeenLastCalledWith({ op: 'profile-checks', checks });
+  doc.manifest.scan = { profileChecks: checks };
+  rerender(mount());
+  expect(screen.getByRole('radio', { name: 'Optional' })).toBeDisabled();
+  await user.click(screen.getByRole('combobox', { name: 'Add detail sharing' }));
+  expect(
+    screen.queryByRole('option', { name: 'Arc: day pass eligibility · v1' }),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole('option', { name: 'Arc email: visit receipt · v1' }));
+  expect(edit).toHaveBeenLastCalledWith({
+    op: 'profile-checks',
+    checks: [
+      ...checks,
+      { policyId: 'receipt', policyVersion: 1, required: false, askAt: 'when_added' },
+    ],
+  });
+});

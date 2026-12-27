@@ -79,8 +79,9 @@ export function PolicyForm({
   const names = outputs.includes('full_name');
   const portraits = outputs.includes('portrait');
   const ongoing = !receipt && use === 'ongoing';
-  const includeNames = ongoing && names && namesHistory;
-  const includePhotos = ongoing && portraits && photoHistory;
+  const canRequire = policy?.allowedRequired.some((flag) => flag) ?? true;
+  const includeNames = canRequire && ongoing && names && namesHistory;
+  const includePhotos = canRequire && ongoing && portraits && photoHistory;
   const target = audience.find((a) => a.value === role);
   const candidate = ProfileSharingPolicySchema.safeParse({
     policyId: id,
@@ -109,7 +110,8 @@ export function PolicyForm({
       : {
           audienceId: role,
           audience: target?.label ?? policy?.audience,
-          allowedRequired: policy?.allowedRequired ?? [false, true],
+          allowedRequired:
+            includeNames || includePhotos ? [true] : (policy?.allowedRequired ?? [false, true]),
           outputs,
           channel: 'staff_view',
           use,
@@ -247,14 +249,14 @@ export function PolicyForm({
               )}
             </FormField>
           ) : null}
-          {ongoing && names ? (
+          {canRequire && ongoing && names ? (
             <CheckboxField
               label="Previous names"
               checked={namesHistory}
               onCheckedChange={(v) => setNamesHistory(v === true)}
             />
           ) : null}
-          {ongoing && portraits ? (
+          {canRequire && ongoing && portraits ? (
             <CheckboxField
               label="Previous photos"
               checked={photoHistory}
@@ -265,7 +267,7 @@ export function PolicyForm({
             {(props) => (
               <Input
                 {...props}
-                required={policy?.allowedRequired.some((v) => v) ?? true}
+                required={canRequire}
                 maxLength={240}
                 value={alternative}
                 onChange={(e) => setAlternative(e.target.value)}

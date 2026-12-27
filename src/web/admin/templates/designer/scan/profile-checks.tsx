@@ -1,12 +1,24 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ProfilePolicyPageSchema } from '@/shared/contracts/profile-policy-page.ts';
-import type { PassCheck } from '@/shared/contracts/profile-sharing.ts';
+import type { PassCheck, ProfileSharingPolicy } from '@/shared/contracts/profile-sharing.ts';
 import { profileChecks } from '@/shared/designer-ops/apply-profile-checks.ts';
 import { Button, SegmentedControl } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
 import { useDesignerHost, useHostKey } from '../host.tsx';
 import { ProfilePolicyEditor } from './profile-policy-editor.tsx';
+
+function supported(policy: ProfileSharingPolicy, required: boolean) {
+  if (!policy.allowedRequired.some((v) => v === required)) return false;
+  if (policy.purpose === 'visit_receipt')
+    return !required && policy.assurance === 'endpoint' && policy.use === 'once';
+  return (
+    policy.assurance === 'self' &&
+    (['manager', 'staff', 'front-desk'].includes(policy.audienceId) ||
+      policy.audienceId.startsWith('session/')) &&
+    (required || (policy.history === 'none' && !policy.cardOnly && !policy.deskSkip?.allowed))
+  );
+}
 
 export function ProfileChecks() {
   const { doc, edit, readOnly } = useDesigner();
@@ -28,7 +40,15 @@ export function ProfileChecks() {
   if (kind !== 'admin' || mode !== 'test') return null;
   const loaded = policies.data?.pages.flatMap((page) => page.items) ?? [];
   const latest = new Map(loaded.map((p) => [p.policyId, p]));
-  const choices = loaded.filter((p) => !checks?.some((c) => c.policyId === p.policyId));
+  const selected = checks?.map((c) =>
+    loaded.find((p) => p.policyId === c.policyId && p.version === c.policyVersion),
+  );
+  const choices = loaded.filter(
+    (p) =>
+      (supported(p, false) || supported(p, true)) &&
+      !selected?.some((current) => current?.channel === p.channel) &&
+      !checks?.some((c) => c.policyId === p.policyId),
+  );
   const write = (next: PassCheck[]) => edit({ op: 'profile-checks', checks: next });
   return (
     <section className="grid gap-3" aria-label="Detail sharing">
@@ -67,15 +87,18 @@ export function ProfileChecks() {
                   ? `${policy.recipient}: ${policy.purpose.replaceAll('_', ' ')} · v${policy.version}`
                   : 'Unavailable policy'}
               </strong>
-              {newer && newer.version > check.policyVersion && !readOnly ? (
+              {newer &&
+              newer.version > check.policyVersion &&
+              !readOnly &&
+              (supported(newer, false) || supported(newer, true)) ? (
                 <Button
                   variant="outline"
                   onClick={() =>
                     patch({
                       policyVersion: newer.version,
-                      required: newer.allowedRequired.some((r) => r === check.required)
+                      required: supported(newer, check.required)
                         ? check.required
-                        : !!newer.allowedRequired[0],
+                        : supported(newer, true),
                       askAt: newer.allowedAskAt.includes(check.askAt)
                         ? check.askAt
                         : (newer.allowedAskAt[0] ?? 'first_scan'),
@@ -85,6 +108,9 @@ export function ProfileChecks() {
                   Use version {newer.version}
                 </Button>
               ) : null}
+              {policy && !supported(policy, check.required) && (
+                <p>Choose supported sharing settings.</p>
+              )}
               {policy && (
                 <>
                   <SegmentedControl
@@ -96,12 +122,12 @@ export function ProfileChecks() {
                       {
                         value: 'optional',
                         label: 'Optional',
-                        disabled: readOnly || !policy.allowedRequired.some((r) => !r),
+                        disabled: readOnly || !supported(policy, false),
                       },
                       {
                         value: 'required',
                         label: 'Required',
-                        disabled: readOnly || !policy.allowedRequired.some((r) => r),
+                        disabled: readOnly || !supported(policy, true),
                       },
                     ]}
                   />
@@ -220,7 +246,7 @@ export function ProfileChecks() {
                 {
                   policyId: policy.policyId,
                   policyVersion: policy.version,
-                  required: !policy.allowedRequired.some((r) => !r),
+                  required: !supported(policy, false),
                   askAt: policy.allowedAskAt.includes('when_added') ? 'when_added' : 'first_scan',
                 },
               ]);
