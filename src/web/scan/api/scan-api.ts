@@ -47,6 +47,7 @@ import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.
 import { resendSealed } from './resend.ts';
 import { acceptedCalls } from './scan-api-accepted.ts';
 import { badgeCalls } from './scan-api-badge.ts';
+import { cardCalls } from './scan-api-card.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { identifyCalls } from './scan-api-identify.ts';
@@ -281,6 +282,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...pushCalls(request),
     ...presentationCalls(request),
     ...profileCalls(request),
+    ...cardCalls(request),
     ...unitCalls(request),
     ...rollCallCalls(request),
     ...acceptedCalls(request),

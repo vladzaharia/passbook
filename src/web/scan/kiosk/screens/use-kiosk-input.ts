@@ -51,6 +51,7 @@ export function useKioskInput(
   active: boolean,
   onCamera: (status: CameraStatus) => void,
   refused = false,
+  onCardCandidate?: (raw: RawRead) => void,
 ) {
   // The same-code window outlives the effect: a pass still held up does not send a second request.
   const ignore = useRef<Ignore[]>([]);
@@ -67,6 +68,19 @@ export function useKioskInput(
     if (!active) return;
     const origins = [location.origin];
     const feed = (raw: RawRead) => {
+      if (onCardCandidate) {
+        const tag = raw.tag;
+        if (
+          raw.method === 'nfc' &&
+          tag?.uid &&
+          !tag.uidRandom &&
+          !tag.incomplete &&
+          tag.source !== 'keyboard' &&
+          !normalizeRead(raw, origins).local
+        )
+          onCardCandidate(raw);
+        return;
+      }
       const code = codeOf(raw, origins);
       const method = METHOD[raw.method];
       if (!code || !method) return;
@@ -106,7 +120,7 @@ export function useKioskInput(
       stopNfc();
       camera.stop();
     };
-  }, [controller, video, active, onCamera]);
+  }, [controller, video, active, onCamera, onCardCandidate]);
 
   // The screen stays awake in every state, closed, paused and offline included.
   useEffect(() => {

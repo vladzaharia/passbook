@@ -1,0 +1,47 @@
+.card-only {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.card-only h3,
+.card-only dl,
+.card-only dd,
+.card-only p {
+  margin: 0;
+}
+.card-only dl {
+  display: grid;
+  gap: 0.375rem;
+}
+.card-only dl div {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.card-only dd {
+  text-align: end;
+  font-weight: 600;
+}
+.card-only-confirm {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+.card-only-confirm input {
+  margin: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: inherit;
+  flex-shrink: 0;
+}
+.card-only-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.card-only-actions button {
+  max-width: 100%;
+}
