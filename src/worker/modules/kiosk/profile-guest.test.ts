@@ -98,8 +98,21 @@ async function handoff() {
   const deskBody = { ...f.body, idempotencyKey: key(), actionId: 'check_in' };
   const atDesk = async (headers = f.scanner.headers) =>
     ProfilePreflightResultSchema.parse(await (await f.preflight(headers, deskBody)).json());
-  return { ...f, preview, confirm, attemptId, atDesk, deskBody, choice: body };
+  return { ...f, preview, confirm, submit, attemptId, atDesk, deskBody, choice: body };
 }
+
+it('rejects an already-open phone confirmation when the Lobby customer declines', async () => {
+  const f = await handoff();
+  expect(CustomerReviewResultSchema.parse(await (await f.submit('decline')).json())).toEqual({
+    step: 'stopped',
+  });
+  await expect(f.confirm()).rejects.toMatchObject({ status: 404 });
+  expect(await f.review(key())).toEqual({ step: 'desk' });
+  expect(
+    await first(f.db, 'SELECT id FROM profile_decisions WHERE pass_id=?', [f.pass.id]),
+  ).toBeNull();
+  expect(await first(f.db, 'SELECT id FROM scans WHERE pass_id=?', [f.pass.id])).toBeNull();
+});
 
 it('accepts a fresh staff scan in the same session only after explicit consent on the customer phone', async () => {
   const f = await handoff();

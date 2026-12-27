@@ -17,6 +17,10 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   box-shadow: none;
 }
+.profile-customer .ssheet-btn,
+.profile-customer .ssheet-back {
+  min-height: var(--kbtn-h, max(64px, var(--ssheet-h)));
+}
 .profile-customer .ssheet-head h2 {
   min-width: 0;
   white-space: normal;
@@ -24,10 +28,17 @@
 }
 .profile-request {
   display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 0.5em;
   color: var(--pk-text-default);
   overflow-wrap: anywhere;
   line-height: 1.4;
+}
+.profile-request:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: -3px;
 }
 .profile-request strong {
   color: var(--pk-text-strong);

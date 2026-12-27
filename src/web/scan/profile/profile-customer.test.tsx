@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { type CustomerProps, ProfileCustomer, type ReviewRequest } from './profile-customer.tsx';
@@ -91,4 +91,42 @@ it('expires a visit without waiting for the next input', () => {
   const { finish } = mount();
   act(() => vi.advanceTimersByTime(1));
   expect(finish).toHaveBeenCalledExactlyOnceWith('cancel');
+});
+
+it('blocks a decision when the deadline has passed before the timer runs', () => {
+  vi.useFakeTimers({ now: request.expiresAt - 1000 });
+  const { finish, profileCustomer } = mount();
+  vi.setSystemTime(request.expiresAt);
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  expect(profileCustomer).toHaveBeenCalledExactlyOnceWith('attempt', { operation: 'cancel' });
+  expect(finish).toHaveBeenCalledExactlyOnceWith('cancel');
+  expect(screen.queryByText('Northwind')).toBeNull();
+});
+
+it('discards a phone handoff resolved after the deadline even if the timer is delayed', async () => {
+  vi.useFakeTimers({ now: request.expiresAt - 1000 });
+  const { finish, profileCustomer } = mount(true);
+  profileCustomer.mockResolvedValueOnce({
+    step: 'private',
+    locator: 'A'.repeat(43),
+    expiresAt: request.expiresAt,
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    vi.setSystemTime(request.expiresAt);
+  });
+  expect(finish).toHaveBeenCalledExactlyOnceWith('cancel');
+  expect(screen.queryByText('Confirm on your phone')).toBeNull();
+});
+
+it('has a keyboard-reachable reading area before the decisions and clears it on Back', () => {
+  const { finish } = mount();
+  expect(screen.getByRole('region', { name: 'Requested details' })).toHaveAttribute(
+    'tabindex',
+    '0',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  expect(finish).toHaveBeenCalledExactlyOnceWith('cancel');
+  expect(screen.queryByText('Northwind')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
 });

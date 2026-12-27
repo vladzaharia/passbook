@@ -1,5 +1,5 @@
 import { RotateCw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 import { shareDuration, sharedField, sharedHistory } from '../../../shared/copy/profile-sharing.ts';
 import '../../pass-card/barcode-loader.ts';
@@ -50,22 +50,27 @@ export function ProfileCustomer({
   kiosk = false,
   parentCancels = false,
 }: CustomerProps) {
+  const [closed, close] = useState(false);
   const [rotated, rotate] = useState(false);
   const [busy, pending] = useState(false);
   const [failed, fail] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const finish = useRef(onFinish);
   finish.current = onFinish;
-  const active = useRef(true);
+  const active = useRef(false);
+  const deadline = useRef(0);
   const run = useRef<AbortController | null>(null);
   const end = useRef<((result: CustomerEnd) => void) | null>(null);
   const { attemptId, termsDigest, expiresAt } = request;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (closed) return;
     active.current = true;
+    deadline.current = Math.min(expiresAt, Date.now() + 90_000);
     function complete(result: CustomerEnd) {
       if (!active.current) return;
       active.current = false;
+      close(true);
       run.current?.abort();
       run.current = null;
       setCode(null);
@@ -83,7 +88,11 @@ export function ProfileCustomer({
     const hide = () => {
       if (document.hidden) cancel();
     };
-    const timeout = setTimeout(cancel, Math.min(90000, Math.max(0, expiresAt - Date.now())));
+    if (document.hidden || deadline.current <= Date.now()) {
+      cancel();
+      return;
+    }
+    const timeout = setTimeout(cancel, deadline.current - Date.now());
     window.addEventListener('offline', cancel);
     window.addEventListener('pagehide', cancel);
     document.addEventListener('visibilitychange', hide);
@@ -97,22 +106,28 @@ export function ProfileCustomer({
       window.removeEventListener('pagehide', cancel);
       document.removeEventListener('visibilitychange', hide);
     };
-  }, [api, attemptId, expiresAt, parentCancels]);
+  }, [api, attemptId, expiresAt, parentCancels, closed]);
+
+  function currentVisit() {
+    if (active.current && (document.hidden || Date.now() >= deadline.current))
+      end.current?.('cancel');
+    return active.current;
+  }
 
   async function answer(operation: 'handoff' | 'decline') {
-    if (run.current || !active.current) return;
+    if (run.current || !currentVisit()) return;
     const current = new AbortController();
     run.current = current;
     fail(false);
     pending(true);
     try {
       const step = await api.profileCustomer(attemptId, { operation, termsDigest }, current.signal);
-      if (!active.current || current.signal.aborted) return;
+      if (current.signal.aborted || !currentVisit()) return;
       if (step.step === 'stopped') end.current?.('desk');
       else if (operation === 'handoff' && step.expiresAt === expiresAt) setCode(step.locator);
       else end.current?.('cancel');
     } catch {
-      if (active.current && !current.signal.aborted) fail(true);
+      if (!current.signal.aborted && currentVisit()) fail(true);
     } finally {
       if (current === run.current) {
         run.current = null;
@@ -120,6 +135,7 @@ export function ProfileCustomer({
       }
     }
   }
+  if (closed) return null;
   return (
     <div className="profile-customer" data-rotated={rotated ? '' : undefined}>
       <PanelShell
@@ -142,7 +158,13 @@ export function ProfileCustomer({
         }
         foot={
           code ? (
-            <SheetButton onClick={() => end.current?.('refresh')}>Done</SheetButton>
+            <SheetButton
+              onClick={() => {
+                if (currentVisit()) end.current?.('refresh');
+              }}
+            >
+              Done
+            </SheetButton>
           ) : (
             <div className="kpanel-foot" data-pair="">
               <SheetButton tone="quiet" disabled={busy} onClick={() => void answer('decline')}>
@@ -155,7 +177,12 @@ export function ProfileCustomer({
           )
         }
       >
-        <div className="profile-request">
+        <section
+          className="profile-request"
+          aria-label={code ? 'Phone confirmation' : 'Requested details'}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the required terms must scroll from the keyboard
+          tabIndex={0}
+        >
           {code ? (
             <>
               <p>Scan while signed in to PassBook.</p>
@@ -168,7 +195,7 @@ export function ProfileCustomer({
             <RequestedTerms request={request} />
           )}
           {failed ? <SheetNote>Couldn’t confirm. Try again or go to the desk.</SheetNote> : null}
-        </div>
+        </section>
       </PanelShell>
     </div>
   );

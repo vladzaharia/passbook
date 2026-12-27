@@ -44,6 +44,7 @@ describe('a private Lobby visit', () => {
       request: review.request,
     });
     f.controller.read('next', 'nfc');
+    f.controller.read('next-camera', 'camera');
     f.controller.dispatch({ type: 'open', to: 'walkin' });
     f.controller.dispatch({ type: 'staffPin', pin: '0123' });
     f.controller.dispatch({
