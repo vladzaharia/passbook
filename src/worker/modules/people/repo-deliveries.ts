@@ -34,6 +34,7 @@ export async function commitProjection(
   target: Target,
   apply: boolean,
 ) {
+  if (target.generation !== job.generation) return false;
   const now = ctx.clock.now();
   const expire = target.expiresAt <= now && !target.closed;
   const publish = apply && !expire && !target.closed;
@@ -85,14 +86,15 @@ export async function commitProjection(
   return result?.results?.length === 1;
 }
 
-export function pendingProjections(ctx: ServiceContext) {
+export function pendingProjections(ctx: ServiceContext, orgIds: string[] | null) {
   return all<Destination>(
     ctx.env.DB,
     `SELECT head.org_id AS orgId,head.pass_id AS passId,head.id AS decisionId,head.generation
  FROM profile_view_outbox head JOIN orgs org ON org.id=head.org_id AND org.status='active'
  WHERE head.mode='test' AND (head.acknowledged<head.generation OR (head.closed=0 AND head.expires_at<=?))
+   AND (head.closed=1 OR head.expires_at<=? OR ? IS NULL OR head.org_id IN (SELECT value FROM json_each(?)))
  ORDER BY head.closed DESC,head.expires_at,head.id LIMIT 24`,
-    [ctx.clock.now()],
+    [ctx.clock.now(), ctx.clock.now(), orgIds ? 1 : null, JSON.stringify(orgIds)],
   );
 }
 

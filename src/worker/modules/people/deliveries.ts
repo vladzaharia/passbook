@@ -1,6 +1,7 @@
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { deliveryOrganizations, profileEnabled, recordProfileEvent } from './profile-rollout.ts';
 import type { DecisionRequest } from './repo-decision-read.ts';
 import {
   commitProjection,
@@ -28,6 +29,12 @@ export async function refreshProjection(ctx: ServiceContext, job: Refresh) {
     (row.acknowledged === row.generation && (row.closed || row.expiresAt > ctx.clock.now()))
   )
     return;
+  if (
+    !row.closed &&
+    row.expiresAt > ctx.clock.now() &&
+    !profileEnabled(ctx, 'delivery', 'test', { orgId: job.orgId })
+  )
+    return;
   const terms = row.termsJson && ProfileSharingPolicySchema.parse(JSON.parse(row.termsJson));
   const apply =
     !!terms &&
@@ -36,6 +43,8 @@ export async function refreshProjection(ctx: ServiceContext, job: Refresh) {
     terms.assurance === 'self' &&
     !terms.outputs.includes('email');
   const changed = await commitProjection(ctx, job, row, apply);
+  if (changed && apply && !row.closed && row.expiresAt > ctx.clock.now())
+    recordProfileEvent(ctx, 'delivery', 'propagated');
   if (changed)
     ctx.log.info('profile.view_refreshed', {
       orgId: job.orgId,
@@ -45,6 +54,6 @@ export async function refreshProjection(ctx: ServiceContext, job: Refresh) {
 
 // The database is the durable queue. A missed publish or a lost task response cannot lose a withdrawal.
 export async function recoverProjections(ctx: ServiceContext) {
-  for (const item of await pendingProjections(ctx))
+  for (const item of await pendingProjections(ctx, deliveryOrganizations(ctx)))
     await refreshProjection(ctx, { kind: 'profile.refresh', ...item });
 }

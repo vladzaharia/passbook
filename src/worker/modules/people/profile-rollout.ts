@@ -61,6 +61,11 @@ export function promptOrganizations(ctx: ServiceContext) {
   return ctx.env.PROFILE_PROMPTS_ENABLED === '1' ? ids(ctx.env.PROFILE_TEST_ORG_IDS) : [];
 }
 
+/** Limit pending work before applying the batch limit. Retractions remain eligible everywhere. */
+export function deliveryOrganizations(ctx: ServiceContext) {
+  return ctx.env.PROFILE_DELIVERY_ENABLED === '1' ? ids(ctx.env.PROFILE_TEST_ORG_IDS) : [];
+}
+
 /** A platform aggregate only. Never include tenant, site, wearer, scanner, request or field identifiers. */
 export function recordProfileEvent(
   ctx: ServiceContext,

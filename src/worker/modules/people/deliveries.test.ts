@@ -97,6 +97,27 @@ describe('the view outbox', () => {
       ),
     ).toEqual({ n: 0 });
   });
+  it('suspends publishing by destination and still clears withdrawals with every switch off', async () => {
+    const f = await setup();
+    const job = await f.job();
+    f.ctx.env.PROFILE_TEST_ORG_IDS = f.ctx.ids.id();
+    await refreshProjection(f.worker, job);
+    await recoverProjections(f.worker);
+    expect(await f.read()).toMatchObject({ ack: 0, applied: null });
+    f.ctx.env.PROFILE_TEST_ORG_IDS = job.orgId;
+    await recoverProjections(f.worker);
+    expect(await f.read()).toMatchObject({ ack: 1, applied: 0 });
+    await f.edit();
+    f.ctx.env.PROFILE_DELIVERY_ENABLED = '0';
+    await refreshProjection(f.worker, await f.job());
+    await recoverProjections(f.worker);
+    expect(await f.read()).toMatchObject({ ack: 1, applied: null });
+    f.ctx.env.PROFILE_PROMPTS_ENABLED = '0';
+    f.ctx.env.PROFILE_VIEWS_ENABLED = '0';
+    await f.decide('withdraw');
+    await recoverProjections(f.worker);
+    expect(await f.read()).toMatchObject({ generation: 3, ack: 3, applied: null, closed: 1 });
+  });
   it('coalesces edits, protects scope, and cannot restore a withdrawn grant with reordered replies', async () => {
     const f = await setup();
     const initial = await f.job();
