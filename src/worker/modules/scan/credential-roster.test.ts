@@ -1,30 +1,47 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { TagEvidence } from '../../../shared/contracts/scan-batch-item.ts';
 import { verifyCredentialRoster } from '../../../shared/credential-roster.ts';
+import { ECDH_TAG, sealTagEvidence, tagEntryHash } from '../../../shared/credential-tag-seal.ts';
 import { run } from '../../platform/db.ts';
+import { fromBase64Url } from '../../platform/ids.ts';
 import { keysetFixture } from '../nfc/keysets-test-fixtures.ts';
 import { catalogFixture } from '../nfc/record-catalog-test-fixtures.ts';
 import { readyIssue } from '../nfc/record-issue-test-fixtures.ts';
 import { compactJob } from '../nfc/record-write-test-fixtures.ts';
 import { scannerActor } from './actor.ts';
+import { captureScanEpochs } from './authority-checks.ts';
 import { credentialDownload, projectSubjects } from './credential-roster.ts';
+import { offlineVerdict } from './offline-policy.ts';
 import { getScanner } from './repo-device.ts';
 import { issued } from './repo-tag-import.ts';
-import { scopeKeyOf } from './roster.ts';
+import { rosterSig, scopeKeyOf } from './roster.ts';
 import { setScanEpochs } from './scan-epochs.ts';
-import { provisionTagSeal } from './tag-import-seal.ts';
+import { importTag } from './tag-import.ts';
+import { openTagEvidence, provisionTagSeal } from './tag-import-seal.ts';
 
 let f: Awaited<ReturnType<typeof keysetFixture>>;
 beforeAll(async () => {
   f = await keysetFixture();
 });
 
-async function fixture() {
+async function fixture(standalone = false) {
   const { issuer, signed } = catalogFixture(f);
   const i = await issuer(true);
-  const data = await readyIssue(f, i, signed);
+  const data = await readyIssue(
+    f,
+    i,
+    (who, roster, digest, resource) =>
+      signed(who, standalone ? false : roster, digest, resource, standalone ? 1 : undefined),
+    standalone,
+  );
   const { ctx, admin, req, pass } = data;
   const now = ctx.clock.now();
   const { record, start } = await compactJob(f, data);
+  if (standalone)
+    await run(ctx.env.DB, 'INSERT INTO scanner_templates (scanner_id,template_id) VALUES (?,?)', [
+      req.scope.audience,
+      pass.templateId,
+    ]);
   const reader = await getScanner(ctx.env.DB, req.scope.audience);
   if (!reader) throw new Error('Missing device');
   const actor = scannerActor(ctx, reader, 'test', 'cookie', {
@@ -32,6 +49,7 @@ async function fixture() {
     templateIds: [pass.templateId],
   });
   setScanEpochs(actor, { scanner: { id: reader.id, credential: 1, config: 2 }, events: {} });
+  if (standalone) await captureScanEpochs(ctx.env.DB, actor, { credential: 1, config: 2 });
   const scopeKey = scopeKeyOf(actor);
   await provisionTagSeal(ctx, admin, 6, now + 3_600_000, 'roster');
   await provisionTagSeal(ctx, admin, 7, now + 3_600_000);
@@ -56,10 +74,94 @@ async function fixture() {
   const held = await start();
   expect((await refresh())?.roster.manifest.count).toBe(0);
   await held.finish();
-  return { ...data, actor, now, record, refresh, position };
+  return { ...data, actor, now, record, refresh, position, readback: held.readback };
 }
 
 describe('scoped roster', () => {
+  it('reconciles only the exact scoped low-risk record without personal pages', async () => {
+    const a = await fixture(true);
+    const { ctx, actor, now, record, readback } = a;
+    const download = await a.refresh();
+    if (!download) throw new Error('Missing standalone policy');
+    const { manifest, pages } = download.roster;
+    expect(manifest.standalone).toBe(true);
+    expect(await offlineVerdict(ctx, actor)).toMatchObject({ ok: true });
+    expect(
+      await issued(ctx.env.DB, actor, record.id, manifest.policyDigest, now, now),
+    ).toMatchObject({ exposure: 1 });
+    expect(pages).toEqual([]);
+    const pub = await crypto.subtle.importKey(
+      'raw',
+      fromBase64Url(manifest.seal.x) as BufferSource,
+      ECDH_TAG,
+      false,
+      [],
+    );
+    const stamp = {
+      asOf: now,
+      validUntil: manifest.expiresAt,
+      sig: await rosterSig(ctx, actor, now, manifest.expiresAt),
+    };
+    const present = async (sequence: number, extra: Partial<TagEvidence> = {}) => {
+      const idempotencyKey = ctx.ids.id();
+      const evidence: TagEvidence = {
+        scope: manifest.scope,
+        scannerId: manifest.scannerId,
+        generation: manifest.generation,
+        sequence,
+        sessionId: null,
+        idempotencyKey,
+        clientTs: now,
+        decision: 'unverified',
+        rosterless: true,
+        decidedLevel: 'basic',
+        policyDigest: manifest.policyDigest,
+        recordId: record.id,
+        entryHash: await tagEntryHash(record.id, 42, 1, 1),
+        read: readback,
+        ...extra,
+      };
+      const sealed = await sealTagEvidence(
+        pub,
+        {
+          orgId: actor.orgId,
+          mode: 'test',
+          scannerId: actor.actor.id,
+          idempotencyKey,
+          kid: manifest.seal.kid,
+        },
+        evidence,
+      );
+      expect(await openTagEvidence(ctx, actor, idempotencyKey, now, sealed)).toMatchObject({
+        recordId: record.id,
+      });
+      return importTag(
+        ctx,
+        actor,
+        {
+          idempotencyKey,
+          clientTs: now,
+          method: 'nfc',
+          door: evidence.decision,
+          code: `t:${record.id}`,
+          tag: { sealed, entryHash: evidence.entryHash },
+        },
+        stamp,
+      );
+    };
+    expect((await present(1)).disposition).toBe('verified');
+    expect(
+      (await present(2, { scope: { ...manifest.scope, audience: 'other' } })).disposition,
+    ).toBe('rejected');
+    expect((await present(3, { decision: 'listed', rosterless: undefined })).disposition).toBe(
+      'rejected',
+    );
+    await run(ctx.env.DB, 'UPDATE tag_record_activations SET ended_at=? WHERE issue_id=?', [
+      now,
+      record.id,
+    ]);
+    expect((await present(4)).disposition).toBe('rejected');
+  });
   it('signs assignments without disclosing identities and refuses stale, incomplete and misdirected downloads', async () => {
     const a = await fixture();
     const result = await a.refresh();

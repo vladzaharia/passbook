@@ -50,6 +50,7 @@ function catalogFields(catalog: RecordCatalog) {
       p.minimumProof,
       p.validFrom,
       p.validUntil,
+      ...(p.exposureCap === undefined ? [] : [p.exposureCap]),
     ]),
   ];
 }
@@ -131,7 +132,14 @@ export function validCatalog(catalog: RecordCatalog) {
       p.validFrom >= catalog.validFrom &&
       p.validUntil <= catalog.validUntil &&
       p.validFrom < p.validUntil &&
-      (!p.rosterRequired ? p.risk === 'repeatable' : true) &&
+      (p.rosterRequired
+        ? p.exposureCap === undefined
+        : catalog.scope.profile === 'basic' &&
+          p.risk === 'repeatable' &&
+          p.minimumProof === 'record' &&
+          p.action === 'check-in' &&
+          p.purpose === 'admission' &&
+          p.exposureCap !== undefined) &&
       (p.minimumProof === 'record' || catalog.scope.profile === 'sun'),
   );
 }
@@ -159,7 +167,12 @@ export async function verifyRecordSnapshot(
   const parsed = RecordSnapshotSchema.safeParse(candidate);
   if (!parsed.success || !RecordTrustSchema.safeParse(trust).success || !Number.isSafeInteger(now))
     return null;
-  if (!await validRecordTrust(trust) || !Number.isSafeInteger(minimumWatermark) || minimumWatermark < 0) return null;
+  if (
+    !(await validRecordTrust(trust)) ||
+    !Number.isSafeInteger(minimumWatermark) ||
+    minimumWatermark < 0
+  )
+    return null;
   const snapshot = parsed.data;
   if (
     snapshot.issuedAt > now ||

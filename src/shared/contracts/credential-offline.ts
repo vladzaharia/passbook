@@ -32,6 +32,8 @@ export const RecordProductSchema = z.strictObject({
   purpose: z.enum(['admission', 'eligibility']),
   action: IdSchema,
   rosterRequired: z.boolean(),
+  /** Maximum simultaneous signed or potentially signed images, including abandoned attempts. */
+  exposureCap: z.number().int().min(1).max(4096).optional(),
   risk: z.enum(['repeatable', 'staffed']),
   minimumProof: z.enum(['record', 'record-and-sun']),
   ...Interval,

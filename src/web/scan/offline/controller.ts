@@ -172,7 +172,7 @@ export function createOfflineController(d: OfflineDeps) {
       const code = input.code?.trim() ?? '';
       const now = d.clock.now();
       if (input.tag) {
-        let result: 'saved' | 'repeat' | 'online' = 'online';
+        let result: 'saved' | 'advisory' | 'repeat' | 'online' = 'online';
         if (d.credentials && d.mode === 'list' && !unverified && !origin && !stopped) {
           try {
             result = await d.credentials.decide(key, input, d.staffId?.() ?? null);
@@ -184,17 +184,22 @@ export function createOfflineController(d: OfflineDeps) {
         const answer =
           result === 'online'
             ? localOutcome('system', 'network', d.counts())
-            : decide({
-                mode: 'list',
-                unverified: false,
-                method: 'nfc',
-                now,
-                counts: d.counts(),
-                listAt: now,
-                entry: { status: 'active', state: result === 'saved' ? null : 'in' },
-              }).outcome;
+            : result === 'advisory'
+              ? localOutcome('queued', 'saved_offline', d.counts(), {
+                  at: now,
+                  action: { id: 'check_in', kind: 'check_in', label: 'Basic · unverified' },
+                })
+              : decide({
+                  mode: 'list',
+                  unverified: false,
+                  method: 'nfc',
+                  now,
+                  counts: d.counts(),
+                  listAt: now,
+                  entry: { status: 'active', state: result === 'saved' ? null : 'in' },
+                }).outcome;
         d.emit.outcome(key, answer);
-        if (result === 'saved') await publish();
+        if (result === 'saved' || result === 'advisory') await publish();
         return;
       }
       // A card picked from a search has no code to hash or send: it needs a connection.

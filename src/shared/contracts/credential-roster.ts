@@ -34,6 +34,8 @@ export const CredentialManifestSchema = z.strictObject({
   version: z.literal(1),
   scope: CredentialOfflineScopeSchema,
   purpose: z.literal('admission'),
+  /** A standalone policy has no personal subject pages. */
+  standalone: z.literal(true).optional(),
   scannerId: IdSchema,
   generation: Generation,
   scopeKey: z.string().min(1).max(180),

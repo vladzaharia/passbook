@@ -60,6 +60,7 @@ export async function credentialPages(subjects: CredentialSubject[]) {
 
 async function complete(manifest: CredentialManifest, pages: CredentialPage[]) {
   if (
+    (manifest.standalone && (manifest.count !== 0 || pages.length !== 0)) ||
     manifest.pageDigests.length !== pages.length ||
     Math.ceil(manifest.count / SUBJECT_PAGE_SIZE) !== pages.length
   )

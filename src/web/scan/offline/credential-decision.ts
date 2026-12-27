@@ -16,12 +16,18 @@ import {
   verifyTagRecord,
 } from '../../../shared/tag-record-sign.ts';
 
-function productOf(snapshot: RecordSnapshot, catalog: number, product: number, now: number) {
+function productOf(
+  snapshot: RecordSnapshot,
+  catalog: number,
+  product: number,
+  now: number,
+  standalone: boolean,
+) {
   const definition = snapshot.catalogs.find((entry) => entry.catalog.version === catalog)?.catalog;
   const p = definition?.products.find((term) => term.product === product);
   return p?.purpose === 'admission' &&
     p.action === 'check-in' &&
-    p.rosterRequired &&
+    (standalone ? !p.rosterRequired && p.exposureCap !== undefined : p.rosterRequired) &&
     p.minimumProof === 'record' &&
     p.risk === 'repeatable' &&
     p.validFrom <= now &&
@@ -50,6 +56,16 @@ export async function listedTap(bundle: VerifiedRoster, read: TagRead, now: numb
     return null;
   const uid = canonicalRecordUid(read.uid);
   const { snapshot } = bundle;
+  const standalone = bundle.manifest.standalone === true;
+  if (
+    standalone &&
+    (bundle.subjects.size !== 0 ||
+      bundle.manifest.count !== 0 ||
+      snapshot.catalogs.some((c) =>
+        c.catalog.products.some((p) => p.rosterRequired || !p.exposureCap),
+      ))
+  )
+    return null;
   const proof = await verifyTagRecord({
     orgId: scope.orgId,
     mode: scope.mode,
@@ -57,18 +73,37 @@ export async function listedTap(bundle: VerifiedRoster, read: TagRead, now: numb
     uid,
     bytes: recordFromBase64Url(read.record.bytes),
     nowMs: now,
-    recognizes: (c, p) => !!productOf(snapshot, c, p, now),
+    recognizes: (c, p) => !!productOf(snapshot, c, p, now, standalone),
     keys: (kid) => {
       const key = trustedKey(bundle.anchor.trust, 'record', kid, now);
       return key ? { alg: ALG_P256, key: recordFromBase64Url(key.publicKey) } : null;
     },
   });
   if (!proof.ok || snapshot.denials.some((d) => d.subjectDigest === proof.id)) return null;
+  if (standalone) {
+    const [entry] = proof.record.entries;
+    if (
+      !entry ||
+      proof.record.entries.length !== 1 ||
+      !entryActiveAt(proof.record.issued, entry, now)
+    )
+      return null;
+    const term = productOf(snapshot, entry.catalog, entry.product, now, true);
+    if (!term || !resources.includes(term.resource)) return null;
+    const entryHash = await tagEntryHash(proof.id, entry.catalog, entry.product, entry.unit);
+    return {
+      recordId: proof.id,
+      entryHash,
+      marker: entryHash,
+      until: Math.min(recordExpiresMs(proof.record), term.validUntil),
+      rosterless: true as const,
+    };
+  }
   const person = bundle.subjects.get(await subjectKey(proof.record.handle));
   if (!person || person.r !== proof.id || now >= person.until) return null;
   const eligible = proof.record.entries.flatMap((unit) => {
     if (!entryActiveAt(proof.record.issued, unit, now)) return [];
-    const term = productOf(snapshot, unit.catalog, unit.product, now);
+    const term = productOf(snapshot, unit.catalog, unit.product, now, false);
     if (!term) return [];
     return person.p.filter((p) => resources[p.t] === term.resource).map((pass) => ({ unit, pass }));
   });

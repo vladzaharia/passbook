@@ -87,6 +87,7 @@ export function catalogFixture(f: Awaited<ReturnType<typeof keysetFixture>>) {
     rosterRequired = true,
     digest = 'b'.repeat(64),
     resource = 'rink',
+    exposureCap?: number,
   ) {
     const { trust } = await currentTrust(f.kit.ctx, i.scope);
     const now = f.kit.clock.now();
@@ -103,6 +104,7 @@ export function catalogFixture(f: Awaited<ReturnType<typeof keysetFixture>>) {
           purpose: 'admission' as const,
           action: 'check-in',
           rosterRequired,
+          ...(exposureCap === undefined ? {} : { exposureCap }),
           risk: 'repeatable' as const,
           minimumProof: 'record' as const,
         },

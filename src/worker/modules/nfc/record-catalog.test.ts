@@ -65,7 +65,10 @@ describe('offline issuer policy', () => {
     await i.approve('', snapshot);
     expect(await approvedSnapshot(f.kit.ctx, i.scope)).toEqual(snapshot);
     f.kit.clock.advance(1);
-    expect((await i.post('', await context.signed(i, false))).status).toBe(409);
+    expect((await i.post('', await context.signed(i, false))).status).toBe(422);
+    expect((await i.post('', await context.signed(i, false, undefined, undefined, 1))).status).toBe(
+      409,
+    );
     expect(
       (await i.post(`/trust/${revision.id}/compromise`, revision.body, i.second.headers)).status,
     ).toBe(200);

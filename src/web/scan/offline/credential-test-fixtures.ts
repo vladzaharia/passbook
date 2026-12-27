@@ -54,6 +54,7 @@ export async function credentialFixture(
     duplicate?: boolean;
     risk?: 'staffed' | 'repeatable';
     roster?: boolean;
+    standalone?: boolean;
     deny?: boolean;
   } = {},
 ) {
@@ -114,7 +115,8 @@ export async function credentialFixture(
         resource: 'rink',
         purpose: 'admission',
         action: 'check-in',
-        rosterRequired: options.roster ?? true,
+        rosterRequired: options.roster ?? !options.standalone,
+        ...(options.standalone ? { exposureCap: 2 } : {}),
         risk: options.risk ?? 'repeatable',
         minimumProof: 'record',
         ...valid,
@@ -161,8 +163,9 @@ export async function credentialFixture(
     resources: Array.from({ length: 9 }, (_, i) => (i === 8 ? 'rink' : `tpl-${i}`)),
     issuedAt: now,
     expiresAt: now + 600_000,
-    count: 1,
-    pageDigests: parts.pageDigests,
+    count: options.standalone ? 0 : 1,
+    ...(options.standalone ? { standalone: true as const } : {}),
+    pageDigests: options.standalone ? [] : parts.pageDigests,
     policyDigest: bytesToHex(
       new Uint8Array(
         await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(snapshot))),
@@ -174,7 +177,7 @@ export async function credentialFixture(
     roster: {
       manifest,
       snapshot,
-      pages: parts.pages,
+      pages: options.standalone ? [] : parts.pages,
       signature: await signer.sign(rosterMessage(manifest)),
     },
   };

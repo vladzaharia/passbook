@@ -64,7 +64,7 @@ async function verified(
     actor.mode !== 'test' ||
     actor.principal !== 'scanner' ||
     evidence.decidedLevel !== 'basic' ||
-    evidence.decision !== 'listed' ||
+    evidence.decision !== (evidence.rosterless ? 'unverified' : 'listed') ||
     !recordId ||
     !entryHash ||
     read.record?.state !== 'present' ||
@@ -102,6 +102,7 @@ async function verified(
   const issue = await repo.issued(ctx.env.DB, actor, recordId, head.digest, now, clientTs);
   if (
     !issue ||
+    Boolean(issue.exposure) !== Boolean(evidence.rosterless) ||
     !actor.templateIds.includes(issue.template_id) ||
     !verdict.daily.has(issue.template_id)
   )
@@ -153,7 +154,7 @@ async function verified(
               p.product === product &&
               p.resource === issue.template_id &&
               p.action === 'check-in' &&
-              p.rosterRequired &&
+              (evidence.rosterless ? !p.rosterRequired && !!p.exposureCap : p.rosterRequired) &&
               p.minimumProof === 'record' &&
               p.risk === 'repeatable' &&
               p.purpose === 'admission' &&
@@ -163,6 +164,14 @@ async function verified(
       ),
   });
   if (!checked.ok || checked.id !== recordId) return false;
+  if (
+    evidence.rosterless &&
+    (checked.record.entries.length !== 1 ||
+      snapshot.catalogs.some((c) =>
+        c.catalog.products.some((p) => p.rosterRequired || !p.exposureCap),
+      ))
+  )
+    return false;
   for (const unit of checked.record.entries) {
     if (
       entryActiveAt(checked.record.issued, unit, clientTs) &&

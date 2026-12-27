@@ -23,7 +23,7 @@ import { rosterRefuseOf } from './roster-refuse.ts';
 import { credentialEpochOfActor } from './scan-epochs.ts';
 
 export async function projectSubjects(
-  rows: Candidate[],
+  rows: readonly Candidate[],
   resources: string[],
   until: number,
   allowed: (row: Candidate) => boolean,
@@ -106,11 +106,21 @@ export async function credentialDownload(
     now + SUBJECT_TTL_MS,
   );
   const resources = [...actor.templateIds];
+  const products = snapshot.catalogs.flatMap((c) => c.catalog.products);
+  const standalone = products.every((p) => !p.rosterRequired && p.exposureCap !== undefined);
+  if (
+    standalone &&
+    (!products.length ||
+      products.some((p) => !resources.includes(p.resource) || !daily.has(p.resource)))
+  )
+    return null;
   const denied = new Set(snapshot.denials.map((d) => d.subjectDigest));
-  const [rows, refused] = await Promise.all([
-    candidates(db, actor, head.id, now, gateScopes),
-    rosterRefuseOf(ctx, actor, now),
-  ]);
+  const [rows, refused] = standalone
+    ? ([[], () => null] as const)
+    : await Promise.all([
+        candidates(db, actor, head.id, now, gateScopes),
+        rosterRefuseOf(ctx, actor, now),
+      ]);
   const selected = await projectSubjects(
     rows,
     resources,
@@ -131,6 +141,7 @@ export async function credentialDownload(
     scope,
     version: 1,
     purpose: 'admission',
+    ...(standalone ? { standalone: true as const } : {}),
     scopeKey,
     scannerId: actor.actor.id,
     generation: credentialEpochOfActor(actor),

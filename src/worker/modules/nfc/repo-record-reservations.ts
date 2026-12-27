@@ -42,6 +42,7 @@ export interface Scope {
   target: Target;
   trust: TrustRow;
   catalog: CatalogRow;
+  exposure: { catalog: number; product: number; cap: number } | null;
 }
 
 export function target(db: D1Database, orgId: string, bindingId: string) {
@@ -179,6 +180,14 @@ export async function reserve(
       row.expires_at,
     ],
   );
+  if (scope.exposure) {
+    const { catalog, product, cap } = scope.exposure;
+    g.insertSelect(
+      'tag_record_exposures',
+      ['issue_id', 'trust_id', 'catalog', 'product', 'cap'],
+      [row.id, scope.trust.id, catalog, product, cap],
+    );
+  }
   await g.commit();
 }
 
@@ -241,9 +250,14 @@ export async function deniedRecordIds(db: D1Database, scope: CredentialOfflineSc
     JOIN carrier_assignments ca ON ca.id = i.assignment_id
     WHERE i.org_id = ? AND i.mode = 'test' AND t.audience = ? AND t.profile = ? AND t.epoch = ?
       AND i.expires_at > ? AND (i.state <> 'signed' OR b.state <> 'active' OR ca.closed_at IS NOT NULL
+        OR EXISTS (SELECT 1 FROM tag_record_exposures x WHERE x.issue_id=i.id AND NOT EXISTS (
+          SELECT 1 FROM tag_record_activations act WHERE act.issue_id=i.id AND act.ended_at IS NULL)
+          AND (EXISTS(SELECT 1 FROM tag_record_write_holds held JOIN nfc_tag_writes w ON w.id=held.write_id
+            WHERE held.issue_id=i.id AND (w.state IN ('aborted','expired') OR w.expires_at<=?))
+            OR EXISTS(SELECT 1 FROM nfc_tag_jobs job WHERE job.id=i.job_id AND job.state IN ('cancelled','expired','failed'))))
         OR t.compromised_at IS NOT NULL OR (ca.ends_at IS NOT NULL AND ca.ends_at <= ?))
     ORDER BY i.id`,
-    [scope.orgId, scope.audience, scope.profile, scope.epoch, now, now],
+    [scope.orgId, scope.audience, scope.profile, scope.epoch, now, now, now],
   );
   return rows.map((row) => row.id);
 }
@@ -255,4 +269,33 @@ export const uncommissioned = (ref: string) =>
     `NOT EXISTS (SELECT 1 FROM carriers c
     WHERE c.org_id = {org} AND c.mode = {mode} AND c.inventory_ref = ?)`,
     [ref],
+  );
+
+export async function standaloneTarget(
+  db: D1Database,
+  orgId: string,
+  jobId: string,
+  userId: string,
+  passId: string,
+  resource: string,
+) {
+  return first<{ template_id: string; template_version: string }>(
+    db,
+    `SELECT p.template_id,p.template_version FROM nfc_tag_jobs j JOIN passes p ON p.id=j.pass_id
+    WHERE j.org_id=? AND j.mode='test' AND j.id=? AND j.created_by_type='user' AND j.created_by_id=?
+      AND j.kind='write' AND j.binding='pass' AND j.lock='none' AND j.target_count=1
+      AND j.state IN ('pending','active') AND j.ended_at IS NULL AND p.id=? AND p.template_id=?
+      AND p.profile_required=0 AND p.status='active' AND p.removed_at IS NULL AND p.deleted_at IS NULL
+      AND p.test_data_quarantined=0 AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers tr
+        WHERE tr.pass_id=p.id AND tr.state='pending')`,
+    [orgId, jobId, userId, passId, resource],
+  );
+}
+
+export const previouslyActivated = (db: D1Database, orgId: string, id: string) =>
+  first(
+    db,
+    `SELECT issue_id FROM tag_record_activations WHERE org_id=? AND mode='test' AND issue_id=?
+      AND ended_at IS NULL`,
+    [orgId, id],
   );

@@ -6,6 +6,7 @@ import { RecordTrustProposalSchema } from '../../../shared/contracts/credential-
 import type { TagRecordRef } from '../../../shared/contracts/tag-records.ts';
 import { trustedKey } from '../../../shared/credential-offline.ts';
 import { type RecordSubject, subjectsDigest } from '../../../shared/credential-offline-subjects.ts';
+import { scanOf } from '../../../shared/scan-defaults.ts';
 import {
   ALG_P256,
   bytesToHex,
@@ -33,6 +34,7 @@ import { fromBase64Url, sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { changed, invalid, requireAdministrator } from '../credential-offline/record-keys.ts';
 import type { Administrator } from '../credential-offline/repo-record-trust.ts';
+import { resolveTemplate } from '../passes/builder.ts';
 import { approvedPolicy } from './record-catalog.ts';
 import * as repo from './repo-record-reservations.ts';
 import { tagRef } from './tag-ref.ts';
@@ -62,16 +64,34 @@ export interface RecordRequest {
 function terms(snapshot: RecordSnapshot, subject: RecordSubject, now: number) {
   let ttlHours = 0;
   let purpose: string | undefined;
+  let rosterRequired: boolean | undefined;
+  let exposure: repo.Scope['exposure'] = null;
   for (const unit of subject.units) {
     const catalog = snapshot.catalogs.find((c) => c.catalog.version === unit.catalog)?.catalog;
     const product = catalog?.products.find((p) => p.product === unit.product);
     if (
-      !product?.rosterRequired ||
+      !product ||
+      (rosterRequired !== undefined && rosterRequired !== product.rosterRequired) ||
       product.validFrom > now ||
       (purpose && purpose !== product.purpose)
     )
       throw invalid();
     purpose = product.purpose;
+    rosterRequired = product.rosterRequired;
+    if (!rosterRequired) {
+      if (
+        !product.exposureCap ||
+        snapshot.catalogs.some((c) => c.catalog.products.some((p) => p.rosterRequired)) ||
+        subject.units.length !== 1 ||
+        snapshot.scope.profile !== 'basic' ||
+        product.purpose !== 'admission' ||
+        product.action !== 'check-in' ||
+        product.minimumProof !== 'record' ||
+        product.risk !== 'repeatable'
+      )
+        throw invalid();
+      exposure = { catalog: unit.catalog, product: unit.product, cap: product.exposureCap };
+    }
     ttlHours = Math.max(ttlHours, unit.startHours + unit.durationHours);
   }
   if (ttlHours > 8) throw invalid();
@@ -82,7 +102,7 @@ function terms(snapshot: RecordSnapshot, subject: RecordSubject, now: number) {
     const product = catalog?.products.find((p) => p.product === unit.product);
     if (!product || product.validUntil < expiresAt) throw invalid();
   }
-  return { issued, ttlHours, expiresAt };
+  return { issued, ttlHours, expiresAt, exposure };
 }
 
 async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordRequest) {
@@ -126,7 +146,37 @@ async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordReq
     (k) => k.purpose === 'record' && k.kid === req.kid,
   );
   if (!key || !signer) throw invalid();
-  const { issued, ttlHours, expiresAt } = terms(snapshot, subject, now);
+  const { issued, ttlHours, expiresAt, exposure } = terms(snapshot, subject, now);
+  if (exposure) {
+    const resource = snapshot.catalogs
+      .find((c) => c.catalog.version === exposure.catalog)
+      ?.catalog.products.find((p) => p.product === exposure.product)?.resource;
+    if (!resource) throw invalid();
+    const pending = await repo.standaloneTarget(
+      ctx.env.DB,
+      admin.orgId,
+      req.jobId,
+      admin.userId,
+      target.pass_id,
+      resource,
+    );
+    if (!pending) throw invalid();
+    const { manifest } = await resolveTemplate(
+      ctx,
+      admin.orgId,
+      pending.template_id,
+      pending.template_version,
+    );
+    const scan = scanOf(manifest);
+    if (
+      scan.access ||
+      scan.profileChecks?.some((pin) => pin.required) ||
+      scan.actions.length !== 1 ||
+      scan.actions[0]?.kind !== 'check_in' ||
+      scan.actions[0].repeat !== 'daily'
+    )
+      throw invalid();
+  }
   if (key.validUntil < expiresAt || (target.ready_until !== null && target.ready_until < expiresAt))
     throw invalid();
   const digest = await sha256Hex(
@@ -142,7 +192,7 @@ async function prepare(ctx: ServiceContext, admin: Administrator, req: RecordReq
       req.layout,
     ]),
   );
-  const scope = { subject, target, trust: row, catalog: head };
+  const scope = { subject, target, trust: row, catalog: head, exposure };
   return { scope, snapshot, context, signer, key, issued, ttlHours, expiresAt, digest };
 }
 
@@ -196,6 +246,12 @@ export async function issueRecord(
   const prior = await repo.prior(ctx.env.DB, admin.orgId, req.bindingId);
   const serial = (prior?.serial ?? 0) + 1;
   if (serial > 65535 || (prior && prior.expires_at > ctx.clock.now())) throw changed();
+  if (
+    req.scope.profile === 'basic' &&
+    prior &&
+    !(await repo.previouslyActivated(ctx.env.DB, admin.orgId, prior.id))
+  )
+    throw changed();
   const handle = prior?.handle ?? newRecordHandle();
   const body = encodeRecordBody({
     alg: ALG_P256,

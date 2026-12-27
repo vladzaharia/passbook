@@ -1,4 +1,4 @@
-import { makeSession } from '../../../../test/helpers/index.ts';
+import { makeSession, makeTemplate, persistTemplate } from '../../../../test/helpers/index.ts';
 import type {
   CredentialOfflineScope,
   RecordSnapshot,
@@ -7,7 +7,9 @@ import type {
 import { type RecordSubject, subjectsDigest } from '../../../shared/credential-offline-subjects.ts';
 import { run } from '../../platform/db.ts';
 import { resolveSession } from '../auth/sessions.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
+import { createPassRow } from '../passes/create.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import type { keysetFixture } from './keysets-test-fixtures.ts';
 import type { RecordRequest } from './record-issuer.ts';
@@ -30,6 +32,7 @@ export async function readyIssue<
     digest: string,
     resource: string,
   ) => Promise<RecordSnapshot>,
+  daily = false,
 ) {
   const { ctx, env, clock, fx } = f.kit;
   const org = i.scope.orgId;
@@ -45,7 +48,52 @@ export async function readyIssue<
   const admin = await tenantAuthorityOf(ctx, { ...session, mode: 'test' }, org, 'org:manage');
   if (admin.kind !== 'session') throw new Error('A personal administrator is required.');
   await approveAppleRelease(f.kit, { orgId: org, mode: 'test' });
-  const pass = await f.kit.pass({ orgId: org, mode: 'test' });
+  type FixturePass = {
+    id: string;
+    templateId: string;
+    ownerGeneration: number;
+    credentialGeneration: number;
+  };
+  let pass: FixturePass;
+  if (daily) {
+    const { resolved, registry } = makeTemplate({ id: ctx.ids.id(), orgId: org });
+    const icon = await new Response(await registry.openAsset(resolved, 'icon.png')).arrayBuffer();
+    const template = f.kit.registry.add({
+      id: resolved.id,
+      orgId: org,
+      version: resolved.version,
+      passJson: resolved.passJson,
+      manifest: {
+        ...resolved.manifest,
+        scan: {
+          actions: [{ id: 'check_in', kind: 'check_in', label: 'Check in', repeat: 'daily' }],
+        },
+      },
+      assets: { 'icon.png': new Uint8Array(icon) },
+    });
+    await persistTemplate(fx, template, { registry: f.kit.registry });
+    const release = await approveAppleRelease(f.kit, {
+      orgId: org,
+      mode: 'test',
+      templateId: template.id,
+      version: template.version,
+    });
+    pass = await createPassRow(jobCtxOf({ ctx }), {
+      orgId: org,
+      templateId: template.id,
+      templateVersion: release.version,
+      releaseId: release.id,
+      releaseGeneration: release.generation,
+      input: { memberName: 'Alex Morgan' },
+      holderEmail: null,
+      source: 'manual',
+      mode: 'test',
+      execution: { kind: 'system' },
+      actor: { type: 'system', id: null },
+    });
+  } else {
+    pass = await f.kit.pass({ orgId: org, mode: 'test' });
+  }
   const uid = '04aabbccddeeff';
   const { ref, hint } = await tagRef(env, org, 'test', uid);
   const tag = ctx.ids.id();

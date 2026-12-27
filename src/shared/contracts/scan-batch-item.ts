@@ -60,6 +60,8 @@ export const TagEvidenceSchema = z.strictObject({
   clientTs: TimestampSchema,
   decision: z.enum(['listed', 'unverified', 'refused']),
   decidedLevel: z.literal('basic'),
+  /** The reader relied on an explicitly approved low-risk image without subject pages. */
+  rosterless: z.literal(true).optional(),
   policyDigest: Digest,
   recordId: Digest.nullable(),
   entryHash: z

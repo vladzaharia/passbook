@@ -18,6 +18,7 @@ export const nfcRestricted: RestrictedEntries = {
     scan_tag_seal_keys: ['org_mode.nfc.record.seal'],
     tag_record_write_holds: ['org_mode.nfc.tag.write'],
     tag_record_activations: ['org_mode.nfc.tag.write'],
+    tag_record_exposures: ['org_mode.nfc.record.reserve'],
     tag_record_issues: [
       'org_mode.nfc.record.reserve',
       'org_mode.nfc.record.sign',

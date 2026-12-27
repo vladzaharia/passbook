@@ -52,6 +52,28 @@ async function device(options?: Parameters<typeof credentialFixture>[0]) {
 }
 
 describe('sealed local decisions', () => {
+  it('admits only an explicitly capped standalone image without personal pages and journals it as unverified', async () => {
+    const d = await device({ standalone: true });
+    await d.install();
+    expect((await d.cache.current())?.verified.subjects.size).toBe(0);
+    expect(await d.decide()).toBe('advisory');
+    expect(await d.decide()).toBe('repeat');
+    const rows = await d.queue.all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.door).toBe('unverified');
+    expect(JSON.stringify(rows)).not.toContain('0423456789abcd');
+    d.advance(600_000);
+    expect(await d.decide()).toBe('online');
+  });
+  it.each([{ roster: true }, { deny: true }, { risk: 'staffed' as const }])(
+    'refuses standalone misuse %o',
+    async (options) => {
+      const d = await device({ standalone: true, ...options });
+      await d.install();
+      expect(await d.decide()).toBe('online');
+      expect(await d.queue.all()).toHaveLength(0);
+    },
+  );
   it('persists the ninth eligible membership without retaining plaintext and suppresses retaps after restart', async () => {
     const d = await device();
     expect(await d.decide()).toBe('online');

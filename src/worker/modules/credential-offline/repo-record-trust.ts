@@ -86,7 +86,10 @@ export function recordGrant(
       ...checks,
     ],
     codes: { lineage: 'RECORD_TRUST_CHANGED', stale: 'RECORD_TRUST_CHANGED' },
-    tables: [grantTables[purpose]],
+    tables:
+      purpose === 'reserve'
+        ? [grantTables[purpose], 'tag_record_exposures']
+        : [grantTables[purpose]],
   });
 }
 

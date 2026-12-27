@@ -198,12 +198,13 @@ export async function issued(
     ref_hash: string;
     template_version: string;
     personalization: string;
+    exposure: number;
     template_id: string;
     signature: string;
     body: string;
   }>(
     db,
-    `SELECT i.binding_id, t.tag_ref, t.ref_hash, p.template_id, p.template_version, p.personalization, i.signature, i.body FROM tag_record_issues i
+    `SELECT i.binding_id, t.tag_ref, t.ref_hash, p.template_id, p.template_version, p.personalization, i.signature, i.body, EXISTS(SELECT 1 FROM tag_record_exposures x WHERE x.issue_id=i.id) AS exposure FROM tag_record_issues i
     JOIN tag_record_catalogs c ON c.id = i.catalog_id
     JOIN tag_record_activations x ON x.issue_id=i.id AND x.org_id=i.org_id AND x.mode=i.mode
       AND x.job_id=i.job_id AND x.activated_at<=? AND x.ended_at IS NULL

@@ -12,7 +12,7 @@ export interface CredentialReader {
     key: string,
     input: ScanInput,
     staffId: string | null,
-  ): Promise<'saved' | 'repeat' | 'online'>;
+  ): Promise<'saved' | 'advisory' | 'repeat' | 'online'>;
 }
 
 export function credentialReader(
@@ -51,6 +51,8 @@ export function credentialReader(
         return 'online';
       const hit = await listedTap(verified, read.data, now);
       if (!hit) return 'online';
+      const rosterless = 'rosterless' in hit && hit.rosterless;
+      const decision = rosterless ? 'unverified' : 'listed';
       const sequence = previous?.generation === generation ? previous.sequence + 1 : 1;
       const evidence: TagEvidence = {
         scope: manifest.scope,
@@ -60,7 +62,8 @@ export function credentialReader(
         sessionId: scope.sessionId,
         idempotencyKey: key,
         clientTs: now,
-        decision: 'listed',
+        decision,
+        ...(rosterless ? { rosterless: true as const } : {}),
         decidedLevel: 'basic',
         policyDigest: manifest.policyDigest,
         recordId: hit.recordId,
@@ -105,7 +108,7 @@ export function credentialReader(
           tail: '',
           method: 'nfc',
           clientTs: now,
-          door: 'listed',
+          door: decision,
           ...(staffId ? { staffId } : {}),
           tag: {
             recordId: hit.recordId,
@@ -116,6 +119,7 @@ export function credentialReader(
           },
         },
       });
+      if (result === 'saved' && rosterless) return 'advisory';
       return result === 'stale' ? 'online' : result;
     },
   };
