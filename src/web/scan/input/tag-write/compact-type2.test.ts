@@ -1,70 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { TagRead } from '../../../../shared/contracts/nfc-tag-read.ts';
-import type { TagWriteStarted } from '../../../../shared/contracts/nfc-tag-writes.ts';
-import {
-  ALG_P256,
-  encodeTagRecord,
-  hexToBytes,
-  recordToBase64Url,
-} from '../../../../shared/tag-record.ts';
 import { type2UserBytes } from '../../../../shared/tag-record-fit.ts';
+import { card, image, tag } from './compact-type2.test-support.ts';
 import { planCompact, programCompact } from './compact-type2.ts';
 import { hex } from './write-type2.ts';
-
-function image(n = 1): TagWriteStarted {
-  const bytes = encodeTagRecord(
-    {
-      alg: ALG_P256,
-      kid: 1,
-      issued: 123,
-      ttlHours: 1,
-      serial: 1,
-      handle: '0123456789abcdef',
-      entries: Array.from({ length: n }, (_, index) => ({
-        catalog: 42,
-        product: 1,
-        unit: index + 1,
-        startHours: 0,
-        durationHours: 1,
-      })),
-    },
-    new Uint8Array(64).fill(0x55),
-  );
-  return {
-    id: 'hold',
-    tier: 'basic',
-    expiresAt: 100,
-    lock: 'none',
-    password: null,
-    payload: { type: 'U', value: 'https://passbook.mobile/t/abcdefghijklmnopqrstuv' },
-    record: { id: 'a'.repeat(64), bytes: recordToBase64Url(bytes) },
-  };
-}
-
-const tag: TagRead = {
-  uid: '04aabbccddeeff',
-  type: 'type2',
-  tech: 'a',
-  source: 'native',
-  chip: 'NTAG213',
-};
-function card() {
-  const data = new Uint8Array(180);
-  data.set(hexToBytes('04AABB00CCDDEEFF00000000E11012000103A00C340300FE'));
-  data[167] = 0xff;
-  const writes: string[] = [];
-  const relay = async (frames: string[]) =>
-    frames.map((frame) => {
-      const bytes = hexToBytes(frame);
-      if (frame === '60') return '0004040201000F03';
-      const start = (bytes[1] ?? 0) * 4;
-      if (bytes[0] === 0x30) return hex([...data.slice(start, start + 16)]);
-      writes.push(frame);
-      data.set(bytes.slice(2), start);
-      return '0A';
-    });
-  return { data, writes, relay };
-}
 
 describe('a single compact Type 2 image', () => {
   it('preserves the factory lock prefix and publishes the header last, then verifies the full NDEF', async () => {

@@ -44,11 +44,15 @@ export function performCompact(bridge: CompactBridge): Perform {
         ctx.signal.aborted ? Promise.resolve(null) : send(frames),
       );
       if (ctx.signal.aborted) return { type: 'cancelled', session: write };
-      const done = await ctx.api.completeTagWrite(
-        image.id,
-        { readback, lockApplied: 'none' },
-        { retry: false },
-      );
+      const body = { readback, lockApplied: 'none' as const };
+      const complete = () =>
+        ctx.api.completeTagWrite(image.id, body, { retry: false, signal: ctx.signal });
+      // The server checks the original hold and complete image before returning a prior receipt.
+      // Only recover a lost acknowledgement. Never reopen the reader or send any write frame twice.
+      const done = await complete().catch((error: unknown) => {
+        if (ctx.signal.aborted || (error as { status?: unknown })?.status !== 0) throw error;
+        return complete();
+      });
       return done.state === 'completed' && done.tag && !done.refusal
         ? { type: 'written' }
         : { type: 'failed', code: 'TAG_READBACK_MISMATCH', session: write };
