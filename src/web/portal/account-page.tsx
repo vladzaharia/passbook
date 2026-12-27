@@ -11,6 +11,7 @@ import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
 import { ApprovalsSection } from './approvals-card.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
+import { BeneficiaryClaim } from './beneficiary-claim.tsx';
 import { MyRequestsCard } from './privacy/my-requests-card.tsx';
 import { AdmissionDetails } from './profile/admission-details.tsx';
 import { PersonalDetails } from './profile/personal-details.tsx';
@@ -104,6 +105,7 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
           {authed?.amr === 'oidc' ? (
             <Fragment key={authed.user.id}>
               <AccountSharing userId={authed.user.id} />
+              <BeneficiaryClaim userId={authed.user.id} />
               <AdmissionDetails userId={authed.user.id} />
             </Fragment>
           ) : null}
