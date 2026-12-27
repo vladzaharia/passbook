@@ -13,7 +13,7 @@ import { narrowForCandidates } from './admits.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { profilePresentation } from './profile-presentation.ts';
-import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
+import { profileActorDigest, requireReviewDevice } from './profile-scanner.ts';
 import { type Attempt, attemptOf, reserveReview, reviewOf } from './repo-profile-checks.ts';
 import { customerHold } from './repo-profile-customer.ts';
 import { findCandidates } from './resolve-candidates.ts';
@@ -30,7 +30,14 @@ export async function profilePreflight(
   actor: ScanActor,
   req: ProfilePreflight,
 ): Promise<ProfilePreflightResult> {
-  const device = requireProfileScanner(actor);
+  const { lobby, ...device } = requireReviewDevice(actor);
+  if (
+    lobby &&
+    (req.actionId !== 'auto' ||
+      !('code' in req.input) ||
+      !['camera', 'wedge'].includes(req.input.method))
+  )
+    throw invalid();
   // A physical presentation needs an independently reserved proof. It cannot fall back to a UID or a code.
   const presentation = 'presentation' in req.input ? req.input.presentation : undefined;
   const reserved = presentation ? await profilePresentation(ctx, actor, presentation) : undefined;
@@ -76,6 +83,7 @@ export async function profilePreflight(
     row.credentialGeneration !== found.pass.credentialGeneration
   )
     return { step: 'desk' };
+  if (lobby && row.state === 'approved') return { step: 'desk' };
   if (row.state !== 'approved' && !profileEnabledForScanner(ctx, 'prompts', actor))
     return { step: 'desk' };
   const now = ctx.clock.now();
@@ -109,7 +117,11 @@ export async function profilePreflight(
     actionId: action.id,
     operationKey: req.idempotencyKey,
     id: ctx.ids.id(),
-    expiresAt: Math.min(now + 90_000, proof?.expiresAt ?? Infinity),
+    expiresAt: Math.min(
+      now + 90_000,
+      row.boundAttempt && row.lobbyDeadline ? row.lobbyDeadline : Infinity,
+      proof?.expiresAt ?? Infinity,
+    ),
     state: 'waiting',
   };
   const result = await checkStep(row, attempt.id, attempt.expiresAt, now);

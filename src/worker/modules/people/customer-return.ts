@@ -23,6 +23,7 @@ export async function visitNotice(ctx: ServiceContext, session: SessionAuth, loc
     passId: row.passId,
     templateName: row.templateName,
     device: row.device,
+    ...(row.lobby ? { staffedDesk: true as const } : {}),
     site: row.site,
     expiresAt: row.expiresAt,
   };
@@ -34,9 +35,14 @@ export async function visitChoice(
   choice: CustomerChoice,
   key: string | undefined,
 ) {
-  const { locator, ...input } = choice;
+  const { locator, staffedDesk, ...input } = choice;
   const row = await privateReturn(ctx.env.DB, session, await sha256Hex(locator), ctx.clock.now());
-  if (!row || row.revision !== input.expectedRevision) throw new NotFoundError();
+  if (
+    !row ||
+    Boolean(row.lobby) !== Boolean(staffedDesk) ||
+    row.revision !== input.expectedRevision
+  )
+    throw new NotFoundError();
   try {
     return await decideProfileRequest(ctx, session, row.requestId, input, key, row.attemptId);
   } catch (error) {

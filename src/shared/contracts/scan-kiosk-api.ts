@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ROSTER_MAX_ENTRIES } from '../scan-offline.ts';
 import { RosterRefuseSchema } from './accepted-codes.ts';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
+import { CustomerReviewCommandSchema, CustomerReviewResultSchema } from './profile-customer.ts';
 import { UuidV7Schema } from './scan.ts';
 import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
 import { ScanHelpStateSchema } from './scan-help.ts';
@@ -22,6 +23,7 @@ import {
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
 import { KioskApprovePinSchema, KioskApproveSchema } from './scan-kiosk-approval.ts';
+import { ProfilePreflightResultSchema, ProfilePreflightSchema } from './scan-profile-checks.ts';
 
 /** `POST /scan`: camera, HID or NFC only. No manual entry, no raw pass id. */
 export const KioskScanSchema = z.strictObject({
@@ -137,6 +139,20 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/config', 'answer', null, KioskConfigSchema),
   ep('POST', '/scan/kiosk/heartbeat', 'answer', KioskHeartbeatSchema, KioskHeartbeatResultSchema),
   ep('POST', '/scan', 'refuse', KioskScanSchema, KioskViewSchema),
+  ep(
+    'POST',
+    '/scan/profile-checks',
+    'refuse',
+    ProfilePreflightSchema,
+    ProfilePreflightResultSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/profile-checks/{id}/customer',
+    'refuse',
+    CustomerReviewCommandSchema,
+    CustomerReviewResultSchema,
+  ),
   ep('POST', '/scan/kiosk/lookup', 'refuse', KioskLookupSchema, KioskViewSchema),
   ep('POST', '/scan/kiosk/code', 'refuse', KioskCodeSchema, KioskViewSchema),
   ep('POST', '/scan/kiosk/confirm', 'refuse', KioskConfirmSchema, KioskViewSchema),

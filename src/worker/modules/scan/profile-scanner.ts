@@ -1,7 +1,8 @@
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
-import type { ScanActor } from './actor.ts';
+import { kioskSettingsOf } from '../kiosk/lookup-gate.ts';
+import { kioskPrincipal, type ScanActor } from './actor.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 
 export function requireProfileScanner(actor: ScanActor) {
@@ -16,6 +17,29 @@ export function requireProfileScanner(actor: ScanActor) {
   )
     throw new ForbiddenError();
   return { scannerId: actor.scanner.id, sessionId: actor.scanningSession.id };
+}
+
+/** Guest endpoints can request a private decision. Only the named employee guard can view it. */
+export function requireReviewDevice(actor: ScanActor) {
+  if (!isKioskRole(actor.scanner?.deviceRole))
+    return { ...requireProfileScanner(actor), lobby: false };
+  const settings = kioskSettingsOf(actor);
+  if (
+    actor.mode !== 'test' ||
+    actor.principal !== 'scanner' ||
+    !actor.scanner ||
+    actor.terminal ||
+    actor.apiKeyId ||
+    actor.invalidScannerScope ||
+    actor.staff ||
+    actor.scanner.staffId ||
+    actor.scanningSession?.status !== 'active' ||
+    !settings?.entries.pass ||
+    settings.direction === 'out'
+  )
+    throw new ForbiddenError();
+  kioskPrincipal(actor);
+  return { scannerId: actor.scanner.id, sessionId: actor.scanningSession.id, lobby: true };
 }
 
 export function profileActorDigest(actor: ScanActor) {

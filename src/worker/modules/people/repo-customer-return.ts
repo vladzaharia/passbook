@@ -12,13 +12,14 @@ export function privateReturn(db: D1Database, session: SessionAuth, hash: string
     passId: string;
     templateName: string;
     device: string;
+    lobby: number;
     site: string;
     expiresAt: number;
     decided: number;
   }>(
     db,
     `SELECT a.id AS attemptId,a.request_id AS requestId,h.request_revision AS revision,
-   p.id AS passId,template.name AS templateName,s.name AS device,ss.name AS site,a.expires_at AS expiresAt,
+   p.id AS passId,template.name AS templateName,s.name AS device,s.device_role='kiosk' AS lobby,ss.name AS site,a.expires_at AS expiresAt,
    EXISTS(SELECT 1 FROM profile_decisions done WHERE done.return_attempt=h.id) AS decided
  FROM profile_customer_returns h JOIN profile_review_attempts a ON a.id=h.id AND a.request_id=h.request_id
  JOIN profile_relationships r ON r.id=a.relationship_id AND r.ended_at IS NULL
@@ -26,6 +27,7 @@ export function privateReturn(db: D1Database, session: SessionAuth, hash: string
  JOIN subject_links l ON l.id=r.subject_link_id AND l.ended_at IS NULL
  JOIN test_people t ON t.id=l.test_person_id AND t.status='active' AND t.user_id=?
  JOIN scanners s ON s.id=a.scanner_id AND s.org_id=h.org_id AND s.mode=h.mode AND s.revoked_at IS NULL
+   AND (s.device_role<>'kiosk' OR (s.paused_at IS NULL AND s.staff_id IS NULL))
    AND s.credential_epoch=h.scanner_epoch AND s.config_epoch=h.config_epoch
    AND (s.expires_at IS NULL OR s.expires_at>?) AND s.staff_id IS h.staff_id AND s.staff_since IS h.staff_since
  JOIN scanning_devices d ON d.scanner_id=a.scanner_id AND d.session_id=a.session_id

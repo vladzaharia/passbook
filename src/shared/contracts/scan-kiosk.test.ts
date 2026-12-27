@@ -511,6 +511,8 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/kiosk/config',
       'POST /scan/kiosk/heartbeat',
       'POST /scan',
+      'POST /scan/profile-checks',
+      'POST /scan/profile-checks/{id}/customer',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',

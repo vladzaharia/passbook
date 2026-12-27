@@ -42,6 +42,8 @@ describe('the kiosk allow-list, classified by hand', () => {
       'POST /scan/kiosk/confirm',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/walk-in',
+      'POST /scan/profile-checks',
+      'POST /scan/profile-checks/{id}/customer',
     ]);
     expect(keys('answer')).toEqual([
       'DELETE /scan/staff',

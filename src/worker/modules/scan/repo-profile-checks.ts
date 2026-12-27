@@ -68,6 +68,7 @@ export interface Review {
   askAt: 'when_added' | 'first_scan';
   decisionId: string | null;
   boundAttempt: string | null;
+  lobbyDeadline: number | null;
   checkRevision: number | null;
   suppressed: number | null;
   approvedAt: number | null;
@@ -115,12 +116,21 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
     req.pass_policy_id AS passPolicyId,person.id AS profileId,l.id AS linkId,u.access_revision AS userAccessRevision,
     req.revision AS requestRevision, req.state, pin.terms_json AS terms,pin.ask_at AS askAt,
     d.id AS decisionId,CASE WHEN json_extract(pin.terms_json,'$.use')='ongoing' AND EXISTS(
-      SELECT 1 FROM profile_review_attempts ret WHERE ret.id=d.return_attempt AND ret.state='used'
+      SELECT 1 FROM profile_completed_returns ret WHERE ret.decision_id=d.id
     ) THEN NULL ELSE d.return_attempt END AS boundAttempt,COALESCE(d.check_revision,c.revision) AS checkRevision,
     CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END AS suppressed,d.created_at AS approvedAt,
+    (SELECT source.expires_at FROM profile_lobby_returns source WHERE source.decision_id=d.id
+      AND source.session_id=?) AS lobbyDeadline,
     person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId
     ${scope} LIMIT 2`,
-    [actor.orgId, actor.mode, passId],
+    [
+      actor.staff && ['manager', 'desk'].includes(actor.role ?? '')
+        ? (actor.scanningSession?.id ?? null)
+        : null,
+      actor.orgId,
+      actor.mode,
+      passId,
+    ],
   );
   return rows.length === 1 ? rows[0] : null;
 }

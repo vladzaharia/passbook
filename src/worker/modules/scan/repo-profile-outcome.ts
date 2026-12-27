@@ -73,7 +73,7 @@ export function receiptConditions(
   digest: string,
   fields: { output: string; version: string; assurance: string }[],
   once: boolean,
-): [GrantCond, GrantCond] {
+): [GrantCond, GrantCond, GrantCond] {
   const binding = liveBindingSql('s', 'st', now);
   const proof = JSON.stringify([
     row.requestId,
@@ -153,6 +153,17 @@ export function receiptConditions(
        AND st.id=? AND st.auth_epoch=? AND st.role IN ('manager','desk') AND ${binding.sql})`,
       [v.sessionId, v.scannerId, now, v.staffId, v.staffAuthEpoch, ...binding.params],
     ),
+    // Keep the transfer check in this grant but outside the nested lineage assertion (D1 depth).
+    tenantSql(
+      `EXISTS (SELECT 1 FROM profile_decisions d
+        JOIN profile_review_attempts t ON t.id=? AND t.request_id=d.request_id
+        WHERE d.org_id={org} AND d.mode={mode} AND d.id=? AND d.pass_id=?
+        AND (d.return_attempt IS NULL OR d.return_attempt=t.id OR
+          (?=1 AND EXISTS(SELECT 1 FROM profile_completed_returns done WHERE done.decision_id=d.id)) OR
+          EXISTS(SELECT 1 FROM profile_lobby_returns lobby WHERE lobby.decision_id=d.id
+            AND lobby.session_id=t.session_id AND lobby.expires_at>? AND t.created_at>=lobby.authorized_at)))`,
+      [v.attemptId, v.decisionId, row.passId, once ? 0 : 1, now],
+    ),
   ];
 }
 
@@ -164,8 +175,8 @@ export function boundReceipt(
   fields: { output: string; version: string; assurance: string }[],
   once: boolean,
 ): Check[] {
-  const [review, staff] = receiptConditions(row, v, now, digest, fields, once);
-  return [condCheck('lineage', review), condCheck('staff', staff)];
+  const [review, staff, handoff] = receiptConditions(row, v, now, digest, fields, once);
+  return [condCheck('lineage', review), condCheck('staff', staff), condCheck('lineage', handoff)];
 }
 
 export async function commitOutcome(

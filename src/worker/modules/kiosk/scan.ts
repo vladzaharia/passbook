@@ -9,6 +9,7 @@ import { classifyBadgeCode } from '../scan/badge-classify.ts';
 import { deepFreeze } from '../scan/freeze.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
+import { declined } from '../scan/profile-approval.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
 import { limitBadgeReads } from '../scan/staff-badge-refusals.ts';
@@ -72,7 +73,20 @@ export async function kioskScan(
     via: 'kiosk_scan',
     ...(out ? { direction: 'out' as const } : {}),
   }).catch((error) => {
-    if (error instanceof AppError && error.code === 'SCAN_PASS_CHANGED') return null;
+    if (error instanceof AppError && error.code === 'SCAN_PASS_CHANGED') {
+      // The ordinary grant stopped before creating a scan. Only a private preflight can distinguish a changed pass.
+      if (
+        actor.mode === 'test' &&
+        actor.scanningSession &&
+        body.scanId &&
+        !body.approves &&
+        !actor.scanner?.staffId &&
+        !out &&
+        body.method !== 'nfc'
+      )
+        throw declined();
+      return null;
+    }
     throw error;
   });
   if (!result) return { screen: 'see_desk' };

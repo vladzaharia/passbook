@@ -40,7 +40,7 @@ export async function grantView(
     checks.push(
       condCheck('lineage', notExists('profile_access_events', { decision_id: v.decisionId })),
     );
-  const [review, staff] = receiptConditions(
+  const [review, staff, handoff] = receiptConditions(
     row,
     v,
     now,
@@ -141,6 +141,7 @@ export async function grantView(
       expires_at: v.expiresAt,
     }),
   ]);
+  g.assert('lineage', [handoff]);
   g.assert('staff', [staff]);
   await g.commit();
 }

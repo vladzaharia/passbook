@@ -63,9 +63,10 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   router.use('/unit-allocations/close', operateActor);
   router.use('/parties', operateActor);
   router.use('/parties/review', operateActor);
-  router.use('/profile-checks', operateActor);
+  const customerCheck = requireScanActor({ capability: 'passes:operate', staffOptional: true });
+  router.use('/profile-checks', customerCheck);
   router.use('/profile-desk/*', operateActor);
-  router.use('/profile-checks/:id/customer', operateActor);
+  router.use('/profile-checks/:id/customer', customerCheck);
   router.use('/profile-checks/:id/referral', operateActor);
   router.use('/profile-referrals/*', operateActor);
   router.use('/profile-checks/:id/view', operateActor);

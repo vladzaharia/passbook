@@ -15,7 +15,9 @@ export async function checkStep(
     policy.purpose !== 'day_pass_eligibility' ||
     policy.channel !== 'staff_view' ||
     row.suppressed === 1 ||
-    (row.boundAttempt && row.boundAttempt !== attemptId) ||
+    (row.boundAttempt &&
+      row.boundAttempt !== attemptId &&
+      (!row.lobbyDeadline || row.lobbyDeadline <= now)) ||
     !policy.allowedRequired.includes(true) ||
     !policy.allowedAskAt.includes(row.askAt)
   )

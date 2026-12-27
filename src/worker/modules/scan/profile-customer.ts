@@ -10,7 +10,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkStep } from '../people/check.ts';
 import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import type { ScanActor } from './actor.ts';
-import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
+import { profileActorDigest, requireReviewDevice } from './profile-scanner.ts';
 import { reviewOf } from './repo-profile-checks.ts';
 import { priorStop, returnState, writeCustomerAction } from './repo-profile-customer.ts';
 import { viewAttempt } from './repo-profile-view.ts';
@@ -25,7 +25,7 @@ export async function customerReview(
   id: string,
   command: CustomerReviewCommand,
 ): Promise<CustomerReviewResult> {
-  requireProfileScanner(actor);
+  requireReviewDevice(actor);
   if (command.operation === 'handoff' && !profileEnabledForScanner(ctx, 'prompts', actor))
     throw changed();
   const epochs = scanEpochsOf(actor);

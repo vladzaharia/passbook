@@ -68,7 +68,9 @@ export async function viewProfile(
   if (
     !row ||
     row.requestId !== attempt.requestId ||
-    (row.boundAttempt && row.boundAttempt !== attemptId) ||
+    (row.boundAttempt &&
+      row.boundAttempt !== attemptId &&
+      (!row.lobbyDeadline || row.lobbyDeadline <= ctx.clock.now())) ||
     !row.decisionId ||
     !row.checkRevision ||
     row.approvedAt === null
@@ -80,6 +82,7 @@ export async function viewProfile(
   const now = ctx.clock.now();
   const expiresAt = Math.min(
     now + 15000,
+    row.boundAttempt && row.lobbyDeadline ? row.lobbyDeadline : Infinity,
     attempt.expiresAt,
     row.approvedAt + policy.durationSeconds * 1000,
   );

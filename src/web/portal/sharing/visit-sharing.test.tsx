@@ -34,7 +34,7 @@ const terms = {
 };
 const reply = (value: unknown) =>
   new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
-function setup(available = true) {
+function setup(available = true, lobby = false) {
   const session = sessionFixture('user');
   if (!session.authenticated) throw new Error('Missing fixture');
   session.amr = 'oidc';
@@ -47,6 +47,7 @@ function setup(available = true) {
         passId: 'pass-123456',
         templateName: 'Skating pass',
         device: 'West door',
+        ...(lobby ? { staffedDesk: true } : {}),
         site: 'Rink A',
         expiresAt: Date.now() + 50_000,
         notice: {
@@ -99,6 +100,16 @@ it('opens the private visit once, binds approval to the exact terms, and clears 
   });
   expect(calls.mock.calls.every(([input]) => !String(input).includes(code))).toBe(true);
   expect(document.body.textContent).not.toContain('Skating pass');
+});
+it('asks for desk consent explicitly on a private phone after a kiosk scan', async () => {
+  const { user, writes } = setup(true, true);
+  expect(await screen.findByText('Rink A · West door · At the desk')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Accept at the desk' }));
+  expect(await screen.findByText('Allowed. Show this pass at the desk.')).toBeVisible();
+  expect(JSON.parse(String(writes[0]?.body))).toMatchObject({
+    operation: 'accept',
+    staffedDesk: true,
+  });
 });
 it('cannot accept missing fields or act after an account switch', async () => {
   const { user, writes, client } = setup(false);

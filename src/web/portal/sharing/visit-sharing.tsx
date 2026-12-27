@@ -11,12 +11,13 @@ import { Button, Card, CardBody, CardHeader } from '../../ui/index.ts';
 const path = '/api/v1/me/profile/sharing/visit';
 type Review = typeof CustomerVisitNoticeSchema._output;
 type Operation = 'accept' | 'decline';
-type State = 'loading' | 'failed' | 'ready' | 'expired' | 'approved' | 'declined';
+type State = 'loading' | 'failed' | 'ready' | 'expired' | 'approved' | 'desk' | 'declined';
 const resultText = {
   loading: 'Opening visit…',
   expired: 'Visit ended. Scan again.',
   failed: 'Couldn’t confirm this visit. Scan again.',
   approved: 'Allowed. Return to the scanner.',
+  desk: 'Allowed. Show this pass at the desk.',
   declined: 'Declined. Go to the desk.',
 };
 const rank = { self: 0, endpoint: 1, verified: 2 } as const;
@@ -40,6 +41,7 @@ function Details({ review }: { review: Review }) {
       <dt className="text-fg-muted">Visit</dt>
       <dd>
         {site} · {device}
+        {review.staffedDesk ? ' · At the desk' : ''}
       </dd>
       <dt className="text-fg-muted">Required for</dt>
       <dd>Check-in</dd>
@@ -153,6 +155,7 @@ function Visit({ userId, locator }: { userId: string; locator: string }) {
         {
           locator,
           operation,
+          ...(review.staffedDesk ? { staffedDesk: true } : {}),
           expectedRevision: notice.revision,
           noticeDigest: notice.noticeDigest,
         },
@@ -167,7 +170,11 @@ function Visit({ userId, locator }: { userId: string; locator: string }) {
       set(null);
       const expected = operation === 'accept' ? 'approved' : 'declined';
       show(
-        result.requestId === notice.requestId && result.state === expected ? expected : 'failed',
+        result.requestId === notice.requestId && result.state === expected
+          ? review.staffedDesk && expected === 'approved'
+            ? 'desk'
+            : expected
+          : 'failed',
       );
     } catch {
       if (!run.signal.aborted && current()) {
@@ -191,7 +198,7 @@ function Visit({ userId, locator }: { userId: string; locator: string }) {
                 Decline
               </Button>
               <Button onClick={() => void decide('accept')} disabled={busy || !available}>
-                Accept
+                {review.staffedDesk ? 'Accept at the desk' : 'Accept'}
               </Button>
             </div>
           </>
