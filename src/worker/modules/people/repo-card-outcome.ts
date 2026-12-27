@@ -1,0 +1,129 @@
+import type { CardOnlyOutcome } from '../../../shared/contracts/scan-card-only.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
+import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { ScanActor } from '../scan/actor.ts';
+import type { Review } from '../scan/repo-profile-checks.ts';
+import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
+import type { cardReview } from './card-outcome.ts';
+import type { CardAssignment } from './repo-exceptions.ts';
+
+interface Receipt extends CardAssignment {
+  id: string;
+  passId: string;
+  requestId: string;
+  caseId: string;
+  presentationId: string;
+  revision: number;
+  operationKey: string;
+  actionId: string;
+  expiresAt: number;
+  outcome: 'matched' | 'mismatch' | null;
+  outcomeKey: string | null;
+  recordId: string;
+}
+
+export function cardReceipt(
+  db: D1Database,
+  actor: ScanActor,
+  device: { scannerId: string; sessionId: string; staffId: string },
+  digest: string,
+  id: string,
+  now: number,
+) {
+  return first<Receipt>(
+    db,
+    `SELECT v.id,v.pass_id AS passId,v.case_id AS caseId,
+    v.outcome,v.outcome_key AS outcomeKey,v.operation_key AS operationKey,v.action_id AS actionId,v.expires_at AS expiresAt,
+    d.id AS recordId,d.request_id AS requestId,d.binding_id AS bindingId,d.assignment_id AS assignmentId,
+    d.assignment_generation AS generation,d.credential_id AS credentialId,environment.system,tag.hint,
+    present.id AS presentationId,desk.revision
+    FROM profile_card_views v JOIN profile_card_details d ON d.id=v.record_id AND d.ended_at IS NULL AND d.expires_at>?
+    JOIN carrier_environments environment ON environment.id=d.credential_id
+    JOIN nfc_tags tag ON tag.id=environment.tag_id
+    JOIN profile_desk_cases desk ON desk.id=v.case_id AND desk.state='resolved'
+    JOIN profile_desk_presentations present ON present.case_id=desk.id AND present.consumed_at IS NOT NULL
+    WHERE v.org_id=? AND v.mode=? AND v.id=? AND v.scanner_id=? AND v.session_id=? AND v.staff_id=?
+    AND v.actor_digest=? AND v.expires_at>? AND v.used_at IS NULL`,
+    [
+      now,
+      actor.orgId,
+      actor.mode,
+      id,
+      device.scannerId,
+      device.sessionId,
+      device.staffId,
+      digest,
+      now,
+    ],
+  );
+}
+
+export function cardReceiptCheck(row: Review, receipt: Receipt, digest: string, now: number) {
+  const id = receipt.id;
+  return tenantCheck(
+    'lineage',
+    `EXISTS(SELECT 1 FROM profile_card_views v JOIN profile_card_details d ON d.id=v.record_id
+      WHERE v.org_id={org} AND v.mode={mode} AND v.id=? AND v.pass_id=? AND v.record_id=? AND v.actor_digest=?
+      AND v.used_at IS NULL AND v.expires_at>? AND v.outcome IS ? AND v.operation_key=? AND v.action_id=?
+      AND d.request_id=? AND d.check_revision=? AND d.request_revision=? AND d.policy_epoch=?
+      AND d.relationship_id=? AND d.relationship_generation=? AND d.owner_generation=? AND d.credential_generation=?
+      AND d.lifecycle_generation=? AND d.assignment_id=? AND d.assignment_generation=? AND d.binding_id=?
+      AND d.ended_at IS NULL AND d.expires_at>?)`,
+    [
+      id,
+      row.passId,
+      receipt.recordId,
+      digest,
+      now,
+      receipt.outcome,
+      receipt.operationKey,
+      receipt.actionId,
+      row.requestId,
+      row.checkRevision,
+      row.requestRevision,
+      row.policyEpoch,
+      row.relationshipId,
+      row.relationshipGeneration,
+      row.ownerGeneration,
+      row.credentialGeneration,
+      row.lifecycleGeneration,
+      receipt.assignmentId,
+      receipt.generation,
+      receipt.bindingId,
+      now,
+    ],
+  );
+}
+
+export async function writeCardOutcome(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: CardOnlyOutcome,
+  { receipt, checks, device, now }: Awaited<ReturnType<typeof cardReview>>,
+) {
+  const g = scanWriteGrant(ctx, actor, {
+    purpose: 'org_mode.scan.card_outcome',
+    target: receipt.passId,
+    now,
+    tables: ['profile_card_views'],
+    checks,
+  });
+  g.update('profile_card_views', {
+    where: { id: receipt.id, pass_id: receipt.passId, outcome: null, used_at: null },
+    set: { outcome: input.outcome, outcome_key: input.idempotencyKey },
+    require: 'one',
+  });
+  g.add(
+    grantedAudit(g, ctx, {
+      orgId: actor.orgId,
+      ...scanAuditActor(actor),
+      action: 'scan.profile_desk.card_outcome',
+      targetType: 'profile_desk_case',
+      targetId: receipt.caseId,
+      detail: { staffId: device.staffId },
+    }),
+  );
+  await g.commit();
+}

@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { beforeBatch } from '../scan/batch-interceptor-test-support.ts';
 import { protectedTap } from '../scan/presentation-test-fixture.ts';
 import { fixture } from '../scan/profile-checks-test-fixture.ts';
+import { RACE_GRANT_INSERT } from '../scan/race-tags.ts';
 import { key } from '../scan/test-kit.ts';
 import { assign, desk, policy, uid, values } from './card-only-test-fixture.ts';
 import { expireCardDetails } from './repo-card-expiry.ts';
@@ -184,4 +186,56 @@ it('rejects stale permission and destroys the local key at the disclosed end', a
     unwrapped: 1,
     ended_at: f.ctx.clock.now(),
   });
+});
+
+it('rolls back when the issuer closes the assignment inside a save race', async () => {
+  const f = await fixture(true, true, policy);
+  await f.decide('decline');
+  const assignment = await assign(f, uid);
+  const d = await desk(f);
+  const notice = await d.previewCard();
+  const { result, fired } = await beforeBatch(
+    f.kit.env,
+    RACE_GRANT_INSERT,
+    (db) =>
+      run(db, 'UPDATE carrier_assignments SET closed_at=? WHERE id=?', [
+        f.ctx.clock.now(),
+        assignment,
+      ]),
+    () =>
+      d.card('save', { ...d.input, presentation: notice.presentation, volunteered: true, values }),
+  );
+  expect(fired).toBe(true);
+  expect(result.status).toBe(409);
+  expect(
+    await first(f.db, 'SELECT count(*) AS n FROM profile_card_details WHERE pass_id=?', [
+      f.pass.id,
+    ]),
+  ).toEqual({ n: 0 });
+  expect(
+    await first(f.db, 'SELECT state FROM profile_desk_cases WHERE id=?', [d.receipt.caseId]),
+  ).toEqual({ state: 'open' });
+});
+
+it('permits one matched observation on a new presentation and leaves the central request refused', async () => {
+  const f = await fixture(true, true, policy);
+  await f.decide('decline');
+  await assign(f, uid);
+  await (await desk(f)).save();
+  const d = await desk(f);
+  const notice = await d.previewCard();
+  const response = await d.card('view', { ...d.input, presentation: notice.presentation });
+  const display = (await response.json()) as { receiptId: string };
+  const outcome = { receiptId: display.receiptId, outcome: 'matched', idempotencyKey: key() };
+  const recorded = await d.card('outcome', outcome);
+  expect(recorded.status, JSON.stringify(await recorded.clone().json())).toBe(200);
+  expect(await recorded.json()).toMatchObject({
+    step: 'continue',
+    continuation: display.receiptId,
+  });
+  expect((await d.card('outcome', outcome)).status).toBe(409);
+  expect((await d.act(display.receiptId)).status).toBe(200);
+  expect(
+    await first(f.db, 'SELECT suppressed FROM profile_checks WHERE org_id=?', [f.pass.orgId]),
+  ).toEqual({ suppressed: 1 });
 });
