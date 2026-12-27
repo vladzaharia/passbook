@@ -28,7 +28,7 @@
 
 **Use the current scanner.** Extend the [badge override](on-device-manager.md) for a manager helping signed-in staff. In Lobby, use the existing staff sign-in. Customer decisions use the [guest panel and input controls](customer-consent.md). The manager can approve one review. Only the customer can permit profile sharing.
 
-**Two active NFC families.** Keep Basic for low-risk uses. Use publicly sold NTAG 424 DNA media for TrueTags. A normal tap uses one eligible benefit. A member can bring a guest in one confirmed transaction. Aim for a **250 ms p95 recorded admission** on qualified lanes. This is a target.
+**Two active NFC families.** Keep Basic for low-risk uses. Use publicly sold NTAG 424 DNA media for TrueTags. Physical inventory starts empty. [Compact v1](offline-tags.md) is the sole signed offline format. A normal tap uses one eligible benefit. A member can bring a guest in one confirmed transaction. Aim for a **250 ms p95 recorded admission** on qualified lanes. This is a target.
 
 The profile trial needs **USD 0** of incremental hardware on existing devices. Ten TrueTag blanks cost **USD 8**, or **USD 11** with ten Basic tags. The optional two-reader basket totals **USD 79** before delivery and tax. [Java Card, DESFire EV3 and combined cards are on hold](hardware-hold.md). Their technical studies remain available separately.
 

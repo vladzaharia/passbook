@@ -70,13 +70,13 @@ A binding targets exactly one of a pass, an issuer subject, or an explicitly nam
 | Issuer | Organization or delegated trust service able to sign facts for a named namespace. May be distinct from the venue and merchant. | New `credential_issuers` and explicit trust policies |
 | Identity | Verified or asserted attributes plus evidence provenance. An Apple signing identity remains a pass-issuer object. | New `identity_claims`, separate from `signing_identities` |
 | Subject | Opaque party known to one organization. Can represent an unlinked visitor. | New `credential_subjects`, private `subject_links` |
-| Carrier | Physical stock item with independent custody episodes. Digital devices have a separate registration lifecycle. | New `carriers` and `carrier_assignments`. Legacy tags keep `nfc_tags`. |
+| Carrier | Physical stock item with independent custody episodes. Digital devices have a separate registration lifecycle. | New `carriers` and `carrier_assignments`. Tag records use `nfc_tags`. |
 | Bearer issue | One short-lived pass in an issuer and mode, with no account or alias for a person. Sale evidence remains restricted. | Proposed `bearer_issues` with existing `unassigned` holder state. |
 | Physical ID | A particular print of approved fields fixed at fulfillment. A registered card may have none. | Proposed `card_impressions` in the private issuance domain. |
 | Environment | Individually provisionable execution or key domain, for example native DESFire inside a combined card. | New `carrier_environments`. No visible common serial required. |
 | Credential | Versioned proof key or scoped reference for an audience. Can expire or be lost without terminating the entitlement. | New `issued_credentials` and issuer key references. Preserve existing wallet projections. |
 | Pass sharing | Permission for a specified output, recipient and purpose on one issued pass and its current beneficiary. The presentation channel can narrow it. | [Private relationship, pass policy and grant](pass-sharing.md) |
-| Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for legacy, `credential_bindings` for richer scopes |
+| Credential binding | Authority to present a specific subject, membership or pass through a credential. Time-bounded, versioned and auditable. | `tag_bindings` for direct tag assignments, `credential_bindings` for richer scopes |
 | Membership | One customer relationship such as a family plan, staff benefit or season subscription. An organization can issue several. | Pass where sufficient, otherwise `program_memberships`. `org_memberships` stays console authorization. |
 | Pass | Existing, independently transferable lifecycle and displayed artifact. | `passes`, templates, releases and delivery channels |
 | Entitlement | A particular right to receive a service. Distinct from the platform plan entitlements controlling product availability. | Existing scan action plus optional `service_rights` indexed by issuer, event, action and unit |

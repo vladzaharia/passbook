@@ -26,7 +26,7 @@ flowchart TB
   G --> L[Gate and passage record]
 ```
 
-A separate organization-specific Basic path provides an identifier match, with its own evidence floor. The diagram shows a registered shared TrueTag. Existing anonymous stock bypasses account linkage.
+A separate organization-specific Basic path provides an identifier match, with its own evidence floor. The diagram shows a registered shared TrueTag. Anonymous bearer stock bypasses account linkage.
 
 ```mermaid
 flowchart TB
@@ -100,6 +100,6 @@ Store only bounded references and optional [signed low-risk terms](offline-tags.
 - **Card.** A named public SKU, stock verification, privacy review, qualified reader matrix, programming, key custody, anti-replay, replacement and disposal tests under the applicable [acceptance plan](procurement.md).
 - **Reader.** A supported transport can actually reach the chosen application, maintain the required secure session and recover a torn transaction. A phone may be excellent at membership and unsuitable as an isolated unattended financial terminal.
 - **Operator.** The operator assigns financial loss, stale revocation, controller outage and exception handling to named parties. No issuer may force another issuer to accept a weaker policy.
-- **Integration.** Existing digital passes, tags, API clients and old reader firmware retain their supported behavior. New features activate by version, entitlement and measured capability. No new action appears to an old reader as basic check-in.
+- **Integration.** Use one release contract per operation. Admit a requested action only when the reader has demonstrated the required capability and the current policy permits it.
 
 [Domain model](domain-model.md) defines ownership. [Offline architecture](offline-architecture.md) defines authority changes. [Backend integration](backend-integration.md) places them in the repository. [Decisions](decisions.md) records alternatives and reversal conditions.

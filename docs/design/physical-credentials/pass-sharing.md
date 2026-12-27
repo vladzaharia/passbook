@@ -40,7 +40,7 @@ A first scan is specific to a beneficiary, action and approved purpose. A read d
 - **Already covered.** Apply only the matching permission while valid. A one-view request made in advance reserves no capacity and exposes no data until the qualifying visit. An approved standing check can cover future visits under its stated terms.
 - **Unanswered.** Keep one pending request. Return to it from the pass. At use, resume an unanswered required check or offer an attended path. A closed optional prompt remains available privately without an automatic repeat. Timeout never means Decline.
 - **Declined or withdrawn.** A required check goes directly to the [desk or manager](staff-exceptions.md). An optional check disappears from automatic prompts. Permit a customer to reopen an optional choice deliberately under current terms. No staff intervention or automatic reopening. An issuer cannot turn a prior optional refusal into a required request by changing a flag.
-- **New terms or person.** Never carry a grant to a new beneficiary or a materially broader use. Preserve the refusal rules for the original person. Replacing media or changing timing alone cannot reset a decision. A newly necessary requirement on existing stock needs an explicit migration with notice, review and an alternative.
+- **New terms or person.** Never carry a grant to a new beneficiary or a materially broader use. Preserve the refusal rules for the original person. Replacing media or changing timing alone cannot reset a decision. Pin requirements when issuing the pass. A new purpose requires separate notice, a new decision and an alternative.
 
 ## Where the permission belongs
 
@@ -157,7 +157,7 @@ The tuple of pass, owner and credential generation can therefore recur. Converse
 | `passes.owner_generation`, new | Initialize to 1 even for unowned stock. Advance on every actual owner or holder transition, including unlink, reattach, or change to or from null. | Prior custody snapshots on bindings, attempts, invitations, allocations that require custody and pass projections. Outstanding money remains reserved until reconciled. |
 | Relationship generation, new | Advance independently for each actual beneficiary slot on assignment, end or replacement. | Disclosure, pending decisions and comparison rights for the old beneficiary. A sibling cannot inherit them. |
 
-Cover `passes/credential-link.ts:linkVerifiedAttach, unlinkOwner` and `repo-credential-transfer-finish.ts:finishTransferBatch`. Use a database-enforced monotonic increment on changes to `owner_user_id` or `holder_email` in the same transaction. Advance once per row transition when both change. A bearer issue and return with unchanged null owner still have a distinct assignment generation. Prevent decrement, reuse and stale writes. Initialize legacy rows in a fenced cutover and invalidate old unversioned snapshots before enabling disclosure. Old writers must not create new permissions.
+Cover `passes/credential-link.ts:linkVerifiedAttach, unlinkOwner` and `repo-credential-transfer-finish.ts:finishTransferBatch`. Use a database-enforced monotonic increment on changes to `owner_user_id` or `holder_email` in the same transaction. Advance once per row transition when both change. A bearer issue and return with unchanged null owner still have a distinct assignment generation. Prevent decrement, reuse and stale writes. Start each pass at generation one. Require the current generation on every permission and disclosure.
 
 | Record | Required constraints and indexes |
 | --- | --- |

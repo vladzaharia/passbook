@@ -212,7 +212,7 @@ Prepare the event, authorized reader and benefit index before doors open. Target
 
 ## What fits on a small tag
 
-A Basic tag can identify a record without storing a single pass. A signed addition can carry useful offline terms. A TrueTag can also authenticate changing data.
+A Basic tag can identify a record without storing a single pass. Compact v1 can carry signed offline terms. A TrueTag can also authenticate changing data.
 
 ![NTAG213. One signed entry, the current link and framing fill all 144 usable bytes on the example factory layout.](layers-basic.svg)
 

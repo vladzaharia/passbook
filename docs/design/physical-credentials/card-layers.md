@@ -8,11 +8,11 @@ Read each diagram from top to bottom. The reader chooses a purpose, the card exp
 
 ![Basic NTAG213. The 144-byte area fits lock metadata, a link, one 88-byte signed entry and framing.](layers-basic.svg)
 
-A Basic tag needs **zero** writable bytes for identifier lookup. The map shows the most that fits in this particular factory layout with the link preserved. Any extra metadata means using the shorter signed handle, a local list or a larger tag. A signature lets a reader check who approved the terms. It cannot identify a unique physical copy.
+A Basic tag needs **zero** writable bytes for identifier lookup. The map shows one compact v1 entry, the most that fits in this particular factory layout with the link preserved. Any extra metadata means using a signed local list or a larger tag. A signature lets a reader check who approved the terms. It cannot identify a unique physical copy.
 
 ![TrueTag. A 32-byte capability container accompanies a 256-byte dynamic message file and an optional 128-byte data file.](layers-truetag.svg)
 
-In the proposed shared TrueTag design, file 03 stays protected and unused. The map shows an optional, single-issuer configuration with six compact entries in that file. A normal gate reads the 87-byte dynamic message. The 169 unused bytes in file 02 cannot extend file 03. See [signed offline data](offline-tags.md) for permissions, exact sizes and a reproducible example.
+In the proposed shared TrueTag design, file 03 stays protected and unused. The map shows an optional, single-issuer configuration with six compact v1 entries in that file. A normal gate reads the 87-byte dynamic message. The 169 unused bytes in file 02 cannot extend file 03. See [signed offline data](offline-tags.md) for permissions, exact sizes and a reproducible example.
 
 ## Application isolation in the held designs
 

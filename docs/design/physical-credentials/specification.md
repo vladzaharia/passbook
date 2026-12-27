@@ -4,7 +4,7 @@
 
 Use the printed page numbers for the PDF. Select a chapter to open its individual Markdown file. Section 03 contains the deferred Java Card, DESFire and combined-card studies.
 
-The [manager handoff](on-device-manager.md) begins on page 105. See [customer choice](customer-consent.md) and [the three staff actions](staff-exceptions.md) for the preceding steps.
+The [manager handoff](on-device-manager.md) begins on page 106. See [customer choice](customer-consent.md) and [the three staff actions](staff-exceptions.md) for the preceding steps.
 
 ## Direction
 
@@ -18,25 +18,25 @@ The [manager handoff](on-device-manager.md) begins on page 105. See [customer ch
 | 05 | [Production within public purchasing limits](public-supply.md) | 20–25 |
 | 06 | [Architecture decisions](decisions.md) | 26–29 |
 | 07 | [Production architecture](architecture.md) | 30–36 |
-| 08 | [What the platform implements today](existing-system.md) | 37–43 |
+| 08 | [What the platform implements today](existing-system.md) | 37–44 |
 
 ## Identity and entitlement
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 09 | [Ownership and domain model](domain-model.md) | 44–49 |
-| 10 | [Physical ID, bearer issue and fulfillment](physical-identity.md) | 50–54 |
-| 11 | [One account, one personal record](person-profile.md) | 55–64 |
-| 12 | [Personal details and field requests](profile-catalog.md) | 65–69 |
-| 13 | [Sharing on an issued pass](pass-sharing.md) | 70–83 |
-| 14 | [Customer consent on a scanner, kiosk and the web](customer-consent.md) | 84–97 |
-| 15 | [A previous decline at the desk](staff-exceptions.md) | 98–104 |
-| 16 | [A manager at the scanner or kiosk](on-device-manager.md) | 105–118 |
-| 17 | [Consent, desk decisions and admission authority](consent-protocol.md) | 119–134 |
-| 18 | [What changed since the last visit](operator-history.md) | 135–141 |
-| 19 | [Administrator-only ID and passport checks](document-check.md) | 142–149 |
-| 20 | [Identity, disclosure and recovery](identity.md) | 150–152 |
-| 21 | [Physical credential profiles](credential-profiles.md) | 153–157 |
+| 09 | [Ownership and domain model](domain-model.md) | 45–50 |
+| 10 | [Physical ID, bearer issue and fulfillment](physical-identity.md) | 51–55 |
+| 11 | [One account, one personal record](person-profile.md) | 56–65 |
+| 12 | [Personal details and field requests](profile-catalog.md) | 66–70 |
+| 13 | [Sharing on an issued pass](pass-sharing.md) | 71–84 |
+| 14 | [Customer consent on a scanner, kiosk and the web](customer-consent.md) | 85–98 |
+| 15 | [A previous decline at the desk](staff-exceptions.md) | 99–105 |
+| 16 | [A manager at the scanner or kiosk](on-device-manager.md) | 106–119 |
+| 17 | [Consent, desk decisions and admission authority](consent-protocol.md) | 120–135 |
+| 18 | [What changed since the last visit](operator-history.md) | 136–142 |
+| 19 | [Administrator-only ID and passport checks](document-check.md) | 143–150 |
+| 20 | [Identity, disclosure and recovery](identity.md) | 151–153 |
+| 21 | [Physical credential profiles](credential-profiles.md) | 154–157 |
 | 22 | [Signed offline data on Basic tags and TrueTags](offline-tags.md) | 158–165 |
 | 23 | [Select a right before executing an action](credential-selection.md) | 166–172 |
 
@@ -97,22 +97,22 @@ The [manager handoff](on-device-manager.md) begins on page 105. See [customer ch
 | ---: | --- | ---: |
 | 50 | [Security, consent and privacy controls](security.md) | 382–388 |
 | 51 | [Backend and repository integration](backend-integration.md) | 389–398 |
-| 52 | [Records, constraints and transaction boundaries](database.md) | 399–416 |
-| 53 | [API, bridge and event contracts](api-contracts.md) | 417–430 |
+| 52 | [Records, constraints and transaction boundaries](database.md) | 399–417 |
+| 53 | [API, bridge and event contracts](api-contracts.md) | 418–431 |
 
 ## Qualification
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 54 | [Procurement and product acceptance](procurement.md) | 431–437 |
-| 55 | [Cost model](costs.md) | 438–443 |
-| 56 | [Performance, endurance and operating capacity](performance.md) | 444–450 |
-| 57 | [Conformance and acceptance](testing.md) | 451–462 |
+| 54 | [Procurement and product acceptance](procurement.md) | 432–438 |
+| 55 | [Cost model](costs.md) | 439–444 |
+| 56 | [Performance, endurance and operating capacity](performance.md) | 445–451 |
+| 57 | [Conformance and acceptance](testing.md) | 452–463 |
 
 ## Delivery
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 58 | [Implementation and migration decisions](migration.md) | 463–468 |
-| 59 | [Decisions awaiting evidence](open-questions.md) | 469–472 |
-| 60 | [Research basis and evidence register](references.md) | 473–475 |
+| 58 | [Implementation sequence and release decisions](migration.md) | 464–469 |
+| 59 | [Decisions awaiting evidence](open-questions.md) | 470–473 |
+| 60 | [Research basis and evidence register](references.md) | 474–476 |
