@@ -1,4 +1,6 @@
 import type { z } from 'zod';
+import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
+import type { CardValues } from '../../../shared/contracts/scan-card-only.ts';
 import type {
   KioskApproval,
   KioskConfig,
@@ -8,6 +10,7 @@ import type {
 } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskHelpViewSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
+import type { ManagerCase, ManagerScreen } from './manager-port.ts';
 
 export type KioskFindMeKind = z.infer<typeof KioskFindMeKindSchema>;
 export type KioskHelpView = z.infer<typeof KioskHelpViewSchema>;
@@ -63,6 +66,7 @@ export interface AdmitGrant {
 export type KioskReview = Extract<ProfilePreflightResult, { step: 'review' }>['request'];
 
 export type KioskScreen =
+  | ManagerScreen
   | { s: 'profile'; step: 'checking'; until: number }
   | { s: 'profile'; step: 'review'; request: KioskReview; until: number }
   | { s: 'profile'; step: 'receipt'; until: number }
@@ -71,7 +75,14 @@ export type KioskScreen =
   /** "Opened on your phone": the guest took the handoff. */
   | { s: 'opened'; since: number }
   /** A server answer: welcome, goodbye, choose, partial, see_desk or locked. */
-  | { s: 'view'; view: KioskView; since: number; picked: string[]; via: KioskSource }
+  | {
+      s: 'view';
+      view: KioskView;
+      since: number;
+      picked: string[];
+      via: KioskSource;
+      protectedReferral?: true;
+    }
   | {
       s: 'lookup';
       kind: KioskFindMeKind;
@@ -94,6 +105,7 @@ export type KioskScreen =
     }
   | {
       s: 'help';
+      protectedReferral?: true;
       /** `unstaffed`: nobody to reach (offline, no hub answer), so the unstaffed text shows. */
       phase: 'raising' | 'waiting' | 'unstaffed';
       topic: 'kiosk_help' | 'kiosk_admit';
@@ -115,6 +127,7 @@ export type KioskScreen =
     }
   | {
       s: 'staff';
+      privateReview?: true;
       phase: 'pin' | 'menu';
       busy: boolean;
       /** A wrong PIN counts here; the screen shakes its dots. */
@@ -157,9 +170,15 @@ export type KioskOpen =
   | { to: 'help' }
   /** Ask staff to approve the scan that was just refused. `scanId` is the one the scan was sent under. */
   | { to: 'admit'; scanId: string }
-  | { to: 'staff' };
+  | { to: 'staff'; privateReview?: true };
 
 export type KioskEvent = { now: number } & (
+  | { type: 'managerDone'; epoch: number }
+  | { type: 'managerTap'; tag: TagRead; epoch: number }
+  | { type: 'managerState'; epoch: number; screen: ManagerScreen }
+  | { type: 'managerAction'; epoch: number; action: 'reset' | 'skip' | 'card' }
+  | { type: 'managerSave'; epoch: number; values: CardValues }
+  | { type: 'managerOutcome'; epoch: number; outcome: 'matched' | 'mismatch' }
   | { type: 'profileReview'; epoch: number; request: KioskReview }
   | { type: 'profileFinish'; epoch: number; result: 'cancel' | 'desk' | 'refresh' }
   | { type: 'receiptOffer'; epoch: number }
@@ -204,7 +223,7 @@ export type KioskEvent = { now: number } & (
   /** The request never reached the hub: nobody to wait for. */
   | { type: 'helpFailed'; epoch: number }
   | { type: 'staffPin'; pin: string }
-  | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
+  | { type: 'staffIn'; epoch: number; proofUntil?: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
   | { type: 'staffChallenge'; epoch: number; challenge: string; expiresAt: number }
   | { type: 'approvePin'; pin: string }
@@ -216,6 +235,21 @@ export type KioskEvent = { now: number } & (
 
 /** What the controller runs after a transition. Each answer comes back as an event under `epoch`. */
 export type KioskEffect =
+  | { t: 'managerTap'; epoch: number; tag: TagRead; current?: ManagerCase }
+  | { t: 'managerAction'; epoch: number; current: ManagerCase; action: 'skip' | 'reset' }
+  | {
+      t: 'managerSave';
+      epoch: number;
+      screen: Extract<ManagerScreen, { step: 'form' }>;
+      values: CardValues;
+    }
+  | {
+      t: 'managerOutcome';
+      epoch: number;
+      screen: Extract<ManagerScreen, { step: 'display' }>;
+      outcome: 'matched' | 'mismatch';
+    }
+  | { t: 'managerCancel'; current: ManagerCase }
   | { t: 'profileCancel'; attemptId: string }
   | { t: 'scan'; epoch: number; code: string; method: KioskInputMethod; approves?: string }
   | { t: 'approve'; epoch: number; grant: string }
@@ -229,8 +263,8 @@ export type KioskEffect =
   | { t: 'helpRaise'; epoch: number; topic: 'kiosk_help' | 'kiosk_admit'; scanId?: string }
   | { t: 'helpCancel'; id: string }
   | { t: 'handoffRevoke'; id: string }
-  | { t: 'staffSignIn'; epoch: number; pin: string; challenge?: string }
-  | { t: 'staffBadge'; epoch: number; code: string; method: KioskInputMethod }
+  | { t: 'staffSignIn'; epoch: number; pin: string; challenge?: string; privateReview?: true }
+  | { t: 'staffBadge'; epoch: number; code: string; method: KioskInputMethod; privateReview?: true }
   | { t: 'staffSignOut' };
 
 /** An event as a caller sends it: the controller stamps `now` from its clock. */

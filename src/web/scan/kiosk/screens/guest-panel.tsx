@@ -8,6 +8,7 @@ import { CodePanel } from './code-panel.tsx';
 import { HandoffQr } from './handoff-qr.tsx';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { LookupPanel } from './lookup-panel.tsx';
+import { ManagerPanel } from './manager-panel.tsx';
 import { PanelShell } from './panel-shell.tsx';
 import type { KioskPanels } from './panels.ts';
 import { WalkinPanel } from './walkin-panel.tsx';
@@ -16,6 +17,7 @@ import { WalkinPanel } from './walkin-panel.tsx';
 export function panelOpen(state: KioskState): boolean {
   const sc = state.screen;
   if (
+    sc.s === 'manager' ||
     sc.s === 'profile' ||
     sc.s === 'lookup' ||
     sc.s === 'code' ||
@@ -47,6 +49,8 @@ export function GuestPanel({
 }) {
   const sc = state.screen;
   const api = useMemo(() => (profileCustomer ? { profileCustomer } : null), [profileCustomer]);
+  if (sc.s === 'manager')
+    return <ManagerPanel screen={sc} epoch={state.epoch} dispatch={dispatch} />;
   if (sc.s === 'profile') {
     const close = () => dispatch({ type: 'done' });
     if (sc.step === 'review' && api)

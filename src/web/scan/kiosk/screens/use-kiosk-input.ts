@@ -96,13 +96,20 @@ export function useKioskInput(
         controller.read(code, method);
       }
     };
+    const nfc = createWebNfcSource();
+    const stopNfc = nfc.start(feed);
+    const arm = () => void nfc.arm();
+    window.addEventListener('pointerdown', arm, { once: true });
+    if (onCardCandidate) {
+      return () => {
+        window.removeEventListener('pointerdown', arm);
+        stopNfc();
+      };
+    }
     // A kiosk faces the guest: the front lens, unlike a staff device.
     const camera = createCamera(() => video.current, FORMATS, feed, onCamera, { facing: 'user' });
     const wedge = createWedgeSource({ clock, fields: new WedgeFields(), eventTime: true });
     const stopWedge = wedge.start(feed);
-    const nfc = createWebNfcSource();
-    const stopNfc = nfc.start(feed);
-    const arm = () => void nfc.arm();
     const show = () => {
       if (document.visibilityState === 'hidden') {
         camera.stop();
@@ -112,7 +119,6 @@ export function useKioskInput(
     };
     camera.start();
     document.addEventListener('visibilitychange', show);
-    window.addEventListener('pointerdown', arm, { once: true });
     return () => {
       document.removeEventListener('visibilitychange', show);
       window.removeEventListener('pointerdown', arm);

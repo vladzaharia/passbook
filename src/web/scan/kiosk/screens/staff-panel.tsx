@@ -218,7 +218,7 @@ export function StaffPanel({
       purpose="sheet"
       phase={screen.challenge ? 'pin' : 'read'}
       challenge={screen.challenge}
-      allowStaffPin
+      allowStaffPin={!screen.privateReview}
       ways={ways}
       busy={screen.busy}
       locked={locked}

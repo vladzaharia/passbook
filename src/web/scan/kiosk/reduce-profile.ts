@@ -95,6 +95,7 @@ export function reduceProfile(state: KioskState, event: KioskEvent): Step | unde
         screen: {
           s: 'view',
           view: { screen: 'see_desk' },
+          protectedReferral: true,
           since: event.now,
           picked: [],
           via: 'pass',

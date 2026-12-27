@@ -3,11 +3,14 @@ import { ScanApiError } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
 import { runApprove } from './effects-approve.ts';
+import { runManagerEffect } from './effects-manager.ts';
 import { profileScan } from './effects-profile.ts';
+import type { KioskManagerPort } from './manager-port.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
 export interface EffectEnv {
   api: KioskApi;
+  manager?: KioskManagerPort;
   dispatch(e: KioskInput): void;
   state(): KioskState;
   /** Aborted when the screen is wiped (epoch moves) or the kiosk stops: a guest request in flight is cancelled. */
@@ -60,6 +63,12 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     }
   };
   switch (fx.t) {
+    case 'managerTap':
+    case 'managerAction':
+    case 'managerSave':
+    case 'managerOutcome':
+    case 'managerCancel':
+      return runManagerEffect(fx, env);
     case 'profileCancel':
       return api.profileCustomer(fx.attemptId, { operation: 'cancel' }).then(
         () => undefined,
@@ -203,6 +212,7 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         const session =
           fx.t === 'staffBadge'
             ? await api.staffBadge({
+                ...(fx.privateReview ? { requirePersonalPin: true } : {}),
                 read: { code: fx.code, method: fx.method === 'hid' ? 'wedge' : fx.method },
               })
             : fx.challenge
@@ -214,6 +224,9 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           type: 'staffIn',
           epoch: fx.epoch,
           who: { name: session.staff.name, role: session.staff.role },
+          ...(fx.t === 'staffSignIn' && fx.privateReview && fx.challenge && session.expiresAt
+            ? { proofUntil: Math.min(session.expiresAt, env.state().now + 60000) }
+            : {}),
         });
       } catch (error) {
         if (error instanceof BadgePinRequired)

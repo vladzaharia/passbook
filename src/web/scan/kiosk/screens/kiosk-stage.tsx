@@ -1,6 +1,7 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
+import type { RawRead } from '../../input/types.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
@@ -101,11 +102,27 @@ export function KioskStage({
   const badgeReadable =
     (scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null) ||
     (scr.s === 'approve' && scr.error === STALE_CODE);
-  useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
+  const managerTap =
+    scr.s === 'manager' && (scr.step === 'tap' || scr.step === 'cardTap') && nfcWired();
+  const candidate = useCallback(
+    (raw: RawRead) => {
+      if (raw.method === 'nfc' && raw.tag)
+        dispatch({ type: 'managerTap', epoch: state.epoch, tag: raw.tag });
+    },
+    [dispatch, state.epoch],
+  );
+  useKioskInput(
+    controller,
+    video,
+    readable || badgeReadable || managerTap,
+    useCallback(setCamera, []),
+    refused,
+    managerTap ? candidate : undefined,
+  );
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const body = (() => {
-    if (scr.s === 'profile')
+    if (scr.s === 'profile' || scr.s === 'manager')
       return (
         <div className="kview kiosk-profile-brand" aria-hidden>
           <KioskBrand brand={brand} />
@@ -284,7 +301,11 @@ export function KioskStage({
         <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
       ) : null}
       {scr.s === 'approve' ? <ApprovePanel state={state} screen={scr} dispatch={dispatch} /> : null}
-      {controller.staff && scr.s !== 'staff' && scr.s !== 'approve' && scr.s !== 'profile' ? (
+      {controller.staff &&
+      scr.s !== 'staff' &&
+      scr.s !== 'approve' &&
+      scr.s !== 'profile' &&
+      scr.s !== 'manager' ? (
         <StaffHotspot dispatch={dispatch} />
       ) : null}
       <div

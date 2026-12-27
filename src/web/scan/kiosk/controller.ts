@@ -58,6 +58,7 @@ export function createKioskController(deps: KioskDeps) {
 
   const env: EffectEnv = {
     api,
+    ...(deps.manager ? { manager: deps.manager } : {}),
     dispatch: (e) => dispatch(e),
     state: () => state,
     signal: () => abort.signal,
@@ -110,6 +111,22 @@ export function createKioskController(deps: KioskDeps) {
 
   function dispatch(input: KioskInput) {
     if (stopped) return;
+    if (input.type === 'open' && input.to === 'staff') {
+      const current = state.screen;
+      const privateReview =
+        !!deps.manager &&
+        state.config?.mode === 'test' &&
+        state.config.nfcReader.use &&
+        state.net.online &&
+        !state.halt &&
+        (current.s === 'view' || current.s === 'help') &&
+        current.protectedReferral === true;
+      input = {
+        type: 'open',
+        to: 'staff',
+        ...(privateReview ? { privateReview: true as const } : {}),
+      };
+    }
     const step = reduce(state, { ...input, now: clock.now() } as Parameters<typeof reduce>[1]);
     const changed = step.state !== state;
     const reconnected = !state.net.online && step.state.net.online;
@@ -254,6 +271,7 @@ export function createKioskController(deps: KioskDeps) {
       const sc = state.screen;
       const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
       if (
+        sc.s === 'manager' ||
         sc.s === 'staff' ||
         sc.s === 'profile' ||
         (sc.s === 'view' && hasReceiptOffer(sc.view)) ||
