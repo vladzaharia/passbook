@@ -76,6 +76,8 @@ export interface ScanWriteInput {
   codes?: DenialOptions['codes'];
   /** Mark as out only (C16): a paused session still lets the desk clear who is inside (a sign-out refuses it); its config epoch is still compared. */
   pausedSession?: boolean;
+  /** A desk may close an existing visit even after consent is withdrawn. */
+  safetyExit?: boolean;
   /** Unguarded tables the grant's parts write. */
   tables?: string[];
 }
@@ -101,7 +103,10 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
         ...(templateId ? { templateId } : {}),
       }),
       ...(i.pass ? scanPassChecks(i.pass.id, i.pass.facts) : []),
-      ...(i.pass && actor.mode === 'test' && i.purpose === 'org_mode.scan.check_in'
+      ...(i.pass &&
+      !i.safetyExit &&
+      actor.mode === 'test' &&
+      (i.purpose === 'org_mode.scan.check_in' || i.purpose === 'org_mode.scan.value')
         ? i.profileAdmission?.passId === i.pass.id
           ? i.profileAdmission.checks
           : [rowIs('passes', i.pass.id, { profile_required: 0 })]

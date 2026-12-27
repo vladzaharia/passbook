@@ -78,6 +78,9 @@ export function openUndoGrant(
       ...scanActorChecks(actor, { now, event, templateId: target.templateId ?? undefined }),
       ...notQuarantined(target),
       currentHolder(target),
+      ...(actor.mode === 'test' && target.passId
+        ? [rowIs('passes', target.passId, { profile_required: 0 })]
+        : []),
       ...(extra.checks ?? []),
       ...(approver?.override
         ? [overrideCheck(actor.orgId, actor.mode, approver.override, now)]

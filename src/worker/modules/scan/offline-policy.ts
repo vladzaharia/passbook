@@ -47,7 +47,13 @@ async function templatesOfflineVerdict(
     const version = releases.get(id) ?? (legacy.length === 1 ? legacy[0] : undefined);
     if (!version) return bad;
     try {
-      const scan = scanOf((await resolveTemplate(ctx, actor.orgId, id, version)).manifest);
+      const { manifest } = await resolveTemplate(ctx, actor.orgId, id, version);
+      if (manifest.scan?.profileChecks?.some((pin) => pin.required))
+        return no(
+          'OFFLINE_NEEDS_CHECK_IN',
+          'A required private check needs a staffed online reader.',
+        );
+      const scan = scanOf(manifest);
       if (
         scan.access ||
         !scan.actions.every(

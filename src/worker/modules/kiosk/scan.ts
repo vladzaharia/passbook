@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
-import { RateLimitedError } from '../../platform/errors.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from '../scan/act.ts';
 import { classifyBadgeCode } from '../scan/badge-classify.ts';
@@ -64,14 +64,19 @@ export async function kioskScan(
       settings: { ...actor.settings, direction: settings.direction },
     }),
   );
-  const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
+  const result = await act(scoped, frozen, {
     idempotencyKey: body.scanId ?? ctx.ids.id(),
     input: { code: body.code, method },
     clientTs: ctx.clock.now(),
     actionId: 'auto',
     via: 'kiosk_scan',
     ...(out ? { direction: 'out' as const } : {}),
+  }).catch((error) => {
+    if (error instanceof AppError && error.code === 'SCAN_PASS_CHANGED') return null;
+    throw error;
   });
+  if (!result) return { screen: 'see_desk' };
+  const { outcome, evaluatedSnapshot, credentialContext } = result;
   if (!outcome.replay)
     publishScan(
       scoped,

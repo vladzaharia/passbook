@@ -262,7 +262,16 @@ export async function syncBatch(
           ...(via ? { via } : {}),
           ...(item.direction ? { direction: item.direction } : {}),
         },
-      );
+      ).catch((error) => {
+        // A protected read has no private continuation. Keep its offline evidence without a scan.
+        if (
+          actor.mode === 'test' &&
+          error instanceof AppError &&
+          error.code === 'SCAN_PASS_CHANGED'
+        )
+          return unknownOutcome();
+        throw error;
+      });
       outcome = bare(done.outcome);
       scanId = outcome.scanId;
       // A replay was labelled by its first run, unless that stopped between the scan and its label.

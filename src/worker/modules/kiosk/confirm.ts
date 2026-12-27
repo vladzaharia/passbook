@@ -6,6 +6,7 @@ import { actGroup } from '../scan/group.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { helpById } from '../scan/repo-help.ts';
+import { hasProtectedMember } from '../scan/repo-profile-checks.ts';
 import type { ScanVia } from '../scan/repo-scans.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
@@ -48,6 +49,7 @@ export async function actFor(
   via: ScanVia,
   redeem?: { requestId: string; overrideOf: string },
 ): Promise<boolean> {
+  if (await hasProtectedMember(ctx.env.DB, actor, [passId])) return false;
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
   const { outcome, evaluatedSnapshot, credentialContext } = await actGroup(scoped, frozen, {
@@ -110,6 +112,16 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
       return SEE_DESK;
     }
     // An admit redeems alone: one handle, its own request, spent by the act that carries the grant (K-D18).
+    if (
+      await hasProtectedMember(
+        ctx.env.DB,
+        actor,
+        used.map((u) => u.passId),
+      )
+    ) {
+      await cancelAdmitOnAct(ctx, actor);
+      return SEE_DESK;
+    }
     const admit = used.find((u) => u.purpose === 'admit');
     await cancelAdmitOnAct(ctx, actor, admit?.helpRequestId ?? null);
     if (!approvalHolds(used, body) || (admit && used.length !== 1)) return SEE_DESK;

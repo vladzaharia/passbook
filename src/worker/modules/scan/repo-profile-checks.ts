@@ -7,6 +7,17 @@ import { type CandidateMatchInput, candidateMatchPredicate } from './repo-resolv
 import type { Found } from './resolve.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';
 
+/** Group and kiosk admission must discover a protected member before admitting its neighbors. */
+export async function hasProtectedMember(db: D1Database, actor: ScanActor, passIds: string[]) {
+  if (actor.mode !== 'test') return false;
+  return !!(await first(
+    db,
+    `SELECT 1 FROM passes WHERE org_id=? AND mode=? AND profile_required=1
+     AND id IN (SELECT value FROM json_each(?)) LIMIT 1`,
+    [actor.orgId, actor.mode, JSON.stringify(passIds)],
+  ));
+}
+
 /** The ordinary grant must never open a ledger claim for a gated candidate, even on a stale cache hit. */
 export function profileCandidateChecks(
   actor: ScanActor,

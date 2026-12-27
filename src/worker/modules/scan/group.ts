@@ -8,6 +8,7 @@ import type { ActRequestInput } from './act-claim.ts';
 import { memberInitials } from './group-members.ts';
 import type { ScanActor } from './guard.ts';
 import { publishScan } from './live.ts';
+import { notAcceptedOutcome } from './outcome.ts';
 import {
   bundleOf,
   checkedInCount,
@@ -18,6 +19,7 @@ import {
   scanPassId,
 } from './repo-group.ts';
 import { helpScan } from './repo-help.ts';
+import { hasProtectedMember } from './repo-profile-checks.ts';
 import { scanByKey } from './repo-scans.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
@@ -118,6 +120,7 @@ export async function actGroup(
   const bundle = scanned && (await bundleOf(ctx.env.DB, actor.orgId, actor.mode, scanned));
   if (!bundle) return act(ctx, actor, req);
   const order = [scanned, ...bundle.passIds.filter((id) => id !== scanned)];
+  if (await hasProtectedMember(ctx.env.DB, actor, order)) return notAcceptedOutcome();
   const live = await livePassIds(ctx.env.DB, actor, order, ctx.clock.now());
   const steps: Step[] = [];
   let anchor: string | null = null;

@@ -65,7 +65,7 @@ export const rosterPage = (
               WHERE tv.template_id = p.template_id AND tv.version = p.template_version) AS template_codes,
             (SELECT json_extract(ci.rules, '$.acceptedCodes') FROM pass_check_in ci WHERE ci.pass_id = p.id) AS pass_codes
      FROM passes p
-     WHERE p.org_id = ? AND p.mode = ? AND p.id > ?
+     WHERE p.org_id = ? AND p.mode = ? AND p.id > ? AND p.profile_required = 0
        AND p.template_id IN (SELECT value FROM json_each(?))
        ${
          scope.since === null || scope.all

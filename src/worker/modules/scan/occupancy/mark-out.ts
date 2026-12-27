@@ -160,6 +160,7 @@ export async function markOut(
     purpose: 'org_mode.scan.check_in',
     now,
     pausedSession: !signOut,
+    safetyExit: true,
     pass: { id: pass.id, facts: { pass, credential: {} } },
     tables: extra ? [...SCAN_COMMIT_TABLES, ...ROLL_TABLES] : SCAN_COMMIT_TABLES,
   });
