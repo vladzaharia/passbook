@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { SharedPresentationSchema } from '../../../shared/contracts/shared-sun-presentation.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { reviewed } from '../scan/profile-checks-fixture.ts';
+import { key } from '../scan/test-kit.ts';
 import { prove, storedClaim } from './repo-shared-claim.ts';
 import { loseSharedStock } from './shared-sun.ts';
 import { verifyRpc } from './verifier-service.ts';
@@ -108,6 +110,41 @@ describe('private shared SUN verifier', () => {
       ).status,
     ).toBe(409);
   });
+  it('returns only a desk referral for a shared proof after a staffed code decline', async () => {
+    const f = await sharedFixture();
+    await f.register();
+    const { a } = await f.assign();
+    const { kit, scanner, body, preflight, request } = a.tenant;
+    const initial = ProfilePreflightResultSchema.parse(
+      await (await preflight(scanner.headers, { ...body, idempotencyKey: key() })).json(),
+    );
+    if (initial.step !== 'review') throw new Error('Missing staffed review');
+    const { attemptId, termsDigest } = initial.request;
+    const stop = await kit.post(scanner.headers, `/profile-checks/${attemptId}/customer`, {
+      operation: 'decline',
+      termsDigest,
+    });
+    expect(await stop.json()).toEqual({ step: 'stopped' });
+
+    const proof = await a.verify();
+    const response = await preflight(scanner.headers, {
+      ...body,
+      input: { presentation: proof.presentation },
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ step: 'desk' });
+    expect(
+      await first(f.db, 'SELECT id, state FROM profile_review_attempts WHERE request_id=?', [
+        request.id,
+      ]),
+    ).toEqual({ id: attemptId, state: 'closed' });
+    expect(
+      await first(f.db, 'SELECT state FROM shared_sun_verdicts WHERE pass_id=?', [
+        a.tenant.pass.id,
+      ]),
+    ).toEqual({ state: 'reserved' });
+  });
+
   it('consumes a shared verdict with the winning protected admission and never reuses the reader envelope', async () => {
     const f = await sharedFixture();
     await f.register();

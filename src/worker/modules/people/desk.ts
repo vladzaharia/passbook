@@ -124,8 +124,9 @@ export async function openDeskCase(
     !evaluated.found.scan.actions.some((a) => a.id === proof.actionId && a.kind === 'check_in')
   )
     throw unavailable();
+  const prompts = profileEnabledForScanner(ctx, 'prompts', actor);
   const choices: ('reset' | 'skip' | 'card')[] =
-    permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
+    prompts && permission.mayReset && (!manager || manager.mayReset) ? ['reset'] : [];
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   if (
     permission.maySkip &&
@@ -137,7 +138,7 @@ export async function openDeskCase(
   if (
     (!manager || (manager.sourceKind === 'local' && manager.mayCard)) &&
     permission.mayCard &&
-    profileEnabledForScanner(ctx, 'prompts', actor) &&
+    prompts &&
     profileEnabledForScanner(ctx, 'views', actor) &&
     actor.role === 'manager' &&
     policy.cardOnly &&

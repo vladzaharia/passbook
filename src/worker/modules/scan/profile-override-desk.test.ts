@@ -229,6 +229,17 @@ it.each([
     expect(
       await (await f.kit.post(f.scanner.headers, '/profile-desk/open', openInput)).json(),
     ).toEqual(caseInfo);
+    if (permissionState === 'temporary-reset') {
+      expect(caseInfo).toMatchObject({ choices: ['reset', 'skip'] });
+      f.kit.env.PROFILE_PROMPTS_ENABLED = '0';
+      try {
+        const replay = await f.kit.post(f.scanner.headers, '/profile-desk/open', openInput);
+        expect(replay.status).toBe(200);
+        expect(await replay.json()).toEqual({ ...caseInfo, choices: ['skip'] });
+      } finally {
+        f.kit.env.PROFILE_PROMPTS_ENABLED = '1';
+      }
+    }
     const decisionInput = {
       caseId: caseInfo.caseId,
       presentationId: caseInfo.presentationId,

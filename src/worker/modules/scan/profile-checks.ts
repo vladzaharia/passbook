@@ -103,6 +103,7 @@ export async function profilePreflight(
     (lobby ||
       !actor.staff ||
       !canRefer ||
+      reserved?.table === 'shared_sun_verdicts' ||
       !(await staffStopForReview(ctx.env.DB, actor, row, actorDigest, action.id, now)))
   )
     return { step: 'desk' };
