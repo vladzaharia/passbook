@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
@@ -8,9 +8,11 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
+import * as fields from '../people/fields.ts';
 import { beginPortrait, sweepPortraits } from '../people/media.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from '../people/repo-requests.ts';
+import * as retention from '../people/repo-retention.ts';
 import { expireHistory, HISTORY_MS } from '../people/repo-retention.ts';
 import { myNameHistory, myProfile, myProfileActivity, saveProfile } from '../people/service.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
@@ -143,6 +145,75 @@ describe('personal profile privacy', () => {
         )
       ).status,
     ).toBe(403);
+  });
+
+  it('discards an in-flight export if the sharing state changes without a global profile edit', async () => {
+    const f = await fixture();
+    const request = await approvedShare(f);
+    const read = retention.sharingIndex;
+    const spy = vi.spyOn(retention, 'sharingIndex').mockImplementationOnce(async (...args) => {
+      const list = await read(...args);
+      const notice = await profileDecisionNotice(f.ctx, f.principal, request);
+      await decideProfileRequest(
+        f.ctx,
+        f.principal,
+        request,
+        {
+          operation: 'withdraw',
+          expectedRevision: notice.revision,
+          noticeDigest: notice.noticeDigest,
+        },
+        'withdraw-during-export',
+      );
+      return list;
+    });
+    try {
+      await expect(exportProfile(f.ctx, f.principal)).rejects.toMatchObject({ status: 412 });
+      expect((await exportProfile(f.ctx, f.principal)).sharing).toMatchObject([
+        { state: 'withdrawn' },
+      ]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('discards a decrypted field when the owner closes their profile before the read returns', async () => {
+    const f = await fixture();
+    const initial = await myProfile(f.ctx, f.principal);
+    const written = await saveProfile(f.ctx, f.principal, {
+      ifMatch: initial.etag,
+      key: 'before-erasure',
+      body: { preferredName: 'Private member' },
+    });
+    const load = fields.myDetails;
+    const spy = vi.spyOn(fields, 'myDetails').mockImplementationOnce(async (...args) => {
+      const value = await load(...args);
+      await updateProfilePrivacy(
+        f.ctx,
+        f.principal,
+        {
+          expectedUserId: f.owner.id,
+          status: 'erased',
+        },
+        written.etag,
+      );
+      return value;
+    });
+    try {
+      await expect(myProfile(f.ctx, f.principal)).rejects.toMatchObject({ status: 403 });
+      await expect(myNameHistory(f.ctx, f.principal, 'preferred_name')).rejects.toMatchObject({
+        status: 403,
+      });
+      await expect(
+        saveProfile(f.ctx, f.principal, {
+          ifMatch: initial.etag,
+          key: 'before-erasure',
+          body: { preferredName: 'Private member' },
+        }),
+      ).rejects.toMatchObject({ status: 403 });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('closes approved requests and upload leases before a suspended profile can be erased', async () => {

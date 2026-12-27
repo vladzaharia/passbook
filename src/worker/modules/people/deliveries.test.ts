@@ -3,6 +3,11 @@ import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-pro
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import {
+  exportProfile,
+  profilePrivacy,
+  updateProfilePrivacy,
+} from '../data-requests/service-profile.ts';
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { recoverProjections, refreshProjection } from './deliveries.ts';
@@ -144,6 +149,40 @@ describe('the view outbox', () => {
     await refreshProjection(f.worker, newest);
     expect(await f.read()).toMatchObject({ generation: 4, closed: 1, applied: null, ack: 4 });
   });
+  it('closes two active views while an older refresh is in flight and ignores it after erasure', async () => {
+    const f = await setup();
+    const { ctx, owner } = f;
+    const [a, b] = await Promise.all([f.screen(), f.screen()]);
+    const initial = await f.job();
+    await refreshProjection(f.worker, initial);
+    await f.edit();
+    const pending = await f.job();
+    const target = await projectionTarget(f.worker, pending);
+    if (!target) throw new Error('Missing in-flight projection.');
+    const before = await exportProfile(ctx, owner.principal);
+    expect(before.sharing).toMatchObject([{ state: 'approved' }]);
+    await f.decide('withdraw');
+    for (const screen of [a, b]) expect(await screen.refresh()).toEqual({ step: 'desk' });
+    expect(await commitProjection(f.worker, pending, target, true)).toBe(false);
+    expect(await f.read()).toMatchObject({ closed: 1, applied: null });
+    expect((await exportProfile(ctx, owner.principal)).sharing).toMatchObject([
+      { state: 'withdrawn' },
+    ]);
+    const { etag } = await profilePrivacy(ctx, owner.principal);
+    await updateProfilePrivacy(
+      ctx,
+      owner.principal,
+      { expectedUserId: owner.owner.id, status: 'erased' },
+      etag,
+    );
+    await expect(exportProfile(ctx, owner.principal)).rejects.toMatchObject({ status: 403 });
+    await refreshProjection(f.worker, initial);
+    await refreshProjection(f.worker, pending);
+    await recoverProjections(f.worker);
+    expect(await projectionTarget(f.worker, pending)).toBeNull();
+    for (const screen of [a, b]) expect(await screen.refresh()).toEqual({ step: 'desk' });
+  });
+
   it('updates two active viewers before any task runs, then ends both on recovery', async () => {
     const f = await setup();
     const a = await f.screen();

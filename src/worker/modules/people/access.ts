@@ -11,6 +11,23 @@ export async function profileAccess(ctx: ServiceContext, session: SessionAuth, w
   return access;
 }
 
+/** An account can close or revoke a session while a field is being decrypted. */
+export async function confirmProfileRead(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  profile: ProfileAccess,
+  fresh = false,
+) {
+  const current = await profileAccess(ctx, session, fresh);
+  if (
+    current.id !== profile.id ||
+    current.accessRevision !== profile.accessRevision ||
+    current.recoveryEpoch !== profile.recoveryEpoch ||
+    current.revision !== profile.revision
+  )
+    throw profileChanged();
+}
+
 export async function profileETag(profile: ProfileAccess) {
   const digest = await sha256Base64Url(
     JSON.stringify([

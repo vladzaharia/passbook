@@ -9,7 +9,7 @@ import { keyedDigest } from '../../platform/crypto.ts';
 import { BadRequestError, ConflictError } from '../../platform/errors.ts';
 import { assertKeyNotReserved } from '../../platform/idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { profileAccess, profileChanged, profileETag } from './access.ts';
+import { confirmProfileRead, profileAccess, profileChanged, profileETag } from './access.ts';
 import { editsFor, myDetails, openField } from './fields.ts';
 import type { ProfileAccess } from './repo-access.ts';
 import {
@@ -39,11 +39,13 @@ export async function myProfile(
 ): Promise<PersonalProfile> {
   const profile = await profileAccess(ctx, session);
   const heads = await ownerFields(ctx, session, profile);
-  return {
-    state: 'ready',
+  const result = {
+    state: 'ready' as const,
     etag: await profileETag(profile),
     ...(await myDetails(ctx, profile, heads, await birthLocked(ctx.env.DB, profile.id))),
   };
+  await confirmProfileRead(ctx, session, profile);
+  return result;
 }
 
 interface Edit {
@@ -132,5 +134,6 @@ export async function myNameHistory(
       value: await preferredName(ctx, profile, row),
     })),
   );
+  await confirmProfileRead(ctx, session, profile, true);
   return { items };
 }

@@ -52,8 +52,11 @@ export async function exportProfile(ctx: ServiceContext, session: SessionAuth) {
     portraitHistory(ctx, session),
     sharingIndex(ctx.env.DB, session, access, ctx.clock.now()),
   ]);
+  // The global profile's version does not change on a Test-only consent withdrawal.
+  const latestSharing = await sharingIndex(ctx.env.DB, session, access, ctx.clock.now());
   const latest = await profilePrivacy(ctx, session);
   if (
+    JSON.stringify(sharing) !== JSON.stringify(latestSharing) ||
     latest.status !== 'active' ||
     latest.etag !== profile.etag ||
     latest.etag !== portraits.etag ||
