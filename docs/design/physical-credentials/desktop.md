@@ -18,13 +18,13 @@ Follow the [consent protocol](consent-protocol.md) for the acting customer and e
 
 ### A previous refusal
 
-Use a neutral desk referral on the public surface. A new tap, a second card or an alternate credential must not silently retry a refused request. In the private workspace, check the operator's authority, current organization, person and assignment before showing allowed actions. Audit the chosen action with its scope, actor and request revision. Keep the original refusal and exclude field values from logs.
+Use a neutral desk referral on the public surface. A new tap, a second card or an alternate credential must not silently retry a refused request. In the private workspace, check the operator's authority, current organization, pass, beneficiary and presentation scope before showing allowed actions. Audit the chosen action with its scope, actor and request revision. Keep the original refusal and exclude field values from logs.
 
 | Operator action | Effect |
 | --- | --- |
-| **Add to this card only** | Record permitted information the customer supplies at this desk against this organization's current card assignment on the server. Do not read hidden Person fields, update the central profile, write the tag or propagate this information to another card. |
+| **Add to this card only** | Record permitted information the customer supplies at this desk against this organization's selected pass, beneficiary and current card assignment on the server. Do not read hidden Person fields, update the central profile, write the tag or propagate this information to another card. |
 | **Reset consent check** | Explicitly open a fresh request for the customer under current terms. The previous revision remains closed. Only the customer can answer. |
-| **Skip for this person** | Record an allowed exception for that person under this organization's policy. It releases no information, waives no mandatory check and has no effect on another party member. |
+| **Skip for this person** | Record an allowed exception limited to this beneficiary and issued pass. It releases no information, waives no mandatory check and has no effect on another party member. |
 
 If no action is authorized, leave the dependent service unresolved and explain the available private alternative. Do not substitute a staff PIN, a door override or a fabricated value. The desk resolution and any later admission are independently authorized.
 

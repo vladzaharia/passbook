@@ -1,6 +1,6 @@
 # Research basis and evidence register
 
-**Evidence date 26 December 2026.** Commercial listings and documentation can change. Use the revision identified with each claim. Check the exact cart, business terms, stock and issuance rights. Obtain written evidence where public terms are insufficient. No purchase, supplier outreach or live personalization was performed for this design.
+**Evidence date 26 December 2026.** The [active hardware basket](costs.md) was checked again on 27 December 2026. Commercial listings and documentation can change. Use the revision identified with each claim. Check the exact cart, business terms, stock and issuance rights. Obtain written evidence where public terms are insufficient. No purchase, supplier outreach or live personalization was performed for this design.
 
 ## Reading the evidence
 
