@@ -3,6 +3,7 @@ import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { type CardSession, toBytes } from '../../../web/scan/input/reader/card-link.ts';
 import { readTag } from '../../../web/scan/input/reader/read-tag.ts';
 import { scanBaseline } from '../../../web/scan/input/reader/scan-baseline-test-support.ts';
+import { run } from '../../platform/db.ts';
 import { accessTemplate } from './access-test-fixtures.ts';
 import { act, CHECK_IN, HOUR, kit, out, setupActionFixture, tpl } from './act-test-fixtures.ts';
 import { enrolledSunTag, sunCounter, sunKeyset, sunTap } from './sun-test-fixtures.ts';
@@ -122,20 +123,38 @@ describe('NFC scan fixtures', () => {
     });
     const user = await holder();
     const uid = nextUid();
-    const passes = [];
-    for (let i = 0; i < Math.max(9, position); i++) {
-      const pass = await ownedPass(access, user, {
-        plan: i === position - 1 ? 'gold' : 'off_peak',
-      });
-      passes.push(pass);
-      if (i === 0) await bindTag(uid, pass, { userId: user });
+    const anchor = await ownedPass(access, user, { plan: 'off_peak' });
+    await bindTag(uid, anchor, { userId: user });
+    // Seed the intervening records in one write. The winner is a real issued pass on the next tick.
+    await run(
+      kit.env.DB,
+      `WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n < ?)
+      INSERT INTO passes (id,org_id,identity_id,serial,template_id,template_version,auth_token,download_token,
+        web_service_url,personalization,holder_email,owner_user_id,object_key,modified_at,created_at,mode,
+        release_id,pending_pass_json)
+      SELECT p.id || '-' || printf('%02d', n),p.org_id,p.identity_id,p.serial || '-' || n,
+        p.template_id,p.template_version,p.auth_token,p.download_token || '-' || n,p.web_service_url,
+        p.personalization,p.holder_email,p.owner_user_id,p.object_key,p.modified_at,p.created_at,p.mode,
+        p.release_id,json_set(v.pass_json, '$.serialNumber', p.serial || '-' || n)
+      FROM passes p JOIN pass_versions v ON v.pass_id=p.id AND v.version=p.version CROSS JOIN seq
+      WHERE p.id=?`,
+      [position - 2, anchor.id],
+    );
+    kit.clock.advance(1);
+    const winner = await ownedPass(access, user, { plan: 'gold' });
+    if (position < 9) {
       kit.clock.advance(1);
+      await ownedPass(access, user, { plan: 'off_peak' });
     }
     kit.clock.set(TEST_NOW + 6 * HOUR);
     const answer = await resolveTag(scanner.headers, uid);
-    expect(answer).toMatchObject({ kind: 'ready', card: { passId: passes[position - 1]?.id } });
-    expect(answer.tag?.count).toBeUndefined();
-    expect(answer.tag?.passes).toBeUndefined();
+    expect(answer).toMatchObject({ kind: 'ready', card: { passId: winner.id } });
+    if (position > 8) {
+      expect(answer.tag?.count).toBeUndefined();
+      expect(answer.tag?.passes).toBeUndefined();
+    } else {
+      expect(answer.tag?.passes?.find((p) => p.state === 'used')?.passId).toBe(winner.id);
+    }
   });
 
   it('routes an approved NDEF link and its QR equivalent to the same pass', async () => {
