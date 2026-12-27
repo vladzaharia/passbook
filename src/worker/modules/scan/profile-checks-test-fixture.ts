@@ -7,7 +7,11 @@ import { prepareRelationshipRequests } from '../people/repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from '../people/service-relationships.ts';
 import { key, setupScanKit } from './test-kit.ts';
 
-export async function fixture(required: boolean, staffed = false) {
+export async function fixture(
+  required: boolean,
+  staffed = false,
+  termsOverride: Record<string, unknown> = {},
+) {
   const kit = await setupScanKit();
   const { ctx } = kit;
   const db = ctx.env.DB;
@@ -27,6 +31,7 @@ export async function fixture(required: boolean, staffed = false) {
   );
   const policy = {
     ...sharingPolicyFixture,
+    ...termsOverride,
     policyId: ctx.ids.id(),
     familyId: ctx.ids.id(),
     recipientId: ctx.ids.id(),
@@ -121,5 +126,5 @@ export async function fixture(required: boolean, staffed = false) {
       key(),
     );
   };
-  return { ctx, kit, db, tpl, pass, linked, request, device, scanner, body, preflight, decide };
+  return { ctx, kit, db, pass, linked, request, device, scanner, body, preflight, decide };
 }

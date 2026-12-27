@@ -7,7 +7,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_outcome',
       'org_mode.scan.check_in',
     ],
-    profile_viewer_receipts: ['org_mode.scan.profile_outcome'],
+    profile_viewer_receipts: ['org_mode.scan.profile_view', 'org_mode.scan.profile_outcome'],
     shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
     shared_sun_assignments: ['platform.carrier.assign'],
     shared_sun_components: ['platform.carrier.link'],
@@ -30,7 +30,7 @@ export const profileRestricted: RestrictedEntries = {
     profile_checks: ['org_mode.profile.decision'],
     profile_decisions: ['org_mode.profile.decision'],
     profile_grant_fields: ['org_mode.profile.decision'],
-    profile_access_events: [],
+    profile_access_events: ['org_mode.scan.profile_view'],
     profile_requests: [
       'org_mode.profile.claim',
       'org_mode.pass.profile_policy_attach',
@@ -39,6 +39,8 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_viewer_receipts: ['org_mode.scan.profile_view'],
+    profile_access_events: ['org_mode.scan.profile_view'],
     profile_review_attempts: ['org_mode.scan.profile_check'],
     shared_sun_media: ['platform.carrier.stock'],
     shared_sun_assignments: ['platform.carrier.assign'],

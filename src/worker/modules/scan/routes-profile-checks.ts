@@ -5,13 +5,41 @@ import {
   ProfilePreflightResultSchema,
   ProfilePreflightSchema,
 } from '../../../shared/contracts/scan-profile-checks.ts';
+import {
+  StaffProfileViewSchema,
+  ViewProfileSchema,
+} from '../../../shared/contracts/scan-profile-view.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
 import { profilePreflight } from './profile-checks.ts';
 import { recordProfileOutcome } from './profile-outcome.ts';
+import { viewProfile } from './profile-view.ts';
 
 export function registerProfileCheckRoutes(routes: ReturnType<typeof createRouter>) {
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/profile-checks/{id}/view',
+      params: IdParamSchema,
+      body: ViewProfileSchema,
+      response: StaffProfileViewSchema,
+      summary: 'Open the approved staff view for a presentation',
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return c.json(
+        await viewProfile(
+          serviceContext(c),
+          scanActorOf(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+      );
+    },
+  );
   register(
     routes,
     'scan',
