@@ -12,11 +12,12 @@ interface FamilyCheck {
   id: string;
   revision: number;
   suppressed: number;
+  requiredLock: number;
 }
 export function familyCheck(db: D1Database, row: DecisionRequest, policy: ProfileSharingPolicy) {
   return first<FamilyCheck>(
     db,
-    `SELECT id,revision,suppressed FROM profile_checks
+    `SELECT id,revision,suppressed,required_lock AS requiredLock FROM profile_checks
     WHERE org_id=? AND mode=? AND subject_id=? AND family_id=? AND recipient_id=? AND action=?`,
     [row.orgId, row.mode, row.subjectId, policy.familyId, policy.recipientId, policy.action],
   );
@@ -122,7 +123,12 @@ export async function writeDecision(
       },
       set: {
         suppressed:
-          input.operation === 'decline' ? 1 : input.operation === 'accept' ? 0 : prior.suppressed,
+          input.operation === 'decline' || (input.operation === 'withdraw' && row.required)
+            ? 1
+            : input.operation === 'accept'
+              ? 0
+              : prior.suppressed,
+        required_lock: row.required && input.operation !== 'accept' ? 1 : prior.requiredLock,
         updated_at: now,
       },
       inc: ['revision'],
@@ -138,6 +144,7 @@ export async function writeDecision(
         'recipient_id',
         'action',
         'suppressed',
+        'required_lock',
         'revision',
         'updated_at',
       ],
@@ -147,7 +154,8 @@ export async function writeDecision(
         policy.familyId,
         policy.recipientId,
         policy.action,
-        input.operation === 'decline' ? 1 : 0,
+        input.operation === 'decline' || (input.operation === 'withdraw' && row.required) ? 1 : 0,
+        row.required && input.operation !== 'accept' ? 1 : 0,
         1,
         now,
       ],

@@ -14,12 +14,13 @@ it('binds a decision and its fields to one request and a suppression to one fami
     INSERT INTO credential_subjects VALUES ('o','test','s');
     INSERT INTO profile_sharing_families VALUES ('o','test','f','recipient','check_in');`);
   db.exec(readFileSync('migrations/0618_profile_decisions.sql', 'utf8'));
-  db.exec(`INSERT INTO profile_checks VALUES ('c','o','test','s','f','recipient','check_in',1,1,1);
+  db.exec(`INSERT INTO profile_checks VALUES ('c','o','test','s','f','recipient','check_in',1,0,1,1);
     INSERT INTO profile_decisions VALUES ('d','o','test','p','r','u','accept','notice','body','key',1,1,1);
     INSERT INTO profile_grant_fields VALUES ('g','o','test','p','r','d','city','v','self');`);
+  expect(() => db.exec("UPDATE profile_checks SET suppressed=0, required_lock=1, revision=2 WHERE id='c'")).toThrow();
   expect(() =>
     db.exec(
-      "INSERT INTO profile_checks VALUES ('bad','o','test','s','f','wrong','check_in',1,1,1)",
+      "INSERT INTO profile_checks VALUES ('bad','o','test','s','f','wrong','check_in',1,0,1,1)",
     ),
   ).toThrow();
   expect(() =>

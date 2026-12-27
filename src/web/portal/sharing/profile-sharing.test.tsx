@@ -44,6 +44,7 @@ const notice = {
   askAt: item.askAt,
   policy: item.policy,
   revision: 1,
+  deskRequired: false,
   noticeDigest: 'notice',
   fields: [{ output: 'full_name', available: true, assurance: 'self' }],
 };
@@ -126,4 +127,24 @@ it('hides an old account immediately and ignores a late private response', async
     await waiting;
   });
   expect(screen.queryByText('Arc')).toBeNull();
+});
+
+it('shows a prior required refusal as a desk referral instead of a new choice', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input), 'https://wallet.test');
+      return reply(
+        url.pathname.endsWith('/request')
+          ? { ...notice, state: 'declined', deskRequired: true }
+          : { items: [{ ...item, state: 'declined' }], nextCursor: null },
+      );
+    }),
+  );
+  const user = userEvent.setup();
+  mount();
+  await user.click(await screen.findByRole('button', { name: 'Review' }));
+  expect(await screen.findByText('Please see the desk.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
 });

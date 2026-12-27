@@ -59,11 +59,14 @@ export async function profileDecisionNotice(
   const row = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, false);
   if (!row) throw new NotFoundError();
   const n = await notice(ctx, row);
+  const check = await familyCheck(ctx.env.DB, row, n.policy);
   return {
     requestId: row.id,
     state: row.state,
     revision: row.revision,
     required: !!row.required,
+    deskRequired:
+      !!check?.requiredLock || (!!row.required && ['declined', 'withdrawn'].includes(row.state)),
     askAt: row.askAt,
     policy: n.policy,
     noticeDigest: n.digest,
@@ -115,7 +118,7 @@ export async function decideProfileRequest(
   }
   if (
     input.expectedRevision !== row.revision ||
-    ['upcoming', 'used', 'expired'].includes(row.state) ||
+    ['used', 'expired'].includes(row.state) ||
     (input.operation === 'withdraw' && row.state !== 'approved') ||
     (input.operation === 'accept' && row.state === 'approved') ||
     (input.operation === 'decline' && row.state === 'declined')
@@ -123,6 +126,12 @@ export async function decideProfileRequest(
     throw unavailable();
   const n = await notice(ctx, row);
   if (input.noticeDigest !== n.digest) throw unavailable();
+  const prior = await familyCheck(ctx.env.DB, row, n.policy);
+  if (
+    input.operation === 'accept' &&
+    (prior?.requiredLock || (row.required && ['declined', 'withdrawn'].includes(row.state)))
+  )
+    throw new ConflictError('Please see the desk.', 'PROFILE_DESK_REQUIRED');
   if (
     input.operation === 'accept' &&
     n.outputs.fields.some(
@@ -142,7 +151,6 @@ export async function decideProfileRequest(
           assurance: f.assurance as 'self' | 'endpoint' | 'verified',
         }))
       : [];
-  const prior = await familyCheck(ctx.env.DB, row, n.policy);
   try {
     return await writeDecision(
       ctx,

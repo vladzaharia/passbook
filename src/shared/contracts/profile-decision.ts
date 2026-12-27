@@ -14,6 +14,7 @@ export const ProfileDecisionNoticeSchema = z.strictObject({
   state: z.enum(['upcoming', 'pending', 'approved', 'declined', 'withdrawn', 'used', 'expired']),
   revision: z.number().int().positive(),
   required: z.boolean(),
+  deskRequired: z.boolean(),
   askAt: z.enum(['when_added', 'first_scan']),
   policy: ProfileSharingPolicySchema,
   noticeDigest: z.string(),

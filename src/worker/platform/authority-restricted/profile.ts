@@ -56,7 +56,7 @@ export const profileRestricted: RestrictedEntries = {
   onlyColumns: {
     'org_mode.profile.decision': {
       profile_requests: ['state', 'revision'],
-      profile_checks: ['suppressed', 'revision', 'updated_at'],
+      profile_checks: ['suppressed', 'required_lock', 'revision', 'updated_at'],
     },
     'platform.carrier.loss': { shared_sun_media: ['state'] },
     'org_mode.carrier.unlink': { shared_sun_handles: ['ended_at'] },

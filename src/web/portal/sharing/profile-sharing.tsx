@@ -207,8 +207,10 @@ function Sharing({ userId, passId }: { userId: string; passId?: string | undefin
                 </>
               ) : null}
             </dl>
+            {notice.deskRequired ? <p className="mt-4 text-sm">Please see the desk.</p> : null}
             <div className="mt-4 flex flex-wrap gap-2">
-              {['pending', 'declined', 'withdrawn'].includes(notice.state) ? (
+              {!notice.deskRequired &&
+              ['upcoming', 'pending', 'declined', 'withdrawn'].includes(notice.state) ? (
                 <Button
                   size="sm"
                   disabled={
@@ -225,7 +227,8 @@ function Sharing({ userId, passId }: { userId: string; passId?: string | undefin
                   Allow
                 </Button>
               ) : null}
-              {['pending', 'withdrawn'].includes(notice.state) ? (
+              {!notice.deskRequired &&
+              ['upcoming', 'pending', 'withdrawn'].includes(notice.state) ? (
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => act('decline')}>
                   Decline
                 </Button>

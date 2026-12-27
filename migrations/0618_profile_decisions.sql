@@ -11,8 +11,10 @@ CREATE TABLE profile_checks (
   recipient_id TEXT NOT NULL,
   action TEXT NOT NULL,
   suppressed INTEGER NOT NULL CHECK (suppressed IN (0, 1)),
+  required_lock INTEGER NOT NULL DEFAULT 0 CHECK (required_lock IN (0, 1)),
   revision INTEGER NOT NULL CHECK (revision > 0),
   updated_at INTEGER NOT NULL,
+  CHECK (required_lock = 0 OR suppressed = 1),
   UNIQUE (org_id, mode, subject_id, family_id, recipient_id, action),
   FOREIGN KEY (org_id, mode, subject_id) REFERENCES credential_subjects(org_id, mode, id) ON DELETE CASCADE,
   FOREIGN KEY (org_id, mode, family_id, recipient_id, action) REFERENCES profile_sharing_families(org_id, mode, family_id, recipient_id, action) ON DELETE CASCADE

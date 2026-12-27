@@ -6,6 +6,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { decideProfileRequest, profileDecisionNotice } from './decision.ts';
+import { seedRequiredPolicies, verifyRequiredPolicies } from './decision-required-fixture.ts';
 import { profileOwner } from './profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from './repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from './service-relationships.ts';
@@ -83,6 +84,7 @@ it('makes one private decision, replays only the same request, and withdraws wit
       ctx.clock.now(),
     ],
   );
+  const requiredPolicies = await seedRequiredPolicies(kit, owner, pass, policy);
   await linkBeneficiary(
     ctx,
     owner.principal,
@@ -127,7 +129,7 @@ it('makes one private decision, replays only the same request, and withdraws wit
     ctx.env,
   );
   expect(listing.status).toBe(200);
-  expect(((await listing.json()) as { items: unknown[] }).items).toHaveLength(2);
+  expect(((await listing.json()) as { items: unknown[] }).items).toHaveLength(4);
   const response = await app.request(
     `https://wallet.test/api/v1/me/profile/sharing/${row.id}`,
     { headers: owner.headers },
@@ -198,6 +200,7 @@ it('makes one private decision, replays only the same request, and withdraws wit
       separate.familyId,
     ]),
   ).toEqual({ suppressed: 1 });
+  await verifyRequiredPolicies(kit, owner, pass, requiredPolicies);
   const updated = await profileDecisionNotice(ctx, owner.principal, row.id);
   const withdrawn = await decideProfileRequest(
     ctx,
