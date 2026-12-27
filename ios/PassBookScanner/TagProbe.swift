@@ -41,17 +41,50 @@ enum TagProbe {
                     done(assemble(probed, chip: chip, status: nil, capacity: nil, record: nil, incomplete: error != nil))
                     return
                 }
+                if let miFare = ndefTag as? NFCMiFareTag, probed.type == "type2" {
+                    nonisolated(unsafe) let reader = miFare
+                    Task {
+                        do {
+                            let bytes = try await Type2Pages.read { page in
+                                let response = try await reader.sendMiFareCommand(commandPacket: Data([0x30, page]))
+                                return [UInt8](response)
+                            }
+                            let result = type2Result(probed, chip: chip, status: status, capacity: capacity, bytes: bytes)
+                            done(result)
+                        } catch {
+                            done(assemble(probed, chip: chip, status: status, capacity: capacity, record: nil, incomplete: true))
+                        }
+                    }
+                    return
+                }
                 ndefTag.readNDEF { message, error in
                     let empty = (error as? NFCReaderError)?.code == .ndefReaderSessionErrorZeroLengthMessage
-                    let first = error == nil ? message?.records.first : nil
+                    let records = error == nil ? message?.records : nil
+                    let first = records?.first
                     let record = first.flatMap {
                         TagRecordParser.record(wellKnown: $0.typeNameFormat == .nfcWellKnown, type: $0.type, payload: $0.payload, maxBytes: TagRecordParser.maxTagNDEFBytes)
                     }
-                    let incomplete = !empty && (message == nil || (first != nil && record == nil))
+                    let incomplete = !empty && (records == nil || (first != nil && record == nil))
                     done(assemble(probed, chip: chip, status: status, capacity: capacity, record: record, incomplete: incomplete))
                 }
             }
         }
+    }
+
+    private static func type2Result(_ basics: Basics, chip: String?, status: NFCNDEFStatus, capacity: Int, bytes: [UInt8]) -> TagReadResult? {
+        let first = NFCNDEFMessage(data: Data(bytes))?.records.first
+        let record = first.flatMap {
+            TagRecordParser.record(wellKnown: $0.typeNameFormat == .nfcWellKnown, type: $0.type, payload: $0.payload, maxBytes: TagRecordParser.maxTagNDEFBytes)
+        }
+        var result = assemble(basics, chip: chip, status: status, capacity: capacity, record: record, incomplete: !bytes.isEmpty && record == nil)
+        let link = record?.type == "U" && record?.value.range(
+            of: #"^https://passbook[.]mobile/t/[A-Za-z0-9_-]{22}$"#, options: .regularExpression
+        ) != nil
+        let capture = TagRecordParser.captureType2(bytes)
+        if capture.state != "absent" || link {
+            result?.capture = capture.state == "present" && !link ? .init(state: "malformed") : capture
+        }
+        return result
     }
 
     private static func assemble(_ basics: Basics, chip: String?, status: NFCNDEFStatus?, capacity: Int?, record: TagRecordParser.Record?, incomplete: Bool) -> TagReadResult? {

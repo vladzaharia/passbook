@@ -141,7 +141,7 @@ final class ScanHandler: BridgeHandler {
             emitter.emit(["event": "cancelled"])
             return
         }
-        let event: [String: Any] = ["event": "scan", "id": id, "readAt": Self.nowMs, "source": "nfc-tag", "tag": result.wire]
+        let event: [String: Any] = ["event": "scan", "id": id, "readAt": Self.nowMs, "source": "nfc-tag", "tag": result.wire(recordEnabled: state.handshake.tagReadRecord)]
         enqueue(ScanGate.Item(id: id, source: "nfc-tag", dedupeKey: nil, event: event))
     }
 

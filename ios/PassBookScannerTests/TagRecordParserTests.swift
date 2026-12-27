@@ -3,6 +3,45 @@ import XCTest
 @testable import PassBookScanner
 
 final class TagRecordParserTests: XCTestCase {
+    func testType2CaptureUsesSharedNdefMessages() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("test/vectors/tag-record-read.json"))
+        let vectors = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [[String: String]])
+        var checked = 0
+        for vector in vectors where vector["location"] == "type2" {
+            let name = try XCTUnwrap(vector["name"])
+            let bytes = try XCTUnwrap(ApduAllowList.bytes(try XCTUnwrap(vector["hex"])))
+            let state = try XCTUnwrap(vector["state"])
+            let capture = TagRecordParser.captureType2(bytes)
+            XCTAssertEqual(capture.state, state, name)
+            let memory = [UInt8](repeating: 0, count: 12) + [0xe1, 0x10, 0x3e, 0, 3, UInt8(bytes.count)] + bytes + [UInt8](repeating: 0, count: 512)
+            let page: (UInt8) -> [UInt8] = { page in
+                let offset = Int(page) * 4
+                return Array(memory[offset..<(offset + 16)])
+            }
+            if name == "record 1" {
+                do {
+                    _ = try await Type2Pages.read { index in
+                        if index >= 16 { throw Type2Pages.Failure.incomplete }
+                        return page(index)
+                    }
+                    XCTFail("The tag left before the record was complete.")
+                } catch Type2Pages.Failure.incomplete {}
+            }
+            let read = try await Type2Pages.read(page)
+            XCTAssertEqual(read, bytes, name)
+            if let payload = vector["payload"] {
+                XCTAssertEqual(capture.bytes, Data(try XCTUnwrap(ApduAllowList.bytes(payload))).base64EncodedString()
+                    .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+                    .replacingOccurrences(of: "=", with: ""), name)
+            } else {
+                XCTAssertNil(capture.bytes, name)
+            }
+            checked += 1
+        }
+        XCTAssertGreaterThanOrEqual(checked, 12)
+    }
+
     private func text(_ payload: [UInt8], max: Int = 1024) -> TagRecordParser.Record? {
         TagRecordParser.record(wellKnown: true, type: Data([0x54]), payload: Data(payload), maxBytes: max)
     }

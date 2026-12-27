@@ -12,9 +12,12 @@ struct TagReadResult: Sendable {
     var capacity: Int?
     var locked: Bool?
     var incomplete = false
+    var capture: TagRecordParser.Capture?
 
     /// A `TagRead` of `src/shared/contracts/nfc-tag-read.ts`.
-    var wire: [String: Any] {
+    var wire: [String: Any] { wire(recordEnabled: false) }
+
+    func wire(recordEnabled: Bool) -> [String: Any] {
         var tag: [String: Any] = ["uidRandom": uidRandom, "tech": tech, "source": "native"]
         if incomplete { tag["incomplete"] = true }
         if let uid { tag["uid"] = uid }
@@ -24,6 +27,16 @@ struct TagReadResult: Sendable {
         if let capacity { tag["capacity"] = capacity }
         if let locked { tag["locked"] = locked }
         if let ndef { tag["ndef"] = ["type": ndef.type, "value": ndef.value] }
+        if let capture {
+            let valid = !incomplete && uid != nil && uid?.count != 16 && !uidRandom && tech == "a" && type == "type2"
+            let state = valid ? capture.state : "malformed"
+            if recordEnabled {
+                var record = ["state": state, "location": "type2"]
+                if state == "present" { record["bytes"] = capture.bytes }
+                tag["record"] = record
+            }
+            if state != "absent" && (state != "present" || !recordEnabled) { tag["incomplete"] = true }
+        }
         return tag
     }
 }

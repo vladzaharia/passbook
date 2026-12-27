@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 final class TagReadHandler: BridgeHandler {
     let ops: Set<String> = ["tagRead", "tagCancel"]
-    let features: [String] = []
+    var features: [String] { hardware.tagReadUsable ? ["tagReadRecord"] : [] }
 
     private let hardware: ScannerHardware
     private let scan: ScanHandler
