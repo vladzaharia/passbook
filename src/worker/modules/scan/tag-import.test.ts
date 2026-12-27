@@ -121,6 +121,27 @@ describe('protected NFC imports', () => {
     expect(result[0]?.outcome.kind).not.toBe('ok');
   });
 
+  it('records corrupted same-device evidence once without upgrading its assurance', async () => {
+    const { scanner, item, send } = await device();
+    const raw = await item(1);
+    const sealed = raw.tag.sealed;
+    const offset = sealed.length - 9;
+    const corrupt =
+      sealed.slice(0, offset) + (sealed[offset] === 'A' ? 'B' : 'A') + sealed.slice(offset + 1);
+    const broken = { ...raw, tag: { ...raw.tag, sealed: corrupt } };
+    const rejected = await send(broken);
+    expect(rejected[0]).toMatchObject({
+      unreadable: true,
+      tag: { disposition: 'rejected', decidedLevel: null, sequence: null },
+    });
+    expect(rejected[0]?.outcome.kind).not.toBe('ok');
+    expect(await send(broken)).toEqual(rejected);
+    expect(
+      await first(kit.env.DB, 'SELECT count(*) AS n FROM scan_offline_reads WHERE scanner_id=?', [
+        scanner.id,
+      ]),
+    ).toEqual({ n: 1 });
+  });
   it('records the first disposition once and quarantines conflicting replays', async () => {
     const { scanner, send, item } = await device();
     const firstItem = await item(1);

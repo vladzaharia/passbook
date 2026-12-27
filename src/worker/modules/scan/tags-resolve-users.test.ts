@@ -116,6 +116,36 @@ describe('a user-bound tag picks one pass', () => {
     ).toBeNull();
   });
 
+  it('fences a paid right when a free membership becomes eligible before the grant commits', async () => {
+    const access = await accessTemplate();
+    const scanner = await kit.scanner({
+      templateIds: [access],
+      settings: { roleWithoutSignIn: 'desk', tags: { confirmBasic: 'none' } },
+    });
+    const owner = await holder();
+    const paid = await ownedPass(access, owner, { plan: 'guest' });
+    const member = await ownedPass(access, owner, { plan: 'gold' });
+    await setPass(kit, member.id, "status='voided'", []);
+    const uid = nextUid();
+    await bindTag(uid, paid, { userId: owner });
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      RACE_GATE_WRITE,
+      (db) => run(db, "UPDATE passes SET status='active' WHERE id=?", [member.id]),
+      () => act(scanner.headers, tagInput(uid), { confirmed: true }),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).not.toBe(200);
+    const gates = 'SELECT 1 FROM scan_gates WHERE pass_id IN (?,?)';
+    expect(await first(kit.env.DB, gates, [paid.id, member.id])).toBeNull();
+    const next = await actTag(scanner.headers, uid);
+    expect(next.kind).toBe('ok');
+    expect(await passOf(next.scanId)).toBe(member.id);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM scan_gates WHERE pass_id=?', [paid.id]),
+    ).toBeNull();
+  });
+
   it('refuses when a previously excluded benefit appears before the commit', async () => {
     const scanner = await desk();
     const { a, b, uid } = await twoPasses();

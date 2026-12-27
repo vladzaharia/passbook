@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeScanner } from '../../../../test/helpers/index.ts';
 import type {
   RecordPublicKey,
   RecordSnapshot,
@@ -62,8 +63,13 @@ describe('offline issuer policy', () => {
     expect(
       await verifyRecordSnapshot(snapshot, { scope: i.scope, keys: foreign }, now, 0),
     ).toBeNull();
+    const scanner = await makeScanner(f.kit.fx, { orgId: i.scope.orgId, mode: 'test' });
+    expect([401, 403, 404]).toContain((await i.post('', snapshot, scanner.headers)).status);
     await i.approve('', snapshot);
     expect(await approvedSnapshot(f.kit.ctx, i.scope)).toEqual(snapshot);
+    await expect(
+      approvedSnapshot(f.kit.ctx, { ...i.scope, audience: 'different-venue' }),
+    ).rejects.toThrow();
     f.kit.clock.advance(1);
     expect((await i.post('', await context.signed(i, false))).status).toBe(422);
     expect((await i.post('', await context.signed(i, false, undefined, undefined, 1))).status).toBe(

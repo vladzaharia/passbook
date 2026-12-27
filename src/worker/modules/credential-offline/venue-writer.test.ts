@@ -176,6 +176,32 @@ describe('exclusive venue authority', () => {
       ),
     ).toEqual({ n: 1 });
   });
+  it('reconciles a disconnected winning receipt after lease expiry only on its original lane', async () => {
+    const f = await fixture();
+    const spent = await f.close(true);
+    const [rival, cloud] = await Promise.all([
+      f.reserve(f.second.headers, { ...f.request, idempotencyKey: key() }),
+      f.cloud(),
+    ]);
+    expect(rival.status).toBe(409);
+    expect(cloud.status).toBe(409);
+    f.kit.clock.advance(60_000);
+    expect((await f.cloud()).status).toBe(409);
+    expect((await f.settle({ ...spent, receipt: null })).status).toBe(422);
+    expect((await f.settle(spent, f.second.headers)).status).toBe(409);
+    expect((await f.cloud()).status).toBe(409);
+    const committed = await f.settle(spent);
+    expect(await committed.json()).toMatchObject({ spent: true, replay: false });
+    expect(await (await f.settle(spent)).json()).toMatchObject({ spent: true, replay: true });
+    expect((await f.cloud()).status).toBe(409);
+    expect(
+      await first(
+        f.db,
+        'SELECT count(*) AS n FROM admission_allocation_receipts WHERE allocation_id=?',
+        [f.lease.manifest.id],
+      ),
+    ).toEqual({ n: 1 });
+  });
   it('does not release on expiry or a gap, and returns an unused ticket only on a signed close', async () => {
     const f = await fixture();
     f.kit.clock.advance(60_000);
