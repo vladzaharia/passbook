@@ -167,11 +167,12 @@ export function currentReview(row: Review) {
   return tenantCheck(
     'lineage',
     `EXISTS (SELECT 1 ${reviewScope}
-    AND e.epoch=? AND req.id=? AND req.revision=? AND req.state=?
-    AND r.id=? AND r.relationship_generation=? AND p.owner_generation=? AND p.credential_generation=?
-    AND p.lifecycle_generation=? AND r.subject_id=? AND COALESCE(d.check_revision,c.revision) IS ?
-    AND (CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END) IS ? AND d.id IS ?
-    AND person.profile_revision=? AND person.recovery_epoch=? AND u.id=? AND u.access_revision=? AND person.id=? AND l.id=? AND pin.terms_json=?)`,
+    AND (e.epoch, req.id, req.revision, req.state, r.id, r.relationship_generation,
+      p.owner_generation, p.credential_generation, p.lifecycle_generation, r.subject_id,
+      COALESCE(d.check_revision,c.revision), CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END,
+      d.id, person.profile_revision, person.recovery_epoch, u.id, u.access_revision,
+      person.id, l.id, pin.terms_json)
+      IS (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?))`,
     params,
   );
 }
