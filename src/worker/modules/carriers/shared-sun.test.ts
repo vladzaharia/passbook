@@ -26,11 +26,12 @@ async function fixture() {
     const user = admin
       ? await makeUser(kit.fx)
       : await createUser(ctx, `${ctx.ids.id()}@example.test`, null);
+    const email = 'primary_email' in user ? user.primary_email : user.primaryEmail;
     if (!admin)
       await run(
         ctx.env.DB,
         "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
-        [user.primary_email, user.id, ctx.clock.now()],
+        [email, user.id, ctx.clock.now()],
       );
     const token = await makeSession(kit.fx, {
       userId: user.id,
@@ -40,7 +41,7 @@ async function fixture() {
     });
     const session = await resolveSession(ctx.env, kit.clock, token.cookieValue);
     if (!session) throw new Error('Missing login');
-    return { session, user };
+    return { session, user, email };
   };
   const admin = (await account(true)).session;
   const holder = await account();
@@ -51,7 +52,7 @@ async function fixture() {
     const pass = await kit.pass({
       orgId: tenant.org.id,
       mode: 'test',
-      holderEmail: owner.user.primary_email,
+      holderEmail: owner.email,
     });
     const expectedUserId = owner.user.id;
     await enrollTestProfile(ctx, owner.session, pass.id, { expectedUserId, optIn: true });
