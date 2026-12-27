@@ -11,6 +11,7 @@ import type { Command } from '../keys.ts';
 import type { GateClock } from '../keys-gate.ts';
 import type { RecordRef } from '../operator-model.ts';
 import { focusHeading } from '../workspace/focus.ts';
+import { GuestVisits } from './guest-visits.tsx';
 import { RecordOptionalDetails } from './optional-details.tsx';
 import { type PinDesk, PinDialog } from './pin-dialog.tsx';
 import { ProfileDesk } from './profile-desk.tsx';
@@ -178,6 +179,8 @@ function RecordView({
     };
   });
   const scan = source === 'scan';
+  const canMoveGuests =
+    who && !profile.flow && !profile.busy && !asking && !actions.viewOnly && !mark.busy;
   // Only a pass the machine knew has a history; the person's lines are read again after each new event.
   const person: PersonPanels | null =
     passId !== null && who
@@ -227,6 +230,9 @@ function RecordView({
         ) : null}
         {scan && rights.markOut && !exited && !profile.flow && !asking ? (
           <RecordOptionalDetails api={api} session={session} outcome={o} />
+        ) : null}
+        {passId && canMoveGuests ? (
+          <GuestVisits api={api} session={session} passId={passId} />
         ) : null}
         <RecordActions
           actions={actions}

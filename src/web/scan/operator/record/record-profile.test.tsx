@@ -25,7 +25,7 @@ vi.mock('./profile-desk.tsx', () => ({
   ),
 }));
 const passId = '01900000-0000-7000-8000-000000000001';
-function fixture(step: 'desk' | 'wait' | 'none', online = true) {
+function fixture(step: 'desk' | 'wait' | 'none', online = true, parties = false) {
   const card = fixtureCard({
     passId,
     actions: [
@@ -45,6 +45,12 @@ function fixture(step: 'desk' | 'wait' | 'none', online = true) {
     ...base,
     staff: { id: 'staff', name: 'Staff', role: 'desk' },
     scanner: { ...base.scanner, mode: 'test' },
+    ...(parties
+      ? {
+          event: { id: 'event', unitAdmission: true },
+          workspace: { session: { id: 'session', status: 'active', window: { open: true } } },
+        }
+      : {}),
   } as ScanSession;
   const profilePreflight = vi.fn(async (_input: ProfilePreflight) =>
     step === 'desk'
@@ -88,6 +94,15 @@ it('passes the same selected record and operation from private desk to check in'
   expect(preflight).toMatchObject({ input: { method: 'manual', passId }, actionId: 'check_in' });
   expect(checkIn).toHaveBeenCalledWith(card, 'check_in', { preflight, continuation: 'skip' });
 });
+it('offers individual guest movements on the selected member only outside a private review', async () => {
+  const { profilePreflight } = fixture('desk', true, true);
+  expect(screen.getByRole('button', { name: 'Included guests' })).toBeInTheDocument();
+  expect(profilePreflight).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
+  await screen.findByRole('button', { name: 'Finish desk' });
+  expect(screen.queryByRole('button', { name: 'Included guests' })).not.toBeInTheDocument();
+});
+
 it('does not open a viewer or act on a manual-only wait', async () => {
   const { checkIn } = fixture('wait');
   fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
