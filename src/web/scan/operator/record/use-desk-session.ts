@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { scanId } from '../../platform/id.ts';
+import { logNativeCode } from '../../platform/native-shell-log.ts';
 
 type Current =
   | { challengeId: string }
@@ -31,14 +32,14 @@ export function useDeskSession(api: ScanApi, onFinish: (result: Result) => void)
       const cancel = pending.current;
       pending.current = null;
       // The server's short lease also closes an abandoned case when the device goes offline.
-      if (cancel) void cancel().catch((error: unknown) => void error);
+      if (cancel) void cancel().catch(() => logNativeCode('scan.profile_desk_cancel_failed'));
     };
   }, []);
   function watch(current: Current, signal: AbortSignal) {
     const key = scanId();
     const revoke = () => close(api, current, key);
     if (signal.aborted) {
-      void revoke().catch((error: unknown) => void error);
+      void revoke().catch(() => logNativeCode('scan.profile_desk_cancel_failed'));
       return false;
     }
     pending.current = revoke;

@@ -1,6 +1,7 @@
 import type { ScanApi } from '../api/scan-api.ts';
 import type { beginProtectedTap } from '../input/protected-tap.ts';
 import type { ActBody, ClockPort } from '../machine/ports.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import type { Resume, VisitScreen } from './visit-controller.ts';
 
 export type ResetResult = { step: 'continue'; continuation: string } | { step: 'cancel' };
@@ -77,7 +78,9 @@ export function createVisitReset(input: ResetInput) {
         if (signal.aborted) return;
         const presentation = proof();
         if (presentation) {
-          void api.cancelPresentation(presentation).catch((error: unknown) => void error);
+          void api
+            .cancelPresentation(presentation)
+            .catch(() => logNativeCode('scan.presentation_cancel_failed'));
           setPresentation(undefined);
         }
         if (!hasClaim() && !hold()) return finish(null);

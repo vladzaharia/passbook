@@ -9,6 +9,7 @@ import type { InputClaims } from '../input/claim.ts';
 import { beginProtectedTap, type SharedTap } from '../input/protected-tap.ts';
 import type { ActBody, ClockPort } from '../machine/ports.ts';
 import { scanId } from '../platform/id.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import { redeemShared } from './shared-visit.ts';
 
 import { createVisitApproval, type VisitApproval } from './visit-approval.ts';
@@ -97,9 +98,11 @@ export function createVisitController(api: VisitApi, claims: InputClaims, clock:
         if (activeId)
           void api
             .profileCustomer(activeId, { operation: 'cancel' })
-            .catch((error: unknown) => void error);
+            .catch(() => logNativeCode('scan.profile_cancel_failed'));
         if (presentation)
-          void api.cancelPresentation(presentation).catch((error: unknown) => void error);
+          void api
+            .cancelPresentation(presentation)
+            .catch(() => logNativeCode('scan.profile_cancel_failed'));
       }
       activeId = undefined;
       presentation = undefined;

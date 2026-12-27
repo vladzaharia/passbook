@@ -1,6 +1,7 @@
 import type { ScanApi } from '../api/scan-api.ts';
 import type { InputClaims } from '../input/claim.ts';
 import { scanId } from '../platform/id.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import type { OverrideStart } from '../result/use-badge-override.ts';
 import type { Resume } from './visit-controller.ts';
 
@@ -131,7 +132,10 @@ export function createVisitApproval(s: Scope) {
       releaseCode?.();
       releaseCode = null;
       codeChecked = false;
-      if (confirmed) void s.cancelPresentation(confirmed).catch((error: unknown) => void error);
+      if (confirmed)
+        void s
+          .cancelPresentation(confirmed)
+          .catch(() => logNativeCode('scan.presentation_cancel_failed'));
       confirmed = undefined;
       grant = undefined;
       active = false;

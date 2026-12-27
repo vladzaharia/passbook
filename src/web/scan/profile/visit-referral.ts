@@ -1,6 +1,7 @@
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import { scanId } from '../platform/id.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 
 export type ReferralApi = Pick<ScanApi, 'prepareProfileReferral' | 'cancelProfileReferral'>;
 
@@ -17,7 +18,9 @@ export function visitReferral(
     const { dispatchRef } = issued;
     issued = undefined;
     // The server expires the dispatch even if this release is lost.
-    void api.cancelProfileReferral({ dispatchRef }).catch((error: unknown) => void error);
+    void api
+      .cancelProfileReferral({ dispatchRef })
+      .catch(() => logNativeCode('scan.profile_referral_cancel_failed'));
   };
   signal.addEventListener('abort', cancel, { once: true });
   return async () => {

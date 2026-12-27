@@ -104,6 +104,22 @@ describe('one private visit', () => {
       store.dispose();
     },
   );
+  it('reports only a stable code when the server cannot confirm release', async () => {
+    const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { store, visit, api, read, claims } = setup();
+    try {
+      await read();
+      api.profileCustomer.mockRejectedValueOnce(new Error('private visit'));
+      visit.cancel();
+      await flush();
+      expect(visit.snapshot()).toBeNull();
+      expect(claims.route({ method: 'nfc', tag })).toBe(false);
+      expect(report.mock.calls).toEqual([['scan.profile_cancel_failed']]);
+    } finally {
+      report.mockRestore();
+      store.dispose();
+    }
+  });
   it('rejects cross-attempt replies and cannot reauthorize a different operation', async () => {
     const { store, visit, api, read, act } = setup();
     api.profilePreflight

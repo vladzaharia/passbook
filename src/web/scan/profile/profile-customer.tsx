@@ -2,6 +2,7 @@ import { RotateCw } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 import { shareDuration, sharedField, sharedHistory } from '../../../shared/copy/profile-sharing.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import '../../pass-card/barcode-loader.ts';
 import { QrTile } from '../../ui/qr-tile.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -79,7 +80,7 @@ export function ProfileCustomer({
         // Offline cancellation cannot reopen this sheet. The server also expires its bound attempt.
         void api
           .profileCustomer(attemptId, { operation: 'cancel' })
-          .catch((error: unknown) => void error);
+          .catch(() => logNativeCode('scan.profile_cancel_failed'));
       }
       finish.current(result);
     }
