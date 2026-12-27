@@ -15,6 +15,7 @@ import {
   SkeletonRows,
 } from '../../ui/index.ts';
 import { EditName, NameHistory } from './name-dialogs.tsx';
+import { PortraitDetails } from './portrait-details.tsx';
 import { usePrivateProfile } from './use-private-profile.ts';
 
 type Action = 'edit' | 'remove' | 'history';
@@ -43,6 +44,7 @@ function Details({ user }: { user: AuthedSession['user'] }) {
   const name = view.fields.preferredName;
   return (
     <>
+      <PortraitDetails userId={user.id} etag={view.etag} refresh={refresh} />
       <ListRows label="Personal details">
         <ListRow
           title="Preferred name"
