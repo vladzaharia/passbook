@@ -1,0 +1,159 @@
+import { exactlyOne } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
+import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { ScanActor } from '../scan/actor.ts';
+import { scanWriteGrant } from '../scan/scan-write-grant.ts';
+
+export interface DeskPermission {
+  mayOpen: number;
+  mayReset: number;
+  maySkip: number;
+  revision: number;
+}
+export function deskPermission(db: D1Database, actor: ScanActor) {
+  return first<DeskPermission>(
+    db,
+    `SELECT may_open AS mayOpen,may_reset AS mayReset,may_skip AS maySkip,revision
+    FROM profile_desk_permissions WHERE org_id=? AND mode=? AND staff_id=?`,
+    [actor.orgId, actor.mode, actor.staff?.id],
+  );
+}
+export interface DeskChallengeRow {
+  id: string;
+  tokenHash: string;
+  actorDigest: string;
+  actionId: string;
+  admissionOperationKey: string;
+  permissionRevision: number;
+  expiresAt: number;
+  cancelledAt: number | null;
+}
+export function existingDeskChallenge(db: D1Database, actor: ScanActor, key: string) {
+  return first<DeskChallengeRow>(
+    db,
+    `SELECT id,token_hash AS tokenHash,actor_digest AS actorDigest,action_id AS actionId,admission_operation_key AS admissionOperationKey,permission_revision AS permissionRevision,expires_at AS expiresAt,cancelled_at AS cancelledAt
+    FROM profile_desk_challenges WHERE org_id=? AND mode=? AND scanner_id=? AND session_id=? AND operation_key=?`,
+    [actor.orgId, actor.mode, actor.scanner?.id, actor.scanningSession?.id, key],
+  );
+}
+export async function insertDeskChallenge(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: {
+    id: string;
+    tokenHash: string;
+    actorDigest: string;
+    actionId: string;
+    admissionOperationKey: string;
+    key: string;
+    expiresAt: number;
+    permission: DeskPermission;
+  },
+) {
+  const scanner = actor.scanner;
+  const session = actor.scanningSession;
+  const staff = actor.staff;
+  if (!scanner || !session || !staff) throw new Error('A staff scanner is required.');
+  const now = ctx.clock.now();
+  const g = scanWriteGrant(ctx, actor, {
+    purpose: 'org_mode.scan.profile_desk_challenge',
+    now,
+    tables: ['profile_desk_challenges'],
+    checks: [
+      exactlyOne(
+        'profile_desk_permissions',
+        { staff_id: staff.id, may_open: 1, revision: input.permission.revision },
+        undefined,
+        'staff',
+      ),
+    ],
+  });
+  g.insertSelect(
+    'profile_desk_challenges',
+    [
+      'id',
+      'scanner_id',
+      'session_id',
+      'staff_id',
+      'permission_revision',
+      'actor_digest',
+      'action_id',
+      'admission_operation_key',
+      'operation_key',
+      'token_hash',
+      'created_at',
+      'expires_at',
+    ],
+    [
+      input.id,
+      scanner.id,
+      session.id,
+      staff.id,
+      input.permission.revision,
+      input.actorDigest,
+      input.actionId,
+      input.admissionOperationKey,
+      input.key,
+      input.tokenHash,
+      now,
+      input.expiresAt,
+    ],
+  );
+  await g.commit();
+}
+
+export function challengeForCancel(db: D1Database, actor: ScanActor, id: string) {
+  return first<{ actorDigest: string; cancelKey: string | null; cancelledAt: number | null }>(
+    db,
+    `SELECT actor_digest AS actorDigest,cancel_key AS cancelKey,cancelled_at AS cancelledAt
+    FROM profile_desk_challenges WHERE org_id=? AND mode=? AND id=? AND scanner_id=? AND session_id=? AND staff_id=?`,
+    [actor.orgId, actor.mode, id, actor.scanner?.id, actor.scanningSession?.id, actor.staff?.id],
+  );
+}
+export async function cancelChallengeWrite(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  permission: DeskPermission,
+  id: string,
+  key: string,
+  actorDigest: string,
+) {
+  const scanner = actor.scanner;
+  const session = actor.scanningSession;
+  const staff = actor.staff;
+  if (!scanner || !session || !staff) throw new Error('A staff scanner is required.');
+  const now = ctx.clock.now();
+  const g = scanWriteGrant(ctx, actor, {
+    purpose: 'org_mode.scan.profile_desk_cancel',
+    now,
+    tables: ['profile_desk_challenges'],
+    checks: [
+      exactlyOne(
+        'profile_desk_permissions',
+        { staff_id: staff.id, may_open: 1, revision: permission.revision },
+        undefined,
+        'staff',
+      ),
+      tenantCheck(
+        'stale',
+        `NOT EXISTS(SELECT 1 FROM profile_desk_cases c JOIN profile_desk_proofs p ON p.org_id={org} AND p.mode={mode} AND p.id=c.proof_id
+      WHERE c.org_id={org} AND c.mode={mode} AND p.challenge_id=?)`,
+        [id],
+      ),
+    ],
+  });
+  g.update('profile_desk_challenges', {
+    where: {
+      id,
+      scanner_id: scanner.id,
+      session_id: session.id,
+      staff_id: staff.id,
+      actor_digest: actorDigest,
+      cancelled_at: null,
+    },
+    set: { cancelled_at: now, cancel_key: key },
+    require: 'one',
+  });
+  await g.commit();
+}

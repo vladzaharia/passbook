@@ -14,6 +14,7 @@ export interface ProfilePrincipal {
   existingRelationship?: {
     id: string;
     requestId: string;
+    deskChallengeId?: string;
     familyId: string;
     recipientId: string;
     action: string;
@@ -37,6 +38,7 @@ export interface ProfilePrincipal {
 
 const TABLES = {
   'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
+  'org_mode.profile.desk_handoff': ['profile_desk_proofs'],
   'org_mode.profile.decision': [
     'profile_requests',
     'profile_checks',
@@ -76,7 +78,16 @@ export function assertProfileGrant(
     input.tables.some((table) => !tables.includes(table))
   )
     throw denied();
-  if ((input.purpose === 'org_mode.profile.decision') !== !!p.existingRelationship) throw denied();
+  if (
+    ['org_mode.profile.decision', 'org_mode.profile.desk_handoff'].includes(input.purpose) !==
+    !!p.existingRelationship
+  )
+    throw denied();
+  if (
+    (input.purpose === 'org_mode.profile.desk_handoff') !==
+    !!p.existingRelationship?.deskChallengeId
+  )
+    throw denied();
   if (p.existingRelationship && (p.identity || p.invitation || p.carrier || p.delegation))
     throw denied();
   if ((input.purpose === 'org_mode.carrier.claim') !== !!p.carrier) throw denied();
@@ -163,6 +174,15 @@ export function profileBind(
       return;
     if (named.pass_id !== p.passId) throw denied();
     if (table === 'profile_decisions' && named.session_id_hash !== p.sessionIdHash) throw denied();
+    if (
+      table === 'profile_desk_proofs' &&
+      !verb &&
+      named.request_id === rel.requestId &&
+      named.challenge_id === rel.deskChallengeId &&
+      named.actor_user_id === p.userId &&
+      named.session_id_hash === p.sessionIdHash
+    )
+      return;
     if (table === 'profile_requests' && verb && named.id === rel.requestId) return;
     if (
       ['profile_decisions', 'profile_grant_fields'].includes(table) &&

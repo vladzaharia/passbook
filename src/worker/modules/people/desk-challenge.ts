@@ -1,0 +1,98 @@
+import type { DeskChallenge } from '../../../shared/contracts/scan-profile-desk.ts';
+import { derivedHmacKey } from '../../platform/crypto.ts';
+import { classifyD1Error } from '../../platform/db.ts';
+import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { ScanActor } from '../scan/actor.ts';
+import { profileActorDigest, requireProfileScanner } from '../scan/profile-checks.ts';
+import {
+  deskPermission,
+  existingDeskChallenge,
+  insertDeskChallenge,
+} from './repo-desk-challenge.ts';
+
+const invalid = () => new ConflictError('Start a new desk handoff.', 'PROFILE_DESK_CHANGED');
+export function requireDeskActor(actor: ScanActor) {
+  const device = requireProfileScanner(actor);
+  if (actor.mode !== 'test' || !actor.staff || !['desk', 'manager'].includes(actor.staff.role))
+    throw new ForbiddenError();
+  return { ...device, staffId: actor.staff.id };
+}
+async function locator(
+  ctx: ServiceContext,
+  device: ReturnType<typeof requireDeskActor>,
+  key: string,
+  actorDigest: string,
+) {
+  const mac = await derivedHmacKey(ctx.env, 'profile-desk-handoff.v1');
+  const text = JSON.stringify([
+    device.scannerId,
+    device.sessionId,
+    device.staffId,
+    key,
+    actorDigest,
+  ]);
+  return toBase64Url(
+    new Uint8Array(
+      await crypto.subtle.sign('HMAC', mac, new TextEncoder().encode(text) as BufferSource),
+    ),
+  );
+}
+export async function createDeskChallenge(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: DeskChallenge,
+) {
+  const device = requireDeskActor(actor);
+  const permission = await deskPermission(ctx.env.DB, actor);
+  if (!permission?.mayOpen) throw new ForbiddenError();
+  const actorDigest = await profileActorDigest(actor);
+  const token = await locator(ctx, device, input.idempotencyKey, actorDigest);
+  const tokenHash = await sha256Hex(token);
+  const prior = await existingDeskChallenge(ctx.env.DB, actor, input.idempotencyKey);
+  if (prior) {
+    if (
+      prior.actorDigest !== actorDigest ||
+      prior.actionId !== input.actionId ||
+      prior.admissionOperationKey !== input.admissionOperationKey ||
+      prior.permissionRevision !== permission.revision ||
+      prior.tokenHash !== tokenHash ||
+      prior.cancelledAt !== null ||
+      prior.expiresAt <= ctx.clock.now()
+    )
+      throw invalid();
+    return { challengeId: prior.id, locator: token, expiresAt: prior.expiresAt };
+  }
+  const challengeId = ctx.ids.id();
+  const expiresAt = ctx.clock.now() + 300_000;
+  try {
+    await insertDeskChallenge(ctx, actor, {
+      id: challengeId,
+      tokenHash,
+      actorDigest,
+      actionId: input.actionId,
+      admissionOperationKey: input.admissionOperationKey,
+      key: input.idempotencyKey,
+      expiresAt,
+      permission,
+    });
+  } catch (error) {
+    if (classifyD1Error(error)?.kind !== 'unique') throw error;
+    const raced = await existingDeskChallenge(ctx.env.DB, actor, input.idempotencyKey);
+    if (
+      !raced ||
+      raced.actorDigest !== actorDigest ||
+      raced.actionId !== input.actionId ||
+      raced.admissionOperationKey !== input.admissionOperationKey ||
+      raced.permissionRevision !== permission.revision ||
+      raced.tokenHash !== tokenHash ||
+      raced.cancelledAt !== null ||
+      raced.expiresAt <= ctx.clock.now()
+    )
+      throw invalid();
+    return { challengeId: raced.id, locator: token, expiresAt: raced.expiresAt };
+  }
+
+  return { challengeId, locator: token, expiresAt };
+}

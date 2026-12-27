@@ -14,6 +14,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { PROFILE_READ, PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
 import { myNameHistory, myProfile, myProfileActivity, saveProfile } from '../people/service.ts';
 import { registerProfileDecisions } from './routes-profile-decisions.ts';
+import { registerPrivateDeskRoutes } from './routes-profile-desk.ts';
 
 export const profileRoutes = createRouter();
 profileRoutes.use('/', limitBody(8 * 1024));
@@ -105,3 +106,4 @@ register(
 );
 
 registerProfileDecisions(profileRoutes);
+registerPrivateDeskRoutes(profileRoutes);

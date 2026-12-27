@@ -2,6 +2,18 @@ import type { RestrictedEntries } from './types.ts';
 
 export const profileRestricted: RestrictedEntries = {
   restricted: {
+    profile_desk_permissions: ['org_mode.scan.profile_desk_permissions'],
+    profile_desk_challenges: [
+      'org_mode.scan.profile_desk_challenge',
+      'org_mode.scan.profile_desk_cancel',
+    ],
+    profile_desk_proofs: ['org_mode.profile.desk_handoff', 'org_mode.scan.profile_desk_open'],
+    profile_desk_cases: ['org_mode.scan.profile_desk_open', 'org_mode.scan.profile_desk_cancel'],
+    profile_desk_events: ['org_mode.scan.profile_desk_cancel'],
+    profile_desk_presentations: [
+      'org_mode.scan.profile_desk_open',
+      'org_mode.scan.profile_desk_cancel',
+    ],
     profile_review_attempts: [
       'org_mode.scan.profile_check',
       'org_mode.scan.profile_outcome',
@@ -39,6 +51,11 @@ export const profileRestricted: RestrictedEntries = {
     ],
   },
   insertOnly: {
+    profile_desk_events: ['org_mode.scan.profile_desk_cancel'],
+    profile_desk_challenges: ['org_mode.scan.profile_desk_challenge'],
+    profile_desk_proofs: ['org_mode.profile.desk_handoff'],
+    profile_desk_cases: ['org_mode.scan.profile_desk_open'],
+    profile_desk_presentations: ['org_mode.scan.profile_desk_open'],
     profile_viewer_receipts: ['org_mode.scan.profile_view'],
     profile_access_events: ['org_mode.scan.profile_view'],
     profile_review_attempts: ['org_mode.scan.profile_check'],
@@ -62,6 +79,15 @@ export const profileRestricted: RestrictedEntries = {
     profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'org_mode.scan.profile_desk_permissions': {
+      profile_desk_permissions: ['may_open', 'may_reset', 'may_skip', 'revision'],
+    },
+    'org_mode.scan.profile_desk_open': { profile_desk_proofs: ['consumed_at'] },
+    'org_mode.scan.profile_desk_cancel': {
+      profile_desk_challenges: ['cancelled_at', 'cancel_key'],
+      profile_desk_cases: ['state', 'revision'],
+      profile_desk_presentations: ['consumed_at'],
+    },
     'org_mode.scan.profile_outcome': {
       profile_viewer_receipts: ['outcome', 'outcome_key', 'recorded_at'],
       profile_review_attempts: ['state'],
