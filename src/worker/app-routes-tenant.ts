@@ -37,6 +37,7 @@ import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
 import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
 import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
+import { profileRoutes } from './modules/me/routes-profile.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
 import { metricsPlatformRoutes } from './modules/metrics/routes-platform.ts';
@@ -113,6 +114,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
+    ['/api/v1/me/profile', profileRoutes],
     ['/api/v1/me', meRoutes],
     ['/api/v1/practice', practiceRoutes],
     ['/api/v1/scanner-apps', scannerAppRoutes],

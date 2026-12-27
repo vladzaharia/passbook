@@ -4,6 +4,8 @@ import { run } from '../../platform/db.ts';
 import { toBase64 } from '../../platform/ids.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { newTagPassword, sealTagPassword } from '../nfc/tag-write-seal.ts';
+import { profileOwner } from '../people/profile-test-fixtures.ts';
+import { myProfile, saveProfile } from '../people/service.ts';
 import { insertSealKey } from '../scan/repo-offline-seal.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
@@ -17,6 +19,13 @@ import type { Samsung } from './rotation-test-fixtures.ts';
 export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
   const { kit } = t;
   const db = kit.env.DB;
+  const { principal } = await profileOwner(kit.ctx);
+  const profile = await myProfile(kit.ctx, principal);
+  await saveProfile(kit.ctx, principal, {
+    key: kit.ctx.ids.id(),
+    ifMatch: profile.etag,
+    body: { preferredName: 'Rotation' },
+  });
   const ring = await loadKekRing({ KEK_V1: kek1 });
   const pass = await kit.pass();
   const device = `seal-${kit.ctx.ids.id()}`;

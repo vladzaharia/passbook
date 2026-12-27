@@ -6,6 +6,8 @@ import type { Move } from './repo-rewrap.ts';
 // push rows have no single key column, so `pk` is the rowid as zero-padded text (it sorts as it counts).
 
 export const SEALS_SELECT = {
+  person_field_versions: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.person_id AS x1, t.field_id AS x2, t.revision AS x3, NULL AS x4
+    FROM person_field_versions t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   org_sso_configs: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM org_sso_configs t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   org_scim_tokens: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
@@ -28,6 +30,13 @@ export const SEALS_SELECT = {
 const params = (m: Move): SqlValue[] => [m.nextKek, m.nextWrapped, m.pk, m.kek, m.wrapped];
 
 export const SEALS_CAS = {
+  person_field_versions: (db: D1Database, m: Move) =>
+    stmt(
+      db,
+      `UPDATE person_field_versions SET kek_version = ?, wrapped_dek = ?
+     WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
   org_sso_configs: (db: D1Database, m: Move) =>
     stmt(
       db,

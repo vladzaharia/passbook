@@ -3,10 +3,12 @@ import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
 import { writeKind } from '../nfc/tag-write-seal.ts';
+import { fieldAad } from '../people/field-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
+  | 'person_field_versions'
   | 'credentials'
   | 'pass_personalizations'
   | 'apns_keys'
@@ -78,6 +80,10 @@ const text = (v: string | number | null): string | null => (v === null ? null : 
 export const R2_BACKED: readonly PlaceTable[] = ['scan_agreement_acceptances'];
 
 export const PLACES: readonly Place[] = [
+  {
+    table: 'person_field_versions',
+    aad: (r) => fieldAad(r.pk, String(r.x1), String(r.x2), Number(r.x3)),
+  },
   {
     // x1 kind, x2 credentials.org_id, x3 the signing identity's org, x4 whether one exists: a signer
     // is opened with its identity's org (identities/db-resolver.ts), the rest with the credential's.
