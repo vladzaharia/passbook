@@ -57,48 +57,69 @@ function SamplePhoto({ version, current = false }: { version: string; current?: 
   );
 }
 
+export function ProfileReviewFields({
+  outputs,
+  earlierPortraits,
+  previousName,
+  onHistory,
+}: {
+  outputs: readonly StaffOutput[];
+  earlierPortraits?: string[] | undefined;
+  previousName?: string | null;
+  onHistory?: (() => void) | undefined;
+}) {
+  const portrait = outputs.find((o) => o.output === 'portrait');
+  return (
+    <>
+      {portrait ? (
+        <div className="op-profile-photos">
+          <SamplePhoto version={portrait.version} current />
+          {earlierPortraits?.map((v) => (
+            <SamplePhoto key={v} version={v} />
+          ))}
+        </div>
+      ) : null}
+      <dl className="op-profile-outputs">
+        {outputs.map((o) => {
+          if (o.output === 'portrait') return null;
+          const [label, value] = fact(o);
+          return (
+            <div key={o.output}>
+              <dt>{label}</dt>
+              <dd dir="auto">{value}</dd>
+              {o.output === 'full_name' && onHistory ? (
+                previousName ? (
+                  <>
+                    <dt>Previous name</dt>
+                    <dd dir="auto">{previousName}</dd>
+                  </>
+                ) : (
+                  <dd>
+                    <Button variant="link" size="sm" onClick={onHistory}>
+                      Name changed
+                    </Button>
+                  </dd>
+                )
+              ) : null}
+            </div>
+          );
+        })}
+      </dl>
+    </>
+  );
+}
+
 function Review(props: ProfileReviewProps) {
   const { display, previousName, pending, control } = useProfileReview(props);
-  const portrait = display?.outputs.find((o) => o.output === 'portrait');
   return (
     <section className="op-profile-review" aria-label="Check details">
       {display ? (
-        <>
-          {portrait ? (
-            <div className="op-profile-photos">
-              <SamplePhoto version={portrait.version} current />
-              {display.earlierPortraits?.map((v) => (
-                <SamplePhoto key={v} version={v} />
-              ))}
-            </div>
-          ) : null}
-          <dl className="op-profile-outputs">
-            {display.outputs.map((o) => {
-              if (o.output === 'portrait') return null;
-              const [label, value] = fact(o);
-              return (
-                <div key={o.output}>
-                  <dt>{label}</dt>
-                  <dd dir="auto">{value}</dd>
-                  {o.output === 'full_name' && display.nameChanged ? (
-                    previousName ? (
-                      <>
-                        <dt>Previous name</dt>
-                        <dd dir="auto">{previousName}</dd>
-                      </>
-                    ) : (
-                      <dd>
-                        <Button variant="link" size="sm" onClick={() => control.current?.name()}>
-                          Name changed
-                        </Button>
-                      </dd>
-                    )
-                  ) : null}
-                </div>
-              );
-            })}
-          </dl>
-        </>
+        <ProfileReviewFields
+          outputs={display.outputs}
+          earlierPortraits={display.earlierPortraits}
+          previousName={previousName}
+          onHistory={display.nameChanged ? () => control.current?.name() : undefined}
+        />
       ) : (
         <p role="status">{pending ? 'Saving…' : 'Checking…'}</p>
       )}
