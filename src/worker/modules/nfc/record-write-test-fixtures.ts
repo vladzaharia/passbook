@@ -1,0 +1,79 @@
+import { makeScanner } from '../../../../test/helpers/index.ts';
+import type { TagRead } from '../../../shared/contracts/nfc-tag-read.ts';
+import { first, run } from '../../platform/db.ts';
+import { scannerActor } from '../scan/actor.ts';
+import { captureScanEpochs } from '../scan/authority-checks.ts';
+import { getScanner } from '../scan/repo-device.ts';
+import type { keysetFixture } from './keysets-test-fixtures.ts';
+import type { readyIssue } from './record-issue-test-fixtures.ts';
+import { issueRecord } from './record-issuer.ts';
+import { creatorEpochOf } from './tag-job-creator.ts';
+import { shownTagJob } from './tag-job-device.ts';
+import { startJobTag } from './tag-job-start.ts';
+import { writeJobAuthority } from './tag-jobs-authority.ts';
+import { completeWrite } from './tag-write-commit.ts';
+
+export async function compactJob(
+  f: Awaited<ReturnType<typeof keysetFixture>>,
+  data: Awaited<ReturnType<typeof readyIssue>>,
+) {
+  const { ctx, admin, req, custody, pass } = data;
+  const { DB: db } = ctx.env;
+  const now = ctx.clock.now();
+  const org = admin.orgId;
+  const device = await makeScanner(f.kit.fx, {
+    orgId: org,
+    mode: 'test',
+    templateIds: [pass.templateId],
+  });
+  const row = await getScanner(db, device.id);
+  if (!row) throw new Error('Missing writer.');
+  const actor = scannerActor(ctx, row, 'test', 'cookie', {
+    event: null,
+    templateIds: [pass.templateId],
+  });
+  const epochs = await first<{ credential: number; config: number }>(
+    db,
+    'SELECT credential_epoch AS credential,config_epoch AS config FROM scanners WHERE id=?',
+    [device.id],
+  );
+  if (!epochs) throw new Error('Missing scanner epochs.');
+  await captureScanEpochs(db, actor, epochs);
+  await run(
+    db,
+    `INSERT INTO nfc_tag_jobs (id,org_id,mode,kind,state,scanner_id,created_by_type,
+    created_by_id,created_by_name,creator_epoch,pass_id,binding,lock,target_count,created_at)
+    VALUES(?,?,'test','write','pending',?,'user',?,'Issuer',?,?,'pass','none',1,?)`,
+    [req.jobId, org, device.id, admin.userId, JSON.stringify(creatorEpochOf(admin)), pass.id, now],
+  );
+  const record = await issueRecord(ctx, admin, req, custody);
+  const job = await shownTagJob(ctx, actor, req.jobId);
+  const read: TagRead = {
+    uid: req.uid,
+    tech: 'a',
+    type: 'type2',
+    source: 'native',
+    chip: 'NTAG 213',
+    record: { state: 'absent', location: 'type2' },
+    capacity: 141,
+    locked: false,
+    ndefWritable: true,
+  };
+  const start = async (tag: TagRead = read, idem = 'job-record-1') => {
+    const write = await startJobTag(ctx, actor, job.id, { idem, read: tag, compact: true });
+    if ('linked' in write || !write.record || !write.payload)
+      throw new Error('Expected a Basic image.');
+    const readback: TagRead = {
+      ...tag,
+      ndef: write.payload,
+      record: { state: 'present', location: 'type2', bytes: write.record.bytes },
+    };
+    const finish = async (value: TagRead = readback) =>
+      completeWrite(ctx, await writeJobAuthority(ctx, actor, write.id), write.id, {
+        readback: value,
+        lockApplied: 'none',
+      });
+    return { write, finish, readback };
+  };
+  return { record, job, start, read, actor };
+}

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
+import { performCompact } from './perform-compact.ts';
 import { createKeyPerform } from './perform-key.ts';
 import type { Perform } from './runner-types.ts';
 import { KeyOverlay } from './ui/key-overlay.tsx';
@@ -40,7 +41,29 @@ export function useDeviceKeyJob(o: {
   onClosed?: () => void;
 }): DeviceKeyJob {
   const { keying } = o.runtime;
-  const perform = useMemo(() => performKeyOn(keying), [keying]);
+  const [accept, setAccept] = useState<(() => void) | null>(null);
+  const perform = useMemo<Perform>(() => {
+    const key = performKeyOn(keying);
+    return async (job, ctx) => {
+      if (!job.compact || job.kind !== 'write') return key(job, ctx);
+      const bridge = keying.compactBridge();
+      if (!bridge) return { type: 'unavailable' };
+      const allowed = await new Promise<boolean>((resolve) => {
+        const cancel = () => {
+          setAccept(null);
+          resolve(false);
+        };
+        if (ctx.signal.aborted) return cancel();
+        ctx.signal.addEventListener('abort', cancel, { once: true });
+        setAccept(() => () => {
+          ctx.signal.removeEventListener('abort', cancel);
+          setAccept(null);
+          resolve(true);
+        });
+      });
+      return allowed ? performCompact(bridge)(job, ctx) : { type: 'cancelled' };
+    };
+  }, [keying]);
   const handle = useTagJob({
     api: o.api.tagJobs,
     enabled: isStaffDeviceRole(o.session.scanner?.deviceRole) && keying.shell,
@@ -52,11 +75,12 @@ export function useDeviceKeyJob(o: {
     perform,
     ...(o.onClosed ? { onClosed: o.onClosed } : {}),
   });
-  const view = handle.state.job?.kind === 'key' ? keyView(handle.state) : null;
+  const view =
+    handle.state.job?.kind === 'key' || handle.state.job?.compact ? keyView(handle.state) : null;
   const shown = view !== null;
   return {
     keying: shown && view.tone !== 'done',
     handle,
-    card: shown ? <KeyOverlay state={handle.state} on={handle} /> : null,
+    card: shown ? <KeyOverlay state={handle.state} on={handle} accept={accept} /> : null,
   };
 }

@@ -9,6 +9,7 @@ import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/au
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerRefusal } from '../scan/scanner-credential-lost.ts';
 import { tagsEnabled } from './policy.ts';
+import { selectedImage } from './repo-record-write.ts';
 import {
   isLiveJob,
   type JobRow,
@@ -93,6 +94,7 @@ const initials = (name: string | null): string | null => {
 
 async function deviceView(ctx: ServiceContext, job: JobRow): Promise<ScanTagJob> {
   const facts = await jobFacts(ctx.env.DB, job);
+  const image = await selectedImage(ctx.env.DB, job, ctx.clock.now());
   return {
     id: job.id,
     kind: job.kind,
@@ -107,6 +109,7 @@ async function deviceView(ctx: ServiceContext, job: JobRow): Promise<ScanTagJob>
     requestedByName: job.createdByName || null,
     expiresAt: jobExpiresAt(job),
     takeOver: job.takeOver,
+    ...(image ? { compact: true as const } : {}),
   };
 }
 

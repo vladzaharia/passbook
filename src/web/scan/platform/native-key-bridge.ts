@@ -6,16 +6,25 @@ import {
 } from '../../../shared/contracts/reader-bridge.ts';
 import {
   TAG_PROGRAM_FEATURE,
+  TAG_WRITE_FEATURE,
+  TAG_WRITE_RECORD_FEATURE,
   TagProgramEventSchema,
 } from '../../../shared/contracts/tag-program-bridge.ts';
+import { TAG_READ_RECORD } from '../../../shared/contracts/tag-record-capture.ts';
 import { TAG_BLANK_LIFT_FEATURE } from '../tag-job/caps.ts';
+import type { CompactBridge } from '../tag-job/perform-compact.ts';
 import type { BridgeStep, KeyBridge } from '../tag-job/perform-key.ts';
 import { createReaderKeyBridge } from './native-key-bridge-reader.ts';
 import { asHold, refusedUnknown, relayStep } from './native-key-steps.ts';
 import { logNativeCode } from './native-shell-log.ts';
 
 /** Page features the shell needs before it will relay a keying session. */
-export const KEY_PAGE_FEATURES = [TAG_PROGRAM_FEATURE, TAG_HOLD_FEATURE] as const;
+export const KEY_PAGE_FEATURES = [
+  TAG_PROGRAM_FEATURE,
+  TAG_HOLD_FEATURE,
+  TAG_WRITE_FEATURE,
+  TAG_WRITE_RECORD_FEATURE,
+] as const;
 
 /** The sheet's own wait: a short backstop for a shell that cannot end a waiting session. */
 const OPEN_MS = 30_000;
@@ -102,7 +111,7 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
     deps.send({ op: 'tagSessionEnd', session: id });
   };
 
-  const makeBuiltin = (): KeyBridge => {
+  const makeBuiltin = (): KeyBridge & { compact: CompactBridge } => {
     const end = (session: string) => {
       if (ended.has(session)) return;
       ended.add(session);
@@ -137,6 +146,38 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
     };
     return {
       transport: 'builtin',
+      compact: {
+        open: (signal) => tap('Hold the blank Test tag to the device', signal),
+        async hold(session, hold, expiresAt) {
+          const raw = await ask(
+            { op: 'tagSessionHold', hold, expiresAt, intent: 'write' },
+            session,
+            OP_MS,
+          );
+          const parsed = TagProgramEventSchema.safeParse(raw);
+          return (
+            parsed.success &&
+            parsed.data.event === 'tagSessionHold' &&
+            parsed.data.intent === 'write' &&
+            parsed.data.session === session &&
+            parsed.data.lock === 'none'
+          );
+        },
+        relay: (session) => async (frames) => {
+          const raw = await ask({ op: 'tagCommand', frames }, session, OP_MS);
+          const parsed = TagProgramEventSchema.safeParse(raw);
+          if (
+            !parsed.success ||
+            parsed.data.event !== 'tagCommand' ||
+            parsed.data.session !== session ||
+            parsed.data.refused ||
+            parsed.data.responses.length !== frames.length
+          )
+            return null;
+          return parsed.data.responses;
+        },
+        end,
+      },
       async open({ signal }) {
         const r = await tap('Hold the blank tag to the device', signal);
         if (r.type !== 'tag') return r;
@@ -211,6 +252,14 @@ export function createNativeKeyBridge(deps: NativeKeyBridgeDeps) {
       if (!deps.transportReady(transport)) return null;
       if (transport === 'builtin') return has(TAG_HOLD_FEATURE) ? makeBuiltin() : null;
       return has(NFC_READERS_FEATURE) && has(READER_HOLD_FEATURE) ? usb.bridge() : null;
+    },
+    compactBridge(): CompactBridge | null {
+      if (
+        !deps.transportReady('builtin') ||
+        ![...KEY_PAGE_FEATURES, TAG_READ_RECORD].every((f) => features.includes(f))
+      )
+        return null;
+      return makeBuiltin().compact;
     },
     /** The app's `features` from `ready` or `capabilities`. */
     setFeatures(list: unknown) {

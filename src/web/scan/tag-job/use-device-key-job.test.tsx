@@ -46,16 +46,35 @@ const waitingBridge = (): KeyBridge =>
     end: vi.fn(),
   }) as unknown as KeyBridge;
 
-function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
+function setup(over: { shell?: boolean; role?: 'scan' | 'customer'; compact?: boolean } = {}) {
+  const compact = vi.fn(async () => ({ type: 'aborted' as const }));
   const api = {
-    currentTagJob: vi.fn(async () => ({ job: KEY_JOB })),
+    currentTagJob: vi.fn(async () => ({
+      job: over.compact
+        ? {
+            ...KEY_JOB,
+            kind: 'write',
+            compact: true,
+            passTitle: 'Public skating',
+            targetCount: 1,
+            doneCount: 0,
+          }
+        : KEY_JOB,
+    })),
     shownTagJob: vi.fn(async () => undefined),
     abortItem: vi.fn(),
     cancelTagJob: vi.fn(async () => undefined),
     putTagDeviceCaps: vi.fn(async () => undefined),
   };
   const bridge = vi.fn((t: string) => (t === 'builtin' ? waitingBridge() : null));
-  const runtime = { keying: { shell: over.shell ?? true, bridge, view: bridgeView } } as never;
+  const runtime = {
+    keying: {
+      shell: over.shell ?? true,
+      bridge,
+      compactBridge: () => ({ open: compact }),
+      view: bridgeView,
+    },
+  } as never;
   const base = sessionFixture();
   const session: ScanSession = {
     ...base,
@@ -79,6 +98,7 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
             ...{ session, logoUrl: null, menu: null, s: initialState(Date.now()), auto: true },
             direction: null,
             keying: job.keying,
+            compact: job.handle.state.job?.compact === true,
             chips: null,
             onTitle: () => undefined,
           })}
@@ -88,7 +108,7 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
       </ScanStoreContext.Provider>
     );
   }
-  return { api, bridge, ...render(<Host />) };
+  return { api, bridge, compact, ...render(<Host />) };
 }
 const tick = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 
@@ -107,6 +127,19 @@ describe('the device key job, mounted', () => {
     expect(t.api.cancelTagJob).toHaveBeenCalled();
     expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
     expect(screen.getByTestId('scan-capsule').textContent).not.toContain('Keying tags');
+  });
+
+  it('waits for an explicit Test write before opening the reader', async () => {
+    const t = setup({ compact: true });
+    await tick();
+    act(() => s.onOpen?.());
+    await tick();
+    expect(t.compact).not.toHaveBeenCalled();
+    expect(screen.getByTestId('scan-capsule').textContent).toContain('Writing Test tag');
+    fireEvent.click(screen.getByRole('button', { name: 'Write Test tag' }));
+    await tick();
+    expect(t.compact).toHaveBeenCalledOnce();
+    expect(t.api.cancelTagJob).toHaveBeenCalled();
   });
 
   it('stays off outside a native shell and on a screen', async () => {

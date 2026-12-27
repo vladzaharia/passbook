@@ -46,6 +46,8 @@ export const candidates = (
        SELECT i.id AS record_id,i.handle,i.assignment_generation AS generation,
          min(i.expires_at,coalesce(a.ends_at,i.expires_at)) AS expires_at,b.pass_id,b.subject_id
        FROM tag_record_issues i
+       JOIN tag_record_activations x ON x.issue_id=i.id AND x.org_id=i.org_id AND x.mode=i.mode
+         AND x.job_id=i.job_id AND x.ended_at IS NULL AND x.activated_at<=?
        JOIN credential_bindings b ON b.id=i.binding_id AND b.org_id=i.org_id AND b.mode=i.mode
          AND b.assignment_id=i.assignment_id AND b.credential_id=i.credential_id
          AND b.assignment_generation=i.assignment_generation AND b.state='active'
@@ -84,6 +86,7 @@ export const candidates = (
          AND g.state IN ('in','used') AND g.scope IN (SELECT value FROM json_each(?)))
      ORDER BY record_id,primary_pass DESC,p.id LIMIT ?`,
     [
+      now,
       now,
       now,
       actor.orgId,

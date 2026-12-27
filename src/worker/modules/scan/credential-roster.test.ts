@@ -4,10 +4,11 @@ import { run } from '../../platform/db.ts';
 import { keysetFixture } from '../nfc/keysets-test-fixtures.ts';
 import { catalogFixture } from '../nfc/record-catalog-test-fixtures.ts';
 import { readyIssue } from '../nfc/record-issue-test-fixtures.ts';
-import { issueRecord } from '../nfc/record-issuer.ts';
+import { compactJob } from '../nfc/record-write-test-fixtures.ts';
 import { scannerActor } from './actor.ts';
 import { credentialDownload, projectSubjects } from './credential-roster.ts';
 import { getScanner } from './repo-device.ts';
+import { issued } from './repo-tag-import.ts';
 import { scopeKeyOf } from './roster.ts';
 import { setScanEpochs } from './scan-epochs.ts';
 import { provisionTagSeal } from './tag-import-seal.ts';
@@ -21,9 +22,9 @@ async function fixture() {
   const { issuer, signed } = catalogFixture(f);
   const i = await issuer(true);
   const data = await readyIssue(f, i, signed);
-  const { ctx, admin, req, custody, pass } = data;
+  const { ctx, admin, req, pass } = data;
   const now = ctx.clock.now();
-  const record = await issueRecord(ctx, admin, req, custody);
+  const { record, start } = await compactJob(f, data);
   const reader = await getScanner(ctx.env.DB, req.scope.audience);
   if (!reader) throw new Error('Missing device');
   const actor = scannerActor(ctx, reader, 'test', 'cookie', {
@@ -51,6 +52,10 @@ async function fixture() {
     floor: now,
     watermark: 1,
   };
+  expect((await refresh())?.roster.manifest.count).toBe(0);
+  const held = await start();
+  expect((await refresh())?.roster.manifest.count).toBe(0);
+  await held.finish();
   return { ...data, actor, now, record, refresh, position };
 }
 
@@ -65,6 +70,19 @@ describe('scoped roster', () => {
     const active = await verify(roster);
     expect(active?.subjects.size).toBe(1);
     expect(roster.pages[0]?.subjects[0]?.r).toBe(a.record.id);
+    const current = (at: number) =>
+      issued(a.ctx.env.DB, a.actor, a.record.id, roster.manifest.policyDigest, a.now, at);
+    expect(await current(a.now)).toMatchObject({
+      binding_id: a.req.bindingId,
+      template_id: a.pass.templateId,
+    });
+    expect(await current(a.now - 1)).toBeNull();
+    await run(a.ctx.env.DB, 'UPDATE tag_record_activations SET ended_at=? WHERE issue_id=?', [
+      a.now,
+      a.record.id,
+    ]);
+    expect(await current(a.now)).toBeNull();
+    expect((await a.refresh())?.roster.manifest.count).toBe(0);
     for (const secret of [a.req.uid, a.pass.id, a.req.bindingId, a.admin.userId, 'signerRef'])
       expect(JSON.stringify(result)).not.toContain(secret);
     expect(await verify({ ...roster, pages: [] })).toBeNull();

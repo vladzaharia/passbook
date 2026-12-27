@@ -8,6 +8,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { completeRecordWrite } from './record-write.ts';
 import { uncommissioned } from './repo-record-reservations.ts';
 import { jobRow } from './repo-tag-jobs.ts';
 import { addJobItemDone } from './repo-tag-jobs-write.ts';
@@ -191,6 +192,8 @@ export async function completeWrite(
   req: TagWriteComplete,
 ): Promise<TagWriteDone> {
   const row = await ownWrite(ctx, a, id);
+  const record = await completeRecordWrite(ctx, a, row, req);
+  if (record) return record;
   if (row.state === 'completed') return doneOf(ctx, row, row.refusal);
   if (row.state !== 'started') throw writeGone();
   if (row.expiresAt <= ctx.clock.now()) {

@@ -10,6 +10,8 @@ import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { genuineUid, startProgram } from './program.ts';
+import { startRecordWrite } from './record-write.ts';
+import { byStep } from './repo-record-reservations.ts';
 import { tagRefOfTag } from './repo-tag-jobs.ts';
 import { recogniseTag } from './systems/registry.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
@@ -44,6 +46,7 @@ export function startJobTag(
     if (req.read.incomplete || req.read.uidRandom || req.read.record?.state === 'malformed')
       throw wrongKind('Present a complete tag read.');
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
+    if (req.compact && job.kind !== 'write') throw wrongKind('Use a Test carrier job.');
     if (job.kind === 'spares') {
       if (recogniseTag(req.read, ctx.env)?.system === 'sun')
         throw wrongKind('This job takes blank tags, not a TrueTag.');
@@ -63,6 +66,9 @@ export function startJobTag(
     if (job.kind !== 'write') throw wrongKind('This job does not take tags here yet.');
     if (!job.passId || !job.binding) throw wrongKind('This job has no pass to write.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true });
+    if (req.compact) return startRecordWrite(ctx, a, job, req);
+    if (job.mode === 'test' && (await byStep(ctx.env.DB, job.orgId, job.id, 1)))
+      throw wrongKind('Confirm the Test carrier write.');
     // A Secure tag read in a write job is a prepared spare (D10): bind it, no keying.
     if (recogniseTag(req.read, ctx.env)?.system === 'sun')
       return linkJobTag(

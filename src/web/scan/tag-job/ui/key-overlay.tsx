@@ -33,11 +33,13 @@ export function KeyOverlay({
   state,
   on,
   readBack,
+  accept,
 }: {
   state: RunnerState;
   on: KeyOverlayHandlers;
   /** Set once the script is done and the fresh read is next. */
   readBack?: ReadBackStep;
+  accept?: (() => void) | null;
 }) {
   const view = keyView(state, readBack);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,11 @@ export function KeyOverlay({
       </div>
       {view.actions.length ? (
         <div className="scan-sheet-actions scan-dock-row" ref={actionsRef}>
+          {accept && state.job?.compact && state.phase === 'waitingTag' ? (
+            <ActionButton variant="filled" onClick={accept}>
+              Write Test tag
+            </ActionButton>
+          ) : null}
           {view.actions.map((a, i) => (
             <ActionButton
               key={a}

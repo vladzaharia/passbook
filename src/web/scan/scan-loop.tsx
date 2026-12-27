@@ -197,6 +197,7 @@ export function ScanLoop({
         ...{ session, logoUrl, menu, s, auto },
         direction: handheld ? access.direction : null,
         keying: keyJob.keying,
+        compact: keyJob.handle.state.job?.compact === true,
         chips: (
           <>
             {testChip}

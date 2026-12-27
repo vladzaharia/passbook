@@ -237,6 +237,7 @@ export function connectNativeReader(
     readers,
     /** The app's `features` from its last `ready` or `capabilities`. */
     features: (): readonly string[] => appFeatures,
+    compactBridge: () => keys?.compactBridge() ?? null,
     keyBridge: (transport: 'builtin' | 'usb') => keys?.bridge(transport) ?? null,
     /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
     rehello: page.rehello,

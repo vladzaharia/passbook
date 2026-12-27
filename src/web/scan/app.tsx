@@ -36,6 +36,7 @@ export interface ScanAppViewProps {
     name: string;
     staff?: string | null;
     state: CapsuleState;
+    compact?: boolean;
     mode?: string;
     /** Look up is on. */
     look?: boolean;
@@ -199,6 +200,7 @@ export function ScanAppView({
             orgName={capsule.orgName ?? ''}
             staff={capsule.staff ?? null}
             state={capsule.state}
+            compact={capsule.compact ?? false}
             {...(capsule.mode ? { mode: capsule.mode } : {})}
             look={capsule.look ?? false}
             {...(capsule.direction ? { direction: capsule.direction } : {})}

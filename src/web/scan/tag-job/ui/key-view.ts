@@ -86,6 +86,23 @@ export const needsLift = (r: ReadBackStep): boolean => r.transport === 'usb' || 
  * `readBack` is set while the script is done and the fresh read is next (the page knows; the runner does not).
  */
 export function keyView(s: RunnerState, readBack?: ReadBackStep): KeyView | null {
+  if (s.job?.compact) {
+    switch (s.phase) {
+      case 'waitingTag':
+        return {
+          tone: 'working',
+          label: s.job.passTitle ?? 'Test tag',
+          meta: null,
+          actions: ['cancel'],
+        };
+      case 'holding':
+        return { tone: 'hold', label: 'Hold until verified', meta: null, actions: [] };
+      case 'done':
+        return { tone: 'done', label: 'Test tag verified', meta: null, actions: ['done'] };
+      case 'failed':
+        return { tone: 'failed', label: 'Set this tag aside', meta: null, actions: ['cancel'] };
+    }
+  }
   const m = s.job?.targetCount ?? 1;
   const progress = keyProgressLabel(next(s), m);
   switch (s.phase) {

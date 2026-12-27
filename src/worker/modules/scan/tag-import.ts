@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/contracts/scan-batch-item.ts';
 import type { ScanBatchRequestSchema } from '../../../shared/contracts/scan-session.ts';
 import { tagEntryHash } from '../../../shared/credential-tag-seal.ts';
+import { scanOf } from '../../../shared/scan-defaults.ts';
 import { CLIENT_TS_MAX_AGE_MS, offlineModeOf } from '../../../shared/scan-offline.ts';
 import {
   ALG_P256,
@@ -20,7 +21,10 @@ import { fromBase64Url, sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { approvedPolicy } from '../nfc/record-catalog.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
+import { refHash, refOfLink } from '../nfc/tag-write-ref.ts';
+import { isNotFound, resolveTemplate } from '../passes/builder.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { matchesEvent } from './admits.ts';
 import { offlineVerdict } from './offline-policy.ts';
 import { bare, unknownOutcome } from './outcome.ts';
 import * as repo from './repo-tag-import.ts';
@@ -56,10 +60,17 @@ async function verified(
   const now = ctx.clock.now();
   if (
     scope.profile !== 'basic' ||
+    scope.audience !== (scopeSessionId(actor) ?? actor.actor.id) ||
+    actor.mode !== 'test' ||
+    actor.principal !== 'scanner' ||
+    evidence.decidedLevel !== 'basic' ||
     evidence.decision !== 'listed' ||
     !recordId ||
     !entryHash ||
     read.record?.state !== 'present' ||
+    read.tech !== 'a' ||
+    read.type !== 'type2' ||
+    read.ndef?.type !== 'U' ||
     read.record.location !== 'type2' ||
     !read.uid ||
     read.incomplete ||
@@ -74,9 +85,11 @@ async function verified(
     actor.scanner?.deviceRole !== 'scan'
   )
     return false;
+  const verdict = await offlineVerdict(ctx, actor);
   if (
     (await rosterSig(ctx, actor, roster.asOf, roster.validUntil)) !== roster.sig ||
-    !(await offlineVerdict(ctx, actor)).ok
+    !verdict.ok ||
+    !('daily' in verdict)
   )
     return false;
   const { head, snapshot } = await approvedPolicy(ctx, scope);
@@ -86,8 +99,33 @@ async function verified(
     snapshot.denials.some((d) => d.subjectDigest === recordId)
   )
     return false;
-  const issue = await repo.issued(ctx.env.DB, actor, recordId, head.digest, now);
-  if (!issue || !actor.templateIds.includes(issue.template_id)) return false;
+  const issue = await repo.issued(ctx.env.DB, actor, recordId, head.digest, now, clientTs);
+  if (
+    !issue ||
+    !actor.templateIds.includes(issue.template_id) ||
+    !verdict.daily.has(issue.template_id)
+  )
+    return false;
+  if (
+    !matchesEvent(actor, {
+      templateId: issue.template_id,
+      personalization: JSON.parse(issue.personalization),
+    })
+  )
+    return false;
+  const access = await resolveTemplate(ctx, actor.orgId, issue.template_id, issue.template_version);
+  const scan = scanOf(access.manifest);
+  if (
+    scan.access ||
+    scan.actions.length !== 1 ||
+    scan.actions[0]?.kind !== 'check_in' ||
+    scan.actions[0].repeat !== 'daily' ||
+    (actor.settings.defaultActionId && actor.settings.defaultActionId !== scan.actions[0].id)
+  )
+    return false;
+  const link = refOfLink(read.ndef.value);
+  if (!link || (await refHash(ctx.env, actor.orgId, actor.mode, link)) !== issue.ref_hash)
+    return false;
   const uid = canonicalRecordUid(read.uid);
   if ((await tagRef(ctx.env, actor.orgId, actor.mode, uid)).ref !== issue.tag_ref) return false;
   const bytes = recordFromBase64Url(read.record.bytes);
@@ -102,10 +140,7 @@ async function verified(
     keys: (kid) => {
       const key = snapshot.keys.find(
         (k) =>
-          k.kid === kid &&
-          k.purpose === 'record' &&
-          k.validFrom <= clientTs &&
-          k.validUntil > clientTs,
+          k.kid === kid && k.purpose === 'record' && k.validFrom <= clientTs && k.validUntil > now,
       );
       return key ? { alg: ALG_P256, key: fromBase64Url(key.publicKey) } : null;
     },
@@ -116,12 +151,14 @@ async function verified(
           c.catalog.products.some(
             (p) =>
               p.product === product &&
+              p.resource === issue.template_id &&
+              p.action === 'check-in' &&
               p.rosterRequired &&
               p.minimumProof === 'record' &&
               p.risk === 'repeatable' &&
               p.purpose === 'admission' &&
               p.validFrom <= clientTs &&
-              p.validUntil > clientTs,
+              p.validUntil > now,
           ),
       ),
   });
@@ -129,6 +166,7 @@ async function verified(
   for (const unit of checked.record.entries) {
     if (
       entryActiveAt(checked.record.issued, unit, clientTs) &&
+      entryActiveAt(checked.record.issued, unit, now) &&
       (await tagEntryHash(recordId, unit.catalog, unit.product, unit.unit)) === entryHash
     )
       return true;
@@ -146,7 +184,8 @@ async function disposition(
   try {
     return (await verified(ctx, actor, evidence, roster)) ? 'verified' : 'rejected';
   } catch (error) {
-    if (error instanceof ConflictError || error instanceof ForbiddenError) return 'rejected';
+    if (error instanceof ConflictError || error instanceof ForbiddenError || isNotFound(error))
+      return 'rejected';
     throw error;
   }
 }

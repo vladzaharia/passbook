@@ -50,7 +50,7 @@ export function failure(
     phase: 'failed',
     code,
     reason: result.type === 'tagLost' ? 'moved' : 'failed',
-    canRetry: !threw && !isNoRetry(code) && count < TAG_JOB_STARTS_PER_TAG,
+    canRetry: !job.compact && !threw && !isNoRetry(code) && count < TAG_JOB_STARTS_PER_TAG,
     canNext:
       (job.kind === 'spares' || (job.kind === 'key' && job.binding === null)) &&
       isLive(job) &&
