@@ -48,6 +48,8 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.check_in',
       'org_mode.scan.presentation_cancel',
     ],
+    profile_first_uses: [],
+    profile_deliveries: ['org_mode.job.profile.first_use'],
     shared_sun_media: ['platform.carrier.stock', 'platform.carrier.loss'],
     shared_sun_assignments: ['platform.carrier.assign'],
     shared_sun_components: ['platform.carrier.link'],

@@ -152,7 +152,7 @@ export async function decideProfileRequest(
         }))
       : [];
   try {
-    return await writeDecision(
+    const written = await writeDecision(
       ctx,
       session,
       row,
@@ -161,6 +161,16 @@ export async function decideProfileRequest(
       prior,
       n.outputs.checks,
     );
+    if (
+      input.operation === 'accept' &&
+      n.policy.purpose === 'visit_receipt' &&
+      row.askAt === 'first_scan' &&
+      !row.required
+    )
+      ctx.waitUntil(
+        ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: row.orgId, passId: row.passId }),
+      );
+    return written;
   } catch (error) {
     if (!(error instanceof ConflictError)) throw error;
     const current = await decisionRequest(ctx.env.DB, session, ctx.clock.now(), requestId, true);

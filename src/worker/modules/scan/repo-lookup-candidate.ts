@@ -32,6 +32,7 @@ export type Raw = PassDbRow &
     identity_revision: number | null;
     transfer_pending: number;
     profile_required?: number;
+    profile_first_use?: number;
     credential_keyset_commitment: string | null;
     lookup_hash: string | null;
     connection_generation: number | null;
@@ -110,6 +111,7 @@ export function toCandidate(r: Raw): Candidate | null {
     identityTeamIdentifier: r.identity_team_identifier,
     identityRevision: r.identity_revision,
     profileRequired: r.profile_required === 1,
+    profileFirstUse: r.profile_first_use === 1,
     transferPending: r.transfer_pending !== 0,
     credentialKeysetCommitment: r.credential_keyset_commitment,
     credentialTombstoneRefs: NO_CREDENTIAL_REFS,

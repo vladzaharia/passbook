@@ -49,7 +49,7 @@ export async function fixture(
   await run(
     db,
     `INSERT INTO pass_profile_policies(id,org_id,mode,pass_id,release_id,policy_id,policy_version,
-    family_id,action,required,ask_at,terms_json,created_at) VALUES (?,?,'test',?,?,?,1,?,'check_in',?,'when_added',?,?)`,
+    family_id,action,required,ask_at,terms_json,created_at) VALUES (?,?,'test',?,?,?,1,?,'check_in',?,?,?,?)`,
     [
       ctx.ids.id(),
       pass.orgId,
@@ -58,6 +58,7 @@ export async function fixture(
       policy.policyId,
       policy.familyId,
       required,
+      policy.purpose === 'visit_receipt' ? 'first_scan' : 'when_added',
       terms,
       ctx.clock.now(),
     ],

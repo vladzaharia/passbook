@@ -285,6 +285,14 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
         })
       : null,
   });
+  if (
+    found.liveCandidate?.profileFirstUse &&
+    occupancy?.direction !== 'out' &&
+    actor.mode === 'test'
+  )
+    ctx.waitUntil(
+      ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: actor.orgId, passId: found.pass.id }),
+    );
   deferTermStart({
     ctx,
     actor,

@@ -1,0 +1,153 @@
+import { jobGrant } from '../../platform/authority.ts';
+import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { all } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { DecisionRequest } from './repo-decision-read.ts';
+
+export interface Receipt extends DecisionRequest {
+  scanId: string;
+  decisionId: string;
+  checkRevision: number;
+  fieldVersion: string;
+  approvedAt: number;
+  noticeDigest: string;
+  committedAt: number;
+}
+
+const current = `FROM profile_first_uses mark
+  JOIN scans scan ON scan.id=mark.scan_id AND scan.org_id=mark.org_id AND scan.mode=mark.mode
+    AND scan.pass_id=mark.pass_id AND scan.state='done' AND scan.outcome='ok' AND scan.undone_by IS NULL
+    AND scan.action_kind=mark.action AND scan.direction IS NOT 'out'
+  JOIN passes p ON p.id=mark.pass_id AND p.org_id=mark.org_id AND p.mode=mark.mode
+    AND p.owner_generation=mark.owner_generation AND p.credential_generation=mark.credential_generation
+    AND p.lifecycle_generation=mark.lifecycle_generation AND p.status='active'
+    AND p.removed_at IS NULL AND p.deleted_at IS NULL AND p.test_data_quarantined=0
+  JOIN profile_relationships r ON r.id=mark.relationship_id AND r.pass_id=p.id AND r.subject_id=mark.subject_id
+    AND r.relationship_generation=mark.relationship_generation AND r.owner_generation=p.owner_generation AND r.ended_at IS NULL
+  JOIN subject_links link ON link.id=r.subject_link_id AND link.subject_id=r.subject_id AND link.ended_at IS NULL
+  JOIN credential_subjects subject ON subject.id=link.subject_id AND subject.status='active'
+  JOIN test_people person ON person.id=link.test_person_id AND person.status='active'
+    AND person.recovery_epoch=mark.recovery_epoch AND person.profile_revision=mark.profile_revision
+  JOIN users u ON u.id=person.user_id AND u.status='active' AND u.access_revision=mark.user_access_revision
+  JOIN profile_requests req ON req.id=mark.request_id AND req.pass_id=p.id AND req.state='approved'
+  JOIN pass_profile_policy_epochs epoch ON epoch.pass_id=p.id AND epoch.epoch=mark.policy_epoch
+  JOIN pass_profile_policies pin ON pin.id=req.pass_policy_id AND pin.pass_id=p.id AND pin.required=0
+    AND pin.ask_at='first_scan' AND pin.family_id=mark.family_id AND pin.action=mark.action
+    AND json_extract(pin.terms_json,'$.recipientId')=mark.recipient_id
+  JOIN profile_sharing_policies policy ON policy.policy_id=pin.policy_id AND policy.version=pin.policy_version
+    AND policy.org_id=pin.org_id AND policy.mode=pin.mode AND policy.terms_json=pin.terms_json AND policy.retired_at IS NULL
+  JOIN profile_checks family ON family.subject_id=r.subject_id AND family.family_id=mark.family_id
+    AND family.recipient_id=mark.recipient_id AND family.action=mark.action AND family.suppressed=0
+  JOIN profile_decisions d ON d.request_id=req.id AND d.actor_user_id=u.id AND d.operation='accept'
+    AND d.request_revision=req.revision AND d.check_revision=family.revision AND (mark.decision_id IS NULL OR mark.decision_id=d.id)
+  JOIN profile_grant_fields field ON field.decision_id=d.id AND field.request_id=req.id AND field.output='email'
+    AND field.assurance='endpoint'
+  WHERE mark.org_id=? AND mark.mode='test' AND mark.pass_id=? AND mark.cancelled_at IS NULL
+    AND d.created_at+1000*json_extract(pin.terms_json,'$.durationSeconds')>?
+    AND NOT EXISTS(SELECT 1 FROM profile_deliveries outbox WHERE outbox.request_id=req.id)
+    AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers x WHERE x.pass_id=p.id AND x.state='pending')
+    AND EXISTS(SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id AND identity.provider='pocketid')
+    AND NOT EXISTS(SELECT 1 FROM scan_quarantine_exclusions quarantined WHERE quarantined.scan_id=scan.id)`;
+
+export function receipts(ctx: ServiceContext, orgId: string, passId: string) {
+  return all<Receipt>(
+    ctx.env.DB,
+    `SELECT req.id,req.pass_id AS passId,req.org_id AS orgId,req.mode,
+    pin.id AS passPolicyId,pin.terms_json AS termsJson,pin.ask_at AS askAt,pin.required,
+    req.state,req.revision,r.id AS relationshipId,r.relationship_generation AS relationshipGeneration,
+    p.owner_generation AS ownerGeneration,r.subject_id AS subjectId,link.id AS linkId,person.id AS profileId,
+    epoch.epoch AS policyEpoch,scan.id AS scanId,d.id AS decisionId,d.notice_digest AS noticeDigest,
+    family.revision AS checkRevision,field.field_version AS fieldVersion,d.created_at AS approvedAt,
+    mark.committed_at AS committedAt ${current} LIMIT 16`,
+    [orgId, passId, ctx.clock.now()],
+  );
+}
+
+const checked = current
+  .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
+  .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
+  .replace("mark.org_id=? AND mark.mode='test'", 'mark.org_id={org} AND mark.mode={mode}');
+
+/** Test capture has no external side effect. The same guarded batch owns the receipt and its outcome. */
+export async function captureReceipt(ctx: ServiceContext, row: Receipt) {
+  const now = ctx.clock.now();
+  const id = ctx.ids.id();
+  const g = jobGrant(ctx, {
+    job: 'profile.first_use',
+    purpose: 'org_mode.job.profile.first_use',
+    orgId: row.orgId,
+    mode: 'test',
+    tables: ['profile_deliveries'],
+    target: row.passId,
+    checks: [
+      tenantCheck(
+        'lineage',
+        `EXISTS(SELECT 1 ${checked} AND req.id=? AND req.revision=? AND scan.id=?
+      AND d.id=? AND d.notice_digest=? AND family.revision=? AND field.field_version=? AND pin.terms_json=?)`,
+        [
+          row.passId,
+          now,
+          row.id,
+          row.revision,
+          row.scanId,
+          row.decisionId,
+          row.noticeDigest,
+          row.checkRevision,
+          row.fieldVersion,
+          row.termsJson,
+        ],
+      ),
+    ],
+  });
+  g.insertSelect(
+    'profile_deliveries',
+    [
+      'id',
+      'pass_id',
+      'request_id',
+      'scan_id',
+      'decision_id',
+      'decision_revision',
+      'check_revision',
+      'field_version',
+      'status',
+      'created_at',
+      'finished_at',
+    ],
+    [
+      id,
+      row.passId,
+      row.id,
+      row.scanId,
+      row.decisionId,
+      row.revision,
+      row.checkRevision,
+      row.fieldVersion,
+      'captured',
+      now,
+      now,
+    ],
+  );
+  g.assert('lineage', [
+    exists('profile_deliveries', {
+      id,
+      request_id: row.id,
+      scan_id: row.scanId,
+      status: 'captured',
+    }),
+  ]);
+  await g.commit();
+}
+
+export function readyReceipts(ctx: ServiceContext) {
+  return all<{ orgId: string; passId: string }>(
+    ctx.env.DB,
+    `SELECT DISTINCT mark.org_id AS orgId,mark.pass_id AS passId
+    FROM profile_first_uses mark JOIN profile_requests req ON req.id=mark.request_id AND req.state='approved'
+    JOIN pass_profile_policies pin ON pin.id=req.pass_policy_id AND json_extract(pin.terms_json,'$.purpose')='visit_receipt'
+    WHERE mark.cancelled_at IS NULL AND mark.committed_at>?
+      AND NOT EXISTS(SELECT 1 FROM profile_deliveries sent WHERE sent.request_id=mark.request_id)
+    ORDER BY mark.committed_at DESC LIMIT 20`,
+    [ctx.clock.now() - 86400000],
+  );
+}

@@ -594,6 +594,8 @@ describe('the corpus: every table with a template column is covered', () => {
     shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
     carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
     credential_bindings: 'only an authorized assignment may bind a credential',
+    profile_first_uses: 'first committed qualifying action only',
+    profile_deliveries: 'deduplicated private visit receipt capture',
     profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',
     scan_presentations: 'only a paired scanner may reserve a protected presentation',
     profile_review_attempts: 'only a paired scanner may prepare a private profile check',
