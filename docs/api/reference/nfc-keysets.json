@@ -209,5 +209,165 @@
         }
       ]
     }
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrust": {
+    "request": {
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "audience": "main-entrance",
+        "profile": "basic",
+        "epoch": 1
+      },
+      "keys": [
+        {
+          "purpose": "record",
+          "kid": 0,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000,
+          "signerRef": "test-record-1"
+        },
+        {
+          "purpose": "catalog",
+          "kid": 1,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000,
+          "signerRef": "test-catalog-1"
+        },
+        {
+          "purpose": "snapshot",
+          "kid": 2,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000,
+          "signerRef": "test-snapshot-1"
+        }
+      ]
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000041",
+      "digest": "132b5ec39829697b7677dda8d5761e750fdfa4cf198192d444b9188f334e6aa4",
+      "state": "approved"
+    }
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdApprove": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "digest": "c5838794100c9064755a6e10e7325e0368edc90fed2e39c0376900784517d7f2"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000041",
+      "digest": "c5838794100c9064755a6e10e7325e0368edc90fed2e39c0376900784517d7f2",
+      "state": "approved"
+    }
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdCompromise": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "digest": "2ee6d0526ade690242c5491ab70cdefe6a36099a99824fc96899cc862d8d58bc"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000041",
+      "digest": "2ee6d0526ade690242c5491ab70cdefe6a36099a99824fc96899cc862d8d58bc",
+      "state": "approved"
+    }
+  },
+  "nfc-keysets.postNfcRecordCatalogs": {
+    "request": {
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "audience": "main-entrance",
+        "profile": "basic",
+        "epoch": 1
+      },
+      "issuedAt": 1795996800000,
+      "expiresAt": 1796083200000,
+      "trustDigest": "db3d0dca9f219d775c7f8c5282e0684104dc1abc17ef4debe6b3825b739b00ef",
+      "dictionaryDigest": "9b2925c4ecbd6cb8b86c18bea6bc1ba250b02bf5dfa4a007b61966e82500e6b8",
+      "subjectsDigest": "6808a251456085901910cefe697fc32fe065a29dba3de450c0ea3abe00435225",
+      "denialWatermark": 2,
+      "denials": [],
+      "keys": [
+        {
+          "purpose": "record",
+          "kid": 0,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000
+        },
+        {
+          "purpose": "catalog",
+          "kid": 1,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000
+        },
+        {
+          "purpose": "snapshot",
+          "kid": 2,
+          "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "validFrom": 1795996800000,
+          "validUntil": 1796083200000,
+          "retireAfter": 1796169600000
+        }
+      ],
+      "catalogs": [
+        {
+          "catalog": {
+            "scope": {
+              "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+              "mode": "test",
+              "audience": "main-entrance",
+              "profile": "basic",
+              "epoch": 1
+            },
+            "version": 1,
+            "validFrom": 1795996800000,
+            "validUntil": 1796083200000,
+            "products": [
+              {
+                "product": 1,
+                "resource": "public-skating",
+                "purpose": "eligibility",
+                "action": "check_in",
+                "rosterRequired": true,
+                "risk": "staffed",
+                "minimumProof": "record",
+                "validFrom": 1795996800000,
+                "validUntil": 1796083200000
+              }
+            ]
+          },
+          "kid": 1,
+          "signature": "0cb54539df9c005e364c1088603f1ff661a22a2b7ab66523419a9a18d2804aa4466cea2fe82afedd9e1d233731c03d64a6efd49342ae96af3fce4655b2fe00d1"
+        }
+      ],
+      "kid": 2,
+      "signature": "f479238ba14b9e9811147422260d56b64d80522654cdfb8ea52ccb703ac81617a09f594ca5b65f87d50c5348207a39758e6434a66c963271a0eb35085190d32d"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000041",
+      "digest": "a18a476405d5b0f181a7866d64de9df8981ae490d367995910c46c4896b809db",
+      "state": "approved"
+    }
+  },
+  "nfc-keysets.postNfcRecordCatalogsByIdApprove": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "digest": "c0ec258e1a0f682926eb05459f431bd38932eeee18a42aa77bbad59ac09bac78"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000041",
+      "digest": "c0ec258e1a0f682926eb05459f431bd38932eeee18a42aa77bbad59ac09bac78",
+      "state": "approved"
+    }
   }
 }

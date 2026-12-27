@@ -990,6 +990,8 @@ __all__ = [
     "NfcTagProgramsCompleteParamsBind",
     "NfcTagProgramsCompleteParamsReadback",
     "NfcTagProgramsCompleteParamsReadbackNdef",
+    "NfcTagProgramsCompleteParamsReadbackRecord1",
+    "NfcTagProgramsCompleteParamsReadbackRecord2",
     "NfcTagProgramsCompleteParamsScope",
     "NfcTagProgramsCompleteResponse",
     "NfcTagProgramsCompleteResponse1",
@@ -3021,6 +3023,7 @@ __all__ = [
     "ScanAgreementsUpdateVersionResult",
     "ScanBatchResult",
     "ScanBatchResultItemsItem",
+    "ScanBatchResultItemsItemTag",
     "ScanBranding",
     "ScanCard",
     "ScanCardAction",
@@ -4056,6 +4059,8 @@ __all__ = [
     "TerminalActParamsInput3",
     "TerminalActParamsInput3Tag",
     "TerminalActParamsInput3TagNdef",
+    "TerminalActParamsInput3TagRecord1",
+    "TerminalActParamsInput3TagRecord2",
     "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
@@ -4066,6 +4071,8 @@ __all__ = [
     "TerminalIdentifyParamsInput3",
     "TerminalIdentifyParamsInput3Tag",
     "TerminalIdentifyParamsInput3TagNdef",
+    "TerminalIdentifyParamsInput3TagRecord1",
+    "TerminalIdentifyParamsInput3TagRecord2",
     "TerminalIdentifyParamsScope",
     "TerminalIdentifyResponse",
     "TerminalIdentifyResponseRecord",
@@ -4084,6 +4091,8 @@ __all__ = [
     "TerminalResolveParamsInput3",
     "TerminalResolveParamsInput3Tag",
     "TerminalResolveParamsInput3TagNdef",
+    "TerminalResolveParamsInput3TagRecord1",
+    "TerminalResolveParamsInput3TagRecord2",
     "TerminalResolveParamsScope",
     "TerminalResolveResult",
     "TerminalScansUndoBody",
@@ -4098,6 +4107,8 @@ __all__ = [
     "TerminalSignOutEverywhereParams",
     "TerminalSignOutEverywhereParamsRead",
     "TerminalSignOutEverywhereParamsReadNdef",
+    "TerminalSignOutEverywhereParamsReadRecord1",
+    "TerminalSignOutEverywhereParamsReadRecord2",
     "TerminalSignOutEverywhereResponse",
     "TerminalSignOutEverywhereResult",
     "TestEmailsListResult",
@@ -10287,12 +10298,21 @@ class NfcTagProgramsCompleteParamsReadback(_Model):
     locked: bool | None = None
     ndef: NfcTagProgramsCompleteParamsReadbackNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: NfcTagProgramsCompleteParamsReadbackRecord1 | NfcTagProgramsCompleteParamsReadbackRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class NfcTagProgramsCompleteParamsReadbackNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class NfcTagProgramsCompleteParamsReadbackRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class NfcTagProgramsCompleteParamsReadbackRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class NfcTagProgramsCompleteParamsScope(_Model):
     setupId: str | None = None
@@ -23028,6 +23048,13 @@ class ScanBatchResultItemsItem(_Model):
     outcome: ScanOutcome
     conflict: bool | None = None
     unreadable: bool | None = None
+    tag: ScanBatchResultItemsItemTag | None = None
+
+class ScanBatchResultItemsItemTag(_Model):
+    disposition: _Literal["verified", "rejected", "gap", "disputed"] | str
+    decidedLevel: _Literal["basic"] | str
+    sunCheck: _Literal["missing", "bad", None] | str
+    sequence: int | None
 
 class ScanBranding(_Model):
     accent: str | None
@@ -23502,7 +23529,7 @@ class ScanRosterEntriesItem(_Model):
 class ScanRosterKeysItem(_Model):
     kid: int
     use: _Literal["sign", "seal"] | str
-    alg: int
+    alg: _Literal[1]
     x: str
 
 class ScanRosterSubjectsItem(_Model):
@@ -29609,6 +29636,7 @@ class TerminalActParams(_Model):
     clientTs: int
     dayStart: int | None = None
     scope: TerminalActParamsScope | None = None
+    continuation: str | None = None
     actionId: str | _Literal["auto"] | str
     amount: float | None = None
     value: _Any | None = None
@@ -29660,12 +29688,21 @@ class TerminalActParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalActParamsInput3TagRecord1 | TerminalActParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalActParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalActParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalActParamsOrigin(_Model):
     identifyId: str
@@ -29712,12 +29749,21 @@ class TerminalIdentifyParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalIdentifyParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalIdentifyParamsInput3TagRecord1 | TerminalIdentifyParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalIdentifyParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalIdentifyParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalIdentifyParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalIdentifyParamsScope(_Model):
     setupId: str | None = None
@@ -29817,12 +29863,21 @@ class TerminalResolveParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalResolveParamsInput3TagRecord1 | TerminalResolveParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalResolveParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalResolveParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalResolveParamsScope(_Model):
     setupId: str | None = None
@@ -29873,12 +29928,21 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalSignOutEverywhereParamsReadRecord1 | TerminalSignOutEverywhereParamsReadRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalSignOutEverywhereParamsReadRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalSignOutEverywhereParamsReadRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalSignOutEverywhereResponse(_Model):
     passId: str

@@ -1049,5 +1049,43 @@
       "retired": 31,
       "remaining": 17
     }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriers": {
+    "request": {
+      "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+      "lotId": "0193a1b2-7c00-7000-8000-3bde009a4999",
+      "condition": "verified_stock"
+    },
+    "response": {
+      "carrierId": "0193a1b2-7c00-7000-8000-a9abcc2eeb6b",
+      "generation": 3,
+      "state": "commissioned"
+    }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersHandoffs": {
+    "request": {
+      "carrierId": "0193a1b2-7c00-7000-8000-f617d386bd75",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "expectedGeneration": 3,
+      "relationshipId": "0193a1b2-7c00-7000-8000-b6831899d68e"
+    },
+    "response": {
+      "handoff": "557e3367a1dff95b02c55464afdd08d817f826ced45",
+      "expiresAt": 1798790399999
+    }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersIssues": {
+    "request": {
+      "carrierId": "0193a1b2-7c00-7000-8000-416b1b461493",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "expectedGeneration": 3,
+      "kind": "bearer",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "bindingId": "0193a1b2-7c00-7000-8000-2a5bbcbc5c5c",
+      "assignmentId": "0193a1b2-7c00-7000-8000-3470892c0e7f",
+      "generation": 3
+    }
   }
 }

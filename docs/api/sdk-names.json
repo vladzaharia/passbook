@@ -4746,5 +4746,53 @@
     "method": "assign_reviewer",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.getMeDataRequestsProfile": {
+    "resource": "me.profile.requests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeDataRequestsProfileExport": {
+    "resource": "me.profile.requests",
+    "method": "retrieveExport",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileSharing": {
+    "resource": "me.profile.sharing",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeDataRequestsProfile": {
+    "resource": "me.profile.requests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileChecks": {
+    "resource": "scan.profile_checks",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdOutcome": {
+    "resource": "scan.profile_checks",
+    "method": "outcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdView": {
+    "resource": "scan.profile_checks",
+    "method": "view",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "users.getUsersProfileCorrectionsSubjectByUserId": {
+    "resource": "users.profile_corrections",
+    "method": "subject",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

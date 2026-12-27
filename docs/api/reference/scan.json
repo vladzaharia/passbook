@@ -3837,14 +3837,14 @@
         {
           "kid": 33,
           "use": "sign",
-          "alg": 2,
+          "alg": 1,
           "x": "Bc2763e0c912ad3d2c150fd6593932fe92cb2cd91a043bcbac5133feb19a6aaec9838d7857ec1b17b02605A"
         }
       ],
       "subjects": [
         {
           "k": "f12c0cf4f4ebe2cf838aad77352b0b3a",
-          "r": "4ef10abbbee9e9f0",
+          "r": "4ef10abbbee9e9f0d2a95fa88a24a925e11281934e6e27c7dfb9003196a842f4",
           "until": 1795572600000,
           "p": [
             {
@@ -4134,7 +4134,13 @@
             }
           },
           "conflict": false,
-          "unreadable": false
+          "unreadable": false,
+          "tag": {
+            "disposition": "verified",
+            "decidedLevel": "basic",
+            "sunCheck": "missing",
+            "sequence": 33
+          }
         }
       ]
     }
@@ -8316,6 +8322,46 @@
     "response": {
       "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
       "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanProfileChecksByIdView": {
+    "request": {
+      "operation": "open"
+    },
+    "response": {
+      "step": "display",
+      "receiptId": "0193a1b2-7c00-7000-8000-866a70a607d9",
+      "expiresAt": 1798790399999,
+      "use": "once",
+      "outputs": [
+        {
+          "output": "full_name",
+          "value": "Day pass"
+        }
+      ]
+    }
+  },
+  "scan.postScanProfileChecks": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "input": {
+        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+        "method": "camera"
+      },
+      "actionId": "admit"
+    },
+    "response": {
+      "step": "none"
+    }
+  },
+  "scan.postScanProfileChecksByIdOutcome": {
+    "request": {
+      "receiptId": "0193a1b2-7c00-7000-8000-b2c6d49d08cd",
+      "outcome": "matched",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "step": "recorded"
     }
   }
 }

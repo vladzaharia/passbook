@@ -7418,13 +7418,24 @@ type NfcTagProgramsCompleteParamsReadback struct {
 	Locked       *bool                                     `json:"locked,omitempty"`
 	Ndef         *NfcTagProgramsCompleteParamsReadbackNdef `json:"ndef,omitempty"`
 	Incomplete   *bool                                     `json:"incomplete,omitempty"`
-	Record       *string                                   `json:"record,omitempty"`
+	Record       any                                       `json:"record,omitempty"`
 	Source       string                                    `json:"source"`
 }
 
 type NfcTagProgramsCompleteParamsReadbackNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type NfcTagProgramsCompleteParamsReadbackRecord1 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
+	Bytes    string `json:"bytes"`
+}
+
+type NfcTagProgramsCompleteParamsReadbackRecord2 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
 }
 
 type NfcTagProgramsCompleteParamsScope struct {
@@ -22804,10 +22815,18 @@ type ScanBatchResult struct {
 }
 
 type ScanBatchResultItemsItem struct {
-	IdempotencyKey string      `json:"idempotencyKey"`
-	Outcome        ScanOutcome `json:"outcome"`
-	Conflict       *bool       `json:"conflict,omitempty"`
-	Unreadable     *bool       `json:"unreadable,omitempty"`
+	IdempotencyKey string                       `json:"idempotencyKey"`
+	Outcome        ScanOutcome                  `json:"outcome"`
+	Conflict       *bool                        `json:"conflict,omitempty"`
+	Unreadable     *bool                        `json:"unreadable,omitempty"`
+	Tag            *ScanBatchResultItemsItemTag `json:"tag,omitempty"`
+}
+
+type ScanBatchResultItemsItemTag struct {
+	Disposition  string  `json:"disposition"`
+	DecidedLevel string  `json:"decidedLevel"`
+	SunCheck     *string `json:"sunCheck"`
+	Sequence     *int64  `json:"sequence"`
 }
 
 type ScanBranding struct {
@@ -30691,6 +30710,7 @@ type TerminalActParams struct {
 	ClientTs        int64                    `json:"clientTs"`
 	DayStart        *int64                   `json:"dayStart,omitempty"`
 	Scope           *TerminalActParamsScope  `json:"scope,omitempty"`
+	Continuation    *string                  `json:"continuation,omitempty"`
 	ActionID        string                   `json:"actionId"`
 	Amount          *float64                 `json:"amount,omitempty"`
 	Value           any                      `json:"value,omitempty"`
@@ -30750,13 +30770,24 @@ type TerminalActParamsInput3Tag struct {
 	Locked       *bool                           `json:"locked,omitempty"`
 	Ndef         *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
 	Incomplete   *bool                           `json:"incomplete,omitempty"`
-	Record       *string                         `json:"record,omitempty"`
+	Record       any                             `json:"record,omitempty"`
 	Source       string                          `json:"source"`
 }
 
 type TerminalActParamsInput3TagNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type TerminalActParamsInput3TagRecord1 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
+	Bytes    string `json:"bytes"`
+}
+
+type TerminalActParamsInput3TagRecord2 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
 }
 
 type TerminalActParamsOrigin struct {
@@ -30818,13 +30849,24 @@ type TerminalIdentifyParamsInput3Tag struct {
 	Locked       *bool                                `json:"locked,omitempty"`
 	Ndef         *TerminalIdentifyParamsInput3TagNdef `json:"ndef,omitempty"`
 	Incomplete   *bool                                `json:"incomplete,omitempty"`
-	Record       *string                              `json:"record,omitempty"`
+	Record       any                                  `json:"record,omitempty"`
 	Source       string                               `json:"source"`
 }
 
 type TerminalIdentifyParamsInput3TagNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type TerminalIdentifyParamsInput3TagRecord1 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
+	Bytes    string `json:"bytes"`
+}
+
+type TerminalIdentifyParamsInput3TagRecord2 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
 }
 
 type TerminalIdentifyParamsScope struct {
@@ -30943,13 +30985,24 @@ type TerminalResolveParamsInput3Tag struct {
 	Locked       *bool                               `json:"locked,omitempty"`
 	Ndef         *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
 	Incomplete   *bool                               `json:"incomplete,omitempty"`
-	Record       *string                             `json:"record,omitempty"`
+	Record       any                                 `json:"record,omitempty"`
 	Source       string                              `json:"source"`
 }
 
 type TerminalResolveParamsInput3TagNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type TerminalResolveParamsInput3TagRecord1 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
+	Bytes    string `json:"bytes"`
+}
+
+type TerminalResolveParamsInput3TagRecord2 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
 }
 
 type TerminalResolveParamsScope struct {
@@ -31017,13 +31070,24 @@ type TerminalSignOutEverywhereParamsRead struct {
 	Locked       *bool                                    `json:"locked,omitempty"`
 	Ndef         *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
 	Incomplete   *bool                                    `json:"incomplete,omitempty"`
-	Record       *string                                  `json:"record,omitempty"`
+	Record       any                                      `json:"record,omitempty"`
 	Source       string                                   `json:"source"`
 }
 
 type TerminalSignOutEverywhereParamsReadNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
+}
+
+type TerminalSignOutEverywhereParamsReadRecord1 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
+	Bytes    string `json:"bytes"`
+}
+
+type TerminalSignOutEverywhereParamsReadRecord2 struct {
+	State    string `json:"state"`
+	Location string `json:"location"`
 }
 
 type TerminalSignOutEverywhereResponse struct {

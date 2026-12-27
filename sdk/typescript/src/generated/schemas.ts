@@ -6138,7 +6138,14 @@ export type NfcTagProgramsCompleteParams = {
       value: string;
     };
     incomplete?: boolean;
-    record?: string;
+    record?: {
+      state: "present";
+      location: "type2" | "e105";
+      bytes: string;
+    } | {
+      state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+      location: "type2" | "e105";
+    };
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   prove?: Array<string>;
@@ -18965,6 +18972,12 @@ export type ScanBatchResult = {
     outcome: ScanOutcome;
     conflict?: boolean;
     unreadable?: boolean;
+    tag?: {
+      disposition: "verified" | "rejected" | "gap" | "disputed";
+      decidedLevel: "basic";
+      sunCheck: "missing" | "bad" | null;
+      sequence: number | null;
+    };
   }>;
 };
 
@@ -20047,7 +20060,7 @@ export type ScanRoster = {
   keys?: Array<{
     kid: number;
     use: "sign" | "seal";
-    alg: number;
+    alg: 1;
     x: string;
   }>;
   subjects?: Array<{
@@ -26205,7 +26218,14 @@ export type TerminalActParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
@@ -26222,6 +26242,7 @@ export type TerminalActParams = {
     templateIds?: Array<string>;
     timeZone: string;
   };
+  continuation?: string;
   actionId: string | "auto";
   amount?: number;
   value?: unknown;
@@ -26269,7 +26290,14 @@ export type TerminalIdentifyParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
@@ -26502,7 +26530,14 @@ export type TerminalResolveParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
@@ -26559,7 +26594,14 @@ export type TerminalSignOutEverywhereParams = {
       value: string;
     };
     incomplete?: boolean;
-    record?: string;
+    record?: {
+      state: "present";
+      location: "type2" | "e105";
+      bytes: string;
+    } | {
+      state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+      location: "type2" | "e105";
+    };
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";

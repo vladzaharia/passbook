@@ -3415,5 +3415,82 @@
       "releaseId": "0193a1b2-7c00-7000-8000-000000000013",
       "revokedAt": 1795570500000
     }
+  },
+  "templates.getTemplatesProfilePolicies": {
+    "response": {
+      "items": [
+        {
+          "policyId": "rink-entry",
+          "version": 1,
+          "familyId": "rink-check-in",
+          "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "recipient": "Northwind Ice Arena",
+          "audienceId": "front-desk",
+          "audience": "Front desk",
+          "action": "check_in",
+          "beneficiary": "pass_beneficiary",
+          "assurance": "self",
+          "use": "once",
+          "channel": "staff_view",
+          "durationSeconds": 300,
+          "history": "none",
+          "retention": "Until checkout",
+          "updates": "reauthorize",
+          "alternative": "Show ID at the desk",
+          "allowedAskAt": ["when_added", "first_scan"],
+          "purpose": "day_pass_eligibility",
+          "outputs": ["full_name"],
+          "allowedRequired": [true]
+        }
+      ]
+    }
+  },
+  "templates.postTemplatesProfilePolicies": {
+    "request": {
+      "policyId": "rink-entry",
+      "version": 1,
+      "familyId": "rink-check-in",
+      "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "recipient": "Northwind Ice Arena",
+      "audienceId": "front-desk",
+      "audience": "Front desk",
+      "action": "check_in",
+      "beneficiary": "pass_beneficiary",
+      "assurance": "self",
+      "use": "once",
+      "channel": "staff_view",
+      "durationSeconds": 300,
+      "history": "none",
+      "retention": "Until checkout",
+      "updates": "reauthorize",
+      "alternative": "Show ID at the desk",
+      "allowedAskAt": ["when_added", "first_scan"],
+      "purpose": "day_pass_eligibility",
+      "outputs": ["full_name"],
+      "allowedRequired": [true]
+    },
+    "response": {
+      "policyId": "rink-entry",
+      "version": 1,
+      "familyId": "rink-check-in",
+      "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "recipient": "Northwind Ice Arena",
+      "audienceId": "front-desk",
+      "audience": "Front desk",
+      "action": "check_in",
+      "beneficiary": "pass_beneficiary",
+      "assurance": "self",
+      "use": "once",
+      "channel": "staff_view",
+      "durationSeconds": 300,
+      "history": "none",
+      "retention": "Until checkout",
+      "updates": "reauthorize",
+      "alternative": "Show ID at the desk",
+      "allowedAskAt": ["when_added", "first_scan"],
+      "purpose": "day_pass_eligibility",
+      "outputs": ["full_name"],
+      "allowedRequired": [true]
+    }
   }
 }

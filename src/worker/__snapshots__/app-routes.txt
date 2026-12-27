@@ -54,6 +54,17 @@ GET /api/v1/session
 ALL /api/v1/me/data-requests/*
 ALL /api/v1/me/data-requests/*
 ALL /api/v1/me/data-requests/*
+GET /api/v1/me/data-requests/profile
+GET /api/v1/me/data-requests/profile
+GET /api/v1/me/data-requests/profile orgSso:undecided
+GET /api/v1/me/data-requests/profile/export
+GET /api/v1/me/data-requests/profile/export
+GET /api/v1/me/data-requests/profile/export orgSso:undecided
+POST /api/v1/me/data-requests/profile
+POST /api/v1/me/data-requests/profile
+POST /api/v1/me/data-requests/profile
+POST /api/v1/me/data-requests/profile
+POST /api/v1/me/data-requests/profile orgSso:undecided
 GET /api/v1/me/data-requests
 GET /api/v1/me/data-requests/orgs
 GET /api/v1/me/data-requests/:id/export
@@ -63,6 +74,119 @@ POST /api/v1/me/data-requests
 POST /api/v1/me/data-requests
 POST /api/v1/me/data-requests/:id/withdraw
 POST /api/v1/me/data-requests/:id/withdraw
+ALL /api/v1/me/profile/corrections/*
+ALL /api/v1/me/profile/corrections/*
+GET /api/v1/me/profile/corrections
+GET /api/v1/me/profile/corrections
+GET /api/v1/me/profile/corrections orgSso:undecided
+POST /api/v1/me/profile/corrections
+POST /api/v1/me/profile/corrections
+POST /api/v1/me/profile/corrections
+POST /api/v1/me/profile/corrections
+POST /api/v1/me/profile/corrections orgSso:undecided
+POST /api/v1/me/profile/corrections/:id/cancel
+POST /api/v1/me/profile/corrections/:id/cancel
+POST /api/v1/me/profile/corrections/:id/cancel
+POST /api/v1/me/profile/corrections/:id/cancel orgSso:undecided
+ALL /api/v1/me/profile/passes/*
+ALL /api/v1/me/profile/passes/*
+POST /api/v1/me/profile/passes/:id/test-enrollment
+POST /api/v1/me/profile/passes/:id/test-enrollment
+POST /api/v1/me/profile/passes/:id/test-enrollment
+POST /api/v1/me/profile/passes/:id/test-enrollment
+POST /api/v1/me/profile/passes/:id/test-enrollment
+POST /api/v1/me/profile/passes/:id/test-enrollment orgSso:undecided
+POST /api/v1/me/profile/passes/:id/invitations
+POST /api/v1/me/profile/passes/:id/invitations
+POST /api/v1/me/profile/passes/:id/invitations
+POST /api/v1/me/profile/passes/:id/invitations
+POST /api/v1/me/profile/passes/:id/invitations
+POST /api/v1/me/profile/passes/:id/invitations orgSso:undecided
+POST /api/v1/me/profile/passes/:id/beneficiaries
+POST /api/v1/me/profile/passes/:id/beneficiaries
+POST /api/v1/me/profile/passes/:id/beneficiaries
+POST /api/v1/me/profile/passes/:id/beneficiaries
+POST /api/v1/me/profile/passes/:id/beneficiaries
+POST /api/v1/me/profile/passes/:id/beneficiaries orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations
+POST /api/v1/me/profile/passes/:id/delegations
+POST /api/v1/me/profile/passes/:id/delegations
+POST /api/v1/me/profile/passes/:id/delegations
+POST /api/v1/me/profile/passes/:id/delegations
+POST /api/v1/me/profile/passes/:id/delegations orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations/accept
+POST /api/v1/me/profile/passes/:id/delegations/accept
+POST /api/v1/me/profile/passes/:id/delegations/accept
+POST /api/v1/me/profile/passes/:id/delegations/accept
+POST /api/v1/me/profile/passes/:id/delegations/accept
+POST /api/v1/me/profile/passes/:id/delegations/accept orgSso:undecided
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
+POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke orgSso:undecided
+POST /api/v1/me/profile/passes/:id/carriers
+POST /api/v1/me/profile/passes/:id/carriers
+POST /api/v1/me/profile/passes/:id/carriers
+POST /api/v1/me/profile/passes/:id/carriers
+POST /api/v1/me/profile/passes/:id/carriers
+POST /api/v1/me/profile/passes/:id/carriers orgSso:undecided
+ALL /api/v1/me/profile/photos/:id
+ALL /api/v1/me/profile/photos
+ALL /api/v1/me/profile/photo
+GET /api/v1/me/profile/photos
+GET /api/v1/me/profile/photos
+GET /api/v1/me/profile/photos orgSso:undecided
+POST /api/v1/me/profile/photos
+POST /api/v1/me/profile/photos
+POST /api/v1/me/profile/photos orgSso:undecided
+PUT /api/v1/me/profile/photos/:id
+PUT /api/v1/me/profile/photos/:id
+PUT /api/v1/me/profile/photos/:id
+PUT /api/v1/me/profile/photos/:id
+PUT /api/v1/me/profile/photos/:id
+PUT /api/v1/me/profile/photos/:id orgSso:undecided
+GET /api/v1/me/profile/photos/:id
+GET /api/v1/me/profile/photos/:id
+GET /api/v1/me/profile/photos/:id
+GET /api/v1/me/profile/photos/:id orgSso:undecided
+DELETE /api/v1/me/profile/photo
+DELETE /api/v1/me/profile/photo
+DELETE /api/v1/me/profile/photo orgSso:undecided
+ALL /api/v1/me/profile/*
+ALL /api/v1/me/profile
+GET /api/v1/me/profile
+GET /api/v1/me/profile
+GET /api/v1/me/profile orgSso:undecided
+PATCH /api/v1/me/profile
+PATCH /api/v1/me/profile
+PATCH /api/v1/me/profile
+PATCH /api/v1/me/profile
+PATCH /api/v1/me/profile orgSso:undecided
+GET /api/v1/me/profile/activity
+GET /api/v1/me/profile/activity
+GET /api/v1/me/profile/activity
+GET /api/v1/me/profile/activity orgSso:undecided
+GET /api/v1/me/profile/history
+GET /api/v1/me/profile/history
+GET /api/v1/me/profile/history
+GET /api/v1/me/profile/history orgSso:undecided
+ALL /api/v1/me/profile/sharing/*
+GET /api/v1/me/profile/sharing
+GET /api/v1/me/profile/sharing
+GET /api/v1/me/profile/sharing
+GET /api/v1/me/profile/sharing orgSso:undecided
+GET /api/v1/me/profile/sharing/:id
+GET /api/v1/me/profile/sharing/:id
+GET /api/v1/me/profile/sharing/:id
+GET /api/v1/me/profile/sharing/:id orgSso:undecided
+POST /api/v1/me/profile/sharing/:id
+POST /api/v1/me/profile/sharing/:id
+POST /api/v1/me/profile/sharing/:id
+POST /api/v1/me/profile/sharing/:id
+POST /api/v1/me/profile/sharing/:id
+POST /api/v1/me/profile/sharing/:id orgSso:undecided
 ALL /api/v1/me/*
 ALL /api/v1/me/*
 ALL /api/v1/me/*
@@ -1495,6 +1619,16 @@ POST /api/v1/templates/uploads orgSso:undecided
 GET /api/v1/templates/uploads/:id
 GET /api/v1/templates/uploads/:id
 GET /api/v1/templates/uploads/:id
+GET /api/v1/templates/profile-policies
+GET /api/v1/templates/profile-policies
+GET /api/v1/templates/profile-policies
+GET /api/v1/templates/profile-policies orgSso:undecided
+POST /api/v1/templates/profile-policies
+POST /api/v1/templates/profile-policies
+POST /api/v1/templates/profile-policies
+POST /api/v1/templates/profile-policies
+POST /api/v1/templates/profile-policies
+POST /api/v1/templates/profile-policies orgSso:undecided
 POST /api/v1/templates/:id/share
 POST /api/v1/templates/:id/share
 POST /api/v1/templates/:id/share
@@ -1697,6 +1831,16 @@ POST /api/v1/operations/:id/retry
 POST /api/v1/operations/:id/retry orgSso:undecided
 ALL /api/v1/passes/*
 ALL /api/v1/passes/*
+GET /api/v1/passes/:id/profile-policies
+GET /api/v1/passes/:id/profile-policies
+GET /api/v1/passes/:id/profile-policies
+GET /api/v1/passes/:id/profile-policies orgSso:undecided
+POST /api/v1/passes/:id/profile-policies
+POST /api/v1/passes/:id/profile-policies
+POST /api/v1/passes/:id/profile-policies
+POST /api/v1/passes/:id/profile-policies
+POST /api/v1/passes/:id/profile-policies
+POST /api/v1/passes/:id/profile-policies orgSso:undecided
 GET /api/v1/passes
 GET /api/v1/passes
 GET /api/v1/passes/views
@@ -2529,6 +2673,23 @@ ALL /api/v1/wallet-providers/reissue/*
 POST /api/v1/wallet-providers/reissue
 POST /api/v1/wallet-providers/reissue
 POST /api/v1/wallet-providers/reissue
+ALL /api/v1/users/profile-corrections/*
+ALL /api/v1/users/profile-corrections/*
+GET /api/v1/users/profile-corrections/subject/:userId
+GET /api/v1/users/profile-corrections/subject/:userId
+GET /api/v1/users/profile-corrections/subject/:userId
+GET /api/v1/users/profile-corrections/subject/:userId
+POST /api/v1/users/profile-corrections/reviewers
+POST /api/v1/users/profile-corrections/reviewers
+POST /api/v1/users/profile-corrections/reviewers
+POST /api/v1/users/profile-corrections/reviewers
+POST /api/v1/users/profile-corrections/reviewers
+POST /api/v1/users/profile-corrections/:id/review
+POST /api/v1/users/profile-corrections/:id/review
+POST /api/v1/users/profile-corrections/:id/review
+POST /api/v1/users/profile-corrections/:id/review
+POST /api/v1/users/profile-corrections/:id/review
+POST /api/v1/users/profile-corrections/:id/review
 ALL /api/v1/users/*
 ALL /api/v1/users/*
 ALL /api/v1/users/*
@@ -2798,6 +2959,9 @@ ALL /api/v1/scan/staff/badge
 ALL /api/v1/scan/staff/badge/pin
 ALL /api/v1/scan/staff/step-up
 ALL /api/v1/scan/staff/extend
+ALL /api/v1/scan/profile-checks
+ALL /api/v1/scan/profile-checks/:id/view
+ALL /api/v1/scan/profile-checks/:id/outcome
 ALL /api/v1/scan/actions
 ALL /api/v1/scan/draft
 ALL /api/v1/scan/summary
@@ -3134,6 +3298,17 @@ GET /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
+POST /api/v1/scan/profile-checks/:id/view
+POST /api/v1/scan/profile-checks/:id/view
+POST /api/v1/scan/profile-checks/:id/view
+POST /api/v1/scan/profile-checks/:id/view
+POST /api/v1/scan/profile-checks
+POST /api/v1/scan/profile-checks
+POST /api/v1/scan/profile-checks
+POST /api/v1/scan/profile-checks/:id/outcome
+POST /api/v1/scan/profile-checks/:id/outcome
+POST /api/v1/scan/profile-checks/:id/outcome
+POST /api/v1/scan/profile-checks/:id/outcome
 ALL /api/v1/scan/push
 GET /api/v1/scan/push
 PUT /api/v1/scan/push
@@ -3793,6 +3968,24 @@ POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost orgSso:scoped
+POST /api/v1/nfc/orgs/:orgId/carriers
+POST /api/v1/nfc/orgs/:orgId/carriers
+POST /api/v1/nfc/orgs/:orgId/carriers
+POST /api/v1/nfc/orgs/:orgId/carriers
+POST /api/v1/nfc/orgs/:orgId/carriers
+POST /api/v1/nfc/orgs/:orgId/carriers orgSso:undecided
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs
+POST /api/v1/nfc/orgs/:orgId/carriers/handoffs orgSso:undecided
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
+POST /api/v1/nfc/orgs/:orgId/carriers/issues
+POST /api/v1/nfc/orgs/:orgId/carriers/issues orgSso:undecided
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
@@ -3929,6 +4122,34 @@ POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable orgSso:scoped
+POST /api/v1/nfc/record-catalogs/trust
+POST /api/v1/nfc/record-catalogs/trust
+POST /api/v1/nfc/record-catalogs/trust
+POST /api/v1/nfc/record-catalogs/trust
+POST /api/v1/nfc/record-catalogs/trust orgSso:undecided
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
+POST /api/v1/nfc/record-catalogs/trust/:id/approve
+POST /api/v1/nfc/record-catalogs/trust/:id/approve orgSso:undecided
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise
+POST /api/v1/nfc/record-catalogs/trust/:id/compromise orgSso:undecided
+POST /api/v1/nfc/record-catalogs
+POST /api/v1/nfc/record-catalogs
+POST /api/v1/nfc/record-catalogs
+POST /api/v1/nfc/record-catalogs
+POST /api/v1/nfc/record-catalogs orgSso:undecided
+POST /api/v1/nfc/record-catalogs/:id/approve
+POST /api/v1/nfc/record-catalogs/:id/approve
+POST /api/v1/nfc/record-catalogs/:id/approve
+POST /api/v1/nfc/record-catalogs/:id/approve
+POST /api/v1/nfc/record-catalogs/:id/approve
+POST /api/v1/nfc/record-catalogs/:id/approve orgSso:undecided
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs

@@ -68,7 +68,48 @@ const snapshot = {
 };
 const noticeDigest = hex('sharing-notice', 64);
 export const PROFILE_SEEDS: Record<string, unknown> = {
+  'me.getMeDataRequestsProfileExport response': {
+    profile: {
+      fields: {
+        fullName: 'Alex Example',
+        preferredName: 'Alex',
+        email: null,
+        birthDate: null,
+        address: {
+          line1: '14 Example Way',
+          line2: 'Apt 4',
+          city: 'Seattle',
+          region: 'WA',
+          postalCode: '98101',
+          country: 'US',
+        },
+        mailingAddress: null,
+      },
+      verification: {
+        birthDateLocked: false,
+        birthDateSource: null,
+        verifiedUntil: null,
+        emailChoices: [],
+      },
+    },
+    preferredNames: { items: [] },
+    portraits: { items: [] },
+    sharing: [{ orgId: IDS.org, passId: IDS.pass, state: 'pending', lastAccess: null }],
+  },
+  'me.getMeProfileSharing response': {
+    items: [
+      {
+        policy,
+        required: true,
+        askAt: 'when_added',
+        state: 'pending',
+        passId: IDS.pass,
+        templateName: 'Public skating',
+      },
+    ],
+  },
   'me.getMeProfileSharingById response': {
+    deskRequired: false,
     policy,
     noticeDigest,
     state: 'pending',

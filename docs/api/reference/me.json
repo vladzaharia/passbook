@@ -526,5 +526,348 @@
         }
       ]
     }
+  },
+  "me.postMeProfilePassesByIdTestEnrollment": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "optIn": true,
+      "invitation": "6c1b77c7cdeaee3d7aeda64f14d170d49c1af8c9d89"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfilePassesByIdInvitations": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "mode": "live",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind"
+    },
+    "response": {
+      "invitation": "b661318b133195a3e326d036546d4988ea9b9c05d62",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfilePassesByIdBeneficiaries": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "mode": "live",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "invitation": "9093f41d2551c512885a038ff462b0595c966112b97"
+    },
+    "response": {
+      "relationshipId": "0193a1b2-7c00-7000-8000-3dfae82a4189",
+      "relationshipGeneration": 3,
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "mode": "live"
+    }
+  },
+  "me.postMeProfilePassesByIdDelegations": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "requestId": "0193a1b2-7c00-7000-8000-8123c53889a4",
+      "action": "list",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-5f37e087a62a",
+      "revision": 3,
+      "action": "list",
+      "requestId": "0193a1b2-7c00-7000-8000-8123c53889a4",
+      "expiresAt": 1798790399999,
+      "invitation": "8afc28929fe30eb9ade605b9efadfa2c4a96d3af09a"
+    }
+  },
+  "me.postMeProfilePassesByIdDelegationsAccept": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "invitation": "4cd37b9f718b0cb65a5cc3e287e627e48dd4f1f997a"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-395d4b84a603",
+      "revision": 3,
+      "action": "list",
+      "requestId": "0193a1b2-7c00-7000-8000-848e2d916191",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfilePassesByIdDelegationsByDelegationIdRevoke": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "revision": 3
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfilePassesByIdCarriers": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "handoff": "b2d5f836b769f5b6dffb11353809dd269c9fe6da43b"
+    },
+    "response": {
+      "bindingId": "0193a1b2-7c00-7000-8000-2386716d8e80",
+      "assignmentId": "0193a1b2-7c00-7000-8000-311415114ef6",
+      "generation": 3
+    }
+  },
+  "me.getMeProfile": {
+    "response": {
+      "state": "setup",
+      "signInUrl": "/auth/oidc/start?next=/account"
+    }
+  },
+  "me.patchMeProfile": {
+    "request": {
+      "preferredName": "Sam Rivera",
+      "fullName": "Sam Rivera",
+      "birthDate": "2026-12-01"
+    },
+    "response": {
+      "etag": "\"522707b440712b38ff7be04dda140fe3f1158da6086\""
+    }
+  },
+  "me.getMeProfileActivity": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0d69f56e0263",
+          "field": "preferred_name",
+          "operation": "set",
+          "createdAt": 1794362400000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "me.getMeProfileHistory": {
+    "response": {
+      "items": [
+        {
+          "revision": 3,
+          "changedAt": 1795570500000,
+          "value": "Day pass"
+        }
+      ]
+    }
+  },
+  "me.getMeProfileCorrections": {
+    "response": {
+      "request": {
+        "caseId": "0193a1b2-7c00-7000-8000-e5d1f4d1cc51",
+        "state": "disputed",
+        "createdAt": 1794362400000,
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "me.postMeProfileCorrections": {
+    "request": {
+      "birthDate": "2026-12-01"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-d79368eb8c03",
+      "state": "disputed",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfileCorrectionsByIdCancel": {
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-04ad1d85222d",
+      "state": "disputed",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.getMeProfilePhotos": {
+    "response": {
+      "etag": "\"70bd80a8611b89c29f9dd939685d2bb2f36b8ce8def\"",
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc7530c3be83",
+          "changedAt": 1795570500000,
+          "operation": "set",
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfilePhotos": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-fdf84f0b0a4b",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.putMeProfilePhotosById": {
+    "request": {
+      "image": "northwind"
+    },
+    "response": {
+      "etag": "\"e28b4092b7b6cf0710d30813964bab54f92b30aa19f\""
+    }
+  },
+  "me.deleteMeProfilePhoto": {
+    "response": {
+      "etag": "\"7b7594b613cde67fb62a211946e124f979cbe191468\""
+    }
+  },
+  "me.getMeProfileSharingById": {
+    "response": {
+      "requestId": "0193a1b2-7c00-7000-8000-e9bbf401f379",
+      "state": "pending",
+      "revision": 1,
+      "required": true,
+      "deskRequired": false,
+      "askAt": "when_added",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfileSharingById": {
+    "request": {
+      "operation": "accept",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "decisionId": "0193a1b2-7c00-7000-8000-e8f1f5f6a174",
+      "requestId": "0193a1b2-7c00-7000-8000-b303382f0dda",
+      "state": "approved",
+      "revision": 2
+    }
+  },
+  "me.getMeDataRequestsProfile": {
+    "response": {
+      "status": "active",
+      "etag": "\"0afeb939d714fc023cb63f7a4a6ca94e4b248e9bf96\""
+    }
+  },
+  "me.postMeDataRequestsProfile": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "status": "suspended"
+    },
+    "response": {
+      "status": "active",
+      "etag": "\"aac6e3a069f7a7811a88f8040413cb94b9f09d607f5\""
+    }
+  },
+  "me.getMeDataRequestsProfileExport": {
+    "response": {
+      "profile": {
+        "state": "ready",
+        "etag": "\"953f668fa945c8247357f1a2fc6a42cdd1e5f1c225c\"",
+        "preferredNameChangedAt": 1795570500000,
+        "fields": {
+          "preferredName": "Alex",
+          "fullName": "Alex Example",
+          "birthDate": null,
+          "email": null,
+          "address": {
+            "line1": "14 Example Way",
+            "line2": "Apt 4",
+            "city": "Seattle",
+            "region": "WA",
+            "postalCode": "98101",
+            "country": "US"
+          },
+          "mailingAddress": null
+        },
+        "verification": {
+          "birthDateLocked": false,
+          "birthDateSource": null,
+          "verifiedUntil": null,
+          "emailChoices": []
+        }
+      },
+      "preferredNames": {
+        "items": []
+      },
+      "portraits": {
+        "etag": "\"ffd0720851a6a5a412cc88820b91e312318cb8bcfcf\"",
+        "items": []
+      },
+      "sharing": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "state": "pending",
+          "createdAt": 1794362400000,
+          "lastAccess": null
+        }
+      ]
+    }
+  },
+  "me.getMeProfileSharing": {
+    "response": {
+      "items": [
+        {
+          "requestId": "0193a1b2-7c00-7000-8000-4d4e023aa1d8",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "templateName": "Public skating",
+          "state": "pending",
+          "required": true,
+          "askAt": "when_added",
+          "policy": {
+            "policyId": "rink-entry",
+            "version": 1,
+            "familyId": "rink-check-in",
+            "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "recipient": "Northwind Ice Arena",
+            "audienceId": "front-desk",
+            "audience": "Front desk",
+            "action": "check_in",
+            "beneficiary": "pass_beneficiary",
+            "assurance": "self",
+            "use": "once",
+            "channel": "staff_view",
+            "durationSeconds": 300,
+            "history": "none",
+            "retention": "Until checkout",
+            "updates": "reauthorize",
+            "alternative": "Show ID at the desk",
+            "allowedAskAt": ["when_added", "first_scan"],
+            "purpose": "day_pass_eligibility",
+            "outputs": ["full_name"],
+            "allowedRequired": [true]
+          }
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
   }
 }
