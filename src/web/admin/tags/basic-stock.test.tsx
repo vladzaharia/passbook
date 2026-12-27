@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it } from 'vitest';
 import { MODE_HEADER } from '@/shared/contracts/common.ts';
-import type { Tag } from '@/shared/contracts/nfc-tags.ts';
+import type { TagDetail } from '@/shared/contracts/nfc-tags.ts';
 import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
 import {
   dismissStepUp,
@@ -20,7 +20,10 @@ import {
 } from '@/web/lib/test-utils.tsx';
 import { calls, page, tagFixture } from './test-fixtures.tsx';
 
-const spare = tagFixture({ mode: 'test', system: 'uid', state: 'spare', binding: null });
+const spare: TagDetail = {
+  ...tagFixture({ mode: 'test', system: 'uid', state: 'spare', binding: null }),
+  canRegisterStock: true,
+};
 const path = '/api/v1/nfc/orgs/o1/carriers';
 const name = 'Register Test stock';
 afterEach(() => {
@@ -36,7 +39,7 @@ async function setup({
   listed = true,
   refuse = false,
 }: {
-  tag?: Tag;
+  tag?: TagDetail;
   mode?: 'live' | 'test';
   readOnly?: boolean;
   listed?: boolean;
@@ -50,6 +53,7 @@ async function setup({
       ? { capabilities: ['org:read', 'passes:read', 'scanning:read', 'scanning:manage'] }
       : {},
   );
+  let registered = false;
   const { fetchMock } = await renderApp('/admin/o/o1/scanning?tab=tags&tag=t1', {
     session: 'admin',
     memberships: [membership],
@@ -58,12 +62,14 @@ async function setup({
       '/api/v1/scanning-sessions': empty,
       '/api/v1/scan-setups': empty,
       '/api/v1/nfc/tags': () => page(listed ? [tag] : []),
-      '/api/v1/nfc/tags/t1': () => json(tag),
+      '/api/v1/nfc/tags/t1': () => json(registered ? { ...tag, canRegisterStock: false } : tag),
       '/api/v1/nfc/tags/t1/history': () => json({ items: [], events: [], nextCursor: null }),
-      [path]: () =>
-        refuse
+      [path]: () => {
+        registered = true;
+        return refuse
           ? problem(409, 'CARRIER_CHANGED', 'Card changed')
-          : json({ carrierId: 'carrier1', state: 'commissioned', generation: 0 }),
+          : json({ carrierId: 'carrier1', state: 'commissioned', generation: 0 });
+      },
     },
   });
   await screen.findByRole('dialog', { name: 'Blue fob' });
@@ -79,11 +85,16 @@ async function setup({
     await user.click(dialog.getByRole('checkbox', { name: 'Verified stock' }));
     return register;
   };
-  return { user, prepare, posts: () => calls(fetchMock, 'POST', path) };
+  return {
+    user,
+    prepare,
+    posts: () => calls(fetchMock, 'POST', path),
+    reads: () => calls(fetchMock, 'GET', '/nfc/tags/t1'),
+  };
 }
 
 it('registers the selected UID in Test stock without assigning it', async () => {
-  const { user, prepare, posts } = await setup();
+  const { user, prepare, posts, reads } = await setup();
   await user.click(await prepare());
   expect(await screen.findByText('Test stock registered')).toHaveAttribute('role', 'status');
   expect(posts()).toHaveLength(1);
@@ -95,6 +106,15 @@ it('registers the selected UID in Test stock without assigning it', async () => 
     condition: 'verified_stock',
   });
   expect(screen.queryByRole('button', { name })).toBeNull();
+  await waitFor(() => expect(reads()).toHaveLength(2));
+  await user.click(
+    within(screen.getByRole('dialog', { name: 'Blue fob' })).getByRole('button', { name: 'Close' }),
+  );
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Blue fob' })).toBeNull());
+  await user.click(screen.getByRole('button', { name: /Blue fob/ }));
+  await waitFor(() => expect(reads()).toHaveLength(3));
+  expect(await screen.findByRole('dialog', { name: 'Blue fob' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name })).toBeNull();
 });
 
 it('shows a refusal without recording a successful registration', async () => {
@@ -103,9 +123,13 @@ it('shows a refusal without recording a successful registration', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Card unavailable');
   expect(posts()).toHaveLength(1);
   expect(screen.queryByText('Test stock registered')).toBeNull();
+  expect(screen.queryByRole('button', { name })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Register card' })).toBeNull();
 });
 
 it.each([
+  { tag: { ...spare, canRegisterStock: false } },
+  { tag: tagFixture({ mode: 'test', system: 'uid', state: 'spare', binding: null }) },
   { mode: 'live' as const },
   { tag: { ...spare, mode: 'live' as const } },
   { tag: { ...spare, system: 'sun' as const } },

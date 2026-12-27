@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { CommissionedSchema, CommissionSchema } from '@/shared/contracts/carriers.ts';
-import type { Tag } from '@/shared/contracts/nfc-tags.ts';
+import type { TagDetail } from '@/shared/contracts/nfc-tags.ts';
 import { api } from '@/web/lib/api.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
@@ -20,7 +20,7 @@ import { tagKeys } from './api.ts';
 import { TagCode } from './tag-code.tsx';
 import { tagName } from './words.ts';
 
-export function BasicStock({ tag }: { tag: Tag }) {
+export function BasicStock({ tag, fresh }: { tag: TagDetail; fresh: boolean }) {
   const mode = useMode();
   const { membership } = useOrgScope();
   if (
@@ -40,23 +40,58 @@ export function BasicStock({ tag }: { tag: Tag }) {
     <Registration
       key={`${membership.userId}:${membership.orgId}:${tag.id}`}
       tag={tag}
+      fresh={fresh}
       orgId={membership.orgId}
       userId={membership.userId}
     />
   );
 }
 
-function Registration({ tag, orgId, userId }: { tag: Tag; orgId: string; userId: string }) {
+function Registration({
+  tag,
+  fresh,
+  orgId,
+  userId,
+}: {
+  tag: TagDetail;
+  fresh: boolean;
+  orgId: string;
+  userId: string;
+}) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const eligible = fresh && tag.canRegisterStock === true;
+  const unavailable = 'Card unavailable. Check stock before trying again.';
+  const current = () => {
+    const detail = client.getQueryState<TagDetail>(tagKeys.detail(tag.id));
+    return (
+      detail?.status === 'success' &&
+      detail.fetchStatus === 'idle' &&
+      detail.data?.canRegisterStock === true &&
+      canMutatePass(client, { orgId, mode: 'test' }, userId)
+    );
+  };
+  if (!registered && !eligible)
+    return failed && fresh ? (
+      <p role="alert" className="text-sm text-danger">
+        {unavailable}
+      </p>
+    ) : null;
   return registered ? (
     <p role="status" className="text-sm text-fg-strong">
       Test stock registered
     </p>
   ) : (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setFailed(false);
+          setOpen(true);
+        }}
+      >
         Register Test stock
       </Button>
       {open ? (
@@ -64,7 +99,12 @@ function Registration({ tag, orgId, userId }: { tag: Tag; orgId: string; userId:
           <StockForm
             tag={tag}
             orgId={orgId}
-            current={() => canMutatePass(client, { orgId, mode: 'test' }, userId)}
+            current={current}
+            failure={failed ? unavailable : undefined}
+            fail={() => {
+              setFailed(true);
+              void client.invalidateQueries({ queryKey: tagKeys.detail(tag.id) });
+            }}
             close={() => setOpen(false)}
             done={() => {
               setRegistered(true);
@@ -81,19 +121,22 @@ function StockForm({
   tag,
   orgId,
   current,
+  failure,
+  fail,
   close,
   done,
 }: {
-  tag: Tag;
+  tag: TagDetail;
   orgId: string;
   current: () => boolean;
+  failure: string | undefined;
+  fail: () => void;
   close: () => void;
   done: () => void;
 }) {
   const [lot, setLot] = useState('');
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const body = CommissionSchema.safeParse({
@@ -112,7 +155,6 @@ function StockForm({
         if (task.signal.aborted) return;
         if (!current()) return close();
         setBusy(true);
-        setFailed(false);
         try {
           const result = await api.post(
             `/api/v1/nfc/orgs/${encodeURIComponent(orgId)}/carriers`,
@@ -123,11 +165,11 @@ function StockForm({
           if (task.signal.aborted) return;
           if (!current()) return close();
           if (result.state === 'commissioned' && result.generation === 0) done();
-          else setFailed(true);
+          else fail();
         } catch (cause) {
           if (task.signal.aborted) return;
           if (isStepUp(cause)) requestStepUp({ label: 'Register Test stock' });
-          else setFailed(true);
+          else fail();
         } finally {
           if (!task.signal.aborted) {
             setBusy(false);
@@ -176,7 +218,6 @@ function StockForm({
                 pending.current?.abort();
                 setLot(event.target.value);
                 setVerified(false);
-                setFailed(false);
               }}
             />
           )}
@@ -190,9 +231,9 @@ function StockForm({
             setVerified(next === true);
           }}
         />
-        {failed ? (
+        {failure ? (
           <p role="alert" className="text-sm text-danger">
-            Card unavailable. Check stock before trying again.
+            {failure}
           </p>
         ) : null}
       </div>

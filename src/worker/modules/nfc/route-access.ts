@@ -84,10 +84,24 @@ export async function mayReadKeying(
   orgId: string,
 ): Promise<boolean> {
   if (authority.kind === 'api_key') return authority.scopes.includes('nfc:keys');
+  return hasTagCapability(c, orgId, 'scanning:manage');
+}
+
+export function mayReadStockEligibility(c: C, authority: TenantPassWrite) {
+  return authority.kind === 'session' && authority.mode === 'test'
+    ? hasTagCapability(c, authority.orgId, 'passes:operate')
+    : false;
+}
+
+async function hasTagCapability(
+  c: C,
+  orgId: string,
+  capability: 'scanning:manage' | 'passes:operate',
+) {
   const auth = c.var.auth;
-  if (!auth) return false;
+  if (auth?.kind !== 'session') return false;
   try {
-    await tenantAuthorityOf(serviceContext(c), auth, orgId, 'scanning:manage');
+    await tenantAuthorityOf(serviceContext(c), auth, orgId, capability);
     return true;
   } catch (e) {
     if (e instanceof ForbiddenError) return false;

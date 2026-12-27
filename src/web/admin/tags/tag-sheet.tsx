@@ -89,7 +89,9 @@ export function TagSheet({
                     { label: 'Added', value: formatDateTime(tag.createdAt) },
                   ]}
                 />
-                {!readOnly && inInventory && tag.id === id ? <BasicStock tag={tag} /> : null}
+                {!readOnly && inInventory && tag.id === id ? (
+                  <BasicStock tag={tag} fresh={query.isFetchedAfterMount && !query.isFetching} />
+                ) : null}
                 <TagHistory tagId={tag.id} />
                 {readOnly ? null : (
                   <div className="flex flex-wrap gap-2">

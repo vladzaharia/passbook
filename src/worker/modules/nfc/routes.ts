@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CursorQuerySchema, IdSchema } from '../../../shared/contracts/common.ts';
 import {
+  TagDetailSchema,
   TagListQuerySchema,
   TagListSchema,
   TagSchema,
@@ -21,6 +22,7 @@ import {
   keyReachesPass,
   limitedKeyRefusal,
   mayReadKeying,
+  mayReadStockEligibility,
   orgNotFound,
   passNotFound,
   tagNotFound,
@@ -170,7 +172,7 @@ register(
     summary: 'Get a tag',
     auth: { scope: 'nfc:read', capability: 'passes:read' },
     params: IdParam,
-    response: TagSchema,
+    response: TagDetailSchema,
   },
   async (c) => {
     const id = c.req.valid('param').id;
@@ -180,14 +182,20 @@ register(
       'passes:read',
       tagNotFound,
     );
+    const [withKeying, withStock] = await Promise.all([
+      mayReadKeying(c, authority, authority.orgId),
+      mayReadStockEligibility(c, authority),
+    ]);
     const tag = await tagView(
       ctx.env.DB,
       authority.orgId,
       authority.mode,
       id,
-      await mayReadKeying(c, authority, authority.orgId),
+      withKeying,
+      withStock,
     );
     if (!tag) throw tagNotFound();
+    c.header('cache-control', 'private, no-store');
     return c.json(tag);
   },
 );
