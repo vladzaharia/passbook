@@ -1,5 +1,6 @@
 import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
 import type { NativeReadersDeps } from '../input/native-readers.ts';
 import {
@@ -54,8 +55,16 @@ export function managedShared(s: ScanSession) {
     s.state === 'ready' &&
     !s.pausedBy &&
     s.scanner?.mode === 'test' &&
-    s.scanner.deviceRole === 'scan' &&
+    isStaffDeviceRole(s.scanner.deviceRole) &&
     !!s.workspace?.session.id &&
+    s.workspace.session.mode === 'test' &&
+    s.workspace.session.orgId === s.scanner.orgId &&
+    s.workspace.session.status === 'active' &&
+    !s.workspace.session.hoursInvalid &&
+    s.workspace.session.window?.open !== false &&
+    s.workspace.device.id === s.scanner.id &&
+    s.workspace.device.sessionId === s.workspace.session.id &&
+    isStaffDeviceRole(s.workspace.device.deviceRole) &&
     !!s.staff &&
     !s.staff.pinResetRequired &&
     ['manager', 'desk'].includes(s.staff.role)
