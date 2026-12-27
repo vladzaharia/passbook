@@ -13,10 +13,19 @@ export interface ProfilePrincipal {
   ownerGeneration: number;
   identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
   delegation?: { id: string; relationshipId: string; requestId: string; tokenHash?: string };
+  carrier?: {
+    id: string;
+    handoffId: string;
+    tokenHash: string;
+    credentialId: string;
+    assignmentId: string;
+    bindingId: string;
+  };
   invitation?: { id: string; tokenHash: string; slot: string };
 }
 
 const TABLES = {
+  'org_mode.carrier.claim': ['carrier_handoffs', 'carrier_assignments', 'credential_bindings'],
   'org_mode.profile.delegate': ['person_delegations'],
   'org_mode.profile.accept_delegation': ['person_delegations'],
   'org_mode.profile.revoke_delegation': ['person_delegations'],
@@ -50,6 +59,8 @@ export function assertProfileGrant(
     input.tables.some((table) => !tables.includes(table))
   )
     throw denied();
+  if ((input.purpose === 'org_mode.carrier.claim') !== !!p.carrier) throw denied();
+  if (p.carrier && (!p.identity || p.mode !== 'test' || p.invitation)) throw denied();
   if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
   if (input.purpose === 'org_mode.profile.invite' && p.invitation) throw denied();
   if (input.purpose === 'org_mode.profile.claim' && !p.identity) throw denied();
@@ -76,15 +87,17 @@ export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): str
           AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
           AND person.org_id = pass.org_id AND person.mode = pass.mode)`
     : '1';
-  const proof = p.delegation
-    ? delegationProof(p, now, b)
-    : p.invitation
-      ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+  const proof = p.carrier
+    ? carrierProof(p, now, b)
+    : p.delegation
+      ? delegationProof(p, now, b)
+      : p.invitation
+        ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
         AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
         AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
         AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
         AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
-      : `pass.owner_user_id = ${b.bind(p.userId)}`;
+        : `pass.owner_user_id = ${b.bind(p.userId)}`;
   return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
         AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
         AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}
@@ -104,7 +117,36 @@ export function profileBind(
   if (p.kind !== 'profile') return;
   if (
     verb &&
-    !(verb === 'updating' && ['beneficiary_invites', 'person_delegations'].includes(table))
+    !(
+      verb === 'updating' &&
+      ['beneficiary_invites', 'person_delegations', 'carrier_handoffs'].includes(table)
+    )
+  )
+    throw denied();
+  if (
+    table === 'carrier_handoffs' &&
+    (!verb || named.id !== p.carrier?.handoffId || named.pass_id !== p.passId)
+  )
+    throw denied();
+  if (
+    table === 'carrier_assignments' &&
+    (!p.carrier ||
+      named.id !== p.carrier.assignmentId ||
+      named.handoff_id !== p.carrier.handoffId ||
+      named.carrier_id !== p.carrier.id ||
+      named.test_person_id !== p.identity?.profileId ||
+      named.kind !== 'registered')
+  )
+    throw denied();
+  if (
+    table === 'credential_bindings' &&
+    (!p.carrier ||
+      named.id !== p.carrier.bindingId ||
+      named.assignment_id !== p.carrier.assignmentId ||
+      named.credential_id !== p.carrier.credentialId ||
+      named.carrier_id !== p.carrier.id ||
+      named.pass_id !== p.passId ||
+      named.subject_id !== p.identity?.subjectId)
   )
     throw denied();
   if (table === 'person_delegations') {
@@ -175,4 +217,24 @@ function delegationProof(p: ProfilePrincipal, now: number, b: Binds): string {
     WHERE ${actor} AND rel.org_id = pass.org_id AND rel.mode = pass.mode AND rel.pass_id = pass.id
       AND rel.id = ${b.bind(d.relationshipId)} AND req.id = ${b.bind(d.requestId)}
       AND rel.owner_generation = pass.owner_generation AND rel.ended_at IS NULL)`;
+}
+
+function carrierProof(p: ProfilePrincipal, now: number, b: Binds): string {
+  const c = p.carrier;
+  const i = p.identity;
+  if (!c || !i) throw denied();
+  return `EXISTS (SELECT 1 FROM carrier_handoffs h
+      JOIN profile_relationships r ON r.id = h.relationship_id AND r.relationship_generation = h.relationship_generation
+      JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL
+      JOIN credential_subjects cs ON cs.id = l.subject_id AND cs.status = 'active'
+      JOIN carriers carrier ON carrier.id = h.carrier_id AND carrier.generation = h.expected_generation
+      JOIN carrier_environments e ON e.carrier_id = carrier.id AND e.state = 'commissioned'
+      WHERE h.org_id = pass.org_id AND h.mode = pass.mode AND h.pass_id = pass.id
+        AND h.owner_generation = pass.owner_generation AND h.credential_generation = pass.credential_generation
+        AND h.id = ${b.bind(c.handoffId)} AND h.token_hash = ${b.bind(c.tokenHash)}
+        AND h.used_at IS NULL AND h.expires_at > ${b.bind(now)}
+        AND carrier.id = ${b.bind(c.id)} AND carrier.custody_state = 'commissioned'
+        AND e.id = ${b.bind(c.credentialId)} AND r.ended_at IS NULL AND r.owner_generation = pass.owner_generation
+        AND r.id = ${b.bind(i.relationshipId)} AND r.subject_id = ${b.bind(i.subjectId)}
+        AND l.id = ${b.bind(i.linkId)} AND l.test_person_id = ${b.bind(i.profileId)})`;
 }

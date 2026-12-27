@@ -16,6 +16,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { managedTag } from '../carriers/repo.ts';
 import { assertTakesTag } from '../nfc/pass-state.ts';
 import { assertSessionLevel, bindPolicy, tagsRefusal } from '../nfc/policy.ts';
 import { activeBinding, type PassFacts } from '../nfc/repo-tag-bindings.ts';
@@ -150,6 +151,8 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   for (let attempt = 1; ; attempt++) {
     const tag = await tagByRef(db, orgId, mode, ref);
     await assertReadMatches(ctx, actor, identity, tag);
+    if (tag && (await managedTag(db, orgId, mode, tag.id)))
+      throw new ConflictError('Use the card handoff for this tag.', 'CARRIER_MANAGED');
     const active = tag ? await activeBinding(db, tag.id) : null;
     const warnings: Warning[] = [];
     let decision: ReturnType<typeof decideBind> | null = null;

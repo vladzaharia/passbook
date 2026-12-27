@@ -14,7 +14,10 @@ export function narrowGuard(p: Principal, verb: string | null, table: string): v
   if (
     p.kind === 'profile' &&
     verb &&
-    !(verb === 'updating' && ['beneficiary_invites', 'person_delegations'].includes(table))
+    !(
+      verb === 'updating' &&
+      ['beneficiary_invites', 'person_delegations', 'carrier_handoffs'].includes(table)
+    )
   )
     profileBind(p, table, {}, verb);
   requesterGuard(p, verb, table);

@@ -10,6 +10,7 @@ import { limitBody } from '../../platform/body-limit.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerCarrierRoutes } from '../carriers/routes.ts';
 import { authOf, orgIdOf } from '../passes/http.ts';
 import { bindingTarget, passFacts } from './repo-tag-bindings.ts';
 import { listTags, passTagViews, tagView } from './repo-tags.ts';
@@ -265,6 +266,7 @@ for (const [action, summary, act] of [
     },
   );
 
+registerCarrierRoutes(nfcRoutes);
 registerEnrollmentRoutes(nfcRoutes);
 registerTagJobRoutes(nfcRoutes);
 registerTagMoreRoutes(nfcRoutes);

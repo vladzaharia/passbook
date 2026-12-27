@@ -17,6 +17,7 @@ import {
   linkBeneficiary,
 } from '../people/service-relationships.ts';
 
+import { registerCarrierClaims } from './routes-carriers.ts';
 import { registerProfileDelegations } from './routes-profile-delegations.ts';
 
 export function profilePassRoutes(prepare: PrepareRelationship) {
@@ -96,5 +97,6 @@ export function profilePassRoutes(prepare: PrepareRelationship) {
     },
   );
   registerProfileDelegations(routes);
+  registerCarrierClaims(routes);
   return routes;
 }
