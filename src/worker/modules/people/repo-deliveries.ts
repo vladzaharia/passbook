@@ -121,8 +121,13 @@ export async function projectionStatus(
     ctx.env.DB,
     `SELECT
   o.acknowledged<o.generation AS pending,
-  (o.closed=1 OR o.expires_at<=? OR (o.acknowledged=o.generation AND o.applied_revision IS NULL)) AS stopped
+  (o.closed=1 OR o.expires_at<=? OR candidate.id IS NULL
+    OR c.id IS NULL OR c.suppressed!=0 OR d.check_revision>c.revision
+    OR (o.acknowledged=o.generation AND o.applied_revision IS NOT o.desired_revision)) AS stopped
   FROM profile_view_outbox o JOIN profile_decisions d ON d.id=o.id
+  LEFT JOIN profile_projection_candidates candidate ON candidate.id=o.id
+    AND candidate.org_id=o.org_id AND candidate.mode=o.mode AND candidate.pass_id=o.pass_id
+  LEFT JOIN profile_checks c ON c.id=o.check_id AND c.org_id=o.org_id AND c.mode=o.mode
   WHERE o.org_id=? AND o.mode='test' AND o.pass_id=? AND o.request_id=? AND d.request_revision=?`,
     [ctx.clock.now(), row.orgId, row.passId, row.id, row.revision],
   );

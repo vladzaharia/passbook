@@ -11,7 +11,7 @@ import {
 import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
 import { recoverProjections, refreshProjection } from './deliveries.ts';
-import { commitProjection, projectionTarget } from './repo-deliveries.ts';
+import { commitProjection, projectionStatus, projectionTarget } from './repo-deliveries.ts';
 import { updateProfileSample } from './sample.ts';
 
 async function setup(follow = true) {
@@ -202,6 +202,78 @@ describe('the view outbox', () => {
     expect(
       await (await f.preflight(f.scanner.headers, { ...f.body, idempotencyKey: key() })).json(),
     ).toEqual({ step: 'desk' });
+  });
+  it('retires acknowledged and queued destinations without affecting another policy', async () => {
+    const f = await setup();
+    const neighbor = await setup();
+    const initial = await f.job();
+    await refreshProjection(f.worker, initial);
+    await refreshProjection(neighbor.worker, await neighbor.job());
+    await f.edit();
+    const queued = await f.job();
+    const target = await projectionTarget(f.worker, queued);
+    if (!target) throw new Error('Missing queued destination');
+    const request = await first<{
+      id: string;
+      orgId: string;
+      passId: string;
+      revision: number;
+      state: string;
+    }>(
+      f.db,
+      'SELECT id,org_id AS orgId,pass_id AS passId,revision,state FROM profile_requests WHERE id=?',
+      [f.request.id],
+    );
+    if (!request) throw new Error('Missing request');
+    const retire = () =>
+      run(
+        f.db,
+        `UPDATE profile_sharing_policies SET retired_at=?
+      WHERE org_id=? AND mode='test' AND retired_at IS NULL AND (policy_id,version) IN
+      (SELECT policy_id,policy_version FROM pass_profile_policies WHERE pass_id=?)`,
+        [f.ctx.clock.now(), f.pass.orgId, f.pass.id],
+      );
+    await retire();
+    expect(await f.read()).toMatchObject({ generation: 3, closed: 1, applied: null });
+    expect(await projectionStatus(f.ctx, request)).toBe('closed');
+    expect(await commitProjection(f.worker, queued, target, true)).toBe(false);
+    await retire();
+    expect(await f.read()).toMatchObject({ generation: 3, closed: 1 });
+    await recoverProjections(f.worker);
+    expect(await f.read()).toMatchObject({ ack: 3, closed: 1, applied: null });
+    expect(await neighbor.read()).toMatchObject({ generation: 1, ack: 1, closed: 0, applied: 0 });
+    await run(
+      neighbor.db,
+      `UPDATE profile_sharing_policies SET retired_at=?
+      WHERE org_id=? AND mode='test' AND retired_at IS NULL AND (policy_id,version) IN
+      (SELECT policy_id,policy_version FROM pass_profile_policies WHERE pass_id=?)`,
+      [neighbor.ctx.clock.now(), neighbor.pass.orgId, neighbor.pass.id],
+    );
+    expect(await neighbor.read()).toMatchObject({
+      generation: 2,
+      ack: 1,
+      closed: 1,
+      applied: null,
+    });
+  });
+  it('reports an acknowledged destination closed when its source account is no longer current', async () => {
+    const f = await setup();
+    await refreshProjection(f.worker, await f.job());
+    const row = await first<{
+      id: string;
+      orgId: string;
+      passId: string;
+      revision: number;
+      state: string;
+    }>(
+      f.db,
+      'SELECT id,org_id AS orgId,pass_id AS passId,revision,state FROM profile_requests WHERE id=?',
+      [f.request.id],
+    );
+    if (!row) throw new Error('Missing request');
+    expect(await projectionStatus(f.ctx, row)).toBe('current');
+    await run(f.db, "UPDATE users SET status='disabled' WHERE id=?", [f.owner.owner.id]);
+    expect(await projectionStatus(f.ctx, row)).toBe('closed');
   });
   it('pins an approval without updates and expires a pending projection without publishing it', async () => {
     const f = await setup(false);
