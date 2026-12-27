@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { type Check, rowIs } from '../../platform/authority-checks.ts';
+import type { Check } from '../../platform/authority-checks.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/actor.ts';
@@ -7,6 +7,7 @@ import { scanActorChecks } from '../scan/authority-checks.ts';
 import { fenceOfBadge } from '../scan/repo-badge-fence.ts';
 import { scanEpochsOf } from '../scan/scan-epochs.ts';
 import { badgeBindingChecks } from '../scan/staff-binding.ts';
+import { kioskStaffBinding } from './repo-profile-manager.ts';
 
 /** Private proof derived from the kiosk's authenticated staff binding, never from a request body. */
 export interface KioskManagerProof {
@@ -87,31 +88,7 @@ export async function kioskManagerProof(
     badgeCredentialGeneration: scanner.staffBadgeCredentialGeneration,
     badgeLifecycleGeneration: scanner.staffBadgeLifecycleGeneration,
   };
-  const bindingChecks = [
-    rowIs(
-      'scanners',
-      scanner.id,
-      {
-        device_role: 'kiosk',
-        staff_id: device.staffId,
-        staff_since: device.staffSince,
-        staff_auth_epoch: device.staffAuthEpoch,
-        staff_via: 'badge',
-        staff_pin_kind: 'personal',
-        staff_badge_id: device.badgeId,
-        staff_badge_credential_generation: device.badgeCredentialGeneration,
-        staff_badge_lifecycle_generation: device.badgeLifecycleGeneration,
-      },
-      'staff',
-    ),
-    rowIs(
-      'scan_staff',
-      device.staffId,
-      { role: 'manager', auth_epoch: device.staffAuthEpoch, disabled_at: null },
-      'staff',
-    ),
-    ...badgeBindingChecks(scanner, badge.passId),
-  ];
+  const bindingChecks = [kioskStaffBinding(device), ...badgeBindingChecks(scanner, badge.passId)];
   return {
     orgId: actor.orgId,
     mode: actor.mode,

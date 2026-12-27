@@ -67,34 +67,36 @@ export function cardReceiptCheck(row: Review, receipt: Receipt, digest: string, 
   return tenantCheck(
     'lineage',
     `EXISTS(SELECT 1 FROM profile_card_views v JOIN profile_card_details d ON d.id=v.record_id
-      WHERE v.org_id={org} AND v.mode={mode} AND v.id=? AND v.pass_id=? AND v.record_id=? AND v.actor_digest=?
-      AND v.used_at IS NULL AND v.expires_at>? AND v.outcome IS ? AND v.operation_key=? AND v.action_id=?
-      AND d.request_id=? AND d.check_revision=? AND d.request_revision=? AND d.policy_epoch=?
-      AND d.relationship_id=? AND d.relationship_generation=? AND d.owner_generation=? AND d.credential_generation=?
-      AND d.lifecycle_generation=? AND d.assignment_id=? AND d.assignment_generation=? AND d.binding_id=?
-      AND d.ended_at IS NULL AND d.expires_at>?)`,
+      WHERE v.org_id={org} AND v.mode={mode} AND v.id=? AND v.pass_id=? AND d.pass_id=v.pass_id
+      AND d.org_id={org} AND d.mode={mode} AND v.used_at IS NULL AND v.expires_at>?
+      AND d.ended_at IS NULL AND d.expires_at>?
+      AND json_array(v.record_id,v.actor_digest,v.outcome,v.operation_key,v.action_id,
+        d.request_id,d.check_revision,d.request_revision,d.policy_epoch,d.relationship_id,d.relationship_generation,
+        d.owner_generation,d.credential_generation,d.lifecycle_generation,d.assignment_id,d.assignment_generation,d.binding_id)=?)`,
     [
       id,
       row.passId,
-      receipt.recordId,
-      digest,
       now,
-      receipt.outcome,
-      receipt.operationKey,
-      receipt.actionId,
-      row.requestId,
-      row.checkRevision,
-      row.requestRevision,
-      row.policyEpoch,
-      row.relationshipId,
-      row.relationshipGeneration,
-      row.ownerGeneration,
-      row.credentialGeneration,
-      row.lifecycleGeneration,
-      receipt.assignmentId,
-      receipt.generation,
-      receipt.bindingId,
       now,
+      JSON.stringify([
+        receipt.recordId,
+        digest,
+        receipt.outcome,
+        receipt.operationKey,
+        receipt.actionId,
+        row.requestId,
+        row.checkRevision,
+        row.requestRevision,
+        row.policyEpoch,
+        row.relationshipId,
+        row.relationshipGeneration,
+        row.ownerGeneration,
+        row.credentialGeneration,
+        row.lifecycleGeneration,
+        receipt.assignmentId,
+        receipt.generation,
+        receipt.bindingId,
+      ]),
     ],
   );
 }

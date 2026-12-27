@@ -3,6 +3,7 @@ import type { Check } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { kioskAdmissionChecks } from '../kiosk/repo-profile-admit.ts';
 import { cardReview } from '../people/card-outcome.ts';
 import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
@@ -30,10 +31,24 @@ export async function authorizeProfileAdmission(
 ) {
   if (!req.continuation) return;
   if (!profileEnabledForScanner(ctx, 'views', actor)) throw declined();
-  requireProfileScanner(actor);
+  const kiosk = req.kioskDesk;
+  if (!kiosk) requireProfileScanner(actor);
+  else if (
+    actor.scanner?.deviceRole !== 'kiosk' ||
+    req.via !== 'kiosk_scan' ||
+    req.presentation ||
+    req.input.method !== 'nfc' ||
+    !('passId' in req.input) ||
+    req.input.passId !== kiosk.handoff.attempt.passId ||
+    req.actionId !== kiosk.handoff.attempt.actionId ||
+    req.idempotencyKey !== kiosk.handoff.attempt.operationKey ||
+    req.direction !== 'in' ||
+    kiosk.handoff.manager.expiresAt <= ctx.clock.now()
+  )
+    throw declined();
   if (
     actor.mode !== 'test' ||
-    (req.input.method === 'nfc') !== !!req.presentation ||
+    (req.input.method === 'nfc') !== !!(req.presentation || kiosk) ||
     req.group ||
     req.origin ||
     req.approval ||
@@ -41,7 +56,7 @@ export async function authorizeProfileAdmission(
     req.redeem ||
     req.override ||
     req.approveAs ||
-    req.via ||
+    (!kiosk && req.via) ||
     req.unverified ||
     req.onWin ||
     req.gateConds ||
@@ -49,10 +64,11 @@ export async function authorizeProfileAdmission(
   )
     throw declined();
   if (await hasCardReview(ctx.env.DB, actor, req.continuation)) {
-    const { receipt, checks, now } = await cardReview(ctx, actor, req.continuation);
+    const { receipt, checks, now } = await cardReview(ctx, actor, req.continuation, kiosk);
     if (
       receipt.outcome !== 'matched' ||
-      (!req.presentation && req.input.method !== 'manual') ||
+      (kiosk && (receipt.caseId !== kiosk.caseId || receipt.actionId !== req.actionId)) ||
+      (!kiosk && !req.presentation && req.input.method !== 'manual') ||
       !('passId' in req.input) ||
       req.input.passId !== receipt.passId ||
       req.idempotencyKey !== receipt.operationKey
@@ -70,6 +86,10 @@ export async function authorizeProfileAdmission(
         when: won,
       });
     };
+    if (kiosk) {
+      checks.push(...kioskAdmissionChecks(kiosk, now, receipt.id));
+      return;
+    }
     return bindDeskAdmission(ctx, actor, req, receipt);
   }
   const skip = await deskSkipOf(ctx.env.DB, actor, req.continuation);
@@ -79,6 +99,7 @@ export async function authorizeProfileAdmission(
     const row = await reviewOf(ctx.env.DB, actor, skip.passId);
     if (
       !row ||
+      (kiosk && (skip.caseId !== kiosk.caseId || skip.actionId !== req.actionId)) ||
       skip.usedAt !== null ||
       skip.expiresAt <= now ||
       skip.actorDigest !== digest ||
@@ -109,8 +130,13 @@ export async function authorizeProfileAdmission(
         when: won,
       });
     };
+    if (kiosk) {
+      req.profileAdmission.checks.push(...kioskAdmissionChecks(kiosk, now));
+      return;
+    }
     return bindDeskAdmission(ctx, actor, req, skip);
   }
+  if (kiosk) throw declined();
   const resetRef = await resetReview(ctx.env.DB, actor, req.continuation);
   if (resetRef) {
     const { reset, row, staff, actorDigest, checks } = await prepareResetReview(

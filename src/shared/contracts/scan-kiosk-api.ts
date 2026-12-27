@@ -41,6 +41,7 @@ import {
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
 import { KioskApprovePinSchema, KioskApproveSchema } from './scan-kiosk-approval.ts';
+import { KioskDeskAdmitSchema, KioskDeskAdmittedSchema } from './scan-kiosk-profile-admit.ts';
 import {
   KioskProfileAttemptActionResultSchema,
   KioskProfileAttemptActionSchema,
@@ -287,6 +288,13 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
     'refuse',
     DeskResolveSchema,
     DeskResolveResultSchema,
+  ),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/profile-desk/admit',
+    'refuse',
+    KioskDeskAdmitSchema,
+    KioskDeskAdmittedSchema,
   ),
   ep('POST', '/scan/kiosk/staff/profile-desk/open', 'refuse', KioskDeskOpenSchema, DeskCaseSchema),
   ep(

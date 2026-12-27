@@ -42,6 +42,7 @@ describe('the kiosk allow-list, classified by hand', () => {
       'POST /scan/kiosk/confirm',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/staff/profile-attempt/action',
+      'POST /scan/kiosk/staff/profile-desk/admit',
       'POST /scan/kiosk/staff/profile-desk/cancel',
       'POST /scan/kiosk/staff/profile-desk/card-only/outcome',
       'POST /scan/kiosk/staff/profile-desk/card-only/preview',

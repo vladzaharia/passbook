@@ -31,6 +31,7 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   profileAdmission?: import('./profile-admission.ts').ProfileAdmission | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
+  kioskDesk?: import('../kiosk/profile-desk-types.ts').KioskDeskOpen & { caseId: string };
   /** Admission request checked against the actual presentation, with its own single-use approval. */
   partyApproval?: string | undefined;
   afterWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
@@ -88,6 +89,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       ...(req.presentation ? ['presentation', req.presentation] : []),
       ...(req.partyApproval ? ['party', req.partyApproval] : []),
       ...(req.continuation ? ['profile', req.continuation] : []),
+      ...(req.kioskDesk ? ['kiosk_desk', req.kioskDesk.caseId] : []),
       ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),
   );
