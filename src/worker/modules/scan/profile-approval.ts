@@ -10,7 +10,12 @@ import { boundReceipt, grantFields, type ViewerReceipt } from './repo-profile-ou
 export const declined = () =>
   new ConflictError('This presentation requires a fresh check.', 'PROFILE_REVIEW_REQUIRED');
 
-export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row: Review) {
+export async function activeDecision(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  row: Review,
+  required = true,
+) {
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   const now = ctx.clock.now();
   if (
@@ -23,7 +28,7 @@ export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row:
     row.approvedAt + policy.durationSeconds * 1000 <= now ||
     policy.purpose !== 'day_pass_eligibility' ||
     policy.channel !== 'staff_view' ||
-    !policy.allowedRequired.includes(true) ||
+    !policy.allowedRequired.includes(required) ||
     !policy.allowedAskAt.includes(row.askAt) ||
     row.ownerGeneration <= 0
   )
@@ -46,7 +51,7 @@ export async function activeDecision(ctx: ServiceContext, actor: ScanActor, row:
       profileId: row.profileId,
       state: 'approved',
       revision: row.requestRevision,
-      required: 1,
+      required: required ? 1 : 0,
       askAt: row.askAt,
       termsJson: row.terms,
       policyEpoch: row.policyEpoch,

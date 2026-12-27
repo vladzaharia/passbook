@@ -29,6 +29,7 @@ import { planCommitCounts } from './counts.ts';
 import type { LedgerFacts } from './ledger.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { viaName } from './occupancy/admission.ts';
+import { planOptionalOffer } from './profile-optional-view.ts';
 import { ACCESS_GATE, accessCountStmt } from './repo-access.ts';
 import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
@@ -206,6 +207,11 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     found.liveCandidate?.profileFirstUse && occupancy?.direction !== 'out'
       ? planReceiptOffer(ctx, actor, req, found.pass.id, scanId, now)
       : null;
+  const optional =
+    found.liveCandidate?.profileFirstUse && occupancy?.direction !== 'out'
+      ? planOptionalOffer(ctx, actor, req, scanId, now)
+      : null;
+  const offers = [...(offer ? [offer.read] : []), ...(optional ? [optional.read] : [])];
   const committed = await g.commitWith([
     ...afterReads([
       ...counts.stmts,
@@ -213,7 +219,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       ...(access ? [accessCountStmt(ctx.env.DB, found.pass.id)] : []),
     ]),
     ...(places?.reads ?? []),
-    ...(offer ? [offer.read] : []),
+    ...offers,
   ]);
   reservation?.markRefunded();
   const results = committed.writes;
@@ -225,7 +231,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const admitLost = !!closed?.admit;
   if (!wonIt) onFailureCommitted();
   const read = await counts.read(committed.after);
-  const rest = committed.after.slice(counts.stmts.length, offer ? -1 : undefined);
+  const rest = committed.after.slice(counts.stmts.length, committed.after.length - offers.length);
   const place =
     occ && places
       ? occupancyAfter(
@@ -311,7 +317,11 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     specHold,
     approver: approver && { ...approver, sole: undefined, redeem: undefined },
   });
-  return offer?.offered(committed.after.at(-1)) && outcome.checkIn?.direction !== 'out'
-    ? { ...outcome, receiptOffer: true }
-    : outcome;
+  if (!offers.length || outcome.checkIn?.direction === 'out') return outcome;
+  const offerResults = committed.after.slice(-offers.length);
+  return {
+    ...outcome,
+    ...(offer?.offered(offerResults[0]) ? { receiptOffer: true as const } : {}),
+    ...(optional?.offered(offerResults.at(-1)) ? { optionalView: true as const } : {}),
+  };
 }

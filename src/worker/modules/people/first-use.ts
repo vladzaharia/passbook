@@ -67,16 +67,9 @@ export async function firstUse(ctx: ServiceContext, orgId: string, passId: strin
 }
 
 // A stale response cannot prompt the next visitor. The receipt itself remains recoverable privately.
-const offerWindowMs = 15_000;
+export const offerWindowMs = 15_000;
 
-export function planReceiptOffer(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  req: ActRequest,
-  passId: string,
-  scanId: string,
-  now: number,
-) {
+export function freshArrival(actor: ScanActor, req: ActRequest, now: number) {
   const session = actor.scanningSession;
   if (
     actor.mode !== 'test' ||
@@ -101,13 +94,30 @@ export function planReceiptOffer(
     req.value !== undefined ||
     req.direction === 'out' ||
     (req.via && req.via !== 'kiosk_scan') ||
-    Math.abs(now - req.clientTs) >= offerWindowMs ||
+    Math.abs(now - req.clientTs) >= offerWindowMs
+  )
+    return null;
+  return { scanner: actor.scanner, session };
+}
+
+export function planReceiptOffer(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+  passId: string,
+  scanId: string,
+  now: number,
+) {
+  const arrival = freshArrival(actor, req, now);
+  if (
+    !arrival ||
     !profileEnabledForScanner(ctx, 'prompts', actor) ||
     !profileEnabledForScanner(ctx, 'delivery', actor)
   )
     return null;
+  const { session, scanner } = arrival;
   return {
-    read: receiptOfferRead(actor.orgId, passId, scanId, actor.scanner.id, session.id, now),
+    read: receiptOfferRead(actor.orgId, passId, scanId, scanner.id, session.id, now),
     offered(result: D1Result | undefined) {
       const row = result?.results?.[0] as { termsJson?: unknown } | undefined;
       if (typeof row?.termsJson !== 'string' || ctx.clock.now() - now >= offerWindowMs)

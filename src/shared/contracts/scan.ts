@@ -226,6 +226,7 @@ export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({
   /** A voluntary Test receipt prompt, on the winning online check-in response only. */
   receiptOffer: z.literal(true).optional(),
+  optionalView: z.literal(true).optional(),
   checkIn: CheckInStateSchema.optional(),
   scanId: IdSchema.nullable(),
   kind: ScanOutcomeKindSchema,
@@ -294,7 +295,7 @@ export const ScanOutcomeBaseSchema = z.object({
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
 export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome).refine(
   (outcome) =>
-    !outcome.receiptOffer ||
+    (!outcome.receiptOffer && !outcome.optionalView) ||
     (outcome.kind === 'ok' &&
       !outcome.replay &&
       !!outcome.scanId &&
@@ -303,7 +304,7 @@ export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseO
       outcome.occupancy?.direction !== 'out' &&
       !outcome.group &&
       !outcome.value),
-  { path: ['receiptOffer'], message: 'Only a new arrival can offer a receipt.' },
+  { path: ['receiptOffer'], message: 'Only a new arrival can offer an optional action.' },
 );
 export type ScanOutcome = z.infer<typeof ScanOutcomeSchema>;
 export type ScanCard = z.infer<typeof ScanCardSchema>;

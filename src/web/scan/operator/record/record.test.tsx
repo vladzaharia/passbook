@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
@@ -229,5 +229,62 @@ describe('the operator record for a scan', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Undo/ }));
     expect(undo).toHaveBeenCalled();
+  });
+});
+
+describe('optional shared details on a winning result', () => {
+  function present() {
+    const profileView = vi
+      .fn<ScanApi['profileView']>()
+      .mockResolvedValueOnce({
+        step: 'display',
+        use: 'once',
+        receiptId: 'view',
+        expiresAt: Date.now() + 15000,
+        outputs: [{ output: 'city', value: 'Seattle' }],
+      })
+      .mockResolvedValue({ step: 'unchanged' });
+    const profileOutcome = vi.fn();
+    const staff = { ...session, scanner: { ...session.scanner, mode: 'test' } } as ScanSession;
+    const c = ctx({ api: { profileView, profileOutcome } as unknown as ScanApi, session: staff });
+    const outcome = fixtureOutcome('ok', null, {
+      action: checkIn,
+      optionalView: true,
+      scanId: 'visit',
+      at: Date.now(),
+    });
+    const view = (next: ScanSession = staff, other = outcome) => (
+      <RecordScan ctx={{ ...c, session: next }} passId={PASS} desk={desk} outcome={other} />
+    );
+    const ui = render(view());
+    return { ui, view, staff, outcome, profileView, profileOutcome, c };
+  }
+  it('loads only after a click, never submits a verdict and clears on operator change', async () => {
+    const f = present();
+    expect(f.profileView).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Shared details' }));
+    await screen.findByText('Seattle');
+    expect(f.profileView).toHaveBeenCalledWith(
+      'visit',
+      { operation: 'optional' },
+      expect.anything(),
+    );
+    expect(screen.queryByRole('button', { name: 'Match' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mismatch' })).not.toBeInTheDocument();
+    f.ui.rerender(f.view({ ...f.staff, staff: { id: 'other', name: 'Robin', role: 'manager' } }));
+    expect(screen.queryByText('Seattle')).not.toBeInTheDocument();
+    expect(f.profileOutcome).not.toHaveBeenCalled();
+    expect(f.c.machine).not.toHaveBeenCalled();
+    f.ui.rerender(f.view(f.staff, { ...f.outcome, replay: true }));
+    expect(screen.queryByRole('button', { name: 'Shared details' })).not.toBeInTheDocument();
+  });
+  it('cleans up immediately when the page hides, and keeps the original verdict', async () => {
+    const f = present();
+    fireEvent.click(screen.getByRole('button', { name: 'Shared details' }));
+    await screen.findByText('Seattle');
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(screen.queryByText('Seattle')).not.toBeInTheDocument();
+    expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Checked in');
+    expect(f.profileOutcome).not.toHaveBeenCalled();
   });
 });

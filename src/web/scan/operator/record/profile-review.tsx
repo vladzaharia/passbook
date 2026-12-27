@@ -112,31 +112,38 @@ export function ProfileReviewFields({
 function Review(props: ProfileReviewProps) {
   const { display, previousName, pending, control } = useProfileReview(props);
   return (
-    <section className="op-profile-review" aria-label="Check details">
+    <section
+      className="op-profile-review"
+      aria-label={props.optional ? 'Shared details' : 'Check details'}
+    >
       {display ? (
         <ProfileReviewFields
           outputs={display.outputs}
           earlierPortraits={display.earlierPortraits}
           previousName={previousName}
-          onHistory={display.nameChanged ? () => control.current?.name() : undefined}
+          onHistory={
+            !props.optional && display.nameChanged ? () => control.current?.name() : undefined
+          }
         />
       ) : (
         <p role="status">{pending ? 'Saving…' : 'Checking…'}</p>
       )}
-      <div className="op-profile-answer">
-        <Button
-          variant="outline"
-          disabled={!display}
-          onClick={() => control.current?.end('mismatch')}
-        >
-          Mismatch
-        </Button>
-        <Button disabled={!display} onClick={() => control.current?.end('matched')}>
-          Match
-        </Button>
-      </div>
+      {!props.optional ? (
+        <div className="op-profile-answer">
+          <Button
+            variant="outline"
+            disabled={!display}
+            onClick={() => control.current?.end('mismatch')}
+          >
+            Mismatch
+          </Button>
+          <Button disabled={!display} onClick={() => control.current?.end('matched')}>
+            Match
+          </Button>
+        </div>
+      ) : null}
       <Button variant="ghost" disabled={pending} onClick={() => control.current?.end('cancel')}>
-        Cancel
+        {props.optional ? 'Close' : 'Cancel'}
       </Button>
     </section>
   );

@@ -1,5 +1,5 @@
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
-import { tenantCheck } from '../../platform/authority-cond.ts';
+import { condCheck, tenantCheck, tenantSql } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { delegatedUntilSql } from '../people/repo-delegation-sql.ts';
@@ -82,9 +82,10 @@ export interface Review {
 // Only the unique, required check for the actual beneficiary may start a review. Multiple seats or
 // multiple necessary checks need an explicit selection. There is no fallback to the holder's account.
 // A family suppresses later prompts. Only the current request can withdraw its own grant.
-const scope = `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id AND e.org_id=p.org_id AND e.mode=p.mode
+function profileScope(required: boolean, includeVisit = false) {
+  return `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id AND e.org_id=p.org_id AND e.mode=p.mode
   JOIN pass_profile_policies pin ON pin.pass_id=p.id AND pin.org_id=p.org_id AND pin.mode=p.mode
-    AND pin.required=1 AND pin.action='check_in'
+    AND pin.required=${required ? 1 : 0} AND pin.action='check_in'
   JOIN profile_sharing_policies policy ON policy.policy_id=pin.policy_id AND policy.version=pin.policy_version
     AND policy.org_id=pin.org_id AND policy.mode=pin.mode AND policy.terms_json=pin.terms_json AND policy.retired_at IS NULL
   JOIN profile_requests req ON req.pass_policy_id=pin.id AND req.pass_id=p.id AND req.org_id=p.org_id AND req.mode=p.mode
@@ -103,16 +104,15 @@ const scope = `FROM passes p JOIN pass_profile_policy_epochs e ON e.pass_id=p.id
       AND dest.owner_generation=p.owner_generation AND dest.policy_epoch=e.epoch AND dest.relationship_id=r.id
       AND dest.person_id=person.id AND dest.recovery_epoch=person.recovery_epoch
       AND dest.desired_revision=person.profile_revision AND dest.closed=0)
-  WHERE p.org_id=? AND p.mode=? AND p.id=? AND p.profile_required=1 AND p.status='active'
+  ${includeVisit ? 'JOIN scans v ON v.pass_id=p.id' : ''}
+  WHERE p.org_id=? AND p.mode=? ${includeVisit ? '' : 'AND p.id=?'} AND p.profile_required=${required ? 1 : 0} AND p.status='active'
     AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined=0
     AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
-    AND (SELECT count(*) FROM pass_profile_policies x WHERE x.pass_id=p.id AND x.required=1)=1
+    ${required ? 'AND (SELECT count(*) FROM pass_profile_policies x WHERE x.pass_id=p.id AND x.required=1)=1' : ''}
     AND (SELECT count(*) FROM profile_relationships x WHERE x.pass_id=p.id AND x.ended_at IS NULL)=1`;
+}
 
-export async function reviewOf(db: D1Database, actor: ScanActor, passId: string) {
-  const rows = await all<Review>(
-    db,
-    `SELECT p.id AS passId,e.epoch AS policyEpoch,req.id AS requestId,
+export const reviewFields = `SELECT p.id AS passId,e.epoch AS policyEpoch,req.id AS requestId,
     r.id AS relationshipId,r.relationship_generation AS relationshipGeneration,p.owner_generation AS ownerGeneration,
     p.credential_generation AS credentialGeneration,p.lifecycle_generation AS lifecycleGeneration,r.subject_id AS subjectId,
     req.pass_policy_id AS passPolicyId,person.id AS profileId,l.id AS linkId,u.access_revision AS userAccessRevision,
@@ -124,26 +124,36 @@ export async function reviewOf(db: D1Database, actor: ScanActor, passId: string)
     ${delegatedUntilSql} AS delegationUntil,
     (SELECT source.expires_at FROM profile_lobby_returns source WHERE source.decision_id=d.id
       AND source.session_id=?) AS lobbyDeadline,
-    person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId
-    ${scope} LIMIT 2`,
-    [
-      actor.staff && ['manager', 'desk'].includes(actor.role ?? '')
-        ? (actor.scanningSession?.id ?? null)
-        : null,
-      actor.orgId,
-      actor.mode,
-      passId,
-    ],
-  );
+    person.profile_revision AS profileRevision, person.recovery_epoch AS recoveryEpoch,u.id AS actorUserId`;
+
+export async function reviewOf(db: D1Database, actor: ScanActor, passId: string) {
+  const rows = await all<Review>(db, `${reviewFields} ${profileScope(true)} LIMIT 2`, [
+    actor.staff && ['manager', 'desk'].includes(actor.role ?? '')
+      ? (actor.scanningSession?.id ?? null)
+      : null,
+    actor.orgId,
+    actor.mode,
+    passId,
+  ]);
   return rows.length === 1 ? rows[0] : null;
 }
 
-export const reviewScope = scope
-  .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
-  .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
-  .replace('p.org_id=? AND p.mode=?', 'p.org_id={org} AND p.mode={mode}');
+function scopedScope(required: boolean) {
+  return profileScope(required)
+    .replace(/(\w+)\.org_id=\w+\.org_id/g, '$1.org_id={org}')
+    .replace(/(\w+)\.mode=\w+\.mode/g, '$1.mode={mode}')
+    .replace('p.org_id=? AND p.mode=?', 'p.org_id={org} AND p.mode={mode}');
+}
+
+export const reviewScope = scopedScope(true);
+export const optionalScope = profileScope(false, true);
+export const scopedOptionalScope = scopedScope(false);
 
 export function currentReview(row: Review) {
+  return condCheck('lineage', currentReviewCondition(row, true));
+}
+
+export function currentReviewCondition(row: Review, required: boolean) {
   // The complete review shares one bounded statement with the guest, manager and card checks.
   const snapshot = [
     row.policyEpoch,
@@ -167,9 +177,8 @@ export function currentReview(row: Review) {
     row.linkId,
     row.terms,
   ];
-  return tenantCheck(
-    'lineage',
-    `EXISTS (SELECT 1 ${reviewScope}
+  return tenantSql(
+    `EXISTS (SELECT 1 ${required ? reviewScope : scopedOptionalScope}
     AND json_array(e.epoch, req.id, req.revision, req.state, r.id, r.relationship_generation,
       p.owner_generation, p.credential_generation, p.lifecycle_generation, r.subject_id,
       COALESCE(d.check_revision,c.revision), CASE WHEN d.id IS NULL THEN c.suppressed ELSE 0 END,

@@ -1,8 +1,10 @@
+import { meets } from '../../../shared/contracts/assurance.ts';
 import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { kioskSettingsOf } from '../kiosk/lookup-gate.ts';
 import { kioskPrincipal, type ScanActor } from './actor.ts';
+import { mayIdentify } from './identify-scope.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 
 export function requireProfileScanner(actor: ScanActor) {
@@ -58,4 +60,30 @@ export function profileActorDigest(actor: ScanActor) {
       epochs?.session,
     ]),
   );
+}
+
+export function audienceAllows(actor: ScanActor, audienceId: string) {
+  if (audienceId === 'staff' || audienceId === 'front-desk') return true;
+  if (audienceId === 'manager') return actor.staff?.role === 'manager';
+  return audienceId === `session/${actor.scanningSession?.id}`;
+}
+
+export function profileViewer(actor: ScanActor) {
+  const staff = scanEpochsOf(actor)?.staff;
+  if (
+    actor.mode !== 'test' ||
+    actor.principal !== 'scanner' ||
+    !isStaffDeviceRole(actor.scanner?.deviceRole) ||
+    !staff ||
+    staff.oneAct ||
+    !actor.staff ||
+    staff.id !== actor.staff.id ||
+    actor.staff.pinResetRequired ||
+    !mayIdentify(actor) ||
+    (actor.staff.level && !meets(actor.staff.level, 'medium')) ||
+    !['manager', 'desk'].includes(actor.staff.role) ||
+    !['manager', 'desk'].includes(actor.role ?? '')
+  )
+    return null;
+  return staff;
 }

@@ -8,6 +8,7 @@ type Display = Extract<StaffProfileView, { step: 'display' }>;
 export interface ProfileReviewProps {
   api: Pick<ScanApi, 'profileView' | 'profileOutcome'>;
   attemptId: string;
+  optional?: true;
   onFinish: (result: ReviewEnd) => void;
 }
 
@@ -15,7 +16,7 @@ export interface ProfileReviewProps {
 const refreshDelayMs = 750;
 
 // The receipt and fields never enter scan history, shared UI state, the queue or the query cache.
-export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProps) {
+export function useProfileReview({ api, attemptId, optional, onFinish }: ProfileReviewProps) {
   const [display, show] = useState<Display | null>(null);
   const [previousName, showName] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -73,7 +74,9 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       if (signal.aborted || saving) return;
       refreshRequest = api.profileView(
         attemptId,
-        current ? { operation: 'refresh', receiptId: current.receiptId } : { operation: 'open' },
+        current
+          ? { operation: optional ? 'optional_refresh' : 'refresh', receiptId: current.receiptId }
+          : { operation: optional ? 'optional' : 'open' },
         reads.signal,
       );
       const result = await refreshRequest;
@@ -81,7 +84,8 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       if (signal.aborted || saving) return;
       if (result.step === 'display') {
         const left = Math.min(15_000, result.expiresAt - Date.now());
-        if (left <= 0 || (current && result.expiresAt !== current.expiresAt)) return invalid();
+        if (left <= 0 || (current && (optional || result.expiresAt !== current.expiresAt)))
+          return invalid();
         if (!current) timer = setTimeout(invalid, left);
         current = result;
         showName(null);
@@ -117,7 +121,7 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       scheduleRefresh();
     }
     async function submit(outcome: 'matched' | 'mismatch') {
-      if (saving || signal.aborted) return;
+      if (saving || signal.aborted || optional) return;
       if (!current || current.expiresAt <= Date.now()) return invalid();
       saving = true;
       clearTimeout(poll);
@@ -151,6 +155,6 @@ export function useProfileReview({ api, attemptId, onFinish }: ProfileReviewProp
       }
     });
     return cleanup;
-  }, [api, attemptId]);
+  }, [api, attemptId, optional]);
   return { display, previousName, pending, control };
 }

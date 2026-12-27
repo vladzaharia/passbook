@@ -24,6 +24,8 @@ export type StaffOutput = z.infer<typeof StaffOutputSchema>;
 
 export const ViewProfileSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('open') }),
+  z.strictObject({ operation: z.literal('optional') }),
+  z.strictObject({ operation: z.literal('optional_refresh'), receiptId: IdSchema }),
   z.strictObject({ operation: z.literal('refresh'), receiptId: IdSchema }),
   z.strictObject({ operation: z.literal('history'), receiptId: IdSchema }),
 ]);

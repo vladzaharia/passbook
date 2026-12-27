@@ -1,4 +1,3 @@
-import { meets } from '../../../shared/contracts/assurance.ts';
 import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
 import type { StaffProfileView, ViewProfile } from '../../../shared/contracts/scan-profile-view.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
@@ -6,23 +5,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileEnabledForScanner, recordProfileEvent } from '../people/profile-rollout.ts';
 import { staffOutputs } from '../people/release.ts';
 import type { ScanActor } from './actor.ts';
-import { mayIdentify } from './identify-scope.ts';
 import { compareVisits } from './observations.ts';
 import { activeDecision } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
+import { viewOptional } from './profile-optional-view.ts';
+import { audienceAllows, profileViewer } from './profile-scanner.ts';
 import { reviewOf } from './repo-profile-checks.ts';
 import { type ViewerReceipt, viewerReceipt } from './repo-profile-outcome.ts';
 import { grantView, viewAttempt } from './repo-profile-view.ts';
-import { scanEpochsOf } from './scan-epochs.ts';
 
 const desk = { step: 'desk' } as const;
 const viewed = { step: 'viewed' } as const;
-function audienceAllows(actor: ScanActor, audienceId: string) {
-  if (audienceId === 'staff' || audienceId === 'front-desk') return true;
-  if (audienceId === 'manager') return actor.staff?.role === 'manager';
-  return audienceId === `session/${actor.scanningSession?.id}`;
-}
-
 export async function viewProfile(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -31,21 +24,10 @@ export async function viewProfile(
 ): Promise<StaffProfileView> {
   const device = requireProfileScanner(actor);
   if (!profileEnabledForScanner(ctx, 'views', actor)) return desk;
-  const staff = scanEpochsOf(actor)?.staff;
-  if (
-    actor.mode !== 'test' ||
-    actor.principal !== 'scanner' ||
-    !staff ||
-    staff.oneAct ||
-    !actor.staff ||
-    staff.id !== actor.staff.id ||
-    actor.staff.pinResetRequired ||
-    !mayIdentify(actor) ||
-    (actor.staff.level && !meets(actor.staff.level, 'medium')) ||
-    !['manager', 'desk'].includes(actor.staff.role) ||
-    !['manager', 'desk'].includes(actor.role ?? '')
-  )
-    throw new ForbiddenError();
+  const staff = profileViewer(actor);
+  if (!staff) throw new ForbiddenError();
+  if (input.operation === 'optional' || input.operation === 'optional_refresh')
+    return viewOptional(ctx, actor, attemptId, input);
   const [attempt, actorDigest, existing] = await Promise.all([
     viewAttempt(ctx.env.DB, actor, attemptId),
     profileActorDigest(actor),
