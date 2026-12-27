@@ -7,6 +7,7 @@ import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-pro
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { profilePrivacy, updateProfilePrivacy } from '../data-requests/service-profile.ts';
 import { profileOwner } from '../people/profile-test-fixtures.ts';
@@ -91,14 +92,20 @@ describe('personal return from a shared scanner', () => {
       suspend.etag,
     );
     const kept = () => first(db, 'SELECT id FROM profile_customer_returns WHERE id=?', [attemptId]);
-    await expireHistory(db, ctx.clock.now());
+    await expireHistory(
+      createJobContext(ctx.env, 'cron', { clock: { now: () => ctx.clock.now() } }),
+    );
     expect(await kept()).toEqual({ id: attemptId });
     await run(db, "UPDATE retention_holds SET released_at=?,released_by='p' WHERE id=?", [
       ctx.clock.now(),
       hold,
     ]);
-    await expireHistory(db, ctx.clock.now());
-    await expireHistory(db, ctx.clock.now());
+    await expireHistory(
+      createJobContext(ctx.env, 'cron', { clock: { now: () => ctx.clock.now() } }),
+    );
+    await expireHistory(
+      createJobContext(ctx.env, 'cron', { clock: { now: () => ctx.clock.now() } }),
+    );
     expect(await kept()).toBeNull();
     expect(
       await first(db, 'SELECT id FROM profile_review_attempts WHERE id=?', [attemptId]),

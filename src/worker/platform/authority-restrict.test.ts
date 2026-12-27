@@ -593,6 +593,7 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_relationships: 'only a personal profile grant may link a beneficiary',
     person_delegations: 'private delegation for an exact beneficiary and request',
     pass_owner_generation_marks: 'trigger-local mark checked through its pass',
+    shared_sun_claims: 'only the Test platform issuer may activate a private handoff',
     shared_sun_verdicts: 'only the scoped scanner grant may issue or redeem the verdict',
     shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
     carrier_holder_actions: 'an existing registered beneficiary controls one card',

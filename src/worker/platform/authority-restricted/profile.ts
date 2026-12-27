@@ -25,10 +25,15 @@ export const profileRestricted: RestrictedEntries = {
     person_card_preferences: [],
     profile_desk_permissions: ['org_mode.scan.profile_desk_permissions'],
     profile_desk_challenges: [
+      'platform.job.profile.retention',
       'org_mode.scan.profile_desk_challenge',
       'org_mode.scan.profile_desk_cancel',
     ],
-    profile_desk_proofs: ['org_mode.profile.desk_handoff', 'org_mode.scan.profile_desk_open'],
+    profile_desk_proofs: [
+      'platform.job.profile.retention',
+      'org_mode.profile.desk_handoff',
+      'org_mode.scan.profile_desk_open',
+    ],
     profile_desk_cases: [
       'org_mode.scan.profile_desk_open',
       'org_mode.scan.profile_desk_cancel',
@@ -69,6 +74,7 @@ export const profileRestricted: RestrictedEntries = {
       'org_mode.scan.profile_desk_open',
     ],
     profile_review_attempts: [
+      'platform.job.profile.retention',
       'org_mode.scan.profile_check',
       'org_mode.scan.profile_outcome',
       'org_mode.scan.check_in',
@@ -123,13 +129,13 @@ export const profileRestricted: RestrictedEntries = {
     beneficiary_invites: ['org_mode.profile.invite', 'org_mode.profile.claim'],
     profile_relationships: ['org_mode.profile.claim'],
     profile_checks: ['org_mode.profile.decision'],
-    profile_decisions: ['org_mode.profile.decision'],
+    profile_decisions: ['platform.job.profile.retention', 'org_mode.profile.decision'],
     profile_grant_fields: ['org_mode.profile.decision'],
     profile_customer_returns: ['org_mode.scan.profile_customer'],
     profile_customer_stops: ['org_mode.scan.profile_customer'],
     profile_observations: ['org_mode.scan.check_in'],
     profile_history_views: ['org_mode.scan.profile_view'],
-    profile_access_events: ['org_mode.scan.profile_view'],
+    profile_access_events: ['platform.job.profile.retention', 'org_mode.scan.profile_view'],
     profile_requests: [
       'org_mode.profile.claim',
       'org_mode.pass.profile_policy_attach',
@@ -203,6 +209,13 @@ export const profileRestricted: RestrictedEntries = {
     profile_grant_fields: ['org_mode.profile.decision'],
   },
   onlyColumns: {
+    'platform.job.profile.retention': {
+      profile_access_events: [],
+      profile_review_attempts: [],
+      profile_desk_proofs: [],
+      profile_decisions: [],
+      profile_desk_challenges: [],
+    },
     'org_mode.scan.profile_reset_cancel': { profile_reset_invitations: ['state'] },
     'org_mode.scan.profile_reset_outcome': {
       profile_reset_views: ['outcome', 'outcome_key', 'recorded_at'],

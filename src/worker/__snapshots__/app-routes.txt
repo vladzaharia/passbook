@@ -145,6 +145,24 @@ POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke
 POST /api/v1/me/profile/passes/:id/delegations/:delegationId/revoke orgSso:undecided
+GET /api/v1/me/profile/passes/beneficiary-cards
+GET /api/v1/me/profile/passes/beneficiary-cards
+GET /api/v1/me/profile/passes/beneficiary-cards orgSso:undecided
+POST /api/v1/me/profile/passes/seat-preview
+POST /api/v1/me/profile/passes/seat-preview
+POST /api/v1/me/profile/passes/seat-preview
+POST /api/v1/me/profile/passes/seat-preview
+POST /api/v1/me/profile/passes/seat-preview orgSso:undecided
+GET /api/v1/me/profile/passes/:id/cards
+GET /api/v1/me/profile/passes/:id/cards
+GET /api/v1/me/profile/passes/:id/cards
+GET /api/v1/me/profile/passes/:id/cards orgSso:undecided
+POST /api/v1/me/profile/passes/:id/cards
+POST /api/v1/me/profile/passes/:id/cards
+POST /api/v1/me/profile/passes/:id/cards
+POST /api/v1/me/profile/passes/:id/cards
+POST /api/v1/me/profile/passes/:id/cards
+POST /api/v1/me/profile/passes/:id/cards orgSso:undecided
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
 POST /api/v1/me/profile/passes/:id/carriers
@@ -3409,6 +3427,9 @@ POST /api/v1/scan/profile-desk/reset-view
 POST /api/v1/scan/profile-desk/reset-outcome
 POST /api/v1/scan/profile-desk/reset-outcome
 POST /api/v1/scan/profile-desk/reset-outcome
+POST /api/v1/scan/profile-desk/reset-cancel
+POST /api/v1/scan/profile-desk/reset-cancel
+POST /api/v1/scan/profile-desk/reset-cancel
 POST /api/v1/scan/presentations/shared
 POST /api/v1/scan/presentations/shared
 POST /api/v1/scan/presentations/shared

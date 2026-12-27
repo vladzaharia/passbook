@@ -88,6 +88,18 @@ const idempotencyKey = IDS.idem;
 const actionId = 'check_in';
 const expiresAt = validity.validUntil;
 const fields = [{ output: 'full_name', available: true, assurance: 'self' }];
+const sharedProof = {
+  intent: { idempotencyKey, actionId, expiresAt, signature: hex('intent', 43) },
+  sealed: {
+    version: 1,
+    readerId: IDS.scanner,
+    readerGeneration: 1,
+    ephemeral: hex('ephemeral', 87),
+    iv: hex('iv', 16),
+    ciphertext: hex('ciphertext', 240),
+    signature: hex('envelope', 86),
+  },
+};
 export const PROFILE_SEEDS: Record<string, unknown> = {
   'me.postMeProfileSharingVisitPreview response': {
     device,
@@ -162,18 +174,15 @@ export const PROFILE_SEEDS: Record<string, unknown> = {
     presentation: hex('presentation', 43),
     continuation: IDS.session,
   },
-  'scan.postScanPresentationsShared request': {
-    intent: { idempotencyKey, actionId, expiresAt, signature: hex('intent', 43) },
-    sealed: {
-      version: 1,
-      readerId: IDS.scanner,
-      readerGeneration: 1,
-      ephemeral: hex('ephemeral', 87),
-      iv: hex('iv', 16),
-      ciphertext: hex('ciphertext', 240),
-      signature: hex('envelope', 86),
-    },
+  'scan.postScanPresentationsShared request': sharedProof,
+  'me.postMeProfilePassesByIdCarriers request': {
+    expectedUserId: IDS.user,
+    handoff: hex('handoff', 43),
+    sharedProof,
   },
+  'me.getMeProfilePassesBeneficiaryCards response': [
+    { passId: IDS.pass, name: 'Skating membership', organization: 'Northwind Ice Arena' },
+  ],
   'scan.getScanRoster response': {
     entries: [],
     cursor: null,

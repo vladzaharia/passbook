@@ -30,7 +30,7 @@ export async function dailyReceipts(ctx: ServiceContext): Promise<void> {
 
 /** Daily hook `photos.retention`: photos of voided, removed or expired passes past the photos class days, held ones kept. */
 export async function dailyPhotos(ctx: ServiceContext): Promise<void> {
-  await expireHistory(ctx.env.DB, ctx.clock.now());
+  await expireHistory(ctx);
   await sweepPortraits(ctx);
   ctx.log.info('photos.retention', { ...(await sweepClass(ctx, 'photos')) });
 }

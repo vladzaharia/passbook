@@ -1,44 +1,73 @@
-import { batch, stmt } from '../../platform/db.ts';
+import { jobGrant } from '../../platform/authority.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
+import { isNotNull } from '../../platform/authority-expr.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 
-/** Bounded sweeps include requests that were held when their beneficiary erased the profile.
- * The desk proof and the attempt own their dependent records through cascading foreign keys. */
-export async function expireVisits(db: D1Database, cutoff: number) {
-  await batch(db, [
-    stmt(
-      db,
-      `DELETE FROM profile_access_events WHERE id IN (
+/** Only the platform retention clock may purge. Every statement checks live holds in the same batch.
+ * Erasure includes requests released from hold after their beneficiary left. */
+export async function expireVisits(ctx: ServiceContext, cutoff: number) {
+  const g = jobGrant(ctx, {
+    job: 'photos.retention',
+    purpose: 'platform.job.profile.retention',
+    tables: [
+      'profile_access_events',
+      'profile_review_attempts',
+      'profile_desk_proofs',
+      'profile_decisions',
+      'profile_desk_challenges',
+    ],
+  });
+  const where = { id: isNotNull() };
+  g.delete('profile_access_events', {
+    where,
+    when: [
+      tenantSql(
+        `{row}.id IN (
       SELECT e.id FROM profile_access_events e JOIN profile_retention_targets t ON t.request_id=e.request_id
       WHERE t.erased OR e.occurred_at<=? ORDER BY e.occurred_at,e.id LIMIT 100)`,
-      [cutoff],
-    ),
-    stmt(
-      db,
-      `DELETE FROM profile_review_attempts WHERE id IN (
-      SELECT a.id FROM profile_review_attempts a JOIN profile_retention_targets t ON t.request_id=a.request_id
-      WHERE t.erased OR a.expires_at<=? ORDER BY a.expires_at,a.id LIMIT 100)`,
-      [cutoff],
-    ),
-    stmt(
-      db,
-      `DELETE FROM profile_desk_proofs WHERE id IN (
+        [cutoff],
+      ),
+    ],
+  });
+  g.delete('profile_review_attempts', {
+    where,
+    when: [
+      tenantSql(
+        `{row}.id IN (
+      SELECT attempt.id FROM profile_review_attempts attempt JOIN profile_retention_targets t ON t.request_id=attempt.request_id
+      WHERE t.erased OR attempt.expires_at<=? ORDER BY attempt.expires_at,attempt.id LIMIT 100)`,
+        [cutoff],
+      ),
+    ],
+  });
+  g.delete('profile_desk_proofs', {
+    where,
+    when: [
+      tenantSql(
+        `{row}.id IN (
       SELECT p.id FROM profile_desk_proofs p JOIN profile_retention_targets t ON t.request_id=p.request_id
       WHERE t.erased OR p.expires_at<=? ORDER BY p.expires_at,p.id LIMIT 100)`,
-      [cutoff],
-    ),
-    stmt(
-      db,
-      `DELETE FROM profile_decisions WHERE id IN (
+        [cutoff],
+      ),
+    ],
+  });
+  g.delete('profile_decisions', {
+    where,
+    when: [
+      tenantSql(`{row}.id IN (
       SELECT d.id FROM profile_decisions d JOIN profile_retention_targets t ON t.request_id=d.request_id
-      WHERE t.erased ORDER BY d.id LIMIT 100)`,
-    ),
-    stmt(
-      db,
-      `DELETE FROM profile_desk_challenges WHERE id IN (
-      SELECT c.id FROM profile_desk_challenges c WHERE c.expires_at<=?
-        AND NOT EXISTS (SELECT 1 FROM profile_desk_proofs p WHERE p.challenge_id=c.id)
-        AND NOT EXISTS (SELECT 1 FROM retention_holds h WHERE h.org_id=c.org_id AND h.released_at IS NULL)
-      ORDER BY c.expires_at,c.id LIMIT 100)`,
-      [cutoff],
-    ),
-  ]);
+      WHERE t.erased ORDER BY d.id LIMIT 100)`),
+    ],
+  });
+  g.delete('profile_desk_challenges', {
+    where,
+    when: [
+      tenantSql(
+        `{row}.id IN (
+      SELECT id FROM profile_unheld_challenges WHERE expires_at<=? ORDER BY expires_at,id LIMIT 100)`,
+        [cutoff],
+      ),
+    ],
+  });
+  await g.commit();
 }

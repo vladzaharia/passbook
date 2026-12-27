@@ -607,7 +607,24 @@
   "me.postMeProfilePassesByIdCarriers": {
     "request": {
       "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
-      "handoff": "b2d5f836b769f5b6dffb11353809dd269c9fe6da43b"
+      "handoff": "d82721a023ba4b02a1b104c8a68659af62ddd9545e1",
+      "sharedProof": {
+        "intent": {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "actionId": "check_in",
+          "expiresAt": 1796083200000,
+          "signature": "d14ca8dcc321486caaa386614de8acbdf77a0fbe2e4"
+        },
+        "sealed": {
+          "version": 1,
+          "readerId": "0193a1b2-7c00-7000-8000-000000000031",
+          "readerGeneration": 1,
+          "ephemeral": "723567ebdc6ce39741e0e6ee3f9c207662bebcf1af540ae22df98fc9ff5a36e834de15cb05fbcf4dd397094",
+          "iv": "47e0194ec44c2b3b",
+          "ciphertext": "9a9de38ad39e3a4afd96eb69e47972d0db102f2047404e9ba35b3f3bea54db23320a36196858c590846726c2dcc335339e58650fdcaca87171ad125d51bfa072a684a48982dd89e3d5d999467e92cf76b558a848ea8742d9ab6aaa1c3000c1ba411bda9849ce841185ead2c768fde38770541ec16090769d",
+          "signature": "2dc84e5670f2dfa0a004551225b81d5428655a6fce48f2e94372ac5419f0764177a73642b7d73e4ef0a061"
+        }
+      }
     },
     "response": {
       "bindingId": "0193a1b2-7c00-7000-8000-2386716d8e80",
@@ -1069,6 +1086,62 @@
     "response": {
       "approvalId": "0193a1b2-7c00-7000-8000-738f61dee652",
       "expiresAt": 1798790399999
+    }
+  },
+  "me.getMeProfilePassesBeneficiaryCards": {
+    "response": [
+      {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "name": "Skating membership",
+        "organization": "Northwind Ice Arena"
+      }
+    ]
+  },
+  "me.postMeProfilePassesSeatPreview": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "invitation": "f52786e7283d9c78479f2755a0fb379f3fe07760483"
+    },
+    "response": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "mode": "test"
+    }
+  },
+  "me.getMeProfilePassesByIdCards": {
+    "response": {
+      "ownerGeneration": 3,
+      "beneficiary": false,
+      "canClaim": true,
+      "canInvite": true,
+      "preferenceRevision": 3,
+      "cards": [
+        {
+          "assignmentId": "0193a1b2-7c00-7000-8000-1c8ba0acefc1",
+          "bindingId": "0193a1b2-7c00-7000-8000-fcfc454c0861",
+          "generation": 3,
+          "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+          "label": "Member wristband",
+          "hint": "3777",
+          "profile": "basic",
+          "assignedAt": 1795570500000,
+          "preferred": false
+        }
+      ]
+    }
+  },
+  "me.postMeProfilePassesByIdCards": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "assignmentId": "0193a1b2-7c00-7000-8000-4d9d8e04c11e",
+      "bindingId": "0193a1b2-7c00-7000-8000-328084677b03",
+      "generation": 3,
+      "preferenceRevision": 3,
+      "operation": "primary"
+    },
+    "response": {
+      "ok": true
     }
   }
 }

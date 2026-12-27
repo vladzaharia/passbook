@@ -3,6 +3,7 @@ import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
@@ -202,8 +203,12 @@ describe('personal profile privacy', () => {
       (await myNameHistory(ctx, principal, 'preferred_name')).items.map((row) => row.revision),
     ).toEqual([8, 7, 6, 5, 4, 3]);
     expect((await myProfileActivity(ctx, principal, { limit: 20 })).items).toHaveLength(6);
-    await expireHistory(ctx.env.DB, ctx.clock.now());
-    await expireHistory(ctx.env.DB, ctx.clock.now() + HISTORY_MS);
+    await expireHistory(
+      createJobContext(ctx.env, 'cron', { clock: { now: () => ctx.clock.now() } }),
+    );
+    await expireHistory(
+      createJobContext(ctx.env, 'cron', { clock: { now: () => ctx.clock.now() + HISTORY_MS } }),
+    );
     expect(
       (await myNameHistory(ctx, principal, 'preferred_name')).items.map((row) => row.revision),
     ).toEqual([8]);

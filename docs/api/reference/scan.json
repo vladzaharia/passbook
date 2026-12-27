@@ -8895,5 +8895,13 @@
       "step": "continue",
       "continuation": "0193a1b2-7c00-7000-8000-000000000091"
     }
+  },
+  "scan.postScanProfileDeskResetCancel": {
+    "request": {
+      "invitationId": "0193a1b2-7c00-7000-8000-1254bfe749f3"
+    },
+    "response": {
+      "cancelled": true
+    }
   }
 }

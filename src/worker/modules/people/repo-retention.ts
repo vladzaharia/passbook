@@ -1,5 +1,6 @@
 import type { SessionAuth } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ProfileAccess, personalSessionGuard } from './repo-access.ts';
 
 import { expireVisits } from './repo-visit-retention.ts';
@@ -55,7 +56,10 @@ export async function changePrivacy(
 }
 
 /** Only superseded, inaccessible versions leave. A removed head remains a tombstone. */
-export async function expireHistory(db: D1Database, now: number) {
+export async function expireHistory(ctx: ServiceContext) {
+  const db = ctx.env.DB;
+  const now = ctx.clock.now();
+  await expireVisits(ctx, now - HISTORY_MS);
   const gone = await run(
     db,
     `DELETE FROM person_field_versions WHERE id IN (
@@ -79,7 +83,6 @@ export async function expireHistory(db: D1Database, now: number) {
       AND expires_at<=? ORDER BY expires_at,id LIMIT 100)`,
     [now],
   );
-  await expireVisits(db, now - HISTORY_MS);
   return { versions: gone.changes, portraits: media.changes };
 }
 

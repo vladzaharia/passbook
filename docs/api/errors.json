@@ -7462,10 +7462,12 @@
     {
       "code": "PROFILE_DESK_UNAVAILABLE",
       "statuses": [
-        404
+        404,
+        409
       ],
       "modules": [
-        "people"
+        "people",
+        "scan"
       ]
     },
     {

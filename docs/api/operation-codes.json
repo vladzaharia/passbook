@@ -4517,6 +4517,10 @@
   "me get /badges": [
     "UNAUTHENTICATED"
   ],
+  "me get /beneficiary-cards": [
+    "PERSONAL_SESSION_REQUIRED",
+    "PROFILE_ACCOUNT_CHANGED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -4644,6 +4648,11 @@
   ],
   "me get /tours": [
     "UNAUTHENTICATED"
+  ],
+  "me get /{id}/cards": [
+    "CARRIER_UNAVAILABLE",
+    "PERSONAL_SESSION_REQUIRED",
+    "PROFILE_ACCOUNT_CHANGED"
   ],
   "me get /{id}/export": [
     "DATA_REQUEST_NOT_FOUND",
@@ -4793,6 +4802,12 @@
     "PROFILE_CHANGED",
     "PROFILE_UNAVAILABLE"
   ],
+  "me post /seat-preview": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "PERSONAL_SESSION_REQUIRED",
+    "PROFILE_ACCOUNT_CHANGED"
+  ],
   "me post /sessions/revoke-all": [
     "UNAUTHENTICATED"
   ],
@@ -4873,6 +4888,14 @@
     "PROFILE_ACCOUNT_CHANGED",
     "PROFILE_CORRECTION_CHANGED",
     "PROFILE_UNAVAILABLE"
+  ],
+  "me post /{id}/cards": [
+    "CARRIER_CHANGED",
+    "CARRIER_UNAVAILABLE",
+    "CONFLICT",
+    "FORBIDDEN",
+    "PERSONAL_SESSION_REQUIRED",
+    "PROFILE_ACCOUNT_CHANGED"
   ],
   "me post /{id}/carriers": [
     "CARRIER_CHANGED",
@@ -12395,6 +12418,15 @@
     "FORBIDDEN",
     "NOT_FOUND",
     "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /profile-desk/reset-cancel": [
+    "FORBIDDEN",
+    "PROFILE_DESK_UNAVAILABLE",
+    "PROFILE_REVIEW_REQUIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_PASS_CHANGED"
   ],
   "scan post /profile-desk/reset-outcome": [
     "FORBIDDEN",

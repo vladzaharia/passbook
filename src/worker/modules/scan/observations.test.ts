@@ -3,6 +3,7 @@ import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sh
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { expireHistory, HISTORY_MS } from '../people/repo-retention.ts';
 import { reviewed } from './profile-checks-fixture.ts';
@@ -54,9 +55,13 @@ describe('private visit history', () => {
     expect((await f.act()).status).toBe(200);
     expect(await f.count()).toEqual({ n: 1 });
     const now = f.ctx.clock.now();
-    await expireHistory(f.db, now + HISTORY_MS - 1);
+    await expireHistory(
+      createJobContext(f.ctx.env, 'cron', { clock: { now: () => now + HISTORY_MS - 1 } }),
+    );
     expect(await f.count()).toEqual({ n: 1 });
-    await expireHistory(f.db, now + HISTORY_MS);
+    await expireHistory(
+      createJobContext(f.ctx.env, 'cron', { clock: { now: () => now + HISTORY_MS } }),
+    );
     expect(await f.count()).toEqual({ n: 0 });
     expect(
       await first(f.db, 'SELECT state FROM profile_requests WHERE id=?', [f.request.id]),

@@ -4980,5 +4980,35 @@
     "method": "close",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "me.getMeProfilePassesBeneficiaryCards": {
+    "resource": "me.profile.passes",
+    "method": "listBeneficiaryPasses",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePassesByIdCards": {
+    "resource": "me.profile.passes",
+    "method": "listCards",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdCards": {
+    "resource": "me.profile.passes",
+    "method": "manageCard",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesSeatPreview": {
+    "resource": "me.profile.passes",
+    "method": "previewSeat",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileDeskResetCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancelReset",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

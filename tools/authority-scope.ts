@@ -111,6 +111,8 @@ const STAMP_ONLY =
   /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|staff_step_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
 /** Files that name `mode` in a builder call on purpose. Each needs the reason. */
 const TENANT_KEY_ALLOWLIST: Record<string, string> = {
+  'src/worker/modules/carriers/repo-shared-claim.ts':
+    'Only Test platform issuer grants prepare or activate a private claim. The issuer pins the recipient organization to a current beneficiary relationship and then to the proved claim. No tenant input selects the organization.',
   'src/worker/modules/carriers/repo-shared-sun.ts':
     'Only platform.carrier.stock and platform.carrier.link name mode. Both are Test-only. The issuer takes the organization from a current relationship whose assignment and holder the component trigger checks again. Tenant unlink lives in repo-projected.ts.',
   'src/worker/modules/retention/repo-floors.ts':
