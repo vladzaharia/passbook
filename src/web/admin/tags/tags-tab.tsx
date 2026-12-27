@@ -5,9 +5,11 @@ import { KEY_UI_COPY } from '@/shared/copy/tag-keying-ui.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
+import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
+  Button,
   DataTable,
   FilterBar,
   LoadMore,
@@ -29,6 +31,25 @@ import { TagSheet } from './tag-sheet.tsx';
 import { StateBadge, TAG_STATE_FILTERS } from './tags-state.tsx';
 import { tagName } from './words.ts';
 
+const RecordDialog = lazy(() =>
+  import('./records/record-dialog.tsx').then((m) => ({ default: m.RecordDialog })),
+);
+function OfflineRecords({ orgId }: { orgId: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Offline records
+      </Button>
+      {open ? (
+        <Suspense fallback={<SkeletonRows label="Loading offline records" />}>
+          <RecordDialog orgId={orgId} onClose={() => setOpen(false)} />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
 const KeysetsView = lazy(() =>
   import('../scanning/tags/keysets/keysets-view.tsx').then((m) => ({ default: m.KeysetsView })),
 );
@@ -40,6 +61,7 @@ const KeysetsView = lazy(() =>
 export function TagsTab({ search }: { search: ScanningSearch }) {
   const scope = useOrgScope();
   const orgId = scope.orgId;
+  const mode = useMode();
   if (!orgId) return <OrgChooser inline />;
   const canOperate = Boolean(scope.membership?.capabilities.includes('passes:operate'));
   const canManage = Boolean(scope.membership?.capabilities.includes('scanning:manage'));
@@ -48,6 +70,7 @@ export function TagsTab({ search }: { search: ScanningSearch }) {
       key={orgId}
       orgId={orgId}
       search={search}
+      canIssue={mode === 'test' && !!scope.membership?.capabilities.includes('org:manage')}
       canManage={canManage}
       readOnly={!canOperate}
     />
@@ -57,12 +80,14 @@ export function TagsTab({ search }: { search: ScanningSearch }) {
 /** Tags, and TrueTag keys beside them: one more view of the same tab. */
 function TagsViews({
   orgId,
+  canIssue,
   search,
   canManage,
   readOnly,
 }: {
   orgId: string;
   search: ScanningSearch;
+  canIssue: boolean;
   canManage: boolean;
   readOnly: boolean;
 }) {
@@ -72,21 +97,24 @@ function TagsViews({
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch }), replace: true });
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl
-        label="Tags view"
-        value={view}
-        options={[
-          { value: 'tags', label: KEYSET_COPY.tabs.tags },
-          { value: 'keys', label: KEYSET_COPY.tabs.keys },
-        ]}
-        onValueChange={(next) =>
-          set({
-            tagView: next === 'keys' ? 'keys' : undefined,
-            tag: undefined,
-            keyset: undefined,
-          })
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl
+          label="Tags view"
+          value={view}
+          options={[
+            { value: 'tags', label: KEYSET_COPY.tabs.tags },
+            { value: 'keys', label: KEYSET_COPY.tabs.keys },
+          ]}
+          onValueChange={(next) =>
+            set({
+              tagView: next === 'keys' ? 'keys' : undefined,
+              tag: undefined,
+              keyset: undefined,
+            })
+          }
+        />
+        {canIssue ? <OfflineRecords orgId={orgId} /> : null}
+      </div>
       {view === 'keys' ? (
         <Suspense fallback={<SkeletonRows label="Loading keys" />}>
           <KeysetsView
