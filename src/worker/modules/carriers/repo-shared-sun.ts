@@ -6,7 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
 import { unavailable } from './repo.ts';
 
-type Purpose = 'stock' | 'assign' | 'link' | 'loss';
+type Purpose = 'register_target' | 'stock' | 'assign' | 'link' | 'loss';
 
 function issuerGrant(
   ctx: ServiceContext,
@@ -161,4 +161,21 @@ export async function markLost(ctx: ServiceContext, admin: SessionAuth, mediaId:
     returning: ['id'],
   });
   await g.commit();
+}
+export async function registerIssuerTarget(
+  ctx: ServiceContext,
+  admin: SessionAuth,
+  mediaId: string,
+  issuerOrgId: string,
+  target: { tagId: string; keysetId: string; keyVersion: number },
+) {
+  const id = ctx.ids.id();
+  const g = issuerGrant(ctx, admin, 'register_target', mediaId, ['shared_sun_targets']);
+  g.insertSelect(
+    'shared_sun_targets',
+    ['id', 'media_id', 'tag_id', 'issuer_org_id', 'keyset_id', 'key_version', 'registered_at'],
+    [id, mediaId, target.tagId, issuerOrgId, target.keysetId, target.keyVersion, ctx.clock.now()],
+  );
+  await g.commit();
+  return { id };
 }

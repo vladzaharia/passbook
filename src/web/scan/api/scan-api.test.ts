@@ -270,6 +270,7 @@ describe('createScanApi', () => {
         'acceptedPasses',
         'presentationIntent',
         'reservePresentation',
+        'reserveSharedPresentation',
         'presentationStatus',
         'cancelPresentation',
         'preflightPresentation',

@@ -12,6 +12,7 @@ export async function fixture(
   required: boolean,
   staffed = false,
   termsOverride: Record<string, unknown> = {},
+  existingOwner?: Awaited<ReturnType<typeof profileOwner>>,
 ) {
   const kit = await setupScanKit();
   const { ctx } = kit;
@@ -19,12 +20,13 @@ export async function fixture(
   const tpl = await kit.scanTemplate('Test day pass', {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
   });
-  const owner = await profileOwner(ctx);
-  await run(
-    db,
-    "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
-    [owner.owner.primary_email, owner.owner.id, ctx.clock.now()],
-  );
+  const owner = existingOwner ?? (await profileOwner(ctx));
+  if (!existingOwner)
+    await run(
+      db,
+      "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
+      [owner.owner.primary_email, owner.owner.id, ctx.clock.now()],
+    );
   const pass = await kit.scanPass(
     tpl,
     {},
@@ -132,5 +134,19 @@ export async function fixture(
       key(),
     );
   };
-  return { ctx, kit, db, tpl, pass, linked, request, device, scanner, body, preflight, decide };
+  return {
+    ctx,
+    kit,
+    db,
+    tpl,
+    pass,
+    owner,
+    linked,
+    request,
+    device,
+    scanner,
+    body,
+    preflight,
+    decide,
+  };
 }

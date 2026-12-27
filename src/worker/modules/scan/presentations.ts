@@ -9,6 +9,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import { safeEqual, sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { sharedByReference } from '../carriers/repo-verdicts.ts';
 import { consumeSun, sunFreshCheck } from '../nfc/repo-sun.ts';
 import type { ScanActor } from './actor.ts';
 import { tagReadOf } from './evaluate-tag.ts';
@@ -76,16 +77,44 @@ async function receipt(ctx: ServiceContext, proof: Reservation): Promise<Present
 }
 
 export async function presentationStatus(ctx: ServiceContext, actor: ScanActor, operation: string) {
-  await identity(ctx, actor);
+  const device = await identity(ctx, actor);
   const proof = await reservationOf(ctx, actor, operation);
-  if (!proof) throw presentationChanged();
+  if (!proof) {
+    const verifier = ctx.env.CARRIER_VERIFIER;
+    if (!verifier) throw presentationChanged();
+    return verifier.reserve({
+      orgId: actor.orgId,
+      ...device,
+      input: { idempotencyKey: operation },
+    });
+  }
   return receipt(ctx, proof);
 }
 
 export async function cancelPresentation(ctx: ServiceContext, actor: ScanActor, token: string) {
   await identity(ctx, actor);
-  const proof = await reservationOf(ctx, actor, await sha256Hex(token), true);
-  if (!proof) throw presentationChanged();
+  const digest = await sha256Hex(token);
+  const proof = await reservationOf(ctx, actor, digest, true);
+  if (!proof) {
+    const shared = await sharedByReference(ctx, actor, digest);
+    if (!shared) throw presentationChanged();
+    const now = ctx.clock.now();
+    const state = shared.state === 'reserved' && shared.expiresAt <= now ? 'expired' : shared.state;
+    if (state !== 'reserved') return { state, presentation: token, expiresAt: shared.expiresAt };
+    const grant = scanWriteGrant(ctx, actor, {
+      purpose: 'org_mode.scan.presentation_cancel',
+      now,
+      target: shared.passId,
+      tables: ['shared_sun_verdicts'],
+    });
+    grant.update('shared_sun_verdicts', {
+      where: { id: shared.id, state: 'reserved' },
+      set: { state: 'cancelled', consumed_at: now },
+    });
+    grant.assert('lineage', [exists('shared_sun_verdicts', { id: shared.id, state: 'cancelled' })]);
+    await grant.commit();
+    return { state: 'cancelled' as const, presentation: token, expiresAt: shared.expiresAt };
+  }
   if (proof.state !== 'reserved' || proof.expiresAt <= ctx.clock.now()) return receipt(ctx, proof);
   const now = ctx.clock.now();
   const g = scanWriteGrant(ctx, actor, {

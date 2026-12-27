@@ -6,7 +6,13 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isSharedSunSlug } from '../nfc/repo-sun.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { projectedHandle, unlinkMedia } from './repo-projected.ts';
-import { addMedia, assignMedia, linkMedia, markLost } from './repo-shared-sun.ts';
+import {
+  addMedia,
+  assignMedia,
+  linkMedia,
+  markLost,
+  registerIssuerTarget,
+} from './repo-shared-sun.ts';
 
 function issuer(admin: SessionAuth) {
   if (!admin.roles.includes('admin')) throw new ForbiddenError();
@@ -30,6 +36,7 @@ async function commit<T>(work: Promise<T>) {
       info?.kind === 'unique' ||
       (info?.kind === 'trigger' &&
         [
+          'shared issuer registration unavailable',
           'issuer assignment unavailable',
           'issuer beneficiary mismatch',
           'invalid issuer transition',
@@ -99,4 +106,16 @@ export async function sharedPass(ctx: ServiceContext, authority: TenantPassWrite
 export async function loseSharedStock(ctx: ServiceContext, admin: SessionAuth, mediaId: string) {
   issuer(admin);
   await commit(markLost(ctx, admin, mediaId));
+}
+
+/** Private receipt only. The caller is the fixed issuer service, not a tenant-selected keyset. */
+export async function registerSharedTarget(
+  ctx: ServiceContext,
+  admin: SessionAuth,
+  mediaId: string,
+  issuerOrgId: string,
+  target: { tagId: string; keysetId: string; keyVersion: number },
+) {
+  issuer(admin);
+  return commit(registerIssuerTarget(ctx, admin, mediaId, issuerOrgId, target));
 }

@@ -8,13 +8,16 @@ import {
   PresentationReferenceSchema,
   PresentationRequestSchema,
 } from '../../../shared/contracts/scan-credentials.ts';
+import { SharedPresentationSchema } from '../../../shared/contracts/shared-sun-presentation.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { sharedByReference } from '../carriers/repo-verdicts.ts';
 import { act } from './act.ts';
 import { scanActorOf } from './guard.ts';
 import { presentationChanged, reservationOf } from './presentation-proof.ts';
 import {
+  authenticateIntent,
   cancelPresentation,
   issueIntent,
   presentationStatus,
@@ -22,6 +25,28 @@ import {
 } from './presentations.ts';
 
 export function registerPresentationRoutes(routes: ReturnType<typeof createRouter>) {
+  register(
+    routes,
+    'scan',
+    {
+      method: 'post',
+      path: '/presentations/shared',
+      summary: 'Verify a sealed Test presentation at the private issuer',
+      body: SharedPresentationSchema,
+      response: PresentationReceiptSchema,
+    },
+    async (c) => {
+      c.header('cache-control', 'private, no-store');
+      const ctx = serviceContext(c),
+        actor = scanActorOf(c),
+        input = c.req.valid('json');
+      const verifier = ctx.env.CARRIER_VERIFIER;
+      if (!verifier) throw presentationChanged();
+      const device = await authenticateIntent(ctx, actor, input.intent);
+      const result = await verifier.reserve({ orgId: actor.orgId, ...device, input });
+      return c.json(PresentationReceiptSchema.parse(result));
+    },
+  );
   register(
     routes,
     'scan',
@@ -111,7 +136,10 @@ export function registerPresentationRoutes(routes: ReturnType<typeof createRoute
       const ctx = serviceContext(c),
         actor = scanActorOf(c),
         input = c.req.valid('json');
-      const proof = await reservationOf(ctx, actor, await sha256Hex(input.presentation), true);
+      const digest = await sha256Hex(input.presentation);
+      const proof =
+        (await reservationOf(ctx, actor, digest, true)) ??
+        (await sharedByReference(ctx, actor, digest));
       if (!proof || proof.operationKey !== input.idempotencyKey || proof.state === 'cancelled')
         throw presentationChanged();
       const result = await act(ctx, actor, {

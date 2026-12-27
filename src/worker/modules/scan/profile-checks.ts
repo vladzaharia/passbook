@@ -11,7 +11,7 @@ import type { ScanActor } from './actor.ts';
 import { narrowForCandidates } from './admits.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
-import { presentationChecks, readPresentation } from './presentation-proof.ts';
+import { profilePresentation } from './profile-presentation.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 import { type Attempt, attemptOf, reserveReview, reviewOf } from './repo-profile-checks.ts';
 import { findCandidates } from './resolve-candidates.ts';
@@ -31,7 +31,8 @@ export async function profilePreflight(
   const device = requireProfileScanner(actor);
   // A physical presentation needs an independently reserved proof. It cannot fall back to a UID or a code.
   const presentation = 'presentation' in req.input ? req.input.presentation : undefined;
-  const proof = presentation ? await readPresentation(ctx, actor, presentation) : undefined;
+  const reserved = presentation ? await profilePresentation(ctx, actor, presentation) : undefined;
+  const proof = reserved?.proof;
   if (proof && (proof.actionId !== req.actionId || proof.operationKey !== req.idempotencyKey))
     throw invalid();
   const input = proof ? { method: 'nfc' as const, passId: proof.passId } : req.input;
@@ -106,14 +107,7 @@ export async function profilePreflight(
   const result = await checkStep(row, attempt.id, attempt.expiresAt, now);
   if (result.step === 'desk') return result;
   try {
-    await reserveReview(
-      ctx,
-      actor,
-      found,
-      row,
-      attempt,
-      proof ? presentationChecks(actor, proof, now) : [],
-    );
+    await reserveReview(ctx, actor, found, row, attempt, reserved?.checks(now) ?? []);
   } catch (error) {
     if (classifyD1Error(error)?.kind === 'unique') throw invalid();
     throw error;

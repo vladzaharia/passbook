@@ -7,8 +7,8 @@ import { profileNoticeDigest } from '../people/decision.ts';
 import { prepareProfileOutputs } from '../people/profile-outputs.ts';
 import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
-import { consumePresentation, presentationChecks, readPresentation } from './presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
+import { profilePresentation } from './profile-presentation.ts';
 import { attemptOf, type Review, reviewOf } from './repo-profile-checks.ts';
 import {
   boundReceipt,
@@ -155,7 +155,10 @@ export async function authorizeProfileAdmission(
   if (!row || !receipt || receipt.outcome !== 'matched' || receipt.state !== 'ready')
     throw declined();
   const { checks, once } = await approvalChecks(ctx, actor, row, receipt);
-  const proof = req.presentation ? await readPresentation(ctx, actor, req.presentation) : undefined;
+  const reserved = req.presentation
+    ? await profilePresentation(ctx, actor, req.presentation)
+    : undefined;
+  const proof = reserved?.proof;
   if (
     proof &&
     (proof.passId !== row.passId ||
@@ -169,15 +172,15 @@ export async function authorizeProfileAdmission(
   const now = ctx.clock.now();
   req.profileAdmission = {
     passId: row.passId,
-    checks: proof ? [...checks, ...presentationChecks(actor, proof, now)] : checks,
+    checks: reserved ? [...checks, ...reserved.checks(now)] : checks,
   };
   req.onWinTables = [
     'profile_review_attempts',
-    ...(proof ? ['scan_presentations'] : []),
+    ...(reserved ? [reserved.table] : []),
     ...(once ? ['profile_requests'] : []),
   ];
   req.onWin = (g, _scanId, won) => {
-    if (proof) consumePresentation(g, proof, ctx.clock.now(), won);
+    if (reserved) reserved.consume(g, ctx.clock.now(), won);
     g.update('profile_review_attempts', {
       where: { id: attempt.id, pass_id: row.passId, state: 'ready' },
       set: { state: 'used' },

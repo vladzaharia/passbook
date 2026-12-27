@@ -6,6 +6,18 @@ export interface AppEnv
     Env,
     'APNS' | 'BREAKGLASS_TOKEN_SHA256' | 'JOBS' | 'JOBS_DLQ' | 'WEBHOOK_JOBS' | 'OIDC_CLIENT_SECRET'
   > {
+  /** Private Test issuer service. Provisioned only in the isolated verifier environment. */
+  CARRIER_VERIFIER?: {
+    reserve(input: {
+      orgId: string;
+      scannerId: string;
+      sessionId: string;
+      actorDigest: string;
+      input:
+        | import('../../shared/contracts/shared-sun-presentation.ts').SharedPresentation
+        | { idempotencyKey: string };
+    }): Promise<import('../../shared/contracts/scan-credentials.ts').PresentationReceipt>;
+  };
   /** The generated type is Queue<unknown>; producers are checked against `Job`. */
   JOBS: Queue<Job>;
   JOBS_DLQ: Queue<Job>;

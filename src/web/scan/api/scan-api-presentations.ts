@@ -8,6 +8,7 @@ import {
   type PresentationRequest,
 } from '../../../shared/contracts/scan-credentials.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
+import type { SharedPresentation } from '../../../shared/contracts/shared-sun-presentation.ts';
 import type { ScanRequest } from './scan-api-support.ts';
 
 // Every call uses the paired scanner, without background retries, admin scope or the ordinary read bus.
@@ -19,6 +20,8 @@ export function presentationCalls(request: ScanRequest) {
       signal?: AbortSignal,
     ) =>
       request('POST', '/presentations/intent', PresentationIntentSchema, body, sensitive(signal)),
+    reserveSharedPresentation: (body: SharedPresentation, signal?: AbortSignal) =>
+      request('POST', '/presentations/shared', PresentationReceiptSchema, body, sensitive(signal)),
     reservePresentation: (body: PresentationRequest, signal?: AbortSignal) =>
       request('POST', '/presentations', PresentationReceiptSchema, body, sensitive(signal)),
     presentationStatus: (idempotencyKey: string, signal?: AbortSignal) =>
