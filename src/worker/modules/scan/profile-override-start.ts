@@ -35,7 +35,8 @@ export async function startProfileOverride(
     profileActorDigest(actor),
   ]);
   if (
-    attempt?.sourceKind !== 'code' ||
+    !attempt ||
+    !['code', 'local'].includes(attempt.sourceKind) ||
     !permission?.mayOpen ||
     attempt.actorDigest !== digest ||
     attempt.expiresAt <= now ||
@@ -58,6 +59,12 @@ export async function startProfileOverride(
   const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
   const actions = [
     'reset',
+    ...(attempt.sourceKind === 'local' &&
+    permission.mayCard &&
+    policy.cardOnly &&
+    policy.cardOnly.notAfter > now
+      ? ['card']
+      : []),
     ...(policy.deskSkip?.allowed && policy.deskSkip.notAfter > now ? ['skip'] : []),
   ];
   const expiresAt = Math.min(attempt.expiresAt, now + BADGE_LIMITS.overrideChallengeMs);

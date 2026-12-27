@@ -25,7 +25,7 @@ import { mayIdentify } from '../scan/identify-scope.ts';
 import { readPresentation } from '../scan/presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from '../scan/profile-scanner.ts';
 import { reviewOf } from '../scan/repo-profile-checks.ts';
-import { profileManagerCase } from '../scan/repo-profile-override.ts';
+import { profileManagerCase, profileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import { scanEpochsOf } from '../scan/scan-epochs.ts';
 import { profileEnabledForScanner } from './profile-rollout.ts';
 import { commitCardReview, freshCardRead } from './repo-card-write.ts';
@@ -64,9 +64,22 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
   const scope = await resolveCaseOf(db, actor, input.caseId, input.presentationId, digest, now);
   if (
     !scope ||
-    (await profileManagerCase(db, actor, scope.id)) ||
     scope.revision !== input.expectedRevision ||
     scope.admissionOperationKey === input.idempotencyKey
+  )
+    throw changed();
+  const marker = await profileManagerCase(db, actor, scope.id);
+  const manager = marker
+    ? await profileOverrideAuthority(db, actor, marker.overrideId, scope.id)
+    : null;
+  if (
+    marker &&
+    (!manager?.mayCard ||
+      manager.sourceKind !== 'local' ||
+      manager.expiresAt <= now ||
+      manager.passId !== scope.passId ||
+      manager.operationKey !== input.idempotencyKey ||
+      input.evidence.kind !== 'sun')
   )
     throw changed();
   const [row, permission, proof] = await Promise.all([
@@ -132,7 +145,7 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
       sun.policyEpoch !== row.policyEpoch ||
       sun.operationKey !== input.idempotencyKey ||
       sun.actionId !== scope.actionId ||
-      !(await freshCardRead(db, actor, scope.id, sun.id)))
+      (!manager && !(await freshCardRead(db, actor, scope.id, sun.id))))
   )
     throw changed();
   const record = await localRecord(db, actor, row, card, now);
@@ -172,7 +185,7 @@ async function prepare(ctx: ServiceContext, actor: ScanActor, input: CardOnlyInp
     existing: !!record,
     reviewUntil: Math.min(scope.expiresAt, sun?.expiresAt ?? Infinity, expiresAt),
   };
-  return { device, digest, scope, row, card, sun, record, notice, input };
+  return { device, digest, scope, row, card, sun, record, notice, input, manager };
 }
 
 export type PreparedCard = Awaited<ReturnType<typeof prepare>>;

@@ -1,3 +1,4 @@
+import { grantedBatch } from '../../platform/authority-batch.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { first } from '../../platform/db.ts';
@@ -8,6 +9,7 @@ import type { ScanActor } from '../scan/actor.ts';
 import { consumePresentation, presentationChecks } from '../scan/presentation-proof.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { PreparedCard } from './card-only.ts';
+import { spendManagerApproval } from './repo-desk-manager.ts';
 import { cardCaseCheck, currentCard, currentCardReview } from './repo-exceptions.ts';
 
 const fresh = `SELECT 1 FROM scan_presentations tap JOIN profile_desk_cases desk
@@ -29,7 +31,7 @@ export async function commitCardReview(
   save?: { id: string; envelope: Envelope; payloadDigest: string },
 ) {
   const now = ctx.clock.now();
-  const { scope, row, device, card, sun, input, digest, notice, record } = prepared;
+  const { scope, row, device, card, sun, input, digest, notice, record, manager } = prepared;
   const recordId = save?.id ?? record?.id;
   const receiptId = ctx.ids.id();
   const expiresAt = Math.min(
@@ -45,7 +47,7 @@ export async function commitCardReview(
     currentCard(row, card),
     cardCaseCheck(row, scope.id, input.presentationId, digest, scope.revision, now),
   ];
-  if (sun)
+  if (sun && !manager)
     checks.push(
       ...presentationChecks(actor, sun, now),
       tenantCheck(
@@ -73,10 +75,24 @@ export async function commitCardReview(
       'profile_desk_presentations',
       'profile_card_views',
       ...(save ? ['profile_card_details'] : []),
-      ...(sun ? ['scan_presentations'] : []),
+      ...(manager
+        ? ['profile_override_approvals', 'scan_overrides']
+        : sun
+          ? ['scan_presentations']
+          : []),
     ],
     checks,
   });
+  const guard = manager
+    ? spendManagerApproval(ctx, actor, g, now, {
+        manager,
+        caseId: scope.id,
+        passId: row.passId,
+        presentationId: input.presentationId,
+        action: 'card',
+        purpose: save ? 'org_mode.scan.card_save' : 'org_mode.scan.card_view',
+      })
+    : null;
   if (save) {
     const { envelope } = save;
     g.insertSelect(
@@ -187,7 +203,7 @@ export async function commitCardReview(
     inc: ['revision'],
     require: 'one',
   });
-  if (sun) consumePresentation(g, sun, now);
+  if (sun && !manager) consumePresentation(g, sun, now);
   g.add(
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
@@ -195,9 +211,12 @@ export async function commitCardReview(
       action: save ? 'scan.profile_desk.card_save' : 'scan.profile_desk.card_view',
       targetType: 'profile_desk_case',
       targetId: scope.id,
-      detail: { staffId: device.staffId },
+      detail: {
+        staffId: device.staffId,
+        ...(manager ? { managerStaffId: manager.managerId } : {}),
+      },
     }),
   );
-  await g.commit();
+  await grantedBatch(ctx.env.DB, guard ? [guard, g] : [g]);
   return { receiptId, expiresAt };
 }

@@ -3,6 +3,7 @@ import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { ScanActor } from './actor.ts';
 import { badgePassVisibleCheck } from './repo-badge-reads.ts';
 import type { ProfileOverrideAuthority } from './repo-profile-override.ts';
+import { matchingRetap } from './repo-profile-retap.ts';
 
 /** Rechecks manager, badge, policy, beneficiary and held operation in one scoped check. */
 export function profileManagerChecks(
@@ -25,6 +26,7 @@ export function profileManagerChecks(
     caseId,
   ]);
   return [
+    ...(manager.sourceKind === 'local' ? [matchingRetap(manager.overrideId, now)] : []),
     epochIs('orgs', actor.orgId, 'config_revision', manager.configRevision, 'staff'),
     badgePassVisibleCheck(
       manager.badgePassId,

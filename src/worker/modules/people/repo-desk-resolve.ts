@@ -1,18 +1,17 @@
 import { grantedBatch } from '../../platform/authority-batch.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
-import { tenantCheck, tenantSql } from '../../platform/authority-cond.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { gt } from '../../platform/authority-expr.ts';
-import { writePart } from '../../platform/authority-include.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScanActor } from '../scan/actor.ts';
-import { profileManagerChecks } from '../scan/profile-override-authority.ts';
 import { currentReview, type Review } from '../scan/repo-profile-checks.ts';
 import type { ProfileOverrideAuthority } from '../scan/repo-profile-override.ts';
 import type { Found } from '../scan/resolve.ts';
 import { scanAuditActor, scanWriteGrant } from '../scan/scan-write-grant.ts';
 import type { DeskPermission } from './repo-desk-challenge.ts';
+import { spendManagerApproval } from './repo-desk-manager.ts';
 import type { OpenProof } from './repo-desk-open.ts';
 
 import type { ResolveCase } from './repo-desk-resolve-read.ts';
@@ -140,62 +139,16 @@ export async function resolveDeskWrite(
     ],
   });
   const managerGuard = input.manager
-    ? scanWriteGrant(ctx, actor, {
-        purpose:
-          input.action === 'skip'
-            ? 'org_mode.scan.profile_desk_skip'
-            : 'org_mode.scan.profile_desk_reset',
-        now,
-        target: row.passId,
-        checks: [
-          ...profileManagerChecks(actor, input.manager, now, scope.id),
-          exactlyOne(
-            'profile_desk_permissions',
-            {
-              staff_id: input.manager.managerId,
-              may_open: 1,
-              [permissionColumn]: 1,
-              revision: input.manager.managerPermissionRevision,
-            },
-            undefined,
-            'staff',
-          ),
-          tenantCheck(
-            'staff',
-            `EXISTS(SELECT 1 FROM profile_override_approvals v
-          WHERE v.org_id={org} AND v.mode={mode} AND v.override_id=? AND v.case_id=? AND v.presentation_id=? AND v.state='opened'
-            AND EXISTS(SELECT 1 FROM json_each(v.allowed_actions) WHERE value=?)
-            AND EXISTS(SELECT 1 FROM json_each(v.manager_actions) WHERE value=?))`,
-            [input.manager.overrideId, scope.id, input.presentationId, input.action, input.action],
-          ),
-        ],
+    ? spendManagerApproval(ctx, actor, g, now, {
+        manager: input.manager,
+        passId: row.passId,
+        caseId: scope.id,
+        presentationId: input.presentationId,
+        ...(input.action === 'skip'
+          ? ({ action: 'skip', purpose: 'org_mode.scan.profile_desk_skip' } as const)
+          : ({ action: 'reset', purpose: 'org_mode.scan.profile_desk_reset' } as const)),
       })
     : null;
-  if (input.manager) {
-    g.update('profile_override_approvals', {
-      where: {
-        override_id: input.manager.overrideId,
-        pass_id: row.passId,
-        state: 'opened',
-        case_id: scope.id,
-        presentation_id: input.presentationId,
-      },
-      set: { state: 'used', used_at: now },
-      require: 'one',
-    });
-    g.include(
-      writePart(
-        `UPDATE scan_overrides SET state='used',used_at=? WHERE id=? AND org_id={org} AND mode={mode} AND state='granted' AND {grant} RETURNING id`,
-        [now, input.manager.overrideId],
-      ),
-    );
-    g.assert('stale', [
-      tenantSql(
-        "EXISTS(SELECT 1 FROM scan_overrides o WHERE o.org_id={org} AND o.mode={mode} AND o.id=? AND o.state='used' AND o.used_at=?)",
-        [input.manager.overrideId, now],
-      ),
-    ]);
-  }
   g.update('profile_desk_presentations', {
     where: {
       id: input.presentationId,

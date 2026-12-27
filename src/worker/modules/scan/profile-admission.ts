@@ -9,6 +9,7 @@ import { type ActRequest, requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalChecks, declined } from './profile-approval.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
+import { bindDeskAdmission } from './profile-desk-admission.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { prepareResetReview } from './profile-reset.ts';
 import { hasCardReview } from './repo-card-admission.ts';
@@ -51,12 +52,10 @@ export async function authorizeProfileAdmission(
     const { receipt, checks, now } = await cardReview(ctx, actor, req.continuation);
     if (
       receipt.outcome !== 'matched' ||
-      req.presentation ||
-      req.input.method !== 'manual' ||
+      (!req.presentation && req.input.method !== 'manual') ||
       !('passId' in req.input) ||
       req.input.passId !== receipt.passId ||
-      req.idempotencyKey !== receipt.operationKey ||
-      req.actionId !== receipt.actionId
+      req.idempotencyKey !== receipt.operationKey
     )
       throw declined();
     req.profileAdmission = { passId: receipt.passId, checks };
@@ -71,7 +70,7 @@ export async function authorizeProfileAdmission(
         when: won,
       });
     };
-    return;
+    return bindDeskAdmission(ctx, actor, req, receipt);
   }
   const skip = await deskSkipOf(ctx.env.DB, actor, req.continuation);
   if (skip) {
@@ -87,7 +86,6 @@ export async function authorizeProfileAdmission(
       skip.sessionId !== actor.scanningSession?.id ||
       skip.staffId !== actor.staff?.id ||
       skip.admissionOperationKey !== req.idempotencyKey ||
-      skip.actionId !== req.actionId ||
       skip.requestId !== row.requestId ||
       skip.relationshipId !== row.relationshipId ||
       skip.relationshipGeneration !== row.relationshipGeneration ||
@@ -111,7 +109,7 @@ export async function authorizeProfileAdmission(
         when: won,
       });
     };
-    return;
+    return bindDeskAdmission(ctx, actor, req, skip);
   }
   const resetRef = await resetReview(ctx.env.DB, actor, req.continuation);
   if (resetRef) {
@@ -123,7 +121,6 @@ export async function authorizeProfileAdmission(
     const now = ctx.clock.now();
     if (
       reset.operationKey !== req.idempotencyKey ||
-      reset.actionId !== req.actionId ||
       reset.outcome !== 'matched' ||
       !reset.viewId ||
       reset.viewExpiresAt === null ||
@@ -172,7 +169,7 @@ export async function authorizeProfileAdmission(
         { when: won },
       );
     };
-    return;
+    return bindDeskAdmission(ctx, actor, req, reset);
   }
   const [attempt, inputDigest, actorDigest] = await Promise.all([
     attemptOf(ctx.env.DB, actor, req.idempotencyKey),

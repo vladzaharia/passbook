@@ -5,6 +5,7 @@ import type { ScanActor } from './actor.ts';
 import type { Review } from './repo-profile-checks.ts';
 
 export interface DeskSkip {
+  caseId: string;
   id: string;
   passId: string;
   requestId: string;
@@ -26,7 +27,7 @@ export interface DeskSkip {
 export function deskSkipOf(db: D1Database, actor: ScanActor, id: string) {
   return first<DeskSkip>(
     db,
-    `SELECT x.id,x.pass_id AS passId,x.request_id AS requestId,x.relationship_id AS relationshipId,
+    `SELECT x.id,x.case_id AS caseId,x.pass_id AS passId,x.request_id AS requestId,x.relationship_id AS relationshipId,
     x.relationship_generation AS relationshipGeneration,x.policy_epoch AS policyEpoch,x.check_revision AS checkRevision,x.request_revision AS requestRevision,
     x.scanner_id AS scannerId,x.session_id AS sessionId,x.staff_id AS staffId,x.action_id AS actionId,
     x.admission_operation_key AS admissionOperationKey,x.expires_at AS expiresAt,x.used_at AS usedAt,

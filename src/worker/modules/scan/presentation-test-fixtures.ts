@@ -98,5 +98,20 @@ export async function protectedTap(terms: Record<string, unknown> = {}) {
   };
   const status = () => post('/status', { idempotencyKey: operation.idempotencyKey });
   const counter = () => first(db, 'SELECT ctr FROM nfc_tag_sun WHERE tag_id=?', [tagId]);
-  return { ...f, operation, intent, evidence, reserve, post, counter, status, assignment };
+  const nextEvidence = async (counter: number) => ({
+    kind: 'sun',
+    tag: await sunTap(keyset, uid, counter),
+  });
+  return {
+    ...f,
+    nextEvidence,
+    operation,
+    intent,
+    evidence,
+    reserve,
+    post,
+    counter,
+    status,
+    assignment,
+  };
 }

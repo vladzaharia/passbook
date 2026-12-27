@@ -251,6 +251,8 @@ export interface ProfileOverrideAuthority {
   managerPermissionRevision: number;
   mayReset: number;
   maySkip: number;
+  mayCard: number;
+  operationKey: string;
   expiresAt: number;
 }
 export function profileOverrideAuthority(
@@ -265,7 +267,7 @@ export function profileOverrideAuthority(
     o.approver_staff_id AS managerId,o.approver_auth_epoch AS managerEpoch,o.approver_badge_id AS managerBadgeId,
     o.approver_pass_id AS badgePassId,o.approver_credential_gen AS badgeCredentialGeneration,
     o.approver_lifecycle_gen AS badgeLifecycleGeneration,o.config_revision AS configRevision,
-    o.granted_at AS grantedAt,permission.revision AS managerPermissionRevision,permission.may_reset AS mayReset,permission.may_skip AS maySkip,
+    o.granted_at AS grantedAt,permission.revision AS managerPermissionRevision,permission.may_reset AS mayReset,permission.may_skip AS maySkip,permission.may_card AS mayCard,v.operation_key AS operationKey,
     MIN(v.expires_at,o.grant_expires_at,o.expires_at) AS expiresAt
     FROM profile_override_approvals v JOIN scan_overrides o ON o.id=v.override_id AND o.org_id=v.org_id AND o.mode=v.mode
     JOIN profile_desk_permissions permission ON permission.org_id=v.org_id AND permission.mode=v.mode AND permission.staff_id=o.approver_staff_id AND permission.may_open=1

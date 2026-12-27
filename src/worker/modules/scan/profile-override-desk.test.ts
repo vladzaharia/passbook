@@ -163,6 +163,22 @@ it.each(['current', 'revoked'] as const)(
     }
     const decision = await f.kit.post(f.scanner.headers, '/profile-desk/resolve', decisionInput);
     expect(decision.status, await decision.clone().text()).toBe(200);
+    const { continuation } = await decision.json<{ continuation: string }>();
+    const admission = { ...f.body, continuation, clientTs: f.kit.clock.now() };
+    expect(
+      (
+        await f.kit.post(f.scanner.headers, '/actions', {
+          ...admission,
+          input: { method: 'manual', passId: f.pass.id },
+        })
+      ).status,
+    ).toBe(409);
+    const checkIn = await f.kit.post(f.scanner.headers, '/actions', admission);
+    expect(checkIn.status, await checkIn.clone().text()).toBe(200);
+    const { scanId } = await checkIn.json<{ scanId: string }>();
+    expect(await (await f.kit.post(f.scanner.headers, '/actions', admission)).json()).toMatchObject(
+      { kind: 'ok', scanId, replay: true },
+    );
     expect(await first(f.db, 'SELECT state FROM scan_overrides WHERE id=?', [overrideId])).toEqual({
       state: 'used',
     });

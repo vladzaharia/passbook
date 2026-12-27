@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { key, setupScanKit } from '../scan/test-kit.ts';
@@ -201,6 +202,45 @@ it('allows one reviewed operation-bound skip without releasing profile fields', 
     idempotencyKey: key(),
     choice: { action: 'skip', reason: 'checked_in_person' },
   };
+  const otherStaff = await makeScanStaff(kit.fx, {
+    orgId: pass.orgId,
+    role: 'desk',
+    name: 'Other desk',
+    pin: '724183',
+  });
+  const otherDesk = await kit.scanner({
+    mode: 'test',
+    templateIds: [tpl],
+    settings: { staffSignIn: true },
+  });
+  await run(
+    db,
+    `INSERT INTO scanning_devices(scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
+    SELECT id,?,org_id,mode,'desk','desk','{}' FROM scanners WHERE id=?`,
+    [sessionId, otherDesk.id],
+  );
+  expect(
+    (await kit.post(otherDesk.headers, '/staff', { staffId: otherStaff.id, pin: otherStaff.pin }))
+      .status,
+  ).toBe(200);
+  await run(
+    db,
+    "INSERT INTO profile_desk_permissions(org_id,mode,staff_id,may_open,may_reset,may_skip,revision) VALUES (?,'test',?,1,1,1,1)",
+    [pass.orgId, otherStaff.id],
+  );
+  for (const [device, input] of [
+    [otherDesk, resolve],
+    [scanner, { ...resolve, expectedRevision: receipt.revision + 1 }],
+    [scanner, { ...resolve, presentationId: ctx.ids.id() }],
+  ] as const) {
+    const refused = await kit.post(device.headers, '/profile-desk/resolve', input);
+    expect([404, 409]).toContain(refused.status);
+  }
+  expect(
+    await first(db, 'SELECT count(*) AS n FROM profile_desk_events WHERE case_id=?', [
+      receipt.caseId,
+    ]),
+  ).toEqual({ n: 0 });
   const response = await kit.post(scanner.headers, '/profile-desk/resolve', resolve);
   expect(response.status).toBe(200);
   const resolution = (await response.json()) as {
@@ -212,6 +252,11 @@ it('allows one reviewed operation-bound skip without releasing profile fields', 
   expect(await (await kit.post(scanner.headers, '/profile-desk/resolve', resolve)).json()).toEqual(
     resolution,
   );
+  expect(
+    await first(db, 'SELECT count(*) AS n FROM profile_desk_events WHERE case_id=?', [
+      receipt.caseId,
+    ]),
+  ).toEqual({ n: 1 });
   const stored = await first<{ expires_at: number; used_at: number | null }>(
     db,
     'SELECT expires_at,used_at FROM profile_check_exceptions WHERE id=?',

@@ -28,11 +28,13 @@ export const profileOnlyColumns: NonNullable<RestrictedEntries['onlyColumns']> =
     profile_card_details: ['ended_at', 'kek_version', 'iv', 'wrapped_dek', 'ciphertext'],
   },
   'org_mode.scan.card_save': {
+    profile_override_approvals: ['state', 'used_at'],
     profile_desk_cases: ['state', 'revision'],
     profile_desk_presentations: ['consumed_at'],
     scan_presentations: ['state', 'consumed_at'],
   },
   'org_mode.scan.card_view': {
+    profile_override_approvals: ['state', 'used_at'],
     profile_desk_cases: ['state', 'revision'],
     profile_desk_presentations: ['consumed_at'],
     scan_presentations: ['state', 'consumed_at'],

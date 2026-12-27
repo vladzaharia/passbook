@@ -1,3 +1,4 @@
+import { grantedBatch } from '../../platform/authority-batch.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
@@ -94,7 +95,6 @@ export async function insertDeskCase(
     credentialRefs: found.credentialTombstoneRefs,
     checks: [
       currentReview(row),
-      ...(input.manager ? profileManagerChecks(actor, input.manager, now) : []),
       exactlyOne(
         'profile_desk_permissions',
         { staff_id: staff.id, may_open: 1, revision: permission.revision },
@@ -225,6 +225,7 @@ export async function insertDeskCase(
         manager_actions: JSON.stringify([
           ...(input.manager.mayReset ? ['reset'] : []),
           ...(input.manager.maySkip ? ['skip'] : []),
+          ...(input.manager.sourceKind === 'local' && input.manager.mayCard ? ['card'] : []),
         ]),
       },
       require: 'one',
@@ -248,7 +249,15 @@ export async function insertDeskCase(
       },
     }),
   );
-  await g.commit();
+  const authority = input.manager
+    ? scanWriteGrant(ctx, actor, {
+        purpose: 'org_mode.scan.profile_desk_open',
+        now,
+        target: row.passId,
+        checks: profileManagerChecks(actor, input.manager, now),
+      })
+    : null;
+  await grantedBatch(ctx.env.DB, authority ? [authority, g] : [g]);
 }
 
 export async function existingDeskCase(

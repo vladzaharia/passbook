@@ -13,6 +13,8 @@ export const profileRestricted: RestrictedEntries = {
     profile_desk_manager_cases: ['org_mode.scan.profile_desk_open'],
     profile_override_handoffs: ['org_mode.scan.profile_desk_challenge'],
     profile_override_approvals: [
+      'org_mode.scan.card_save',
+      'org_mode.scan.card_view',
       'org_mode.scan.profile_override_start',
       'org_mode.scan.profile_desk_open',
       'org_mode.scan.profile_desk_skip',

@@ -5,6 +5,7 @@ import type { ScanActor } from './actor.ts';
 import type { Review } from './repo-profile-checks.ts';
 
 export interface ResetReview {
+  caseId: string;
   invitationId: string;
   approvalId: string;
   passId: string;
@@ -33,7 +34,7 @@ export interface ResetReview {
 export function resetReview(db: D1Database, actor: ScanActor, id: string) {
   return first<ResetReview>(
     db,
-    `SELECT i.id invitationId,i.pass_id passId,i.request_id requestId,i.scanner_id scannerId,i.session_id sessionId,
+    `SELECT i.id invitationId,i.case_id caseId,i.pass_id passId,i.request_id requestId,i.scanner_id scannerId,i.session_id sessionId,
     i.staff_id staffId,i.action_id actionId,i.admission_operation_key operationKey,i.notice_digest noticeDigest,i.expires_at expiresAt,i.state,
     approval.id approvalId,approval.session_id_hash sessionHash,approval.profile_revision profileRevision,approval.recovery_epoch recoveryEpoch,
     approval.access_revision accessRevision,approval.actor_user_id actorUserId,

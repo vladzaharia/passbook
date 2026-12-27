@@ -98,7 +98,7 @@ export async function openDeskCase(ctx: ServiceContext, actor: ScanActor, input:
   )
     choices.push('skip');
   if (
-    !manager &&
+    (!manager || (manager.sourceKind === 'local' && manager.mayCard)) &&
     permission.mayCard &&
     profileEnabledForScanner(ctx, 'prompts', actor) &&
     profileEnabledForScanner(ctx, 'views', actor) &&
