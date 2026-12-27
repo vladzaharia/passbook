@@ -22,6 +22,8 @@ final class ScanHandler: BridgeHandler {
     }
     private func syncIdleTimer() { UIApplication.shared.isIdleTimerDisabled = armed || keepsAwake }
     private var holdTimer: Task<Void, Never>?
+    /// During a private capture, remember only the latest scanner state requested by this page.
+    private var captureDesired: Bool?
     /// Runs after a stop so other handlers can fall back to their idle state.
     var onPause: (() -> Void)?
 
@@ -39,11 +41,13 @@ final class ScanHandler: BridgeHandler {
         switch message.op {
         case "start":
             guard message.ready, message.inForeground else { return }
+            if hardware.sharedCaptureActive { captureDesired = true; return }
+            guard !SharedCaptureExclusive.isHeld else { return }
             armed = true
             hardware.start()
         case "stop": pause()
         case "nfcRead":
-            guard message.ready, armed, message.inForeground else { return }
+            guard message.ready, armed, message.inForeground, !SharedCaptureExclusive.isHeld else { return }
             // The page has no busy handler for nfcRead: end it like an unavailable reader.
             if hardware.nfcReadUsesTagReader, isBusy || hardware.tagReading { hardware.onCancelled?(); return }
             hardware.readNFC()
@@ -63,9 +67,21 @@ final class ScanHandler: BridgeHandler {
 
     func helloReceived(_ message: BridgeMessage) {
         gate.ackEnabled = state.handshake.scanAck
+        if captureDesired != nil { captureDesired = false }
+    }
+
+    /// No input resumes until the same native reader reports confirmed absence.
+    func sharedCaptureChanged(_ active: Bool) {
+        if active { captureDesired = armed; return }
+        guard let desired = captureDesired else { return }
+        captureDesired = nil
+        guard desired, state.handshake.ready, state.inForeground() else { armed = false; return }
+        armed = true
+        hardware.start()
     }
 
     func pageStarted() {
+        if captureDesired != nil { captureDesired = false }
         gate.ackEnabled = false
         armed = false
         resetScanState()
@@ -73,15 +89,18 @@ final class ScanHandler: BridgeHandler {
     }
 
     func teardown() {
+        if captureDesired != nil { captureDesired = false }
         armed = false
         resetScanState()
         hardware.stop()
     }
 
     func pause() {
+        if captureDesired != nil { captureDesired = false }
         armed = false
         resetScanState()
         onPause?()
+        guard !hardware.sharedCaptureActive else { return }
         hardware.stop()
         emitter.emit(["event": "cancelled"])
     }
@@ -118,6 +137,7 @@ final class ScanHandler: BridgeHandler {
     }
 
     private func sendScan(_ value: String, method: String) {
+        guard !SharedCaptureExclusive.isHeld else { return }
         guard method == "wedge", value.utf8.count <= 2048,
               !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) || $0.value == 0x2028 || $0.value == 0x2029 }) else {
             Log.bridge.error("scan.invalid")
@@ -136,6 +156,7 @@ final class ScanHandler: BridgeHandler {
 
     /// A tag read the web asked for, delivered through the same gate as every other scan.
     func sendTagScan(id: String, result: TagReadResult) {
+        guard !SharedCaptureExclusive.isHeld else { return }
         guard state.handshake.ready, state.handshake.wireVersion == 2 else {
             Log.bridge.error("tag.notReady")
             emitter.emit(["event": "cancelled"])

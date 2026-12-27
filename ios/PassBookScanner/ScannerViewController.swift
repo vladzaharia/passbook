@@ -59,6 +59,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         capabilities.layout = { [weak self] in self?.layoutCapabilities() ?? [:] }
         capabilities.pageIsTrusted = { [weak self] in NavigationPolicy.trustsPage(self?.webView?.url, name: "ready") }
         capabilities.pageIsScanner = { [weak self] in NavigationPolicy.isScannerPage(self?.webView?.url) }
+        capabilities.holderCanReceiveChanges = { [weak self] in
+            guard let url = self?.webView?.url else { return false }
+            return NavigationPolicy.trustsPage(url, name: "sharedSunCapture") && !NavigationPolicy.isScanPath(url.path)
+        }
     }
 
     func sceneConnected(_ scene: UIScene) { router.sceneConnected(scene) }
@@ -88,6 +92,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         view = webView
         emitter.webView = webView
         router.context.webView = webView
+        router.context.trackDocument(webView)
         downloads?.bind(webView: webView, context: router.context)
         downloads?.printController.isPermitted = { [weak self] in self?.deviceMode.profile.navigation != .scanOnly }
         camera.attach(to: webView)
@@ -179,7 +184,9 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             guard let self else { return }
             switch step {
             case .disarmScan: scan.teardown()
-            case .endNfcSession: kit.tagMachine.reset()
+            case .endNfcSession:
+                kit.tagMachine.reset()
+                kit.sharedCapture.teardown()
             case .stopReaders: break // SEAM: iOS has no external reader session yet (reader bridge is Android only).
             case .dismissHelpAlert: break // SEAM: the help alert is a web page element on iOS.
             case .dismissAuthSheet: kit.signIn.applyTeardown(step)

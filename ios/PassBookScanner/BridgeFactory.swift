@@ -9,6 +9,7 @@ struct BridgeKit {
     let signIn: SignInHandler
     let links: LinkRouter
     let tagMachine: TagSessionMachine
+    let sharedCapture: SharedCaptureHandler
     let deviceMode: DeviceModeHandler?
     let brightness: BrightnessHandler
 }
@@ -18,11 +19,13 @@ enum BridgeFactory {
     @MainActor
     static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext,
                      deviceMode: DeviceModeHandler? = nil, holds: HoldFetching? = nil,
-                     displaySource: DisplaySource = SecondaryDisplayHosts.shared) -> BridgeKit {
+                     displaySource: DisplaySource = SecondaryDisplayHosts.shared,
+                     sharedTrust: SharedCaptureTrust? = nil, sharedReader: SharedCaptureReader? = nil) -> BridgeKit {
         let router = BridgeRouter(state: state, emitter: context.emitter, context: context)
         let scan = ScanHandler(hardware: hardware, state: state, emitter: context.emitter)
         let customerDisplay = CustomerDisplayHandler(isArmed: { [weak scan] in scan?.armed ?? false })
         let capabilities = CapabilitiesHandler(hardware: hardware, state: state, emitter: context.emitter)
+        context.onDocumentInvalidated = { [weak capabilities] in capabilities?.refresh() }
         scan.onPause = { [weak customerDisplay] in customerDisplay?.setStatus(.ready) }
         capabilities.router = router
         router.register(scan)
@@ -38,6 +41,18 @@ enum BridgeFactory {
         router.register(TagSessionHandler(machine: tagMachine, clock: clock, isAvailable: { CoreNFCTagSession.available },
                                           isBusy: { [weak scan, weak hardware] in (scan?.isBusy ?? false) || (hardware?.tagReading ?? false) }))
         router.register(TagWriteHandler(machine: tagMachine, isAvailable: { CoreNFCTagSession.available }))
+        let shared = SharedCaptureHandler(emitter: context.emitter, clock: clock, trust: sharedTrust, reader: sharedReader,
+                                          surface: { [weak context] in
+            SharedCapturePaths.surface(recorded: context?.mainDocumentPath, current: context?.webView?.url)
+        }, busy: { [weak scan, weak hardware] in
+            (scan?.isBusy ?? true) || (hardware?.tagReading ?? true) || (hardware?.readingNFC ?? true)
+        }, onActive: { [weak hardware, weak scan] active in
+            if active { scan?.sharedCaptureChanged(true) }
+            hardware?.sharedCaptureActive = active
+            hardware?.setNFCReading(active)
+            if !active { scan?.sharedCaptureChanged(false) }
+        }, onFeaturesChanged: { [weak capabilities] in capabilities?.refresh() })
+        router.register(shared)
         router.register(HapticHandler())
         router.register(customerDisplay)
         let signIn = SignInHandler(auth: SystemAuthSession(window: { [weak context] in context?.window }))
@@ -56,6 +71,6 @@ enum BridgeFactory {
         let displays = SceneRoles(source: displaySource, state: state, emitter: context.emitter, legacy: customerDisplay.model)
         router.register(displays)
         return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, displays: displays, capabilities: capabilities, ready: ready, signIn: signIn, links: links,
-                         tagMachine: tagMachine, deviceMode: deviceMode, brightness: brightness)
+                         tagMachine: tagMachine, sharedCapture: shared, deviceMode: deviceMode, brightness: brightness)
     }
 }
