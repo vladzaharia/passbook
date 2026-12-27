@@ -585,5 +585,27 @@
         }
       ]
     }
+  },
+  "scan-staff.getScanStaffByIdDeskPermissions": {
+    "response": {
+      "mayOpen": false,
+      "mayReset": false,
+      "maySkip": false,
+      "revision": 3
+    }
+  },
+  "scan-staff.putScanStaffByIdDeskPermissions": {
+    "request": {
+      "mayOpen": false,
+      "mayReset": false,
+      "maySkip": false,
+      "revision": 3
+    },
+    "response": {
+      "mayOpen": false,
+      "mayReset": false,
+      "maySkip": false,
+      "revision": 3
+    }
   }
 }

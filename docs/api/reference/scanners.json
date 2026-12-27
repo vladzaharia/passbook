@@ -4173,6 +4173,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [

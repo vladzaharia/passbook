@@ -1164,6 +1164,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -1568,6 +1569,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -1993,6 +1995,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -2397,6 +2400,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -2803,6 +2807,7 @@
           "closesAt": 1798162500000,
           "timeZone": "America/Los_Angeles",
           "reentry": false,
+          "unitAdmission": false,
           "note": "Doors open 30 minutes early for members."
         },
         "templates": [
@@ -3816,45 +3821,11 @@
   },
   "scan.getScanRoster": {
     "response": {
-      "entries": [
-        {
-          "h": "8893d06a3faf43681946ec0a8b3936e7",
-          "status": "active",
-          "state": "in",
-          "day": false,
-          "gone": false,
-          "refuse": ["live"],
-          "g": "1",
-          "q": "a1b2c3"
-        }
-      ],
-      "cursor": "c1.4812",
-      "asOf": 1795570500000,
-      "validUntil": 1798790399999,
-      "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
-      "quadKey": "demoQuadKeydemoQuadKeydemoQuadKeydemoQuadKe",
-      "keys": [
-        {
-          "kid": 33,
-          "use": "sign",
-          "alg": 1,
-          "x": "Bc2763e0c912ad3d2c150fd6593932fe92cb2cd91a043bcbac5133feb19a6aaec9838d7857ec1b17b02605A"
-        }
-      ],
-      "subjects": [
-        {
-          "k": "f12c0cf4f4ebe2cf838aad77352b0b3a",
-          "r": "4ef10abbbee9e9f0d2a95fa88a24a925e11281934e6e27c7dfb9003196a842f4",
-          "until": 1795572600000,
-          "p": [
-            {
-              "h": "8958e42ceeacfbb8d93acf7e1b10ae95",
-              "t": 32
-            }
-          ]
-        }
-      ],
-      "subjectsEnded": ["84e2f9eb7da19f5ede935805187aad1e"]
+      "entries": [],
+      "cursor": null,
+      "asOf": 1795996800000,
+      "validUntil": 1796083200000,
+      "sig": "3499fa7a8a619bc4d401715a51b592c4952e5e8507a11a0e659a0d6b9f20cb8b"
     }
   },
   "scan.postScanBatch": {
@@ -5572,6 +5543,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -6636,6 +6608,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -7044,6 +7017,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -7451,6 +7425,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -8345,8 +8320,7 @@
     "request": {
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
       "input": {
-        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
-        "method": "camera"
+        "presentation": "demo-token-northwind-1e064f730a95cdb4b0e838"
       },
       "actionId": "admit"
     },
@@ -8362,6 +8336,433 @@
     },
     "response": {
       "step": "recorded"
+    }
+  },
+  "scan.postScanPartiesReview": {
+    "request": {
+      "code": "NW7K2Q",
+      "method": "camera"
+    },
+    "response": {
+      "approvalId": "0193a1b2-7c00-7000-8000-c489e3a05d8d",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "admitted": 3,
+      "included": 2
+    }
+  },
+  "scan.postScanParties": {
+    "request": {
+      "approvalId": "0193a1b2-7c00-7000-8000-70705b72519b",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "input": {
+        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+        "method": "camera"
+      },
+      "actionId": "check_in"
+    },
+    "response": {
+      "receiptId": "0193a1b2-7c00-7000-8000-d08d4ad8c757",
+      "admitted": 3,
+      "replay": false
+    }
+  },
+  "scan.postScanProfileDeskChallenge": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "actionId": "check_in",
+      "admissionOperationKey": "0193a1b2-7c00-7000-8000-0000000000e1"
+    },
+    "response": {
+      "challengeId": "0193a1b2-7c00-7000-8000-c15926748fed",
+      "locator": "demo-token-northwind-bba450b2259f817b5e3299",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanProfileDeskOpen": {
+    "request": {
+      "challengeId": "0193a1b2-7c00-7000-8000-2c28ecf74200",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-244f403d7283",
+      "presentationId": "0193a1b2-7c00-7000-8000-af6a9805da88",
+      "revision": 3,
+      "expiresAt": 1798790399999,
+      "choices": ["reset"]
+    }
+  },
+  "scan.postScanProfileDeskCancel": {
+    "request": {
+      "caseId": "0193a1b2-7c00-7000-8000-4042d8eb239e",
+      "presentationId": "0193a1b2-7c00-7000-8000-d3e85f869536",
+      "expectedRevision": 3,
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-4042d8eb239e",
+      "state": "cancelled",
+      "revision": 3
+    }
+  },
+  "scan.postScanProfileDeskReceipt": {
+    "request": {
+      "receiptFor": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "state": "open",
+      "revision": 3
+    }
+  },
+  "scan.postScanProfileDeskChallengeCancel": {
+    "request": {
+      "challengeId": "0193a1b2-7c00-7000-8000-eb49f2c19611",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "cancelled": true
+    }
+  },
+  "scan.postScanPresentationsShared": {
+    "request": {
+      "intent": {
+        "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "actionId": "check_in",
+        "expiresAt": 1796083200000,
+        "signature": "d14ca8dcc321486caaa386614de8acbdf77a0fbe2e4"
+      },
+      "sealed": {
+        "version": 1,
+        "readerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "readerGeneration": 1,
+        "ephemeral": "723567ebdc6ce39741e0e6ee3f9c207662bebcf1af540ae22df98fc9ff5a36e834de15cb05fbcf4dd397094",
+        "iv": "47e0194ec44c2b3b",
+        "ciphertext": "9a9de38ad39e3a4afd96eb69e47972d0db102f2047404e9ba35b3f3bea54db23320a36196858c590846726c2dcc335339e58650fdcaca87171ad125d51bfa072a684a48982dd89e3d5d999467e92cf76b558a848ea8742d9ab6aaa1c3000c1ba411bda9849ce841185ead2c768fde38770541ec16090769d",
+        "signature": "2dc84e5670f2dfa0a004551225b81d5428655a6fce48f2e94372ac5419f0764177a73642b7d73e4ef0a061"
+      }
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-9dd5f0a5ca1e18af271773",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanPresentationsIntent": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "actionId": "admit"
+    },
+    "response": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "actionId": "admit",
+      "expiresAt": 1798790399999,
+      "signature": "demo-token-northwind-3282503295dd9dfd1d16d4"
+    }
+  },
+  "scan.postScanPresentations": {
+    "request": {
+      "intent": {
+        "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "actionId": "admit",
+        "expiresAt": 1798790399999,
+        "signature": "demo-token-northwind-c5848cfeb44faa6b79dfc3"
+      },
+      "evidence": {
+        "kind": "sun",
+        "tag": {
+          "uid": "04A3B2C1D5E680",
+          "uidRandom": false,
+          "tech": "a",
+          "source": "native"
+        }
+      }
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-56ced4f743a5a4c5a2426b",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanPresentationsStatus": {
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-f74635530c4decbc0a3c9a",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanPresentationsCancel": {
+    "request": {
+      "presentation": "demo-token-northwind-1949428e956207b51fc95b"
+    },
+    "response": {
+      "state": "reserved",
+      "presentation": "demo-token-northwind-1949428e956207b51fc95b",
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanPresentationsRedeem": {
+    "request": {
+      "presentation": "8a06c43b3e748d83f68598fc74907007a82e9728184",
+      "continuation": "0193a1b2-7c00-7000-8000-000000000091",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "checkIn": {
+        "mode": "daily",
+        "direction": "in",
+        "inside": true,
+        "enteredAt": 1795570500000,
+        "firstAt": 1795570500000,
+        "validFrom": 1795507200000,
+        "validUntil": 1798790399999
+      },
+      "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+      "kind": "ok",
+      "reason": null,
+      "replay": false,
+      "action": {
+        "id": "admit",
+        "label": "Admit",
+        "kind": "check_in"
+      },
+      "card": {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "version": 1,
+        "mode": "live",
+        "title": "Friday Night Bouldering",
+        "subtitle": "Ada Example",
+        "template": {
+          "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "name": "Quickstart ticket",
+          "style": "generic"
+        },
+        "status": "active",
+        "validFrom": 1795507200000,
+        "validUntil": 1798790399999,
+        "flags": [],
+        "values": [],
+        "actions": [
+          {
+            "id": "admit",
+            "label": "Admit",
+            "kind": "check_in",
+            "available": true,
+            "lock": null,
+            "reason": null,
+            "amount": null,
+            "confirm": false,
+            "confirmAbove": null,
+            "cooldownRemainingMs": null,
+            "armable": null,
+            "rewardLabel": null
+          }
+        ],
+        "display": {
+          "v": 1,
+          "screen": "ready",
+          "templateVersion": "3",
+          "variant": null,
+          "identity": {
+            "holder": "Ada Example",
+            "initials": "AE",
+            "photo": null
+          },
+          "header": {
+            "icon": null,
+            "title": "Welcome back",
+            "titleLines": 1,
+            "meta": "Valid until 31 Dec 2026",
+            "chips": [
+              {
+                "id": "tier",
+                "text": "Day pass",
+                "tone": "teal",
+                "icon": null
+              }
+            ]
+          },
+          "panels": [
+            {
+              "id": "details",
+              "kind": "details",
+              "title": "Details",
+              "icon": null,
+              "tone": null,
+              "rows": [
+                {
+                  "type": "field",
+                  "id": "name",
+                  "label": "Guest",
+                  "value": "Ada Example",
+                  "icon": "user",
+                  "strong": true
+                },
+                {
+                  "type": "field",
+                  "id": "validUntil",
+                  "label": "Valid until",
+                  "value": "31 Dec 2026",
+                  "icon": "calendar",
+                  "strong": false
+                }
+              ]
+            }
+          ],
+          "notes": {
+            "staff": null,
+            "refused": null
+          }
+        },
+        "lastScans": [],
+        "bundle": null,
+        "door": {
+          "state": "in"
+        },
+        "access": null,
+        "tag": null,
+        "occupancy": null,
+        "passView": {
+          "passJson": {
+            "formatVersion": 1,
+            "passTypeIdentifier": "pass.mobile.passbook.northwind",
+            "organizationName": "Northwind Climbing",
+            "description": "Quickstart ticket",
+            "backgroundColor": "rgb(17, 42, 74)",
+            "foregroundColor": "rgb(255, 255, 255)",
+            "labelColor": "rgb(255, 196, 0)",
+            "eventTicket": {
+              "primaryFields": [
+                {
+                  "key": "event",
+                  "label": "Event",
+                  "value": "Friday Night Bouldering"
+                }
+              ],
+              "secondaryFields": [
+                {
+                  "key": "venue",
+                  "label": "Venue",
+                  "value": "Northwind Climbing"
+                },
+                {
+                  "key": "starts",
+                  "label": "Starts",
+                  "value": "2026-12-04T18:00:00-08:00"
+                }
+              ],
+              "auxiliaryFields": [
+                {
+                  "key": "attendee",
+                  "label": "Attendee",
+                  "value": "Ada Example"
+                }
+              ]
+            }
+          },
+          "assetBaseUrl": "/api/v1/scan/passes/0193a1b2-7c00-7000-8000-0000000000c1/assets/",
+          "assetGrant": "demo-token-northwind-a1208770d4644bb9a318e8",
+          "assetNames": ["icon.png", "icon@2x.png", "logo.png"]
+        }
+      },
+      "previous": null,
+      "template": {
+        "name": "Quickstart ticket",
+        "style": "generic"
+      },
+      "at": 1795570500000,
+      "cooldownRemainingMs": null,
+      "value": null,
+      "flags": [],
+      "overridable": false,
+      "approvals": false,
+      "group": null,
+      "bundle": null,
+      "counts": {
+        "today": 142,
+        "event": {
+          "arrived": 46,
+          "inside": 38,
+          "expected": 128,
+          "capacity": 120
+        },
+        "place": null,
+        "byType": [
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+            "name": "Monthly membership",
+            "count": 96
+          },
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+            "name": "Quickstart ticket",
+            "count": 35
+          }
+        ],
+        "asOf": 1795570500000,
+        "configRev": 7
+      },
+      "milestone": null,
+      "undoUntil": 1795570620000,
+      "tag": null,
+      "display": {
+        "v": 1,
+        "screen": "ok",
+        "templateVersion": "3",
+        "variant": null,
+        "identity": {
+          "holder": "Ada Example",
+          "initials": "AE",
+          "photo": null
+        },
+        "header": {
+          "icon": null,
+          "title": "Welcome back",
+          "titleLines": 1,
+          "meta": "Valid until 31 Dec 2026",
+          "chips": [
+            {
+              "id": "tier",
+              "text": "Day pass",
+              "tone": "teal",
+              "icon": null
+            }
+          ]
+        },
+        "panels": [
+          {
+            "id": "details",
+            "kind": "details",
+            "title": "Details",
+            "icon": null,
+            "tone": null,
+            "rows": [
+              {
+                "type": "field",
+                "id": "name",
+                "label": "Guest",
+                "value": "Ada Example",
+                "icon": "user",
+                "strong": true
+              },
+              {
+                "type": "field",
+                "id": "validUntil",
+                "label": "Valid until",
+                "value": "31 Dec 2026",
+                "icon": "calendar",
+                "strong": false
+              }
+            ]
+          }
+        ],
+        "notes": {
+          "staff": null,
+          "refused": null
+        }
+      }
     }
   }
 }

@@ -22928,18 +22928,23 @@ type ScanEventsAttachScannersResult = ScanEvent
 type ScanEventsCreateBody = ScanEventsCreateParams
 
 type ScanEventsCreateParams struct {
-	OrgID         string         `json:"orgId"`
-	Name          string         `json:"name"`
-	TemplateIds   []string       `json:"templateIds"`
-	Match         map[string]any `json:"match,omitempty"`
-	OpensAt       int64          `json:"opensAt"`
-	ClosesAt      int64          `json:"closesAt"`
-	TimeZone      string         `json:"timeZone"`
-	Capacity      *int64         `json:"capacity,omitempty"`
-	Reentry       *bool          `json:"reentry,omitempty"`
-	HardLimit     *bool          `json:"hardLimit,omitempty"`
-	Note          *string        `json:"note,omitempty"`
-	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
+	OrgID         string                               `json:"orgId"`
+	Name          string                               `json:"name"`
+	TemplateIds   []string                             `json:"templateIds"`
+	Match         map[string]any                       `json:"match,omitempty"`
+	OpensAt       int64                                `json:"opensAt"`
+	ClosesAt      int64                                `json:"closesAt"`
+	TimeZone      string                               `json:"timeZone"`
+	Capacity      *int64                               `json:"capacity,omitempty"`
+	Reentry       *bool                                `json:"reentry,omitempty"`
+	HardLimit     *bool                                `json:"hardLimit,omitempty"`
+	Note          *string                              `json:"note,omitempty"`
+	AcceptedCodes []string                             `json:"acceptedCodes,omitempty"`
+	UnitAdmission *ScanEventsCreateParamsUnitAdmission `json:"unitAdmission,omitempty"`
+}
+
+type ScanEventsCreateParamsUnitAdmission struct {
+	Arrivals int64 `json:"arrivals"`
 }
 
 type ScanEventsCreateResult = ScanEvent
@@ -23369,15 +23374,184 @@ type ScanRecordActor struct {
 }
 
 type ScanRoster struct {
-	Entries       []ScanRosterEntriesItem  `json:"entries"`
-	Cursor        *string                  `json:"cursor"`
-	AsOf          int64                    `json:"asOf"`
-	ValidUntil    int64                    `json:"validUntil"`
-	Sig           *string                  `json:"sig,omitempty"`
-	QuadKey       *string                  `json:"quadKey,omitempty"`
-	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
-	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
-	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
+	Entries            []ScanRosterEntriesItem       `json:"entries"`
+	Cursor             *string                       `json:"cursor"`
+	AsOf               int64                         `json:"asOf"`
+	ValidUntil         int64                         `json:"validUntil"`
+	Sig                *string                       `json:"sig,omitempty"`
+	QuadKey            *string                       `json:"quadKey,omitempty"`
+	Keys               []ScanRosterKeysItem          `json:"keys,omitempty"`
+	Subjects           []ScanRosterSubjectsItem      `json:"subjects,omitempty"`
+	SubjectsEnded      []string                      `json:"subjectsEnded,omitempty"`
+	CredentialDownload *ScanRosterCredentialDownload `json:"credentialDownload,omitempty"`
+}
+
+type ScanRosterCredentialDownload struct {
+	Anchor ScanRosterCredentialDownloadAnchor `json:"anchor"`
+	Roster ScanRosterCredentialDownloadRoster `json:"roster"`
+}
+
+type ScanRosterCredentialDownloadAnchor struct {
+	Trust      ScanRosterCredentialDownloadAnchorTrust      `json:"trust"`
+	SigningKey ScanRosterCredentialDownloadAnchorSigningKey `json:"signingKey"`
+}
+
+type ScanRosterCredentialDownloadAnchorSigningKey struct {
+	Kid int64  `json:"kid"`
+	Use string `json:"use"`
+	Alg int64  `json:"alg"`
+	X   string `json:"x"`
+}
+
+type ScanRosterCredentialDownloadAnchorTrust struct {
+	Scope ScanRosterCredentialDownloadAnchorTrustScope      `json:"scope"`
+	Keys  []ScanRosterCredentialDownloadAnchorTrustKeysItem `json:"keys"`
+}
+
+type ScanRosterCredentialDownloadAnchorTrustKeysItem struct {
+	Purpose     string `json:"purpose"`
+	Kid         int64  `json:"kid"`
+	PublicKey   string `json:"publicKey"`
+	ValidFrom   int64  `json:"validFrom"`
+	ValidUntil  int64  `json:"validUntil"`
+	RetireAfter int64  `json:"retireAfter"`
+}
+
+type ScanRosterCredentialDownloadAnchorTrustScope struct {
+	OrgID    string `json:"orgId"`
+	Mode     string `json:"mode"`
+	Audience string `json:"audience"`
+	Profile  string `json:"profile"`
+	Epoch    int64  `json:"epoch"`
+}
+
+type ScanRosterCredentialDownloadRoster struct {
+	Manifest  ScanRosterCredentialDownloadRosterManifest    `json:"manifest"`
+	Signature string                                        `json:"signature"`
+	Snapshot  ScanRosterCredentialDownloadRosterSnapshot    `json:"snapshot"`
+	Pages     []ScanRosterCredentialDownloadRosterPagesItem `json:"pages"`
+}
+
+type ScanRosterCredentialDownloadRosterManifest struct {
+	Version      int64                                           `json:"version"`
+	Scope        ScanRosterCredentialDownloadRosterManifestScope `json:"scope"`
+	Purpose      string                                          `json:"purpose"`
+	ScannerID    string                                          `json:"scannerId"`
+	Generation   int64                                           `json:"generation"`
+	ScopeKey     string                                          `json:"scopeKey"`
+	Resources    []string                                        `json:"resources"`
+	PolicyDigest string                                          `json:"policyDigest"`
+	IssuedAt     int64                                           `json:"issuedAt"`
+	ExpiresAt    int64                                           `json:"expiresAt"`
+	Seal         ScanRosterCredentialDownloadRosterManifestSeal  `json:"seal"`
+	Signer       int64                                           `json:"signer"`
+	PageDigests  []string                                        `json:"pageDigests"`
+	Count        int64                                           `json:"count"`
+}
+
+type ScanRosterCredentialDownloadRosterManifestScope struct {
+	OrgID    string `json:"orgId"`
+	Mode     string `json:"mode"`
+	Audience string `json:"audience"`
+	Profile  string `json:"profile"`
+	Epoch    int64  `json:"epoch"`
+}
+
+type ScanRosterCredentialDownloadRosterManifestSeal struct {
+	Kid int64  `json:"kid"`
+	Use string `json:"use"`
+	Alg int64  `json:"alg"`
+	X   string `json:"x"`
+}
+
+type ScanRosterCredentialDownloadRosterPagesItem struct {
+	Index    int64                                                     `json:"index"`
+	Subjects []ScanRosterCredentialDownloadRosterPagesItemSubjectsItem `json:"subjects"`
+}
+
+type ScanRosterCredentialDownloadRosterPagesItemSubjectsItem struct {
+	K          string                                                         `json:"k"`
+	R          string                                                         `json:"r"`
+	Until      int64                                                          `json:"until"`
+	P          []ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem `json:"p"`
+	Generation int64                                                          `json:"generation"`
+}
+
+type ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem struct {
+	H string `json:"h"`
+	T int64  `json:"t"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshot struct {
+	Scope            ScanRosterCredentialDownloadRosterSnapshotScope          `json:"scope"`
+	IssuedAt         int64                                                    `json:"issuedAt"`
+	ExpiresAt        int64                                                    `json:"expiresAt"`
+	TrustDigest      string                                                   `json:"trustDigest"`
+	DictionaryDigest string                                                   `json:"dictionaryDigest"`
+	SubjectsDigest   string                                                   `json:"subjectsDigest"`
+	DenialWatermark  int64                                                    `json:"denialWatermark"`
+	Denials          []ScanRosterCredentialDownloadRosterSnapshotDenialsItem  `json:"denials"`
+	Keys             []ScanRosterCredentialDownloadRosterSnapshotKeysItem     `json:"keys"`
+	Catalogs         []ScanRosterCredentialDownloadRosterSnapshotCatalogsItem `json:"catalogs"`
+	Kid              int64                                                    `json:"kid"`
+	Signature        string                                                   `json:"signature"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotCatalogsItem struct {
+	Catalog   ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog `json:"catalog"`
+	Kid       int64                                                         `json:"kid"`
+	Signature string                                                        `json:"signature"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog struct {
+	Scope      ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope          `json:"scope"`
+	Version    int64                                                                       `json:"version"`
+	ValidFrom  int64                                                                       `json:"validFrom"`
+	ValidUntil int64                                                                       `json:"validUntil"`
+	Products   []ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem `json:"products"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem struct {
+	Product        int64  `json:"product"`
+	Resource       string `json:"resource"`
+	Purpose        string `json:"purpose"`
+	Action         string `json:"action"`
+	RosterRequired bool   `json:"rosterRequired"`
+	Risk           string `json:"risk"`
+	MinimumProof   string `json:"minimumProof"`
+	ValidFrom      int64  `json:"validFrom"`
+	ValidUntil     int64  `json:"validUntil"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope struct {
+	OrgID    string `json:"orgId"`
+	Mode     string `json:"mode"`
+	Audience string `json:"audience"`
+	Profile  string `json:"profile"`
+	Epoch    int64  `json:"epoch"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotDenialsItem struct {
+	Ordinal       int64  `json:"ordinal"`
+	SubjectDigest string `json:"subjectDigest"`
+	EffectiveAt   int64  `json:"effectiveAt"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotKeysItem struct {
+	Purpose     string `json:"purpose"`
+	Kid         int64  `json:"kid"`
+	PublicKey   string `json:"publicKey"`
+	ValidFrom   int64  `json:"validFrom"`
+	ValidUntil  int64  `json:"validUntil"`
+	RetireAfter int64  `json:"retireAfter"`
+}
+
+type ScanRosterCredentialDownloadRosterSnapshotScope struct {
+	OrgID    string `json:"orgId"`
+	Mode     string `json:"mode"`
+	Audience string `json:"audience"`
+	Profile  string `json:"profile"`
+	Epoch    int64  `json:"epoch"`
 }
 
 type ScanRosterEntriesItem struct {
