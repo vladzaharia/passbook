@@ -10,9 +10,6 @@ import { derivedHmacKey } from '../../platform/crypto.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { safeEqualBytes, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { Confirm, TagTypeFacts } from '../nfc/policy.ts';
-import type { SunSeen } from '../nfc/repo-sun.ts';
-import type { TagAssurance } from '../nfc/systems/types.ts';
 import { rolesGranting } from '../orgs/access.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { scanTenantSession } from './repo-actor.ts';
@@ -22,6 +19,9 @@ import type { WatchCover } from './repo-watch-cover.ts';
 import { effectiveRole } from './rules.ts';
 import type { ResolvedScope } from './scope.ts';
 import type { BoundStaff } from './staff-binding.ts';
+import type { ScanTagAuthority } from './tag-authority.ts';
+
+export type { ScanTagAuthority } from './tag-authority.ts';
 
 export type ScanTenantAuthority = Extract<TenantPassWrite, { kind: 'session' }> & {
   /** Keyed proof of the original platform session CSRF secret; never the secret itself. */
@@ -161,28 +161,6 @@ export interface ScanActor {
   tenantAuthority?: ScanTenantAuthority;
   /** A tag read chose the pass: every write of the scan re-checks the tag, its binding and the pass. */
   tag?: ScanTagAuthority;
-}
-
-/** The tag a scan was read from, its active binding and the pass the scan acts on. */
-export interface ScanTagAuthority {
-  tagId: string;
-  bindingId: string;
-  scope: 'pass' | 'user';
-  userId: string | null;
-  passId: string;
-  ownerGeneration: number;
-  selectionRevision: string | null;
-  tagRef: string;
-  system: 'uid' | 'sun';
-  expiresAt: number | null;
-  /** What the tag proves: a template that asks for more refuses it at commit too. */
-  assurance: TagAssurance;
-  /** The tag's type (null: Standard): the template and its uses are re-checked against it at commit. */
-  type?: TagTypeFacts | null;
-  /** The second factor this door asks of the tag: its type's, and the session's for a Basic tag. */
-  confirm?: Confirm;
-  /** A SUN read: the counter the scan's claim consumes, in the same batch. */
-  sun?: SunSeen;
 }
 
 const scanningReadRoles = rolesGranting('scanning:read');
