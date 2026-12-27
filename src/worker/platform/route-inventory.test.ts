@@ -213,6 +213,7 @@ const SCANNER = [
   'POST /api/v1/scan/presentations/status',
   'POST /api/v1/scan/profile-checks',
   'POST /api/v1/scan/profile-checks/:id/outcome',
+  'POST /api/v1/scan/profile-checks/:id/customer',
   'POST /api/v1/scan/profile-checks/:id/view',
   'POST /api/v1/scan/profile-desk/cancel',
   'POST /api/v1/scan/profile-desk/challenge',

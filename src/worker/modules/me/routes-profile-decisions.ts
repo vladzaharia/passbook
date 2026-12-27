@@ -1,5 +1,10 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
+  CustomerChoiceSchema,
+  CustomerReturnSchema,
+  CustomerVisitNoticeSchema,
+} from '../../../shared/contracts/profile-customer.ts';
+import {
   ProfileDecisionInputSchema,
   ProfileDecisionNoticeSchema,
   ProfileDecisionReceiptSchema,
@@ -12,12 +17,54 @@ import { limitBody } from '../../platform/body-limit.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { visitChoice, visitNotice } from '../people/customer-return.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
 import { PROFILE_READ, PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
 import { profileSharingInbox } from '../people/sharing-inbox.ts';
 
 export function registerProfileDecisions(routes: ReturnType<typeof createRouter>) {
   routes.use('/sharing/*', limitBody(4096));
+  register(
+    routes,
+    'me',
+    {
+      method: 'post',
+      path: '/sharing/visit/preview',
+      auth: PROFILE_WRITE,
+      summary: 'Review a private request from the current visit',
+      body: CustomerReturnSchema,
+      response: CustomerVisitNoticeSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'private, no-store');
+      return c.json(
+        await visitNotice(serviceContext(c), profileSession(c), c.req.valid('json').locator),
+      );
+    },
+  );
+  register(
+    routes,
+    'me',
+    {
+      method: 'post',
+      path: '/sharing/visit/decision',
+      auth: PROFILE_WRITE,
+      summary: 'Confirm sharing for the current visit',
+      body: CustomerChoiceSchema,
+      response: ProfileDecisionReceiptSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'private, no-store');
+      return c.json(
+        await visitChoice(
+          serviceContext(c),
+          profileSession(c),
+          c.req.valid('json'),
+          idempotencyKeyHeader(c.req.header('idempotency-key')),
+        ),
+      );
+    },
+  );
   register(
     routes,
     'me',

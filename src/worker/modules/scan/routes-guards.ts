@@ -63,6 +63,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   router.use('/parties/review', operateActor);
   router.use('/profile-checks', operateActor);
   router.use('/profile-desk/*', operateActor);
+  router.use('/profile-checks/:id/customer', operateActor);
   router.use('/profile-checks/:id/view', operateActor);
   router.use('/profile-checks/:id/outcome', operateActor);
   router.use('/actions', (c, next) =>

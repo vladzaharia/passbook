@@ -10,7 +10,7 @@ import { accessBeat, type MachineEvent } from './access-events.ts';
 import { createRunner } from './commands.ts';
 import { nextDeadline } from './deadlines.ts';
 import { createDraftSync } from './draft-sync.ts';
-import { manualCheckIn } from './manual-check-in.ts';
+import { type CheckInProof, manualCheckIn } from './manual-check-in.ts';
 import type { ScanDeps } from './ports.ts';
 import { type ScanView, viewOf } from './present.ts';
 import { reduce } from './reduce.ts';
@@ -27,7 +27,7 @@ export interface ScanStore {
   getSnapshot(): ScanSnapshot;
   subscribe(listener: () => void): () => void;
   dispatch(event: MachineEvent): void;
-  checkIn(card: Card, actionId: string): void;
+  checkIn(card: Card, actionId: string, proof?: CheckInProof): void;
   configure(settings: ScannerSettings, counts: ScanCounts): boolean;
   /** Resends unsure entries now (also runs on a timer, on online and on visible). */
   retryUnsure(): void;
@@ -201,12 +201,17 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
       publish();
       return true;
     },
-    checkIn(card, actionId) {
+    checkIn(card, actionId, proof) {
       if (disposed || busy) return;
-      const result = manualCheckIn(state, card, actionId, {
-        now: deps.clock.now(),
-        id: deps.ids.id,
-      });
+      if (proof && (deps.pin?.get() || state.scope.direction === 'out' || deps.base().scope))
+        return;
+      const result = manualCheckIn(
+        state,
+        card,
+        actionId,
+        { now: deps.clock.now(), id: deps.ids.id },
+        proof,
+      );
       state = result.state;
       runner.run(result.cmds);
       rearm();

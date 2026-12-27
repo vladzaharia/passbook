@@ -14,6 +14,7 @@ import { assertPickAllowed } from './pick-lookup.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 import { type Attempt, attemptOf, reserveReview, reviewOf } from './repo-profile-checks.ts';
+import { customerHold } from './repo-profile-customer.ts';
 import { findCandidates } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import { defaultAction } from './resolve-outcome.ts';
@@ -55,6 +56,8 @@ export async function profilePreflight(
   const found = evaluation.found;
   if (!found.liveCandidate) return { step: 'desk' };
   if (!found.liveCandidate.profileRequired) return { step: proof ? 'desk' : 'none' };
+  // Selecting a record is enough for a desk referral, never evidence of a visit.
+  if (!proof && 'passId' in input) return { step: 'desk' };
   const action =
     req.actionId === 'auto'
       ? defaultAction(actor, found.scan)
@@ -72,6 +75,7 @@ export async function profilePreflight(
   )
     return { step: 'desk' };
   const now = ctx.clock.now();
+  if (await customerHold(ctx.env.DB, actor, row.requestId, now)) return { step: 'desk' };
   const [actorDigest, inputDigest] = await Promise.all([
     profileActorDigest(actor),
     requestHashOf({ ...req, input, presentation, clientTs: now }),

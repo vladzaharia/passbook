@@ -233,8 +233,8 @@ export async function createRuntime(
     fields,
     emit,
     /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
-    checkIn: (card: Parameters<typeof store.checkIn>[0], actionId: string) => {
-      if (!claims.held()) store.checkIn(card, actionId);
+    checkIn: (...args: Parameters<typeof store.checkIn>) => {
+      if (!claims.held()) store.checkIn(...args);
     },
     camera,
     tapCamera: tapOnly.tap,

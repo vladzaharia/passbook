@@ -237,7 +237,7 @@ import type { BuddyBeat } from './types-beats.ts';
 
 export type Cmd =
   | { c: 'resolve'; key: string; input: ScanInput }
-  | { c: 'act'; key: string; input: ScanInput; draft: Draft | 'auto' }
+  | { c: 'act'; key: string; input: ScanInput; draft: Draft | 'auto'; continuation?: string }
   | { c: 'undo'; key: string; scanId: string; approval?: Approval }
   | { c: 'unsure.keep'; entry: Unsure }
   | { c: 'unsure.drop'; key: string }

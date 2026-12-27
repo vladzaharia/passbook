@@ -28,11 +28,15 @@ export function createRunner(deps: ScanDeps, host: Host) {
   const inflight = new Set<string>();
   /** Check in now: the identify each key's act came from. */
   const origins = new Map<string, { identifyId: string }>();
-  const bodies = new Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>();
+  const bodies = new Map<
+    string,
+    { wire: Wire; draft: Draft; direction?: 'in' | 'out'; continuation?: string }
+  >();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
     const state = host.state();
     const d = draft === 'auto' ? null : draft;
+    const continuation = bodies.get(key)?.continuation;
     return {
       idempotencyKey: key,
       input: inputBody(wire),
@@ -40,7 +44,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       ...deps.base(),
       actionId: d ? d.actionId : 'auto',
       ...(d && d.amount !== null ? { amount: d.amount } : {}),
-      ...directionOf(d, state, deps),
+      ...(continuation ? { continuation } : directionOf(d, state, deps)),
       ...(d?.overrideOf ? { overrideOf: d.overrideOf } : {}),
       ...(d?.value !== undefined ? { value: d.value as ActBody['value'] } : {}),
       ...(d?.expectedVersion !== undefined ? { expectedVersion: d.expectedVersion } : {}),
@@ -166,11 +170,13 @@ export function createRunner(deps: ScanDeps, host: Host) {
         case 'act': {
           const wire = wireOf(cmd.input);
           const body = actBody(cmd.key, wire, cmd.draft);
+          if (cmd.continuation) body.continuation = cmd.continuation;
           deps.pin?.touch();
           // A PIN is never kept: strip it before the request can become an unsure retry.
           bodies.set(cmd.key, {
             wire,
             draft: withoutPin(cmd.draft),
+            ...(body.continuation ? { continuation: body.continuation } : {}),
             ...(body.direction ? { direction: body.direction } : {}),
           });
           send(
@@ -194,7 +200,8 @@ export function createRunner(deps: ScanDeps, host: Host) {
           break;
         case 'unsure.keep': {
           const body = bodies.get(cmd.entry.key);
-          if (body) keep({ ...cmd.entry, draft: body.draft }, body.wire, body.direction);
+          if (body && !body.continuation)
+            keep({ ...cmd.entry, draft: body.draft }, body.wire, body.direction);
           break;
         }
         case 'unsure.drop':

@@ -84,6 +84,7 @@ export async function decideProfileRequest(
   requestId: string,
   input: ProfileDecisionInput,
   key: string | undefined,
+  returnAttempt?: string,
 ) {
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   assertKeyNotReserved(key);
@@ -99,6 +100,7 @@ export async function decideProfileRequest(
       input.operation,
       input.expectedRevision,
       input.noticeDigest,
+      ...(returnAttempt ? [returnAttempt] : []),
     ]),
   );
   const receipt = await decisionReceipt(ctx.env.DB, session, ctx.clock.now(), row, keyHash);
@@ -157,7 +159,14 @@ export async function decideProfileRequest(
       session,
       row,
       n.policy,
-      { operation: input.operation, noticeDigest: n.digest, bodyDigest, keyHash, fields },
+      {
+        operation: input.operation,
+        noticeDigest: n.digest,
+        bodyDigest,
+        keyHash,
+        fields,
+        ...(returnAttempt ? { returnAttempt } : {}),
+      },
       prior,
       n.outputs.checks,
     );
