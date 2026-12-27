@@ -270,7 +270,13 @@ function Inventory({
         empty={<StateView size="panel" art="badge" title={TAG_COPY.inventory.empty.headline} />}
       />
       {search.tag ? (
-        <TagSheet id={search.tag} readOnly={readOnly} onClose={() => set({ tag: undefined })} />
+        <TagSheet
+          key={search.tag}
+          id={search.tag}
+          readOnly={readOnly}
+          inInventory={rows.some((tag) => tag.id === search.tag && tag.mode === 'test')}
+          onClose={() => set({ tag: undefined })}
+        />
       ) : null}
     </>
   );
