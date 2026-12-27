@@ -115,7 +115,8 @@ export async function loadTagCandidates(
       tagCandidatesStmt(db, orgId, mode, ref, last.id),
       tagDetailsStmt(db, orgId, mode, ref, last.id),
     ]);
-    if (check?.results[0]?.revision !== tag.revision) return null;
+    const selected = check?.results[0] as { revision: string } | undefined;
+    if (selected?.revision !== tag.revision) return null;
     rows = (next?.results ?? []) as PageRow[];
     if (rows.length === 0) return null;
     details = nextDetails;

@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { exists, not } from '../../platform/authority-cond.ts';
 import type { ProfilePrincipal } from '../../platform/authority-profile.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -135,7 +136,7 @@ export async function enrollTest(ctx: ServiceContext, session: SessionAuth, targ
     'test_people',
     ['id', 'user_id', 'opted_in_at'],
     [ctx.ids.id(), session.userId, now],
-    { doNothing: true, returning: ['id'] },
+    { when: [not(exists('test_people', { user_id: session.userId }))], returning: ['id'] },
   );
   await g.commit();
   return testProfile(ctx.env.DB, target, session.userId);
