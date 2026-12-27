@@ -45,7 +45,7 @@ import {
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { screenInfoOf } from './screen-info.ts';
-import { shownSettings } from './session-settings.ts';
+import { shownBadgeSettings, shownSettings } from './session-settings.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
@@ -131,12 +131,13 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
-  // A customer screen always reads them in the batch (no extra trip): a refetch after another isolate's write must not see cached defaults.
+  // Include current display preferences and badge minimums on refetch, even after another isolate wrote them.
   const customerScreen =
     actor.scanner !== null && isCustomerScreen(actor.scanner.deviceRole, actor.settings);
-  const wantsOrg = mayReadNotes(actor, now) || customerScreen;
-  const suggestStmt = wantsOrg ? orgSettingsStmtIfCold(ctx, actor.orgId, customerScreen) : null;
+  const wantsOrg = mayReadNotes(actor, now) || customerScreen || listStaff;
+  const suggestStmt = wantsOrg
+    ? orgSettingsStmtIfCold(ctx, actor.orgId, customerScreen || listStaff)
+    : null;
   // One batch; each optional statement's result index is taken as it is added, never counted by hand.
   const statements = [
     scanAuthorizedStmt(db, countAuthority.at(now)),
@@ -180,9 +181,8 @@ async function sessionFor(
   if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
   const shown = await shownForScreen(ctx, actor);
   const notices = wantsNotices ? scannerNoticesOf(ctx.log, actor.orgId, results[noticesAt]) : [];
-  const noteSuggestions = mayReadNotes(actor, now)
-    ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
-    : [];
+  const org = listStaff || mayReadNotes(actor, now) ? await getOrgSettings(ctx, actor.orgId) : null;
+  const noteSuggestions = org && mayReadNotes(actor, now) ? org['scan.noteSuggestions'] : [];
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -296,6 +296,7 @@ async function sessionFor(
         }
       : null,
     ...(staffEnded ? { staffEnded } : {}),
+    ...(listStaff && org && !actor.apiKeyId ? shownBadgeSettings(org) : {}),
     staffList: listStaff ? staffRows : null,
     ...(staffTruncated ? { staffTruncated: true } : {}),
     approvals: read.approvals,
