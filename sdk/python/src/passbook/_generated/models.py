@@ -23429,6 +23429,8 @@ class ScanLookupRow(_Model):
 
 class ScanOutcome(_Model):
     receiptOffer: _Literal[True] | None = None
+    optionalView: _Literal[True] | None = None
+    partyReady: _Literal[True] | None = None
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str

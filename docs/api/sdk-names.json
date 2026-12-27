@@ -5196,5 +5196,17 @@
     "method": "issueGuestTicket",
     "sdk": false,
     "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetTarget": {
+    "resource": "scan.profileDesk",
+    "method": "assignResetTarget",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsIssue": {
+    "resource": "nfc.recordCatalogs",
+    "method": "issueRecord",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

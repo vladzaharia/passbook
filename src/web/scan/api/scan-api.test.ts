@@ -268,6 +268,7 @@ describe('createScanApi', () => {
     expect(Object.keys(api).sort()).toEqual(
       [
         'acceptedPasses',
+        'bindProfileResetTarget',
         'cancelProfileDesk',
         'cancelProfileDeskChallenge',
         'cancelProfileReferral',

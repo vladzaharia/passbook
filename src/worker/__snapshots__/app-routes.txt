@@ -3508,6 +3508,9 @@ POST /api/v1/scan/profile-desk/card-only/view
 POST /api/v1/scan/profile-desk/card-only/outcome
 POST /api/v1/scan/profile-desk/card-only/outcome
 POST /api/v1/scan/profile-desk/card-only/outcome
+POST /api/v1/scan/profile-desk/reset-target
+POST /api/v1/scan/profile-desk/reset-target
+POST /api/v1/scan/profile-desk/reset-target
 POST /api/v1/scan/profile-desk/challenge
 POST /api/v1/scan/profile-desk/challenge
 POST /api/v1/scan/profile-desk/challenge
@@ -3900,6 +3903,13 @@ POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners orgSso:scoped
 ALL /api/v1/scan-events/*
 ALL /api/v1/scan-events/*
+GET /api/v1/scan-events/:id/guest-tickets
+GET /api/v1/scan-events/:id/guest-tickets
+GET /api/v1/scan-events/:id/guest-tickets
+POST /api/v1/scan-events/:id/guest-tickets
+POST /api/v1/scan-events/:id/guest-tickets
+POST /api/v1/scan-events/:id/guest-tickets
+POST /api/v1/scan-events/:id/guest-tickets
 GET /api/v1/scan-events/:id/guest-allowances
 GET /api/v1/scan-events/:id/guest-allowances
 GET /api/v1/scan-events/:id/guest-allowances
@@ -4390,6 +4400,11 @@ POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable orgSso:scoped
+POST /api/v1/nfc/record-catalogs/issue
+POST /api/v1/nfc/record-catalogs/issue
+POST /api/v1/nfc/record-catalogs/issue
+POST /api/v1/nfc/record-catalogs/issue
+POST /api/v1/nfc/record-catalogs/issue
 POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust
 POST /api/v1/nfc/record-catalogs/trust

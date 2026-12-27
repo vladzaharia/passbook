@@ -19666,6 +19666,8 @@ export type ScanLookupRow = {
 
 export type ScanOutcome = {
   receiptOffer?: true;
+  optionalView?: true;
+  partyReady?: true;
   checkIn?: {
     mode: "single" | "daily" | "unlimited" | "in_out";
     direction: "in" | "out";

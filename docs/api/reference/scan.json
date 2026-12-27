@@ -878,7 +878,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "Bdc5cc934722c87afc44297c69e26c0081a1bcb5d8c9eaf9b4f3f2e3cd2761d566b015570feed34da1ce7fA"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -1284,7 +1284,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "Bfcabc8e336338c6125436f2b8b092c466b74b768390ae2e22a40ce9e7155a1dbd8afebe413a671a1c723eA"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -1711,7 +1711,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "Bfac02d97c1d01df244656b1ab3a5a554a322a25cfbd3a5fbd2367242bcbf957581dce7fcefad97c8535acA"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -2117,7 +2117,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "B0615d97c9d50a7e4f818eceab35d10e4928c7f47bfa32ae5e3404717f1c9849d855365fbf5a25c56256aeA"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -2525,7 +2525,7 @@
           "configGeneration": 9,
           "sessionGeneration": 12,
           "eventGeneration": 15,
-          "issuerKey": "B535d16afcff649e181f9faad503a17c010afe8bc502032dfb05206eaa42ffea7a81b1f45b34913ddffc31A"
+          "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
         },
         "workspace": {
           "session": {
@@ -5263,7 +5263,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "B80efe9e6d82eb67ca0c4bf2cf4fc4c38c70f2d4bc190d9feef702f7bb1bf4651c6840870cb1385097eb60A"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -6336,7 +6336,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "Be44cfe5559bee6acabfb85342486980f0b6ec4f82b9d4339c1ebabc48e0c8aaac88a99975b8d3b34fa83bA"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -6746,7 +6746,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "B4a7307e6c6099a16fe34ea40171cd4ebbff3c75112dba15ffc392058bce815bd332ab0a66c79f242a6a86A"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -7155,7 +7155,7 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "B717f64b5b8dcdfb3c60d10aaba7197017d2e5df6358cbcd174037061ebb6d53c22309b37b781705930c84A"
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
       },
       "workspace": {
         "session": {
@@ -8799,7 +8799,7 @@
     "request": {
       "ticketId": "0193a1b2-7c00-7000-8000-0061aa6dba36",
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
-      "readerKey": "Bc1298f796327538e5947e012feacbd36ad688810b44ae289886fda732810eb46770206d02f47fb6041183A",
+      "readerKey": "BDBRgfU035jYQdqHu3doVgYSWXdWWqe5l6PE4SM_mNjCiUbL-iXjKYJF-cJvI8OPNt5oCVc4IlM7pdH0XOG9Eyo",
       "expiresAt": 1798790399999
     },
     "response": {
@@ -8815,11 +8815,11 @@
         "configGeneration": 9,
         "sessionGeneration": 12,
         "eventGeneration": 15,
-        "issuerKey": "B90dc3a19d2dc01e9fc217ef15029bf5bf78eb953c17f0d338158697f66897f5cba611ac7bbf139690c3feA",
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw",
         "id": "0193a1b2-7c00-7000-8000-a00045a2a082",
         "generation": 18,
         "policyDigest": "be40d035145df5275c2b7080d5e55849283cb461d05eeed0cdf9e4e4279c167f",
-        "readerKey": "B753c2d7d1a109cd59e371003afd59b150eac74aefbbc3aca5fa4be22b1353dc7c02fa1cd15dafb0cf2507A",
+        "readerKey": "BDBRgfU035jYQdqHu3doVgYSWXdWWqe5l6PE4SM_mNjCiUbL-iXjKYJF-cJvI8OPNt5oCVc4IlM7pdH0XOG9Eyo",
         "unitDigest": "130a21388654c3848efa64349bc1602f913f8fe0a09fd4e1d6d2ec8016ba1161",
         "issuedAt": 1795570500000,
         "expiresAt": 1798790399999,
@@ -9280,6 +9280,17 @@
     "response": {
       "step": "continue",
       "continuation": "0193a1b2-7c00-7000-8000-000000000091"
+    }
+  },
+  "scan.postScanProfileDeskResetTarget": {
+    "request": {
+      "presentation": "6991433646c3c567a2ecfbb860acc991c8ad8706387",
+      "actionId": "check_in",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "invitationId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "actionId": "check_in"
     }
   }
 }

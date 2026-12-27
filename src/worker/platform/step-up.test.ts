@@ -447,6 +447,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/nfc/orgs/:orgId/carriers/issues",
         "POST /api/v1/nfc/record-catalogs",
         "POST /api/v1/nfc/record-catalogs/:id/approve",
+        "POST /api/v1/nfc/record-catalogs/issue",
         "POST /api/v1/nfc/record-catalogs/trust",
         "POST /api/v1/nfc/record-catalogs/trust/:id/approve",
         "POST /api/v1/nfc/record-catalogs/trust/:id/compromise",

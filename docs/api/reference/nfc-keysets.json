@@ -369,5 +369,49 @@
       "digest": "c0ec258e1a0f682926eb05459f431bd38932eeee18a42aa77bbad59ac09bac78",
       "state": "approved"
     }
+  },
+  "nfc-keysets.postNfcRecordCatalogsIssue": {
+    "request": {
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "audience": "main-entrance",
+        "profile": "basic",
+        "epoch": 1
+      },
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+      "bindingId": "0193a1b2-7c00-7000-8000-0000000000f1",
+      "step": 1,
+      "kid": 0,
+      "uid": "04010203040506",
+      "layout": {
+        "chip": "ntag213",
+        "linkBytes": 45,
+        "preservedBytes": 5,
+        "availableBytes": 144
+      },
+      "subjects": [
+        {
+          "bindingId": "0193a1b2-7c00-7000-8000-0000000000f1",
+          "assignmentId": "0193a1b2-7c00-7000-8000-000000000091",
+          "assignmentGeneration": 1,
+          "credentialId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "ownerGeneration": 1,
+          "credentialGeneration": 2,
+          "units": [
+            {
+              "catalog": 1,
+              "product": 1,
+              "unit": 1,
+              "startHours": 0,
+              "durationHours": 4
+            }
+          ]
+        }
+      ]
+    },
+    "response": {
+      "recordId": "a7e8221ca3c819fa116dd8d04a490470a0b8cbad32ef9a578cd6b79d0cd02d4a"
+    }
   }
 }

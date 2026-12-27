@@ -224,5 +224,30 @@
       "included": 2,
       "remaining": 2
     }
+  },
+  "scan-events.getScanEventsByIdGuestTickets": {
+    "response": {
+      "eventRevision": 3,
+      "items": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "ownerGeneration": 3,
+          "assigned": false
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "scan-events.postScanEventsByIdGuestTickets": {
+    "request": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "ownerGeneration": 3,
+      "eventRevision": 3
+    },
+    "response": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "ownerGeneration": 3,
+      "assigned": true
+    }
   }
 }

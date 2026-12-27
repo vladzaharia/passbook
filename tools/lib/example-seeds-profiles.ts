@@ -1,3 +1,4 @@
+import { RECORD_SEEDS, validity } from './example-seeds-records.ts';
 import { hex, IDS } from './example-world.ts';
 
 const policy = {
@@ -22,49 +23,6 @@ const policy = {
   purpose: 'day_pass_eligibility',
   outputs: ['full_name'],
   allowedRequired: [true],
-};
-const scope = {
-  orgId: IDS.org,
-  mode: 'test',
-  audience: 'main-entrance',
-  profile: 'basic',
-  epoch: 1,
-};
-const validity = { validFrom: 1_795_996_800_000, validUntil: 1_796_083_200_000 };
-const keys = ['record', 'catalog', 'snapshot'].map((purpose, kid) => ({
-  purpose,
-  kid,
-  ...validity,
-  retireAfter: validity.validUntil + 86_400_000,
-}));
-// Structural examples only. No signing material is installed in the examples.
-const trust = { scope, keys: keys.map((key) => ({ ...key, signerRef: `test-${key.purpose}-1` })) };
-const catalog = {
-  scope,
-  version: 1,
-  ...validity,
-  products: [
-    {
-      product: 1,
-      resource: 'public-skating',
-      purpose: 'eligibility',
-      action: 'check_in',
-      rosterRequired: true,
-      risk: 'staffed',
-      minimumProof: 'record',
-      ...validity,
-    },
-  ],
-};
-const snapshot = {
-  scope,
-  keys,
-  issuedAt: validity.validFrom,
-  expiresAt: validity.validUntil,
-  denials: [],
-  kid: 2,
-  signature: hex('snapshot-proof', 128),
-  catalogs: [{ catalog, kid: 1, signature: hex('catalog-proof', 128) }],
 };
 const noticeDigest = hex('sharing-notice', 64);
 const selectionKey = {
@@ -321,6 +279,11 @@ export const PROFILE_SEEDS: Record<string, unknown> = {
   'templates.getTemplatesProfilePolicies response': { items: [policy] },
   'templates.postTemplatesProfilePolicies request': policy,
   'templates.postTemplatesProfilePolicies response': policy,
-  'nfc-keysets.postNfcRecordCatalogsTrust request': trust,
-  'nfc-keysets.postNfcRecordCatalogs request': snapshot,
+  'scan.postScanProfileDeskResetTarget request': {
+    presentation: hex('desk-reset', 43),
+    idempotencyKey,
+    actionId,
+  },
+  'scan.postScanProfileDeskResetTarget response': { invitationId: IDS.event, actionId },
+  ...RECORD_SEEDS,
 };

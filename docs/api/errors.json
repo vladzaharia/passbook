@@ -7532,10 +7532,16 @@
     {
       "code": "PROFILE_RESET_UNAVAILABLE",
       "statuses": [
-        404
+        404,
+        409
+      ],
+      "primary": [
+        404,
+        409
       ],
       "modules": [
-        "people"
+        "people",
+        "scan"
       ]
     },
     {
