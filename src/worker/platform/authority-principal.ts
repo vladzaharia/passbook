@@ -1,4 +1,5 @@
 import { PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
+import { type ProfilePrincipal, profileActorSql } from './authority-profile.ts';
 import { staffLinkActorSql } from './authority-staff-link.ts';
 import type { SqlValue } from './db.ts';
 import { keyHoldsScope, keyLive, withParams } from './repo-api-key-sql.ts';
@@ -53,6 +54,7 @@ export type HolderProof =
 
 /** Who acts. Ids come from the authenticated principal, never from the request body. */
 export type Principal =
+  | ProfilePrincipal
   | ({ kind: 'membership'; membershipId: string; mode?: Mode } & MembershipLiveness)
   | {
       kind: 'api_key';
@@ -133,6 +135,8 @@ export function principalLabel(p: Principal): string {
         : `holder:${p.proof.userId}`;
     case 'join':
       return `join:${p.linkId}`;
+    case 'profile':
+      return `profile:${p.userId}`;
     case 'requester':
       return `requester:${p.userId}`;
     case 'staff_link':
@@ -206,8 +210,8 @@ function holderProof(proof: HolderProof, now: number, b: Binds): string {
  */
 /** `inactiveOk` and a requester are for grants only: a read fence never widens to a suspended org or a session. */
 export function assertNoInactiveOk(p: Principal): void {
-  if (p.kind === 'requester' || p.kind === 'staff_link')
-    throw new Error('A requester or staff link principal holds grants, not reads.');
+  if (p.kind === 'requester' || p.kind === 'staff_link' || p.kind === 'profile')
+    throw new Error('A requester, profile or staff link principal holds grants, not reads.');
   if (p.kind === 'platform' && p.inactiveOk)
     throw new Error('inactiveOk is for grants, not reads.');
 }
@@ -265,6 +269,8 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
         ${org} AS org_ok, NULL AS limit_key
         FROM passes p JOIN orgs o ON o.id = p.org_id WHERE p.id = ${b.bind(p.passId)}`;
     }
+    case 'profile':
+      return profileActorSql(p, now, b);
     case 'requester': {
       // The session's user must be active; the org stays reachable while suspended, as a withdraw always was.
       const live = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id

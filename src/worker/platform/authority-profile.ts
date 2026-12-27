@@ -1,0 +1,131 @@
+import type { Mode } from '../../shared/contracts/common.ts';
+import { STEP_UP_SECONDS } from '../../shared/sign-in.ts';
+import { AuthorityError } from './authority-error.ts';
+import type { Binds, GrantScope, Principal } from './authority-principal.ts';
+
+export interface ProfilePrincipal {
+  kind: 'profile';
+  userId: string;
+  sessionIdHash: string;
+  orgId: string;
+  mode: Mode;
+  passId: string;
+  ownerGeneration: number;
+  identity?: { profileId: string; subjectId: string; linkId: string; relationshipId: string };
+  invitation?: { id: string; tokenHash: string; slot: string };
+}
+
+const TABLES = {
+  'org_mode.profile.enroll': ['test_people'],
+  'org_mode.profile.invite': ['beneficiary_invites'],
+  'org_mode.profile.claim': [
+    'beneficiary_invites',
+    'credential_subjects',
+    'subject_links',
+    'profile_relationships',
+    'profile_requests',
+  ],
+} as const;
+
+const denied = () =>
+  new AuthorityError('GRANT_BAD_PRINCIPAL', 'The personal grant must match its pass and purpose.');
+
+export function assertProfileGrant(
+  scope: GrantScope,
+  p: Principal,
+  input: { purpose: string; target?: string | undefined; tables?: readonly string[] | undefined },
+) {
+  const tables = TABLES[input.purpose as keyof typeof TABLES] as readonly string[] | undefined;
+  if (!tables && p.kind !== 'profile') return;
+  if (
+    !tables ||
+    p.kind !== 'profile' ||
+    scope !== 'org_mode' ||
+    input.target !== p.passId ||
+    !input.tables ||
+    input.tables.some((table) => !tables.includes(table))
+  )
+    throw denied();
+  if (input.purpose === 'org_mode.profile.enroll' && p.mode !== 'test') throw denied();
+  if (input.purpose === 'org_mode.profile.invite' && p.invitation) throw denied();
+  if (input.purpose === 'org_mode.profile.claim' && !p.identity) throw denied();
+}
+
+/** Account ownership and a verified invitation are distinct proofs. Neither an email nor a UID enters this check. */
+export function profileActorSql(p: ProfilePrincipal, now: number, b: Binds): string {
+  const session = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
+    WHERE s.id_hash = ${b.bind(p.sessionIdHash)} AND s.user_id = ${b.bind(p.userId)}
+      AND u.status = 'active' AND s.client = 'web' AND s.amr = 'oidc' AND s.scope_org_id IS NULL AND s.revoked_at IS NULL
+      AND s.auth_time BETWEEN ${b.bind(now - STEP_UP_SECONDS * 1000)} AND ${b.bind(now)}
+      AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
+  const identity = p.identity
+    ? p.mode === 'live'
+      ? `EXISTS (SELECT 1 FROM people person WHERE person.id = ${b.bind(p.identity.profileId)}
+          AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active')`
+      : `EXISTS (SELECT 1 FROM test_people person WHERE person.id = ${b.bind(p.identity.profileId)}
+          AND person.user_id = ${b.bind(p.userId)} AND person.status = 'active'
+          AND person.org_id = pass.org_id AND person.mode = pass.mode)`
+    : '1';
+  const proof = p.invitation
+    ? `EXISTS (SELECT 1 FROM beneficiary_invites i WHERE i.id = ${b.bind(p.invitation.id)}
+        AND i.org_id = pass.org_id AND i.mode = pass.mode AND i.pass_id = pass.id
+        AND i.owner_generation = pass.owner_generation AND i.issuer_user_id = pass.owner_user_id
+        AND i.beneficiary_slot = ${b.bind(p.invitation.slot)} AND i.token_hash = ${b.bind(p.invitation.tokenHash)}
+        AND i.used_at IS NULL AND i.expires_at > ${b.bind(now)})`
+    : `pass.owner_user_id = ${b.bind(p.userId)}`;
+  return `SELECT pass.org_id, pass.mode, CASE WHEN ${session} AND ${identity} AND ${proof}
+        AND pass.status = 'active' AND pass.deleted_at IS NULL AND pass.removed_at IS NULL
+        AND pass.test_data_quarantined = 0 AND pass.owner_generation = ${b.bind(p.ownerGeneration)}
+        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = pass.id AND t.state = 'pending')
+        THEN 1 ELSE 0 END AS actor_ok, o.status = 'active' AS org_ok, NULL AS limit_key
+    FROM passes pass JOIN orgs o ON o.id = pass.org_id
+    WHERE pass.id = ${b.bind(p.passId)} AND pass.org_id = ${b.bind(p.orgId)} AND pass.mode = ${b.bind(p.mode)}`;
+}
+
+/** Constrain every profile write to the authenticated pass and the one account. */
+export function profileBind(
+  p: Principal,
+  table: string,
+  named: Record<string, unknown>,
+  verb: string | null,
+) {
+  if (p.kind !== 'profile') return;
+  if (verb && !(verb === 'updating' && table === 'beneficiary_invites')) throw denied();
+  if (table === 'credential_subjects' && named.id !== p.identity?.subjectId) throw denied();
+  if (
+    table === 'subject_links' &&
+    (named.id !== p.identity?.linkId ||
+      named.subject_id !== p.identity?.subjectId ||
+      named[p.mode === 'live' ? 'person_id' : 'test_person_id'] !== p.identity?.profileId)
+  )
+    throw denied();
+  if (
+    table === 'profile_relationships' &&
+    (named.id !== p.identity?.relationshipId ||
+      named.subject_id !== p.identity?.subjectId ||
+      named.subject_link_id !== p.identity?.linkId)
+  )
+    throw denied();
+  // A request copies the pass from its pinned policy. Its composite FK also fixes the pass via the relationship.
+  if (table === 'profile_requests' && named.relationship_id !== p.identity?.relationshipId)
+    throw denied();
+  if (table === 'test_people' && named.user_id !== p.userId) throw denied();
+  if (
+    table === 'profile_relationships' ||
+    table === 'beneficiary_invites' ||
+    (table === 'profile_requests' && named.pass_id !== undefined)
+  ) {
+    if (named.pass_id !== p.passId) throw denied();
+  }
+  if (
+    table === 'profile_relationships' &&
+    (named.beneficiary_slot !== (p.invitation?.slot ?? 'self') ||
+      named.owner_generation !== p.ownerGeneration)
+  )
+    throw denied();
+  if (
+    table === 'beneficiary_invites' &&
+    (verb ? named.id !== p.invitation?.id : named.issuer_user_id !== p.userId)
+  )
+    throw denied();
+}
