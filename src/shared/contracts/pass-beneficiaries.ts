@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
+import { SharingConditionSchema } from './profile-sharing.ts';
 
 const Account = { expectedUserId: IdSchema };
 const Slot = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -43,6 +44,7 @@ export type EnrollTestProfile = z.infer<typeof EnrollTestProfileSchema>;
 
 export const SeatPreviewInputSchema = z.strictObject({ ...Account, invitation: Token });
 export const SeatPreviewSchema = z.strictObject({
+  conditions: z.array(SharingConditionSchema).max(16).optional(),
   passId: IdSchema,
   ownerGeneration: Generation,
   beneficiarySlot: Slot,

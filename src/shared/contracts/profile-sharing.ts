@@ -220,3 +220,13 @@ export function samePolicyVersion(
     canonical(existing) === canonical(candidate)
   );
 }
+
+// Only issuer-authored conditions are disclosed before addition, never a beneficiary or a decision.
+export const SharingConditionSchema = z.strictObject({
+  recipient: PlainLineSchema(80),
+  audience: PlainLineSchema(80),
+  fields: z.array(PlainLineSchema(80)).min(1).max(10),
+  askAt: z.enum(['when_added', 'first_scan']),
+  alternative: PlainLineSchema(240),
+});
+export type SharingCondition = z.infer<typeof SharingConditionSchema>;

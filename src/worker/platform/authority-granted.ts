@@ -247,6 +247,7 @@ function assertHolderGrant(
 export const JOIN_PURPOSE = 'org_mode.pass.join';
 export const JOIN_TABLES: readonly string[] = [
   'passes',
+  'pass_profile_policies',
   'pass_events',
   'pass_issuance_deliveries',
   'pass_token_seals',

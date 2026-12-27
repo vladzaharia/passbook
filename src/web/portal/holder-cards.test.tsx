@@ -148,7 +148,16 @@ it('shows a separate review before an invited guest can use a code', async () =>
       if (init?.method !== 'POST') return reply(view);
       writes.push(String(url).split('/').pop() ?? '');
       const seat = { mode: 'test', passId: 'pass', ownerGeneration: 6, beneficiarySlot: 'seat-2' };
-      if (String(url).endsWith('/seat-preview')) return reply(seat);
+      const conditions = [
+        {
+          recipient: 'Arc',
+          audience: 'Desk',
+          fields: ['Photo'],
+          askAt: 'when_added',
+          alternative: 'Show ID',
+        },
+      ];
+      if (String(url).endsWith('/seat-preview')) return reply({ ...seat, conditions });
       if (String(url).endsWith('/beneficiaries'))
         return reply({ ...seat, relationshipId: 'r', relationshipGeneration: 1 });
       return reply({ ok: true });
@@ -160,6 +169,7 @@ it('shows a separate review before an invited guest can use a code', async () =>
   await user.type(await screen.findByRole('textbox', { name: 'Invitation code' }), 'A'.repeat(43));
   await user.click(screen.getByRole('button', { name: 'Review invitation' }));
   await screen.findByText('seat-2');
+  expect(screen.getByText(/Required for check-in.*Photo.*Show ID/)).toBeVisible();
   expect(writes).toEqual(['seat-preview']);
   await user.click(screen.getByRole('button', { name: 'Enable Test profile and claim' }));
   await waitFor(() => expect(screen.queryByText('seat-2')).toBeNull());

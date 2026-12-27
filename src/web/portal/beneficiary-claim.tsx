@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BeneficiaryCardPasses } from '@/shared/contracts/carriers.ts';
 import type { SeatPreview } from '@/shared/contracts/pass-beneficiaries.ts';
+import { conditionText } from '@/shared/copy/profile-sharing.ts';
 import { useSession } from '../lib/session.ts';
 import {
   Button,
@@ -51,7 +52,14 @@ function ClaimDialog({ userId, close }: { userId: string; close: (claimedPass?: 
       onSubmit={submit}
     >
       {seat ? (
-        <p className="break-all text-sm">{seat.beneficiarySlot}</p>
+        <>
+          <p className="break-all text-sm">{seat.beneficiarySlot}</p>
+          {seat.conditions?.map((condition) => (
+            <p className="text-sm" key={conditionText(condition)}>
+              {conditionText(condition)}
+            </p>
+          ))}
+        </>
       ) : (
         <FormField label="Invitation code">
           {(props) => (

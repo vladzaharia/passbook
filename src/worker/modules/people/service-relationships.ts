@@ -10,6 +10,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { profileAccess } from './access.ts';
 import type { PrepareRelationship, RelationshipInput } from './relationship-types.ts';
+import { issuedConditions } from './repo-conditions.ts';
 import {
   beneficiaryTarget,
   type ClaimTarget,
@@ -54,7 +55,7 @@ export async function previewSeat(
   if (input.expectedUserId !== session.userId) throw new ForbiddenError();
   const target = await invitationTarget(ctx, session, await sha256Hex(input.invitation));
   if (!target) throw new NotFoundError('Invitation unavailable.');
-  return target;
+  return { ...target, ...(await issuedConditions(ctx, target.passId, target.ownerGeneration)) };
 }
 
 export async function enrollTestProfile(

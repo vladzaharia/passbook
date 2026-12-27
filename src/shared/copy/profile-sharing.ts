@@ -1,3 +1,5 @@
+import type { ProfileSharingPolicy, SharingCondition } from '../contracts/profile-sharing.ts';
+
 const labels: Record<string, string> = {
   full_name: 'Full name',
   age_threshold: 'Age check',
@@ -39,4 +41,26 @@ export function shareDuration(seconds: number) {
           ? (['minute', seconds / 60] as const)
           : (['second', seconds] as const);
   return `${unit[1]} ${unit[0]}${unit[1] === 1 ? '' : 's'}`;
+}
+
+export function requiredCondition(
+  policy: ProfileSharingPolicy,
+  askAt: SharingCondition['askAt'],
+): SharingCondition {
+  const history = sharedHistory(policy.history);
+  return {
+    recipient: policy.recipient,
+    audience: policy.audience,
+    fields: [
+      ...policy.outputs.map((output) => sharedField(output, policy.ageThreshold)),
+      ...(history ? [history] : []),
+    ],
+    askAt,
+    alternative: policy.alternative ?? '',
+  };
+}
+
+export function conditionText(condition: SharingCondition) {
+  const when = condition.askAt === 'when_added' ? 'When added' : 'At first scan';
+  return `${condition.recipient} · Required for check-in · ${when}. ${condition.audience} requests ${condition.fields.join(', ')}. Alternative: ${condition.alternative}`;
 }

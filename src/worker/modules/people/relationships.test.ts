@@ -12,7 +12,12 @@ import {
 } from './delegation.ts';
 import { delegationGuard } from './repo-delegation.ts';
 import { prepareRelationshipRequests } from './repo-requests.ts';
-import { enrollTestProfile, inviteBeneficiary, linkBeneficiary } from './service-relationships.ts';
+import {
+  enrollTestProfile,
+  inviteBeneficiary,
+  linkBeneficiary,
+  previewSeat,
+} from './service-relationships.ts';
 
 async function fixture(mode: 'live' | 'test' = 'live') {
   const kit = await setupKit();
@@ -147,6 +152,17 @@ describe('private pass beneficiaries', () => {
       VALUES (?, ?, 'test', ?, ?, ?, 1, 'member', 'check_in', 1, 'when_added', ?, ?)`,
       [ctx.ids.id(), pass.orgId, pass.id, pass.releaseId, policyId, terms, ctx.clock.now()],
     );
+    const invitation = await inviteBeneficiary(ctx, owner.session, pass.id, {
+      ...request,
+      beneficiarySlot: 'seat-review',
+    });
+    const seatPreview = await previewSeat(ctx, guest.session, {
+      expectedUserId: guest.user.id,
+      invitation: invitation.invitation,
+    });
+    expect(seatPreview.conditions).toMatchObject([{ recipient: 'Gym', askAt: 'when_added' }]);
+    expect(JSON.stringify(seatPreview)).not.toContain(owner.user.id);
+    expect(JSON.stringify(seatPreview)).not.toContain(invitation.invitation);
     const linked = await linkBeneficiary(ctx, owner.session, pass.id, input, prepare);
     expect(
       await first(

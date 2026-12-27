@@ -12,6 +12,7 @@ import { all, first } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { personalSessionGuard } from '../people/repo-access.ts';
+import { issuedConditions } from '../people/repo-conditions.ts';
 import { commitCustody } from './repo-assignment.ts';
 import { writeControl } from './repo-holder-command.ts';
 
@@ -109,6 +110,7 @@ export async function listHolderCards(
       )
     : [];
   return {
+    ...(h.owner && h.canClaim ? await issuedConditions(ctx, passId, h.ownerGeneration) : {}),
     ownerGeneration: h.ownerGeneration,
     beneficiary: !!h.relationshipId,
     canClaim: !!h.owner && !!h.canClaim,

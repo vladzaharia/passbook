@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CardControl, HolderCard, HolderCards } from '@/shared/contracts/carriers.ts';
+import { conditionText } from '@/shared/copy/profile-sharing.ts';
 import { formatDateTime } from '../lib/format.ts';
 import {
   ConfirmDialog,
@@ -124,6 +125,7 @@ export function HolderDialogs({
       <ConfirmDialog
         open
         title="Claim this Test pass?"
+        description={view.conditions?.map(conditionText).join(' ')}
         confirmLabel={labels.claim}
         onOpenChange={onOpenChange}
         onConfirm={() =>

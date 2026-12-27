@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { SharingConditionSchema } from './profile-sharing.ts';
 import { SharedPresentationSchema } from './shared-sun-presentation.ts';
 
 const Token = z.string().regex(/^[a-zA-Z0-9_-]{32,128}$/);
@@ -78,6 +79,7 @@ export const HolderCardSchema = z.strictObject({
   preferred: z.boolean(),
 });
 export const HolderCardsSchema = z.strictObject({
+  conditions: z.array(SharingConditionSchema).max(16).optional(),
   ownerGeneration: z.number().int().positive().safe(),
   beneficiary: z.boolean(),
   canClaim: z.boolean(),
