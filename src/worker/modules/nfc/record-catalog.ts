@@ -72,11 +72,15 @@ export async function approveCatalog(
 }
 
 /** Internal use only. No reader-supplied keys or fallback to an earlier approval. */
-export async function approvedSnapshot(ctx: ServiceContext, scope: CredentialOfflineScope) {
+export async function approvedPolicy(ctx: ServiceContext, scope: CredentialOfflineScope) {
   const { row, trust } = await currentTrust(ctx, scope);
   const head = await repo.latestCatalog(ctx.env.DB, scope.orgId, row.id);
   if (!head) throw changed();
   const snapshot = await verifyRecordSnapshot(JSON.parse(head.snapshot), trust, ctx.clock.now(), 0);
   if (!snapshot) throw changed();
-  return snapshot;
+  return { row, head, snapshot };
+}
+
+export async function approvedSnapshot(ctx: ServiceContext, scope: CredentialOfflineScope) {
+  return (await approvedPolicy(ctx, scope)).snapshot;
 }

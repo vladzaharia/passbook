@@ -11,7 +11,7 @@ import {
   type TrustRow,
 } from '../credential-offline/repo-record-trust.ts';
 
-interface CatalogRow extends ApprovalRow {
+export interface CatalogRow extends ApprovalRow {
   trust_id: string;
   snapshot: string;
   issued_at: number;
@@ -32,7 +32,7 @@ export const latestCatalog = (db: D1Database, orgId: string, trustId: string) =>
     [orgId, trustId],
   );
 
-const current = (trust: TrustRow, prior: CatalogRow | null) => [
+export const current = (trust: TrustRow, prior: CatalogRow | null) => [
   tenantCheck(
     'stale',
     `EXISTS(SELECT 1 FROM tag_record_trust t WHERE t.id = ?

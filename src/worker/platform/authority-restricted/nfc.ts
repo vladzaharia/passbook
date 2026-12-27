@@ -14,6 +14,11 @@ export const nfcRestricted: RestrictedEntries = {
       'org_mode.nfc.record.approve_trust',
       'org_mode.nfc.record.compromise',
     ],
+    tag_record_issues: [
+      'org_mode.nfc.record.reserve',
+      'org_mode.nfc.record.sign',
+      'org_mode.nfc.record.revoke',
+    ],
     tag_record_catalogs: [
       'org_mode.nfc.record.propose_catalog',
       'org_mode.nfc.record.approve_catalog',

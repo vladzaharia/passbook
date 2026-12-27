@@ -17,7 +17,10 @@ export type Purpose =
   | 'approve_trust'
   | 'compromise'
   | 'propose_catalog'
-  | 'approve_catalog';
+  | 'approve_catalog'
+  | 'reserve'
+  | 'sign'
+  | 'revoke';
 export interface ApprovalRow {
   id: string;
   digest: string;
@@ -70,7 +73,13 @@ export function recordGrant(
       ...checks,
     ],
     codes: { lineage: 'RECORD_TRUST_CHANGED', stale: 'RECORD_TRUST_CHANGED' },
-    tables: [purpose.endsWith('catalog') ? 'tag_record_catalogs' : 'tag_record_trust'],
+    tables: [
+      purpose.endsWith('catalog')
+        ? 'tag_record_catalogs'
+        : purpose.endsWith('trust') || purpose === 'compromise'
+          ? 'tag_record_trust'
+          : 'tag_record_issues',
+    ],
   });
 }
 

@@ -8,6 +8,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { uncommissioned } from './repo-record-reservations.ts';
 import { jobRow } from './repo-tag-jobs.ts';
 import { addJobItemDone } from './repo-tag-jobs-write.ts';
 import { spareCheck } from './repo-tag-write-cap.ts';
@@ -33,6 +34,7 @@ async function verifyReadback(
   req: TagWriteComplete,
 ): Promise<void> {
   const uid = uidOf(req.readback);
+  if (req.readback.record && req.readback.record.state !== 'absent') throw mismatch();
   if ((await tagRef(ctx.env, a.orgId, a.mode, uid)).ref !== row.tagRef) throw mismatch();
   if (row.tier === 'link' && req.readback.ndef) throw mismatch();
   if (row.tier === 'basic') {
@@ -101,6 +103,7 @@ async function commitWrite(
     ctx,
     a,
     [
+      uncommissioned(row.tagRef),
       ...bind.checks,
       ...(bind.newTag && !bind.plan ? [tagSlot()] : []),
       ...(job && spares ? [spareCheck(job.id, row.tagRef, row.id)] : []),

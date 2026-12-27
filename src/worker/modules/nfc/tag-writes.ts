@@ -17,6 +17,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsRefusal } from './policy.ts';
+import { uncommissioned } from './repo-record-reservations.ts';
 import { activeBinding } from './repo-tag-bindings.ts';
 import { oneHoldCheck } from './repo-tag-write-cap.ts';
 import {
@@ -194,6 +195,8 @@ export async function startWrite(
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
   const uid = uidOf(req.tag);
+  if (req.tag.record && req.tag.record.state !== 'absent')
+    throw new ConflictError('Use the issuer job for a signed carrier.', 'TAG_ALREADY_ASSIGNED');
   const now = ctx.clock.now();
   const bind = spare
     ? { passId: null, scope: null }
@@ -226,7 +229,7 @@ export async function startWrite(
     lockOf(a, seen.tier, seen.lock, req.tag);
     if (!spare) await planWriteBind(ctx, a, plan as PlannedBind);
     // The grant checks, before the hold's own password or any earlier one is read out.
-    await writeGrant(ctx, a).commit();
+    await writeGrant(ctx, a, [uncommissioned(ref)]).commit();
     // A replay hands back the hold and its own PWD, never candidates (§4.1).
     return startedOf(ctx, seen);
   }
@@ -274,7 +277,7 @@ export async function startWrite(
   const g = writeGrant(
     ctx,
     a,
-    !spare && a.jobId ? [oneHoldCheck(a.jobId, now)] : [],
+    [uncommissioned(ref), ...(!spare && a.jobId ? [oneHoldCheck(a.jobId, now)] : [])],
     ['nfc_tag_writes'],
     {
       lineage: 'TAG_HOLDER_CHANGED',
