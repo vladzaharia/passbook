@@ -2,9 +2,9 @@
 
 **Account → Personal details** is the home for a person's reusable information. A holder can fill it once, update it, see who uses it and inspect previous versions. A participating organization chooses outputs from a published list and explains the use. PassBook reads the source through the [account's private record](person-profile.md). The physical tag and the organization's pass personalization stay small.
 
-![The Account screen shows Alex's current and prior portraits, name, contact information and a locked date of birth. Cards links to Sharing for the selected card.](consent/profile.png)
+![The Account screen shows Alex's current and prior portraits, name, contact information and a locked date of birth. A primary card and two smaller rows sit beside the profile. A day pass asks for three fields.](consent/profile.png)
 
-The proof shows the proposed sections of the existing Account page. Keep the existing email, sign-in, sessions, badges and privacy sections. 4821 is a short, non-unique card label shown to the holder and the assisting desk so that both can confirm which card they are discussing. Keep a personal nickname private. The issuer receives its own scoped record reference. A number on the screen is never sufficient to retrieve a profile.
+The Account proof groups the [pass requests](pass-sharing.md) separately from card inventory. A customer can open the same request from the pass or select one card to filter the list. Keep the existing email, sign-in, sessions, badges and privacy sections. 4821 is a short, non-unique card label shown to the holder and the assisting desk so that both can confirm which card they are discussing. Keep a personal nickname private. The issuer receives its own scoped record reference. A number on the screen is never sufficient to retrieve a profile.
 
 ## What goes in Person
 
@@ -20,7 +20,7 @@ Use typed, independently versioned facts within one account. Each fact has a cur
 | Preferences | Preferred language, optional pronouns, communication preference and time zone. Sensitive preferences default private. | `language`, `pronouns` or `time_zone` when justified. Do not send a person's full notification configuration. |
 | Verified facts | References to authorities and claims, covered revision, verification time, validity, dispute status and correction path. Never keep the document just to calculate age. | A narrow result such as student status, discounted-fare eligibility or staff qualification for that verifier. Exclude raw evidence and internal confidence scores. |
 | Relationships | Links to an authorized guardian, emergency contact or dependent subject where justified. An emergency contact is another person's data. | A purpose-limited emergency contact procedure with separate authority and expiry. Never include dependents in a member's ordinary projection. |
-| Cards and sharing | Assignment periods, card labels, membership links, requests, decisions, last accesses and [desk records](staff-exceptions.md) for that account. | No general release. Only the requesting organization can query its own effective, scoped check result. |
+| Cards and sharing | Issued pass and beneficiary, card assignment periods, card labels, requests, decisions, last accesses and [desk records](staff-exceptions.md) for that account. | No general release. Only the requesting organization can query its own effective, scoped check result. |
 
 Keep organization-owned roles, balances, locker numbers, seat assignments, guest quotas and factual attendance in their original domains. Surface them in the account through their own authorized readers. Login secrets, biometrics, health records, raw document scans, tax identifiers, payment provider secrets and private keys have no generic field code. An issuer cannot add them through a custom field named “Notes”.
 

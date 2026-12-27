@@ -34,6 +34,8 @@ The online resolver can follow a continuation internally. A displayed choice ret
 
 ## One card at four organizations
 
+**Sharing follows selection.** The reader must choose the issued pass before querying any required [profile check](pass-sharing.md). The caller cannot ask for data on every candidate. A failure or refusal on the selected pass never authorizes switching to a more costly entitlement. When several selected lines need checks, bind each result to its own beneficiary and commit all or none.
+
 **Standard retail issue.** With the [shared TrueTag](public-supply.md), the reader takes the same dynamic link at the rink, gym and convention. A venue receives the verified A, B or D reference for this one action. For eligible public entries, guests, rentals and ordinary badge checks below, substitute that scoped verdict for the Java proof and keep the same selection, prompts and recorded effects. No online tag write. The rink cannot use it alone to pay. Require the merchant agreement and independent customer authorization. For staff doors, lockers, transit, high-risk zones or signing, use the operator-approved separate credential. A venue without a shared-card verification link must use its prearranged alternate channel.
 
 ### Active journey with two tag families

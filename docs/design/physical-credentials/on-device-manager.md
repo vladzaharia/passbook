@@ -2,6 +2,8 @@
 
 A customer can stay where they are. **Call manager** on the staff scanner or **Get help** in Lobby brings someone to them. Once the manager arrives, they authenticate at that device and the customer presents the card again. The manager has the same three [staff choices](staff-exceptions.md) as Operator. The call is optional when a manager is already there.
 
+The illustrated case uses a physical card. For a digital-only pass, prompt **Present customer’s pass** and take fresh, approved presentation evidence. Offer reset or skip when authorized. A private desk can handle [attended recovery](staff-exceptions.md). Manual card-only storage always requires that card.
+
 ## Call and arrival
 
 ![The handheld Call manager control on a staff scanner.](consent/call.png) ![The existing waiting state.](consent/waiting.png) ![The existing claimed state.](consent/claimed.png)
@@ -17,12 +19,33 @@ Keep **Please see the desk** on a prior decline. Retain **Get help** and **Done*
 ![Manager badge prompt on the scanner.](consent/mbadge.png) ![Staff PIN on the original scanner.](consent/mpin.png) ![Staff are prompted to read the customer’s card, with no previous details.](consent/mpresent.png) ![The three choices appear after the customer presents the card again.](consent/mchoice.png)
 
 1. **Take back the screen.** On a handheld, return it to staff and restore the staff orientation. In Lobby, use the existing two-second staff hotspot on the Help or desk result. Stop guest capture, clear the public display, advance the interaction epoch, discard the prior pending action and suppress the mirror. Do not pass guest state to the staff UI.
-2. **Authenticate locally.** On the staff scanner choose **Use badge** for **Approve one card review?** In Lobby, use the staff sheet’s BadgeIn keypad. Require a named, current Manager with the relevant site and action permissions. The staff badge must never enter the customer scan loop. Do not fall back to a shared approval PIN, a claimed call or the original Door operator's authority.
-3. **Re-present the customer's card.** Take exactly one customer input with staff capture closed. Re-evaluate its current assignment, required check, eligibility and presenter evidence. For a staff hold, the read must match the current case. For an authorized desk or Lobby session, derive the live case from this read. A new card or visit cannot inherit a previous referral. A Basic UID alone cannot bind the person. Keep the staff form blank and the reason private.
+2. **Authenticate locally.** On the staff scanner choose **Use badge** for **Approve one pass review?** In Lobby, use the staff sheet’s BadgeIn keypad. Require a named, current Manager with the relevant site and action permissions. The staff badge must never enter the customer scan loop. Do not fall back to a shared approval PIN, a claimed call or the original Door operator's authority.
+3. **Re-present the customer's card.** Take exactly one customer input with staff capture closed. Re-evaluate the issued pass, beneficiary, current assignment, required check, eligibility and presenter evidence. For a staff hold, the read must match the current case. For an authorized desk or Lobby session, derive the live case from this read. A new card or visit cannot inherit a previous referral. A Basic UID alone cannot bind the person. Keep the staff form blank and the reason private.
 4. **Resolve one check.** Show only permitted actions. Apply the same rules, proof, fields, reason, expiry, audit and revocation as Operator. If other people can see the display or the form needs sensitive evidence, move to a private desk. A kiosk with no safe way to read this card cannot recover an assignment from its label.
 5. **Hand back.** Clear the staff draft, close the privilege and restore the original named operator or empty Lobby session. For reset, offer the ordinary customer choice only after leaving the staff sheet. A still-present customer can continue by presenting the same card. Perform a fresh ordinary admission check before entry.
 
-![Lobby’s existing staff PIN step after a manager badge.](consent/kpin.png)
+### Approval layout
+
+![Handheld badge and PIN trays with the proposed flat Lobby keypad.](consent/approvals.png)
+
+**Use one keypad treatment.** Keep the familiar three columns, the empty cell before zero, the existing Backspace glyph and a separate full-width Cancel. A manager should be able to correct a digit without changing grip. The sixth digit submits. Do not add a second confirmation key. The badge and PIN authorize one review. The decision itself has its own confirmation.
+
+| Existing component under `src/web/scan/` | Proposed dimensions and states |
+| --- | --- |
+| `result/override-trays.tsx:OverrideListenTray, OverridePinTray` and `boot/badge-parts.tsx:ChallengeBar` | Leave 16 CSS px between the timer and the title, 14 on displays at most 640 px tall. Use the tray’s 16 px side insets. Keep the title left-aligned, clear of the timer and above the device or badge row. |
+| `ui/tray.tsx:Tray`, `ui/tray.css`, `result/{override,approval-tray}.css` | Let the tray fit its content within the visible viewport and safe areas. Use 16 px before Cancel, 12 on short phones. Retain a 56 px Cancel control. Keep the action reachable above an inset or keyboard. At large text sizes let the body scroll. |
+| `ui/keypad.tsx:Keypad` on both devices | Use the handheld’s flat `--sd-fill-gray`, `--sd-strong` numerals, 16 px corners and 8 px gaps. Reduce gaps to 6 on a short phone. Handset keys are 48–60 px high. Backspace has the same fill. Retain focus, disabled, pressed and reduced-motion states. |
+| `staff-sheet/{badge-in.tsx,staff-sheet.css}` and `kiosk/screens/kiosk-controls.css` | Today's Lobby sheet adds a raised background, key shadows and a contrasting delete key. In this proposal remove those layers for the numeric PIN pad only. Retain Lobby's adaptive touch sizes, 420 px maximum width, title, Back and outline Cancel. Leave the guest keyboard unchanged. |
+
+![The revised Lobby staff PIN step after a manager badge.](consent/kpin.png)
+
+**Retry in place.** Keep `PinDots`, the private draft and the existing live error text. On the handheld a short retry message occupies the prompt line. In Lobby keep the reserved note row. The keys and Cancel must stay put. Erase the old digits. Announce the failure once. A terminal refusal, time limit or lost session closes the challenge or disables entry under the original rules.
+
+![Wrong PIN on the scanner.](consent/mwrong.png)
+
+![Wrong PIN on the kiosk.](consent/kwrong.png)
+
+### Private choices
 
 ![Lobby staff sheet after authentication and re-presentation.](consent/kchoice.png)
 
@@ -30,9 +53,9 @@ Keep **Please see the desk** on a prior decline. Retain **Get help** and **Done*
 
 | Decision | Result at this device | On another card |
 | --- | --- | --- |
-| Add to this card only | Ask for the minimum permitted information. Store it against the active assignment, organization and enrollment. The physical tag stays unchanged. | No local information, no new permission |
+| Add to this card only | Ask for the minimum permitted information. Store it against the selected pass, its beneficiary, the active assignment and organization. The physical tag stays unchanged. | No local information, no new permission |
 | Reset consent check | Give the customer one chance to reconsider. Staff never see the customer's private preview. A timeout leaves the refusal in force. | No reset |
-| Skip for this person | Show the affected enrollment and end. Record the limited waiver. Return to normal checks. | Same waiver only for that beneficiary, enrollment and check |
+| Skip for this person | Show the affected pass and end. Record the limited waiver. Return to normal checks. | Same waiver only for that beneficiary, pass and check |
 
 ## Three independent decisions
 
@@ -97,11 +120,11 @@ All paths below start in `src/`. The current source has call controls, staff ses
 
 Paths here are relative to `src/`. Reuse `web/scan/api/scan-api-badge.ts:badgeCalls` and `worker/modules/scan/routes-override.ts:registerScanOverrideRoutes`. Keep the current scanner authentication, CSRF, `passes:operate` guard and no-store responses. The service must also require a current named staff requester on a paired staff device, an enabled badge policy and the specific assistance capability. Exclude kiosk, terminal, API key and unsigned use.
 
-1. **Start on a held case.** Extend `shared/contracts/scan-badges.ts:OverrideStartSchema` with a strict `profile` variant. For a current referral use its staff-only review attempt. If the original visit ended, first let the customer present their card to obtain a fresh attempt. Help ID, QR display text, last pass, typed card number and the spent dispatch locator are insufficient.
-2. **Derive the scope.** In `scan/override-start.ts:startOverride` handle the variant explicitly before the act/undo split. Load the active case, revision and assignment from the server. Check device, site, org, mode, session, requester, authority epochs, policy version, check and purpose. Freeze them and the policy’s permitted action set in the request and binding hashes. Extend `summaryHashOf` and `bindingHashOf` without changing the serialized act or undo input. Use the existing summary with `action: "one card review"`, the device label and null holder, amount, max and reason. No decision or private value in approval history.
+1. **Start on a held case.** Extend `shared/contracts/scan-badges.ts:OverrideStartSchema` with a strict `profile` variant. For a current referral use its staff-only review attempt. If the original visit ended, first let the customer present their card to obtain a fresh attempt, or present the eligible digital pass. Help ID, QR display text, last pass, typed card number and the spent dispatch locator are insufficient.
+2. **Derive the scope.** In `scan/override-start.ts:startOverride` handle the variant explicitly before the act/undo split. Load the active case, its revision, issued pass, beneficiary generation, channel and presentation restriction from the server. Check device, site, org, mode, session, requester, authority epochs, policy version, check and purpose. Freeze them and the policy’s permitted action set in the request and binding hashes. Extend `summaryHashOf` and `bindingHashOf` without changing the serialized act or undo input. Use the existing summary with `action: "one pass review"`, the device label and null holder, amount, max and reason. No decision or private value in approval history.
 3. **Verify the manager.** Keep `scan/override-grant.ts:confirmOverride`, `confirmRead`, `confirmPin`, `resolveBadgeRead`, badge commit checks, `override-pin.ts:verifyOverridePin`, factor floors and hourly budgets. Require a distinct active Manager and a personal PIN even when the badge alone would satisfy a routine approval. Refuse missing PIN enrollment or a disallowed factor. Reuse `BADGE_PIN_REQUIRED` and the same challenge. Do not substitute a shared approval code.
 4. **Stop before redeeming.** Today `useBadgeOverride` submits an act immediately on receiving a grant, with an else branch for undo. Split both it and the server dispatch exhaustively by kind. A profile grant arms one fresh customer presentation. It cannot call `act`, `undo`, `help/auto-redeem.ts` or an admit endpoint. Show the existing approval receipt as approval to review one case. The final staff decision needs its own desk receipt.
-5. **Resolve.** Check the fresh presentation against the frozen assignment and permitted set. Open once and bind the approved review to that presentation. The manager chooses and confirms one precise operation. Verify its additional permission and consume the override in the same D1 batch as the decision, as specified below. If the card differs, discard the attempt. A valid profile approval cannot move to another visit.
+5. **Resolve.** Check the fresh presentation against the frozen pass, beneficiary, channel, applicable assignment and binding generation, and permitted set. Open once and bind the approved review to that presentation. The manager chooses and confirms one precise operation. Verify its additional permission and consume the override in the same D1 batch as the decision, as specified below. If the card differs, discard the attempt. A valid profile approval cannot move to another visit.
 
 Proposed first request to the existing `POST /api/v1/scan/approvals/override`, with synthetic IDs.
 
@@ -131,7 +154,7 @@ Use `scan/routes-profile-desk.ts` → `people/desk.ts` for every surface. Staff 
 
 | POST suffix | Checks and outcome |
 | --- | --- |
-| `/open` | Fresh customer evidence and one of direct staff, visiting manager’s `approval: {overrideId}` or a fresh kiosk staff binding. Derive authority from the route and server actor. Reserve one `presentationId` against the exact case, revision, assignment and approval or binding. Return allowed actions, label, expiry and public terms. No central fields. An exact retry returns the same pending reference. |
+| `/open` | Fresh customer evidence and one of direct staff, visiting manager’s `approval: {overrideId}` or a fresh kiosk staff binding. Derive authority from the route and server actor. Reserve one `presentationId` against the exact case, revision, authorized presentation and approval or binding. Return allowed actions, label, expiry and public terms. No central fields. An exact retry returns the same pending reference. |
 | `/resolve` | [DeskCommit](consent-protocol.md) from that same interaction. Lock the actor and authority through `presentationId`. Enforce `profile.card_write`, `profile.reset` or `profile.skip`, the approved set, command digest and expiry. Return one receipt and neutral next step. |
 | `/receipt` | Recover status for the original operation after fresh authentication of the same still-permitted manager on the same device and site. No expired grant, PIN replay, form, private fields or new decision. For an assisting manager use a strict receipt-only variant of the existing profile override bound to that operation. It can only read status and cannot open a case. Missing and unrelated look identical. |
 | `/cancel` | End the matching unconsumed attempt and presentation on dismissal. Revoke locally even if disconnected. Idempotent, no renewed authority, no data. On pause reject staff writes, clear all local input immediately and let invalidated server state expire if cancellation cannot be delivered. |

@@ -6,7 +6,7 @@
 
 One account holds the details a person chooses to share. One card can serve several organizations. A tap uses only the right needed for this visit.
 
-PassBook · Proposed architecture · 26 December 2026
+PassBook · Proposed architecture · 27 December 2026
 
 ## From a tap to an admission
 
@@ -16,7 +16,7 @@ The scanner already knows where it is and what the customer wants to do. It can 
 
 **At the reader.** A Basic tag supplies an identifier. A TrueTag supplies a changing message. PassBook checks its authenticity and counter. A failed secure read stops.
 
-**At the venue.** The assigned service finds the eligible pass, checks capacity and records the admission. It asks for personal information only if this visit requires it. The ordinary ticket path needs no profile lookup.
+**At the venue.** The venue selects the pass first. It checks any required permission on that pass, then capacity, before recording entry. An ordinary ticket needs no profile lookup.
 
 **What changes.** Today’s TrueTags belong to one organization. The proposed shared service uses publicly sold NTAG 424 DNA cards. It can add another organization without rewriting the card.
 
@@ -24,7 +24,7 @@ The scanner already knows where it is and what the customer wants to do. It can 
 
 ## Four organizations, one account
 
-Alex links a card to a PassBook account. Each participating organization sees a different reference. The rink can revoke Alex’s staff access without affecting the gym.
+Alex uses one card to present passes from four organizations. Each sees its own reference. The rink can revoke staff access without affecting the gym.
 
 ![Private account and carrier inventory linked to separate rink, gym, transit and convention credentials, with distinct products in each.](guide/issuers.svg)
 
@@ -38,39 +38,39 @@ Alex links a card to a PassBook account. Each participating organization sees a 
 
 ## One person, one profile
 
-Alex changes a photo in Account. A gym with permission to see current photos gets the change immediately. A library with permission to see a name and email gets neither photo.
+Alex changes a photo. The gym sees it immediately. The library has permission for name and email only.
 
-![Personal details and a registered card on the proposed account page.](consent/profile.png)
+![Personal details, three compact card rows and a day pass request on Account.](consent/profile.png)
 
-**Edit once.** Name, preferred name, portraits and contact information live in one private record. Each organization can request only what it needs. Verification belongs to a particular version of a field.
+**Edit once.** One account holds names, photos and contact details. Verification applies only to the version checked.
 
-**Keep the right person.** A parent can hold a child’s ticket. A member can bring a guest. Neither action attaches Alex’s profile to the other person. A bearer ticket works without a personal account.
+**Cards.** The star puts a card first. It has no effect on a tap.
+
+**Keep the right person.** A child’s ticket or a guest pass never uses Alex’s photo. A bearer ticket works without an account.
 
 [Profile](person-profile.md) · [Available fields](profile-catalog.md)
 
-## Sharing by card
+## Sharing follows the pass
 
-Open a card in Account to see who is asking, who already has permission and what happened previously. Changing cards changes this list.
+Arc Fitness issues one day pass. Alex can present it with either linked card and review the request under **My passes → Day pass → Sharing**.
 
-![Launch day 4821 shows one request from Arc Fitness, two current permissions and a previous disclosure.](consent/sharing.png)
+![Arc Fitness day pass with one request and two linked cards.](consent/pass-detail.png)
 
-**Requested.** Arc Fitness wants three facts for a day pass. Alex can open the request, check the exact values privately and accept or decline it.
+**One decision per request.** Arc can see the approved details once across both cards. Alex can manage sharing from the pass or see which permissions apply to each card.
 
-**Active.** Northside Gym can see the name and photo under its own terms. Alex can stop future sharing without changing the library permission. A new purpose requires a separate decision.
+**Two settings.** For each request, the issuer chooses Required or Optional and asks when the pass is added or at the first eligible scan. Collect required checks early at large events.
 
-**Previous.** A past one-time view stays in the receipt history. It grants no new access.
-
-[Sharing rules](customer-consent.md) · [Disclosure protocol](consent-protocol.md)
+[Issued pass](pass-sharing.md) · [Sharing rules](customer-consent.md) · [Protocol](consent-protocol.md)
 
 ## Hand the choice to the customer
 
-Hand over the scanner upright or turn the entire view 180° for someone standing across the counter. Both buttons face the customer.
+Alex can approve the eligibility check and decline the email receipt. Both choices belong to this day pass.
 
-![The staff scanner in upright mode.](consent/scanner.png) ![The full scanner consent view rotated 180 degrees.](consent/rotated.png)
+![The two choices when adding the day pass.](consent/when-added.png) ![The staff scanner in upright mode.](consent/scanner.png) ![The full scanner consent view rotated 180 degrees.](consent/rotated.png)
 
-**Share precisely.** Arc requests a full name, age range and city for this visit. It receives neither a birth date nor a street address. Other services can request different fields.
+**When added.** Alex sees the actual values privately. Declining the receipt keeps the email private and the pass usable.
 
-**Keep values private.** The shared screen lists the request. To release details, verify the customer separately, usually on their own device. Decline always stops the interaction.
+**At first scan.** Show only the required check, upright or rotated 180°. Keep values private. Verify the customer before release. An optional receipt can wait in the account until after entry.
 
 [Customer review](customer-consent.md) · [Reader handoff](reader-architecture.md)
 
@@ -82,13 +82,13 @@ The same choice appears inside the existing check-in flow. The kiosk pauses befo
 
 **Accept.** For this request, only a named desk reviewer may see the three approved details once. If a human check is still needed, the kiosk waits or directs Alex to staff.
 
-**Decline.** Show “Please see the desk.” On a later visit with the same declined request, go straight there. Keep the reason private. Alex can use **Get help** to bring a manager over or **Done** to leave.
+**Decline a required check.** Show “Please see the desk.” On a later visit with the same declined request, go straight there. Keep the reason private. Alex can use **Get help** to bring a manager over or **Done** to leave.
 
 [Lobby and dedicated readers](embedded-readers.md) · [Choice and proof](consent-protocol.md)
 
 ## Three choices at the desk
 
-A staff member can help after a decline. The customer’s central profile stays private. No staff action grants permission to see it.
+A staff member can help after a required check is declined. The customer’s central profile stays private. No staff action grants permission to see it.
 
 ![Operator shows the scoped sharing case, three staff actions and no central profile details.](consent/operator.png)
 
@@ -96,7 +96,7 @@ A staff member can help after a decline. The customer’s central profile stays 
 
 **Reset consent check.** Offer one new choice. Only the customer can accept. If the request times out, the refusal remains.
 
-**Skip for this person.** Waive this optional check for the day pass across Alex’s cards. No other membership, guest or mandatory check is affected.
+**Skip for this person.** Waive this check for Alex’s day pass on every eligible card. No other membership, guest or mandatory check is affected.
 
 [Staff choices](staff-exceptions.md) · [Limits and audit](consent-protocol.md)
 
@@ -104,7 +104,7 @@ A staff member can help after a decline. The customer’s central profile stays 
 
 Use **Call manager** on the scanner or **Get help** in Lobby. The manager sees where to go. The call contains no details about Alex or the reason for the visit.
 
-![Call claimed on the scanner.](consent/claimed.png) ![The manager asks for a fresh tap.](consent/mpresent.png) ![The on-device private staff sheet offers the three permitted choices.](consent/mchoice.png)
+![The manager approves one pass review.](consent/mbadge.png) ![The existing PIN pad in the revised approval layout.](consent/mpin.png) ![The on-device private staff sheet offers the three permitted choices.](consent/mchoice.png)
 
 **At the device.** Choose **Use badge** on a staff scanner or open **Staff** in Lobby. The manager uses their badge and PIN, then asks Alex to tap again. The same three choices apply here and in Operator.
 
@@ -260,7 +260,7 @@ Start with the devices already on hand. The options below show public hardware p
 
 **Issue.** Commission each TrueTag at a trusted station. Verify the keys and message before handover. A customer can link a prepared card with a supported phone.
 
-**Replace.** Suspend the old assignment, verify the holder and review the new card’s permissions. Never copy card-only details or duplicate a spending allocation.
+**Replace.** Suspend the old card and verify the holder. Recheck the scope of each pass permission. Never copy card-only details or duplicate a spending allocation.
 
 **On hold.** Java Card, DESFire EV3 and combined cards have separate technical studies. The account, consent and entry design needs none of them.
 

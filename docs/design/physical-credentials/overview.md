@@ -6,10 +6,11 @@ Keep the existing Basic and TrueTag formats. Use publicly sold NTAG 424 DNA stoc
 
 ## One profile, separate permissions
 
-A customer enters personal details once under Account. A request names the organization, purpose, duration and exact information. City can be shared without an address. “18 or over” can be checked without sharing a birth date. Review requests and active permissions for each card.
+A customer enters personal details once under Account. A request names the issued pass, recipient, purpose, duration and exact information. City can be shared without an address. “18 or over” can be checked without sharing a birth date. Review sharing [on the issued pass](pass-sharing.md). Account can also show what applies on each card.
 
+- **When to ask.** Mark each request required or optional. Ask [when the pass is added or at first scan](pass-sharing.md). A missing or declined optional answer never blocks entry.
 - **Accept or Decline.** Show the same choice online, in Lobby or on a scanner held upright or turned 180° toward the customer. Protect shared displays. Authenticate the customer independently before releasing private facts.
-- **After a decline.** Show “Please see the desk” instead of asking again. Call a manager to the device if needed. Authorized staff can add information to that card alone, reset the question once, or skip a waivable check for that person’s enrollment. Only the customer can grant access.
+- **After declining a required check.** Show “Please see the desk” instead of asking again. Call a manager to the device if needed. Authorized staff can add information to that card alone, reset the question once, or skip a waivable check for the beneficiary of that pass. Only the customer can grant access.
 - **When information changes.** Show the current photo prominently and permitted earlier ones beside it. Changes since the previous visit to this location are clickable. Ordinary edits need no further approval. A saved birth date requires an administrator and verified evidence to correct.
 
 ## At the gate

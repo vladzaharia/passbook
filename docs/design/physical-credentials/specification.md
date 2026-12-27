@@ -4,7 +4,7 @@
 
 Use the printed page numbers for the PDF. Select a chapter to open its individual Markdown file. Section 03 contains the deferred Java Card, DESFire and combined-card studies.
 
-The [manager handoff](on-device-manager.md) begins on page 88. See [customer choice](customer-consent.md) and [the three staff actions](staff-exceptions.md) for the preceding steps.
+The [manager handoff](on-device-manager.md) begins on page 105. See [customer choice](customer-consent.md) and [the three staff actions](staff-exceptions.md) for the preceding steps.
 
 ## Direction
 
@@ -28,90 +28,91 @@ The [manager handoff](on-device-manager.md) begins on page 88. See [customer cho
 | 10 | [Physical ID, bearer issue and fulfillment](physical-identity.md) | 50–54 |
 | 11 | [One account, one personal record](person-profile.md) | 55–64 |
 | 12 | [Personal details and field requests](profile-catalog.md) | 65–69 |
-| 13 | [Customer consent on a scanner, kiosk and the web](customer-consent.md) | 70–80 |
-| 14 | [A previous decline at the desk](staff-exceptions.md) | 81–87 |
-| 15 | [A manager at the scanner or kiosk](on-device-manager.md) | 88–98 |
-| 16 | [Consent, desk decisions and admission authority](consent-protocol.md) | 99–112 |
-| 17 | [What changed since the last visit](operator-history.md) | 113–119 |
-| 18 | [Administrator-only ID and passport checks](document-check.md) | 120–127 |
-| 19 | [Identity, disclosure and recovery](identity.md) | 128–130 |
-| 20 | [Physical credential profiles](credential-profiles.md) | 131–135 |
-| 21 | [Signed offline data on Basic tags and TrueTags](offline-tags.md) | 136–143 |
-| 22 | [Select a right before executing an action](credential-selection.md) | 144–150 |
+| 13 | [Sharing on an issued pass](pass-sharing.md) | 70–83 |
+| 14 | [Customer consent on a scanner, kiosk and the web](customer-consent.md) | 84–97 |
+| 15 | [A previous decline at the desk](staff-exceptions.md) | 98–104 |
+| 16 | [A manager at the scanner or kiosk](on-device-manager.md) | 105–118 |
+| 17 | [Consent, desk decisions and admission authority](consent-protocol.md) | 119–134 |
+| 18 | [What changed since the last visit](operator-history.md) | 135–141 |
+| 19 | [Administrator-only ID and passport checks](document-check.md) | 142–149 |
+| 20 | [Identity, disclosure and recovery](identity.md) | 150–152 |
+| 21 | [Physical credential profiles](credential-profiles.md) | 153–157 |
+| 22 | [Signed offline data on Basic tags and TrueTags](offline-tags.md) | 158–165 |
+| 23 | [Select a right before executing an action](credential-selection.md) | 166–172 |
 
 ## Deferred card research
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 23 | [Decision to defer programmable and DESFire cards](hardware-hold.md) | 151–152 |
-| 24 | [Card platforms and qualification evidence](silicon.md) | 153–157 |
-| 25 | [Java Card packages and ownership](applet-architecture.md) | 158–161 |
-| 26 | [Programmable card specification](java-card.md) | 162–173 |
-| 27 | [Card data formats and interoperability vectors](card-data-formats.md) | 174–178 |
-| 28 | [Standalone MIFARE DESFire](desfire.md) | 179–184 |
-| 29 | [Combined Java Card and DESFire credentials](dual-card.md) | 185–191 |
+| 24 | [Decision to defer programmable and DESFire cards](hardware-hold.md) | 173–174 |
+| 25 | [Card platforms and qualification evidence](silicon.md) | 175–179 |
+| 26 | [Java Card packages and ownership](applet-architecture.md) | 180–183 |
+| 27 | [Programmable card specification](java-card.md) | 184–195 |
+| 28 | [Card data formats and interoperability vectors](card-data-formats.md) | 196–200 |
+| 29 | [Standalone MIFARE DESFire](desfire.md) | 201–206 |
+| 30 | [Combined Java Card and DESFire credentials](dual-card.md) | 207–213 |
 
 ## Readers and issuance
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 30 | [One scan and a separate customer decision](reader-architecture.md) | 192–206 |
-| 31 | [iOS reader integration](ios.md) | 207–213 |
-| 32 | [Android reader integration](android.md) | 214–220 |
-| 33 | [Desktop, PC/SC and the ACR1555U](desktop.md) | 221–231 |
-| 34 | [Dedicated readers and controllers](embedded-readers.md) | 232–240 |
-| 35 | [Enrollment, issuance and end of life](enrollment.md) | 241–250 |
+| 31 | [One scan and a separate customer decision](reader-architecture.md) | 214–228 |
+| 32 | [iOS reader integration](ios.md) | 229–235 |
+| 33 | [Android reader integration](android.md) | 236–242 |
+| 34 | [Desktop, PC/SC and the ACR1555U](desktop.md) | 243–253 |
+| 35 | [Dedicated readers and controllers](embedded-readers.md) | 254–262 |
+| 36 | [Enrollment, issuance and end of life](enrollment.md) | 263–272 |
 
 ## Offline services
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 36 | [Offline authority and reconciliation](offline-architecture.md) | 251–262 |
-| 37 | [Admission, tickets and event state](events.md) | 263–266 |
-| 38 | [One membership, several admissions](party-admission.md) | 267–276 |
-| 39 | [Fast event entry with TrueTags](venue-speed.md) | 277–284 |
-| 40 | [Physical access control](access-control.md) | 285–292 |
-| 41 | [Transit and fare collection](transit.md) | 293–303 |
+| 37 | [Offline authority and reconciliation](offline-architecture.md) | 273–284 |
+| 38 | [Admission, tickets and event state](events.md) | 285–288 |
+| 39 | [One membership, several admissions](party-admission.md) | 289–298 |
+| 40 | [Fast event entry with TrueTags](venue-speed.md) | 299–306 |
+| 41 | [Physical access control](access-control.md) | 307–314 |
+| 42 | [Transit and fare collection](transit.md) | 315–325 |
 
 ## Money
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 42 | [Stored value, allocations and settlement](stored-value.md) | 304–312 |
-| 43 | [Paying a participating merchant by reference](payments.md) | 313–321 |
-| 44 | [Regulatory and acceptance decisions](compliance.md) | 322–329 |
+| 43 | [Stored value, allocations and settlement](stored-value.md) | 326–334 |
+| 44 | [Paying a participating merchant by reference](payments.md) | 335–343 |
+| 45 | [Regulatory and acceptance decisions](compliance.md) | 344–351 |
 
 ## Personal applications
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 45 | [Personal signing and service authentication](signing.md) | 330–337 |
-| 46 | [PIV over NFC and the Virtual Contact Interface](piv-vci.md) | 338–345 |
-| 47 | [Hardware-backed post-quantum signing](post-quantum.md) | 346–351 |
-| 48 | [Application catalog and installation decisions](application-catalog.md) | 352–359 |
+| 46 | [Personal signing and service authentication](signing.md) | 352–359 |
+| 47 | [PIV over NFC and the Virtual Contact Interface](piv-vci.md) | 360–367 |
+| 48 | [Hardware-backed post-quantum signing](post-quantum.md) | 368–373 |
+| 49 | [Application catalog and installation decisions](application-catalog.md) | 374–381 |
 
 ## Platform integration
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 49 | [Security, consent and privacy controls](security.md) | 360–366 |
-| 50 | [Backend and repository integration](backend-integration.md) | 367–376 |
-| 51 | [Records, constraints and transaction boundaries](database.md) | 377–393 |
-| 52 | [API, bridge and event contracts](api-contracts.md) | 394–407 |
+| 50 | [Security, consent and privacy controls](security.md) | 382–388 |
+| 51 | [Backend and repository integration](backend-integration.md) | 389–398 |
+| 52 | [Records, constraints and transaction boundaries](database.md) | 399–416 |
+| 53 | [API, bridge and event contracts](api-contracts.md) | 417–430 |
 
 ## Qualification
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 53 | [Procurement and product acceptance](procurement.md) | 408–414 |
-| 54 | [Cost model](costs.md) | 415–420 |
-| 55 | [Performance, endurance and operating capacity](performance.md) | 421–427 |
-| 56 | [Conformance and acceptance](testing.md) | 428–438 |
+| 54 | [Procurement and product acceptance](procurement.md) | 431–437 |
+| 55 | [Cost model](costs.md) | 438–443 |
+| 56 | [Performance, endurance and operating capacity](performance.md) | 444–450 |
+| 57 | [Conformance and acceptance](testing.md) | 451–462 |
 
 ## Delivery
 
 | Chapter | Title | Pages |
 | ---: | --- | ---: |
-| 57 | [Implementation and migration decisions](migration.md) | 439–444 |
-| 58 | [Decisions awaiting evidence](open-questions.md) | 445–448 |
-| 59 | [Research basis and evidence register](references.md) | 449–451 |
+| 58 | [Implementation and migration decisions](migration.md) | 463–468 |
+| 59 | [Decisions awaiting evidence](open-questions.md) | 469–472 |
+| 60 | [Research basis and evidence register](references.md) | 473–475 |

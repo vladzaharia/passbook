@@ -11,20 +11,20 @@ Use `src/web/scan/operator/workspace/workspace.tsx:OperatorWorkspace` and `opera
 | Station | Customer experience | Privacy boundary |
 | --- | --- | --- |
 | Staff touchscreen | Present regular facing for a handed-over device or rotate the whole consent surface 180° for a flat counter. Show recipient, purpose, duration, requested outputs and **Accept** / **Decline**. | Close private overlays. Hide the record, activity rail, search and shortcuts from display and accessibility traversal. Stop card, camera and wedge input. Cancel deferred keys in `operator/use-operator-keys.ts:useOperatorKeys` and `operator/keys-gate.ts:QuietGate.cancel`. Give initial focus to the heading. |
-| Desktop with visitor-facing monitor | Keep the monitor on a neutral status. Direct the customer to their own authenticated **Account → Cards → Sharing**, or to a separately paired [Kiosk](embedded-readers.md) if supported. | A second display, screen mirror or native accessory cannot make decisions. Do not move the operator session, a profile photo or a reusable sign-in token to it. |
+| Desktop with visitor-facing monitor | Keep the monitor on a neutral status. Direct the customer to their own authenticated **My passes → selected pass → Sharing**, or to a separately paired [Kiosk](embedded-readers.md) if supported. | A second display, screen mirror or native accessory cannot make decisions. Do not move the operator session, a profile photo or a reusable sign-in token to it. |
 | No safe handoff | Offer a private alternative under the current policy. | If the terminal cannot isolate operator controls or prevent scanner keystrokes from activating a choice, disable shared-device decisions. Do not let staff answer for the customer. |
 
 Follow the [consent protocol](consent-protocol.md) for the acting customer and exact request. Keep field lists, owner proof and grants out of the extension, PC/SC host and reader journal. End the physical card transaction before the customer takes control. On tab loss, device replacement, session expiry or operator change, blank the interaction and invalidate input ownership. Recover an uncertain answer from the service by its original ID. Restore private data only after authorized staff regain control. No new permission is available offline.
 
 ### A previous refusal
 
-Use a neutral desk referral on the public surface. A new tap, a second card or an alternate credential must not silently retry a refused request. In the private workspace, check the operator's authority, current organization, person and assignment before showing allowed actions. Audit the chosen action with its scope, actor and request revision. Keep the original refusal and exclude field values from logs.
+Use a neutral desk referral on the public surface. A new tap, a second card or an alternate credential must not silently retry a refused request. In the private workspace, check the operator's authority, current organization, pass, beneficiary and presentation scope before showing allowed actions. Audit the chosen action with its scope, actor and request revision. Keep the original refusal and exclude field values from logs.
 
 | Operator action | Effect |
 | --- | --- |
-| **Add to this card only** | Record permitted information the customer supplies at this desk against this organization's current card assignment on the server. Do not read hidden Person fields, update the central profile, write the tag or propagate this information to another card. |
+| **Add to this card only** | Record permitted information the customer supplies at this desk against this organization's selected pass, beneficiary and current card assignment on the server. Do not read hidden Person fields, update the central profile, write the tag or propagate this information to another card. |
 | **Reset consent check** | Explicitly open a fresh request for the customer under current terms. The previous revision remains closed. Only the customer can answer. |
-| **Skip for this person** | Record an allowed exception for that person under this organization's policy. It releases no information, waives no mandatory check and has no effect on another party member. |
+| **Skip for this person** | Record an allowed exception limited to this beneficiary and issued pass. It releases no information, waives no mandatory check and has no effect on another party member. |
 
 If no action is authorized, leave the dependent service unresolved and explain the available private alternative. Do not substitute a staff PIN, a door override or a fabricated value. The desk resolution and any later admission are independently authorized.
 
