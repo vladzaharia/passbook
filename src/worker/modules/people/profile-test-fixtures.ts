@@ -74,5 +74,7 @@ export async function profileHttp(ctx: ServiceContext) {
     );
   const activity = (suffix = '') =>
     app.request(`${url}/activity${suffix}`, { headers: account.headers }, ctx.env);
-  return { ...account, get, patch, activity };
+  const history = (headers: Record<string, string> = account.headers, field = 'preferred_name') =>
+    app.request(`${url}/history?field=${field}`, { headers }, ctx.env);
+  return { ...account, get, patch, activity, history };
 }

@@ -11,6 +11,7 @@ export const PreferredNameSchema = PlainLineSchema(80);
 export const PersonalProfileSchema = z.strictObject({
   state: z.literal('ready'),
   etag: ProfileETagSchema,
+  preferredNameChangedAt: TimestampSchema.nullable(),
   fields: z.strictObject({ preferredName: PreferredNameSchema.nullable() }),
 });
 export const MyProfileSchema = z.discriminatedUnion('state', [
@@ -32,3 +33,16 @@ export const ProfileActivitySchema = z.strictObject({
 });
 export const ProfileActivityListSchema = pageOf(ProfileActivitySchema);
 export type ProfileActivity = z.infer<typeof ProfileActivitySchema>;
+export const ProfileHistoryQuerySchema = z.strictObject({ field: z.literal('preferred_name') });
+export const ProfileHistorySchema = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        revision: z.number().int().positive(),
+        changedAt: TimestampSchema,
+        value: PreferredNameSchema.nullable(),
+      }),
+    )
+    .max(12),
+});
+export type ProfileHistory = z.infer<typeof ProfileHistorySchema>;

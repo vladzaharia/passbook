@@ -25,5 +25,8 @@ export function profileSession(c: Context<AppBindings>): SessionAuth {
       'Sign in to your personal account in a browser.',
       'PERSONAL_SESSION_REQUIRED',
     );
+  const expected = c.req.header('x-passbook-account');
+  if (expected !== undefined && expected !== principal.userId)
+    throw new ForbiddenError('Your account changed. Sign in again.', 'PROFILE_ACCOUNT_CHANGED');
   return principal;
 }

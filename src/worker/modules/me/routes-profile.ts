@@ -3,6 +3,8 @@ import {
   EditProfileSchema,
   MyProfileSchema,
   ProfileActivityListSchema,
+  ProfileHistoryQuerySchema,
+  ProfileHistorySchema,
   SavedProfileSchema,
 } from '../../../shared/contracts/person-profile.ts';
 import { limitBody } from '../../platform/body-limit.ts';
@@ -10,7 +12,7 @@ import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { PROFILE_READ, PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
-import { myProfile, myProfileActivity, saveProfile } from '../people/service.ts';
+import { myNameHistory, myProfile, myProfileActivity, saveProfile } from '../people/service.ts';
 
 export const profileRoutes = createRouter();
 profileRoutes.use('/', limitBody(8 * 1024));
@@ -79,6 +81,24 @@ register(
     c.header('Cache-Control', 'private, no-store');
     return c.json(
       await myProfileActivity(serviceContext(c), profileSession(c), c.req.valid('query')),
+    );
+  },
+);
+register(
+  profileRoutes,
+  'me',
+  {
+    method: 'get',
+    path: '/history',
+    summary: 'My recent name history',
+    auth: PROFILE_WRITE,
+    query: ProfileHistoryQuerySchema,
+    response: ProfileHistorySchema,
+  },
+  async (c) => {
+    c.header('Cache-Control', 'private, no-store');
+    return c.json(
+      await myNameHistory(serviceContext(c), profileSession(c), c.req.valid('query').field),
     );
   },
 );

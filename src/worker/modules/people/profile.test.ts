@@ -24,6 +24,32 @@ async function view(res: Response) {
   return data;
 }
 describe('my private details', () => {
+  it('keeps prior versions behind fresh same-account access even after removal', async () => {
+    const f = await profileHttp(ctx);
+    const other = await profileHttp(ctx);
+    const initial = await view(await f.get());
+    expect(initial.preferredNameChangedAt).toBeNull();
+    const { etag } = await (await f.patch({ preferredName: 'Alex' }, initial.etag, 'save')).json<{
+      etag: string;
+    }>();
+    await f.patch({ preferredName: null }, etag, 'remove');
+    const mine = await f.history();
+    expect(mine.headers.get('cache-control')).toContain('no-store');
+    expect(await mine.json()).toEqual({
+      items: [
+        { revision: 2, value: null, changedAt: TEST_NOW },
+        { revision: 1, value: 'Alex', changedAt: TEST_NOW },
+      ],
+    });
+    expect((await view(await f.get())).preferredNameChangedAt).toBe(TEST_NOW);
+    expect(await (await f.history(other.headers)).json()).toEqual({ items: [] });
+    const wrong = { ...other.headers, 'x-passbook-account': f.owner.id };
+    expect((await f.get(wrong)).status).toBe(403);
+    expect((await f.history(wrong)).status).toBe(403);
+    expect((await f.history(await f.login('magic_link'))).status).toBe(403);
+    const old = await f.login('oidc', 'web', TEST_NOW - (STEP_UP_SECONDS + 1) * 1000);
+    expect((await f.history(old)).status).toBe(403);
+  });
   it('offers a link only to an email session, and refuses keys and staff app sessions', async () => {
     const f = await profileHttp(ctx);
     const email = await f.login('magic_link');

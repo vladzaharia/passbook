@@ -12,6 +12,7 @@ import { SessionsSection } from './account-sessions.tsx';
 import { ApprovalsSection } from './approvals-card.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
 import { MyRequestsCard } from './privacy/my-requests-card.tsx';
+import { PersonalDetails } from './profile/personal-details.tsx';
 import './portal.css';
 
 export interface AccountPageProps {
@@ -90,6 +91,9 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
                 </Badge>
               </CardBody>
             </Card>
+          ) : null}
+          {authed ? (
+            <PersonalDetails key={`${authed.user.id}:${authed.amr}`} session={authed} />
           ) : null}
           <EmailsSection focusAdd={focusAdd} userId={authed?.user.id} />
         </div>
