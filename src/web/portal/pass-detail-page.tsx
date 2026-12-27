@@ -15,6 +15,7 @@ import { PassDetails } from './pass-details.tsx';
 import { PassHeader } from './pass-header.tsx';
 import { type HolderState, holderPassName, holderState, type MyPass, toView } from './pass-view.ts';
 import { isPendingRefresh } from './refresh.ts';
+import { ProfileSharing } from './sharing/profile-sharing.tsx';
 import { TagsCard } from './tags-card.tsx';
 import { publicUrlOf } from './wallet-actions.tsx';
 import './portal.css';
@@ -103,6 +104,9 @@ export function Detail({
           ) : null}
           {state === 'active' && pass.channels?.nfc.on !== false ? (
             <TagsCard tags={pass.tags} orgName={pass.orgName} />
+          ) : null}
+          {state === 'active' && authed ? (
+            <ProfileSharing session={authed} passId={pass.id} />
           ) : null}
           <PassDetails
             passJson={pass.passJson}

@@ -1,0 +1,129 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, expect, it, vi } from 'vitest';
+import { sessionQuery } from '../../lib/session.ts';
+import { sessionFixture } from '../../lib/test-utils.tsx';
+import { ProfileSharing } from './profile-sharing.tsx';
+
+const policy = {
+  policyId: 'policy',
+  version: 1,
+  familyId: 'family',
+  recipientId: 'recipient',
+  recipient: 'Arc',
+  audienceId: 'staff',
+  audience: 'Staff',
+  action: 'check_in',
+  beneficiary: 'pass_beneficiary',
+  assurance: 'self',
+  use: 'once',
+  channel: 'staff_view',
+  durationSeconds: 3600,
+  history: 'none',
+  retention: 'Until visit',
+  updates: 'reauthorize',
+  alternative: 'Staff review',
+  allowedAskAt: ['when_added'],
+  allowedRequired: [false, true],
+  purpose: 'day_pass_eligibility',
+  outputs: ['full_name'],
+};
+const item = {
+  requestId: 'request',
+  passId: 'pass',
+  state: 'pending',
+  required: true,
+  askAt: 'when_added',
+  policy,
+};
+const notice = {
+  requestId: item.requestId,
+  state: item.state,
+  required: item.required,
+  askAt: item.askAt,
+  policy: item.policy,
+  revision: 1,
+  noticeDigest: 'notice',
+  fields: [{ output: 'full_name', available: true, assurance: 'self' }],
+};
+const reply = (value: unknown) =>
+  new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
+afterEach(() => vi.unstubAllGlobals());
+function mount() {
+  const session = sessionFixture('user');
+  if (!session.authenticated) throw new Error('Missing fixture');
+  session.amr = 'oidc';
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+  });
+  client.setQueryData(sessionQuery.queryKey, session);
+  const view = render(
+    <QueryClientProvider client={client}>
+      <ProfileSharing session={session} />
+    </QueryClientProvider>,
+  );
+  return { session, client, ...view };
+}
+
+it('shows scoped terms before an explicit choice and sends the displayed revision and digest', async () => {
+  const writes: RequestInit[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input), 'https://wallet.test');
+      if (url.pathname.endsWith('/request')) {
+        if (init?.method === 'POST') {
+          writes.push(init);
+          return reply({
+            decisionId: 'decision',
+            requestId: 'request',
+            state: 'approved',
+            revision: 2,
+          });
+        }
+        return reply(notice);
+      }
+      return reply({ items: [item], nextCursor: null });
+    }),
+  );
+  const user = userEvent.setup();
+  mount();
+  await user.click(await screen.findByRole('button', { name: 'Review' }));
+  expect(await screen.findByText('Staff review')).toBeInTheDocument();
+  expect(screen.getByText('Required for check-in')).toBeInTheDocument();
+  expect(screen.getByText('Name')).toBeInTheDocument();
+  expect(writes).toHaveLength(0);
+  await user.click(screen.getByRole('button', { name: 'Allow' }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(JSON.parse(String(writes[0]?.body))).toEqual({
+    operation: 'accept',
+    expectedRevision: 1,
+    noticeDigest: 'notice',
+  });
+  expect(new Headers(writes[0]?.headers).get('x-passbook-account')).toBe('u1');
+  expect(new Headers(writes[0]?.headers).get('idempotency-key')).toBeTruthy();
+});
+
+it('hides an old account immediately and ignores a late private response', async () => {
+  let finish!: (response: Response) => void;
+  const waiting = new Promise<Response>((resolve) => {
+    finish = resolve;
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => waiting),
+  );
+  const { client } = mount();
+  await waitFor(() => expect(fetch).toHaveBeenCalled());
+  const next = sessionFixture('user');
+  if (!next.authenticated) throw new Error('Missing fixture');
+  next.user.id = 'u2';
+  next.amr = 'oidc';
+  act(() => client.setQueryData(sessionQuery.queryKey, next));
+  await act(async () => {
+    finish(reply({ items: [item], nextCursor: null }));
+    await waiting;
+  });
+  expect(screen.queryByText('Arc')).toBeNull();
+});

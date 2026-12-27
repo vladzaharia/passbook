@@ -4,15 +4,38 @@ import {
   ProfileDecisionNoticeSchema,
   ProfileDecisionReceiptSchema,
 } from '../../../shared/contracts/profile-decision.ts';
+import {
+  ProfileSharingListSchema,
+  ProfileSharingQuerySchema,
+} from '../../../shared/contracts/profile-sharing-inbox.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { decideProfileRequest, profileDecisionNotice } from '../people/decision.ts';
 import { PROFILE_READ, PROFILE_WRITE, profileSession } from '../people/profile-session.ts';
+import { profileSharingInbox } from '../people/sharing-inbox.ts';
 
 export function registerProfileDecisions(routes: ReturnType<typeof createRouter>) {
   routes.use('/sharing/*', limitBody(4096));
+  register(
+    routes,
+    'me',
+    {
+      method: 'get',
+      path: '/sharing',
+      auth: PROFILE_READ,
+      summary: 'My sharing requests',
+      query: ProfileSharingQuerySchema,
+      response: ProfileSharingListSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'private, no-store');
+      return c.json(
+        await profileSharingInbox(serviceContext(c), profileSession(c), c.req.valid('query')),
+      );
+    },
+  );
   register(
     routes,
     'me',

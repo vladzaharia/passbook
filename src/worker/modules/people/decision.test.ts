@@ -9,6 +9,7 @@ import { decideProfileRequest, profileDecisionNotice } from './decision.ts';
 import { profileOwner } from './profile-test-fixtures.ts';
 import { prepareRelationshipRequests } from './repo-requests.ts';
 import { enrollTestProfile, linkBeneficiary } from './service-relationships.ts';
+import { profileSharingInbox } from './sharing-inbox.ts';
 
 it('makes one private decision, replays only the same request, and withdraws without releasing fields', async () => {
   const kit = await setupKit();
@@ -89,6 +90,24 @@ it('makes one private decision, replays only the same request, and withdraws wit
     { ...request, beneficiarySlot: 'self' },
     prepareRelationshipRequests,
   );
+  const page = await profileSharingInbox(ctx, owner.principal, { limit: 1, passId: pass.id });
+  expect(page.items).toHaveLength(1);
+  expect(page.nextCursor).not.toBeNull();
+  const next = await profileSharingInbox(ctx, owner.principal, {
+    limit: 1,
+    passId: pass.id,
+    cursor: page.nextCursor ?? undefined,
+  });
+  expect(next.items).toHaveLength(1);
+  expect(next.items[0]?.requestId).not.toBe(page.items[0]?.requestId);
+  expect(await profileSharingInbox(ctx, other.principal, { limit: 10 })).toEqual({
+    items: [],
+    nextCursor: null,
+  });
+  expect(await profileSharingInbox(ctx, owner.principal, { limit: 10, passId: 'other' })).toEqual({
+    items: [],
+    nextCursor: null,
+  });
   const row = await first<{ id: string }>(
     ctx.env.DB,
     'SELECT q.id FROM profile_requests q JOIN pass_profile_policies p ON p.id=q.pass_policy_id WHERE q.pass_id=? AND p.policy_id=?',
@@ -102,6 +121,13 @@ it('makes one private decision, replays only the same request, and withdraws wit
     clock: ctx.clock,
     stores: { ...denyAllStores, sessions: createSessionStore(ctx.env, ctx.clock) },
   });
+  const listing = await app.request(
+    `https://wallet.test/api/v1/me/profile/sharing?passId=${pass.id}`,
+    { headers: owner.headers },
+    ctx.env,
+  );
+  expect(listing.status).toBe(200);
+  expect(((await listing.json()) as { items: unknown[] }).items).toHaveLength(2);
   const response = await app.request(
     `https://wallet.test/api/v1/me/profile/sharing/${row.id}`,
     { headers: owner.headers },

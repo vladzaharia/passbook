@@ -1,0 +1,129 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ProfileDecisionInput,
+  ProfileDecisionNoticeSchema,
+  ProfileDecisionReceiptSchema,
+} from '@/shared/contracts/profile-decision.ts';
+import {
+  type ProfileSharingItem,
+  ProfileSharingListSchema,
+} from '@/shared/contracts/profile-sharing-inbox.ts';
+import { api, PAGE_FETCH_TIMEOUT_MS } from '../../lib/api.ts';
+import { sessionQuery } from '../../lib/session.ts';
+
+type Notice = typeof ProfileDecisionNoticeSchema._output;
+type View =
+  | { state: 'loading' }
+  | { state: 'failed'; error: unknown }
+  | { state: 'ready'; items: ProfileSharingItem[]; nextCursor: string | null };
+const path = '/api/v1/me/profile/sharing';
+
+export function useProfileSharing(userId: string, passId?: string) {
+  const client = useQueryClient();
+  const [view, setView] = useState<View>({ state: 'loading' });
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  const active = useRef(false);
+  const retry = useRef<{ body: string; key: string } | null>(null);
+  const current = useCallback(() => {
+    const value = client.getQueryData(sessionQuery.queryKey);
+    return (
+      active.current &&
+      value?.authenticated === true &&
+      value.user.id === userId &&
+      value.amr === 'oidc'
+    );
+  }, [client, userId]);
+  const refresh = useCallback(
+    async (cursor?: string) => {
+      if (!current()) return;
+      pending.current?.abort();
+      const run = new AbortController();
+      pending.current = run;
+      if (!cursor) setView({ state: 'loading' });
+      try {
+        const page = await api.get(path, ProfileSharingListSchema, {
+          query: { ...(passId ? { passId } : {}), ...(cursor ? { cursor } : {}) },
+          headers: { 'x-passbook-account': userId },
+          signal: run.signal,
+          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+        });
+        if (!run.signal.aborted && current())
+          setView((old) => ({
+            state: 'ready',
+            items: cursor && old.state === 'ready' ? [...old.items, ...page.items] : page.items,
+            nextCursor: page.nextCursor,
+          }));
+      } catch (error) {
+        if (!run.signal.aborted && current()) setView({ state: 'failed', error });
+      }
+    },
+    [current, passId, userId],
+  );
+  useEffect(() => {
+    active.current = true;
+    void refresh();
+    return () => {
+      active.current = false;
+      pending.current?.abort();
+      retry.current = null;
+    };
+  }, [refresh]);
+  async function review(id: string) {
+    if (!current()) return;
+    pending.current?.abort();
+    const run = new AbortController();
+    pending.current = run;
+    setNotice(null);
+    setBusy(true);
+    try {
+      const value = await api.get(
+        `${path}/${encodeURIComponent(id)}`,
+        ProfileDecisionNoticeSchema,
+        {
+          headers: { 'x-passbook-account': userId },
+          signal: run.signal,
+          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+        },
+      );
+      if (!run.signal.aborted && current()) {
+        retry.current = null;
+        setNotice(value);
+      }
+    } finally {
+      if (!run.signal.aborted && current()) setBusy(false);
+    }
+  }
+  async function decide(operation: ProfileDecisionInput['operation']) {
+    if (!notice || !current()) return;
+    const body = {
+      operation,
+      expectedRevision: notice.revision,
+      noticeDigest: notice.noticeDigest,
+    };
+    const identity = JSON.stringify([notice.requestId, body]);
+    if (retry.current?.body !== identity)
+      retry.current = { body: identity, key: crypto.randomUUID() };
+    setBusy(true);
+    try {
+      await api.post(
+        `${path}/${encodeURIComponent(notice.requestId)}`,
+        ProfileDecisionReceiptSchema,
+        body,
+        {
+          headers: { 'x-passbook-account': userId, 'idempotency-key': retry.current.key },
+          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+        },
+      );
+      if (!current()) return;
+      retry.current = null;
+      setNotice(null);
+      await refresh();
+    } finally {
+      if (current()) setBusy(false);
+    }
+  }
+  return { view, notice, busy, current, refresh, review, decide, close: () => setNotice(null) };
+}
