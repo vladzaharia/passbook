@@ -7,7 +7,7 @@ import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { ScannerTagsSettingsSchema, ScannerTagsWriteSchema, ScanTagSchema } from './nfc-tags.ts';
-import { matchesReceiptOffer, ReceiptLocatorSchema } from './profile-receipt.ts';
+import { matchesReceiptOffer, ProfileOfferFields } from './profile-receipt.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
 import { ScanAdmitSchema } from './scan-admit.ts';
@@ -226,11 +226,7 @@ export const ScanCardSchema = z.object({
 });
 export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({
-  /** A voluntary Test receipt prompt, on the winning online check-in response only. */
-  receiptOffer: z.literal(true).optional(),
-  receiptLocator: ReceiptLocatorSchema.optional(),
-  /** A named Test operator can privately review the accepted details of this new arrival. */
-  optionalView: z.literal(true).optional(),
+  ...ProfileOfferFields,
   /** One preselected group for this Test staff device, on the private resolve response only. */
   partyReady: z.literal(true).optional(),
   checkIn: CheckInStateSchema.optional(),
