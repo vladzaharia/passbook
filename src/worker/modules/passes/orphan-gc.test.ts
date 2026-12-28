@@ -204,6 +204,8 @@ describe('pass object gc', () => {
       'pass_transfer_asset_candidates.r2_key',
       'pass_transfer_asset_gc.r2_key',
       'pass_transfer_asset_uploads.r2_key',
+      'person_media.object_key',
+      'person_media_gc.object_key',
       'template_imports.object_key',
       'template_version_extras.r2_key',
     ]);

@@ -94,7 +94,7 @@ export async function softDeletePass(
     : '';
   const fence = `id = ? AND org_id = ? AND mode = ?
        AND template_id = ? AND template_version = ? AND serial = ? AND auth_token = ?
-       AND holder_email IS ? AND owner_user_id IS ? AND version = ? AND link_generation = ?
+       AND holder_email IS ? AND owner_user_id IS ? AND owner_generation = ? AND version = ? AND link_generation = ?
        AND object_key = ? AND download_token = ? AND status = ? AND removed_at IS ?
        AND connection_id IS ? AND external_ref IS ? AND deleted_at IS NULL AND test_data_quarantined = 0${held}`;
   const params = [
@@ -107,6 +107,7 @@ export async function softDeletePass(
     pass.authToken,
     pass.holderEmail,
     pass.ownerUserId,
+    pass.ownerGeneration,
     pass.version,
     pass.linkGeneration,
     pass.objectKey,

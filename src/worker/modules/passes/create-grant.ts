@@ -23,6 +23,7 @@ import {
   releaseSnapshotCheck,
 } from './repo-create-checks.ts';
 import { externalIdFreeCheck } from './repo-external-id.ts';
+import { profilePolicyChecks } from './repo-profile-policy-pins.ts';
 import { type RetainedIssuanceScope, retainedIssuanceChecks } from './repo-write-retained.ts';
 import type { NewPassRow } from './repo-write-types.ts';
 
@@ -65,6 +66,7 @@ export function createGrant(
     passLimit(row.mode),
     ...(row.replacement ? [] : issueGateChecks(row.mode, row.now, fallbackMonth)),
     ...passFeatureChecks(row),
+    ...profilePolicyChecks(row),
   ];
   if (row.uniqueExternalId && row.externalId !== null)
     checks.push(externalIdFreeCheck(row.templateId, row.externalId));
@@ -182,6 +184,7 @@ const kioskDeviceCheck = (scannerId: string): Check =>
 
 const CREATE_TABLES = [
   'passes',
+  'pass_profile_policies',
   'pass_events',
   'pass_issuance_deliveries',
   'pass_token_seals',

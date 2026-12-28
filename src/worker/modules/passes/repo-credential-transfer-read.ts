@@ -17,6 +17,7 @@ export type CredentialTransferSource = Pick<
   | 'mode'
   | 'holderEmail'
   | 'ownerUserId'
+  | 'ownerGeneration'
   | 'version'
   | 'revision'
   | 'rowVersion'

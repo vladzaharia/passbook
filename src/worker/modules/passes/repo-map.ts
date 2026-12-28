@@ -31,6 +31,8 @@ export interface Pass {
   linkGeneration: number;
   /** Changes whenever holder or credential identity changes; independent of public-link rotation. */
   credentialGeneration: number;
+  /** Advances on owner or holder changes, including unlink and reattach. */
+  ownerGeneration: number;
   /** Changes on lifecycle, status, deletion and quarantine authority transitions. */
   lifecycleGeneration: number;
   /** Advances on every per-pass asset or member-photo mutation, including rollback. */
@@ -90,6 +92,7 @@ export interface PassDbRow {
   download_token: string;
   link_generation: number;
   credential_generation: number;
+  owner_generation: number;
   lifecycle_generation: number;
   image_generation: number;
   web_service_url: string;
@@ -145,6 +148,7 @@ export function mapPass(row: PassDbRow): Pass {
     downloadToken: row.download_token,
     linkGeneration: row.link_generation,
     credentialGeneration: row.credential_generation,
+    ownerGeneration: row.owner_generation,
     lifecycleGeneration: row.lifecycle_generation,
     imageGeneration: row.image_generation,
     webServiceUrl: row.web_service_url,

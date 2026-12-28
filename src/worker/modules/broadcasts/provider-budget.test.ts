@@ -1,13 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { createApp as CreateApp } from '../../app.ts';
+import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
-import type { runBroadcast as RunBroadcast } from '../../workflows/broadcast.ts';
-import type { getPass as GetPass } from '../passes/repo-read-pass.ts';
-import type {
-  budgetOutcomes as BudgetOutcomes,
-  providerBudgets as ProviderBudgets,
-} from '../wallet-providers/notify-budget.ts';
-import type { BroadcastAuth, BroadcastKit, broadcastKit as MakeKit } from './test-kit.ts';
+import { runBroadcast } from '../../workflows/broadcast.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
+import { clearSettingsCache } from '../settings/service.ts';
+import { getWalletInstance } from '../wallet-providers/instance.ts';
+import { budgetOutcomes, providerBudgets } from '../wallet-providers/notify-budget.ts';
+import {
+  setWalletProvidersEnabledForTest,
+  walletProviderDisabledReason,
+} from '../wallet-providers/provider-policy.ts';
+import { type BroadcastAuth, type BroadcastKit, broadcastAuth, broadcastKit } from './test-kit.ts';
+
+// The Worker setup loads provider policy before this file. Reset before importing the mock consumers.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 // The Google copy is stubbed as live; the provider runtime itself is tested elsewhere.
 vi.mock('../wallet-providers/instance.ts', async (importOriginal) => ({
@@ -28,25 +36,11 @@ vi.mock('../channels/gate.ts', async (importOriginal) => ({
 const ORIGIN = 'https://wallet.test';
 let kit: BroadcastKit;
 let auth: BroadcastAuth;
-let app: ReturnType<typeof CreateApp>;
-let runBroadcast: typeof RunBroadcast;
-let providerBudgets: typeof ProviderBudgets;
-let budgetOutcomes: typeof BudgetOutcomes;
-let getPass: typeof GetPass;
-let restore: () => void;
+let app: ReturnType<typeof createApp>;
+let restore: (() => void) | undefined;
 
 beforeAll(async () => {
-  vi.resetModules();
-  const { broadcastKit }: { broadcastKit: typeof MakeKit } = await import('./test-kit.ts');
-  const { broadcastAuth } = await import('./test-kit.ts');
-  const { createApp }: { createApp: typeof CreateApp } = await import('../../app.ts');
-  ({ runBroadcast } = await import('../../workflows/broadcast.ts'));
-  ({ providerBudgets, budgetOutcomes } = await import('../wallet-providers/notify-budget.ts'));
-  ({ getPass } = await import('../passes/repo-read-pass.ts'));
-  const { clearSettingsCache } = await import('../settings/service.ts');
-  restore = (
-    await import('../wallet-providers/provider-policy.ts')
-  ).setWalletProvidersEnabledForTest(true);
+  restore = setWalletProvidersEnabledForTest(true);
   kit = await broadcastKit();
   // Apple's own limit stays out of the way: only the other wallets' limits are under test.
   await run(
@@ -59,12 +53,12 @@ beforeAll(async () => {
   app = createApp({ stores: auth.stores, clock: kit.clock });
 });
 
-afterAll(() => restore());
+afterAll(() => restore?.());
 
 const stepRun = {
   do: async (_n: string, a: unknown, b?: unknown) =>
     await ((typeof a === 'function' ? a : b) as () => Promise<unknown>)(),
-} as unknown as Parameters<typeof RunBroadcast>[3];
+} as unknown as Parameters<typeof runBroadcast>[3];
 
 async function send(text: string) {
   const before = kit.broadcast.created.length;
@@ -106,15 +100,13 @@ const applied = async (passId: string) =>
 
 describe('broadcast budget per wallet', () => {
   it('reads only the Google gate and instance', async () => {
-    const instance = await import('../wallet-providers/instance.ts');
-    const policy = await import('../wallet-providers/provider-policy.ts');
     const pass = await kit.makePass();
-    vi.mocked(instance.getWalletInstance).mockClear();
-    vi.mocked(policy.walletProviderDisabledReason).mockClear();
+    vi.mocked(getWalletInstance).mockClear();
+    vi.mocked(walletProviderDisabledReason).mockClear();
     await providerBudgets(kit.ctx, (await getPass(kit.env.DB, pass.id)) ?? pass);
     const providers = [
-      ...vi.mocked(instance.getWalletInstance).mock.calls.map((c) => c[1].provider),
-      ...vi.mocked(policy.walletProviderDisabledReason).mock.calls.map((c) => c[1]),
+      ...vi.mocked(getWalletInstance).mock.calls.map((c) => c[1].provider),
+      ...vi.mocked(walletProviderDisabledReason).mock.calls.map((c) => c[1]),
     ];
     expect(providers.length).toBeGreaterThan(0);
     expect(providers.every((p) => p === 'google')).toBe(true);

@@ -31,7 +31,7 @@ const purgeBlockedSql = `(
     WHERE c.pass_id = passes.id AND f.state IN ('sending', 'unknown'))
   OR EXISTS (SELECT 1 FROM bundle_passes bp JOIN sandbox_forwards f ON f.bundle_id = bp.bundle_id
     WHERE bp.pass_id = passes.id AND f.state IN ('sending', 'unknown'))
-  OR EXISTS (SELECT 1 FROM retention_holds h WHERE h.released_at IS NULL AND h.org_id = passes.org_id
+  OR EXISTS (SELECT 1 FROM pass_erasure_holds h WHERE h.org_id = passes.org_id
     AND (h.pass_id IS NULL OR h.pass_id = passes.id))
 )`;
 

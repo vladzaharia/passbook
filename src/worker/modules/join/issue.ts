@@ -1,13 +1,16 @@
 import { validateInput } from '../../../passkit/build.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { Personalization } from '../../../passkit/types.ts';
+import type { SharingCondition } from '../../../shared/contracts/profile-sharing.ts';
+import { requiredCondition } from '../../../shared/copy/profile-sharing.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
-import type { Ids } from '../../platform/ids.ts';
+import { type Ids, sha256Base64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { createPassRow } from '../passes/create.ts';
 import type { JoinKeys } from '../passes/create-types.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
+import { preparePassProfilePolicies } from '../passes/profile-policies.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { type JoinReadiness, joinReadiness } from './readiness.ts';
 import type { PublicLink } from './repo-issues.ts';
@@ -15,6 +18,7 @@ import type { PublicLink } from './repo-issues.ts';
 /** The release a public card is built on and what the form asks of it; null when the link cannot open. */
 export interface OpenRelease {
   version: string;
+  sharing?: { conditions: SharingCondition[]; digest: string };
   readiness: JoinReadiness;
   template: Awaited<ReturnType<typeof resolveTemplate>>;
   /** The brand of the Live release: the page and the card speak for it; null is the org. */
@@ -30,9 +34,30 @@ export async function openRelease(
   if (!release) return null;
   const template = await resolveTemplate(ctx, link.orgId, link.templateId, release.version);
   const readiness = joinReadiness(template.manifest, link.nameInput);
-  return readiness.issues.length > 0
-    ? null
-    : { version: release.version, readiness, template, brandId: release.brandId ?? null };
+  if (readiness.issues.length > 0) return null;
+  const policies = await preparePassProfilePolicies(ctx, link.orgId, link.mode, template.manifest);
+  const required = policies.filter((pin) => pin.required);
+  const sharing = required.length
+    ? {
+        conditions: required.map((pin) => requiredCondition(pin.policy, pin.askAt)),
+        digest: await sha256Base64Url(
+          JSON.stringify([
+            link.orgId,
+            link.mode,
+            link.templateId,
+            release.version,
+            required.map((pin) => [pin.termsJson, pin.askAt]),
+          ]),
+        ),
+      }
+    : undefined;
+  return {
+    version: release.version,
+    readiness,
+    template,
+    brandId: release.brandId ?? null,
+    ...(sharing ? { sharing } : {}),
+  };
 }
 
 /** Ten random digits, zero padded. */

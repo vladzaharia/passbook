@@ -59,6 +59,7 @@ export interface HolderPass {
   downloadToken: string;
   linkGeneration: number;
   credentialGeneration: number;
+  ownerGeneration: number;
   pendingTransferId: string | null;
   reissueRequired: boolean;
   modifiedAt: number;
@@ -79,6 +80,7 @@ export interface HolderDbRow {
   download_token: string;
   link_generation: number;
   credential_generation: number;
+  owner_generation: number;
   pending_transfer_id: string | null;
   reissue_required: number;
   modified_at: number;
@@ -100,13 +102,14 @@ export const mapHolder = (r: HolderDbRow): HolderPass => ({
   linkGeneration: r.link_generation,
   pendingTransferId: r.pending_transfer_id,
   credentialGeneration: r.credential_generation,
+  ownerGeneration: r.owner_generation,
   reissueRequired: r.reissue_required === 1,
   modifiedAt: r.modified_at,
 });
 
 export const SELECT_HOLDER = `SELECT p.id, p.mode, p.org_id, p.holder_email, p.owner_user_id, p.modified_at,
     p.version, p.row_version, p.revision, p.lifecycle_generation, p.release_id, p.download_token, p.link_generation,
-    p.credential_generation,
+    p.credential_generation, p.owner_generation,
     (SELECT t.id FROM pass_credential_transfers t
       WHERE t.pass_id = p.id AND t.state = 'pending') AS pending_transfer_id,
     (${holderReissueCurrentSql('p')}) AS reissue_required,

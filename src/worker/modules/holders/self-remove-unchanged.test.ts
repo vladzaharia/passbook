@@ -8,6 +8,7 @@ import type { Kit } from '../passes/pass-test-fixtures.ts';
 import { setDownloadToken } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { atOwnerWrite, fixedBarcodePass } from './fixed-barcode-test-fixtures.ts';
+import { clearBlock } from './service.ts';
 import { attachWaitingPassesForEmail } from './service-attach.ts';
 import { removePassFromUser } from './service-remove.ts';
 
@@ -27,13 +28,16 @@ describe('owner removes a pass whose credential cannot change', () => {
   it('unlinks, blocks re-attachment and keeps the credential', async () => {
     const { kit, pass, user, email, sessionId } = await ownedStaticPass();
     const linked = await getPass(kit.env.DB, pass.id);
+    if (!linked) throw new Error('Missing linked pass');
+    expect(linked.ownerGeneration).toBe(2);
     const result = await removePassFromUser(jobCtxOf(kit), pass.id, user.id, sessionId);
     expect(result).toEqual({ transferId: null, state: 'completed' });
     const after = await getPass(kit.env.DB, pass.id);
     expect(after).toMatchObject({
       ownerUserId: null,
       holderEmail: email,
-      credentialGeneration: linked?.credentialGeneration,
+      ownerGeneration: 3,
+      credentialGeneration: linked.credentialGeneration,
       downloadToken: linked?.downloadToken,
       serial: linked?.serial,
       scanCodeDigest: linked?.scanCodeDigest,
@@ -58,6 +62,23 @@ describe('owner removes a pass whose credential cannot change', () => {
     // The block stops the next sign-in from linking it again.
     expect(await attachWaitingPassesForEmail(jobCtxOf(kit), user.id, email)).toBe(0);
     expect(await owner(kit, pass.id)).toBeNull();
+    const ctx = jobCtxOf(kit);
+    await clearBlock(ctx, { type: 'system', id: null }, { passId: pass.id, userId: user.id }, null);
+    const reattached = await getPass(kit.env.DB, pass.id);
+    expect(reattached).toMatchObject({
+      ownerUserId: user.id,
+      ownerGeneration: 4,
+      credentialGeneration: linked.credentialGeneration,
+    });
+    if (!reattached) throw new Error('Missing reattached pass');
+    // Isolate the owner fence from the general row-version check.
+    await expect(
+      removePassFromUser(ctx, pass.id, user.id, sessionId, {
+        ...reattached,
+        ownerGeneration: linked.ownerGeneration,
+      }),
+    ).rejects.toMatchObject({ code: 'PASS_CONFLICT' });
+    expect(await owner(kit, pass.id)).toBe(user.id);
   });
 
   it.each(['changed', 'disabled', 'signed-out'] as const)(
