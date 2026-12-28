@@ -11,6 +11,7 @@ import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireScanActor } from '../scan/guard.ts';
 import { kioskActor } from './routes-device.ts';
+import { registerKioskPresentations } from './routes-profile-presentations.ts';
 import { kioskStaffAdmit, kioskStaffPause } from './staff-menu.ts';
 import { kioskUnpair } from './unpair.ts';
 
@@ -19,7 +20,7 @@ export function registerKioskStaffMenuRoutes(scanRoutes: OpenAPIHono<AppBindings
   const staff = requireScanActor({ capability: 'passes:operate', help: true });
   for (const path of ['admit', 'pause', 'resume', 'exit'])
     scanRoutes.use(`/kiosk/staff/${path}`, staff);
-
+  registerKioskPresentations(scanRoutes);
   register(
     scanRoutes,
     'scan',

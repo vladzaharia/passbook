@@ -2,13 +2,14 @@ import type { z } from 'zod';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
-import { RateLimitedError } from '../../platform/errors.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from '../scan/act.ts';
 import { classifyBadgeCode } from '../scan/badge-classify.ts';
 import { deepFreeze } from '../scan/freeze.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
+import { declined } from '../scan/profile-approval.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
 import { limitBadgeReads } from '../scan/staff-badge-refusals.ts';
@@ -64,14 +65,32 @@ export async function kioskScan(
       settings: { ...actor.settings, direction: settings.direction },
     }),
   );
-  const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
+  const result = await act(scoped, frozen, {
     idempotencyKey: body.scanId ?? ctx.ids.id(),
     input: { code: body.code, method },
     clientTs: ctx.clock.now(),
     actionId: 'auto',
     via: 'kiosk_scan',
     ...(out ? { direction: 'out' as const } : {}),
+  }).catch((error) => {
+    if (error instanceof AppError && error.code === 'SCAN_PASS_CHANGED') {
+      // The ordinary grant stopped before creating a scan. Only a private preflight can distinguish a changed pass.
+      if (
+        actor.mode === 'test' &&
+        actor.scanningSession &&
+        body.scanId &&
+        !body.approves &&
+        !actor.scanner?.staffId &&
+        !out &&
+        body.method !== 'nfc'
+      )
+        throw declined();
+      return null;
+    }
+    throw error;
   });
+  if (!result) return { screen: 'see_desk' };
+  const { outcome, evaluatedSnapshot, credentialContext } = result;
   if (!outcome.replay)
     publishScan(
       scoped,
@@ -87,5 +106,18 @@ export async function kioskScan(
     outcome.kind === 'ok' && outcome.scanId
       ? await passRowOfScan(ctx.env.DB, actor.orgId, actor.mode, outcome.scanId)
       : null;
-  return KioskViewSchema.parse(kioskViewOf(outcome, pass, leftOf(outcome, out)));
+  const view = kioskViewOf(outcome, pass, leftOf(outcome, out));
+  if (
+    actor.mode === 'test' &&
+    body.scanId &&
+    !body.approves &&
+    !outcome.replay &&
+    outcome.receiptOffer &&
+    outcome.receiptLocator &&
+    view.screen === 'welcome'
+  ) {
+    view.receiptOffer = true;
+    view.receiptLocator = outcome.receiptLocator;
+  }
+  return KioskViewSchema.parse(view);
 }
