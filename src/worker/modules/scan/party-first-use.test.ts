@@ -169,7 +169,7 @@ it.each(['first_scan', 'when_added'] as const)(
   },
 );
 
-it('never releases the guest receipt after a withdrawal or a failed admission', async () => {
+it('never releases the guest receipt after a withdrawal', async () => {
   const f = await setup('when_added');
   await f.decide('accept');
   expect((await f.admit()).status).toBe(200);
@@ -178,7 +178,9 @@ it('never releases the guest receipt after a withdrawal or a failed admission', 
   expect(await f.mark()).toMatchObject({ cancelled_at: expect.any(Number) });
   expect(await f.delivery()).toBeNull();
   f.send.mockRestore();
+});
 
+it('keeps the guest request upcoming after a failed admission', async () => {
   const failed = await setup('first_scan');
   expect(await failed.act((await failed.pass()).id)).toMatchObject({ kind: 'ok' });
   expect((await failed.admit()).status).not.toBe(200);
