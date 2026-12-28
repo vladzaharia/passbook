@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { trustedWorkerUrl } from '@/web/lib/trusted-worker-url.ts';
 import { Button } from '@/web/ui/index.ts';
 import pdfUrl from './decode.worker.ts?worker&url';
+import { capturedDocument, type DocumentRead } from './document-read.ts';
 
 function frame(video: HTMLVideoElement, passport = false) {
   const width = video.videoWidth;
@@ -29,14 +30,16 @@ function frame(video: HTMLVideoElement, passport = false) {
 
 export function Capture({
   verify,
-  onDate,
+  onDocument,
   onClose,
+  needsDate = true,
   printed,
   passportWorker,
 }: {
   verify: () => Promise<boolean>;
-  onDate: (date: string) => void;
+  onDocument: (read: DocumentRead) => void;
   onClose: () => void;
+  needsDate?: boolean;
   printed?: string;
   passportWorker?: Worker;
 }) {
@@ -67,7 +70,7 @@ export function Capture({
     async function start() {
       try {
         const allowed = await verify();
-        if (closed || !allowed || document.hidden || (printed && !passportWorker)) {
+        if (closed || !allowed || document.hidden || (printed !== undefined && !passportWorker)) {
           if (!closed) setStage('failed');
           return;
         }
@@ -105,21 +108,23 @@ export function Capture({
     try {
       stop();
       setStage('reading');
-      const decoder = printed
-        ? passportWorker
-        : new Worker(trustedWorkerUrl(pdfUrl), { type: 'module' });
+      const decoder =
+        printed !== undefined
+          ? passportWorker
+          : new Worker(trustedWorkerUrl(pdfUrl), { type: 'module' });
       if (!decoder) throw new Error('Missing passport detector.');
       worker.current = decoder;
       timeout.current = window.setTimeout(failed, 8000);
       decoder.onerror = failed;
       decoder.onmessageerror = failed;
-      decoder.onmessage = ({ data }: MessageEvent<string | null>) => {
+      decoder.onmessage = ({ data }: MessageEvent<unknown>) => {
         if (worker.current !== decoder) return;
         stop();
-        if (data && (!printed || data === printed)) onDate(data);
-        else failed();
+        const document = capturedDocument(data, printed, needsDate);
+        if (!document) return failed();
+        onDocument(document);
       };
-      if (second && printed)
+      if (second && printed !== undefined)
         decoder.postMessage({ frames: [first, second], printed }, [
           first.data.buffer,
           second.data.buffer,
@@ -140,7 +145,7 @@ export function Capture({
       setStage('failed');
     };
     try {
-      if (!printed) {
+      if (printed === undefined) {
         const image = frame(preview);
         if (!image) return failed();
         return decode(image);
@@ -187,18 +192,20 @@ export function Capture({
           muted
           hidden={stage === 'failed'}
         />
-        {printed && stage === 'ready' && (
+        {printed !== undefined && stage === 'ready' && (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-1/3 h-1/3 rounded-sm border-2 border-white"
           />
         )}
       </div>
-      {stage === 'failed' && <span role="alert">The camera could not confirm the date.</span>}
+      {stage === 'failed' && (
+        <span role="alert">Couldn’t read the document. Try again or enter it manually.</span>
+      )}
       <div className="flex flex-wrap gap-2">
         {stage !== 'failed' && (
           <Button onClick={read} disabled={stage !== 'ready'} loading={stage === 'reading'}>
-            {printed ? 'Check passport lines' : 'Read date'}
+            {printed !== undefined ? 'Check passport lines' : 'Read barcode'}
           </Button>
         )}
         <Button variant="outline" onClick={onClose}>

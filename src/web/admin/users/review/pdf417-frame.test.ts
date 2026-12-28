@@ -91,3 +91,36 @@ it('releases retry pixels even after a decoder failure', async () => {
   expect(Array.from(pixels.data)).toEqual([0, 0, 0, 0]);
   expect(canvases.every((c) => c.width === 0)).toBe(true);
 });
+
+it('reads a normalized 960px frame only once at the width limit', async () => {
+  const { canvases, output } = fakeCanvas();
+  const read = vi.fn(async () => []);
+  expect(await readIdFrame(image(960, 540), read)).toBeNull();
+  expect(output.drawImage).toHaveBeenCalledWith(canvases[0], 0, 0, 1728, 972);
+  expect(read).toHaveBeenCalledOnce();
+  expect(canvases.every((item) => item.width === 0)).toBe(true);
+});
+
+it('normalizes small frames before the first detection and stops on ambiguity', async () => {
+  for (const matches of [[symbol(false)], [symbol(), symbol()]]) {
+    const { canvases, pixels, output } = fakeCanvas();
+    const input = image(640, 480);
+    const read = vi.fn(async () => matches);
+    expect(await readIdFrame(input, read)).toBeNull();
+    expect(output.drawImage).toHaveBeenCalledWith(canvases[0], 0, 0, 1280, 960);
+    expect(read.mock.calls).toEqual([[pixels]]);
+    expect(Array.from(pixels.data)).toEqual([0, 0, 0, 0]);
+    expect(canvases.every((item) => item.width === 0)).toBe(true);
+    for (const row of matches) expect([...row.bytes, ...row.bytesECI]).toEqual([0, 0, 0, 0]);
+  }
+});
+
+it('releases the small frame before a single bounded retry when nothing was detected', async () => {
+  const { canvases, output } = fakeCanvas();
+  const read = vi.fn(async () => []);
+  expect(await readIdFrame(image(720, 1280), read)).toBeNull();
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(output.drawImage).toHaveBeenNthCalledWith(1, canvases[0], 0, 0, 1440, 2560);
+  expect(output.drawImage).toHaveBeenNthCalledWith(2, canvases[2], 0, 0, 1728, 3072);
+  expect(canvases.every((item) => item.width === 0)).toBe(true);
+});

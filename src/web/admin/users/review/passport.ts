@@ -1,86 +1,116 @@
-import { BirthDateSchema } from '@/shared/contracts/person-details.ts';
+import type { DocumentRead } from './document-read.ts';
+import { parsePassportCard } from './mrz-card.ts';
+import { validIssuer, validNationality } from './mrz-codes.ts';
+import { check, passportFields } from './mrz-fields.ts';
 
 interface Line {
   rawValue: string;
   boundingBox: { x: number; y: number; width: number; height: number };
 }
 
-function check(value: string, digit: string) {
-  const weights = [7, 3, 1];
-  let sum = 0;
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
-    const number = code === 60 ? 0 : code >= 65 ? code - 55 : code - 48;
-    sum += number * (weights[i % 3] ?? 0);
-  }
-  return String(sum % 10) === digit;
-}
-
-function plausibleExpiry(value: string) {
-  const year = Number(value.slice(0, 2));
-  const month = Number(value.slice(2, 4));
-  const day = Number(value.slice(4));
-  const days = [31, year % 4 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  return day > 0 && day <= (days[month - 1] ?? 0);
-}
-
-/** Ordinary US TD3 only. The printed full date supplies the century. Never repair OCR errors. */
-export function matchesPassport(top: string, bottom: string, printed: string): boolean {
+// Older booklets allow an issuer-selected second letter. PU is reserved for
+// single-sheet documents. ICAO Doc 9303-4 §4.4 standardized subtypes in 2026.
+// ICAO Doc 9303-4 §§4.2.2–4.4. A TD3 number occupies at most nine positions.
+// The two-digit year can corroborate a printed date but cannot supply its century.
+function parsePassport(top: string, bottom: string, printed: string): DocumentRead | null {
   if (
     top.length !== 44 ||
     bottom.length !== 44 ||
-    !/^P<USA[A-Z]+(?:<[A-Z]+)*<<[A-Z]+(?:<[A-Z]+)*<*$/.test(top) ||
-    !/^[A-Z0-9]{9}[0-9]USA[0-9]{7}[FM<][0-9]{7}[A-Z0-9<]{14}[0-9<][0-9]$/.test(bottom) ||
-    !BirthDateSchema.safeParse(printed).success
+    !/^[A-Z0-9<]{9}[0-9][A-Z<]{3}[0-9<]{6}[0-9][FM<][0-9]{7}[A-Z0-9<]{14}[0-9<][0-9]$/.test(bottom)
   )
-    return false;
+    return null;
+
+  const type = top.slice(0, 2);
+  const issuingCountry = top.slice(2, 5);
+
+  const number = bottom.slice(0, 9);
+  const nationality = bottom.slice(10, 13);
   const birth = bottom.slice(13, 19);
+  const sex = bottom.charAt(20);
   const expiry = bottom.slice(21, 27);
   const optional = bottom.slice(28, 42);
   const composite = bottom.slice(0, 10) + bottom.slice(13, 20) + bottom.slice(21, 43);
-  return (
-    birth === printed.slice(2).replaceAll('-', '') &&
-    plausibleExpiry(expiry) &&
-    check(bottom.slice(0, 9), bottom.charAt(9)) &&
-    check(birth, bottom.charAt(19)) &&
-    check(expiry, bottom.charAt(27)) &&
-    (check(optional, bottom.charAt(42)) ||
-      (optional === '<'.repeat(14) && bottom.charAt(42) === '<')) &&
-    check(composite, bottom.charAt(43))
+  if (
+    !/^P[A-Z<]$/.test(type) ||
+    type === 'PU' ||
+    !validIssuer(issuingCountry) ||
+    !validNationality(nationality, type) ||
+    !check(number, bottom.charAt(9)) ||
+    !check(birth, bottom.charAt(19)) ||
+    !check(expiry, bottom.charAt(27)) ||
+    !(
+      check(optional, bottom.charAt(42)) ||
+      (optional === '<'.repeat(14) && bottom.charAt(42) === '<')
+    ) ||
+    !check(composite, bottom.charAt(43))
+  )
+    return null;
+
+  return passportFields(
+    {
+      type,
+      issuingCountry,
+      number,
+      nameField: top.slice(5),
+      nationality,
+      birth,
+      sex,
+      expiry,
+      optional: [optional],
+    },
+    printed,
   );
 }
 
+export function matchesPassport(top: string, bottom: string, printed: string): boolean {
+  return printed !== '' && parsePassport(top, bottom, printed) !== null;
+}
+
 function lines(frame: readonly Line[], width: number, height: number) {
-  if (frame.length !== 2) return null;
-  const [first, second] = [...frame].sort((a, b) => a.boundingBox.y - b.boundingBox.y);
-  if (!first || !second) return null;
-  const a = first.boundingBox;
-  const b = second.boundingBox;
-  for (const box of [a, b]) {
+  if (frame.length !== 2 && frame.length !== 3) return null;
+  const length = frame.length === 2 ? 44 : 30;
+  const ordered = [...frame].sort((a, b) => a.boundingBox.y - b.boundingBox.y);
+  let previous: Line['boundingBox'] | undefined;
+  for (const { boundingBox: box, rawValue } of ordered) {
     if (
+      rawValue.length !== length ||
       ![box.x, box.y, box.width, box.height].every(Number.isFinite) ||
       box.x <= 0 ||
       box.y <= 0 ||
       box.x + box.width >= width ||
       box.y + box.height >= height ||
-      box.width < 440 ||
+      box.width < length * 10 ||
       box.height < 12 ||
-      box.width / box.height < 16 ||
-      box.width / box.height > 48
+      box.width / box.height < (length === 44 ? 16 : 11) ||
+      box.width / box.height > (length === 44 ? 48 : 33)
     )
       return null;
+    if (
+      previous &&
+      (previous.y + previous.height > box.y ||
+        box.y - previous.y > previous.height * 2.5 ||
+        Math.abs(previous.x - box.x) > previous.width / length ||
+        Math.abs(previous.width - box.width) > previous.width / length)
+    )
+      return null;
+    previous = box;
   }
-  if (
-    a.y + a.height > b.y ||
-    b.y - a.y > a.height * 2.5 ||
-    Math.abs(a.x - b.x) > a.width / 44 ||
-    Math.abs(a.width - b.width) > a.width / 44
-  )
-    return null;
-  return [first.rawValue, second.rawValue] as const;
+  return ordered.map(({ rawValue }) => rawValue);
 }
 
-/** Only the administrator-entered date can leave the optical worker. */
+function matchingDocument(
+  a: ReturnType<typeof lines>,
+  b: ReturnType<typeof lines>,
+  printed: string,
+) {
+  if (!a || !b || a.length !== b.length || !a.every((line, i) => line === b[i])) return null;
+  const [top, middle, bottom] = a;
+  if (!top || !middle) return null;
+  return bottom
+    ? parsePassportCard(top, middle, bottom, printed)
+    : parsePassport(top, middle, printed);
+}
+
 export function passportDate(
   first: readonly Line[],
   second: readonly Line[],
@@ -88,11 +118,10 @@ export function passportDate(
   height: number,
   printed: string,
 ): string | null {
-  const a = lines(first, width, height);
-  const b = lines(second, width, height);
-  return a && b && a[0] === b[0] && a[1] === b[1] && matchesPassport(a[0], a[1], printed)
-    ? printed
-    : null;
+  return (
+    matchingDocument(lines(first, width, height), lines(second, width, height), printed)
+      ?.birthDate ?? null
+  );
 }
 
 export interface PassportFrames {
@@ -104,10 +133,10 @@ export interface PassportDetector {
   detect(image: ImageData): Promise<readonly Line[]>;
 }
 
-export async function readPassportFrames(
+export async function readPassportDocument(
   data: PassportFrames,
   detector: PassportDetector | null,
-): Promise<string | null> {
+): Promise<DocumentRead | null> {
   const [first, second] = data.frames;
   try {
     if (
@@ -118,13 +147,20 @@ export async function readPassportFrames(
       first.data.buffer === second.data.buffer
     )
       return null;
-    const a = await detector.detect(first);
-    const b = await detector.detect(second);
-    return passportDate(a, b, first.width, first.height, data.printed);
+    const a = lines(await detector.detect(first), first.width, first.height);
+    const b = lines(await detector.detect(second), second.width, second.height);
+    return matchingDocument(a, b, data.printed);
   } catch {
     return null;
   } finally {
     first.data.fill(0);
     second.data.fill(0);
   }
+}
+
+export async function readPassportFrames(
+  data: PassportFrames,
+  detector: PassportDetector | null,
+): Promise<string | null> {
+  return (await readPassportDocument(data, detector))?.birthDate ?? null;
 }

@@ -3,6 +3,8 @@ import {
   type CorrectionReceipt,
   CorrectionReceiptSchema,
   CurrentCorrectionSchema,
+  correctionFields,
+  type RequestCorrection,
 } from '@/shared/contracts/person-corrections.ts';
 import { validBirthDate } from '@/shared/contracts/person-details.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../../lib/api.ts';
@@ -24,6 +26,8 @@ import {
   toast,
   useFormErrors,
 } from '../../ui/index.ts';
+import { DocumentRequest, importLabels } from './document-request.tsx';
+import { useReviewUpdates } from './use-review-updates.ts';
 
 const path = '/api/v1/me/profile/corrections';
 const states = {
@@ -121,15 +125,27 @@ interface Props {
   current: () => boolean;
   refresh: () => Promise<void>;
   remove: ReactNode;
+  document?: boolean;
+  allowRequest?: boolean;
 }
 
-export function DateCorrection({ userId, etag, close, current, refresh, remove }: Props) {
+export function DateCorrection({
+  userId,
+  etag,
+  close,
+  current,
+  refresh,
+  remove,
+  document = false,
+  allowRequest = true,
+}: Props) {
   const [item, set] = useState<CorrectionReceipt | null>();
   const [error, fail] = useState<unknown>();
   const [withdraw, ask] = useState(false);
   const pending = useRef<AbortController | null>(null);
-  const retry = useRef<{ date: string; key: string } | null>(null);
+  const retry = useRef<{ body: string; key: string } | null>(null);
   const load = useCallback(async () => {
+    if (!current()) return;
     pending.current?.abort();
     const run = new AbortController();
     pending.current = run;
@@ -140,11 +156,21 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
         headers: { 'x-passbook-account': userId },
         timeoutMs: PAGE_FETCH_TIMEOUT_MS,
       });
-      if (!run.signal.aborted && current()) set(response.request);
+      if (run.signal.aborted || !current()) return;
+      if (response.etag !== etag) {
+        close();
+        if (response.request?.state === 'approved') toast.success('Update approved');
+        await refresh();
+        return;
+      }
+      set(response.request);
     } catch (e) {
-      if (!run.signal.aborted && current()) fail(e);
+      if (!run.signal.aborted && current()) {
+        set(undefined);
+        fail(e);
+      }
     }
-  }, [current, userId]);
+  }, [current, userId, etag, refresh, close]);
   useEffect(() => {
     void load();
     return () => {
@@ -154,20 +180,25 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
   }, [load]);
   const headers = { 'x-passbook-account': userId };
   const inReview = item?.state === 'pending' || item?.state === 'disputed';
-  async function submit(date: string) {
+  useReviewUpdates(inReview && !withdraw && !error, load);
+
+  const dismiss = () => {
+    close();
+    // A dispute can suspend or restore verification without changing the profile revision.
+    if (item && item.state !== 'pending' && correctionFields(item).includes('birth_date'))
+      void refresh();
+  };
+  async function submit(body: RequestCorrection) {
     if (!current()) return;
-    if (retry.current?.date !== date) retry.current = { date, key: crypto.randomUUID() };
+    const serialized = JSON.stringify(body);
+    if (retry.current?.body !== serialized)
+      retry.current = { body: serialized, key: crypto.randomUUID() };
     try {
-      const response = await api.post(
-        path,
-        CorrectionReceiptSchema,
-        { birthDate: date },
-        {
-          headers: { ...headers, 'idempotency-key': retry.current.key },
-          ifMatch: etag,
-          timeoutMs: PAGE_FETCH_TIMEOUT_MS,
-        },
-      );
+      const response = await api.post(path, CorrectionReceiptSchema, body, {
+        headers: { ...headers, 'idempotency-key': retry.current.key },
+        ifMatch: etag,
+        timeoutMs: PAGE_FETCH_TIMEOUT_MS,
+      });
       retry.current = null;
       if (current()) set(response);
     } catch (error) {
@@ -178,9 +209,18 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
       await refresh();
     }
   }
-  if (item !== undefined && !inReview)
-    return <DateForm close={close} save={submit} remove={remove} correction={item} />;
-  if (item?.state === 'pending' && withdraw)
+  if (item !== undefined && !inReview && (!document || allowRequest))
+    return document ? (
+      <DocumentRequest close={dismiss} save={submit} correction={item} />
+    ) : (
+      <DateForm
+        close={dismiss}
+        save={(date) => submit({ birthDate: date })}
+        remove={remove}
+        correction={item}
+      />
+    );
+  if (item && inReview && withdraw)
     return (
       <ConfirmDialog
         open
@@ -203,7 +243,7 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
           );
           if (current()) {
             toast.success('Request withdrawn');
-            close();
+            dismiss();
           }
         }}
       />
@@ -212,10 +252,10 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) close();
+        if (!open) dismiss();
       }}
     >
-      <DialogContent title="Date correction">
+      <DialogContent title={document ? 'Update from ID' : 'Date correction'}>
         {item ? (
           <div className="grid gap-3">
             <ListRows label="Correction request">
@@ -224,17 +264,31 @@ export function DateCorrection({ userId, etag, close, current, refresh, remove }
                 meta={`Expires ${formatDateTime(item.expiresAt)}`}
               />
               <ListRow
+                title="Details"
+                meta={correctionFields(item)
+                  .map((field) => (field === 'birth_date' ? 'Date of birth' : importLabels[field]))
+                  .join(', ')}
+              />
+              <ListRow
                 title="Case number"
                 meta={<span className="break-all">{item.caseId}</span>}
                 trailing={<CopyButton value={item.caseId} label="Copy case number" />}
               />
             </ListRows>
-            {item.state === 'pending' ? (
-              <Button variant="outline" onClick={() => ask(true)}>
+            {inReview ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  pending.current?.abort();
+                  ask(true);
+                }}
+              >
                 Withdraw request
               </Button>
             ) : null}
           </div>
+        ) : item === null ? (
+          <p>No correction request.</p>
         ) : error ? (
           <QueryFailed subject="Correction request" error={error} onRetry={load} compact />
         ) : (

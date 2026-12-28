@@ -1,9 +1,10 @@
-import { type PassportFrames, readPassportFrames } from './passport.ts';
+import type { DocumentRead } from './document-read.ts';
+import { type PassportFrames, readPassportDocument } from './passport.ts';
 import { loadPassportEngine, type PassportEngine } from './passport-engine.ts';
 
 const capture = globalThis as unknown as {
   onmessage: (event: MessageEvent<PassportFrames | 'probe'>) => void;
-  postMessage: (date: string | null | boolean) => void;
+  postMessage: (result: DocumentRead | null | boolean) => void;
 };
 
 let engine: PassportEngine | null = null;
@@ -44,7 +45,7 @@ capture.onmessage = async ({ data }) => {
   const current = engine;
   engine = null;
   try {
-    capture.postMessage(await readPassportFrames(data, current));
+    capture.postMessage(await readPassportDocument(data, current));
   } finally {
     current?.destroy();
   }

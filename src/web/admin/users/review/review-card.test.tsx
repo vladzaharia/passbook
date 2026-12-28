@@ -41,7 +41,7 @@ describe('private identity review', () => {
     expect(screen.getByRole('button', { name: 'Open ID scanner' })).toBeEnabled();
     await user.click(screen.getByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Government ID' }));
-    expect(screen.queryByRole('button', { name: /Scan Nebraska/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Scan US or Canadian/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: '2000-02-29' } });
     fireEvent.change(screen.getByLabelText('Evidence valid until (UTC)'), {
       target: { value: '2030-12-01' },
@@ -86,7 +86,7 @@ describe('private identity review', () => {
     );
     await user.click(await screen.findByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Passport' }));
-    const scan = screen.getByRole('button', { name: 'Check US passport with consent' });
+    const scan = screen.getByRole('button', { name: 'Check passport with consent' });
     expect(scan).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: '2000-02-29' } });
     expect(scan).toBeEnabled();

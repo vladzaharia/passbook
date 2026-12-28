@@ -103,7 +103,7 @@ it('checks identity and case again before requesting a camera and drops a withdr
     render(<IdentityScan ticket={ref} />);
     await user.click(await screen.findByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Government ID' }));
-    await user.click(screen.getByRole('button', { name: 'Scan Nebraska ID with consent' }));
+    await user.click(screen.getByRole('button', { name: 'Scan US or Canadian ID with consent' }));
     await screen.findByText('Open the case again from Users.');
     expect(get).toHaveBeenCalledTimes(4);
     expect(camera).not.toHaveBeenCalled();

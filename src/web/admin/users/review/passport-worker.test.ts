@@ -37,7 +37,7 @@ async function worker() {
   await import('./passport.worker.ts');
   const run = globalThis.onmessage;
   if (!run) throw new Error('Missing worker handler.');
-  return async (data: PassportFrames | 'probe', result: string | boolean | null) => {
+  return async (data: PassportFrames | 'probe', result: unknown) => {
     post.mockClear();
     await run.call(window, new MessageEvent('message', { data }));
     expect(post).toHaveBeenCalledExactlyOnceWith(result);
@@ -67,7 +67,7 @@ it('withholds capture when a decoder cannot read the synthetic sample exactly', 
   expect(load).toHaveBeenCalledTimes(6);
 });
 
-it('uses the prepared worker once, posting only the matched date and clearing both frames', async () => {
+it('uses the prepared worker once, posting matched document fields and clearing both frames', async () => {
   const send = await worker();
   for (const printed of ['2000-02-29', '2000-02-28']) {
     const engine = detector(['PASS<247']);
@@ -75,7 +75,17 @@ it('uses the prepared worker once, posting only the matched date and clearing bo
     await send('probe', true);
     await send('probe', true);
     const frames: PassportFrames['frames'] = [image(), image()];
-    await send({ frames, printed }, printed === '2000-02-29' ? printed : null);
+    await send(
+      { frames, printed },
+      printed === '2000-02-29'
+        ? expect.objectContaining({
+            kind: 'passport',
+            issuingCountry: 'USA',
+            birthDate: printed,
+            fields: expect.any(Array),
+          })
+        : null,
+    );
     for (const frame of frames) expect(frame.data.every((pixel) => pixel === 0)).toBe(true);
     await send({ frames: [image(), image()], printed }, null);
     expect(engine.detect).toHaveBeenCalledTimes(3);

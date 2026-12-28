@@ -1,15 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { type PostalAddress, PostalAddressSchema } from '@/shared/contracts/person-details.ts';
-import { FormDialog, FormField, Input, useFormErrors } from '../../ui/index.ts';
-
-const lines = [
-  ['line1', 'Street address', 120],
-  ['line2', 'Unit', 120],
-  ['city', 'City', 100],
-  ['region', 'State or region', 100],
-  ['postalCode', 'Postal code', 24],
-  ['country', 'Country code', 2],
-] as const;
+import { AddressFields, addressLines as lines } from '../../ui/address-fields.tsx';
+import { FormDialog, useFormErrors } from '../../ui/index.ts';
 
 export function EditAddress({
   title,
@@ -57,33 +49,12 @@ export function EditAddress({
       }}
     >
       {({ errors, clear }) => (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {lines.map(([key, label, maxLength]) => (
-            <div
-              key={key}
-              className={key === 'line1' || key === 'line2' ? 'min-w-0 sm:col-span-2' : 'min-w-0'}
-            >
-              <FormField label={label} error={check.errors[key] ?? errors[key]}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    autoComplete="off"
-                    maxLength={maxLength}
-                    placeholder={key === 'country' ? 'US' : undefined}
-                    value={draft[key] ?? ''}
-                    onChange={(e) => {
-                      set({
-                        ...draft,
-                        [key]: key === 'country' ? e.target.value.toUpperCase() : e.target.value,
-                      });
-                      clear(key);
-                    }}
-                  />
-                )}
-              </FormField>
-            </div>
-          ))}
-        </div>
+        <AddressFields
+          draft={draft}
+          set={set}
+          errors={{ ...errors, ...check.errors }}
+          clear={clear}
+        />
       )}
     </FormDialog>
   );

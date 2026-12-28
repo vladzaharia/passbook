@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import {
   type CorrectionReview,
   CorrectionReviewSchema,
+  correctionFields,
   type ReviewSubject,
 } from '@/shared/contracts/person-corrections.ts';
 import { BirthDateSchema } from '@/shared/contracts/person-details.ts';
@@ -16,6 +17,16 @@ import {
   Select,
 } from '@/web/ui/index.ts';
 import { Capture } from './capture.tsx';
+import { DocumentFields, ImportFields } from './document-fields.tsx';
+import type { DocumentRead } from './document-read.ts';
+import {
+  type Draft,
+  draftFor,
+  expiryError,
+  expiryLabel,
+  observedValues,
+  reviewEvidence,
+} from './document-values.ts';
 import { usePassportWorker } from './passport-support.ts';
 
 const sources = [
@@ -24,48 +35,83 @@ const sources = [
   { value: 'attended_review', label: 'Attended review' },
 ];
 
-export function ReviewForm({
-  request,
-  userId,
-  submit,
-  verifyCapture,
-}: {
+interface Props {
   request: NonNullable<ReviewSubject['request']>;
   userId: string;
   submit: (body: CorrectionReview) => void;
   verifyCapture?: () => Promise<boolean>;
-}) {
+}
+
+// No prior candidate or approval survives a case or reviewer change.
+export function ReviewForm(props: Props) {
+  const { caseId, revision, state } = props.request;
+  return <CaseForm key={JSON.stringify([props.userId, caseId, revision, state])} {...props} />;
+}
+
+function CaseForm({ request, userId, submit, verifyCapture }: Props) {
+  const fields = correctionFields(request);
+  const needsDate = fields.includes('birth_date');
+  const importing = fields.some((field) => field !== 'birth_date');
   const [source, setSource] = useState('');
-  const [date, setDate] = useState('');
+  const [draft, setDraft] = useState(() => draftFor(fields));
   const [expiry, setExpiry] = useState('');
   const [holder, setHolder] = useState(false);
   const [original, setOriginal] = useState(false);
   const [camera, setCamera] = useState(false);
-  const passport = usePassportWorker(source === 'passport' && !!verifyCapture);
-  const [candidate, setCandidate] = useState(false);
+  const [read, setRead] = useState<DocumentRead>();
+  const isPassport = source === 'passport';
+  const passport = usePassportWorker(isPassport && !!verifyCapture);
   const target = { expectedUserId: userId, expectedRevision: request.revision };
+  // Recheck at the UTC date boundary even while the operator is reading the form.
+  const [, refresh] = useReducer((v: number) => v + 1, 0);
+  const evidenceExpiresAt = Date.parse(`${expiry}T00:00:00Z`);
+  useEffect(() => {
+    const delay = evidenceExpiresAt - Date.now();
+    if (!(delay > 0 && delay <= 86_400_000)) return;
+    const timer = window.setTimeout(refresh, delay);
+    return () => window.clearTimeout(timer);
+  }, [evidenceExpiresAt]);
+  const expiryProblem = expiryError(expiry, read, Date.now());
   const approval = CorrectionReviewSchema.safeParse({
     ...target,
+    ...observedValues(fields, draft),
     decision: 'approve',
-    observedDate: date,
     source,
-    evidenceExpiresAt: Date.parse(`${expiry}T00:00:00Z`),
+    evidenceExpiresAt,
     holderMatched: holder,
     originalReviewed: original,
   });
 
-  function changeDate(value: string, scanned = false) {
-    setDate(value);
-    setCandidate(scanned);
+  function update(values: Partial<Draft>) {
+    setDraft((current) => ({ ...current, ...values }));
     setOriginal(false);
     setHolder(false);
   }
+
+  function reset(document?: DocumentRead, printed = '') {
+    setRead(document);
+    setExpiry('');
+    update(document ? draftFor(fields, document) : { ...draftFor(fields), date: printed });
+    setCamera(false);
+  }
+
+  const dateLabel = read?.birthDate
+    ? isPassport
+      ? 'Matched printed birth date'
+      : 'Scanned birth date'
+    : 'Birth date';
 
   return (
     <div className="grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <strong>
-          {request.state === 'pending' ? 'Birth date correction' : 'Disputed birth date'}
+          {request.state === 'disputed'
+            ? importing
+              ? 'Second review'
+              : 'Disputed birth date'
+            : importing
+              ? 'Update from ID'
+              : 'Birth date correction'}
         </strong>
         <span>
           Revision {request.revision} · Expires {formatDateTime(request.expiresAt)}
@@ -79,71 +125,72 @@ export function ReviewForm({
           <Select
             {...props}
             value={source}
-            options={sources}
+            options={
+              importing ? sources.filter(({ value }) => value !== 'attended_review') : sources
+            }
             onValueChange={(value) => {
               setSource(value);
-              setExpiry('');
-              changeDate('');
+              reset();
             }}
             disabled={camera}
           />
         )}
       </FormField>
       {verifyCapture &&
-        (source === 'government_id' || source === 'passport') &&
+        (source === 'government_id' || isPassport) &&
         (camera ? (
           <Capture
             verify={verifyCapture}
-            {...(source === 'passport' ? { printed: date, passportWorker: passport.worker } : {})}
+            needsDate={needsDate}
+            {...(isPassport ? { printed: draft.date, passportWorker: passport.worker } : {})}
             onClose={() => {
               setCamera(false);
-              if (source === 'passport') passport.reset();
+              if (isPassport) passport.reset();
             }}
-            onDate={(value) => {
-              changeDate(value, true);
-              setCamera(false);
-              if (source === 'passport') passport.reset();
+            onDocument={(candidate) => {
+              reset(reviewEvidence(candidate, importing));
+              if (isPassport) passport.reset();
             }}
           />
-        ) : source === 'government_id' || passport.worker ? (
+        ) : !isPassport || passport.worker ? (
           <Button
             variant="outline"
-            disabled={source === 'passport' && !BirthDateSchema.safeParse(date).success}
+            disabled={isPassport && needsDate && !BirthDateSchema.safeParse(draft.date).success}
             onClick={() => {
-              setExpiry('');
-              changeDate(source === 'passport' ? date : '');
+              reset(undefined, isPassport && needsDate ? draft.date : '');
               setCamera(true);
             }}
           >
-            {source === 'passport'
-              ? 'Check US passport with consent'
-              : 'Scan Nebraska ID with consent'}
+            {isPassport ? 'Check passport with consent' : 'Scan US or Canadian ID with consent'}
           </Button>
         ) : null)}
       {!camera && (
         <>
+          {read && <DocumentFields read={read} clear={() => reset()} />}
+          <ImportFields
+            fields={fields}
+            draft={draft}
+            update={update}
+            truncated={!!read?.truncated}
+            scanned={!!read}
+          />
           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-            <FormField
-              label={
-                candidate
-                  ? source === 'passport'
-                    ? 'Matched printed birth date'
-                    : 'Scanned birth date'
-                  : 'Birth date'
-              }
-            >
-              {(props) => (
-                <Input
-                  {...props}
-                  className="min-w-0"
-                  type="date"
-                  value={date}
-                  autoComplete="off"
-                  onChange={(event) => changeDate(event.target.value)}
-                />
-              )}
-            </FormField>
-            <FormField label="Evidence valid until (UTC)">
+            {needsDate && (
+              <FormField label={dateLabel}>
+                {(props) => (
+                  <Input
+                    {...props}
+                    className="min-w-0"
+                    type="date"
+                    value={draft.date}
+                    readOnly={!!read?.birthDate}
+                    autoComplete="off"
+                    onChange={(event) => update({ date: event.target.value })}
+                  />
+                )}
+              </FormField>
+            )}
+            <FormField label={expiryLabel(read)} error={expiryProblem}>
               {(props) => (
                 <Input
                   {...props}
@@ -154,6 +201,7 @@ export function ReviewForm({
                   onChange={(event) => {
                     setExpiry(event.target.value);
                     setOriginal(false);
+                    setHolder(false);
                   }}
                 />
               )}
@@ -165,19 +213,28 @@ export function ReviewForm({
             onCheckedChange={(v) => setHolder(v === true)}
           />
           <CheckboxField
-            label="I checked the original and its printed date"
+            label={
+              isPassport && fields.includes('full_name')
+                ? 'I checked every detail with the holder, including printed accents and punctuation'
+                : importing
+                  ? 'I checked these details with the holder and the original'
+                  : 'I checked the original and its printed date'
+            }
             checked={original}
             onCheckedChange={(v) => setOriginal(v === true)}
           />
           <div className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap max-sm:[&>button]:px-2">
             <Button
               disabled={
+                !!expiryProblem ||
                 !approval.success ||
                 approval.data.decision !== 'approve' ||
                 approval.data.evidenceExpiresAt <= Date.now()
               }
               onClick={() => {
-                if (approval.success) submit(approval.data);
+                if (!approval.success || approval.data.decision !== 'approve') return;
+                if (expiryError(expiry, read, Date.now())) return refresh();
+                submit(approval.data);
               }}
             >
               Approve

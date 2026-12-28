@@ -93,7 +93,7 @@ function camera() {
 it('never requests permission when the case has closed during authorization', async () => {
   const { getUserMedia } = camera();
   const { promise, resolve } = deferred<boolean>();
-  const view = render(<Capture verify={() => promise} onClose={vi.fn()} onDate={vi.fn()} />);
+  const view = render(<Capture verify={() => promise} onClose={vi.fn()} onDocument={vi.fn()} />);
   view.unmount();
   await act(async () => {
     resolve(true);
@@ -105,7 +105,7 @@ it('stops a late camera stream even after leaving the page', async () => {
   const { getUserMedia, stream, stop } = camera();
   const { promise, resolve } = deferred<MediaStream>();
   getUserMedia.mockReturnValueOnce(promise);
-  const view = render(<Capture verify={async () => true} onClose={vi.fn()} onDate={vi.fn()} />);
+  const view = render(<Capture verify={async () => true} onClose={vi.fn()} onDocument={vi.fn()} />);
   await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
   view.unmount();
   await act(async () => {
@@ -116,12 +116,14 @@ it('stops a late camera stream even after leaving the page', async () => {
 
 it('closes video tracks without emitting a date when the active case is removed', async () => {
   const { stop } = camera();
-  const onDate = vi.fn();
-  const view = render(<Capture verify={async () => true} onClose={vi.fn()} onDate={onDate} />);
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Read date' })).toBeEnabled());
+  const onDocument = vi.fn();
+  const view = render(
+    <Capture verify={async () => true} onClose={vi.fn()} onDocument={onDocument} />,
+  );
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Read barcode' })).toBeEnabled());
   view.unmount();
   expect(stop).toHaveBeenCalledTimes(1);
-  expect(onDate).not.toHaveBeenCalled();
+  expect(onDocument).not.toHaveBeenCalled();
 });
 
 it.each(['unsupported', 'timeout', 'blocked', 'error', 'no frame'] as const)(
@@ -137,7 +139,7 @@ it.each(['unsupported', 'timeout', 'blocked', 'error', 'no frame'] as const)(
       act(() => deadline());
     }
     act(probe.answer);
-    expect(screen.queryByRole('button', { name: 'Check US passport with consent' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Check passport with consent' })).toBeNull();
     expect(screen.getByLabelText('Birth date')).toBeEnabled();
     expect(getUserMedia).not.toHaveBeenCalled();
     expect(submit).not.toHaveBeenCalled();
@@ -159,9 +161,9 @@ it('keeps manual passport review available after permission denial without appro
   expect(probe.worker.postMessage).toHaveBeenCalledExactlyOnceWith('probe');
   expect(getUserMedia).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: printed } });
-  await user.click(screen.getByRole('button', { name: 'Check US passport with consent' }));
+  await user.click(screen.getByRole('button', { name: 'Check passport with consent' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'The camera could not confirm the date.',
+    'Couldn’t read the document. Try again or enter it manually.',
   );
   expect(getUserMedia).toHaveBeenCalledOnce();
   expect(submit).not.toHaveBeenCalled();

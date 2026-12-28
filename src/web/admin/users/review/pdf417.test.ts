@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { observedBirthDate, pdf417BirthDate } from './pdf417.ts';
+import { observedBirthDate, observedDocument, pdf417BirthDate, pdf417Document } from './pdf417.ts';
 
 const encode = (value: string) => new TextEncoder().encode(value);
 const digits = (value: number) => String(value).padStart(4, '0');
@@ -12,8 +12,16 @@ function document(date = '02292000', suffix = '') {
 }
 
 describe('local PDF417 candidate extraction', () => {
-  it('accepts only the documented layout and returns the date, not other holder data', () => {
+  it('preserves the Nebraska 11/J01 calibration layout and checks calendar dates', () => {
     expect(pdf417BirthDate(document())).toBe('2000-02-29');
+    expect(pdf417Document(document())).toMatchObject({
+      fullName: 'USER HOLDER',
+      issuingCountry: 'USA',
+      expiryDate: '2030-01-01',
+      fields: expect.arrayContaining([
+        { code: 'ZNA', label: 'Commercial restrictions', value: 'UNAVL' },
+      ]),
+    });
     for (const date of ['02302000', '02291999', '01312000X', '00000000', '00012000'])
       expect(pdf417BirthDate(document(date))).toBeNull();
     expect(pdf417BirthDate(document('02292000', '\nDBB01011999'))).toBeNull();
@@ -21,7 +29,7 @@ describe('local PDF417 candidate extraction', () => {
     expect(pdf417BirthDate(document('02292000', '\nSCVDBB'))).toBeNull();
   });
 
-  it('rejects ambiguous directories, unknown issuer versions, bad bytes and extra documents', () => {
+  it('rejects ambiguous directories, malformed headers, bad bytes and extra documents', () => {
     const frame = document();
     for (const index of [
       1,
@@ -70,5 +78,8 @@ describe('local PDF417 candidate extraction', () => {
     const symbol = sample();
     expect(observedBirthDate([symbol])).toBe('2000-02-29');
     expect(symbol.bytes.every((b) => b === 0)).toBe(true);
+    const candidate = sample();
+    expect(observedDocument([candidate])?.fullName).toBe('USER HOLDER');
+    expect([...candidate.bytes, ...candidate.bytesECI].every((b) => b === 0)).toBe(true);
   });
 });

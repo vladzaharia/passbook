@@ -1,15 +1,16 @@
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+import type { DocumentRead } from './document-read.ts';
 import { readIdFrame } from './pdf417-frame.ts';
 
 // The parent terminates this worker after one frame, releasing the decoder's private heap.
 const capture = globalThis as unknown as {
   onmessage: (event: MessageEvent<ImageData>) => void;
-  postMessage: (date: string | null) => void;
+  postMessage: (document: DocumentRead | null) => void;
 };
 
 capture.onmessage = async ({ data }) => {
-  let date: string | null = null;
+  let observation: DocumentRead | null = null;
   try {
     await prepareZXingModule({
       overrides: {
@@ -18,7 +19,7 @@ capture.onmessage = async ({ data }) => {
       },
       fireImmediately: true,
     });
-    date = await readIdFrame(data, (frame) =>
+    observation = await readIdFrame(data, (frame) =>
       readBarcodes(frame, {
         formats: ['PDF417'],
         maxNumberOfSymbols: 2,
@@ -30,9 +31,9 @@ capture.onmessage = async ({ data }) => {
       }),
     );
   } catch {
-    date = null;
+    observation = null;
   } finally {
     data.data.fill(0);
-    capture.postMessage(date);
+    capture.postMessage(observation);
   }
 };

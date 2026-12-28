@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   type EditProfile,
   FullNameSchema,
@@ -29,7 +29,7 @@ const labels = {
   mailingAddress: 'Mailing address',
 };
 type Detail = keyof typeof labels;
-type Action = { key: Detail; remove: boolean };
+type Action = { key: Detail | 'document'; remove: boolean };
 interface Props {
   editing: boolean;
   userId: string;
@@ -55,7 +55,7 @@ function birthLine({ fields, verification }: PersonalProfile) {
 
 export function DetailFields({ editing, view, userId, save, refresh, current }: Props) {
   const [action, set] = useState<Action>();
-  const close = () => set(undefined);
+  const close = useCallback(() => set(undefined), []);
   const { fields, verification } = view;
   const values = {
     fullName: fields.fullName,
@@ -80,6 +80,19 @@ export function DetailFields({ editing, view, userId, save, refresh, current }: 
   const dialog = () => {
     if (!action) return null;
     const { key } = action;
+    if (key === 'document')
+      return (
+        <DateCorrection
+          userId={userId}
+          etag={view.etag}
+          close={close}
+          current={current}
+          refresh={refresh}
+          remove={null}
+          document
+          allowRequest={editing}
+        />
+      );
     const title = labels[key].toLowerCase();
     if (action.remove)
       return (
@@ -170,6 +183,22 @@ export function DetailFields({ editing, view, userId, save, refresh, current }: 
           );
         })}
       </ListRows>
+      {
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void runFresh(
+              () => {
+                if (current()) set({ key: 'document', remove: false });
+              },
+              { label: 'Edit personal details' },
+            );
+          }}
+        >
+          {editing ? 'Update from ID' : 'Review ID request'}
+        </Button>
+      }
       {dialog()}
     </>
   );

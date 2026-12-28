@@ -211,7 +211,7 @@ describe('Profile contact and dates', () => {
       },
       undefined,
       'oidc',
-      { [`${path}/corrections`]: () => json({ request: null }) },
+      { [`${path}/corrections`]: () => json({ request: null, etag: etag('A') }) },
     );
     await user.click(show);
     await user.click(await button('Add date of birth'));
@@ -239,7 +239,7 @@ describe('Profile contact and dates', () => {
       expiresAt: 1760500000000,
     };
     const call = vi.fn((_: URL, init?: RequestInit) =>
-      json(init?.method === 'POST' ? item : { request: null }),
+      json(init?.method === 'POST' ? item : { request: null, etag: etag('A') }),
     );
     const withdraw = vi.fn(() => json({ ...item, state: 'cancelled' }));
     const { user, show, queryClient } = await mount(

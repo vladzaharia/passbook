@@ -1,82 +1,122 @@
-import { BirthDateSchema } from '@/shared/contracts/person-details.ts';
+import { readLicence } from './aamva-fields.ts';
+import { issuerFor } from './aamva-issuers.ts';
+import { readBcId } from './bc-id.ts';
+import type { DocumentRead } from './document-read.ts';
 
-const HEADER = '@\n\x1e\rANSI 636054110102';
-const REQUIRED = ['DAQ', 'DCS', 'DAC', 'DAD', 'DBD', 'DBA', 'DBB', 'DAJ', 'DCG'];
+const HEADER = '@\n\x1e\rANSI ';
 const MAX_BYTES = 2048;
 
-function matches(bytes: Uint8Array, at: number, value: string) {
+// Issuer calibration sheets permit blanks for these fields on these layouts alone.
+const michiganBlanks = new Set(['DCA', 'DCB', 'DCD', 'DAU', 'DAY', 'DCF', 'DCG']);
+function permitsBlank(layout: string, id: string, raw: string) {
+  if (layout === '6360100900' && /^ZF[ABD-K]$/.test(id)) return raw === '';
+  if (layout === '6360001002' && id === 'DCU') return raw === '' || raw === ' ' || raw === '     ';
+  return layout === '6360321000' && michiganBlanks.has(id) && (raw === '' || raw === ' ');
+}
+
+// Florida (2019) and Nebraska (2021) calibration sheets terminate the last
+// field with LF before CR. Nebraska also starts its extension with an empty ZN.
+function fieldLines(layout: string, type: string, body: string) {
+  if (layout !== '6360100900' && layout !== '6360540900') return body.split('\n');
+  const rows = body.split('\n');
+  if (rows.at(-1) === '') rows.pop();
+  if (type === 'ZN' && rows[0] === 'ZN') rows.shift();
+  return rows;
+}
+
+// Annex D.12. The original DL/ID-2000 directory omits the jurisdiction version.
+function directory(data: string) {
+  if (!data.startsWith(HEADER)) return null;
+  const header = /^(\d{6})(\d{2})/.exec(data.slice(HEADER.length));
+  if (!header) return null;
+  const issuer = issuerFor(Number(header[1]));
+  const version = Number(header[2]);
+  if (!issuer || version < 1 || version > 12) return null;
+  const start = HEADER.length + 8;
+  const digits = version === 1 ? 2 : 4;
+  const info = data.slice(start, start + digits);
+  if (info.length !== digits || !/^\d+$/.test(info)) return null;
+  const count = Number(info.slice(-2));
+  const layout = data.slice(HEADER.length, start + digits - 2);
+  let offset = start + digits + 10 * count;
+  let kind: 'DL' | 'ID' | undefined;
+  const fields = new Map<string, string>();
+  const seen = new Set<string>();
+  for (let index = 0; index < count; index++) {
+    const entry = data.slice(start + digits + 10 * index, start + digits + 10 * (index + 1));
+    const descriptor = /^([A-Z]{2})(\d{4})(\d{4})$/.exec(entry);
+    if (!descriptor) return null;
+    const type = descriptor[1];
+    if (!type || seen.has(type)) return null;
+    seen.add(type);
+    if (index === 0) {
+      if (type !== 'DL' && type !== 'ID') return null;
+      kind = type;
+    } else if (type !== issuer.extension) return null;
+
+    const end = offset + Number(descriptor[3]);
+    if (
+      Number(descriptor[2]) !== offset ||
+      end > data.length ||
+      end - offset < 7 ||
+      !data.startsWith(type, offset) ||
+      data[end - 1] !== '\r'
+    )
+      return null;
+    const rows = fieldLines(layout, type, data.slice(offset + 2, end - 1));
+    if (!rows.length) return null;
+    for (const field of rows) {
+      if (field.includes('\r')) return null;
+      const id = field.slice(0, 3);
+      const value = id === 'SIG' ? field.slice(3) : field.slice(3).trim();
+      if (!/^[A-Z][A-Z0-9]{2}$/.test(id) || fields.has(id)) return null;
+      if (!value && !permitsBlank(layout, id, field.slice(3))) return null;
+      if (type === issuer.extension) {
+        if (!id.startsWith(type)) return null;
+      } else if (
+        !id.startsWith('D') &&
+        !(version === 1 && /^PA[A-F]$/.test(id)) &&
+        !(version === 12 && (id === 'SCV' || id === 'SIG'))
+      )
+        return null;
+      fields.set(id, value);
+    }
+    offset = end;
+  }
+  return kind && offset === data.length ? { issuer, version, kind, fields, layout } : null;
+}
+
+// Version 12 can include an 80-character signature. Check framing and coverage only.
+function signatureFields(fields: Map<string, string>) {
+  const signature = fields.get('SIG');
+  const coverage = fields.get('SCV');
+  if (!signature) return !coverage;
+  if (!/^[ -~]{80}$/.test(signature)) return false;
+  if (!coverage) return true;
+  const lists = coverage.split(';');
+  if (lists.length !== 2) return false;
+  const codes = lists.flatMap((list) => (list ? list.split(',') : []));
   return (
-    at + value.length <= bytes.length &&
-    Array.from(value).every((char, index) => bytes[at + index] === char.charCodeAt(0))
+    codes.length === fields.size - 2 &&
+    new Set(codes).size === codes.length &&
+    codes.every((code) => code !== 'SIG' && code !== 'SCV' && fields.has(code))
   );
 }
 
-function digits(bytes: Uint8Array, at: number, count: number) {
-  let result = 0;
-  for (let i = 0; i < count; i++) {
-    const value = bytes[at + i];
-    if (value === undefined || value < 48 || value > 57) return -1;
-    result = result * 10 + value - 48;
-  }
-  return result;
+export function pdf417Document(bytes: Uint8Array): DocumentRead | null {
+  if (bytes.length > MAX_BYTES) return null;
+  // ISO-8859-1, one character per byte. Preserve offsets and reject embedded controls.
+  const data = String.fromCharCode(...bytes);
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: only AAMVA delimiters are permitted
+  if (/[^\n\r\x1e\x20-\x7e\xa0-\xff]/.test(data) || data.indexOf('\x1e', 3) !== -1) return null;
+  if (data.startsWith('%BC')) return readBcId(data);
+  const parsed = directory(data);
+  if (!parsed || !signatureFields(parsed.fields)) return null;
+  return readLicence(parsed);
 }
 
-function date(bytes: Uint8Array, at: number, end: number): string | null {
-  if (end - at !== 8 || digits(bytes, at, 8) < 0) return null;
-  const mmddyyyy = String.fromCharCode(...bytes.subarray(at, end));
-  const value = `${mmddyyyy.slice(4)}-${mmddyyyy.slice(0, 2)}-${mmddyyyy.slice(2, 4)}`;
-  return BirthDateSchema.safeParse(value).success ? value : null;
-}
-
-/** Nebraska DMV 2026 calibration sheet, AAMVA 11/J01. Only the birth date leaves this parser. */
 export function pdf417BirthDate(bytes: Uint8Array): string | null {
-  if (bytes.length > MAX_BYTES || !matches(bytes, 0, HEADER)) return null;
-  const seen = new Set<string>();
-  let at = HEADER.length + 20;
-  let birth: string | null = null;
-  for (const [i, kind] of ['DL', 'ZN'].entries()) {
-    const descriptor = HEADER.length + i * 10;
-    const start = digits(bytes, descriptor + 2, 4);
-    const size = digits(bytes, descriptor + 6, 4);
-    const end = start + size;
-    if (
-      !matches(bytes, descriptor, kind) ||
-      start !== at ||
-      size < 7 ||
-      end > bytes.length ||
-      !matches(bytes, start, kind) ||
-      bytes[end - 1] !== 13
-    )
-      return null;
-    at += 2;
-    while (at < end - 1) {
-      const id = String.fromCharCode(...bytes.subarray(at, at + 3));
-      if (
-        !/^[A-Z][A-Z0-9]{2}$/.test(id) ||
-        !id.startsWith(kind === 'DL' ? 'D' : kind) ||
-        seen.has(id)
-      )
-        return null;
-      seen.add(id);
-      at += 3;
-      const begin = at;
-      while (at < end - 1 && bytes[at] !== 10) {
-        const value = bytes[at];
-        if (value === undefined || value < 32 || value > 126) return null;
-        at++;
-      }
-      if (begin === at) return null;
-      if (id === 'DAJ' && (!matches(bytes, begin, 'NE') || at - begin !== 2)) return null;
-      if (id === 'DCG' && (!matches(bytes, begin, 'USA') || at - begin !== 3)) return null;
-      if (id === 'DBB') birth = date(bytes, begin, at);
-      if ((id === 'DBD' || id === 'DBA') && !date(bytes, begin, at)) return null;
-      if (at === end - 1) break;
-      at++;
-      if (at === end - 1) return null;
-    }
-    at = end;
-  }
-  return at === bytes.length && REQUIRED.every((key) => seen.has(key)) ? birth : null;
+  return pdf417Document(bytes)?.birthDate ?? null;
 }
 
 export interface SymbolBytes {
@@ -87,8 +127,8 @@ export interface SymbolBytes {
   bytesECI: Uint8Array;
 }
 
-/** The reader may provide only unambiguous unsigned bytes. Clear both decoder buffers on every exit. */
-export function observedBirthDate(symbols: readonly SymbolBytes[]): string | null {
+/** Accept only one unambiguous byte stream. Clear both decoder buffers on every exit. */
+export function observedDocument(symbols: readonly SymbolBytes[]): DocumentRead | null {
   try {
     const symbol = symbols[0];
     if (
@@ -99,11 +139,15 @@ export function observedBirthDate(symbols: readonly SymbolBytes[]): string | nul
       symbol.hasECI
     )
       return null;
-    return pdf417BirthDate(symbol.bytes);
+    return pdf417Document(symbol.bytes);
   } finally {
     for (const symbol of symbols) {
       symbol.bytes.fill(0);
       symbol.bytesECI.fill(0);
     }
   }
+}
+
+export function observedBirthDate(symbols: readonly SymbolBytes[]): string | null {
+  return observedDocument(symbols)?.birthDate ?? null;
 }

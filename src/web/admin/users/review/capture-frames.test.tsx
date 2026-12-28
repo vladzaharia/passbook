@@ -5,6 +5,12 @@ import { Capture } from './capture.tsx';
 
 installDomShims();
 const printed = '2000-02-29';
+const result = {
+  kind: 'passport',
+  birthDate: printed,
+  issuingCountry: 'CAN',
+  fields: [{ code: 'issuer', label: 'Issuer', value: 'CAN' }],
+};
 const mediaDevices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
 
 afterEach(() => {
@@ -34,11 +40,11 @@ async function startCapture(videoWidth = 640, videoHeight = 480) {
     context as unknown as CanvasRenderingContext2D,
   );
   const worker = { postMessage: vi.fn(), terminate: vi.fn() } as unknown as Worker;
-  const onDate = vi.fn();
+  const onDocument = vi.fn();
   const view = render(
     <Capture
       verify={async () => true}
-      onDate={onDate}
+      onDocument={onDocument}
       onClose={onClose}
       printed={printed}
       passportWorker={worker}
@@ -79,7 +85,7 @@ async function startCapture(videoWidth = 640, videoHeight = 480) {
     });
   }
 
-  return { present, cancel, frames, worker, stop, onDate, video, drawImage: context.drawImage };
+  return { present, cancel, frames, worker, stop, onDocument, video, drawImage: context.drawImage };
 }
 
 it('fits the middle third of a 4K feed to the passport worker limit without stretching it', async () => {
@@ -96,7 +102,7 @@ it('fits the middle third of a 4K feed to the passport worker limit without stre
 });
 
 it('sends only two successively presented passport crops to the prepared worker', async () => {
-  const { present, frames, worker, stop, onDate } = await startCapture();
+  const { present, frames, worker, stop, onDocument } = await startCapture();
   present(1, 17);
   expect(frames).toHaveLength(1);
   expect(worker.postMessage).not.toHaveBeenCalled();
@@ -107,30 +113,30 @@ it('sends only two successively presented passport crops to the prepared worker'
     { frames, printed },
     frames.map((frame) => frame.data.buffer),
   );
-  expect(onDate).not.toHaveBeenCalled();
+  expect(onDocument).not.toHaveBeenCalled();
   act(() => {
-    worker.onmessage?.(new MessageEvent('message', { data: printed }));
+    worker.onmessage?.(new MessageEvent('message', { data: result }));
   });
-  expect(onDate).toHaveBeenCalledExactlyOnceWith(printed);
+  expect(onDocument).toHaveBeenCalledExactlyOnceWith(result);
   expect(worker.terminate).toHaveBeenCalledOnce();
 });
 
 it.each([17, 16])(
   'falls back immediately when the next frame reports %i after 17',
   async (count) => {
-    const { present, frames, worker, stop, onDate } = await startCapture();
+    const { present, frames, worker, stop, onDocument } = await startCapture();
     present(1, 17);
     present(2, count);
     expect(screen.getByRole('alert')).toBeVisible();
     expect(stop).toHaveBeenCalledOnce();
     expect(worker.postMessage).not.toHaveBeenCalled();
-    expect(onDate).not.toHaveBeenCalled();
+    expect(onDocument).not.toHaveBeenCalled();
     expect(frames[0]?.data.every((pixel) => pixel === 0)).toBe(true);
   },
 );
 
 it.each([0, 1])('cancels the pending callback on dismissal after %i frames', async (received) => {
-  const { present, cancel, frames, worker, stop, onDate } = await startCapture();
+  const { present, cancel, frames, worker, stop, onDocument } = await startCapture();
   if (received) present(1, 17);
   expect(frames).toHaveLength(received);
   fireEvent.click(screen.getByRole('button', { name: 'Close camera' }));
@@ -140,5 +146,5 @@ it.each([0, 1])('cancels the pending callback on dismissal after %i frames', asy
   present(received + 1, 18);
   expect(frames).toHaveLength(received);
   expect(worker.postMessage).not.toHaveBeenCalled();
-  expect(onDate).not.toHaveBeenCalled();
+  expect(onDocument).not.toHaveBeenCalled();
 });
