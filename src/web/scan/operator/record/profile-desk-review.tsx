@@ -5,6 +5,7 @@ import { ScanApiError } from '../../api/errors.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { scanId } from '../../platform/id.ts';
 import { ProfileReviewFields } from './profile-review.tsx';
+import { useDeskSession } from './use-desk-session.ts';
 
 type Result = { step: 'continue'; continuation: string } | { step: 'cancel' };
 type Pending = { receiptId: string; choice: 'matched' | 'mismatch'; expiresAt: number };
@@ -24,14 +25,9 @@ export function ProfileDeskReview({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('Waiting for the customer to review.');
   const key = useRef(scanId());
-  const abort = useRef(new AbortController());
+  const { session, closed, finish } = useDeskSession(api, onFinish);
   useEffect(() => {
-    const controller = new AbortController();
-    abort.current = controller;
-    return () => controller.abort();
-  }, []);
-  useEffect(() => {
-    if (!display) return;
+    if (closed || !display) return;
     const active = display;
     const controller = new AbortController();
     let poll: ReturnType<typeof setTimeout> | undefined;
@@ -41,9 +37,6 @@ export function ProfileDeskReview({
       setMessage('Review expired.');
     };
     const timer = setTimeout(clear, Math.max(0, Math.min(15000, active.expiresAt - Date.now())));
-    const hide = () => {
-      if (document.hidden) clear();
-    };
     async function refresh() {
       try {
         const result = await api.openProfileReset({ invitationId }, { signal: controller.signal });
@@ -54,24 +47,21 @@ export function ProfileDeskReview({
         if (!controller.signal.aborted) clear();
       }
     }
-    document.addEventListener('visibilitychange', hide);
-    window.addEventListener('pagehide', clear);
-    if (document.hidden) clear();
-    else poll = setTimeout(() => void refresh(), 1500);
+    poll = setTimeout(() => void refresh(), 1500);
     return () => {
       controller.abort();
       clearTimeout(timer);
       clearTimeout(poll);
-      document.removeEventListener('visibilitychange', hide);
-      window.removeEventListener('pagehide', clear);
     };
-  }, [api, display, invitationId]);
+  }, [api, closed, display, invitationId]);
   async function open() {
+    const { signal } = session.current;
+    if (signal.aborted) return;
     setBusy(true);
     setMessage('');
     try {
-      const value = await api.openProfileReset({ invitationId }, { signal: abort.current.signal });
-      if (abort.current.signal.aborted) return;
+      const value = await api.openProfileReset({ invitationId }, { signal });
+      if (signal.aborted) return;
       if (value.step === 'display' && value.expiresAt > Date.now()) setDisplay(value);
       else
         setMessage(
@@ -80,17 +70,19 @@ export function ProfileDeskReview({
             : 'Waiting for the customer to review.',
         );
     } catch (error) {
-      if (!abort.current.signal.aborted)
+      if (!signal.aborted)
         setMessage(
           error instanceof ScanApiError && error.status === 403
             ? 'You cannot review here.'
             : 'Waiting for the customer to review.',
         );
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
   async function send(value: Pending) {
+    const { signal } = session.current;
+    if (signal.aborted) return;
     if (value.expiresAt <= Date.now()) {
       setPending(null);
       setMessage('Review expired.');
@@ -105,19 +97,19 @@ export function ProfileDeskReview({
           outcome: value.choice,
           idempotencyKey: key.current,
         },
-        { signal: abort.current.signal },
+        { signal },
       );
-      if (!abort.current.signal.aborted) {
+      if (!signal.aborted) {
         setPending(null);
-        onFinish(result.step === 'continue' ? result : { step: 'cancel' });
+        finish(result.step === 'continue' ? result : { step: 'cancel' });
       }
     } catch {
-      if (!abort.current.signal.aborted) {
+      if (!signal.aborted) {
         setPending(value);
         setMessage('Could not save the review.');
       }
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
   function outcome(choice: 'matched' | 'mismatch') {
@@ -126,6 +118,7 @@ export function ProfileDeskReview({
     setDisplay(null);
     void send(value);
   }
+  if (closed) return null;
   return (
     <>
       {!display && !pending ? (

@@ -77,7 +77,7 @@ export function ProfileDesk({
   const challengeKey = useRef(scanId());
   const openKey = useRef(scanId());
   const resolveKey = useRef(scanId());
-  const { session, watch, finish, cancel: close } = useDeskSession(api, onFinish);
+  const { session, active, closed, watch, finish, cancel: close } = useDeskSession(api, onFinish);
   const Action = approval ? ReviewButton : Button;
   async function start() {
     setBusy(true);
@@ -96,7 +96,7 @@ export function ProfileDesk({
         },
         { signal },
       );
-      if (watch({ challengeId: value.challengeId }, signal)) setChallenge(value);
+      if (watch({ challengeId: value.challengeId }, signal, value.expiresAt)) setChallenge(value);
     } catch {
       if (!signal.aborted) setMessage('Could not start the desk request.');
     } finally {
@@ -104,7 +104,7 @@ export function ProfileDesk({
     }
   }
   async function open() {
-    if (!challenge) return;
+    if (!challenge || !active()) return;
     setBusy(true);
     setMessage('');
     const { signal } = session.current;
@@ -117,7 +117,7 @@ export function ProfileDesk({
         },
         { signal },
       );
-      if (watch(value, signal)) setDeskCase(value);
+      if (watch(value, signal, value.expiresAt)) setDeskCase(value);
     } catch (error) {
       if (!signal.aborted)
         setMessage(
@@ -130,7 +130,7 @@ export function ProfileDesk({
     }
   }
   async function resolve(action: 'reset' | 'skip') {
-    if (!deskCase) return;
+    if (!deskCase || !active()) return;
     setBusy(true);
     setMessage('');
     const { signal } = session.current;
@@ -151,7 +151,8 @@ export function ProfileDesk({
       if (value.step === 'continue') {
         if (!signal.aborted) finish(value);
       } else if (value.step === 'reopen') {
-        if (!watch({ invitationId: value.invitationId }, signal)) return;
+        if (!watch({ invitationId: value.invitationId }, signal, deskCase.expiresAt)) return;
+        setChallenge(null);
         setInvitationId(value.invitationId);
         setDeskCase(null);
         setMessage('');
@@ -173,6 +174,7 @@ export function ProfileDesk({
       setBusy(false);
     }
   }
+  if (closed) return null;
   if (cardReview && deskCase && claims)
     return (
       <section className="profile-desk" aria-label="Desk request">
@@ -194,7 +196,7 @@ export function ProfileDesk({
       aria-label={stage ?? 'Desk request'}
     >
       {approval ? null : <h3>Desk request</h3>}
-      {!challenge ? (
+      {!challenge && !invitationId ? (
         <Action disabled={busy} onClick={() => void start()}>
           {approval ? 'Get customer confirmation' : 'Start'}
         </Action>
@@ -219,7 +221,7 @@ export function ProfileDesk({
           <p>Expires {formatTime(deskCase.expiresAt)}</p>
           <div className="profile-desk-actions">
             {claims && (!approval || confirmedTap) && deskCase.choices.includes('card') ? (
-              <Action disabled={busy} onClick={() => setCardReview(true)}>
+              <Action disabled={busy} onClick={() => active() && setCardReview(true)}>
                 Add to this card only
               </Action>
             ) : null}
