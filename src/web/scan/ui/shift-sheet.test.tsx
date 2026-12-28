@@ -82,6 +82,19 @@ describe('ShiftSheet', () => {
     expect(screen.getByTestId('shift-count')).toHaveTextContent(/312.*of 500 in/);
   });
 
+  it('uses current occupancy for the capacity bar after a guest leaves', async () => {
+    open({
+      counts: {
+        today: 1,
+        event: { arrived: 3, inside: 2, expected: 4, capacity: 8 },
+        asOf: 1,
+        configRev: 1,
+      },
+    });
+    expect(await screen.findByTestId('shift-count')).toHaveTextContent(/2.*of 8 in/);
+    expect(screen.getByRole('img', { name: '25%' })).toBeVisible();
+  });
+
   it('shows the shift by action, value, hour and reason, and passes axe', async () => {
     open();
     expect(await screen.findByText('Check in')).toBeInTheDocument();
