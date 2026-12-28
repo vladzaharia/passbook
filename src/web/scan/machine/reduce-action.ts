@@ -26,6 +26,7 @@ export function apply(
   draft: Draft,
   env: Env,
 ): Out {
+  if (l.partyReady) return same(s);
   if (!s.online)
     return enterVerdict(
       s,
@@ -59,7 +60,7 @@ export function apply(
 /** The ready card's explicit action: a check-in or a fixed value action applies at once, the rest open a picker. */
 export function pick(s: MachineState, ev: Extract<ScanEvent, { type: 'pick' }>, env: Env): Out {
   const l = s.loop;
-  if (!s.started || s.block || l.s !== 'member') return same(s);
+  if (!s.started || s.block || l.s !== 'member' || l.partyReady) return same(s);
   const action = l.card.actions.find((a) => a.id === ev.actionId);
   // A locked action is the desk's to try: `needs_approval` offers the Manager PIN.
   if (!action || action.lock === 'role' || (!action.available && action.lock !== 'approval'))

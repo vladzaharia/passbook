@@ -18,6 +18,7 @@ import type {
   ScanState,
   Tone,
 } from './types.ts';
+import { hasVisitOffer, OFFER_HOLD } from './visit-offer.ts';
 
 export interface PresentOpts {
   holdResults: boolean;
@@ -83,6 +84,7 @@ function beatFor(o: ScanOutcome): BuddyBeat | null {
 }
 
 export function announcementFor(o: ScanOutcome): string | null {
+  if (o.tickets) return 'Choose a seat';
   if (o.kind === 'ready') return o.card?.title ?? null;
   if (o.kind === 'ok' || o.kind === 'queued') {
     const who = o.card?.title ?? o.display?.identity.holder ?? null;
@@ -100,6 +102,7 @@ export function announcementFor(o: ScanOutcome): string | null {
 
 function holdFor(o: ScanOutcome, posture: 'door' | 'desk', opts: PresentOpts): number | null {
   if (opts.holdResults) return null;
+  if (hasVisitOffer(o)) return groupAction(o) ? GROUP_HOLD : OFFER_HOLD;
   switch (o.kind) {
     case 'ok':
     case 'queued':
@@ -135,6 +138,14 @@ export function presentOutcome(
     announcement: announcementFor(o),
     card: { kind: 'result' as const, rise: true },
   };
+  if (o.tickets)
+    return {
+      ...NEUTRAL,
+      card: base.card,
+      announcement: base.announcement,
+      beat: 'look',
+      dock: { primary: null, secondary: 'cancel', focus: null },
+    };
   const undo = o.scanId && o.undoUntil ? ('undo' as const) : null;
   switch (o.kind) {
     case 'ok':
@@ -224,7 +235,7 @@ export function moodOf(kind: ScanOutcome['kind']): BuddyView['mood'] {
 
 function mood(state: ScanState): BuddyView['mood'] {
   const l = state.loop;
-  return l.s === 'verdict' ? moodOf(l.outcome.kind) : 'neutral';
+  return l.s === 'verdict' && !l.outcome.tickets ? moodOf(l.outcome.kind) : 'neutral';
 }
 
 function pose(state: ScanState): ScanBuddyView['pose'] {

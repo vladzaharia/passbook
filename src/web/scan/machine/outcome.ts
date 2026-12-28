@@ -4,6 +4,15 @@ import type { Counts, ScanOutcome } from './types.ts';
 
 export const EMPTY_COUNTS: Counts = { today: 0, event: null, asOf: 0, configRev: 0 };
 
+/** Receipt navigation belongs only to the live arrival, never a saved or inspected result. */
+export function withoutReceipt(outcome: ScanOutcome): ScanOutcome {
+  if (!outcome.receiptOffer && outcome.receiptLocator === undefined) return outcome;
+  const copy = { ...outcome };
+  delete copy.receiptOffer;
+  delete copy.receiptLocator;
+  return copy;
+}
+
 export function localOutcome(
   kind: 'system' | 'refused' | 'queued' | 'heads_up',
   reason: NonNullable<ScanOutcome['reason']>,

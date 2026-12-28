@@ -17,6 +17,7 @@ export const accessBeat = (beat: AccessBeat): BuddyBeat => beat as unknown as Bu
 export const COUNT_BEAT = 'count' as unknown as BuddyBeat;
 
 export type AccessEvent =
+  | { type: 'ticket.confirm'; ticketProof: string }
   /** The dock's Tap in, Tap out: an explicit direction on a held scan, past the turnaround guard. */
   | { type: 'turn'; direction: 'in' | 'out' }
   /** The hub's `resolved` for a scan this device was refused: a desk let the person in. */
@@ -27,7 +28,13 @@ export type AccessEvent =
       by: { staff: string | null; device: string | null };
     };
 
-export type MachineEvent = ScanEvent | AccessEvent | AssignEvent | BundleEvent | IdentifyEvent;
+export type MachineEvent =
+  | { type: 'offer.open'; scanId: string }
+  | ScanEvent
+  | AccessEvent
+  | AssignEvent
+  | BundleEvent
+  | IdentifyEvent;
 
 export type DirectionDraft = Draft & { direction?: 'in' | 'out' };
 
@@ -35,4 +42,4 @@ export type DirectionDraft = Draft & { direction?: 'in' | 'out' };
 export type ResolvedOutcome = ScanOutcome & { resolvedBy?: string };
 
 export const isAccessEvent = (event: ScanEvent | AccessEvent): event is AccessEvent =>
-  event.type === 'turn' || event.type === 'resolved';
+  event.type === 'ticket.confirm' || event.type === 'turn' || event.type === 'resolved';

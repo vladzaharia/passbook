@@ -29,6 +29,8 @@ export function toFail(error: unknown, principal: 'scanner' | 'admin' = 'scanner
         return { error: 'forbidden', code: error.code };
       return { error: 'forbidden' };
     case 409:
+      if (error.code === 'SCAN_PASS_CHANGED' || error.code === 'PROFILE_REVIEW_REQUIRED')
+        return { error: 'server', code: error.code };
       // The signed-in staff member changed; the PIN prompt follows. Other 409s are retried upstream.
       return error.code === 'SCAN_STAFF_CHANGED'
         ? { error: 'staff_required' }

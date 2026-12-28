@@ -10,7 +10,7 @@ import { accessBeat, type MachineEvent } from './access-events.ts';
 import { createRunner } from './commands.ts';
 import { nextDeadline } from './deadlines.ts';
 import { createDraftSync } from './draft-sync.ts';
-import { manualCheckIn } from './manual-check-in.ts';
+import { type CheckInProof, manualCheckIn } from './manual-check-in.ts';
 import type { ScanDeps } from './ports.ts';
 import { type ScanView, viewOf } from './present.ts';
 import { reduce } from './reduce.ts';
@@ -27,7 +27,7 @@ export interface ScanStore {
   getSnapshot(): ScanSnapshot;
   subscribe(listener: () => void): () => void;
   dispatch(event: MachineEvent): void;
-  checkIn(card: Card, actionId: string): void;
+  checkIn(card: Card, actionId: string, proof?: CheckInProof): void;
   configure(settings: ScannerSettings, counts: ScanCounts): boolean;
   /** Resends unsure entries now (also runs on a timer, on online and on visible). */
   retryUnsure(): void;
@@ -86,7 +86,7 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
     if (tickTimer !== null) deps.clock.clearTimeout(tickTimer);
     tickTimer = null;
     const now = deps.clock.now();
-    const at = nextDeadline(state, now);
+    const at = nextDeadline(state, now, runner.ownsReviewDeadline());
     if (at !== null && !disposed)
       tickTimer = deps.clock.setTimeout(
         () => {
@@ -144,6 +144,32 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
 
   function dispatch(event: MachineEvent) {
     if (disposed) return;
+    if (deps.visit?.active()) {
+      if (event.type === 'cancel' || event.type === 'dismiss') {
+        deps.visit.cancel();
+        return;
+      }
+      if (
+        (event.type === 'visible' && !event.visible) ||
+        (event.type === 'online' && !event.online) ||
+        (event.type === 'fail' &&
+          ['revoked', 'suspended', 'signed_out', 'staff_required'].includes(event.error))
+      )
+        deps.visit.cancel();
+      else if (
+        ![
+          'online',
+          'visible',
+          'focus',
+          'reader',
+          'camera',
+          'tick',
+          'counts',
+          'offline.status',
+        ].includes(event.type)
+      )
+        return;
+    }
     queue.push(event);
     if (busy) return;
     busy = true;
@@ -152,7 +178,11 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
         const next = queue.shift() as MachineEvent;
         if (next.type === 'visible') visible = next.visible;
         const before = state;
-        const result = reduce(state, next, { now: deps.clock.now(), id: deps.ids.id });
+        const result = reduce(state, next, {
+          now: deps.clock.now(),
+          id: deps.ids.id,
+          privateReview: runner.ownsReviewDeadline(),
+        });
         state = result.state;
         if (before.block !== 'revoked' && state.block === 'revoked') {
           deps.wipe();
@@ -170,6 +200,13 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
     publish();
   }
 
+  const stopWatching = deps.visit?.subscribe(() => {
+    if (state.loop.s !== 'member' || !state.loop.partyReady) return;
+    // A matched review hands the operation back to the party dock. Keep it
+    // mounted for the receipt, then resume ordinary member-card expiry.
+    if (!deps.visit?.active()) state = { ...state, lastActivity: deps.clock.now() };
+    rearm();
+  });
   rearm();
 
   return {
@@ -201,12 +238,17 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
       publish();
       return true;
     },
-    checkIn(card, actionId) {
-      if (disposed || busy) return;
-      const result = manualCheckIn(state, card, actionId, {
-        now: deps.clock.now(),
-        id: deps.ids.id,
-      });
+    checkIn(card, actionId, proof) {
+      if (disposed || busy || deps.visit?.active()) return;
+      if (proof && (deps.pin?.get() || state.scope.direction === 'out' || deps.base().scope))
+        return;
+      const result = manualCheckIn(
+        state,
+        card,
+        actionId,
+        { now: deps.clock.now(), id: deps.ids.id },
+        proof,
+      );
       state = result.state;
       runner.run(result.cmds);
       rearm();
@@ -215,6 +257,8 @@ export function createScanStore(deps: ScanDeps, initial: ScanState): ScanStore {
     retryUnsure: retry,
     dispose() {
       disposed = true;
+      stopWatching?.();
+      deps.visit?.cancel();
       for (const t of [beatTimer, tickTimer, retryTimer, pollTimer])
         if (t !== null) deps.clock.clearTimeout(t);
       drafts.dispose();

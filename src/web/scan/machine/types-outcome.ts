@@ -42,5 +42,6 @@ export interface BuddyView {
 
 export interface ScanMachineDeps {
   now: number;
+  privateReview?: boolean;
   id: () => string;
 }

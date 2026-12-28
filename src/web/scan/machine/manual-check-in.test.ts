@@ -70,6 +70,35 @@ describe('manual lookup confirmation', () => {
     store.dispose();
   });
 
+  it('binds the continuation to the reviewed pass and operation, keeping retries in memory', async () => {
+    const { store, api, unsure } = boot();
+    const proof = {
+      preflight: {
+        input: { method: 'manual' as const, passId: card.passId },
+        actionId: 'admit',
+        idempotencyKey: '01999999-1111-7000-8000-111111111111',
+      },
+      continuation: 'private-continuation',
+    };
+    store.checkIn({ ...card, passId: 'other' }, 'admit', proof);
+    store.checkIn(card, 'admit', {
+      ...proof,
+      preflight: { ...proof.preflight, actionId: 'wrong' },
+    });
+    expect(api.act).not.toHaveBeenCalled();
+    api.act.mockRejectedValueOnce(new ApiError({ status: 0, code: 'network' }));
+    store.checkIn(card, 'admit', proof);
+    await flush();
+    const req = api.act.mock.calls[0]?.[0];
+    expect(req).toMatchObject({ ...proof.preflight, continuation: proof.continuation });
+    expect(JSON.stringify(store.getSnapshot())).not.toContain(proof.continuation);
+    expect(await unsure.all()).toEqual([]);
+    store.dispatch({ type: 'online', online: true });
+    await flush();
+    expect(api.act.mock.calls[1]?.[0]).toEqual(req);
+    store.dispose();
+  });
+
   it('does not change the scanner’s armed action', () => {
     const armed = { actionId: 'other', amount: 5, sticky: true };
     const { store } = boot({ ...states.ready(), armed });

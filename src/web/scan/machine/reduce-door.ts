@@ -101,6 +101,17 @@ export function override(s: MachineState, ev: Of<'override'>, env: Env): Out {
   return resend(s, l, draft, env);
 }
 
+export function confirmTicket(s: MachineState, ticketProof: string, env: Env): Out {
+  const l = s.loop;
+  if (l.s !== 'verdict' || !l.input.tag || !s.online || s.block || s.overlay || s.assign)
+    return same(s);
+  const ticket = l.outcome.tickets?.find((t) => t.ticketProof === ticketProof);
+  if (!ticket || l.outcome.reason !== 'ambiguous' || l.outcome.kind !== 'refused') return same(s);
+  const input = { ...l.input, ticketProof };
+  const draft: Draft = { actionId: ticket.actionId, amount: null, confirmed: true };
+  return resend(s, { ...l, input, card: null }, draft, env);
+}
+
 /** "Check in all N": the scanned pass again with `group: 'bundle'`, under a new key. */
 export function groupAll(s: MachineState, env: Env): Out {
   const l = s.loop;

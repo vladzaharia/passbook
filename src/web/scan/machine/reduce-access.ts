@@ -6,6 +6,7 @@ import { announceOf } from './access-view.ts';
 import { settleShown } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
+import { withoutReceipt } from './outcome.ts';
 import type { Cmd } from './types.ts';
 
 type Of<T extends AccessEvent['type']> = Extract<AccessEvent, { type: T }>;
@@ -52,7 +53,10 @@ export function turn(s: MachineState, ev: Of<'turn'>, env: Env): Out {
 export function resolved(s: MachineState, ev: Of<'resolved'>, env: Env): Out {
   const { now } = env;
   const by = ev.by.staff ?? undefined;
-  const turned: ResolvedOutcome = { ...ev.outcome, ...(by ? { resolvedBy: by } : {}) };
+  const turned: ResolvedOutcome = {
+    ...withoutReceipt(ev.outcome),
+    ...(by ? { resolvedBy: by } : {}),
+  };
   const recent = s.recent.map((r) =>
     r.scanId === ev.of
       ? { ...r, undoable: false, outcome: { ...turned, display: r.outcome.display } }
