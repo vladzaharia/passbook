@@ -32,6 +32,27 @@ async function installReader(page: Page) {
   });
 }
 
+async function expectPhoneControls(screen: Page) {
+  const bar = screen.getByTestId('scan-input-bar');
+  for (const control of [
+    bar.getByTestId('bar-camera'),
+    bar.getByTestId('bar-type'),
+    bar.getByTestId('scan-inside-open'),
+    bar.getByTestId('scan-call-manager'),
+    bar.getByRole('radio', { name: 'Check in' }),
+    bar.getByRole('radio', { name: 'Look up' }),
+  ]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  await expect
+    .poll(async () => {
+      const sheet = await screen.getByTestId('scan-sheet').boundingBox();
+      const dock = await bar.boundingBox();
+      return sheet && dock ? Math.abs(sheet.y + sheet.height - dock.y) : Number.POSITIVE_INFINITY;
+    })
+    .toBeLessThanOrEqual(1);
+}
+
 test('Test desk reviews a simulated user-bound Basic tag and admits the whole party', async ({
   browser,
   page,
@@ -138,6 +159,8 @@ test('Test desk reviews a simulated user-bound Basic tag and admits the whole pa
       TEST,
     );
     const screen = await context.newPage();
+    const pageErrors: string[] = [];
+    screen.on('pageerror', (error) => pageErrors.push(error.name));
     await installReader(screen);
     await pairScanner(screen, device.pairing.code);
     await signInAs(screen, { name: staff.name, pin });
@@ -169,6 +192,9 @@ test('Test desk reviews a simulated user-bound Basic tag and admits the whole pa
     });
     const review = screen.getByRole('button', { name: /Review party.*Check Basic tag/ });
     await expect(review).toBeVisible();
+    await expectPhoneControls(screen);
+    await screen.setViewportSize({ width: 320, height: 640 });
+    await expectPhoneControls(screen);
     await review.click();
     const admit = screen.getByRole('button', { name: 'Admit 3 1 included · 1 ticket' });
     await expect(admit).toBeVisible();
@@ -177,6 +203,7 @@ test('Test desk reviews a simulated user-bound Basic tag and admits the whole pa
     await expect(admit).toBeVisible();
     await screen.setViewportSize({ width: 390, height: 844 });
     await expect(screen.getByTestId('scan-sheet')).toBeVisible();
+    await expectPhoneControls(screen);
     await expect(admit).toBeVisible();
     expect((await admin.send('GET', path, undefined, TEST)).arrived).toBe(0);
     const submitted = screen.waitForResponse((r) => r.url().endsWith('/api/v1/scan/parties'));
@@ -195,11 +222,13 @@ test('Test desk reviews a simulated user-bound Basic tag and admits the whole pa
     });
     await expect(screen.getByText('Admitted 3', { exact: true })).toBeVisible();
     await expect(screen.getByTestId('scan-count')).toHaveText('3/3');
+    await expectPhoneControls(screen);
     expect((await admin.send('GET', path, undefined, TEST)).arrived).toBe(3);
     const remaining = await admin.send<GuestAllowancePage>('GET', allowances, undefined, TEST);
     expect(
       remaining.items.find((item) => item.passId === member.passId)?.allowance?.remaining,
     ).toBe(0);
+    expect(pageErrors).toEqual([]);
   } finally {
     await context.close();
     await guestContext.close();

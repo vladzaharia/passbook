@@ -21,7 +21,8 @@
     --w-frame: 12px;
   }
 }
-/* The bar is the input shell: one 48 px control row, its padding and the real bottom inset. The sheet sits on it. */
+/* The sheet follows the actual control rows when the scanner, manager and mode cannot fit across. */
 .scan-shell {
+  --dock-h: calc(var(--bar-content-h, 48px) + 2 * var(--bar-pad));
   --bar-h: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
 }
