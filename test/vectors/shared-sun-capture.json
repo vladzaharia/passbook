@@ -1,0 +1,172 @@
+{
+  "valid": [
+    {
+      "version": 2,
+      "op": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "intent": {
+        "idempotencyKey": "01900000-0000-7000-8000-000000000002",
+        "actionId": "check_in",
+        "expiresAt": 1800000000000,
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "op": "sharedSunCancel",
+      "id": "01900000-0000-7000-8000-000000000001"
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCancelled",
+      "id": "01900000-0000-7000-8000-000000000001"
+    }
+  ],
+  "invalid": [
+    {
+      "version": 1,
+      "op": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "intent": {
+        "idempotencyKey": "01900000-0000-7000-8000-000000000002",
+        "actionId": "check_in",
+        "expiresAt": 1800000000000,
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "op": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "intent": {
+        "idempotencyKey": "01900000-0000-7000-8000-000000000002",
+        "actionId": "check_in",
+        "expiresAt": 1800000000000,
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "uid": "04AABBCCDDEEFF"
+      }
+    },
+    {
+      "version": 2,
+      "op": "sharedSunCapture",
+      "id": "stale",
+      "intent": {
+        "idempotencyKey": "01900000-0000-7000-8000-000000000002",
+        "actionId": "check_in",
+        "expiresAt": 1800000000000,
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "op": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "intent": {
+        "idempotencyKey": "01900000-0000-7000-8000-000000000002",
+        "actionId": "check_in",
+        "expiresAt": 1800000000000,
+        "signature": "short"
+      }
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "uid": "04AABBCCDDEEFF"
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "url": "https://invalid.test"
+      }
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 0,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "short"
+      }
+    },
+    {
+      "version": 2,
+      "event": "sharedSunCapture",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "version": 2,
+      "event": "scan",
+      "id": "01900000-0000-7000-8000-000000000001",
+      "sealed": {
+        "version": 1,
+        "readerId": "managed-reader",
+        "readerGeneration": 2,
+        "ephemeral": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "iv": "AAAAAAAAAAAAAAAA",
+        "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    }
+  ]
+}

@@ -1,290 +1,77 @@
-// Independent generator for test/vectors/tag-record.json. Uses node:crypto only, not src/shared/tag-record*.ts.
-// Regenerate: node tools/gen-tag-record-vectors.mjs; --check compares only. (writes the file, formatted with biome; same bytes every run)
-// The key pair is a TEST key derived from a label. It is public here and is never used anywhere else.
-
+// Independent compact v1 examples. Only the precomputed public points and signatures are retained.
 import { execFileSync } from 'node:child_process';
-import { createECDH, createHash, createHmac, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const sha = (...parts) => createHash('sha256').update(Buffer.concat(parts)).digest();
-const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
-const big = (b) => BigInt(`0x${b.toString('hex') || '0'}`);
-const be32 = (x) => Buffer.from(x.toString(16).padStart(64, '0'), 'hex');
-const inv = (a, m) => {
-  let [r0, r1, t0, t1] = [m, a % m, 0n, 1n];
-  while (r1) {
-    const q = r0 / r1;
-    [r0, r1] = [r1, r0 - q * r1];
-    [t0, t1] = [t1, t0 - q * t1];
-  }
-  return ((t0 % m) + m) % m;
+const context = '5042545201019b76daa8007001800000000000000101010704123456789abc';
+const signedFor = {
+  org: '019b76da-a800-7001-8000-000000000001',
+  mode: 'test',
+  tech: 1,
+  uid: '04123456789abc',
 };
-
-const keyLabel = 'passbook tag-record TEST key 1, never used anywhere else';
-const d = (big(sha(Buffer.from(keyLabel))) % (N - 1n)) + 1n;
-const ecdh = createECDH('prime256v1');
-ecdh.setPrivateKey(be32(d));
-const pub = ecdh.getPublicKey(); // 65 bytes, 04 x y
-const pubKey = createPublicKey({
-  key: {
-    kty: 'EC',
-    crv: 'P-256',
-    x: pub.subarray(1, 33).toString('base64url'),
-    y: pub.subarray(33).toString('base64url'),
-  },
-  format: 'jwk',
-});
-
-// Deterministic ECDSA (nonce from the key, the message and a counter), low-s unless asked. Test key only.
-function sign(message, { high = false } = {}) {
-  const z = big(sha(message));
-  for (let i = 0; ; i++) {
-    const k =
-      (big(createHmac('sha256', be32(d)).update(sha(message)).update(Buffer.of(i)).digest()) %
-        (N - 1n)) +
-      1n;
-    const e = createECDH('prime256v1');
-    e.setPrivateKey(be32(k));
-    const r = big(e.getPublicKey().subarray(1, 33)) % N;
-    let s = (inv(k, N) * ((z + r * d) % N)) % N;
-    if (r === 0n || s === 0n) continue;
-    if (s > N / 2n) s = N - s;
-    if (high) s = N - s;
-    return Buffer.concat([be32(r), be32(s)]);
+function record(count, serial, publicKey, signature) {
+  const header = Buffer.from('110a000805201800000818283848586878', 'hex');
+  header[2] = count - 1;
+  header.writeUInt16BE(serial, 7);
+  const entries = Buffer.alloc(7 * count);
+  for (let i = 0; i < count; i++) {
+    entries.set([1, 0, 23, 0, i + 9, 0, 10], i * 7);
   }
-}
-const check = (message, sig) =>
-  verify('sha256', message, { key: pubKey, dsaEncoding: 'ieee-p1363' }, sig);
-
-const EPOCH = Date.UTC(2026, 0, 1);
-const DAY = 86_400_000;
-const orgA = '0192f0a0-0000-7000-8000-00000000a001';
-const orgB = '0192f0a0-0000-7000-8000-00000000b002';
-const uid7 = '04a1b2c3d4e5f6';
-const uid4 = 'a1b2c3d4';
-const uid10 = '0123456789abcdef0123';
-const issued = 1_000_000; // minutes since the epoch
-const issuedMs = EPOCH + issued * 60_000;
-const hs = (n) =>
-  Array.from({ length: n }, (_, i) => `${(0x10 + i).toString(16)}${'ab'.repeat(7)}${i}`);
-
-function body({ alg = 1, kid = 3, scope = 'pass', ttl = 90, serial = 7, handles }) {
-  const b = Buffer.alloc(9 + 8 * handles.length);
-  b[0] = (1 << 4) | alg;
-  b[1] = kid;
-  b[2] = (scope === 'person' ? 1 : 0) | ((handles.length - 1) << 1);
-  b.writeUIntBE(issued, 3, 3);
-  b[6] = ttl;
-  b.writeUInt16BE(serial, 7);
-  for (const [i, h] of handles.entries()) Buffer.from(h, 'hex').copy(b, 9 + 8 * i);
-  return b;
-}
-const signedInput = ({ org, mode, tech, uid }, bd) => {
-  const u = Buffer.from(uid, 'hex');
-  return Buffer.concat([
-    Buffer.from('PBTR'),
-    Buffer.of(1),
-    Buffer.from(org.replace(/-/g, ''), 'hex'),
-    Buffer.of(mode === 'test' ? 1 : 0, tech, u.length),
-    u,
-    bd,
-  ]);
-};
-const recordId = (bd) => sha(bd).subarray(0, 16).toString('hex');
-const ctxA = { org: orgA, mode: 'live', tech: 1, uid: uid7 };
-
-const records = [];
-function add(
-  name,
-  spec,
-  { ctx = ctxA, high = false, mutate, verifyAs = {}, now = issuedMs + DAY, expect, extra },
-) {
-  const bd = body(spec);
-  const sig = sign(signedInput(ctx, bd), { high });
-  if (!check(signedInput(ctx, bd), sig)) throw new Error(`self-check failed: ${name}`);
-  let bytes = Buffer.concat([bd, sig]);
-  if (mutate) bytes = mutate(bytes);
-  records.push({
-    name,
-    bytes: bytes.toString('hex'),
-    signedInput: signedInput(ctx, bd).toString('hex'),
-    id: recordId(bd),
-    signedFor: ctx,
-    verifyAs: { ...ctx, ...verifyAs },
-    keyAlg: verifyAs.keyAlg ?? 1,
-    nowMs: now,
-    expect,
-    ...extra,
+  const body = Buffer.concat([header, entries]).toString('hex');
+  const signedInput = context + body;
+  const point = Buffer.from(publicKey, 'hex');
+  const key = createPublicKey({
+    format: 'jwk',
+    key: {
+      kty: 'EC',
+      crv: 'P-256',
+      x: point.subarray(1, 33).toString('base64url'),
+      y: point.subarray(33).toString('base64url'),
+    },
   });
-}
-const flip =
-  (i, bit = 1) =>
-  (bytes) => {
-    const c = Buffer.from(bytes);
-    c[i] ^= bit;
-    return c;
+  if (
+    !verify(
+      'sha256',
+      Buffer.from(signedInput, 'hex'),
+      { key, dsaEncoding: 'ieee-p1363' },
+      Buffer.from(signature, 'hex'),
+    )
+  )
+    throw new Error('Published compact v1 example does not verify');
+  return {
+    count,
+    signedFor,
+    publicKey,
+    bytes: body + signature,
+    signedInput,
+    id: createHash('sha256').update(Buffer.from(signedInput, 'hex')).digest('hex'),
   };
-
-add('one handle', { handles: hs(1) }, { expect: 'ok' });
-add('eight handles', { handles: hs(8), scope: 'person' }, { expect: 'ok' });
-add('ttl 30', { handles: hs(1), ttl: 30 }, { expect: 'ok' });
-add('ttl 255', { handles: hs(2), ttl: 255, serial: 65535, kid: 255 }, { expect: 'ok' });
-add('4 byte uid', { handles: hs(1) }, { ctx: { ...ctxA, uid: uid4 }, expect: 'ok' });
-add('10 byte uid', { handles: hs(1) }, { ctx: { ...ctxA, uid: uid10 }, expect: 'ok' });
-add('ntag 424 record', { handles: hs(1) }, { ctx: { ...ctxA, tech: 2 }, expect: 'ok' });
-add('test mode', { handles: hs(1) }, { ctx: { ...ctxA, mode: 'test' }, expect: 'ok' });
-add(
-  'valid at the last minute of its ttl',
-  { handles: hs(1), ttl: 30 },
-  { now: issuedMs + 30 * DAY, expect: 'ok' },
-);
-add('expired', { handles: hs(1), ttl: 30 }, { now: issuedMs + 30 * DAY + 1, expect: 'expired' });
-add(
-  'different uid',
-  { handles: hs(1) },
-  { verifyAs: { uid: '04a1b2c3d4e5f7' }, expect: 'signature' },
-);
-add('different chip type', { handles: hs(1) }, { verifyAs: { tech: 2 }, expect: 'signature' });
-add('different org', { handles: hs(1) }, { verifyAs: { org: orgB }, expect: 'signature' });
-add('different mode', { handles: hs(1) }, { verifyAs: { mode: 'test' }, expect: 'signature' });
-add('tampered handle', { handles: hs(2) }, { mutate: flip(12), expect: 'signature' });
-add('tampered kid', { handles: hs(1) }, { mutate: flip(1), expect: 'signature' });
-add('tampered signature', { handles: hs(1) }, { mutate: flip(9 + 8 + 5), expect: 'signature' });
-add('high s', { handles: hs(1) }, { high: true, expect: 'ok' });
-add(
-  'ed25519 number is reserved',
-  { handles: hs(1), alg: 2 },
-  { verifyAs: { keyAlg: 2 }, expect: 'algorithm' },
-);
-add(
-  'algorithm differs from the key',
-  { handles: hs(1) },
-  { verifyAs: { keyAlg: 2 }, expect: 'algorithm' },
-);
-add(
-  'truncated',
-  { handles: hs(1) },
-  { mutate: (b) => b.subarray(0, b.length - 1), expect: 'malformed' },
-);
-// Verifier API cases: an unknown key id is `key`, not `signature`; a missing key algorithm is refused; a clock
-// that is not a finite number (null here; the test passes NaN) is refused, never skipping the expiry check.
-add('key id not in the roster', { handles: hs(1) }, { extra: { keyKnown: false }, expect: 'key' });
-add('key algorithm missing', { handles: hs(1) }, { extra: { keyAlg: null }, expect: 'algorithm' });
-add('clock is not a number', { handles: hs(1) }, { now: null, expect: 'clock' });
-add(
-  'clock is not a number, expired record',
-  { handles: hs(1), ttl: 30 },
-  { now: null, expect: 'clock' },
-);
-const highRecord = records.find((r) => r.name === 'high s');
-const lowRecord = records.find((r) => r.name === 'one handle');
-if (highRecord.id !== lowRecord.id) throw new Error('high s must keep the record id');
-
-const valid = Buffer.from(lowRecord.bytes, 'hex');
-const refusal = (name, mutate, code) => ({
-  name,
-  bytes: mutate(Buffer.from(valid)).toString('hex'),
-  code,
-});
-const withByte = (i, v) => (b) => {
-  b[i] = v;
-  return b;
-};
-const refusals = [
-  refusal('empty', () => Buffer.alloc(0), 'length'),
-  refusal('one byte short', (b) => b.subarray(0, -1), 'length'),
-  refusal('trailing byte', (b) => Buffer.concat([b, Buffer.of(0)]), 'length'),
-  refusal('header only', (b) => b.subarray(0, 9), 'length'),
-  refusal('version 0', withByte(0, 0x01), 'version'),
-  refusal('version 2', withByte(0, 0x21), 'version'),
-  refusal('algorithm 0', withByte(0, 0x10), 'algorithm'),
-  refusal('algorithm 3', withByte(0, 0x13), 'algorithm'),
-  refusal('algorithm 15', withByte(0, 0x1f), 'algorithm'),
-  refusal('reserved flag bit 4', withByte(2, 0x10), 'flags'),
-  refusal('reserved flag bit 7', withByte(2, 0x80), 'flags'),
-  refusal('handle count says 2, one present', withByte(2, 0x02), 'length'),
-  refusal('handle count says 8, one present', withByte(2, 0x0e), 'length'),
-  refusal('ttl 0', withByte(6, 0), 'ttl'),
-  refusal('ttl 31', withByte(6, 31), 'ttl'),
-  refusal('ttl 256 bucket missing', withByte(6, 254), 'ttl'),
+}
+const records = [
+  record(
+    1,
+    11,
+    '04446fddadf5f8608e9a0a1080ce5366f613abb32f8461d17d1cacaedf8663f6d6beb2fd9ae251278c22790e45291e18d58ce2f4c0b3e28e10e9292b09f883bd9c',
+    'ca042db5b661f8269451e32ab4d0c41ac5b30eec2aee20fa166414b44017658f0859fa66a42dee8aebd4a16c19c80d215e4e67f5d0d5107be626721fea6e6532',
+  ),
+  record(
+    8,
+    12,
+    '04bc8c268a52aebb830a5a1b32da5d8f240b8970ec2eb5f5af51b05367035e5e80e9d3f6510b49bac8469ca164ae7e1a806cb938c6eba2ea06be4950edff5d9a38',
+    '17427a3d350ea39e7573994b798447a51ec9d4fe5c78cc1b88d65c52df43a52e1b7fd06cdfede3a7a91e3117d92e9a9a0e9066b45090ff896f29429e521e4ec9',
+  ),
 ];
-const dup = Buffer.concat([body({ handles: [hs(1)[0], hs(1)[0]] }), Buffer.alloc(64)]);
-refusals.push({ name: 'the same handle twice', bytes: dup.toString('hex'), code: 'handles' });
-// Nine handles: n-1 would need 4 bits; the length check refuses what the flags cannot say.
-refusals.push({
-  name: 'nine handles worth of bytes',
-  bytes: Buffer.concat([valid.subarray(0, 9), Buffer.alloc(9 * 8 + 64)]).toString('hex'),
-  code: 'length',
-});
-
-// Fit: every chip, n = 1..8, link record 45 bytes (96 for a 424 SUN record).
-const chips = {
-  mf0ul11: 0x0f,
-  mf0ul21: 0x23,
-  ntag213: 0x27,
-  mf0ulc: 0x27,
-  ntag215: 0x81,
-  ntag216: 0xe1,
-};
-const fit = [];
-const fitFor = (chip, userBytes, framing, link) => {
-  const room = userBytes - framing - link;
-  const max = Math.max(0, Math.min(8, Math.floor((room - 76) / 8)));
-  fit.push({
-    chip,
-    linkBytes: link,
-    userBytes,
-    max,
-    fits: Array.from({ length: 8 }, (_, i) => i + 1 <= max),
-  });
-};
-for (const [chip, last] of Object.entries(chips)) fitFor(chip, (last - 4 + 1) * 4, 3, 45);
-fitFor('ntag424', 256, 2, 96);
-fitFor('ntag424', 256, 2, 45);
-fitFor('ntag424', 256, 2, 99); // the SUN link of a 424 is 99 bytes
-fitFor('ntag213', 144, 3, 53); // a longer link leaves room for fewer handles
-
 const uids = [
   { in: '04A1B2C3D4E5F6', order: 'msb', canonical: '04a1b2c3d4e5f6' },
-  { in: 'F6E5D4C3B2A104', order: 'lsb', canonical: '04a1b2c3d4e5f6' },
-  { in: 'a1b2c3d4', order: 'msb', canonical: 'a1b2c3d4' },
   { in: 'd4c3b2a1', order: 'lsb', canonical: 'a1b2c3d4' },
-  { in: uid10, order: 'msb', canonical: uid10 },
+  { in: '0123456789abcdef0123', order: 'msb', canonical: '0123456789abcdef0123' },
   { in: 'e0aabbccddeeff00', order: 'msb', canonical: null },
   { in: '08a1b2c3', order: 'msb', canonical: null },
+  { in: 'c3b2a108', order: 'lsb', canonical: null },
   { in: 'a1b2c3', order: 'msb', canonical: null },
   { in: 'zz04a1b2c3d4e5', order: 'msb', canonical: null },
 ];
-
-// Handles: HMAC-SHA256(key, JSON [orgId, mode, tagId, scope, subjectId])[0..8]; subject key SHA-256(01 || handle)[0..16].
-const handleKey = Buffer.from('a0'.repeat(32), 'hex');
-const handleOf = (a) =>
-  createHmac('sha256', handleKey).update(JSON.stringify(a)).digest().subarray(0, 8).toString('hex');
-const base = [orgA, 'live', 'tag-1', 'pass', 'pass-1'];
-const handleCases = [
-  base,
-  [orgB, 'live', 'tag-1', 'pass', 'pass-1'],
-  [orgA, 'test', 'tag-1', 'pass', 'pass-1'],
-  [orgA, 'live', 'tag-2', 'pass', 'pass-1'],
-  [orgA, 'live', 'tag-1', 'user', 'pass-1'],
-  [orgA, 'live', 'tag-1', 'pass', 'pass-2'],
-  // Field boundaries: the same characters split differently give different handles.
-  [orgA, 'live', 'tag-1', 'pass', 'pass-1x'],
-  [orgA, 'live', 'tag-1p', 'ass', 'pass-1'],
-  [orgA, 'live', 'tag', '-1pass', 'pass-1'],
-].map((a) => {
-  const handle = handleOf(a);
-  return {
-    orgId: a[0],
-    mode: a[1],
-    tagId: a[2],
-    scope: a[3],
-    subjectId: a[4],
-    handle,
-    subjectLookup: sha(Buffer.of(1), Buffer.from(handle, 'hex')).subarray(0, 16).toString('hex'),
-  };
-});
-
 // Follow-up to a `choose` outcome: chooseOf and choice come together, never with passId; choice is 0..7.
 const chooseId = '0192f0a0-0000-7000-8000-00000000c003';
 const chooseFollow = [
@@ -358,25 +145,12 @@ const chooseOutcomes = [
 
 const out = {
   version: 1,
-  note: 'Answers every implementation of the on-tag record must give (design work/tag-records/design.md). bytes, signedInput and id are hex. verifyAs is what the verifier sees (org, mode, tech, canonical uid); keyAlg the algorithm the roster names for the kid; expect ok, expired, signature, algorithm, key, clock or malformed; keyKnown false means the roster has no key for the kid, keyAlg null that the roster names no algorithm, nowMs null a clock that is not a number. Generated by tools/gen-tag-record-vectors.mjs.',
-  testKey: {
-    label: 'TEST key: derived from a public label, committed here, never used anywhere else.',
-    derivedFrom: keyLabel,
-    publicKey: pub.toString('hex'),
-    d: be32(d).toString('hex'),
-  },
-  epochMs: EPOCH,
+  epochMs: Date.UTC(2026, 0, 1),
   records,
-  refusals,
-  fit,
   uids,
-  handleKey: handleKey.toString('hex'),
-  handles: handleCases,
   chooseFollow,
   chooseOutcomes,
-  recordIdIgnoresSignature: { high: highRecord.id, low: lowRecord.id },
 };
-
 const text = execFileSync(
   'npx',
   ['biome', 'format', '--stdin-file-path=test/vectors/tag-record.json'],

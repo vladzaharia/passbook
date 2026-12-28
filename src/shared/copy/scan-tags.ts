@@ -4,6 +4,7 @@ export const SCAN_TAG_COPY = {
   /** Offline scanners never read tags (online only in v1). */
   needsConnection: 'Tag needs a connection',
   needsConnectionSub: 'Scan the pass QR instead.',
+  offlinePaused: 'Offline tags paused.',
   chip: { assigning: 'Assigning tag', request: 'Open tag request', requestFor: 'Tag for {name}' },
   step: { tag: 'Tag', pass: 'Pass' },
   tag: {
