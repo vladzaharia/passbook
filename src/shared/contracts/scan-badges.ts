@@ -11,7 +11,12 @@ import {
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
 import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
-import { actOriginNamesPass, ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
+import {
+  actOriginNamesPass,
+  ScanOverrideApprovalSchema,
+  TimeZoneSchema,
+  UuidV7Schema,
+} from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -55,6 +60,12 @@ export const OverrideSummarySchema = z.strictObject({
   /** First name and last initial. */
   holder: z.string().nullable(),
   device: z.string(),
+  profileActionId: z
+    .string()
+    .min(1)
+    .max(32)
+    .refine((value) => value !== 'auto')
+    .optional(),
 });
 /**
  * `POST /scan/approvals/override`: the act or the undo to approve. The `approval` arm is omitted,
@@ -65,6 +76,10 @@ export const OverrideStartSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('act'),
     request: ScanActRequestBaseSchema.omit({ approval: true }).refine(actOriginNamesPass),
+  }),
+  z.strictObject({
+    kind: z.literal('profile'),
+    request: z.strictObject({ attemptId: IdSchema, idempotencyKey: UuidV7Schema }),
   }),
   z.strictObject({
     kind: z.literal('undo'),

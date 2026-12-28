@@ -29,7 +29,10 @@ export const BadgeReadSchema = z.union([
 export type BadgeRead = z.infer<typeof BadgeReadSchema>;
 
 /** A read that never says what it is: no `kind`, `factor`, `level` or "PIN ok". */
-export const BadgeSignInSchema = z.strictObject({ read: BadgeReadSchema });
+export const BadgeSignInSchema = z.strictObject({
+  read: BadgeReadSchema,
+  requirePersonalPin: z.boolean().optional(),
+});
 export const BadgePinSchema = z.strictObject({ challenge: IdSchema, pin: ScanPinSchema });
 /** 401 `BADGE_PIN_REQUIRED`. No name: the pad says only "Enter your PIN" (review L4). */
 export const BadgePinRequiredSchema = z.strictObject({

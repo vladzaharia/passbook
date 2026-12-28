@@ -80,6 +80,8 @@ export {
 export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   display: SessionDisplaySettingsSchema.optional(),
   customer: SessionCustomerSettingsSchema.optional(),
+  /** Explicit Test location for the same pass's authorized comparisons. Does not change access. */
+  profileHistoryZoneId: IdSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
 });
@@ -311,7 +313,9 @@ export const JoinAdminScanningSessionSchema = z.strictObject({
   deviceKey: z.uuid(),
 });
 export const ScanWorkspaceSchema = z.object({
-  session: ScanningSessionSchema,
+  session: ScanningSessionSchema.extend({
+    settings: ScanningSessionSettingsReadSchema.omit({ profileHistoryZoneId: true }),
+  }),
   device: ScanningDeviceSchema.extend({
     overrides: ScanDeviceOverridesSchema.omit({ follows: true }),
   }),

@@ -302,6 +302,27 @@ describe('KioskViewSchema', () => {
       expect(KioskViewSchema.safeParse({ screen: 'see_desk', ...extra }).success).toBe(false);
     }
   });
+  it('limits a receipt offer to a clean arrival', () => {
+    const arrival = {
+      screen: 'welcome',
+      card: { band: 'in' },
+      receiptOffer: true,
+      receiptLocator: 'a'.repeat(32),
+    };
+    expect(KioskViewSchema.safeParse(arrival).success).toBe(true);
+    for (const extra of [
+      { screen: 'goodbye' },
+      { screen: 'see_desk' },
+      { receiptOffer: false },
+      { receiptOffer: undefined },
+      { receiptLocator: undefined },
+      { receiptLocator: 'invalid' },
+      { card: { band: 'out' } },
+      { maskedEmail: 'a***@example.test' },
+      { handoff: { id: 'x', url: 'https://example.test/claim', expiresAt: 1 } },
+    ])
+      expect(KioskViewSchema.safeParse({ ...arrival, ...extra }).success).toBe(false);
+  });
   it('shows at most 4 rows and no sub', () => {
     const row = { handle: 'h', firstName: 'Dana', serialTail: '42' };
     expect(KioskViewSchema.safeParse({ screen: 'choose', rows: Array(5).fill(row) }).success).toBe(
@@ -450,6 +471,8 @@ describe('kiosk shape snapshots', () => {
       'hostNotified',
       'maskedEmail',
       'overridable',
+      'receiptLocator',
+      'receiptOffer',
       'reward',
       'room',
       'rows',
@@ -497,6 +520,8 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/kiosk/config',
       'POST /scan/kiosk/heartbeat',
       'POST /scan',
+      'POST /scan/profile-checks',
+      'POST /scan/profile-checks/{id}/customer',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',
@@ -515,6 +540,21 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/device/type',
       'POST /scan/device',
       'POST /scan/kiosk/staff/lookup',
+      'POST /scan/kiosk/staff/profile-presentations/intent',
+      'POST /scan/kiosk/staff/profile-presentations',
+      'POST /scan/kiosk/staff/profile-presentations/status',
+      'POST /scan/kiosk/staff/profile-presentations/cancel',
+      'POST /scan/kiosk/staff/profile-desk/card-only/preview',
+      'POST /scan/kiosk/staff/profile-desk/card-only/save',
+      'POST /scan/kiosk/staff/profile-desk/card-only/view',
+      'POST /scan/kiosk/staff/profile-desk/card-only/outcome',
+      'POST /scan/kiosk/staff/profile-desk/challenge/cancel',
+      'POST /scan/kiosk/staff/profile-desk/cancel',
+      'POST /scan/kiosk/staff/profile-desk/resolve',
+      'POST /scan/kiosk/staff/profile-desk/admit',
+      'POST /scan/kiosk/staff/profile-desk/open',
+      'POST /scan/kiosk/staff/profile-desk/challenge',
+      'POST /scan/kiosk/staff/profile-attempt/action',
       'POST /scan/kiosk/staff/admit',
       'POST /scan/kiosk/staff/pause',
       'POST /scan/kiosk/staff/resume',
