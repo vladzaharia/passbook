@@ -62,7 +62,7 @@ export function TopBar({
         />
       }
       brand={
-        <div className="wl-lk-box dev-brand min-w-0 flex-1">
+        <div className="wl-lk-box min-w-0 flex-1 dev-brand">
           <Wordmark to={PATHS.home} reload hello={false} surface={surface} />
         </div>
       }
