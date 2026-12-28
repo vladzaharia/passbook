@@ -11,6 +11,32 @@ const root = resolve(import.meta.dirname, '..');
 /** Each group is a one-line reason and the test files or globs behind it. */
 export const GROUPS: { reason: string; paths: string[] }[] = [
   {
+    reason:
+      'Test sharing and physical issuance keep account, pass, scanner and issuer authority separate',
+    paths: [
+      'src/worker/modules/people/profile-rollout-journey.test.ts',
+      'src/worker/modules/org-lifecycle/physical-purge.test.ts',
+      'src/worker/modules/passes/credential-erasure.test.ts',
+      'src/worker/modules/scan/party-nfc.test.ts',
+      'src/worker/modules/scan/observations.test.ts',
+      'src/worker/modules/scan/scanning-session-history-zone.test.ts',
+      'src/worker/modules/scan/party-independent-tickets.test.ts',
+      'src/worker/modules/scan/guest-allowances-profile.test.ts',
+      'src/worker/modules/scan/admission-door-change.test.ts',
+      'src/worker/modules/scan/party-final-exit.test.ts',
+      'src/worker/modules/scan/admission-unit-counts.test.ts',
+      'src/worker/modules/carriers/blank-stock.test.ts',
+      'src/worker/modules/scan/credential-roster.test.ts',
+      'src/worker/modules/scan/credential-device.test.ts',
+      'src/worker/modules/nfc/record-job-issue.test.ts',
+      'src/worker/modules/nfc/record-assignments.test.ts',
+      'tools/test-records.test.ts',
+      'tools/lib/record-issuer-binding.test.ts',
+      'test/record-issuer/issuer.test.ts',
+      'test/record-issuer/issuance.test.ts',
+    ],
+  },
+  {
     reason: 'The iOS generated contract-ops list must match the native contracts',
     paths: ['src/shared/contracts/native-contract-ops.test.ts'],
   },
@@ -45,6 +71,8 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
       'src/worker/modules/scan/routes-key-parity.test.ts',
+      'src/worker/modules/scan/guard-no-desk-actions.test.ts',
+      'src/worker/modules/scan/guard-cache-audit.test.ts',
       'src/worker/modules/scan/scanning-session-archive-fence.test.ts',
       'test/polaris-binding/route-table.test.ts',
     ],
@@ -53,12 +81,14 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     reason: 'Authority, key rewrap and export tables list every table and column',
     paths: [
       'src/worker/platform/authority-tables.test.ts',
+      'src/worker/platform/authority-restricted.test.ts',
       'src/worker/platform/authority-part-tables.test.ts',
       'src/worker/platform/authority-schema-lists.test.ts',
       'src/worker/platform/authority-columns.test.ts',
       'src/worker/platform/authority-catalog.test.ts',
       'src/worker/modules/keys/rewrap-tables.test.ts',
       'src/worker/modules/org-lifecycle/repo-export.test.ts',
+      'src/worker/modules/org-lifecycle/repo-plan.test.ts',
     ],
   },
   {
