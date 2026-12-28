@@ -47,6 +47,7 @@ describe('native scanner adapter, bridge v2 tags', () => {
         'lockTask',
         'deviceMode',
         'brightness',
+        'tagReadRecord',
       ],
     });
     expect(s.sent[1]).toEqual({ version: 1, op: 'stop' });
@@ -54,6 +55,67 @@ describe('native scanner adapter, bridge v2 tags', () => {
     expect(s.sent.at(-1)).toEqual({ version: 1, op: 'start' });
     expect(s.client?.tags()).toBe(false);
     expect(s.client?.tagRead('Hold the tag')).toBeNull();
+  });
+
+  const compact = {
+    type: 'type2',
+    source: 'native',
+    ndef: { type: 'U', value: 'https://passbook.mobile/t/abcdefghijklmnopqrstuv' },
+    record: { location: 'type2', state: 'present', bytes: 'A'.repeat(118) },
+  };
+  it('carries the exact observation, identifier and URI from the same negotiated read', () => {
+    const s = setup();
+    s.event({ version: 2, event: 'ready', features: ['tagReadRecord'] });
+    s.event({ ...tagScan(compact), version: 2 });
+    expect(s.read).toHaveBeenCalledWith({
+      method: 'nfc',
+      tag: {
+        uid: '04a2b3c4d5e6f7',
+        uidRandom: false,
+        tech: 'a',
+        ...compact,
+      },
+    });
+    s.event({
+      ...tagScan({
+        type: 'type2',
+        incomplete: true,
+        record: { state: 'truncated', location: 'type2' },
+      }),
+      id: 'bad',
+      version: 2,
+    });
+    expect(s.read).toHaveBeenLastCalledWith({
+      method: 'nfc',
+      tag: expect.objectContaining({
+        incomplete: true,
+        record: { state: 'truncated', location: 'type2' },
+      }),
+    });
+  });
+  it.each([
+    { features: [], extra: {} },
+    { features: ['tagReadRecord'], extra: { uidRandom: true } },
+    { features: ['tagReadRecord'], extra: { record: { ...compact.record, bytes: 'short' } } },
+    { features: ['tagReadRecord'], extra: { record: { location: 'type2', state: 'malformed' } } },
+    {
+      features: ['tagReadRecord', 'tagReadE105'],
+      extra: {
+        type: 'type4',
+        tech: 'isodep',
+        chip: 'NTAG 424 DNA',
+        record: { ...compact.record, location: 'e105' },
+      },
+    },
+  ])('refuses unnegotiated or invalid evidence and settles once %#', ({ features, extra }) => {
+    const s = setup();
+    s.event({ version: 2, event: 'ready', features: ['scanAck', ...features] });
+    s.event({ ...tagScan({ ...compact, ...extra }), version: 2 });
+    expect(s.read).not.toHaveBeenCalled();
+    expect(s.sent.slice(-2)).toEqual([
+      { version: 2, op: 'scanAck', id: 'n-tag' },
+      { version: 2, op: 'result', id: 'n-tag', outcome: 'error' },
+    ]);
   });
 
   it('a v1 app never reads tags: a stray nfc-tag event is refused, not read', () => {
@@ -108,6 +170,16 @@ describe('native scanner adapter, bridge v2 tags', () => {
     });
     expect(s.client?.result('input-1', 'accepted')).toBe(true);
     expect(s.sent.at(-1)).toEqual({ version: 2, op: 'result', id: 'n-tag', outcome: 'accepted' });
+  });
+
+  it('preserves a truncated native read through the bridge', () => {
+    const s = setup();
+    s.event({ version: 2, event: 'ready', capabilities: {} });
+    s.event({ version: 2, ...tagScan({ incomplete: true }) });
+    expect(s.read).toHaveBeenCalledWith({
+      method: 'nfc',
+      tag: expect.objectContaining({ incomplete: true, uid: '04a2b3c4d5e6f7' }),
+    });
   });
 
   it('reports a sheet that ended without a tag', () => {

@@ -1,4 +1,6 @@
 import type { TagRead } from '../../../../shared/contracts/nfc-tag-read.ts';
+import { acceptsCapture, captureFailed } from '../../../../shared/contracts/tag-record-capture.ts';
+import { captureType2 } from '../../../../shared/tag-record-capture.ts';
 
 /** URI identifier codes (NFC Forum URI RTD), as `NdefReader.URI_PREFIX` in the Android app. */
 const URI_PREFIX = [
@@ -79,10 +81,29 @@ export function firstNdefRecord(msg: Uint8Array): NdefResult {
 }
 
 /** Puts the first record on the read, or marks it `incomplete` when the message cannot be read. */
-export function applyNdef(tag: TagRead, msg: Uint8Array): void {
+export function applyNdef(tag: TagRead, msg: Uint8Array, capture = false): void {
   const r = firstNdefRecord(msg);
   if (r.malformed) tag.incomplete = true;
   else if (r.record) tag.ndef = r.record;
+  if (tag.type !== 'type2') return;
+  const record = captureType2(msg);
+  if (!capture) {
+    // Ordinary unnegotiated multi-record tags can start with a foreign record.
+    // A URI-led or binary envelope, though, must never lose evidence silently.
+    const first = msg[0] ?? 0;
+    if (
+      record.state !== 'absent' &&
+      ((first & 7) === 5 || r.record?.type === 'U' || first === 0x91)
+    )
+      tag.incomplete = true;
+    return;
+  }
+  tag.record = record;
+  if (captureFailed(record)) tag.incomplete = true;
+  if (!acceptsCapture(tag)) {
+    tag.record = { location: 'type2', state: 'malformed' };
+    tag.incomplete = true;
+  }
 }
 
 function uriOf(payload: Uint8Array): string | undefined {
@@ -102,7 +123,7 @@ function textOf(payload: Uint8Array): string | undefined {
 
 function decode(bytes: Uint8Array, label: string): string | undefined {
   try {
-    return new TextDecoder(label, { fatal: true }).decode(bytes);
+    return new TextDecoder(label, { fatal: true, ignoreBOM: false }).decode(bytes);
   } catch {
     return undefined;
   }

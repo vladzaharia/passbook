@@ -5,6 +5,7 @@ import { toFail } from '../api/to-fail.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
+import { protectedTapFor } from '../input/protected-tap.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -14,6 +15,7 @@ import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
 import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
+import { visitForSession } from '../profile/visit-controller.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
@@ -32,7 +34,7 @@ import { createKeyRuntime } from './key-runtime.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { nativeControls } from './native-controls.ts';
-import { createNativeRuntime } from './native-runtime.ts';
+import { createNativeRuntime, managedShared } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { watchPage } from './page-lifecycle.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
@@ -82,9 +84,12 @@ export async function createRuntime(
     },
   );
   const { camera } = tapOnly;
+  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
+  const visit = visitForSession(session, api, claims, clock);
   const store = createScanStore(
     {
       api,
+      ...(visit === undefined ? {} : { visit }),
       draft: draftPortOf(session, api),
       tags: tagsPortOf(api),
       toFail,
@@ -117,6 +122,7 @@ export async function createRuntime(
     scanner,
     api,
     stores: localStores,
+    db,
     clock,
     store,
     sealer,
@@ -141,14 +147,13 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
-  // A sign-in, step-up or override sheet takes every read while it is open.
-  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
+  let privateCapture = () => false;
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const rescan = createRescan(() => store.getSnapshot().state.unsure, clock);
   const emit = (read: RawRead) => {
-    if (held || claims.route(read) || idle()) return null;
+    if (held || privateCapture() || claims.route(read) || idle()) return null;
     if (rescan.take(read, bus)) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
@@ -164,7 +169,7 @@ export async function createRuntime(
     session: () => session,
     dispatch: (read) => rescan.stamp(read, bus),
     now: () => clock.now(),
-    held: () => held,
+    held: () => held || privateCapture(),
     claim: (read) => claims.route(read),
     idle: () => Boolean(idle()),
     notice,
@@ -179,6 +184,7 @@ export async function createRuntime(
     readers: readers.native,
   });
   const native = nativeRuntime.native;
+  if (native?.shared) privateCapture = native.shared.pending;
   const stopWedge = createWedgeSource({
     clock,
     fields,
@@ -204,26 +210,38 @@ export async function createRuntime(
     const current = store.getSnapshot().state;
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
+    const changed = managedShared(session) !== managedShared(next);
     session = next;
     const advertised = readers.native.advertise();
     scanner = next.scanner;
-    if (advertised !== readers.native.advertise()) native?.rehello();
-    store.configure(scanner.settings, next.counts);
+    if (changed || advertised !== readers.native.advertise()) native?.rehello();
+    store.configure(
+      next.event?.unitAdmission && scanner.mode === 'test'
+        ? { ...scanner.settings, whenOffline: 'list' }
+        : scanner.settings,
+      next.counts,
+    );
     syncCameraMode();
     tapOnly.turn(() => wakeLock.requestQuiet());
   };
+  const stopVisit = visit?.subscribe(() => {
+    if (visit.active()) native?.customerStatus('ready');
+  });
   const unsubscribe = store.subscribe(() => {
     applyPending();
     const s = store.getSnapshot().state;
     driveCamera(camera, s);
-    nativeRuntime.sync(s);
+    if (visit?.active()) native?.customerStatus('ready');
+    else nativeRuntime.sync(s);
   });
   return {
     store,
+    visit,
     pin,
     clear: wipeAll,
     /** Send what is queued now: the shift sheet's Sync now. */
     syncNow: () => offline?.kick(),
+    units: () => (session.unitAuthority ? offline?.units : undefined),
     /** What is saved on the device and waiting to sync, for the shift sheet. */
     queueRows: (): Promise<QueueView[]> => offline?.queueRows() ?? Promise.resolve([]),
     rollCallQueue: localStores.meta,
@@ -232,8 +250,8 @@ export async function createRuntime(
     fields,
     emit,
     /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
-    checkIn: (card: Parameters<typeof store.checkIn>[0], actionId: string) => {
-      if (!claims.held()) store.checkIn(card, actionId);
+    checkIn: (...args: Parameters<typeof store.checkIn>) => {
+      if (!claims.held() && !privateCapture()) store.checkIn(...args);
     },
     camera,
     tapCamera: tapOnly.tap,
@@ -248,6 +266,7 @@ export async function createRuntime(
     },
     announce: notice,
     claims,
+    protectedTap: protectedTapFor(claims, api),
     hold(on: boolean) {
       held = on;
     },
@@ -256,7 +275,10 @@ export async function createRuntime(
     keying: createKeyRuntime(native, readers.view),
     update(next: ScanSession) {
       const nextKey = sessionKey(next);
-      if (nextKey !== key) claims.reset();
+      if (nextKey !== key) {
+        visit?.invalidate();
+        claims.reset();
+      }
       key = nextKey;
       native?.customerBranding(
         customerBrandingOf(next),
@@ -286,7 +308,9 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
+      visit?.cancel();
       endClaims();
+      stopVisit?.();
       unsubscribe();
       offline?.dispose();
       stopWedge();

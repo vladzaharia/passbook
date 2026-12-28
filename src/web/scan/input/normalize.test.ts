@@ -78,6 +78,7 @@ describe('tag reads', () => {
         ndef: { type: 'T', value: bad },
       });
       expect(n.tag?.ndef).toBeUndefined();
+      expect(n.tag?.incomplete).toBe(true);
       expect(n.sig).toBe('t:04a2b3c4');
       const only = read({ tech: 'unknown', source: 'webnfc', ndef: { type: 'U', value: bad } });
       expect(only.local).toBe('not_found');

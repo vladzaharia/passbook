@@ -1,13 +1,18 @@
 import { z } from 'zod';
-import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
+import { TagReadSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import { TimeZoneSchema } from '../../../shared/contracts/scan-base.ts';
 
-const NativeTag = z.object({
-  uid: TagUidSchema.optional(),
-  uidRandom: z.boolean().optional(),
-  tech: TagTechSchema,
-  ndef: z.object({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }).optional(),
-});
+// Parse the envelope first. The app needs a receipt and a verdict even if
+// signed evidence is malformed, and the UID must never survive on its own.
+export function parseNativeTag(raw: unknown) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const result = TagReadSchema.safeParse({ ...raw, source: 'native' });
+  if (!result.success) return null;
+  const tag = result.data;
+  if (tag.uid) tag.uid = tag.uid.toLowerCase();
+  return tag;
+}
+
 export const Scan = z.discriminatedUnion('source', [
   z.object({
     source: z.literal('barcode'),
@@ -18,7 +23,7 @@ export const Scan = z.discriminatedUnion('source', [
   z.object({
     source: z.literal('nfc-tag'),
     id: z.string().min(1).max(100),
-    tag: NativeTag,
+    tag: z.unknown(),
   }),
   z.object({
     source: z.literal('apple-vas'),

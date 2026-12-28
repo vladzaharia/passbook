@@ -33,7 +33,7 @@ export function uidOf(serialNumber: string | undefined): string | undefined {
   return TagUidSchema.safeParse(hex).success ? hex : undefined;
 }
 
-function ndefOf(records: readonly NdefRecord[] | undefined): TagRead['ndef'] {
+function ndefOf(records: readonly NdefRecord[] | undefined): Pick<TagRead, 'ndef' | 'incomplete'> {
   for (const record of records ?? []) {
     const kind =
       record.recordType === 'url' || record.recordType === 'absolute-url'
@@ -41,15 +41,18 @@ function ndefOf(records: readonly NdefRecord[] | undefined): TagRead['ndef'] {
         : record.recordType === 'text'
           ? 'T'
           : null;
-    if (!kind || !record.data || record.data.byteLength > MAX_NDEF_BYTES) continue;
+    if (!kind) continue;
+    if (!record.data || record.data.byteLength > MAX_NDEF_BYTES) return { incomplete: true };
     try {
-      const value = new TextDecoder(record.encoding || 'utf-8').decode(record.data);
-      if (value) return { type: kind, value };
+      const value = new TextDecoder(record.encoding || 'utf-8', { fatal: true }).decode(
+        record.data,
+      );
+      return value ? { ndef: { type: kind, value } } : { incomplete: true };
     } catch {
-      // An encoding the browser does not know: try the next record.
+      return { incomplete: true };
     }
   }
-  return undefined;
+  return {};
 }
 
 export function tagOfReading(event: NdefReadingEvent): TagRead {
@@ -60,7 +63,7 @@ export function tagOfReading(event: NdefReadingEvent): TagRead {
     // A 4-byte ID that starts with 0x08 is a random ID (phones, DESFire RandomID).
     ...(uid && uid.length === 8 && uid.startsWith('08') ? { uidRandom: true } : {}),
     tech: 'unknown',
-    ...(ndef ? { ndef } : {}),
+    ...ndef,
     source: 'webnfc',
   };
 }

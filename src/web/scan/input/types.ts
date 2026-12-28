@@ -33,6 +33,8 @@ export type LocalRefusal = 'not_found' | 'add_link';
 
 /** What the store works with: a read, stamped. */
 export interface ScanInput extends RawRead {
+  /** In-memory only, attached after staff choose a seat on the live verdict. */
+  ticketProof?: string;
   /** Client UUIDv7; the idempotency key of the request it causes, unless reused. */
   id: string;
   /** Epoch ms, from the injected clock. */
