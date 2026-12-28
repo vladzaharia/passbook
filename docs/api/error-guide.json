@@ -899,6 +899,12 @@
     "fix": "Fetch them with GET /api/v1/orgs/{id}/entitlements and send your change again.",
     "retryable": false
   },
+  "EVENT_ADMISSION_FIXED": {
+    "title": "Event admission settings locked",
+    "when": "A change to an event with unitAdmission would alter its schedule, time zone, capacity, hard limit or re-entry policy.",
+    "fix": "Omit those fields from the update or create a new event with the desired settings.",
+    "retryable": false
+  },
   "EVENT_ARCHIVED": {
     "title": "Event archived",
     "when": "The event is archived and cannot be used or changed.",
