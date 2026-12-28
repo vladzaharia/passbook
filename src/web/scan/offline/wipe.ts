@@ -5,10 +5,14 @@
 
 import type { UnsureStorePort } from '../machine/ports.ts';
 import { collection } from './db.ts';
+import { blockedHead, blockTag, clearJournal, type JournalHead, tagHeadKey } from './journal.ts';
+import type { StoredRow } from './queue-store.ts';
 import { forgetShell } from './sw-shell.ts';
 
 /** The v2 stores (queue, roster) and `meta` as plain key-value collections. */
 export interface KeyValue<T = unknown> {
+  blockTag?(row: StoredRow): Promise<void>;
+  clearJournal?(): Promise<void>;
   set(key: string, value: T): Promise<void>;
   setMany(entries: readonly (readonly [string, T])[]): Promise<void>;
   remove(key: string): Promise<void>;
@@ -39,31 +43,53 @@ export function createIdbKeyValue<T>(
   const keyPath = name === 'queue' ? 'key' : name === 'roster' ? 'h' : 'k';
   const rows = collection<Record<string, unknown>>(db, name);
   return {
+    ...(name === 'queue'
+      ? {
+          blockTag: (row: StoredRow) => blockTag(db, row),
+          clearJournal: () => clearJournal(db, true),
+        }
+      : {}),
     set: (key, value) => rows.put({ [keyPath]: key, v: value }),
     setMany: (entries) =>
       rows.putMany(entries.map(([key, value]) => ({ [keyPath]: key, v: value }))),
     remove: (key) => rows.remove(key),
     get: async (key) => ((await rows.get(key)) as { v?: T } | undefined)?.v,
     all: async () => (await rows.all()).map((r) => r.v as T),
-    clear: () => rows.clear(),
+    clear: () => (name === 'queue' ? clearJournal(db, false) : rows.clear()),
   };
 }
 
 export interface LocalStores {
+  journal?: import('./journal.ts').OfflineJournal;
   unsure: UnsureStorePort;
   queue: KeyValue;
   roster: KeyValue;
   meta: KeyValue;
 }
 
+async function clearQueue(stores: LocalStores) {
+  if (stores.queue.clearJournal) return stores.queue.clearJournal();
+  const scope = (await stores.meta.get('scope')) as ScopeRecord | undefined;
+  const retained = new Map<string, JournalHead>();
+  if (scope) {
+    const key = tagHeadKey(scope.scannerId);
+    const head = (await stores.meta.get(key)) as JournalHead | undefined;
+    if (head) retained.set(key, head);
+  }
+  for (const row of (await stores.queue.all()) as StoredRow[]) {
+    if (!row.tag) continue;
+    const key = tagHeadKey(row.scannerId);
+    const head = (await stores.meta.get(key)) as JournalHead | undefined;
+    retained.set(key, blockedHead(retained.get(key) ?? head, row.tag.generation));
+  }
+  await stores.queue.clear();
+  await stores.meta.clear();
+  await stores.meta.setMany([...retained]);
+}
+
 export async function wipeLocal(stores: LocalStores): Promise<void> {
   void forgetShell();
-  await Promise.all([
-    stores.unsure.clear(),
-    stores.queue.clear(),
-    stores.roster.clear(),
-    stores.meta.clear(),
-  ]);
+  await Promise.all([stores.unsure.clear(), clearQueue(stores), stores.roster.clear()]);
 }
 
 export interface ScopeRecord {

@@ -12,10 +12,12 @@ export interface QueueView {
 
 /** Oldest first, as stored. */
 export const queueView = (rows: readonly StoredRow[]): QueueView[] =>
-  rows.map((r) => ({
-    key: r.key,
-    at: r.clientTs,
-    method: r.method,
-    door: r.door,
-    tail: r.tail,
-  }));
+  rows
+    .filter((r) => !r.unit || !('frozenAt' in r.unit))
+    .map((r) => ({
+      key: r.key,
+      at: r.clientTs,
+      method: r.method,
+      door: r.door,
+      tail: r.tail,
+    }));

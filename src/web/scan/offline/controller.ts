@@ -8,16 +8,19 @@ import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
 import { typedCode } from '../input/typed-print-code.ts';
+import { TAG_REPAIR } from '../machine/assign-state.ts';
 import type { OfflineLook } from '../machine/identify-state.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
+import type { CredentialReader } from './credential-reader.ts';
 import { decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
 import type { QuadFound, RosterApi, RosterStore } from './roster.ts';
 import { type BatchApi, syncQueue } from './sync.ts';
+import type { UnitRuntime } from './unit-runtime.ts';
 import type { KeyValue } from './wipe.ts';
 
 const REFRESH_MS = 60_000;
@@ -41,6 +44,9 @@ export interface OfflineDeps {
   api: RosterApi & BatchApi;
   queue: QueueStore;
   roster: RosterStore;
+  credentials?: CredentialReader;
+  units?: UnitRuntime;
+  exclusive?: boolean;
   meta: KeyValue<number>;
   clock: ClockPort;
   online(): boolean;
@@ -81,6 +87,7 @@ export function createOfflineController(d: OfflineDeps) {
   async function publish(syncing = false) {
     const stamp = await d.roster.meta();
     const live =
+      !d.exclusive &&
       d.mode === 'list' &&
       stamp !== null &&
       stamp.scopeKey === d.scope() &&
@@ -103,13 +110,14 @@ export function createOfflineController(d: OfflineDeps) {
         const now = d.clock.now();
         // The queue goes first: the server dates a read no earlier than the last list it served, so a
         // refresh before the send would make every read queued on the old list late.
+        if (d.units && (await d.units.state()) === 'used') await d.units.freeze();
         if ((await d.queue.all()).length > 0) {
           await publish(true);
-          const result = await syncQueue(d.api, d.queue, await d.roster.meta());
+          const result = await syncQueue(d.api, d.queue, await d.roster.meta(), d.units?.settle);
           conflicts += result.conflicts;
           if (result.conflicts > 0) await d.meta.set(CONFLICTS, conflicts);
         }
-        if (d.mode === 'list' && now - refreshedAt >= REFRESH_MS) {
+        if (!d.exclusive && d.mode === 'list' && now - refreshedAt >= REFRESH_MS) {
           await d.roster.refresh(d.api, now, d.scope(), dayOf);
           refreshedAt = now;
         }
@@ -159,6 +167,7 @@ export function createOfflineController(d: OfflineDeps) {
   }
 
   return {
+    units: d.units,
     /** Loads what a reload left, then starts the loop. */
     async start() {
       conflicts = (await d.meta.get(CONFLICTS)) ?? 0;
@@ -169,6 +178,39 @@ export function createOfflineController(d: OfflineDeps) {
     async decide(key: string, input: ScanInput, unverified: boolean, origin?: 'identify') {
       const code = input.code?.trim() ?? '';
       const now = d.clock.now();
+      if (d.exclusive || input.tag) {
+        let result: 'saved' | 'advisory' | 'repeat' | 'online' | 'repair' = 'online';
+        if (!unverified && !origin && !stopped) {
+          try {
+            if (d.units) result = await d.units.decide({ ...input, id: key });
+            else if (d.credentials && d.mode === 'list')
+              result = await d.credentials.decide(key, input, d.staffId?.() ?? null);
+          } catch {
+            // Storage, validation and seal errors all require an online review.
+            result = 'online';
+          }
+        }
+        const answer =
+          result === 'online' || result === 'repair'
+            ? localOutcome('system', result === 'repair' ? TAG_REPAIR : 'network', d.counts())
+            : result === 'advisory'
+              ? localOutcome('queued', 'saved_offline', d.counts(), {
+                  at: now,
+                  action: { id: 'check_in', kind: 'check_in', label: 'Basic · unverified' },
+                })
+              : decide({
+                  mode: 'list',
+                  unverified: false,
+                  method: input.method,
+                  now,
+                  counts: d.counts(),
+                  listAt: now,
+                  entry: { status: 'active', state: result === 'saved' ? null : 'in' },
+                }).outcome;
+        d.emit.outcome(key, answer);
+        if (result === 'saved' || result === 'advisory') await publish();
+        return;
+      }
       // A card picked from a search has no code to hash or send: it needs a connection.
       if (!code) {
         d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
@@ -232,7 +274,7 @@ export function createOfflineController(d: OfflineDeps) {
         state: null,
         listAt: null,
       });
-      if (!code || !d.emit.identify) {
+      if (d.exclusive || !code || !d.emit.identify) {
         d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
         return;
       }

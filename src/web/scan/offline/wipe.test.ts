@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_NOW } from '../machine/fixture-data.test-support.ts';
+import { tagHeadKey } from './journal.ts';
 import { createMemoryUnsureStore } from './unsure-store.ts';
 import { createMemoryKeyValue, reconcileScope, unpair, wipeLocal } from './wipe.ts';
 
@@ -39,6 +40,34 @@ describe('wipeLocal', () => {
 });
 
 describe('reconcileScope', () => {
+  it.each([true, false])(
+    'preserves the compact sequence when changing event (pending %s)',
+    async (pending) => {
+      const stores = await fill();
+      const scanner = { ...scope, mode: 'test' as const };
+      await reconcileScope(stores, scanner);
+      const head = { generation: 4, sequence: 7, floor: FIXTURE_NOW };
+      const key = tagHeadKey(scanner.scannerId);
+      await stores.meta.set(key, head);
+      if (pending)
+        await stores.queue.set('pending', { scannerId: scanner.scannerId, tag: { generation: 4 } });
+      await reconcileScope(stores, { ...scanner, eventId: 'e2' });
+      expect(await stores.queue.all()).toEqual([]);
+      expect(await stores.meta.get(key)).toEqual(pending ? { ...head, blocked: true } : head);
+    },
+  );
+
+  it('fences an abandoned tap when the queue is explicitly erased', async () => {
+    const stores = await fill();
+    const head = { generation: 4, sequence: 7, floor: FIXTURE_NOW };
+    const key = tagHeadKey('s1');
+    await stores.meta.set(key, head);
+    await stores.queue.set('pending', { scannerId: 's1', tag: { sequence: 7, generation: 4 } });
+    await wipeLocal(stores);
+    expect(await stores.meta.get(key)).toEqual({ ...head, blocked: true });
+    expect(await stores.queue.all()).toEqual([]);
+  });
+
   it('records the first scope without wiping', async () => {
     const stores = await fill();
     expect(await reconcileScope(stores, scope)).toBe(false);
