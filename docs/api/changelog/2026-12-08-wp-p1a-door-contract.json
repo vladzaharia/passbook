@@ -7,7 +7,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].because: field added",
-      "note": "Reserved: why a value is what it is; not sent yet."
+      "note": "Now sent: why a value is what it is."
     },
     {
       "key": "GET /api/v1/screen-settings 200.groups[].fields[].because: field added",
@@ -31,7 +31,7 @@
       "operationId": "scanners.getScreenSettings",
       "op": "GET /api/v1/screen-settings",
       "change": "200.groups[].heldBy: field added",
-      "note": "Reserved: the level holding a security value; not sent yet."
+      "note": "Now sent: the level holding a security value."
     }
   ]
 }

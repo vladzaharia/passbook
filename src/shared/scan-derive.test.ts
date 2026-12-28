@@ -23,7 +23,7 @@ const make = (over: {
   door: { ...BASELINE_INPUT.door, ...over.door },
   orgForcesSignIn: over.orgForcesSignIn ?? false,
 });
-const fullPlan = { desk: true, approvals: true, staff: true, nfcTags: true, greenlight: true };
+const fullPlan = { desk: true, approvals: true, staff: true, nfcTags: true };
 
 describe('derive table', () => {
   it('has a row for every registered field', () => {
@@ -179,6 +179,10 @@ describe('golden cases', () => {
       value: false,
       available: false,
     });
+    // Greenlight reads `scanning.approvals`: the two never diverge.
+    expect(
+      deriveField('greenlight', make({ plan: { ...fullPlan, approvals: false } })),
+    ).toMatchObject({ value: false, because: 'plan.missing' });
   });
 
   it('a plan without approvals derives none', () => {
