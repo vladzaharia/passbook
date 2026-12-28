@@ -119,11 +119,11 @@ export async function managerBadge(admin: Api, browser: Browser, orgId: string) 
   };
 }
 
-export async function allowDesk(admin: Api, orgId: string, staffId: string) {
+export async function allowDesk(admin: Api, orgId: string, staffId: string, reset: boolean) {
   await admin.send(
     'PUT',
     `/api/v1/scan-staff/${staffId}/desk-permissions?orgId=${orgId}`,
-    { mayOpen: true, mayReset: false, maySkip: true, revision: 0 },
+    { mayOpen: true, mayReset: reset, maySkip: !reset, revision: 0 },
     TEST,
   );
 }

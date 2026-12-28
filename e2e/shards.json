@@ -126,8 +126,11 @@
     "e2e/connections-rest-explorer.spec.ts": 9,
     "e2e/profile-account.spec.ts": 10.7,
     "e2e/profile-card.spec.ts": 10.7,
+    "e2e/profile-consent.spec.ts": 10.7,
     "e2e/profile-correction.spec.ts": 10.7,
     "e2e/profile-desk.spec.ts": 10.7,
+    "e2e/profile-followup.spec.ts": 10.7,
+    "e2e/profile-party.spec.ts": 10.7,
     "e2e/profile-receipt.spec.ts": 10.7,
     "e2e/profile-sharing.spec.ts": 10.7,
     "e2e/rehearsal-api-key.spec.ts": 10.7,
@@ -168,7 +171,8 @@
       "e2e/badge-onboarding.spec.ts",
       "e2e/rehearsal-api-key.spec.ts",
       "e2e/99-kiosk-screen.spec.ts",
-      "e2e/profile-desk.spec.ts"
+      "e2e/profile-desk.spec.ts",
+      "e2e/profile-consent.spec.ts"
     ],
     [
       "e2e/06-user-magic-link.spec.ts",
@@ -239,7 +243,8 @@
       "e2e/bl20-badge-door.spec.ts",
       "e2e/rehearsal-open-the-lobby.spec.ts",
       "e2e/37-production-csp.spec.ts",
-      "e2e/profile-sharing.spec.ts"
+      "e2e/profile-sharing.spec.ts",
+      "e2e/profile-party.spec.ts"
     ],
     [
       "e2e/03-edit-conflict.spec.ts",
@@ -276,7 +281,8 @@
       "e2e/bl20-call-manager.spec.ts",
       "e2e/rehearsal-design-a-pass.spec.ts",
       "e2e/profile-account.spec.ts",
-      "e2e/profile-card.spec.ts"
+      "e2e/profile-card.spec.ts",
+      "e2e/profile-followup.spec.ts"
     ]
   ]
 }
