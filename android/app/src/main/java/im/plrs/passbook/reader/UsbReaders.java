@@ -242,7 +242,7 @@ final class UsbReaders {
         forgotten.remove(name);
         asked.remove(name);
         Reader reader = readers.get(name);
-        if (reader != null) reader.close();
+        if (reader != null) { arms.forget(reader.id); reader.close(); }
         changed();
     }
 

@@ -28,6 +28,7 @@ final class HandlerRegistry {
         hardware = new HardwareHandler(ctx, nfc);
         scan = new ScanHandler(ctx, nfc);
         nfc.bind(scan);
+        ctx.externalWrite = nfc.controller::externalWrite;
         barcode = new BarcodeHandler(ctx, scan, hardware);
         camera = new CameraHandler(ctx);
         insets = new InsetsHandler(ctx);

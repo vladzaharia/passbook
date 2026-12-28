@@ -14,7 +14,9 @@ import im.plrs.passbook.reader.protocol.ApduAllowList;
 import im.plrs.passbook.reader.protocol.NdefReader;
 import im.plrs.passbook.reader.protocol.VasReader;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -26,9 +28,36 @@ public final class NfcController {
         void tag(NdefReader.Tag tag);
         void error(String code);
     }
+    /** The platform's reader mode, behind a seam so a JVM test can count enables and disables. */
+    interface Radio {
+        boolean supported();
+        boolean available();
+        /** Throws the same exceptions {@code enableReaderMode} does. */
+        void enable(Consumer<Tag> found, int flags, int presenceDelayMs);
+        void disable();
+    }
+
+    private static final class Platform implements Radio {
+        private final Activity activity;
+        private final NfcAdapter adapter;
+        Platform(Activity activity) { this.activity = activity; adapter = NfcAdapter.getDefaultAdapter(activity); }
+        @Override public boolean supported() { return adapter != null && activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC); }
+        @Override public boolean available() { return supported() && adapter.isEnabled(); }
+        @Override public void enable(Consumer<Tag> found, int flags, int presenceDelayMs) {
+            Bundle extras = new Bundle();
+            extras.putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, presenceDelayMs);
+            adapter.enableReaderMode(activity, found::accept, flags, extras);
+        }
+        @Override public void disable() { adapter.disableReaderMode(activity); }
+    }
+
     private final Activity activity;
     private final Listener listener;
-    private final NfcAdapter adapter;
+    private final Radio radio;
+    /** Everything here but the NFC callback thread's volatile reads runs on the main thread. */
+    private final Set<String> externalWrites = new HashSet<>();
+    /** Called when external writes or the NFC switch change what reader mode should do; set by the handler. */
+    Runnable stateChanged = () -> { };
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AtomicBoolean reading = new AtomicBoolean();
     private volatile IsoDep active;
@@ -39,21 +68,22 @@ public final class NfcController {
     private boolean lastTags;
     /** A tag session owns reader mode: found tags go to it, and {@link #start} and {@link #stop} only record what scanning wants. */
     private volatile Consumer<Tag> sink;
+    private final ReaderModeState mode = new ReaderModeState();
     private boolean wantRun;
     private List<String> wantIds = List.of();
     private boolean wantVas;
     private boolean wantTags;
 
-    public NfcController(Activity activity, Listener listener) {
+    public NfcController(Activity activity, Listener listener) { this(activity, listener, new Platform(activity)); }
+
+    NfcController(Activity activity, Listener listener, Radio radio) {
         this.activity = activity;
         this.listener = listener;
-        adapter = NfcAdapter.getDefaultAdapter(activity);
+        this.radio = radio;
     }
 
-    public boolean supported() {
-        return adapter != null && activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC);
-    }
-    public boolean available() { return supported() && adapter.isEnabled(); }
+    public boolean supported() { return radio.supported(); }
+    public boolean available() { return radio.available(); }
     public boolean isReading() { return enabled && available(); }
 
     public void start(List<String> identifiers) { start(identifiers, true, false); }
@@ -69,7 +99,7 @@ public final class NfcController {
      * False when NFC is unavailable.
      */
     public boolean hold(Consumer<Tag> held) {
-        if (!available()) return false;
+        if (!available() || !mode.resumed() || mode.externalWrite()) return false;
         sink = held;
         if (!enabled) begin(List.of(), false, false);
         return enabled;
@@ -83,7 +113,26 @@ public final class NfcController {
         if (wantRun) begin(wantIds, wantVas, wantTags);
     }
 
+    /** The activity resumed or paused: reader mode lives exactly as long as it is resumed (N5). */
+    public void resumed(boolean value) { mode.resumed(value); refresh(); }
+
+    /** An external transport ({@code source}: usb, ble) opened or settled a write or keying window: reader mode is off while any is open. */
+    public void externalWrite(String source, boolean open) {
+        if (open ? !externalWrites.add(source) : !externalWrites.remove(source)) return;
+        mode.externalWrite(!externalWrites.isEmpty()); refresh(); stateChanged.run();
+    }
+
+    /** The page's {@code inputs.nfc}; not wired until the I1 contract lands. */
+    void nfcSwitch(ReaderModeState.Switch value) { mode.nfcSwitch(value); refresh(); stateChanged.run(); }
+
+    private void refresh() {
+        if (sink != null) { if (!mode.resumed() || mode.externalWrite()) halt(); else if (!enabled) begin(List.of(), false, false); return; }
+        if (wantRun) begin(wantIds, wantVas, wantTags); else halt();
+    }
+
     private void begin(List<String> identifiers, boolean vas, boolean tags) {
+        // A held session still yields to an external write window; windowBusy keeps a windowed session and a USB arm apart.
+        if (sink == null ? !mode.readerModeOn(available()) : !mode.resumed() || mode.externalWrite() || !available()) { halt(); return; }
         // Restarting reader mode can drop a tap in progress: skip it when nothing changed.
         if (enabled && vas == lastVas && tags == lastTags && identifiers.equals(lastIds)) return;
         halt();
@@ -91,13 +140,11 @@ public final class NfcController {
         enabled = true;
         lastIds = List.copyOf(identifiers); lastVas = vas; lastTags = tags;
         int current = generation;
-        Bundle extras = new Bundle();
-        extras.putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 250);
         try {
-            adapter.enableReaderMode(activity, tag -> discover(tag, identifiers, vas, tags, current),
+            radio.enable(tag -> discover(tag, identifiers, vas, tags, current),
                 NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B
                     | NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V
-                    | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS, extras);
+                    | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS, 250);
         } catch (IllegalStateException | SecurityException | UnsupportedOperationException exception) {
             enabled = false;
             listener.error("NFC_UNAVAILABLE");
@@ -205,8 +252,8 @@ public final class NfcController {
         generation++;
         boolean wasEnabled = enabled;
         enabled = false;
-        if (adapter != null && wasEnabled) {
-            try { adapter.disableReaderMode(activity); }
+        if (wasEnabled) {
+            try { radio.disable(); }
             catch (IllegalStateException exception) { listener.error("NFC_UNAVAILABLE"); }
         }
         IsoDep connection = active;

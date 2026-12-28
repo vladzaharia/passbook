@@ -17,9 +17,7 @@ final class ScanHandler implements BridgeHandler {
     private final NfcHandler nfc;
     private final ScanGate gate = new ScanGate();
     private final VerdictStatus verdicts = new VerdictStatus();
-    private boolean armed = true;
-    private boolean vasOn = true;
-    private boolean tagOn;
+    private final ScanReadPlan plan = new ScanReadPlan();
     private String oneShot;
     private final Runnable oneShotExpiry = this::expireOneShot;
     /** Runs only while a read holds the gate: until its acknowledgement, or its verdict on an older web. */
@@ -35,7 +33,7 @@ final class ScanHandler implements BridgeHandler {
         }
     };
 
-    ScanHandler(ReaderContext ctx, NfcHandler nfc) { this.ctx = ctx; this.nfc = nfc; }
+    ScanHandler(ReaderContext ctx, NfcHandler nfc) { this.ctx = ctx; this.nfc = nfc; ctx.deviceChanged = this::resumeReader; }
 
     private void expireOneShot() {
         if (oneShot == null) return;
@@ -49,14 +47,14 @@ final class ScanHandler implements BridgeHandler {
     @Override public List<String> features() { return FEATURES; }
 
     @Override public void onHello() {
-        endOneShot(); vasOn = true; tagOn = false; armed = false;
+        endOneShot(); plan.hello();
         gate.reset(); verdicts.hello(ctx.feature("scanSettle"));
         if (ctx.foreground) resumeReader();
     }
 
     @Override public void onReset() {
         ctx.keepAwake.accept(false);
-        gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry); endOneShot(); vasOn = true; tagOn = false; nfc.controller.stop();
+        gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry); endOneShot(); plan.reset(); nfc.controller.stop();
     }
 
     @Override public void onPause() {
@@ -118,17 +116,12 @@ final class ScanHandler implements BridgeHandler {
     private void startStop(JSONObject json) {
         boolean start = json.optString("op").equals("start");
         JSONArray formats = ctx.version() == 2 ? json.optJSONArray("formats") : null;
-        if (formats == null) {
-            armed = start; vasOn = true; tagOn = false;
-        } else {
-            boolean vas = false, tags = false;
-            for (int index = 0; index < formats.length(); index++) {
-                vas |= formats.optString(index).equals("wallet-vas");
-                tags |= formats.optString(index).equals("tag");
-            }
-            if (start) { armed = true; vasOn = vas; tagOn = tags; }
-            else { vasOn &= !vas; tagOn &= !tags; armed = vasOn || tagOn; }
+        boolean vas = false, tags = false;
+        for (int index = 0; formats != null && index < formats.length(); index++) {
+            vas |= formats.optString(index).equals("wallet-vas");
+            tags |= formats.optString(index).equals("tag");
         }
+        plan.startStop(start, ctx.version(), formats != null, vas, tags);
         resumeReader(); ctx.report.run();
     }
 
@@ -143,7 +136,7 @@ final class ScanHandler implements BridgeHandler {
     }
 
     /** The Pause NFC / Start NFC button. */
-    void toggleArmed() { armed = !armed; resumeReader(); ctx.report.run(); }
+    void toggleArmed() { plan.toggleArmed(); resumeReader(); ctx.report.run(); }
 
     /** The settings dialog opened: stop reading until it closes. */
     void settingsOpened() {
@@ -153,6 +146,7 @@ final class ScanHandler implements BridgeHandler {
 
     boolean busy() { return gate.busy(SystemClock.elapsedRealtime()); }
     boolean oneShotActive() { return oneShot != null; }
+    boolean noticesErrors() { return plan.noticesErrors(oneShot != null); }
 
     /** A one-shot tag read ended with a tag; cancel it on the page if the tag could not be delivered. */
     void finishOneShot(boolean sent) {
@@ -164,19 +158,16 @@ final class ScanHandler implements BridgeHandler {
     private void endOneShot() { oneShot = null; ctx.handler.removeCallbacks(oneShotExpiry); }
 
     void resumeReader() {
-        boolean vas = armed && vasOn, tags = (armed && tagOn) || oneShot != null;
-        if (!ctx.foreground || !ctx.isReady() || ctx.configuring || !(vas || tags)) nfc.controller.stop();
-        else nfc.controller.start(ctx.config.passTypeIds(), vas, tags);
+        boolean oneShot = this.oneShot != null;
+        if (!plan.readerWanted(ctx.foreground, ctx.isReady(), ctx.configuring, oneShot, ctx.version(), ctx.deviceType)) nfc.controller.stop();
+        else nfc.controller.start(ctx.config.passTypeIds(), plan.vas(), plan.tags(oneShot, ctx.version(), ctx.deviceType));
         nfc.noteAvailability();
-        ctx.keepAwake.accept(InsetsPlan.keepAwake(armed, ctx.foreground, ctx.isReady(), ctx.configuring));
-        ctx.ui.scanLabel(armed ? "Pause NFC" : "Start NFC");
+        ctx.keepAwake.accept(InsetsPlan.keepAwake(plan.armed(), ctx.foreground, ctx.isReady(), ctx.configuring));
+        ctx.ui.scanLabel(plan.label());
         ctx.notice(idleText());
     }
 
-    private String idleText() {
-        return !ctx.isReady() ? "Waiting for verifier connection" : !armed || ctx.configuring ? "NFC paused"
-            : nfc.controller.isReading() ? "Barcode ready · NFC capture unverified" : "NFC unavailable · barcode ready";
-    }
+    private String idleText() { return plan.idle(ctx.isReady(), ctx.configuring, nfc.controller.isReading()); }
 
     private void write(VerdictStatus.Write write) {
         if (write == null) return;

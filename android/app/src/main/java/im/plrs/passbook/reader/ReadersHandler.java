@@ -32,9 +32,11 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     private final Map<String, String> sessions = new HashMap<>();
     private UsbReaders usb;
     private final Runnable sendReaders = this::sendReaders;
+    private final Runnable syncWindow = this::syncWindow;
 
     ReadersHandler(ReaderContext ctx) {
         this.ctx = ctx;
+        arms.onChange(() -> ctx.handler.post(syncWindow));
         ctx.windowSource("usb", () -> arms.writer(SystemClock.elapsedRealtime()) != null);
     }
 
@@ -184,6 +186,14 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
 
     // UsbReaders.Sink, main thread.
 
+    /** Built-in reader mode is off for as long as a USB write or keying window is open, and comes back when it settles. */
+    private void syncWindow() {
+        ctx.handler.removeCallbacks(syncWindow);
+        long left = arms.windowLeft(SystemClock.elapsedRealtime());
+        ctx.externalWrite.accept("usb", left > 0);
+        if (left > 0) ctx.handler.postDelayed(syncWindow, left);
+    }
+
     @Override public void readers() {
         ctx.handler.removeCallbacks(sendReaders);
         ctx.handler.postDelayed(sendReaders, DEBOUNCE_MS);
@@ -247,7 +257,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     @Override public void onHello() { end(); readers(); }
     @Override public void onReset() { end(); }
     @Override public void onRendererGone(boolean crashed) { end(); }
-    @Override public void onDestroy() { end(); if (usb != null) usb.destroy(); ctx.handler.removeCallbacks(sendReaders); }
+    @Override public void onDestroy() { end(); if (usb != null) usb.destroy(); ctx.handler.removeCallbacks(sendReaders); ctx.handler.removeCallbacks(syncWindow); ctx.externalWrite.accept("usb", false); }
 
     private void end() {
         sessions.clear();
