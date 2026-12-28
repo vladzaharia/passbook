@@ -1,0 +1,26 @@
+.sharing-qr {
+  place-self: center;
+  width: min(100%, 15rem, max(8rem, 100dvh - 13rem));
+  aspect-ratio: 1;
+}
+.sharing-qr[data-step="desk"] {
+  max-width: 12rem;
+}
+.sharing-qr[data-step="receipt"] {
+  width: min(100%, max(8rem, 100dvh - 7rem));
+}
+/* Override both dimensions of the portal sign, including when its CSS loads later. */
+.sharing-qr .wl-sign-qr {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  border-radius: var(--pk-radius-md);
+  box-shadow: none;
+}
+.sharing-qr img {
+  width: 100%;
+  height: auto;
+}

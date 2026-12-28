@@ -1,8 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ReceiptLocatorSchema } from '../../../shared/contracts/profile-receipt.ts';
-import '../../pass-card/barcode-loader.ts';
 import { Button } from '../../ui/button.tsx';
-import { QrTile } from '../../ui/qr-tile.tsx';
+import { SharingQr } from './sharing-qr.tsx';
 import './receipt-offer.css';
 
 export function useReceiptDeadline(expiresAt: number, onClose: () => void) {
@@ -53,10 +52,7 @@ export function ReceiptOffer({
   if (!active || !ReceiptLocatorSchema.safeParse(locator).success) return null;
   return (
     <section className="scan-receipt-offer" aria-label="Visit receipt">
-      <QrTile
-        value={`${location.origin}/account#receipt=${locator}`}
-        label="Open your account for a visit receipt"
-      />
+      <SharingQr step="receipt" locator={locator} />
       <Button variant="outline" onClick={finish}>
         Close
       </Button>

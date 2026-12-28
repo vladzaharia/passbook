@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { apiFrom, recentAdminApi, uid } from './helpers/api.ts';
 import { polaris, signInLinkAs } from './helpers/polaris.ts';
 import { issueRequiredPass, staffScanner, testBarcode } from './helpers/profile-desk.ts';
+import { readSharingQr } from './helpers/profile-qr.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { readSeed } from './helpers/seed.ts';
 import { TEST } from './helpers/wallets.ts';
@@ -73,7 +74,7 @@ test('a customer accepts on a shared scanner and confirms privately before admis
       expect(result.step).toBe('private');
       const locator: string = result.locator;
       expect(Boolean(locator)).toBe(true);
-      await expect(screen.locator('img[alt="Confirm this visit"]')).toBeVisible();
+      await readSharingQr(screen, 'visit', locator);
       expect((await screen.locator('body').textContent())?.includes(locator)).toBe(false);
       expect(actions).toEqual([409]);
 

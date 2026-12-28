@@ -7,13 +7,12 @@ import type {
 } from '../../../../shared/contracts/scan-profile-desk.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { Button } from '../../../ui/index.ts';
-import { QrTile } from '../../../ui/qr-tile.tsx';
-import '../../../pass-card/barcode-loader.ts';
 import { ScanApiError } from '../../api/errors.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { CardOnlyDesk } from '../../card-only/card-only-desk.tsx';
 import type { InputClaims } from '../../input/claim.ts';
 import { scanId } from '../../platform/id.ts';
+import { SharingQr } from '../../profile/sharing-qr.tsx';
 import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
 import { ProfileDeskReview } from './profile-desk-review.tsx';
 import { useDeskSession } from './use-desk-session.ts';
@@ -202,12 +201,7 @@ export function ProfileDesk({
       ) : null}
       {challenge && !deskCase && !invitationId ? (
         <>
-          <div className="profile-desk-qr">
-            <QrTile
-              value={`${location.origin}/account#desk=${challenge.locator}`}
-              label="Open sharing review"
-            />
-          </div>
+          <SharingQr step="desk" locator={challenge.locator} />
           {approval ? null : (
             <>
               <p>Desk code</p>

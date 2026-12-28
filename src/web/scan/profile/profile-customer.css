@@ -57,16 +57,3 @@
   padding: 0.35em 0;
   color: var(--pk-text-strong);
 }
-.profile-request .wl-sign-qr {
-  display: grid;
-  place-self: center;
-  background: white;
-  width: min(15rem, 100%);
-  padding: 1.5rem;
-  aspect-ratio: 1;
-  border-radius: var(--pk-radius-md);
-}
-.profile-request .wl-sign-qr img {
-  width: 100%;
-  height: auto;
-}

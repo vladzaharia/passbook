@@ -1,5 +1,5 @@
-import { QrTile } from '../../../ui/qr-tile.tsx';
 import { CardOnlyForm, cardDisplay } from '../../card-only/card-only-form.tsx';
+import { SharingQr } from '../../profile/sharing-qr.tsx';
 import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
 import type { ManagerScreen } from '../manager-port.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
@@ -35,12 +35,7 @@ export function ManagerPanel({
     <PanelShell title={title} focusKey={screen.step} testId="private-manager-review" onBack={close}>
       {screen.step === 'handoff' ? (
         <div className="grid justify-items-center gap-3">
-          <div className="w-full max-w-48 p-3 bg-white rounded-xl">
-            <QrTile
-              value={`${location.origin}/account#desk=${screen.challenge.locator}`}
-              label="Open sharing review"
-            />
-          </div>
+          <SharingQr step="desk" locator={screen.challenge.locator} />
           <SheetButton onClick={() => dispatch({ type: 'managerReady', epoch })}>
             Customer confirmed
           </SheetButton>

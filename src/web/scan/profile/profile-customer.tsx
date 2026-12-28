@@ -2,12 +2,11 @@ import { RotateCw } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 import { shareDuration, sharedField, sharedHistory } from '../../../shared/copy/profile-sharing.ts';
-import { logNativeCode } from '../platform/native-shell-log.ts';
-import '../../pass-card/barcode-loader.ts';
-import { QrTile } from '../../ui/qr-tile.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { PanelShell } from '../kiosk/screens/panel-shell.tsx';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import { SheetButton, SheetNote } from '../staff-sheet/sheet-frame.tsx';
+import { SharingQr } from './sharing-qr.tsx';
 import './profile-customer.css';
 
 export type ReviewRequest = Extract<ProfilePreflightResult, { step: 'review' }>['request'];
@@ -187,10 +186,7 @@ export function ProfileCustomer({
           {code ? (
             <>
               <p>Scan while signed in to PassBook.</p>
-              <QrTile
-                label="Confirm this visit"
-                value={`${location.origin}/account#visit=${code}`}
-              />
+              <SharingQr step="visit" locator={code} />
             </>
           ) : (
             <RequestedTerms request={request} />

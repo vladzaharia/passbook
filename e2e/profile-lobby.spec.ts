@@ -4,6 +4,7 @@ import { apiFrom, recentAdminApi, uid } from './helpers/api.ts';
 import { makeKiosk, pairedKiosk } from './helpers/kiosk.ts';
 import { polaris, signInLinkAs } from './helpers/polaris.ts';
 import { issueRequiredPass, testBarcode } from './helpers/profile-desk.ts';
+import { readSharingQr } from './helpers/profile-qr.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { readSeed } from './helpers/seed.ts';
 import { TEST } from './helpers/wallets.ts';
@@ -60,7 +61,7 @@ test('Lobby sends a protected visit to the desk and clears the private handoff o
       const locator: string = result.locator;
       expect(Boolean(locator)).toBe(true);
       const qr = lobby.locator('img[alt="Confirm this visit"]');
-      await expect(qr).toBeVisible();
+      await readSharingQr(lobby, 'visit', locator);
 
       // Carry the QR's locator in memory to the signed-in account on the other device.
       await holder.goto('/account');

@@ -4,6 +4,7 @@ import { type Api, apiFrom, GENERIC_BLUEPRINT, recentAdminApi, uid } from './hel
 import { cloneEdited, issue } from './helpers/kiosk.ts';
 import { polaris, signInLinkAs } from './helpers/polaris.ts';
 import { staffScanner, testBarcode } from './helpers/profile-desk.ts';
+import { readSharingQr } from './helpers/profile-qr.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { readSeed } from './helpers/seed.ts';
 import { TEST } from './helpers/wallets.ts';
@@ -97,7 +98,7 @@ async function confirmPrivately(screen: Page, holder: Page, recipient: string) {
   expect(result.step).toBe('private');
   const locator: string = result.locator;
   expect(Boolean(locator)).toBe(true);
-  await expect(screen.locator('img[alt="Confirm this visit"]')).toBeVisible();
+  await readSharingQr(screen, 'visit', locator);
   expect((await screen.locator('body').textContent())?.includes(locator)).toBe(false);
 
   await holder.goto('/account');

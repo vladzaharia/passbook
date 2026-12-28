@@ -1,14 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
-import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { sharingPolicyFixture } from '../src/worker/modules/passes/profile-policies-test-fixture.ts';
-import { decodePng } from '../tools/lib/png.ts';
 import { type Api, GENERIC_BLUEPRINT, recentAdminApi, uid } from './helpers/api.ts';
 import { continueWithEmail } from './helpers/holder.ts';
 import { cloneEdited, issue } from './helpers/kiosk.ts';
 import { apiSignedInAs, polaris, signInLinkAs } from './helpers/polaris.ts';
 import { staffScanner, testBarcode } from './helpers/profile-desk.ts';
+import { readSharingQr } from './helpers/profile-qr.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -94,11 +91,6 @@ test('a signed-out visitor can open the exact pending receipt after Polaris ID s
   browser,
   page,
 }) => {
-  const wasm = createRequire(import.meta.url).resolve('zxing-wasm/reader/zxing_reader.wasm');
-  await prepareZXingModule({
-    overrides: { wasmBinary: readFileSync(wasm).buffer as ArrayBuffer },
-    fireImmediately: true,
-  });
   const sub = uid('receipt-holder');
   const email = `${sub}@example.test`;
   await polaris('account', { sub, email, name: 'Test beneficiary', groups: ['passbook_console'] });
@@ -146,29 +138,7 @@ test('a signed-out visitor can open the exact pending receipt after Polaris ID s
       locator = outcome.receiptLocator;
       expect(/^[0-9a-f]{32}$/.test(locator)).toBe(true);
       await screen.getByRole('button', { name: 'Visit receipt', exact: true }).click();
-      const qr = screen.locator('img[alt="Open your account for a visit receipt"]');
-      await expect(qr).toBeVisible();
-      await qr.evaluate((image: HTMLImageElement) => image.decode());
-      const tile = screen.locator('.scan-receipt-offer .wl-sign-qr');
-      const image = decodePng(await tile.screenshot());
-      const quiet = await tile.evaluate((box) => {
-        const style = getComputedStyle(box);
-        return { ground: style.backgroundColor, space: parseFloat(style.paddingLeft) };
-      });
-      expect(quiet.ground).toBe('rgb(255, 255, 255)');
-      expect(quiet.space).toBeGreaterThanOrEqual(Math.floor(image.width / 10));
-      const [hit] = await readBarcodes(
-        {
-          data: new Uint8ClampedArray(image.data),
-          width: image.width,
-          height: image.height,
-          colorSpace: 'srgb',
-        },
-        { formats: ['QRCode'], tryHarder: true },
-      );
-      if (!hit) throw new Error('The visit receipt code could not be read.');
-      destination = hit.text;
-      expect(destination === new URL(`/account#receipt=${locator}`, screen.url()).href).toBe(true);
+      destination = await readSharingQr(screen, 'receipt', locator);
       const visible = (await screen.locator('body').textContent()) ?? '';
       const privateValues = [email, locator, visit.recipient, visit.requestId];
       expect(privateValues.some((value) => visible.includes(value))).toBe(false);

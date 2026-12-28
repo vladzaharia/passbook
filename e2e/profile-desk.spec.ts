@@ -12,6 +12,7 @@ import {
   staffScanner,
   testBarcode,
 } from './helpers/profile-desk.ts';
+import { readSharingQr } from './helpers/profile-qr.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { readSeed } from './helpers/seed.ts';
 import { TEST } from './helpers/wallets.ts';
@@ -131,7 +132,7 @@ for (const choice of ['skip once', 'ask again', 'no identify permission'] as con
       const challenged = screen.waitForResponse((r) => r.url().endsWith('/profile-desk/challenge'));
       await button(screen, 'Get customer confirmation').click();
       const { locator } = await (await challenged).json();
-      await expect(screen.locator('img[alt="Open sharing review"]')).toBeVisible();
+      await readSharingQr(screen, 'desk', locator);
       expect((await screen.locator('body').textContent())?.includes(locator)).toBe(false);
       await button(screen, 'Check confirmation').click();
       await expect(screen.getByText('Waiting for confirmation.')).toBeVisible();
