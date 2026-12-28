@@ -1,0 +1,26 @@
+.scan-receipt-offer {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 16rem);
+  margin-inline: auto;
+  padding: 12px;
+}
+.scan-receipt-offer .wl-sign-qr {
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(100dvh - 112px));
+  aspect-ratio: 1;
+  background: white;
+  padding: 10%;
+  border-radius: var(--pk-radius-md);
+}
+.scan-receipt-offer .wl-sign-qr img {
+  width: 100%;
+  height: auto;
+}
+.scan-receipt-offer button {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}

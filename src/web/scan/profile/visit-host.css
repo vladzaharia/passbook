@@ -1,0 +1,67 @@
+.scan-visit {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+}
+.scan-visit[open] {
+  display: grid;
+  place-items: center;
+}
+.scan-visit::backdrop {
+  background: var(--pk-surface-page);
+}
+.scan-visit .scan-tray {
+  box-shadow: none;
+  max-height: calc(var(--tray-room, 100dvh) - env(safe-area-inset-top, 0px));
+}
+.scan-visit .scan-tray[data-fixed] {
+  height: min(var(--tray-h), calc(var(--tray-room, 100dvh) - env(safe-area-inset-top, 0px)));
+}
+.scan-visit .scan-challenge + .scan-tray-body {
+  margin-block-start: 16px;
+}
+.scan-visit .profile-desk {
+  border: 0;
+  padding: 0;
+}
+.scan-visit .profile-desk-qr {
+  justify-self: center;
+  background: white;
+}
+.scan-visit .profile-desk-actions {
+  display: grid;
+}
+.scan-visit .scan-listen-tile {
+  box-shadow: none;
+}
+.scan-visit:has(.scan-tray) .profile-customer {
+  visibility: hidden;
+}
+.scan-visit .profile-desk:focus {
+  outline: none;
+}
+.scan-visit .profile-desk button {
+  min-height: var(--ssheet-h, 56px);
+  white-space: normal;
+}
+.scan-visit .profile-desk .wl-sign-qr img {
+  width: 100%;
+  height: auto;
+}
+.scan-visit .ssheet-btn > svg {
+  margin-inline-end: 8px;
+  flex: none;
+}
+
+.scan-visit-reset button {
+  min-height: var(--kbtn-h, max(64px, var(--ssheet-h, 56px)));
+}
