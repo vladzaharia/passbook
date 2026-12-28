@@ -1,3 +1,6 @@
+/** Reads of the same pass from any input inside this window are one scan (I1; I3 wires it). Silent. */
+export const SAME_PASS_MS = 1500;
+
 /** Every scan timing, in ms. One table (AC 3.4, SA 7.5); stream CC owns the reducer that reads it. */
 export const SCAN_TIMING = {
   OK_HOLD: 1200,
@@ -14,6 +17,7 @@ export const SCAN_TIMING = {
   REFUSED_HOLD: 3000,
   SAME_CODE_ACCEPTED_IGNORE: 5000,
   SAME_CODE_REFUSED_IGNORE: 30000,
+  SAME_PASS: SAME_PASS_MS,
   CHIP: 1500,
   SPINNER_DELAY: 300,
   LOOKUP_TIMEOUT: 5000,

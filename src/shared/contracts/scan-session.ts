@@ -78,6 +78,10 @@ export const ScanInputFactsSchema = z.object({
   nfc: z.boolean().optional(),
   /** Same entitlement: external NFC readers deliver tag reads. */
   externalReaders: z.boolean().optional(),
+  /** I1, additive like the rest: false means off; absent means on when the hardware is there. */
+  camera: z.boolean().optional(),
+  barcode: z.boolean().optional(),
+  typed: z.boolean().optional(),
 });
 export type ScanInputFacts = z.infer<typeof ScanInputFactsSchema>;
 

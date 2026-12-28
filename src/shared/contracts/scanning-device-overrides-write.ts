@@ -8,6 +8,7 @@ import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.
 export const ScanDeviceOverridesWriteSchema = ScannerSettingsWriteSchema.pick({
   flow: true,
   reader: true,
+  inputs: true,
   direction: true,
   lookup: true,
   showPhoto: true,

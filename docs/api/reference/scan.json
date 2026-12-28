@@ -891,6 +891,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -909,8 +916,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -953,6 +959,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -971,8 +984,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1010,6 +1022,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -1115,6 +1138,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -1136,8 +1166,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -1250,7 +1279,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -1295,6 +1327,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -1313,8 +1352,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -1357,6 +1395,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -1375,8 +1420,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1414,6 +1458,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -1519,6 +1574,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -1540,8 +1602,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -1654,7 +1715,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -1720,6 +1784,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -1738,8 +1809,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -1782,6 +1852,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -1800,8 +1877,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1839,6 +1915,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -1944,6 +2031,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -1965,8 +2059,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -2079,7 +2172,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -2124,6 +2220,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -2142,8 +2245,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -2186,6 +2288,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -2204,8 +2313,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -2243,6 +2351,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -2348,6 +2467,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -2369,8 +2495,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -2483,7 +2608,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -2530,6 +2658,13 @@
               "staffSignIn": false,
               "letInAgain": "anyone",
               "reader": "barcode",
+              "inputs": {
+                "camera": "auto",
+                "barcode": "auto",
+                "nfc": "auto",
+                "nfcExternal": "auto",
+                "typed": "auto"
+              },
               "lookup": false,
               "offline": false,
               "whenOffline": "stop",
@@ -2548,8 +2683,7 @@
               "monitorAudience": "public",
               "sound": false,
               "identify": "off",
-              "camera": "on",
-              "resultFrame": false
+              "camera": "on"
             },
             "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
             "timeZone": "America/Los_Angeles",
@@ -2592,6 +2726,13 @@
               "staffSignIn": false,
               "letInAgain": "anyone",
               "reader": "barcode",
+              "inputs": {
+                "camera": "auto",
+                "barcode": "auto",
+                "nfc": "auto",
+                "nfcExternal": "auto",
+                "typed": "auto"
+              },
               "lookup": false,
               "offline": false,
               "whenOffline": "stop",
@@ -2610,8 +2751,7 @@
               "monitorAudience": "public",
               "sound": false,
               "identify": "off",
-              "camera": "on",
-              "resultFrame": false
+              "camera": "on"
             },
             "capabilities": {
               "width": 320,
@@ -2649,6 +2789,17 @@
                 "externalReader": {
                   "mode": "keyboard",
                   "connected": false
+                },
+                "inputs": {
+                  "camera": false,
+                  "barcode": false,
+                  "nfc": false,
+                  "externalNfc": [
+                    {
+                      "transport": "usb",
+                      "connected": false
+                    }
+                  ]
                 },
                 "customerDisplay": {
                   "supported": false,
@@ -2754,6 +2905,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -2775,8 +2933,7 @@
               "arrangement": "operator-customer",
               "customer": {}
             },
-            "identify": "off",
-            "camera": "on"
+            "identify": "off"
           },
           "type": "scanner",
           "view": {
@@ -2889,7 +3046,10 @@
         "resultFrame": false,
         "inputs": {
           "nfc": false,
-          "externalReaders": false
+          "externalReaders": false,
+          "camera": false,
+          "barcode": false,
+          "typed": false
         },
         "screenInfo": {},
         "linked": [
@@ -4280,10 +4440,6 @@
             "reader": "proximityReader",
             "reason": ""
           },
-          "externalReader": {
-            "mode": "keyboard",
-            "connected": false
-          },
           "customerDisplay": {
             "supported": false,
             "available": false,
@@ -4340,6 +4496,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -4358,8 +4521,7 @@
           "monitorAudience": "public",
           "sound": false,
           "identify": "off",
-          "camera": "on",
-          "resultFrame": false
+          "camera": "on"
         },
         "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
         "timeZone": "America/Los_Angeles",
@@ -4402,6 +4564,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -4420,8 +4589,7 @@
           "monitorAudience": "public",
           "sound": false,
           "identify": "off",
-          "camera": "on",
-          "resultFrame": false
+          "camera": "on"
         },
         "capabilities": {
           "width": 320,
@@ -4459,6 +4627,17 @@
             "externalReader": {
               "mode": "keyboard",
               "connected": false
+            },
+            "inputs": {
+              "camera": false,
+              "barcode": false,
+              "nfc": false,
+              "externalNfc": [
+                {
+                  "transport": "usb",
+                  "connected": false
+                }
+              ]
             },
             "customerDisplay": {
               "supported": false,
@@ -5293,6 +5472,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -5311,8 +5497,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -5355,6 +5540,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -5373,8 +5565,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -5412,6 +5603,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -5517,6 +5719,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -5538,8 +5747,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -5652,7 +5860,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -6357,6 +6568,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -6375,8 +6593,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -6419,6 +6636,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -6437,8 +6661,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -6476,6 +6699,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -6581,6 +6815,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -6602,8 +6843,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -6716,7 +6956,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -6765,6 +7008,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -6783,8 +7033,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -6827,6 +7076,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -6845,8 +7101,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -6884,6 +7139,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -6989,6 +7255,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -7010,8 +7283,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -7124,7 +7396,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [
@@ -7172,6 +7447,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -7190,8 +7472,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -7234,6 +7515,13 @@
             "staffSignIn": false,
             "letInAgain": "anyone",
             "reader": "barcode",
+            "inputs": {
+              "camera": "auto",
+              "barcode": "auto",
+              "nfc": "auto",
+              "nfcExternal": "auto",
+              "typed": "auto"
+            },
             "lookup": false,
             "offline": false,
             "whenOffline": "stop",
@@ -7252,8 +7540,7 @@
             "monitorAudience": "public",
             "sound": false,
             "identify": "off",
-            "camera": "on",
-            "resultFrame": false
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -7291,6 +7578,17 @@
               "externalReader": {
                 "mode": "keyboard",
                 "connected": false
+              },
+              "inputs": {
+                "camera": false,
+                "barcode": false,
+                "nfc": false,
+                "externalNfc": [
+                  {
+                    "transport": "usb",
+                    "connected": false
+                  }
+                ]
               },
               "customerDisplay": {
                 "supported": false,
@@ -7396,6 +7694,13 @@
           "staffSignIn": false,
           "letInAgain": "anyone",
           "reader": "barcode",
+          "inputs": {
+            "camera": "auto",
+            "barcode": "auto",
+            "nfc": "auto",
+            "nfcExternal": "auto",
+            "typed": "auto"
+          },
           "lookup": false,
           "offline": false,
           "whenOffline": "stop",
@@ -7417,8 +7722,7 @@
             "arrangement": "operator-customer",
             "customer": {}
           },
-          "identify": "off",
-          "camera": "on"
+          "identify": "off"
         },
         "type": "scanner",
         "view": {
@@ -7531,7 +7835,10 @@
       "resultFrame": false,
       "inputs": {
         "nfc": false,
-        "externalReaders": false
+        "externalReaders": false,
+        "camera": false,
+        "barcode": false,
+        "typed": false
       },
       "screenInfo": {},
       "linked": [

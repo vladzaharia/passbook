@@ -24,6 +24,7 @@ enum ContractOps {
         "tagSession:read",
         "tagSessionEnd",
         "brightness",
+        "inputs",
     ]
     /// DEVICE_MODE_TEARDOWN, in contract order.
     static let teardown: [String] = [
@@ -42,6 +43,7 @@ enum ContractOps {
         "brightness",
         "crashReportsAck",
         "deviceMode",
+        "inputs",
         "lockTask",
         "openSettings",
         "openWindow",

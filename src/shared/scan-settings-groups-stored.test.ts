@@ -54,6 +54,8 @@ describe('every stored field has exactly one group', () => {
 
   it('maps each ScannerSettingsSchema field, except the guest block', () => {
     const paths = Object.keys(ScannerSettingsSchema.shape).flatMap((key) => {
+      // The Inputs group comes with its registry keys (I2) and its Console switches (I5).
+      if (key === 'inputs') return [];
       if (key === 'checkIn')
         return Object.keys(CheckInPolicySchema.shape).map((l) => `checkIn.${l}`);
       if (key === 'display') return ['display.arrangement'];

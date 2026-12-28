@@ -61,11 +61,29 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
     reader: z.enum(['proximityReader', 'android-native', 'none']),
     reason: z.string().max(240),
   }),
-  /** Keyboard wedge presence; not NFC readers. Deprecated for new uses: readers travel in the bridge `readers` event (`reader-bridge.ts`). Removed when no supported app sends it. */
-  externalReader: z.strictObject({
-    mode: z.enum(['keyboard', 'unknown']),
-    connected: z.boolean().nullable(),
-  }),
+  /** @deprecated Read while any supported app sends it; use `inputs`. Keyboard wedge presence; not NFC readers. */
+  externalReader: z
+    .strictObject({ mode: z.enum(['keyboard', 'unknown']), connected: z.boolean().nullable() })
+    .optional(),
+  /** Presence per scan input (I1). Absent from an older shell: read `camera`, `nfc` and `externalReader`. */
+  inputs: z
+    .strictObject({
+      camera: z.boolean(),
+      /** A native barcode engine, broadcast intents, or a HID scanner seen or connected. */
+      barcode: z.boolean(),
+      /** Built-in NFC the app can read with now (iPad: false). */
+      nfc: z.boolean(),
+      /** External NFC readers attached now, one entry each. */
+      externalNfc: z
+        .array(
+          z.strictObject({
+            transport: z.enum(['usb', 'bluetooth', 'keyboard']),
+            connected: z.boolean(),
+          }),
+        )
+        .max(4),
+    })
+    .optional(),
   customerDisplay: z.strictObject({
     supported: z.boolean(),
     available: z.boolean(),

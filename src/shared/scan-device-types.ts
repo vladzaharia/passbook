@@ -57,7 +57,7 @@ function hasInput(c: ScanDeviceCapabilities): boolean | null {
     c.nativeBarcode ||
     c.native?.nfc.available === true ||
     c.native?.keyboard.connected === true ||
-    c.native?.externalReader.connected === true ||
+    c.native?.externalReader?.connected === true ||
     (c.nfcReader !== undefined && c.nfcReader.state !== 'none') ||
     hardware.some((h) => READER_KINDS.has(h.kind) && !OFF_STATES.has(h.state));
   const camera =

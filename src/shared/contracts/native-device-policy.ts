@@ -67,6 +67,7 @@ export const LOCKED_PROFILE_ALLOWED_OPS = [
   'tagSession:read',
   'tagSessionEnd',
   'brightness',
+  'inputs',
 ] as const;
 
 /**

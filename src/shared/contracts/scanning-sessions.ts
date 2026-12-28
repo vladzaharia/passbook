@@ -27,6 +27,7 @@ import {
   staffDeviceFieldsValid,
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
+import { ScanInputsSettingsSchema } from './scan-inputs.ts';
 import { RequirePracticeSchema } from './scan-practice.ts';
 import {
   SessionDisplaySettingsReadSchema,
@@ -56,6 +57,7 @@ export {
 export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   flow: true,
   reader: true,
+  inputs: true,
   direction: true,
   lookup: true,
   showPhoto: true,
@@ -89,6 +91,7 @@ export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.e
   display: SessionDisplaySettingsReadSchema,
 });
 export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
+  inputs: ScanInputsSettingsSchema.optional(),
   tags: SessionTagRulesWriteSchema.optional(),
 });
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);

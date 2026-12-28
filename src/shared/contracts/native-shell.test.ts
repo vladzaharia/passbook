@@ -28,6 +28,7 @@ const ops = [
   { op: 'lockTask', id: 'a', on: true },
   { op: 'deviceMode', id: 'a' },
   { op: 'brightness', id: 'a', level: 0.5, rampMs: 600 },
+  { op: 'inputs', barcode: 'auto', nfc: 'off', nfcExternal: 'auto' },
 ];
 const events = [
   { event: 'signInEnded', id: 'a', outcome: 'failed', code: 'STATE_MISMATCH' },
@@ -49,7 +50,7 @@ const events = [
 ];
 
 describe('native shell contract', () => {
-  it('names eight features, the new one last', () => {
+  it('names nine features, the new one last', () => {
     expect(NATIVE_SHELL_FEATURES).toEqual([
       'nativeSignIn',
       'shell',
@@ -59,6 +60,7 @@ describe('native shell contract', () => {
       'deviceMode',
       'power',
       'brightness',
+      'inputs',
     ]);
     expect(NATIVE_SHELL_FEATURES.length).toBeLessThanOrEqual(MAX_BRIDGE_FEATURES);
   });
@@ -203,6 +205,16 @@ describe('brightness is additive', () => {
     expect(BridgeFeaturesSchema.safeParse([...NATIVE_SHELL_FEATURES, 'scanAck']).success).toBe(
       true,
     );
+  });
+});
+
+describe('inputs op', () => {
+  it('carries all three switches and refuses anything else', () => {
+    const ok = { op: 'inputs', barcode: 'off', nfc: 'off', nfcExternal: 'auto' };
+    expect(NativeShellOpSchema.safeParse(ok).success).toBe(true);
+    expect(NativeShellOpSchema.safeParse({ ...ok, nfc: 'on' }).success).toBe(false);
+    expect(NativeShellOpSchema.safeParse({ op: 'inputs', nfc: 'off' }).success).toBe(false);
+    expect(NativeShellOpSchema.safeParse({ ...ok, camera: 'off' }).success).toBe(false);
   });
 });
 
