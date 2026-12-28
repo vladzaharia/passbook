@@ -2,9 +2,16 @@ import { issuedReleasePredicateSql } from '../templates/repo-releases.ts';
 
 /** Return an event only when its scan linkage is unique in the exact pass scope. */
 export function uniqueScanEventIdSql(scanAlias: string): string {
-  return `(SELECT CASE WHEN count(*)=1 THEN min(e.id) END FROM pass_events e
+  const id = `${scanAlias}.id`;
+  // Unary + removes TEXT affinity so SQLite can seek the existing JSON expression index.
+  // A UUID cannot be a rendered number. Keep the original comparison for possible numeric
+  // keys (including Inf) so a JSON number and its text equivalent still count as duplicates.
+  const lookup = (indexed: boolean) => `(SELECT CASE WHEN count(*)=1 THEN min(e.id) END
+    FROM pass_events e${indexed ? ' INDEXED BY pass_events_scan_retention_link' : ''}
     WHERE e.pass_id=${scanAlias}.pass_id AND e.org_id=${scanAlias}.org_id AND e.mode=${scanAlias}.mode
-      AND (CASE WHEN json_valid(e.data) THEN json_extract(e.data,'$.scanId') END)=${scanAlias}.id)`;
+      AND (CASE WHEN json_valid(e.data) THEN json_extract(e.data,'$.scanId') END)=${indexed ? '+' : ''}${id})`;
+  return `CASE WHEN ${id} GLOB '*-*-*-*' OR ${id} GLOB '*[^0-9eE.+Inf-]*'
+    THEN ${lookup(true)} ELSE ${lookup(false)} END`;
 }
 
 /** Current Wallet scalar credentials for request-local privacy checks; never return its document. */

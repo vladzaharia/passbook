@@ -168,6 +168,7 @@ describe('console list query plans (SC)', () => {
       expect(fullScans(recent, 's')).toEqual([]);
       expect(fullScans(recent, 'scans')).toEqual([]);
       expect(recent.join('\n')).toMatch(/scans_actor|scans_scanner/);
+      expect(recent.join('\n')).toMatch(/SEARCH e USING INDEX pass_events_scan_retention_link/);
       const summary = await plans((db) => readSummary(db, fixedAuth, actor, { from: 1, to: 9 }, 5));
       expect(fullScans(summary, 's')).toEqual([]);
       expect(fullScans(summary, 'scans')).toEqual([]);
