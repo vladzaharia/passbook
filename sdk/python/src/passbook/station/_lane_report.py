@@ -60,7 +60,7 @@ def _trial(stream: TextIO) -> dict:
     return trial
 
 
-def _sample(stream: TextIO, index: int) -> Sample:
+def _sample(stream: TextIO, index: int, window_ns: int) -> Sample:
     row = _row(stream)
     ordinal = row.pop("ordinal", None)
     if not _count(ordinal) or ordinal != index or not _REQUIRED <= set(row) <= _SAMPLE_KEYS:
@@ -68,13 +68,18 @@ def _sample(stream: TextIO, index: int) -> Sample:
     for key in set(row) - {"population", "outcome", "timed_out"}:
         if row[key] is not None and not _count(row[key]):
             raise ValueError("Invalid measurement.")
-    return Sample(**row)
+    sample = Sample(**row)
+    for milestone in (sample.release, sample.verified, sample.decision):
+        if milestone is not None and milestone > window_ns:
+            raise ValueError("Milestone exceeds the trial window.")
+    return sample
 
 
 def lane_report(stream: TextIO) -> dict:
     """The source and independent sensor totals are declarations, never a device qualification."""
     trial = _trial(stream)
-    arrivals = [_sample(stream, index) for index in range(1, trial["arrivals"] + 1)]
+    window_ns = trial["elapsed_ns"] + trial["uncertainty_ns"]
+    arrivals = [_sample(stream, index, window_ns) for index in range(1, trial["arrivals"] + 1)]
     if stream.read(1):
         raise ValueError("Unexpected trailing data.")
     summary = summarize(arrivals, uncertainty_ns=trial["uncertainty_ns"])

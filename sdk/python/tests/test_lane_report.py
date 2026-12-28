@@ -65,6 +65,32 @@ def test_offline_station_report_uses_independent_crossings(monkeypatch, capsys):
     assert group["decision"]["p99_ns"] == 250_000_000
 
 
+@pytest.mark.parametrize(("milestone", "duration"), [
+    ("release", ARRIVAL["release"]),
+    ("verified", ARRIVAL["verified"]),
+    ("decision", ARRIVAL["decision"]),
+])
+def test_trial_window_includes_clock_uncertainty(milestone, duration):
+    arrival = ARRIVAL.copy()
+    if milestone != "decision":
+        arrival["outcome"] = "pending"
+        del arrival["decision"]
+    if milestone == "release":
+        del arrival["verified"]
+    header = HEADER | {"elapsed_ns": duration - 1, "uncertainty_ns": 1}
+    out, err = StringIO(), StringIO()
+    assert print_lane_report(StringIO(lines(header, arrival)), out, err) == 0
+    group = json.loads(out.getvalue())["measurements"]["group"]
+    assert group[milestone]["max_ns"] == duration
+    if milestone != "decision":
+        assert group["decision"]["missed_400ms"] == 1
+
+    out = StringIO()
+    header["uncertainty_ns"] = 0
+    assert print_lane_report(StringIO(lines(header, arrival)), out, err) == 2
+    assert not out.getvalue()
+
+
 @pytest.mark.parametrize(("fields", "flag"), [
     ({"duplicate_authorizations": 1}, "duplicate_authorizations"),
     ({"unverified_successes": 1}, "unverified_successes"),
