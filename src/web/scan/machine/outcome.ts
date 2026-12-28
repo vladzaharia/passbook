@@ -45,6 +45,14 @@ export function localOutcome(
   };
 }
 
+/** Sealed Basic evidence has no subject or pass name. The verdict identifies these local reads. */
+export function basicReadLine(o: ScanOutcome) {
+  const code = o.reason;
+  return code === 'basic_listed' || code === 'basic_unverified' || code === 'basic_repeat'
+    ? SCAN_REASON_COPY[code]
+    : null;
+}
+
 /** The headline of a reason, for the chip on a repeated refused code. Unknown reasons get a generic one. */
 export function headlineOf(reason: ScanOutcome['reason']): string {
   const line = reason ? (SCAN_REASON_COPY as Record<string, { headline: string }>)[reason] : null;

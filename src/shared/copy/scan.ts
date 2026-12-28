@@ -107,7 +107,7 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   saved_offline: { headline: '{action}', sub: 'Saved offline' },
   basic_listed: { headline: 'Basic · on list', sub: 'Saved offline' },
   basic_unverified: { headline: 'Basic · unverified', sub: 'Saved offline' },
-  basic_repeat: { headline: 'Already read', sub: 'No new entry.' },
+  basic_repeat: { headline: 'Already read', sub: 'No new entry' },
   offline_decide: {
     headline: 'Offline',
     sub: 'Check it by eye. Tap {action} to save it for later.',

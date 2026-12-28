@@ -46,7 +46,9 @@ it.each([
     expect(o).toMatchObject({ local: true, kind, action: null, scanId: null, overridable: false });
     const view = presentOutcome(o, 'door', { holdResults: false });
     expect(view.tint).toBe(tint);
-    expect(view.announcement).toBe(result === 'repeat' ? title : `${title}. Saved offline`);
+    expect(view.announcement).toBe(
+      result === 'repeat' ? 'Already read. No new entry' : `${title}. Saved offline`,
+    );
     expect(bandOf(o, 'scan', { now: input.at, desk: true })?.title).toBe(title);
     for (const density of ['glance', 'full'] as const) {
       const card = verdictView(o, {

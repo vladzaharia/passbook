@@ -8,7 +8,7 @@ import { SCAN_TIMING } from '../timing.ts';
 import { COUNT_BEAT } from './access-events.ts';
 import { accessBeatOf, accessLines } from './access-view.ts';
 import { groupAction, groupHeadline, groupSub, groupView } from './group-view.ts';
-import { headlineOf } from './outcome.ts';
+import { basicReadLine, headlineOf } from './outcome.ts';
 import type {
   BuddyBeat,
   BuddyView,
@@ -85,8 +85,8 @@ function beatFor(o: ScanOutcome): BuddyBeat | null {
 
 export function announcementFor(o: ScanOutcome): string | null {
   if (o.tickets) return 'Choose a seat';
-  if (o.reason === 'basic_listed' || o.reason === 'basic_unverified')
-    return `${headlineOf(o.reason)}. Saved offline`;
+  const basic = basicReadLine(o);
+  if (basic) return `${basic.headline}. ${basic.sub}`;
   if (o.kind === 'ready') return o.card?.title ?? null;
   if (o.kind === 'ok' || o.kind === 'queued') {
     const who = o.card?.title ?? o.display?.identity.holder ?? null;
