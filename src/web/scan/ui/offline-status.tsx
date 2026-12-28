@@ -25,7 +25,11 @@ function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | 
   return (
     <ul className="flex flex-col gap-1" aria-label={Q.rows} data-testid="offline-rows">
       {rows.map((r) => (
-        <li key={r.key} className="flex items-center gap-3 py-1" data-door={r.door}>
+        <li
+          key={r.key}
+          className="flex items-center gap-x-3 gap-y-0.5 py-1 max-[20rem]:grid max-[20rem]:grid-cols-[auto_minmax(0,1fr)] max-[20rem]:gap-x-2"
+          data-door={r.door}
+        >
           <span
             aria-hidden
             className="grid size-7 flex-none place-items-center rounded-full bg-surface-sunken text-fg-muted"
@@ -44,7 +48,7 @@ function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | 
               {formatTime(r.at, timeZone)} · {Q.method[r.method]}
             </span>
           </span>
-          <span className="flex-none text-sm font-medium text-fg-muted">
+          <span className="flex-none text-sm font-medium text-fg-muted max-[20rem]:col-start-2">
             {r.door === 'refused'
               ? Q.turnedAway
               : !r.basic && r.door === 'unverified'
@@ -96,7 +100,7 @@ export function OfflineStatus({
       ) : null}
       {offline.mode === 'decide' ? <p>Offline: staff decide each entry.</p> : null}
       {queue.pending > 0 ? (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status">{formatCount(queue.pending)} waiting to sync</p>
           <Button
             variant="secondary"

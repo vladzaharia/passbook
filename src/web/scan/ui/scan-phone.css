@@ -101,8 +101,14 @@
   }
 }
 
-/* The queue line's View sits where Undo does. */
+/* Keep the action in place as the code list arrives or expires. */
 @media (max-width: 639px) {
+  .scan-dock-strip[data-queue] .scan-strip-main {
+    min-height: 56px;
+  }
+  .scan-dock-strip[data-queue] .scan-strip-meta {
+    white-space: pre-line;
+  }
   .scan-strip-view {
     flex: none;
     min-width: 56px;
@@ -114,6 +120,18 @@
     color: var(--sd-accent);
     font: 600 16px / 20px var(--pk-font-sans);
     cursor: pointer;
+  }
+}
+
+@media (max-width: 319px) {
+  .scan-dock-strip[data-queue] .scan-strip-disc {
+    display: none;
+  }
+  .scan-dock-strip[data-queue] .scan-strip-title {
+    white-space: normal;
+  }
+  .scan-strip-view {
+    padding-inline: 6px;
   }
 }
 

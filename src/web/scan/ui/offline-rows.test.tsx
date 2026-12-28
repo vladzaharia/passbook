@@ -89,7 +89,8 @@ describe('the queue in This shift', () => {
     expect(screen.getByTestId('offline-conflicts')).toHaveTextContent(
       '1 saved read needs review after sync.',
     );
-    expect(screen.getByText('No list yet. Stay online until it loads.')).toBeVisible();
+    expect(screen.getByText('Code list')).toBeVisible();
+    expect(screen.getByText('Stay online to load the code list.')).toBeVisible();
     rerender(
       <OfflineStatus
         offline={{ mode: 'list', listAt: Date.parse('2026-11-20T19:38:00'), syncing: false }}
@@ -97,7 +98,9 @@ describe('the queue in This shift', () => {
         onSync={vi.fn()}
       />,
     );
+    expect(screen.getByText('Code list')).toBeVisible();
     expect(screen.getByText(/^From /)).toBeVisible();
+    expect(screen.queryByText(/Basic|TrueTag/)).toBeNull();
   });
   it('shows a sync row while the queue goes up', () => {
     render(

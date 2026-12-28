@@ -40,7 +40,7 @@ export const SCAN_HANDHELD_COPY = {
   queue: {
     waiting: '{n} waiting to sync',
     since: 'Offline since {time}',
-    list: 'list from {time}',
+    list: 'Code list from {time}',
     view: 'View',
     rows: 'Saved on this device',
     code: 'Code ending {tail}',

@@ -191,7 +191,18 @@ test('offline, a saved check-in shows the queue line and View opens the queue', 
     await expect(line).toContainText('1 waiting to sync');
     await expect(line).toContainText('Offline since');
     const view = page.getByTestId('scan-queue-view');
-    await tall(view);
+    const saved = line.getByRole('button', { name: /waiting to sync/ });
+    for (const width of [PHONE.width, 320]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      await tall(view);
+      await tall(saved);
+      const label = await saved.boundingBox();
+      const action = await view.boundingBox();
+      if (!label || !action) throw new Error('Missing queue controls');
+      expect(action.x).toBeGreaterThanOrEqual(label.x + label.width);
+      expect(action.x + action.width).toBeLessThanOrEqual(width);
+      expect(action.y).toBeLessThan(label.y + label.height);
+    }
     await view.click();
     const tray = page.getByRole('dialog', { name: 'This shift' });
     await expect(tray).toContainText('Staff let in');

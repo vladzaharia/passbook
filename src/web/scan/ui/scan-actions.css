@@ -197,6 +197,9 @@
   display: none;
 }
 .scan-actions-tray .scan-dock-strip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   padding: 4px 4px 4px 14px;
   border-radius: 16px;
   background: var(--scan-glass-solid);

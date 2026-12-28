@@ -14,7 +14,10 @@ describe('the offline queue line on a handheld', () => {
   it('reads the count, since when and the list age, with View', () => {
     const e = dockStrip(state(), undefined, false, 0, { since });
     expect(e).toMatchObject({ title: '3 waiting to sync', view: true, icon: 'offline' });
-    expect(e?.meta).toMatch(/^Offline since .*7:38.* · list from .*7:36/);
+    expect(e?.meta.split('\n')).toEqual([
+      expect.stringMatching(/^Offline since .*7:38/),
+      expect.stringMatching(/^Code list from .*7:36/),
+    ]);
   });
   it('leaves the list out when the door is not on a list', () => {
     const e = dockStrip(
@@ -24,7 +27,7 @@ describe('the offline queue line on a handheld', () => {
       0,
       { since },
     );
-    expect(e?.meta).toMatch(/^Offline since [^·]*$/);
+    expect(e?.meta).toMatch(/^Offline since [^\n]*$/);
   });
   it('is the old strip on a tablet, and with nothing saved', () => {
     expect(dockStrip(state(), undefined, false, 0)?.view).toBeUndefined();
