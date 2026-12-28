@@ -9,6 +9,8 @@ export const KIOSK_TIMING = {
   CHECK_TIMEOUT: 15_000,
   /** A welcome or goodbye holds this long, then home. */
   OK_HOLD: 4000,
+  /** A voluntary account QR expires from the same arrival, even after a late tap. */
+  RECEIPT_HOLD: 15_000,
   /** A see-the-desk or locked screen holds this long, or until Done. */
   REFUSED_HOLD: 8000,
   /** A handoff QR holds this long with a Done button. */

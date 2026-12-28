@@ -168,3 +168,23 @@
   font-size: 1.1em;
   font-weight: 650;
 }
+
+/* The brand and Buddy share the space above the private sheet, never the sheet's scroll area. */
+.kiosk-profile-brand {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  container-type: size;
+}
+.kiosk-profile-brand .kview-buddy {
+  width: min(10.5em, 62cqh, 60cqw);
+  margin-top: 0;
+  align-self: center;
+  justify-self: center;
+}
+@container (max-height: 130px) {
+  .kiosk-profile-brand .kview-buddy {
+    display: none;
+  }
+}

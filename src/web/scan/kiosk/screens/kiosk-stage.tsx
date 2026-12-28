@@ -12,7 +12,7 @@ import { Attract } from './attract.tsx';
 import { GuestPanel, panelOpen } from './guest-panel.tsx';
 import { HelpCard } from './help-card.tsx';
 import { IdleWarning } from './idle-warning.tsx';
-import type { Brand } from './kiosk-chrome.tsx';
+import { type Brand, KioskBrand, KioskBuddy } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { sameLine } from './same-line.ts';
@@ -60,6 +60,7 @@ export function KioskStage({
   state: KioskState;
   controller: Pick<KioskController, 'dispatch' | 'read'> & {
     staff?: KioskController['staff'];
+    profileCustomer?: KioskController['profileCustomer'];
     askAdmit?: KioskController['askAdmit'];
   };
   brand: Brand;
@@ -82,6 +83,7 @@ export function KioskStage({
     scr.s === 'checking' ||
     scr.s === 'view' ||
     scr.s === 'opened' ||
+    (scr.s === 'profile' && scr.step === 'receipt') ||
     scr.s === 'lookup' ||
     scr.s === 'code' ||
     scr.s === 'walkin';
@@ -104,6 +106,13 @@ export function KioskStage({
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const body = (() => {
+    if (scr.s === 'profile' || scr.s === 'manager')
+      return (
+        <div className="kview kiosk-profile-brand" aria-hidden>
+          <KioskBrand brand={brand} />
+          <KioskBuddy status="ready" />
+        </div>
+      );
     if (state.halt === 'closed')
       return (
         <SlateCard
@@ -165,6 +174,11 @@ export function KioskStage({
             dispatch={dispatch}
             now={state.now}
             liveCode={Boolean(cfg?.screen?.liveCodeMark) && state.net.online}
+            receiptOffer={
+              state.net.online && cfg?.mode === 'test' && scr.via === 'pass'
+                ? state.epoch
+                : undefined
+            }
           />
         );
       const title =
@@ -259,13 +273,23 @@ export function KioskStage({
         {body}
       </div>
       {!state.halt ? (
-        <GuestPanel state={state} dispatch={dispatch} panels={panels} orgName={brand.name} />
+        <GuestPanel
+          state={state}
+          dispatch={dispatch}
+          panels={panels}
+          orgName={brand.name}
+          profileCustomer={controller.profileCustomer}
+        />
       ) : null}
       {scr.s === 'staff' && controller.staff ? (
         <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
       ) : null}
       {scr.s === 'approve' ? <ApprovePanel state={state} screen={scr} dispatch={dispatch} /> : null}
-      {controller.staff && scr.s !== 'staff' && scr.s !== 'approve' ? (
+      {controller.staff &&
+      scr.s !== 'staff' &&
+      scr.s !== 'approve' &&
+      scr.s !== 'profile' &&
+      scr.s !== 'manager' ? (
         <StaffHotspot dispatch={dispatch} />
       ) : null}
       <div

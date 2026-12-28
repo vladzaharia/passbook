@@ -252,6 +252,12 @@
   grid-row: 5;
 }
 
+@media (max-height: 700px) {
+  .kview[data-receipt] .kview-buddy {
+    width: 7.5em;
+  }
+}
+
 /* Landscape: card left, the verdict actions right. */
 @media (min-aspect-ratio: 1 / 1) {
   .kview:not([data-calm]):has(.kpass) {
