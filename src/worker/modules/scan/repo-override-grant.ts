@@ -110,6 +110,7 @@ export const overrideCheck = (
     JOIN orgs g ON g.id = o.org_id
     WHERE o.id = ${b.bind(s.overrideId)} AND o.org_id = ${b.bind(orgId)} AND o.mode = ${b.bind(mode)}
       AND o.state = 'granted' AND o.grant_expires_at > ${b.bind(now)}
+      AND NOT EXISTS (SELECT 1 FROM profile_override_approvals po WHERE po.override_id = o.id)
       AND o.scanner_id = ${b.bind(s.scannerId)} AND o.request_hash = ${b.bind(s.requestHash)}
       AND o.binding_hash = ${b.bind(s.bindingHash)} AND o.needs = ${b.bind(s.needs)}
       AND o.requester_staff_id = ${b.bind(s.requesterStaffId)}

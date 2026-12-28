@@ -6,12 +6,14 @@ import {
   type OverrideSummarySchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import { bump } from '../../platform/counters.ts';
-import { ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
+import { RateLimitedError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { deriveHelpFacts, type HelpFacts } from './help-raise-facts.ts';
+import { overrideNotAccepted } from './override-errors.ts';
+import { startProfileOverride } from './profile-override-start.ts';
 import { holderNameOf, insertOverride } from './repo-override.ts';
 import { refuseKiosk } from './staff-badge-refusals.ts';
 
@@ -19,9 +21,7 @@ export type OverrideSummary = z.infer<typeof OverrideSummarySchema>;
 export type OverrideChallenge = z.infer<typeof OverrideChallengeSchema>;
 export type OverrideStart = z.infer<typeof OverrideStartSchema>;
 
-/** The one answer to every refusal of a badge here: it says nothing of the person, the pass or the level. */
-export const overrideNotAccepted = (): ForbiddenError =>
-  new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
+export { overrideNotAccepted } from './override-errors.ts';
 
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 const lastInitial = (name: string): string => {
@@ -103,6 +103,7 @@ export async function startOverride(
   const { policy } = await readBadgePolicy(ctx, actor.orgId);
   if (!policy.enabled) throw overrideNotAccepted();
   await limitPerDevice(ctx, 'override-start', scanner.id, BADGE_LIMITS.readsPerDevice);
+  if (input.kind === 'profile') return startProfileOverride(ctx, actor, input.request);
   const facts = await deriveHelpFacts(
     ctx,
     actor,

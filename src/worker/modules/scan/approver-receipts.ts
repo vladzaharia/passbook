@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import type {
+import type { z } from 'zod';
+import {
   OverrideSummarySchema,
-  ScanApprovalReceiptsSchema,
-  ScanDeviceNotMeSchema,
+  type ScanApprovalReceiptsSchema,
+  type ScanDeviceNotMeSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
@@ -33,18 +33,9 @@ function boundStaffOf(actor: ScanActor): { staffId: string; scannerId: string } 
   return { staffId: actor.staff.id, scannerId: device.id };
 }
 
-const SummaryJson = z.strictObject({
-  action: z.string(),
-  amount: z.number().nullable(),
-  max: z.number().nullable(),
-  reason: z.string().nullable(),
-  holder: z.string().nullable(),
-  device: z.string(),
-});
-
 /** What the approver was shown, as stored at grant time; older grants fall back to the stored line. */
 function summaryOf(r: { summary: string | null; receipt: string; deviceName: string }) {
-  if (r.summary) return SummaryJson.parse(JSON.parse(r.summary));
+  if (r.summary) return OverrideSummarySchema.parse(JSON.parse(r.summary));
   return legacySummaryOf(r.receipt, r.deviceName);
 }
 
