@@ -28,6 +28,9 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/carriers/blank-stock.test.ts',
       'src/worker/modules/scan/credential-roster.test.ts',
       'src/worker/modules/scan/credential-device.test.ts',
+      'src/shared/scan-settings-groups.test.ts',
+      'src/web/scan/machine/verdict-lines.test.ts',
+      'src/web/scan/offline/credential-outcome.test.ts',
       'src/worker/modules/nfc/record-job-issue.test.ts',
       'src/worker/modules/nfc/record-assignments.test.ts',
       'tools/test-records.test.ts',
@@ -82,6 +85,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: [
       'src/worker/platform/authority-tables.test.ts',
       'src/worker/platform/authority-restricted.test.ts',
+      'src/worker/platform/authority-restrict.test.ts',
       'src/worker/platform/authority-part-tables.test.ts',
       'src/worker/platform/authority-schema-lists.test.ts',
       'src/worker/platform/authority-columns.test.ts',
