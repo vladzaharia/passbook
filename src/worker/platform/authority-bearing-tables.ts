@@ -242,3 +242,23 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   // A practice pass is registered by its pass id; archived, not deleted, on a reset.
   'scan_practice_passes',
 ]);
+
+/**
+ * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded table through the trigger, so parts refuse them.
+ * `request_log`: its insert trigger stamps the guarded `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
+ * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267). `scan_help_requests`: its opened, escalated, resolved
+ * and expired triggers write help rows to the guarded `event_feed` (0350). `scan_kiosk_status`: its offline, online, locked and refused triggers write kiosk status
+ * rows to `event_feed` (0489). A test derives the list from the migrated schema.
+ */
+export const TRIGGER_WRITES_GUARDED: readonly string[] = [
+  // Account changes invalidate synthetic profiles through their recovery epochs.
+  'auth_identities',
+  'cli_sessions',
+  'connection_conflicts',
+  'connection_ops',
+  'people',
+  'request_log',
+  'scan_help_requests',
+  'scan_kiosk_status',
+  'user_emails',
+];
