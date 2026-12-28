@@ -31,7 +31,9 @@ export function VisitHost({
         event.preventDefault();
         visit.cancel();
       }
-      if (event.ctrlKey || event.metaKey || event.altKey) event.preventDefault();
+      // Safari uses Option-Tab to reach buttons. Keep navigation inside the native dialog.
+      if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'Tab'))
+        event.preventDefault();
       event.stopPropagation();
     };
     // The operator's shortcuts are global, even when all of the underlying controls are inert.
