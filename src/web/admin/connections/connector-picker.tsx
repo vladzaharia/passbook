@@ -38,7 +38,7 @@ function TileList({
               name="connector"
               value={t.key}
               label={t.label}
-              className="h-full items-center"
+              className="h-full"
               checked={picked}
               onSelect={() => onPick(t)}
               onCommit={() => {

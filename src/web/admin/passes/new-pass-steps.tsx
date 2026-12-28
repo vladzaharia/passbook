@@ -239,7 +239,7 @@ export function TemplateStep({
                     )
                   }
                   label={name}
-                  className="h-full items-center p-3"
+                  className="h-full p-3"
                 />
               </div>
             ))}
