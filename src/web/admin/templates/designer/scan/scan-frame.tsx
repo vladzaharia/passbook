@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { PaneWindow } from '@/web/scan/result/pane.ts';
 
 export interface FrameSize {
   width: number;
@@ -125,7 +126,12 @@ export function ScanFrame({
         height={size.height}
         style={{ transform: `scale(${scale})` }}
       />
-      {mount ? createPortal(children, mount) : null}
+      {mount
+        ? createPortal(
+            <PaneWindow value={frame.current?.contentWindow ?? null}>{children}</PaneWindow>,
+            mount,
+          )
+        : null}
       {overlay}
     </div>
   );
