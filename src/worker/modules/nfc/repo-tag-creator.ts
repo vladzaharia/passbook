@@ -46,7 +46,9 @@ function creatorSql(
 
 function epochOf(job: JobRow): CreatorEpoch | null {
   try {
-    return JSON.parse(job.creatorEpoch) as CreatorEpoch;
+    const epoch = JSON.parse(job.creatorEpoch) as CreatorEpoch;
+    if (job.compact && (epoch.kind !== 'session' || epoch.userId !== job.createdById)) return null;
+    return epoch;
   } catch {
     return null;
   }

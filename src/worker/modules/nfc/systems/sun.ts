@@ -6,10 +6,17 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { openTagKey } from '../keyset-seal.ts';
 import { verifyingKeys } from '../keysets.ts';
 import { type KeysetRow, keysetBySlug } from '../repo-keysets.ts';
-import { type SunSeen, type SunStored, sunStoredByRef, sunTagKeyByRef } from '../repo-sun.ts';
+import {
+  isSharedSunSlug,
+  type SunSeen,
+  type SunStored,
+  sunStoredByRef,
+  sunTagKeyByRef,
+} from '../repo-sun.ts';
 import { verifySun } from '../sun.ts';
 import { parseSunUrl, type SunUrl } from '../sun-url.ts';
 import { tagRef } from '../tag-ref.ts';
+import { refOfLink } from '../tag-write-ref.ts';
 import type { TagEnv, TagIdentity, TagSystem } from './types.ts';
 
 /** A gap this large since the tag's last use means reads nobody presented (a phone opening `/t/` in a pocket). */
@@ -53,9 +60,24 @@ const hostsOf = (env: TagEnv): string[] => [
   ...redirectHosts(env),
 ];
 
+/** Reserve our tap namespace before parsing proof. A damaged SUN URL must never become a UID or a code. */
+function expectsSun(read: TagRead, env: TagEnv): boolean {
+  const value = read.ndef?.value;
+  if (!value || refOfLink(value) || !env.PUBLIC_BASE_URL) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  return (
+    (url.pathname === '/t' || url.pathname.startsWith('/t/')) && hostsOf(env).includes(url.host)
+  );
+}
+
 /** The URL a read carries, if it is on one of our hosts and shaped as a tap: `https://{host}/t/{slug}?p=..&m=..`. */
 export function sunTapOf(read: TagRead, env: TagEnv): SunUrl | null {
-  if (read.ndef?.type !== 'U') return null;
+  if (read.incomplete || read.ndef?.type !== 'U' || refOfLink(read.ndef.value)) return null;
   const tap = parseSunUrl(read.ndef.value);
   return tap && hostsOf(env).includes(tap.host) ? tap : null;
 }
@@ -96,7 +118,7 @@ export async function verifySunTap(
   read: TagRead,
 ): Promise<SunVerified> {
   const tap = sunTapOf(read, ctx.env);
-  if (!tap) return refuse('TAG_SUN_KEYSET');
+  if (!tap || isSharedSunSlug(tap.slug)) return refuse('TAG_SUN_KEYSET');
   const keyset = await keysetBySlug(ctx.env.DB, tap.slug);
   if (!keyset || keyset.orgId !== orgId || keyset.disabledAt !== null)
     return refuse('TAG_SUN_KEYSET');
@@ -181,5 +203,5 @@ export const SUN_SYSTEM: TagSystem = {
   id: 'sun',
   assurance: 'secure',
   ready: true,
-  recognise: (read, env) => (sunTapOf(read, env) ? { system: 'sun' } : null),
+  recognise: (read, env) => (expectsSun(read, env) ? { system: 'sun' } : null),
 };

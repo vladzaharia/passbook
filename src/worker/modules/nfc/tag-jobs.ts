@@ -11,9 +11,12 @@ import {
 import { ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { requireAdministrator } from '../credential-offline/record-keys.ts';
+import { type Administrator, recordChecks } from '../credential-offline/repo-record-trust.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { assertBindable } from './pass-state.ts';
 import { tagsRefusal } from './policy.ts';
+import { requireRecordTemplate } from './record-template.ts';
 import { ownerIsActive } from './repo-enrollments.ts';
 import { passFacts } from './repo-tag-bindings.ts';
 import { creatorName } from './repo-tag-creator.ts';
@@ -32,6 +35,7 @@ export interface CreateOptions {
   /** A key limited to templates: spare tags and pass-scope bindings only. */
   limited: boolean;
   reaches: (passId: string) => Promise<boolean>;
+  issuer?: Administrator;
 }
 
 /** A manager sets a lock for good: the org's admin or a platform admin, in the Console, never a key. */
@@ -59,6 +63,14 @@ async function checkTarget(
       throw passMissing();
     if (!(await opt.reaches(input.passId))) throw passMissing();
     await assertBindable(ctx, a.orgId, input.passId);
+    if (input.compact)
+      await requireRecordTemplate(
+        ctx,
+        a.orgId,
+        pass.templateId,
+        pass.templateVersion,
+        pass.profileRequired,
+      );
     if (input.binding === 'user') {
       if (opt.limited) throw limitedKeyRefusal();
       if (!(await ownerIsActive(ctx.env.DB, pass.ownerUserId)))
@@ -122,6 +134,16 @@ export async function createTagJob(
 ): Promise<TagJob> {
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
+  if (input.compact) {
+    if (
+      a.kind !== 'session' ||
+      a.capability !== 'passes:operate' ||
+      a.sessionId !== opt.issuer?.sessionId ||
+      a.membershipId !== opt.issuer.membershipId
+    )
+      throw new ForbiddenError();
+    requireAdministrator(opt.issuer, a.orgId);
+  }
   if (input.lock === 'permanent' && !mayLockForever(a))
     throw new ForbiddenError('A manager sets a lock for good.', 'TAG_LOCK_FORBIDDEN');
   const keysetId = await checkTarget(ctx, a, opt, input);
@@ -136,10 +158,23 @@ export async function createTagJob(
   });
   if (!found) throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
   if (found.device.unavailable) throw deviceRefusal(found.device.unavailable, input.kind);
+  if (
+    input.compact &&
+    !found.sources.some(
+      (s) =>
+        s.source === 'builtin' &&
+        s.transport === 'nfc' &&
+        s.program &&
+        s.holdVerified &&
+        s.tiers.includes('basic'),
+    )
+  )
+    throw deviceRefusal('no_write');
 
   const now = ctx.clock.now();
   const id = ctx.ids.id();
-  const g = tenantJobGrant(ctx, 'org_mode.nfc.tag.job_create', a);
+  const checks = opt.issuer ? recordChecks(ctx, opt.issuer) : [];
+  const g = tenantJobGrant(ctx, 'org_mode.nfc.tag.job_create', a, checks);
   // A lapsed job (or one whose creator lost authority) never blocks the device: it is ended in this grant, before
   // the insert, pinned to the state read. Two creates racing for it: one end matches, the other's insert hits the CAS.
   const stale = await liveJobOf(ctx.env.DB, a.orgId, a.mode, input.deviceId);
@@ -163,6 +198,7 @@ export async function createTagJob(
           : null,
     lock: input.lock,
     targetCount: input.kind === 'spares' || input.kind === 'key' ? (input.count ?? 1) : 1,
+    compact: input.compact === true,
     keysetId,
     now,
   });
@@ -190,11 +226,12 @@ export async function createTagJob(
     if (classifyD1Error(error)?.kind === 'unique') throw deviceRefusal('busy');
     throw error;
   }
-  await ringTagJob(
-    ctx,
-    { orgId: a.orgId, mode: a.mode, scannerId: input.deviceId },
-    { id, expiresAt: now + TAG_JOB_PENDING_MS },
-  );
+  if (!input.compact)
+    await ringTagJob(
+      ctx,
+      { orgId: a.orgId, mode: a.mode, scannerId: input.deviceId },
+      { id, expiresAt: now + TAG_JOB_PENDING_MS },
+    );
   const row = await jobRow(ctx.env.DB, a.orgId, a.mode, id);
   if (!row) throw new NotFoundError('Job not found.', 'TAG_JOB_NOT_FOUND');
   return jobView(ctx, row);

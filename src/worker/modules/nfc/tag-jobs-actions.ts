@@ -4,6 +4,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { activeRecordId } from './repo-record-write.ts';
 import { type JobRow, jobExpiresAt, jobRow } from './repo-tag-jobs.ts';
 import {
   addJobEnd,
@@ -45,7 +46,10 @@ export async function getTagJob(
   a: TenantPassWrite,
   id: string,
 ): Promise<TagJob> {
-  return jobView(ctx, await settled(ctx, a, id));
+  const job = await settled(ctx, a, id);
+  const view = await jobView(ctx, job);
+  const recordId = await activeRecordId(ctx.env.DB, job, a, ctx.clock.now());
+  return recordId ? { ...view, recordId } : view;
 }
 
 function jobAudited(

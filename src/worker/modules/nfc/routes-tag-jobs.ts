@@ -13,13 +13,15 @@ import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { requireAdministrator } from '../credential-offline/record-keys.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { orgActorOf } from '../orgs/org-actor.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { orgOf } from '../scan/key-credentials.ts';
 import { passFacts } from './repo-tag-bindings.ts';
 import { jobScopeOf } from './repo-tag-jobs.ts';
-import { CONSOLE, keyReachesPass, orgNotFound, passNotFound } from './route-access.ts';
+import { actingIn, CONSOLE, keyReachesPass, orgNotFound, passNotFound } from './route-access.ts';
 import { listTagDevices } from './tag-devices.ts';
 import { createTagJob } from './tag-jobs.ts';
 import { cancelTagJob, getTagJob, takeOverTagJob } from './tag-jobs-actions.ts';
@@ -124,7 +126,13 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       method: 'post',
       path: '/tag-jobs',
       summary: 'Ask a device to write tags',
-      auth: JOB_AUTH,
+      auth: {
+        ...JOB_AUTH,
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          when: async (c) => (await c.req.json().catch(() => null))?.compact === true,
+        },
+      },
       query: OrgQuery,
       body: CreateTagJobSchema,
       response: TagJobSchema,
@@ -142,13 +150,22 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
         pass ? passNotFound : orgNotFound,
       );
       if (limited) throw limitedJobRefusal();
+      const issuer = input.compact
+        ? (await actingIn(c, orgId, 'org:manage', passNotFound)).authority
+        : undefined;
+      if (issuer && issuer.kind !== 'session') throw new ForbiddenError();
+      if (issuer) requireAdministrator(issuer, orgId);
       // A key job bound to a pass also needs the right to operate on passes.
       if (input.kind === 'key' && input.passId && c.var.auth?.kind === 'session')
         await tenantAuthorityOf(ctx, c.var.auth, orgId, 'passes:operate');
       const job = await createTagJob(
         ctx,
         authority,
-        { limited, reaches: (id) => keyReachesPass(c, authority, id) },
+        {
+          limited,
+          reaches: (id) => keyReachesPass(c, authority, id),
+          ...(issuer ? { issuer } : {}),
+        },
         input,
       );
       return c.json(job, 201);

@@ -9,6 +9,8 @@ import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/au
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerRefusal } from '../scan/scanner-credential-lost.ts';
 import { tagsEnabled } from './policy.ts';
+import { selectedImage, stillSelected } from './repo-record-write.ts';
+import { creatorStands } from './repo-tag-creator.ts';
 import {
   isLiveJob,
   type JobRow,
@@ -107,10 +109,15 @@ async function deviceView(ctx: ServiceContext, job: JobRow): Promise<ScanTagJob>
     requestedByName: job.createdByName || null,
     expiresAt: jobExpiresAt(job),
     takeOver: job.takeOver,
+    ...(job.compact ? { compact: true as const } : {}),
   };
 }
 
 export const isLive = isLiveJob;
+
+function readyImage(ctx: ServiceContext, job: JobRow) {
+  return job.compact ? selectedImage(ctx.env.DB, job, ctx.clock.now()) : undefined;
+}
 
 /** The device's live job, or none. A lapsed job, or one whose creator lost authority, is ended and reads as none. */
 export function currentTagJob(
@@ -125,7 +132,8 @@ export function currentTagJob(
     const live = await liveJobOf(ctx.env.DB, actor.orgId, actor.mode, scannerId);
     if (!live) return { job: null };
     const job = await settle(ctx, actor, live);
-    return { job: isLive(job) ? await deviceView(ctx, job) : null };
+    if (!isLive(job) || (await readyImage(ctx, job)) === null) return { job: null };
+    return { job: await deviceView(ctx, job) };
   });
 }
 
@@ -138,8 +146,16 @@ export function shownTagJob(
   return jobGuarded(ctx, actor, async () => {
     const job = await settle(ctx, actor, await ownJob(ctx, actor, id));
     if (!isLive(job)) throw new ConflictError('This job has ended.', 'TAG_JOB_ENDED');
+    const image = await readyImage(ctx, job);
+    if (image === null) throw new ConflictError('The record is not ready.', 'TAG_JOB_MISMATCH');
     if (job.state === 'pending') {
       const g = scanJobGrant(ctx, actor, 'org_mode.nfc.tag.job_shown', [
+        ...(image
+          ? [
+              ...creatorStands(job, ctx.clock.now()),
+              stillSelected(job, image, ctx.clock.now(), 'pending'),
+            ]
+          : []),
         exactlyOne(
           'nfc_tag_jobs',
           { id, state: 'pending', scanner_id: job.scannerId },

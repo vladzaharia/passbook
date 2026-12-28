@@ -87,6 +87,8 @@ export function decideBind(
 /** The refusals the tag triggers raise inside a batch (migration 0086). */
 export function triggerRefusal(error: unknown): AppError | null {
   const text = error instanceof Error ? error.message : '';
+  if (text.includes('carrier requires custody'))
+    return conflict('Use the card handoff for this tag.', 'CARRIER_MANAGED');
   if (text.includes('tag_binding_limit'))
     return conflict('This pass or person has the most tags allowed.', 'TAG_BINDING_LIMIT');
   if (text.includes('tag_lost')) return conflict('This tag was reported lost.', 'TAG_LOST');

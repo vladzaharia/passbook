@@ -30,6 +30,12 @@ export interface PassFacts {
   deletedAt: number | null;
 }
 
+interface StoredPassFacts extends PassFacts {
+  templateId: string;
+  templateVersion: string;
+  profileRequired: boolean;
+}
+
 interface BindingRaw {
   id: string;
   tag_id: string;
@@ -90,17 +96,20 @@ export async function bindingTarget(
   return r ? { ...toBinding(r), orgId: r.org_id, mode: r.mode, ended: r.ended_at !== null } : null;
 }
 
-export async function passFacts(db: Db, passId: string): Promise<PassFacts | null> {
+export async function passFacts(db: Db, passId: string): Promise<StoredPassFacts | null> {
   const r = await first<{
     id: string;
     org_id: string;
     mode: Mode;
     owner_user_id: string | null;
     credential_generation: number;
+    template_id: string;
+    template_version: string;
+    profile_required: number;
     deleted_at: number | null;
   }>(
     db,
-    'SELECT id, org_id, mode, owner_user_id, credential_generation, deleted_at FROM passes WHERE id = ?',
+    'SELECT id, org_id, mode, owner_user_id, credential_generation, template_id, template_version, profile_required, deleted_at FROM passes WHERE id = ?',
     [passId],
   );
   return r
@@ -110,6 +119,9 @@ export async function passFacts(db: Db, passId: string): Promise<PassFacts | nul
         mode: r.mode,
         ownerUserId: r.owner_user_id,
         credentialGeneration: r.credential_generation,
+        templateId: r.template_id,
+        templateVersion: r.template_version,
+        profileRequired: r.profile_required === 1,
         deletedAt: r.deleted_at,
       }
     : null;

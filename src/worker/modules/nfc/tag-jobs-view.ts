@@ -23,6 +23,7 @@ export async function jobView(ctx: ServiceContext, job: JobRow): Promise<TagJob>
     binding: job.binding,
     lock: job.lock,
     targetCount: job.targetCount,
+    ...(job.compact ? { compact: true as const } : {}),
     doneCount: job.doneCount,
     hints: facts.hints,
     tagHint: facts.tagHint,

@@ -10,6 +10,7 @@ import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { genuineUid, startProgram } from './program.ts';
+import { startRecordWrite } from './record-write.ts';
 import { tagRefOfTag } from './repo-tag-jobs.ts';
 import { recogniseTag } from './systems/registry.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
@@ -17,7 +18,7 @@ import { linkJobTag } from './tag-job-link.ts';
 import { jobTagAuthority } from './tag-jobs-authority.ts';
 import { startKeyJob } from './tag-key-start.ts';
 import { tagRef } from './tag-ref.ts';
-import { startWrite } from './tag-writes.ts';
+import { startWrite, uidOf } from './tag-writes.ts';
 
 const ended = () => new ConflictError('This job has ended.', 'TAG_JOB_ENDED');
 const wrongKind = (message: string) => new ConflictError(message, 'TAG_JOB_MISMATCH');
@@ -41,7 +42,11 @@ export function startJobTag(
 ): Promise<ScanTagJobStartResponse> {
   return jobGuarded(ctx, actor, async () => {
     const job = await liveJob(ctx, actor, jobId);
+    // Reject an unusable read before dispatch, preserving the tag-specific retry reason.
+    if (req.read.incomplete || req.read.uidRandom) uidOf(req.read);
+    if (req.read.record?.state === 'malformed') throw wrongKind('Present a complete tag read.');
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
+    if (Boolean(req.compact) !== job.compact) throw wrongKind('Check the Test carrier job.');
     if (job.kind === 'spares') {
       if (recogniseTag(req.read, ctx.env)?.system === 'sun')
         throw wrongKind('This job takes blank tags, not a TrueTag.');
@@ -61,6 +66,7 @@ export function startJobTag(
     if (job.kind !== 'write') throw wrongKind('This job does not take tags here yet.');
     if (!job.passId || !job.binding) throw wrongKind('This job has no pass to write.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true });
+    if (req.compact) return startRecordWrite(ctx, a, job, req);
     // A Secure tag read in a write job is a prepared spare (D10): bind it, no keying.
     if (recogniseTag(req.read, ctx.env)?.system === 'sun')
       return linkJobTag(

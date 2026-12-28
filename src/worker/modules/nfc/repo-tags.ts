@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { Tag, TagBinding } from '../../../shared/contracts/nfc-tags.ts';
+import type { Tag, TagBinding, TagDetail } from '../../../shared/contracts/nfc-tags.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
+import { STOCK_ELIGIBILITY } from './repo-tag-stock.ts';
 import { KEYED_EXPOSED_SQL } from './repo-tags-retire.ts';
 import { assuranceOfSystem } from './systems/registry.ts';
 
@@ -19,7 +20,9 @@ export interface TagRow {
   lostBy: string | null;
 }
 
-const VIEW = `SELECT t.id, t.mode, t.system, t.hint, t.label, t.status, t.created_at, t.last_seen_at,
+const select = (
+  extra = '',
+) => `SELECT ${extra}t.id, t.mode, t.system, t.hint, t.label, t.status, t.created_at, t.last_seen_at,
     b.id AS b_id, b.scope AS b_scope, b.pass_id AS b_pass_id, b.user_id AS b_user_id, b.source AS b_source,
     b.bound_at AS b_bound_at, b.expires_at AS b_expires_at,
     y.id AS type_id, y.name AS type_name, y.use AS type_use, p.display_title AS pass_title, hu.name AS holder_name,
@@ -39,7 +42,10 @@ const VIEW = `SELECT t.id, t.mode, t.system, t.hint, t.label, t.status, t.create
   LEFT JOIN users hu ON hu.id = b.user_id
   LEFT JOIN nfc_tag_types y ON y.id = t.type_id AND y.org_id = t.org_id`;
 
+const VIEW = select();
+
 interface ViewRow {
+  can_register_stock?: number;
   id: string;
   mode: Mode;
   system: 'uid' | 'sun';
@@ -86,7 +92,7 @@ function keyedByOf(r: ViewRow): Tag['keyedBy'] {
   };
 }
 
-function toTag(r: ViewRow, withKeying: boolean): Tag {
+function toTag(r: ViewRow, withKeying: boolean): TagDetail {
   const binding: TagBinding | null =
     r.b_id && r.b_scope && r.b_pass_id && r.b_source && r.b_bound_at !== null
       ? {
@@ -136,6 +142,7 @@ function toTag(r: ViewRow, withKeying: boolean): Tag {
     lastSeenAt: r.last_seen_at,
     keysetId: null,
     binding,
+    ...(r.can_register_stock === undefined ? {} : { canRegisterStock: r.can_register_stock === 1 }),
     ...(withKeying ? { keyedBy: keyedByOf(r) } : {}),
   };
 }
@@ -204,8 +211,10 @@ export async function tagView(
   mode: Mode,
   id: string,
   withKeying = false,
-): Promise<Tag | null> {
-  const row = await first<ViewRow>(db, `${VIEW} WHERE t.id = ? AND t.org_id = ? AND t.mode = ?`, [
+  withStock = false,
+): Promise<TagDetail | null> {
+  const view = withStock ? select(STOCK_ELIGIBILITY) : VIEW;
+  const row = await first<ViewRow>(db, `${view} WHERE t.id = ? AND t.org_id = ? AND t.mode = ?`, [
     id,
     orgId,
     mode,

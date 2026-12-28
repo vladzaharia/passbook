@@ -148,6 +148,10 @@ describe('parseSunUrl', () => {
     ['short p', `https://pass.example/t/door-1?p=${P.slice(2)}&m=${M}`],
     ['short m', `https://pass.example/t/door-1?p=${P}&m=${M.slice(2)}`],
     ['missing m', `https://pass.example/t/door-1?p=${P}`],
+    ['duplicate counter data', `${ok}&p=${P}`],
+    ['duplicate MAC', `${ok}&m=${M}`],
+    ['escaped query key', ok.replace('?p=', '?%70=')],
+    ['fragment', `${ok}#unexpected`],
     ['not a url', 'door-1'],
   ])('rejects %s', (_, value) => {
     expect(parseSunUrl(value)).toBeNull();
