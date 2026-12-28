@@ -5,6 +5,7 @@ import { first, run } from '../../platform/db.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import { tagAuthorityOf } from '../nfc/tags-admin.ts';
 import { changeBinding } from '../nfc/tags-rebind.ts';
+import { putPassCheckIn } from '../passes/check-in.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
 import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
@@ -147,6 +148,15 @@ it.each(['admitted', 'revoked', 'capacity'])(
 it('admits a member, an included guest and a ticket holder on one user-bound TrueTag tap', async () => {
   const f = await prepare(true);
   const { kit, ctx } = f;
+  const spare = await kit.scanPass(
+    f.templateId,
+    {},
+    { mode: 'test', holderEmail: f.member.owner.primary_email },
+  );
+  expect(spare.ownerUserId).toBe(f.selection.expectedUserId);
+  const system = { type: 'system', id: null } as const;
+  await putPassCheckIn(ctx, system, spare.id, { mode: 'single' }, null);
+  await putPassCheckIn(ctx, system, f.selection.passId, { mode: 'unlimited' }, null);
   const { tag, bindingId, counter } = await f.secure();
   const session = await makeSession(kit.fx, { userId: 'admin-1', roles: ['admin'] });
   const auth = await resolveSession(kit.env, kit.clock, session.cookieValue);
@@ -172,6 +182,8 @@ it('admits a member, an included guest and a ticket holder on one user-bound Tru
   const admitted = await f.admit(tag);
   expect(admitted.status, await admitted.clone().text()).toBe(200);
   expect(await admitted.json()).toMatchObject({ admitted: 3, replay: false });
+  expect(await (await f.admit(tag)).json()).toMatchObject({ admitted: 3, replay: true });
+  expect(await first(f.db, 'SELECT 1 FROM scan_gates WHERE pass_id = ?', [spare.id])).toBeNull();
   expect(await counter()).toBe(21);
   expect(await f.used()).toEqual({ used: 1 });
   expect(await f.totals()).toMatchObject([

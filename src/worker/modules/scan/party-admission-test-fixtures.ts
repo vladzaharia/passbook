@@ -279,6 +279,7 @@ export async function partyFixture(
     });
   return {
     kit,
+    templateId,
     db,
     event,
     entry,

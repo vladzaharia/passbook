@@ -12,7 +12,7 @@ import { accepts, matchesEvent } from './resolve-candidates.ts';
 import { dropNfcOff } from './resolve-channels.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import type { TagAction } from './tag-authority.ts';
-import { consumesBenefit, tagAction } from './tag-confirm.ts';
+import { requiresTagConfirmation, reusableAdmission, tagAction } from './tag-confirm.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 import { seatOf, type Ticket, type TicketProof, ticketRevision } from './ticket-choice.ts';
 
@@ -37,7 +37,7 @@ type Verdict = { kind: 'ok' | 'heads_up' | 'refused'; reason: string | null };
 
 interface Selection {
   passes?: ScanTag['passes'];
-  consuming?: boolean;
+  requiresCheck?: boolean;
   soleAction?: TagAction;
 }
 
@@ -71,7 +71,7 @@ export async function chooseTagPass(
   const desk = actor.role === 'desk' || actor.role === 'manager';
   const choice = (
     chosen: Candidate,
-    { passes, consuming, soleAction }: Selection = {},
+    { passes, requiresCheck, soleAction }: Selection = {},
   ): TagChoice => {
     const authority: ScanTagAuthority = {
       tagId: tag.id,
@@ -96,7 +96,7 @@ export async function chooseTagPass(
       ...(soleAction ? { soleAction } : {}),
       ...(found.sun ? { sun: found.sun } : {}),
     };
-    if (consuming && authority.confirm === 'none') authority.confirm = 'staff';
+    if (requiresCheck && authority.confirm === 'none') authority.confirm = 'staff';
     const view: ScanTag | null = desk
       ? {
           hint: tag.hint,
@@ -131,6 +131,7 @@ export async function chooseTagPass(
   const reusable: Candidate[] = [];
   const ordinary: Candidate[] = [];
   const consuming: Candidate[] = [];
+  const checks = new Set<Candidate>();
   const tickets: Ticket[] = [];
   const choosing =
     actor.mode === 'test' &&
@@ -221,9 +222,10 @@ export async function chooseTagPass(
       if (seat)
         tickets.push({ passId: c.pass.id, seat, actionId: action.id, eventId: admitted.event.id });
     }
-    if (consumesBenefit(admitted, evaluated.found, action)) consuming.push(c);
-    else if (evaluated.found.access || action.repeat === 'always' || action.repeat === 'daily')
-      reusable.push(c);
+    const check = requiresTagConfirmation(admitted, evaluated.found, action);
+    if (check) checks.add(c);
+    if (reusableAdmission(evaluated.found, action)) reusable.push(c);
+    else if (check) consuming.push(c);
     else ordinary.push(c);
   }
   const best = [reusable, ordinary, deferred, consuming].find((group) => group.length) ?? [];
@@ -242,9 +244,9 @@ export async function chooseTagPass(
       options.ticket.revision !== (await ticketRevision({ tickets, read: found }))
     )
       return null;
-    return choice(pinned, { consuming: true });
+    return choice(pinned, { requiresCheck: true });
   }
   if (spends && best.length > 1 && (!pinned || !options.confirmed || options.requireProof))
     return canChoose ? { tickets } : 'ambiguous';
-  return choice(pick, { passes: details(pick, verdicts), consuming: spends });
+  return choice(pick, { passes: details(pick, verdicts), requiresCheck: checks.has(pick) });
 }

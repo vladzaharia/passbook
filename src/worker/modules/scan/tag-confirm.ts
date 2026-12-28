@@ -21,7 +21,23 @@ export function tagAction(actor: ScanActor, found: Found, request: TagAction) {
     : action;
 }
 
-export function consumesBenefit(
+// A repeatable check-in may still need a staff check. Ranking it with single-use
+// benefits would let a confirmed ticket pin override a valid membership.
+export function reusableAdmission(found: Found, action: ReturnType<typeof tagAction>) {
+  const entry =
+    action === 'choose' && found.scan.actions.length === 1 ? found.scan.actions[0] : action;
+  if (!entry || entry === 'choose' || entry.kind !== 'check_in' || found.access?.limit != null)
+    return false;
+  if (
+    found.passJson.eventTicket &&
+    found.checkInRules?.mode !== 'unlimited' &&
+    found.scan.checkIn?.mode !== 'unlimited'
+  )
+    return false;
+  return !!found.access || entry.repeat === 'always' || entry.repeat === 'daily';
+}
+
+export function requiresTagConfirmation(
   actor: ScanActor,
   found: Found,
   action: ReturnType<typeof tagAction>,
@@ -54,7 +70,7 @@ export function tagCheck(
   if (
     confirm === 'none' &&
     tag.soleAction &&
-    consumesBenefit(actor, found, tagAction(actor, found, tag.soleAction))
+    requiresTagConfirmation(actor, found, tagAction(actor, found, tag.soleAction))
   )
     confirm = 'staff';
   if (confirm === 'none') return null;
