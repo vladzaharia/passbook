@@ -4,15 +4,19 @@ import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
+import type { MachineState } from '../../machine/internal.ts';
 import type { ScanBuddyView } from '../../machine/present.ts';
-import type { Loop, ScanOutcome } from '../../machine/types.ts';
+import type { ScanOutcome } from '../../machine/types.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
+import { successOffers } from '../../result/success-offers.tsx';
 import type { Command } from '../keys.ts';
 import type { GateClock } from '../keys-gate.ts';
 import type { RecordRef } from '../operator-model.ts';
 import { focusHeading } from '../workspace/focus.ts';
+import { GuestVisits } from './guest-visits.tsx';
+import { PartyActions } from './party-actions.tsx';
 import { type PinDesk, PinDialog } from './pin-dialog.tsx';
-import { RecordActions } from './record-actions.tsx';
+import { ProfileDesk } from './profile-desk.tsx';
 import { RecordBand } from './record-band.tsx';
 import { type PersonPanels, type PickerDesk, RecordBody } from './record-body.tsx';
 import { RecordBuddy } from './record-buddy.tsx';
@@ -30,6 +34,8 @@ import {
   type Source,
 } from './record-model.ts';
 import { useMarkOut } from './use-mark-out.ts';
+import { useOperatorParty } from './use-operator-party.ts';
+import { useProfileDesk } from './use-profile-desk.ts';
 import { useQuietShortcut } from './use-quiet-shortcut.ts';
 import { useAbandon, useResolved } from './use-resolved.ts';
 import { useRunAct } from './use-run-act.ts';
@@ -42,23 +48,14 @@ import './record-keys.css';
 
 const R = OPERATOR_COPY.record;
 
-/** The pass a machine answer is of: the card it held, the read's own pass, else the card the answer carries. */
-export function passIdOf(loop: Loop, outcome: ScanOutcome): string | null {
-  const held = 'card' in loop ? loop.card : null;
-  return (
-    held?.passId ??
-    ('input' in loop ? loop.input.passId : undefined) ??
-    outcome.card?.passId ??
-    null
-  );
-}
-
 export interface RecordContext {
   api: ScanApi;
   runtime: ScanRuntime;
   session: ScanSession;
   timeZone: string | undefined;
   clock: number;
+  /** Only a live verdict can expose its original optional actions. */
+  scanState?: MachineState;
   keys: { current: ((command: Command) => boolean) | null };
   /** The machine's events: a scan's own actions go through it. */
   machine: (event: MachineEvent) => void;
@@ -97,6 +94,7 @@ function RecordView({
   desk?: Desk | undefined;
 }) {
   const { api, session, machine, runtime } = ctx;
+  const { party, partyPending } = useOperatorParty(ctx, source);
   const rights: Rights = rightsOf(session);
   const who = identityOf(o);
   const place = markOutPlace(o);
@@ -134,7 +132,7 @@ function RecordView({
   }, [note]);
   const asking = pin && o.reason === 'needs_approval' && Boolean(desk);
 
-  const run = useRunAct({
+  const runBase = useRunAct({
     machine,
     runtime,
     release: ctx.release,
@@ -147,6 +145,8 @@ function RecordView({
     photo: photoInput,
     note: () => flushSync(() => setNoteSignal((n) => n + 1)),
   });
+  const profile = useProfileDesk(ctx, o, source, runBase);
+  const run = profile.run;
   const keys = ctx.keys;
   const wait = useQuietShortcut(ctx.type, ctx.quiet);
   useEffect(() => {
@@ -155,6 +155,7 @@ function RecordView({
         (a) => a.key === key && !a.lock,
       );
     keys.current = (command) => {
+      if (partyPending || profile.busy || profile.flow) return false;
       if (command.c === 'primary') {
         const act = byKey('Enter');
         if (act) run(act);
@@ -172,6 +173,14 @@ function RecordView({
     };
   });
   const scan = source === 'scan';
+  const canMoveGuests =
+    who &&
+    !partyPending &&
+    !profile.flow &&
+    !profile.busy &&
+    !asking &&
+    !actions.viewOnly &&
+    !mark.busy;
   // Only a pass the machine knew has a history; the person's lines are read again after each new event.
   const person: PersonPanels | null =
     passId !== null && who
@@ -219,15 +228,40 @@ function RecordView({
             }
           />
         ) : null}
-        <RecordActions actions={actions} busy={mark.busy} onRun={run} />
-        <RecordBody
-          outcome={o}
-          desk={desk}
-          orgId={session.principal === 'admin' ? session.admin?.orgs[0]?.id : undefined}
-          timeZone={ctx.timeZone}
-          eventNote={session.event?.note}
-          person={person}
+        {scan && ctx.scanState && !partyPending && !exited && !profile.flow && !asking
+          ? successOffers({ api, outcome: o })
+          : null}
+        {passId && canMoveGuests ? (
+          <GuestVisits api={api} session={session} passId={passId} />
+        ) : null}
+        <PartyActions
+          party={party}
+          pending={partyPending}
+          ctx={ctx}
+          actions={actions}
+          busy={mark.busy || profile.busy || profile.flow !== null}
+          onRun={run}
         />
+        {profile.message ? <p role="status">{profile.message}</p> : null}
+        {profile.flow && o.card ? (
+          <ProfileDesk
+            key={profile.flow.idempotencyKey}
+            api={api}
+            preflight={profile.flow}
+            claims={runtime.claims}
+            onFinish={profile.finish}
+          />
+        ) : null}
+        {!partyPending ? (
+          <RecordBody
+            outcome={o}
+            desk={desk}
+            orgId={session.principal === 'admin' ? session.admin?.orgs[0]?.id : undefined}
+            timeZone={ctx.timeZone}
+            eventNote={session.event?.note}
+            person={person}
+          />
+        ) : null}
         {desk ? (
           <PinDialog open={asking} onOpenChange={setPin} desk={desk} name={who?.name ?? ''} />
         ) : null}
@@ -284,5 +318,13 @@ export function RecordPass({
         </p>
       </article>
     );
-  return <RecordView ctx={ctx} outcome={outcome} source="open" passId={record.passId} />;
+  return (
+    <RecordView
+      key={record.passId}
+      ctx={ctx}
+      outcome={outcome}
+      source="open"
+      passId={record.passId}
+    />
+  );
 }

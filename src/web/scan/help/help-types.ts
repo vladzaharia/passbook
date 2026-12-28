@@ -11,6 +11,8 @@ type HelpApi = Pick<
   | 'act'
   | 'undo'
   | 'raiseHelp'
+  | 'exchangeProfileReferral'
+  | 'cancelProfileReferral'
   | 'listHelp'
   | 'helpDetail'
   | 'claimHelp'
