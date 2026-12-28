@@ -110,8 +110,13 @@ interface Licence {
   fields: Map<string, string>;
 }
 
-function available(value?: string) {
-  return value && !/^(NONE|UNAVL)$/i.test(value) ? value : undefined;
+// Annex D.12.3 used "unavail" in 2003 and 2005. Preserve the printed marker for review.
+function unavailable(version: number, value = '') {
+  return /^UNAVL$/i.test(value) || ((version === 2 || version === 3) && /^UNAVAIL$/i.test(value));
+}
+
+function available(version: number, value?: string) {
+  return value && !/^NONE$/i.test(value) && !unavailable(version, value) ? value : undefined;
 }
 
 function readDates({ version, issuer, fields, layout }: Licence) {
@@ -122,7 +127,7 @@ function readDates({ version, issuer, fields, layout }: Licence) {
       ? ['DBB', 'DBA', 'DBD', 'DBL', 'PAB', 'PAD']
       : ['DBB', 'DBA', 'DBD', 'DDB', 'DDH', 'DDI', 'DDJ', ...(version <= 10 ? ['DDC'] : [])];
   for (const code of codes) {
-    const value = available(fields.get(code));
+    const value = available(version, fields.get(code));
     if (!value) continue;
     if (!/^\d{8}$/.test(value)) return false;
     const date = yearFirst
@@ -131,9 +136,9 @@ function readDates({ version, issuer, fields, layout }: Licence) {
     if (!BirthDateSchema.safeParse(date).success) return false;
     fields.set(code, date);
   }
-  const birth = available(fields.get('DBB'));
-  const issue = available(fields.get('DBD'));
-  const expiry = available(fields.get('DBA'));
+  const birth = available(version, fields.get('DBB'));
+  const issue = available(version, fields.get('DBD'));
+  const expiry = available(version, fields.get('DBA'));
   // Annex D.12 permits explicit NONE and unavl. Compare every pair of known dates.
   return (
     (!birth || !issue || birth <= issue) &&
@@ -143,7 +148,7 @@ function readDates({ version, issuer, fields, layout }: Licence) {
 }
 
 function nameParts({ version, fields }: Licence) {
-  const get = (code: string) => available(fields.get(code));
+  const get = (code: string) => available(version, fields.get(code));
   const familyCode = version === 1 ? 'DAB' : 'DCS';
   let familyName = get(familyCode);
   let givenNames = get(version === 2 || version === 3 ? 'DCT' : 'DAC');
@@ -152,7 +157,7 @@ function nameParts({ version, fields }: Licence) {
   const prefix = version === 1 ? get('DAF') : undefined;
   const combined = get('DAA');
   if (version === 1 && combined) {
-    const parts = combined.split(',').map((part) => available(part.trim()));
+    const parts = combined.split(',').map((part) => available(version, part.trim()));
     if (parts.length > 4 || !parts[0]) return null;
     if (
       [familyName, givenNames, middleName, suffix].some((part, index) => {
@@ -185,7 +190,9 @@ function readAddress({ fields, version }: Licence, residence: boolean) {
   const codes = residence
     ? ['DAL', 'DAM', 'DAN', 'DAO', 'DAP']
     : ['DAG', 'DAH', 'DAI', 'DAJ', 'DAK'];
-  const [line1, line2, city, code, postal] = codes.map((key) => available(fields.get(key)));
+  const [line1, line2, city, code, postal] = codes.map((key) =>
+    available(version, fields.get(key)),
+  );
   const region = code && addressRegion(code);
   if (!line1 || !city || !region) return undefined;
   // Versions 02 and 03 have an eleven-position DAK. Keep the original for local review.
@@ -228,7 +235,7 @@ function displayFields({ fields, issuer, version, layout }: Licence): DocumentRe
     if (code.startsWith('Z') && !local) continue;
     const label =
       local ??
-      (version === 1 ? legacy[code] : undefined) ??
+      (version === 1 || (version === 2 && code === 'DBN') ? legacy[code] : undefined) ??
       (version <= 10 ? formerLabels[code] : undefined) ??
       labels[code] ??
       code;
@@ -239,9 +246,9 @@ function displayFields({ fields, issuer, version, layout }: Licence): DocumentRe
 
 export function readLicence(input: Licence): DocumentRead | null {
   const { version, issuer, kind, fields } = input;
-  const country = available(fields.get('DCG'));
+  const country = available(version, fields.get('DCG'));
   // DAJ is the holder's address, which can differ from the authority identified by the IIN.
-  const region = available(fields.get('DAJ'));
+  const region = available(version, fields.get('DAJ'));
   if (version !== 1 && !fields.has('DCG')) return null;
   if (
     country &&
@@ -260,12 +267,12 @@ export function readLicence(input: Licence): DocumentRead | null {
     !name.familyName ||
     !name.givenNames ||
     (version >= 4 && flags.some((flag) => flag !== 'N')) ||
-    fields.get('DAD')?.toUpperCase() === 'UNAVL';
+    unavailable(version, fields.get('DAD'));
   // The 2000 directory defines separate residence (DAL–DAP) and mailing (DAG–DAK) groups.
   const address = readAddress(input, version === 1);
   const mailingAddress = version === 1 ? readAddress(input, false) : undefined;
-  const birthDate = available(fields.get('DBB'));
-  const expiryDate = available(fields.get('DBA'));
+  const birthDate = available(version, fields.get('DBB'));
+  const expiryDate = available(version, fields.get('DBA'));
   const result = DocumentReadSchema.safeParse({
     kind: kind === 'DL' ? 'licence' : 'id',
     issuingCountry: issuer.country,

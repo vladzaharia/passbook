@@ -6,9 +6,12 @@ import type { DocumentRead } from './document-read.ts';
 const HEADER = '@\n\x1e\rANSI ';
 const MAX_BYTES = 2048;
 
-// Issuer calibration sheets permit blanks for these fields on these layouts alone.
+// Permit blanks only where documented by the standard or issuer calibration sheet.
 const michiganBlanks = new Set(['DCA', 'DCB', 'DCD', 'DAU', 'DAY', 'DCF', 'DCG']);
-function permitsBlank(layout: string, id: string, raw: string) {
+function permitsBlank(layout: string, originalLicence: boolean, id: string, raw: string) {
+  // DL/ID-2000 §E.4.5 pads empty restriction and endorsement lists to their full widths.
+  if (originalLicence)
+    return (id === 'DAS' && raw === ' '.repeat(10)) || (id === 'DAT' && raw === ' '.repeat(5));
   if (layout === '6360100900' && /^ZF[ABD-K]$/.test(id)) return raw === '';
   if (layout === '6360001002' && id === 'DCU') return raw === '' || raw === ' ' || raw === '     ';
   return layout === '6360321000' && michiganBlanks.has(id) && (raw === '' || raw === ' ');
@@ -70,7 +73,8 @@ function directory(data: string) {
       const id = field.slice(0, 3);
       const value = id === 'SIG' ? field.slice(3) : field.slice(3).trim();
       if (!/^[A-Z][A-Z0-9]{2}$/.test(id) || fields.has(id)) return null;
-      if (!value && !permitsBlank(layout, id, field.slice(3))) return null;
+      if (!value && !permitsBlank(layout, version === 1 && type === 'DL', id, field.slice(3)))
+        return null;
       if (type === issuer.extension) {
         if (!id.startsWith(type)) return null;
       } else if (
