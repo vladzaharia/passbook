@@ -8,8 +8,9 @@ import {
   type ProfileAttachment as Attachment,
   ProfileAttachmentStateSchema,
   type ProfileSharingPolicy,
+  supportsProfileCheck,
 } from '@/shared/contracts/profile-sharing.ts';
-import { shareDuration, sharedField, sharedHistory } from '@/shared/copy/profile-sharing.ts';
+import { ExceptionTerms, PolicyTerms } from '@/web/admin/profile-sharing/policy-terms.tsx';
 import { api } from '@/web/lib/api.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
@@ -20,7 +21,6 @@ import {
   Dialog,
   DialogContent,
   FormField,
-  KeyValue,
   SegmentedControl,
   Select,
   SkeletonRows,
@@ -118,9 +118,13 @@ function AttachmentForm({ pass, userId, close }: Props & { userId: string; close
   const state = current.data;
   const policies = registry.data?.pages.flatMap((page) => page.items) ?? [];
   const latest = new Map(policies.map((policy) => [policy.policyId, policy]));
+  const pinned = state?.policies.map((item) =>
+    policies.find((p) => p.policyId === item.policyId && p.version === item.policyVersion),
+  );
   const choices = [...latest.values()].filter(
     (policy) =>
-      policy.allowedRequired.some((r) => !r) &&
+      supportsProfileCheck(policy, false) &&
+      !pinned?.some((current) => !current || current.channel === policy.channel) &&
       !state?.policies.some((item) => item.policyId === policy.policyId),
   );
   const idOf = (p: ProfileSharingPolicy) =>
@@ -161,10 +165,8 @@ function AttachmentForm({ pass, userId, close }: Props & { userId: string; close
           <SkeletonRows rows={2} label="Loading policies" />
         ) : (
           <>
-            {state.policies.map((item) => {
-              const policy = policies.find(
-                (p) => p.policyId === item.policyId && p.version === item.policyVersion,
-              );
+            {state.policies.map((item, index) => {
+              const policy = pinned?.[index];
               return (
                 <div className="grid gap-1 text-sm break-words" key={item.policyId}>
                   <strong>
@@ -175,6 +177,9 @@ function AttachmentForm({ pass, userId, close }: Props & { userId: string; close
                   <span>
                     {item.required ? 'Required' : 'Optional'} · {timing[item.askAt]}
                   </span>
+                  {policy && item.required && (policy.cardOnly || policy.deskSkip?.allowed) && (
+                    <ExceptionTerms policy={policy} />
+                  )}
                 </div>
               );
             })}
@@ -203,7 +208,7 @@ function AttachmentForm({ pass, userId, close }: Props & { userId: string; close
                 </FormField>
                 {selected ? (
                   <>
-                    <PolicyReview policy={selected} />
+                    <PolicyTerms policy={selected} required={false} />
                     <SegmentedControl
                       label="Ask"
                       block
@@ -250,32 +255,5 @@ function AttachmentForm({ pass, userId, close }: Props & { userId: string; close
         )}
       </div>
     </DialogContent>
-  );
-}
-
-function PolicyReview({ policy }: { policy: ProfileSharingPolicy }) {
-  const history = sharedHistory(policy.history);
-  return (
-    <KeyValue
-      items={[
-        { label: 'Shared with', value: policy.audience },
-        {
-          label: 'Details',
-          value: [
-            ...policy.outputs.map((output) => sharedField(output, policy.ageThreshold)),
-            ...(history ? [history] : []),
-          ].join(', '),
-        },
-        {
-          label: 'Use',
-          value: `${policy.use === 'once' ? 'Once' : 'Ongoing'} · ${shareDuration(policy.durationSeconds)}`,
-        },
-        { label: 'Retention', value: policy.retention },
-        {
-          label: 'Updates',
-          value: policy.updates === 'follow_updates' ? 'Follow changes' : 'Ask again',
-        },
-      ]}
-    />
   );
 }

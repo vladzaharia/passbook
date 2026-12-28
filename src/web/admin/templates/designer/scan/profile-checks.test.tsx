@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import '../../../../lib/test-utils.tsx';
+import { formatFullIn } from '../../../../lib/format.ts';
+import { localZone } from '../../../../lib/timezones.ts';
 import { DesignerProvider } from '../context.tsx';
 import { sampleDoc } from '../fixtures.ts';
 import { initialState } from '../reducer.ts';
@@ -114,7 +116,7 @@ it('adds an approved group as optional at addition and edits each setting', asyn
   await client.invalidateQueries({ queryKey: ['profile-policies'] });
   doc.manifest.scan = { profileChecks: [check] };
   rerender(mount());
-  expect(await screen.findByText(/Preview: Arc requests/)).toBeInTheDocument();
+  expect(await screen.findByText('Full name')).toBeInTheDocument();
   await user.click(screen.getByRole('radio', { name: 'Required' }));
   expect(edit).toHaveBeenLastCalledWith({
     op: 'profile-checks',
@@ -132,6 +134,43 @@ it('adds an approved group as optional at addition and edits each setting', asyn
     op: 'profile-checks',
     checks: [{ ...check, required: true, askAt: 'first_scan' }],
   });
+});
+
+it('waits for the pinned version before offering another channel', async () => {
+  const staff = approved.items[0];
+  get.mockResolvedValueOnce({
+    items: [{ ...staff, policyId: 'another' }],
+    nextCursor: '1:another',
+  });
+  get.mockResolvedValueOnce(approved);
+  const { user, doc, rerender, mount } = setup();
+  doc.manifest.scan = {
+    profileChecks: [{ policyId: 'p', policyVersion: 1, required: true, askAt: 'when_added' }],
+  };
+  rerender(mount());
+  const more = await screen.findByRole('button', { name: 'More policies' });
+  expect(screen.queryByRole('combobox', { name: 'Add detail sharing' })).toBeNull();
+  await user.click(more);
+  expect(await screen.findByText('Full name')).toBeVisible();
+  expect(screen.queryByRole('combobox', { name: 'Add detail sharing' })).toBeNull();
+});
+
+it('shows the card-only limit and deadline separately from desk skip', async () => {
+  const notAfter = Date.UTC(2030, 0, 1);
+  get.mockResolvedValue({
+    items: [{ ...approved.items[0], cardOnly: { maxDurationSeconds: 120, notAfter } }],
+    nextCursor: null,
+  });
+  const { doc, rerender, mount } = setup();
+  doc.manifest.scan = {
+    profileChecks: [{ policyId: 'p', policyVersion: 1, required: true, askAt: 'when_added' }],
+  };
+  rerender(mount());
+  const card = await screen.findByText('Card-only check');
+  expect(card.nextElementSibling).toHaveTextContent(
+    `Up to 2 minutes · Ends ${formatFullIn(notAfter, localZone())}`,
+  );
+  expect(screen.getByText('Desk skip').nextElementSibling).toHaveTextContent('Not allowed');
 });
 
 it('approves a first Test policy, selects it and explicitly adopts a later version', async () => {

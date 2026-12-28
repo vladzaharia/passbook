@@ -1,7 +1,10 @@
-import type { ProfileAttachment } from '../../../shared/contracts/profile-sharing.ts';
+import {
+  type ProfileAttachment,
+  supportsProfileCheck,
+} from '../../../shared/contracts/profile-sharing.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne, rawCheck, rowIs } from '../../platform/authority-checks.ts';
-import { exists, notExists } from '../../platform/authority-cond.ts';
+import { exists, notExists, tenantCheck } from '../../platform/authority-cond.ts';
 import { all, classifyD1Error, first } from '../../platform/db.ts';
 import { AppError, ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -68,6 +71,7 @@ export async function attachReviewedProfilePolicy(
 ): Promise<string> {
   if (
     pin.required ||
+    !supportsProfileCheck(pin.policy, false) ||
     input.check.policyId !== pin.policy.policyId ||
     input.check.policyVersion !== pin.policy.version ||
     input.check.askAt !== pin.askAt ||
@@ -134,6 +138,17 @@ export async function attachReviewedProfilePolicy(
         'stale',
         'COALESCE((SELECT epoch FROM pass_profile_policy_epochs WHERE pass_id = ?), 0) = ?',
         [pass.id, input.expectedPolicyEpoch],
+      ),
+      // Match the publication limit even for direct attachments and retired policy versions.
+      tenantCheck(
+        'release',
+        `NOT EXISTS(SELECT 1 FROM pass_profile_policies pinned
+          JOIN profile_sharing_policies candidate
+            ON candidate.org_id = {org} AND candidate.mode = {mode}
+           AND candidate.policy_id = ? AND candidate.version = ?
+          WHERE pinned.org_id = {org} AND pinned.mode = {mode} AND pinned.pass_id = ?
+            AND json_extract(pinned.terms_json, '$.channel') = json_extract(candidate.terms_json, '$.channel'))`,
+        [pin.policy.policyId, pin.policy.version, pass.id],
       ),
       // Adding a pin advances the pass epoch and closes existing projections.
       rawCheck(

@@ -98,9 +98,38 @@ function setup(
       expect(url.searchParams.get('orgId')).toBe('o1');
       return json({
         items: [
-          { ...policy, policyId: 'required', allowedRequired: [true], alternative: 'Desk' },
-          policy,
-          { ...policy, version: 2, outputs: ['city'] },
+          {
+            ...policy,
+            policyId: 'required',
+            allowedRequired: [true],
+            alternative: 'Desk',
+            cardOnly: { maxDurationSeconds: 300, notAfter: Date.UTC(2030, 0, 1) },
+            deskSkip: { allowed: true, maxDurationSeconds: 900, notAfter: Date.UTC(2030, 0, 2) },
+          },
+          { ...policy, policyId: 'other-staff', familyId: 'other-family' },
+          {
+            ...policy,
+            policyId: 'unsupported',
+            purpose: 'visit_receipt',
+            channel: 'email_delivery',
+            outputs: ['email'],
+          },
+          {
+            ...policy,
+            version: 1,
+            purpose: 'visit_receipt',
+            channel: 'email_delivery',
+            assurance: 'endpoint',
+            outputs: ['email'],
+          },
+          {
+            ...policy,
+            version: 2,
+            purpose: 'visit_receipt',
+            channel: 'email_delivery',
+            assurance: 'endpoint',
+            outputs: ['email'],
+          },
         ],
         nextCursor: null,
       });
@@ -110,9 +139,7 @@ function setup(
     user.click(await screen.findByRole('button', { name: 'Review policies' }));
   const choose = async () => {
     await user.click(await screen.findByRole('combobox', { name: 'Optional policy' }));
-    await user.click(
-      await screen.findByRole('option', { name: 'Day Club · Check-in eligibility · v2' }),
-    );
+    await user.click(await screen.findByRole('option', { name: 'Day Club · Visit receipt · v2' }));
   };
   const save = async () => user.click(screen.getByRole('button', { name: 'Add optional request' }));
   return { user, open, choose, save, sent, read };
@@ -122,8 +149,12 @@ it('reviews the latest optional terms and pins only the chosen timing and curren
   const { user, open, choose, save, sent, read } = setup();
   await open();
   expect(await screen.findByText('Required · When added')).toBeVisible();
+  expect((await screen.findByText('Card-only check')).nextElementSibling).toHaveTextContent(
+    'Up to 5 minutes',
+  );
+  expect(screen.getByText('Desk skip').nextElementSibling).toHaveTextContent('Up to 15 minutes');
   await choose();
-  expect(screen.getByText('City only')).toBeVisible();
+  expect(screen.getByText('Email')).toBeVisible();
   expect(screen.getByText('Front desk')).toBeVisible();
   await user.click(screen.getByRole('radio', { name: 'First scan' }));
   await save();
@@ -139,7 +170,7 @@ it('reviews the latest optional terms and pins only the chosen timing and curren
   expect(read).toHaveBeenCalledOnce();
 });
 
-it('keeps required or already-issued checks out of the optional selector', async () => {
+it('excludes occupied channels and unsupported terms from the optional selector', async () => {
   const { user, open } = setup();
   await open();
   await user.click(await screen.findByRole('combobox', { name: 'Optional policy' }));

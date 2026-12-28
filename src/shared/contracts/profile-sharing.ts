@@ -189,6 +189,23 @@ export type PassCheck = z.infer<typeof PassCheckSchema>;
 export type PassQuestion = z.infer<typeof PassQuestionSchema>;
 export type ProfileSharingPolicy = z.infer<typeof ProfileSharingPolicySchema>;
 
+export function supportsProfileCheck(policy: ProfileSharingPolicy, required: boolean) {
+  if (!policy.allowedRequired.some((v) => v === required)) return false;
+  if (policy.purpose === 'visit_receipt')
+    return (
+      !required &&
+      policy.assurance === 'endpoint' &&
+      policy.use === 'once' &&
+      policy.history === 'none'
+    );
+  return (
+    policy.assurance === 'self' &&
+    (['manager', 'staff', 'front-desk'].includes(policy.audienceId) ||
+      (policy.audienceId.startsWith('session/') && policy.audienceId.length > 'session/'.length)) &&
+    (required || (policy.history === 'none' && !policy.cardOnly && !policy.deskSkip?.allowed))
+  );
+}
+
 export function policyAllowsCheck(policy: ProfileSharingPolicy, check: PassCheck): boolean {
   return (
     policy.policyId === check.policyId &&

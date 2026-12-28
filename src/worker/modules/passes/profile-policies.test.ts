@@ -77,7 +77,15 @@ it('pins every approved policy during issuance and refuses after retirement', as
     'passes:operate',
   );
   if (authority.kind !== 'session') throw new Error('Expected a session');
-  const policy2 = { ...policy, policyId: 'p2', familyId: 'f2', recipientId: 'r2' };
+  const receipt = {
+    ...policy,
+    purpose: 'visit_receipt',
+    channel: 'email_delivery',
+    assurance: 'endpoint',
+    allowedRequired: [false],
+    outputs: ['email'],
+  };
+  const policy2 = { ...receipt, policyId: 'p2', familyId: 'f2', recipientId: 'r2' };
   await run(
     db,
     `INSERT INTO profile_sharing_policies (org_id, mode, policy_id, version, terms_json, approved_by, approved_at) VALUES (?, 'test', 'p2', 1, ?, ?, ?)`,
@@ -150,7 +158,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
       pass.id,
     ]),
   ).toEqual([{ state: 'upcoming', relationship_id: 'rel' }]);
-  const policy3 = { ...policy, policyId: 'p3', familyId: 'f3', recipientId: 'r3' };
+  const policy3 = { ...receipt, policyId: 'p3', familyId: 'f3', recipientId: 'r3' };
   await run(
     db,
     `INSERT INTO profile_sharing_policies (org_id, mode, policy_id, version, terms_json, approved_by, approved_at) VALUES (?, 'test', 'p3', 1, ?, ?, ?)`,
@@ -162,22 +170,32 @@ it('pins every approved policy during issuance and refuses after retirement', as
     },
   } as never);
   if (!pin3) throw new Error('Missing race pin');
+  const secondPass = await kit.pass({ mode: 'test', holderEmail: owner.primaryEmail });
   const race = watchBatch(kit.env, 'INSERT INTO pass_profile_policies', () =>
-    run(db, 'UPDATE pass_profile_policy_epochs SET epoch = epoch + 1 WHERE pass_id = ?', [pass.id]),
+    run(db, 'UPDATE pass_profile_policy_epochs SET epoch = epoch + 1 WHERE pass_id = ?', [
+      secondPass.id,
+    ]),
   );
   await expect(
-    attachReviewedProfilePolicy({ ...kit.ctx, env: race.env }, pass, authority, pin3, 'race', {
-      check: { policyId: 'p3', policyVersion: 1, required: false, askAt: 'when_added' },
-      expectedPolicyEpoch: 2,
-      expectedOwnerGeneration: generation.owner_generation,
-    }),
+    attachReviewedProfilePolicy(
+      { ...kit.ctx, env: race.env },
+      secondPass,
+      authority,
+      pin3,
+      'race',
+      {
+        check: { policyId: 'p3', policyVersion: 1, required: false, askAt: 'when_added' },
+        expectedPolicyEpoch: 1,
+        expectedOwnerGeneration: secondPass.ownerGeneration,
+      },
+    ),
   ).rejects.toMatchObject({ code: 'PASS_CONFLICT' });
   expect(race.fired()).toBe(1);
   expect(
     await first(
       db,
       "SELECT count(*) AS n FROM pass_profile_policies WHERE policy_id = 'p3' AND pass_id = ?",
-      [pass.id],
+      [secondPass.id],
     ),
   ).toEqual({ n: 0 });
   const policy4 = { ...policy, policyId: 'p4', familyId: 'f4', recipientId: 'r4' };
@@ -198,7 +216,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
   );
   expect(stateResponse.status).toBe(200);
   expect(await stateResponse.json()).toMatchObject({
-    expectedPolicyEpoch: 3,
+    expectedPolicyEpoch: 2,
     expectedOwnerGeneration: generation.owner_generation,
     policies: expect.arrayContaining([
       expect.objectContaining({ policyId: 'p' }),
@@ -207,7 +225,7 @@ it('pins every approved policy during issuance and refuses after retirement', as
   });
   const post = (body: object) =>
     app.request(
-      `https://wallet.test/api/v1/passes/${pass.id}/profile-policies`,
+      `https://wallet.test/api/v1/passes/${secondPass.id}/profile-policies`,
       {
         method: 'POST',
         headers: {
@@ -221,10 +239,13 @@ it('pins every approved policy during issuance and refuses after retirement', as
       kit.env,
     );
   const body = {
-    check: { policyId: 'p4', policyVersion: 1, required: false, askAt: 'when_added' },
-    expectedPolicyEpoch: 3,
-    expectedOwnerGeneration: generation.owner_generation,
+    check: { policyId: 'p3', policyVersion: 1, required: false, askAt: 'when_added' },
+    expectedPolicyEpoch: 2,
+    expectedOwnerGeneration: secondPass.ownerGeneration,
   };
+  const duplicateChannel = await post({ ...body, check: { ...body.check, policyId: 'p4' } });
+  expect(duplicateChannel.status).toBe(409);
+  expect(await duplicateChannel.json()).toMatchObject({ code: 'TEMPLATE_RELEASE_CONFLICT' });
   const firstResponse = await post(body);
   expect(firstResponse.status).toBe(201);
   const firstBody = await firstResponse.json();

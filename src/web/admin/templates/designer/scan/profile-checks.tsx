@@ -1,26 +1,13 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ProfilePolicyPageSchema } from '@/shared/contracts/profile-policy-page.ts';
-import type { PassCheck, ProfileSharingPolicy } from '@/shared/contracts/profile-sharing.ts';
+import { type PassCheck, supportsProfileCheck } from '@/shared/contracts/profile-sharing.ts';
 import { profileChecks } from '@/shared/designer-ops/apply-profile-checks.ts';
-import { formatFullIn } from '../../../../lib/format.ts';
-import { localZone } from '../../../../lib/timezones.ts';
+import { PolicyTerms } from '@/web/admin/profile-sharing/policy-terms.tsx';
 import { Button, SegmentedControl } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
 import { useDesignerHost, useHostKey } from '../host.tsx';
 import { ProfilePolicyEditor } from './profile-policy-editor.tsx';
-
-function supported(policy: ProfileSharingPolicy, required: boolean) {
-  if (!policy.allowedRequired.some((v) => v === required)) return false;
-  if (policy.purpose === 'visit_receipt')
-    return !required && policy.assurance === 'endpoint' && policy.use === 'once';
-  return (
-    policy.assurance === 'self' &&
-    (['manager', 'staff', 'front-desk'].includes(policy.audienceId) ||
-      policy.audienceId.startsWith('session/')) &&
-    (required || (policy.history === 'none' && !policy.cardOnly && !policy.deskSkip?.allowed))
-  );
-}
 
 export function ProfileChecks() {
   const { doc, edit, readOnly } = useDesigner();
@@ -47,8 +34,8 @@ export function ProfileChecks() {
   );
   const choices = loaded.filter(
     (p) =>
-      (supported(p, false) || supported(p, true)) &&
-      !selected?.some((current) => current?.channel === p.channel) &&
+      (supportsProfileCheck(p, false) || supportsProfileCheck(p, true)) &&
+      !selected?.some((current) => !current || current.channel === p.channel) &&
       !checks?.some((c) => c.policyId === p.policyId),
   );
   const write = (next: PassCheck[]) => edit({ op: 'profile-checks', checks: next });
@@ -92,15 +79,15 @@ export function ProfileChecks() {
               {newer &&
               newer.version > check.policyVersion &&
               !readOnly &&
-              (supported(newer, false) || supported(newer, true)) ? (
+              (supportsProfileCheck(newer, false) || supportsProfileCheck(newer, true)) ? (
                 <Button
                   variant="outline"
                   onClick={() =>
                     patch({
                       policyVersion: newer.version,
-                      required: supported(newer, check.required)
+                      required: supportsProfileCheck(newer, check.required)
                         ? check.required
-                        : supported(newer, true),
+                        : supportsProfileCheck(newer, true),
                       askAt: newer.allowedAskAt.includes(check.askAt)
                         ? check.askAt
                         : (newer.allowedAskAt[0] ?? 'first_scan'),
@@ -110,7 +97,7 @@ export function ProfileChecks() {
                   Use version {newer.version}
                 </Button>
               ) : null}
-              {policy && !supported(policy, check.required) && (
+              {policy && !supportsProfileCheck(policy, check.required) && (
                 <p>Choose supported sharing settings.</p>
               )}
               {policy && (
@@ -124,12 +111,12 @@ export function ProfileChecks() {
                       {
                         value: 'optional',
                         label: 'Optional',
-                        disabled: readOnly || !supported(policy, false),
+                        disabled: readOnly || !supportsProfileCheck(policy, false),
                       },
                       {
                         value: 'required',
                         label: 'Required',
-                        disabled: readOnly || !supported(policy, true),
+                        disabled: readOnly || !supportsProfileCheck(policy, true),
                       },
                     ]}
                   />
@@ -151,71 +138,7 @@ export function ProfileChecks() {
                       },
                     ]}
                   />
-                  <div>
-                    Preview: {policy.recipient} requests{' '}
-                    {policy.outputs.join(', ').replaceAll('_', ' ')} for{' '}
-                    {policy.purpose.replaceAll('_', ' ')}.
-                  </div>
-                  <dl className="grid gap-1 text-sm">
-                    <div>
-                      <dt>Use</dt>
-                      <dd>
-                        {policy.use}, {policy.channel.replaceAll('_', ' ')}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Duration</dt>
-                      <dd>{policy.durationSeconds} seconds</dd>
-                    </div>
-                    <div>
-                      <dt>Desk skip</dt>
-                      <dd>
-                        {policy.deskSkip?.allowed
-                          ? `Allowed for up to ${policy.deskSkip.maxDurationSeconds} seconds, until ${formatFullIn(policy.deskSkip.notAfter, localZone())}`
-                          : 'Not allowed'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Audience</dt>
-                      <dd>{policy.audience}</dd>
-                    </div>
-                    {policy.datePolicy && (
-                      <div>
-                        <dt>Date rule</dt>
-                        <dd>
-                          {policy.datePolicy.jurisdiction}, {policy.datePolicy.timeZone}
-                        </dd>
-                      </div>
-                    )}
-                    {policy.necessity && (
-                      <div>
-                        <dt>Necessity</dt>
-                        <dd>{policy.necessity}</dd>
-                      </div>
-                    )}
-                    <div>
-                      <dt>Assurance</dt>
-                      <dd>{policy.assurance}</dd>
-                    </div>
-                    <div>
-                      <dt>History</dt>
-                      <dd>{policy.history.replaceAll('_', ' ')}</dd>
-                    </div>
-                    <div>
-                      <dt>Retention</dt>
-                      <dd>{policy.retention}</dd>
-                    </div>
-                    <div>
-                      <dt>Updates</dt>
-                      <dd>{policy.updates.replaceAll('_', ' ')}</dd>
-                    </div>
-                    {policy.alternative && (
-                      <div>
-                        <dt>Alternative</dt>
-                        <dd>{policy.alternative}</dd>
-                      </div>
-                    )}
-                  </dl>
+                  <PolicyTerms policy={policy} required={check.required} />
                 </>
               )}
               <Button
@@ -248,7 +171,7 @@ export function ProfileChecks() {
                 {
                   policyId: policy.policyId,
                   policyVersion: policy.version,
-                  required: !supported(policy, false),
+                  required: !supportsProfileCheck(policy, false),
                   askAt: policy.allowedAskAt.includes('when_added') ? 'when_added' : 'first_scan',
                 },
               ]);
