@@ -625,6 +625,8 @@ describe('the corpus: every table with a template column is covered', () => {
     profile_check_exceptions: 'only an authorized desk may skip one admission',
     profile_card_details: 'card-only details require a fresh verified presentation',
     profile_card_views: 'card-only views are restricted to the named manager',
+    profile_desk_challenges:
+      'only a paired scanner may start a challenge for the current staff session',
     profile_desk_proofs: 'the beneficiary authorizes one private attended handoff',
     profile_desk_cases: 'only a paired staff session may open a private case',
     profile_desk_presentations: 'one presentation is bound to one private case',
@@ -666,6 +668,14 @@ describe('the corpus: every table with a template column is covered', () => {
     badge_move_acks:
       'no writer yet (BL15 adds the holder ack); the takeover notice only reads it; checked through its pass',
   };
+
+  it('keeps private desk handoffs outside template key access', () => {
+    for (const table of Object.keys(REFUSED).filter((name) => name.startsWith('profile_desk_'))) {
+      expect(GUARDED_TABLES[table]?.org, table).toBe('org_id');
+      expect(hasTemplateRef(table), table).toBe(false);
+      expect(keyMayWrite(table), table).toBe(false);
+    }
+  });
 
   it('a limited key cannot write a rolling seed or its schedule', () => {
     for (const table of ['pass_rolling', 'pass_rolling_state', 'pass_rolling_marks'])
