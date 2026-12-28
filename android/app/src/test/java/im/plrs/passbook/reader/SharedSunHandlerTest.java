@@ -302,10 +302,11 @@ public final class SharedSunHandlerTest {
         when(ctx.activity.getPackageManager()).thenReturn(packages);
         when(packages.hasSystemFeature(PackageManager.FEATURE_NFC)).thenReturn(true);
         when(adapter.isEnabled()).thenReturn(true);
-        try (var adapters = mockStatic(NfcAdapter.class)) {
+        try (var adapters = mockStatic(NfcAdapter.class); var receivers = mockStatic(androidx.core.content.ContextCompat.class)) {
             adapters.when(() -> NfcAdapter.getDefaultAdapter(ctx.activity)).thenReturn(adapter);
             NfcHandler nfc = new NfcHandler(ctx);
             ScanHandler scan = new ScanHandler(ctx, nfc);
+            nfc.bind(scan); nfc.onResume();
             handler = new SharedSunHandler(ctx, host, () -> true, nfc.controller::stop,
                 scan::resumeReader, () -> wall, () -> elapsed);
             scan.handle(new JSONObject().put("op", "stop"), ctx);
@@ -319,12 +320,11 @@ public final class SharedSunHandlerTest {
                 scan.onPageStarted();
             }
             assertFalse(nfc.controller.isReading());
-            host.read.removed();
-            host.read.removed();
+            host.read.removed(); host.read.removed();
             drain();
             assertEquals(expected == 1, nfc.controller.isReading());
             verify(adapter, times(expected)).enableReaderMode(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
-            nfc.controller.destroy();
+            nfc.onPause(); nfc.onDestroy();
         }
     }
 }
