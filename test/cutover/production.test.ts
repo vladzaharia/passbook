@@ -4,12 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { resolveSession } from '../../src/worker/modules/auth/sessions.ts';
 import { ManualClock } from '../../src/worker/platform/clock.ts';
 import { LEGACY_ASSET_KEY, LEGACY_COOKIE, LEGACY_PHOTO_KEY } from './production-seed.ts';
-import { type Cutover, NOW, runCutover } from './setup.ts';
+import { beforeCutover, type Cutover, NOW } from './setup.ts';
 
+const cutover = beforeCutover(27, { production: true });
 let c: Cutover;
 let db: D1Database;
-beforeAll(async () => {
-  c = await runCutover(27, { production: true });
+beforeAll(() => {
+  c = cutover();
   db = c.legacy.db;
 });
 

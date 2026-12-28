@@ -130,11 +130,10 @@ async function dropGrantLimitKey(db: D1Database): Promise<void> {
   }
 }
 
-/** The rest of the release, after the promote: the seed's tokens are sealed (the pre-0070 cron), then 0070 runs. */
-export async function finishMigrations(db: D1Database): Promise<void> {
+/** Seal the seed after the promote, before 0070 runs. */
+export async function sealForMigrations(db: D1Database): Promise<void> {
   await sealSeed(db);
   await dropGrantLimitKey(db);
-  await applyD1Migrations(db, allMigrations());
 }
 
 /** The whole chain on a database whose tokens are still plain: 0070 refuses it. */

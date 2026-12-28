@@ -8,14 +8,15 @@ import { publishPass } from '../../src/worker/modules/passes/publish.ts';
 import { reissueStaleTemplates } from '../../src/worker/modules/passes/stale-reissue.ts';
 import { key, type ScanKit, setupScanKit } from '../../src/worker/modules/scan/test-kit.ts';
 import { createTemplateRegistry } from '../../src/worker/modules/templates/registry.ts';
-import { type Cutover, effective, NOW, runCutover } from './setup.ts';
+import { beforeCutover, type Cutover, effective, NOW } from './setup.ts';
 
+const cutover = beforeCutover(28, { bumpStarter: true });
 let c: Cutover;
 let kit: ScanKit;
 const pass1 = () => c.legacy.passes.find((p) => p.id === 'pass-baked-unassigned-1')!;
 
 beforeAll(async () => {
-  c = await runCutover(28, { bumpStarter: true });
+  c = cutover();
   // The kit serves the migrated database as the newest build: the binding's real timestamp would
   // read as a later build than the fixed-clock cutover and archive its fixtures.
   kit = await withKitDatabase(c.legacy.db, () =>

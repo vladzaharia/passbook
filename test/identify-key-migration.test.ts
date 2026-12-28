@@ -2,9 +2,10 @@ import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-type Migration = { name: string; queries: string[] };
-const migrations = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS;
-const number = (m: Migration) => Number.parseInt(m.name.slice(0, 4), 10);
+import { beforeMigrations } from './setup/migration-checkpoints.ts';
+
+const migrations = env.TEST_MIGRATIONS;
+const number = (m: { name: string }) => Number.parseInt(m.name.slice(0, 4), 10);
 /** This file's own migration: 0565_identify_input_hash.sql. */
 const OWN = 565;
 const db = (env as unknown as Record<string, D1Database>).KEYSET_TEST_DB_30 as D1Database;
@@ -14,11 +15,12 @@ const COLUMNS =
 
 let before: unknown[];
 
+beforeMigrations(
+  () => db,
+  migrations.filter((m) => number(m) < OWN),
+);
+
 beforeAll(async () => {
-  await applyD1Migrations(
-    db,
-    migrations.filter((m) => number(m) < OWN),
-  );
   await db.batch([
     db.prepare(
       "INSERT INTO orgs (id, slug, name, status, created_at, updated_at) VALUES ('o1', 'o1', 'O', 'active', 1, 1)",
