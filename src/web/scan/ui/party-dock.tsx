@@ -11,6 +11,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import type { ScanInput } from '../input/types.ts';
 import { partyInput } from '../machine/party-input.ts';
 import type { Counts } from '../machine/types.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { ActionButton } from './action-button.tsx';
 
@@ -30,6 +31,8 @@ interface Props {
   runtime: Pick<ScanRuntime, 'visit' | 'claims'>;
   done: () => void;
   onCounts?: (counts: Counts) => void;
+  configRev?: number;
+  scope?: string;
   tagCheck?: 'basic' | 'secure' | undefined;
 }
 
@@ -39,7 +42,7 @@ export function PartyDock(props: Props) {
 
 /** A resize can move the buttons between the sheet and tray during confirmation. Only a new read
  * or a change of authority should clear the selection or its pending retry. */
-export function usePartyDock(props: (Props & { scope?: string }) | null) {
+export function usePartyDock(props: Props | null) {
   const key = props ? `${props.scope ?? ''}:${props.input.id}` : null;
   const [lastKey, setLastKey] = useState(key);
   const [selection, setSelection] = useState<{
@@ -70,11 +73,23 @@ export function usePartyDock(props: (Props & { scope?: string }) | null) {
     return null;
   }
   if (!props) return null;
-  const { api, input, runtime, done, tagCheck, onCounts } = props;
+  const { api, input, runtime, done, tagCheck, onCounts, configRev } = props;
   function finish(status: string) {
     setSelection(undefined);
     setRetry(undefined);
     setResult(status);
+  }
+  async function refreshCounts(signal: AbortSignal, stillCurrent: () => boolean) {
+    if (!onCounts || configRev === undefined) return;
+    // The receipt is final. If this read fails, the ready screen's usual poll can catch up.
+    let counts: Counts;
+    try {
+      counts = await api.stats({ signal });
+    } catch {
+      if (stillCurrent()) logNativeCode('scan.party_counts_unavailable');
+      return;
+    }
+    if (stillCurrent() && counts.configRev === configRev) onCounts(counts);
   }
   async function submit() {
     const controller = active.current;
@@ -88,6 +103,7 @@ export function usePartyDock(props: (Props & { scope?: string }) | null) {
     setBusy(true);
     let body: AdmissionParty | undefined;
     let release: (() => void) | null = null;
+    let replay = false;
     try {
       if (!review) {
         const original = structuredClone(read);
@@ -119,6 +135,7 @@ export function usePartyDock(props: (Props & { scope?: string }) | null) {
         });
         if (stillCurrent()) {
           if (receipt.counts) onCounts?.(receipt.counts);
+          replay = receipt.replay;
           finish(receipt.replay ? 'Already admitted' : `Admitted ${receipt.admitted}`);
         }
       }
@@ -134,6 +151,7 @@ export function usePartyDock(props: (Props & { scope?: string }) | null) {
         setBusy(false);
       }
     }
+    if (replay && stillCurrent()) void refreshCounts(controller.signal, stillCurrent);
   }
   return (
     <>
@@ -175,7 +193,14 @@ export function usePartyDock(props: (Props & { scope?: string }) | null) {
           )}
         </ActionButton>
       )}
-      <ActionButton shape="fixed" disabled={busy} onClick={done}>
+      <ActionButton
+        shape="fixed"
+        disabled={busy}
+        onClick={() => {
+          active.current?.abort();
+          done();
+        }}
+      >
         {result ? 'Done' : retry ? 'Close' : 'Cancel'}
       </ActionButton>
     </>

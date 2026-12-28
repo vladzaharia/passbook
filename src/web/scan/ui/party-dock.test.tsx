@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
-import { fixtureInput } from '../machine/fixtures.test-support.ts';
+import { fixtureCounts, fixtureInput } from '../machine/fixtures.test-support.ts';
 import {
   review as customer,
   grant,
@@ -26,14 +26,25 @@ function setup(method: 'camera' | 'wedge' = 'camera') {
     .fn()
     .mockResolvedValueOnce(review)
     .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: false });
-  const api = { request } as unknown as ScanApi;
+  const stats = vi.fn();
+  const onCounts = vi.fn();
+  const api = { request, stats } as unknown as ScanApi;
   const input = { ...fixtureInput(), method, code: 'member' };
-  const view = render(
+  const dock = (scope: string) => (
     <StrictMode>
-      <PartyDock api={api} input={input} runtime={runtime} done={() => undefined} />
-    </StrictMode>,
+      <PartyDock
+        api={api}
+        input={input}
+        runtime={runtime}
+        scope={scope}
+        configRev={1}
+        onCounts={onCounts}
+        done={() => undefined}
+      />
+    </StrictMode>
   );
-  return { ...runtime, request, view, user: userEvent.setup() };
+  const view = render(dock('desk'));
+  return { ...runtime, request, stats, onCounts, dock, view, user: userEvent.setup() };
 }
 
 it('shows two independently approved tickets and sends only the exact confirmed party', async () => {
@@ -104,26 +115,69 @@ it.each(['camera', 'wedge'] as const)(
   },
 );
 
-it('recovers a lost matched admission response using only the original approved body', async () => {
-  const { request, user, api, visit } = setup();
+async function retryMixedParty() {
+  const fixture = setup();
+  const { request, user, api, visit, stats } = fixture;
   request
     .mockReset()
-    .mockResolvedValueOnce({ ...review, admitted: 2, included: 1 })
+    .mockResolvedValueOnce({ ...review, included: 1 })
     .mockRejectedValueOnce(
       new ScanApiError({ status: 0, code: 'network', detail: 'Lost response.' }),
     )
-    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 2, replay: true });
+    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: true, counts: null });
   api.profilePreflight.mockResolvedValueOnce(staff).mockResolvedValueOnce(grant);
   await user.click(screen.getByRole('button', { name: 'Review party' }));
-  await user.click(await screen.findByRole('button', { name: 'Admit 2 1 included' }));
+  await user.click(await screen.findByRole('button', { name: 'Admit 3 1 included · 1 ticket' }));
   visit.respond('staff');
   await act(async () => visit.respond('matched'));
+  const counts = fixtureCounts({ today: 45 });
+  let resolveCounts!: (value: typeof counts) => void;
+  let rejectCounts!: (error: Error) => void;
+  stats.mockReturnValueOnce(
+    new Promise<typeof counts>((resolve, reject) => {
+      resolveCounts = resolve;
+      rejectCounts = reject;
+    }),
+  );
   await user.click(await screen.findByRole('button', { name: 'Retry admission' }));
   expect(await screen.findByText('Already admitted')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled();
   expect(request.mock.calls[1]?.[3]).toMatchObject({ continuation: 'attempt' });
   expect(request.mock.calls[2]?.[3]).toEqual(request.mock.calls[1]?.[3]);
   expect(api.profilePreflight).toHaveBeenCalledTimes(2);
+  expect(stats).toHaveBeenCalledOnce();
+  return { ...fixture, counts, resolveCounts, rejectCounts };
+}
+
+it('recovers the original admission and reads current counts once', async () => {
+  const { request, counts, resolveCounts, onCounts } = await retryMixedParty();
+  await act(async () => resolveCounts(counts));
+  expect(onCounts).toHaveBeenCalledExactlyOnceWith(counts);
+  expect(request).toHaveBeenCalledTimes(3);
 });
+
+it('keeps the receipt when refreshing counts fails', async () => {
+  const { request, rejectCounts, onCounts } = await retryMixedParty();
+  await act(async () => rejectCounts(new Error('Offline')));
+  expect(screen.getByText('Already admitted')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Retry admission' })).toBeNull();
+  expect(onCounts).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+it.each(['dismissal', 'scope change', 'staff change', 'wrong configuration'])(
+  'discards a replay count after %s',
+  async (reason) => {
+    const { user, view, dock, visit, counts, resolveCounts, onCounts } = await retryMixedParty();
+    if (reason === 'dismissal') await user.click(screen.getByRole('button', { name: 'Done' }));
+    if (reason === 'scope change') view.rerender(dock('other desk'));
+    if (reason === 'staff change') visit.invalidate();
+    await act(async () =>
+      resolveCounts(reason === 'wrong configuration' ? { ...counts, configRev: 2 } : counts),
+    );
+    expect(onCounts).not.toHaveBeenCalled();
+  },
+);
 
 it('does not admit a late review on the next visit', async () => {
   const { request, user, view } = setup();

@@ -1,4 +1,5 @@
 import type { Loop } from '../../machine/types.ts';
+import { sessionKey } from '../../platform/session-key.ts';
 import { PartyDock } from '../../ui/party-dock.tsx';
 import type { RecordContext } from './record.tsx';
 import { RecordActions } from './record-actions.tsx';
@@ -24,6 +25,8 @@ export function PartyActions({
       <div className="op-actions">
         <PartyDock
           key={party.input.id}
+          scope={sessionKey(ctx.session)}
+          configRev={ctx.session.counts.configRev}
           api={ctx.api}
           runtime={ctx.runtime}
           input={party.input}

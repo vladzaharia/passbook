@@ -192,6 +192,7 @@ export function ScanLoop({
       canReviewParty(l)
       ? {
           scope: sessionKey(session),
+          configRev: session.counts.configRev,
           onCounts: (counts) => dispatch({ type: 'counts', counts }),
           api,
           runtime,

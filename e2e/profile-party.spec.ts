@@ -14,6 +14,7 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 for (const scenario of [
   'admitted',
+  'lost response',
   'capacity taken',
   'ticket transfer',
   'guest withdrew',
@@ -141,14 +142,46 @@ for (const scenario of [
         if (scenario === 'guest withdrew') {
           await guest.api.send('DELETE', `${admissions}/${guestApproval}`);
         }
+        const interrupted = scenario === 'lost response';
+        const lost: { receipt?: string; body?: string | null } = {};
+        if (interrupted) {
+          await screen.route(
+            '**/api/v1/scan/parties',
+            async (route) => {
+              const committed = await route.fetch();
+              if (committed.ok()) {
+                const receipt = await committed.json();
+                if (receipt.admitted === 3 && receipt.replay === false)
+                  lost.receipt = receipt.receiptId;
+                lost.body = route.request().postData();
+              }
+              await route.abort('connectionreset');
+            },
+            { times: 1 },
+          );
+        }
         const submitted = screen.waitForResponse((r) => r.url().endsWith('/api/v1/scan/parties'));
         await admit.click();
+        if (interrupted) {
+          await screen.getByRole('button', { name: 'Retry admission' }).click();
+          expect(lost.receipt).toBeTruthy();
+        }
         const response = await submitted;
         const body = response.request().postDataJSON();
         expect(body.approvalId === approvalId && body.idempotencyKey === idempotencyKey).toBe(true);
-        const success = scenario === 'admitted';
+        const success = scenario === 'admitted' || interrupted;
         expect(response.status()).toBe(success ? 200 : 409);
-        if (success) {
+        if (interrupted) {
+          expect(response.request().postData() === lost.body).toBe(true);
+          expect(await response.json()).toMatchObject({
+            receiptId: lost.receipt,
+            admitted: 3,
+            replay: true,
+            counts: null,
+          });
+          await expect(screen.getByText('Already admitted', { exact: true })).toBeVisible();
+          await expect(screen.getByTestId('scan-count')).toHaveText('3/3');
+        } else if (success) {
           await expect(screen.getByText('Admitted 3', { exact: true })).toBeVisible();
           const receipt = await response.json();
           expect(receipt).toMatchObject({
