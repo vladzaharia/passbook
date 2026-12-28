@@ -1,51 +1,11 @@
 import { expect, it, vi } from 'vitest';
-import { makeEnv } from '../../../../test/helpers/env.ts';
-import { TEST_NOW } from '../../../../test/helpers/factories.ts';
 import { PersonalProfileSchema } from '../../../shared/contracts/person-profile.ts';
-import { ManualClock } from '../../platform/clock.ts';
-import { all, first, run } from '../../platform/db.ts';
-import { createServiceContext } from '../../platform/service-context.ts';
+import { all, first } from '../../platform/db.ts';
 import { beforeBatch } from '../scan/batch-interceptor-test-support.ts';
-import { designateReviewer, requestCorrection, reviewCorrection } from './corrections.ts';
-import { profileHttp, profileOwner } from './profile-test-fixtures.ts';
+import { candidate, original, setup } from './correction-test-fixtures.ts';
+import { requestCorrection, reviewCorrection } from './corrections.ts';
 
-const candidate = '1998-11-30';
-const original = '1999-11-30';
 const marker = 'SYNTHETIC-RAW-DOCUMENT-SENTINEL';
-
-async function setup() {
-  const clock = new ManualClock(TEST_NOW);
-  const ctx = createServiceContext(await makeEnv(), { clock });
-  const f = await profileHttp(ctx);
-  const initial = PersonalProfileSchema.parse(await (await f.get()).json());
-  expect((await f.patch({ birthDate: original }, initial.etag, 'first')).status).toBe(200);
-  const after = PersonalProfileSchema.parse(await (await f.get()).json());
-  const request = await requestCorrection(ctx, f.principal, candidate, after.etag, 'correction');
-  async function reviewer() {
-    const director = await profileOwner(ctx, true);
-    const reviewer = await profileOwner(ctx, true);
-    for (const user of [director, reviewer])
-      await run(
-        ctx.env.DB,
-        `INSERT INTO platform_role_grants(id,user_id,role,granted_by,created_at)
-        VALUES (?,?,'platform_admin',?,?)`,
-        [ctx.ids.id(), user.owner.id, director.owner.id, clock.now()],
-      );
-    await designateReviewer(ctx, director.principal, reviewer.owner.id, true);
-    return reviewer;
-  }
-  const approval = () => ({
-    decision: 'approve' as const,
-    observedDate: candidate,
-    source: 'attended_review' as const,
-    originalReviewed: true as const,
-    holderMatched: true as const,
-    evidenceExpiresAt: clock.now() + 86400000,
-    expectedUserId: f.owner.id,
-    expectedRevision: 1,
-  });
-  return { ctx, clock, f, after, request, reviewer, approval };
-}
 
 it('expires an actual seven-day case and refuses review after its deadline', async () => {
   const f = await setup();
@@ -134,7 +94,7 @@ it('refuses a superseded case while the replacement is reviewed', async () => {
   const replacement = await requestCorrection(
     f.ctx,
     f.f.principal,
-    candidate,
+    { birthDate: candidate },
     profile.etag,
     'replacement',
   );

@@ -27,14 +27,15 @@ const CaseId = z.strictObject({ id: IdSchema });
 const Admin = { platform: 'platform:users', signIn: 'oidc', stepUp: PROFILE_WRITE.stepUp } as const;
 export const myCorrectionRoutes = createRouter();
 export const adminCorrectionRoutes = createRouter();
-for (const router of [myCorrectionRoutes, adminCorrectionRoutes]) router.use('*', limitBody(2048));
+myCorrectionRoutes.use('*', limitBody(2048));
+adminCorrectionRoutes.use('*', limitBody(8192));
 register(
   myCorrectionRoutes,
   'me',
   {
     method: 'get',
     path: '/',
-    summary: 'My latest date correction request',
+    summary: 'My latest profile correction request',
     auth: PROFILE_WRITE,
     response: CurrentCorrectionSchema,
   },
@@ -49,7 +50,7 @@ register(
   {
     method: 'post',
     path: '/',
-    summary: 'Request a verified date correction with If-Match and Idempotency-Key',
+    summary: 'Request a profile correction with If-Match and Idempotency-Key',
     auth: PROFILE_WRITE,
     body: RequestCorrectionSchema,
     response: CorrectionReceiptSchema,
@@ -60,7 +61,7 @@ register(
       await requestCorrection(
         serviceContext(c),
         profileSession(c),
-        c.req.valid('json').birthDate,
+        c.req.valid('json'),
         c.req.header('if-match'),
         idempotencyKeyHeader(c.req.header('idempotency-key')),
       ),
@@ -74,7 +75,7 @@ register(
     method: 'post',
     path: '/{id}/cancel',
     params: CaseId,
-    summary: 'Withdraw my pending date correction',
+    summary: 'Withdraw my pending or disputed profile correction',
     auth: PROFILE_WRITE,
     response: CorrectionReceiptSchema,
   },
@@ -129,7 +130,7 @@ register(
     method: 'post',
     path: '/{id}/review',
     params: CaseId,
-    summary: 'Review an attended date correction',
+    summary: 'Review an attended profile correction',
     auth: Admin,
     body: CorrectionReviewSchema,
     response: CorrectionReceiptSchema,

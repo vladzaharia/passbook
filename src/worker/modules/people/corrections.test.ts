@@ -211,7 +211,7 @@ describe('Attended correction', () => {
     expect(await current.json()).toMatchObject({ request: { caseId, state: 'expired' } });
   });
   it('rejects a disputed case until an independent reviewer observes the proposed value', async () => {
-    const { caseId, f, read, approval, subject } = await request();
+    const { caseId, f, read, approval, subject, receipt, start } = await request();
     const d = await admin();
     const first = await admin();
     const second = await admin();
@@ -223,16 +223,28 @@ describe('Attended correction', () => {
     await expect(reviewCorrection(ctx, first.principal, caseId, approval)).rejects.toMatchObject({
       status: 404,
     });
-    expect(
-      (
-        await f.app.request(
-          `${f.url}/corrections/${caseId}/cancel`,
-          { method: 'POST', headers: f.headers },
-          ctx.env,
-        )
-      ).status,
-    ).toBe(409);
-    expect(await reviewCorrection(ctx, second.principal, caseId, approval)).toMatchObject({
+    const cancel = () =>
+      f.app.request(
+        `${f.url}/corrections/${caseId}/cancel`,
+        { method: 'POST', headers: f.headers },
+        ctx.env,
+      );
+    expect((await cancel()).status).toBe(200);
+    await expect(reviewCorrection(ctx, second.principal, caseId, approval)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect((await read()).fields.birthDate).toBe('1999-11-30');
+    const next = CorrectionReceiptSchema.parse(
+      await (await start(observedDate, undefined, 'replacement')).json(),
+    );
+    expect(next.state).toBe('disputed');
+    expect(await (await cancel()).json()).toEqual({ ...receipt, state: 'cancelled' });
+    await expect(
+      reviewCorrection(ctx, first.principal, next.caseId, approval),
+    ).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(await reviewCorrection(ctx, second.principal, next.caseId, approval)).toMatchObject({
       state: 'approved',
     });
     expect((await read()).fields.birthDate).toBe(observedDate);

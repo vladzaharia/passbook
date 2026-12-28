@@ -1,14 +1,13 @@
-import type {
-  CorrectionReceipt,
-  ReviewSubject,
-} from '../../../shared/contracts/person-corrections.ts';
+import type { ReviewSubject } from '../../../shared/contracts/person-corrections.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { batch, first, stmt } from '../../platform/db.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { type CorrectionReceiptRow, correctionReceipt, scopeMetadata } from './correction-scope.ts';
 import { type ProfileAccess, personalSessionGuard, profileGuard } from './repo-access.ts';
 
-const receipt = 'id AS caseId, state,created_at AS createdAt,expires_at AS expiresAt';
-export interface Proposal extends CorrectionReceipt {
+const receipt =
+  'id AS caseId, state,created_at AS createdAt,expires_at AS expiresAt,field_mask AS mask';
+export interface Proposal extends CorrectionReceiptRow {
   proposal: string;
   revision: number;
   recoveryEpoch: number;
@@ -21,12 +20,13 @@ export async function correctionFor(
   key?: string,
 ) {
   const guard = profileGuard(session, profile, now, true);
+  // Same-millisecond UUIDs have random suffixes. Match the prior-case ordering below.
   return first<Proposal>(
     db,
     `SELECT ${receipt},proposal_digest AS proposal,revision,recovery_epoch AS recoveryEpoch
     FROM person_corrections WHERE person_id=? AND recovery_epoch=?
     AND ${guard.sql} ${key ? 'AND request_key=?' : ''}
-    ORDER BY created_at DESC,id DESC LIMIT 1`,
+    ORDER BY revision DESC,created_at DESC,rowid DESC LIMIT 1`,
     [profile.id, profile.recoveryEpoch, ...guard.params, ...(key ? [key] : [])],
   );
 }
@@ -35,7 +35,7 @@ export async function createCorrection(
   session: SessionAuth,
   profile: ProfileAccess,
   now: number,
-  c: { id: string; key: string; expires: number; proposal: string },
+  c: { id: string; key: string; expires: number; proposal: string; mask: number },
 ) {
   const guard = profileGuard(session, profile, now, true);
   await batch(db, [
@@ -48,13 +48,15 @@ export async function createCorrection(
     stmt(
       db,
       // Editing another field invalidates the proposal. It cannot release the second-review requirement.
-      `INSERT INTO person_corrections (id,person_id,revision,recovery_epoch,request_key,proposal_digest,created_at,expires_at,state,first_review)
-      SELECT ?,?,?,?,?,?,?,?, CASE WHEN previous IS NULL THEN 'pending' ELSE 'disputed' END, previous
-      FROM (SELECT (SELECT CASE WHEN state='expired' THEN first_review END
+      `INSERT INTO person_corrections (id,person_id,revision,recovery_epoch,request_key,proposal_digest,created_at,expires_at,field_mask,state,first_review)
+      SELECT ?,?,?,?,?,?,?,?,?, CASE WHEN previous IS NULL THEN 'pending' ELSE 'disputed' END, previous
+      FROM (SELECT 1) LEFT JOIN (
+        SELECT CASE WHEN state IN ('expired','cancelled') THEN first_review END AS previous, field_mask AS old_mask
         FROM person_corrections WHERE person_id=? AND recovery_epoch=?
-        ORDER BY revision DESC,created_at DESC,id DESC LIMIT 1) AS previous)
+        ORDER BY revision DESC,created_at DESC,rowid DESC LIMIT 1) AS prior ON 1
       WHERE ${guard.sql}
-      AND EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?)
+      AND (?<>1 OR EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?))
+      AND (previous IS NULL OR (old_mask & 1)=0 OR (? & 1)<>0)
       ON CONFLICT DO NOTHING`,
       [
         c.id,
@@ -65,10 +67,13 @@ export async function createCorrection(
         c.proposal,
         now,
         c.expires,
+        c.mask,
         profile.id,
         profile.recoveryEpoch,
         ...guard.params,
+        c.mask,
         profile.id,
+        c.mask,
       ],
     ),
   ]);
@@ -88,7 +93,7 @@ export async function cancelCorrection(
     stmt(
       db,
       `UPDATE person_corrections SET state='cancelled'
-       WHERE ${scope} AND state='pending' AND revision=? AND expires_at>?`,
+       WHERE ${scope} AND state IN ('pending','disputed') AND revision=? AND expires_at>?`,
       [...params, profile.revision, now],
     ),
     stmt(
@@ -97,7 +102,8 @@ export async function cancelCorrection(
       params,
     ),
   ]);
-  return (result?.results[0] as CorrectionReceipt | undefined) ?? null;
+  const row = result?.results[0] as CorrectionReceiptRow | undefined;
+  return row ? correctionReceipt(row) : null;
 }
 
 const adminGrant = `SELECT a.id FROM platform_role_grants a
@@ -136,7 +142,11 @@ export interface ReviewTarget extends ProfileAccess {
   caseId: string;
   proposal: string;
   reviewer: string;
-  fieldId: string;
+  mask: number;
+  birthId: string | null;
+  nameId: string | null;
+  addressId: string | null;
+  mailingId: string | null;
   stage: 'pending' | 'disputed';
   firstReview: string | null;
 }
@@ -156,18 +166,23 @@ export function reviewTarget(db: D1Database, session: SessionAuth, caseId: strin
     db,
     `SELECT c.id AS caseId, c.proposal_digest AS proposal, c.state AS stage,
       c.first_review AS firstReview,p.id, p.user_id AS userId, p.profile_revision AS revision,
-      p.recovery_epoch AS recoveryEpoch,u.access_revision AS accessRevision, f.id AS fieldId, r.grant_id AS reviewer
+      p.recovery_epoch AS recoveryEpoch,u.access_revision AS accessRevision, c.field_mask AS mask,
+      f.id AS birthId, r.grant_id AS reviewer,
+      (SELECT id FROM person_fields WHERE person_id=p.id AND field='full_name' AND slot='primary') AS nameId,
+      (SELECT id FROM person_fields WHERE person_id=p.id AND field='address' AND slot='primary') AS addressId,
+      (SELECT id FROM person_fields WHERE person_id=p.id AND field='address' AND slot='mailing') AS mailingId
     FROM person_corrections c JOIN people p ON p.id=c.person_id AND p.status='active'
     JOIN users u ON u.id=p.user_id AND u.status='active'
-    JOIN person_fields f ON f.person_id=p.id AND f.field='birth_date' AND f.slot='primary'
+    LEFT JOIN person_fields f ON f.person_id=p.id AND f.field='birth_date' AND f.slot='primary'
     JOIN (${guard.sql}) r ON r.grant_id IS NOT c.first_review
     WHERE c.id=? AND p.user_id<>? AND c.state IN ('pending','disputed') AND c.expires_at>?
      AND c.revision=p.profile_revision AND c.recovery_epoch=p.recovery_epoch
+     AND (c.field_mask<>1 OR f.id IS NOT NULL)
      AND NOT EXISTS(SELECT 1 FROM platform_role_grants g WHERE g.id=c.first_review AND g.user_id=?)`,
     [...guard.params, caseId, session.userId, now, session.userId],
   );
 }
-export function closeReview(
+export async function closeReview(
   db: D1Database,
   session: SessionAuth,
   target: ReviewTarget,
@@ -175,12 +190,12 @@ export function closeReview(
   dispute: boolean,
 ) {
   const guard = reviewGuard(session, now);
-  return first<CorrectionReceipt>(
+  const row = await first<CorrectionReceiptRow>(
     db,
     `UPDATE person_corrections SET
      ${dispute ? "state='disputed',first_review=?" : "state='rejected',final_review=?"},reviewed_at=?
     WHERE id=? AND person_id=? AND recovery_epoch=? AND revision=? AND state=?
-    AND expires_at>? AND first_review IS ? AND ? IN (${guard.sql})
+    AND expires_at>? AND first_review IS ? AND field_mask=? AND ? IN (${guard.sql})
     AND EXISTS(SELECT 1 FROM people p WHERE p.id=person_id AND p.profile_revision=revision
         AND p.recovery_epoch=person_corrections.recovery_epoch AND p.status='active')
     RETURNING ${receipt}`,
@@ -194,10 +209,12 @@ export function closeReview(
       target.stage,
       now,
       target.firstReview,
+      target.mask,
       target.reviewer,
       ...guard.params,
     ],
   );
+  return row ? correctionReceipt(row) : null;
 }
 
 /** A designated reviewer sees the live case only. No proposed value or private digest leaves this query. */
@@ -216,11 +233,12 @@ export async function subjectReview(
     state: 'pending' | 'disputed';
     expiresAt: number;
     reviewUntil: number;
+    mask: number;
   }>(
     db,
     `SELECT CASE WHEN g.id IS NULL THEN 'unavailable'
       WHEN d.grant_id IS NULL THEN 'eligible' ELSE 'designated' END AS designation,
-      c.id AS caseId,c.revision,c.state,c.expires_at AS expiresAt,
+      c.id AS caseId,c.revision,c.state,c.expires_at AS expiresAt,c.field_mask AS mask,
       MIN(c.expires_at, ?, (SELECT expires_at FROM person_reviewers WHERE grant_id IN (${reviewer.sql}))) AS reviewUntil
     FROM users u
     LEFT JOIN platform_role_grants g ON g.user_id=u.id AND g.role='platform_admin' AND g.revoked_at IS NULL
@@ -228,8 +246,8 @@ export async function subjectReview(
     LEFT JOIN people p ON p.user_id=u.id AND p.status='active'
     LEFT JOIN person_corrections c ON c.person_id=p.id AND c.revision=p.profile_revision
       AND c.recovery_epoch=p.recovery_epoch AND c.state IN ('pending','disputed') AND c.expires_at>?
-      AND EXISTS(SELECT 1 FROM person_fields field WHERE field.person_id=p.id
-        AND field.field='birth_date' AND field.slot='primary')
+      AND (c.field_mask<>1 OR EXISTS(SELECT 1 FROM person_fields field WHERE field.person_id=p.id
+        AND field.field='birth_date' AND field.slot='primary'))
       AND EXISTS(SELECT 1 FROM (${reviewer.sql}) rv WHERE rv.grant_id IS NOT c.first_review)
       AND NOT EXISTS(SELECT 1 FROM platform_role_grants old WHERE old.id=c.first_review AND old.user_id=?)
     WHERE u.id=? AND u.id<>? AND u.status='active' AND EXISTS(${adminGrant}) AND ${guard.sql}`,
@@ -257,6 +275,7 @@ export async function subjectReview(
           state: row.state,
           expiresAt: row.expiresAt,
           reviewUntil: row.reviewUntil,
+          ...scopeMetadata(row.mask),
         }
       : null,
   };

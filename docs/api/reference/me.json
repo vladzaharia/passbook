@@ -674,9 +674,11 @@
   },
   "me.getMeProfileCorrections": {
     "response": {
+      "etag": "\"106b14adc959cd4e35372db550ec2f0166fd036a9f5\"",
       "request": {
         "caseId": "0193a1b2-7c00-7000-8000-e5d1f4d1cc51",
         "state": "disputed",
+        "fields": ["birth_date"],
         "createdAt": 1794362400000,
         "expiresAt": 1798790399999
       }
@@ -684,11 +686,13 @@
   },
   "me.postMeProfileCorrections": {
     "request": {
-      "birthDate": "2026-12-01"
+      "birthDate": "2026-12-01",
+      "importFields": ["full_name"]
     },
     "response": {
       "caseId": "0193a1b2-7c00-7000-8000-d79368eb8c03",
       "state": "disputed",
+      "fields": ["birth_date"],
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999
     }
@@ -697,6 +701,7 @@
     "response": {
       "caseId": "0193a1b2-7c00-7000-8000-04ad1d85222d",
       "state": "disputed",
+      "fields": ["birth_date"],
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999
     }

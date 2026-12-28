@@ -326,6 +326,7 @@
     "response": {
       "caseId": "0193a1b2-7c00-7000-8000-cdaedb1c6a6f",
       "state": "disputed",
+      "fields": ["birth_date"],
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999
     }
@@ -338,7 +339,8 @@
         "revision": 3,
         "state": "disputed",
         "expiresAt": 1798790399999,
-        "reviewUntil": 1798790399999
+        "reviewUntil": 1798790399999,
+        "fields": ["birth_date"]
       }
     }
   }

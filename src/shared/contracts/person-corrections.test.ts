@@ -4,7 +4,12 @@ import {
   NativeShellFeatureSchema,
   NativeShellOpSchema,
 } from './native-shell.ts';
-import { CorrectionReviewSchema, ReviewSubjectSchema } from './person-corrections.ts';
+import {
+  CorrectionReviewSchema,
+  correctionFields,
+  RequestCorrectionSchema,
+  ReviewSubjectSchema,
+} from './person-corrections.ts';
 
 describe('private passport review boundary', () => {
   it('does not grant chip access to a scanner shell or ordinary NFC capability', () => {
@@ -50,5 +55,56 @@ describe('private passport review boundary', () => {
         chipAccess: true,
       }).success,
     ).toBe(false);
+  });
+});
+describe('owner-selected document fields', () => {
+  it('allows only explicit, unique import fields and an exact proposed date', () => {
+    for (const body of [
+      { importFields: ['full_name'] },
+      { birthDate: '2000-02-29', importFields: ['address', 'mailing_address'] },
+    ])
+      expect(RequestCorrectionSchema.parse(body)).toEqual(body);
+    for (const body of [
+      {},
+      { importFields: [] },
+      { importFields: ['address', 'address'] },
+      { importFields: ['email'] },
+      { importFields: ['birth_date'] },
+      { importFields: ['preferred_name'] },
+      { importFields: ['full_name'], birthDate: '2001-02-29' },
+      { importFields: ['full_name'], observedFullName: 'Unreviewed' },
+    ])
+      expect(RequestCorrectionSchema.safeParse(body).success).toBe(false);
+  });
+
+  it('keeps raw fields, identifiers and unsupported assertions out of profile writes', () => {
+    const observed = {
+      decision: 'approve',
+      source: 'government_id',
+      expectedUserId: 'subject',
+      expectedRevision: 0,
+      evidenceExpiresAt: 2000000000000,
+      holderMatched: true,
+      originalReviewed: true,
+    };
+    const address = { line1: '1 Example', city: 'Ottawa', country: 'CA' };
+    const body = { ...observed, observedFullName: 'Test Example', observedAddress: address };
+    expect(CorrectionReviewSchema.parse(body)).toEqual(body);
+    expect(CorrectionReviewSchema.safeParse(observed).success).toBe(false);
+    for (const extra of [
+      { source: 'attended_review' },
+      { verified: true },
+      { fields: [] },
+      { documentNumber: 'TEST' },
+      { nationality: 'CAN' },
+      { observedEmail: 'test@example.test' },
+      { observedAddress: { ...address, dl: 'TEST' } },
+      { observedMailingAddress: { country: 'CA' } },
+      { observedFullName: 'First\nSecond' },
+      { observedDate: '0000-01-01' },
+    ])
+      expect(CorrectionReviewSchema.safeParse({ ...body, ...extra }).success).toBe(false);
+    expect(correctionFields({})).toEqual(['birth_date']);
+    expect(correctionFields({ fields: ['full_name'] })).toEqual(['full_name']);
   });
 });

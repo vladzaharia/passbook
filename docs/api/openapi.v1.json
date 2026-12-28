@@ -171822,6 +171822,7 @@
           "PROFILE_CHANGED",
           "PROFILE_CORRECTION_CHANGED",
           "PROFILE_DATE_INVALID",
+          "PROFILE_EMPTY_EDIT",
           "PROFILE_UNAVAILABLE",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
@@ -172128,7 +172129,7 @@
           }
         ],
         "x-human-only": true,
-        "summary": "My latest date correction request",
+        "summary": "My latest profile correction request",
         "tags": [
           "me"
         ],
@@ -172140,6 +172141,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "etag": {
+                      "type": "string",
+                      "pattern": "^\"[A-Za-z0-9_-]{43}\"$"
+                    },
                     "request": {
                       "type": [
                         "object",
@@ -172162,6 +172167,20 @@
                             "expired"
                           ]
                         },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "birth_date",
+                              "full_name",
+                              "address",
+                              "mailing_address"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
                         "createdAt": {
                           "type": "integer",
                           "minimum": 0
@@ -172181,14 +172200,19 @@
                     }
                   },
                   "required": [
+                    "etag",
                     "request"
                   ],
                   "additionalProperties": false
                 },
                 "example": {
+                  "etag": "\"106b14adc959cd4e35372db550ec2f0166fd036a9f5\"",
                   "request": {
                     "caseId": "0193a1b2-7c00-7000-8000-e5d1f4d1cc51",
                     "state": "disputed",
+                    "fields": [
+                      "birth_date"
+                    ],
                     "createdAt": 1794362400000,
                     "expiresAt": 1798790399999
                   }
@@ -172238,7 +172262,7 @@
           }
         ],
         "x-human-only": true,
-        "summary": "Request a verified date correction with If-Match and Idempotency-Key",
+        "summary": "Request a profile correction with If-Match and Idempotency-Key",
         "tags": [
           "me"
         ],
@@ -172252,15 +172276,28 @@
                   "birthDate": {
                     "type": "string",
                     "format": "date"
+                  },
+                  "importFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "full_name",
+                        "address",
+                        "mailing_address"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 3
                   }
                 },
-                "required": [
-                  "birthDate"
-                ],
                 "additionalProperties": false
               },
               "example": {
-                "birthDate": "2026-12-01"
+                "birthDate": "2026-12-01",
+                "importFields": [
+                  "full_name"
+                ]
               }
             }
           }
@@ -172289,6 +172326,20 @@
                         "expired"
                       ]
                     },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "birth_date",
+                          "full_name",
+                          "address",
+                          "mailing_address"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 4
+                    },
                     "createdAt": {
                       "type": "integer",
                       "minimum": 0
@@ -172309,6 +172360,9 @@
                 "example": {
                   "caseId": "0193a1b2-7c00-7000-8000-d79368eb8c03",
                   "state": "disputed",
+                  "fields": [
+                    "birth_date"
+                  ],
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999
                 }
@@ -172352,6 +172406,7 @@
           "PROFILE_CHANGED",
           "PROFILE_CORRECTION_CHANGED",
           "PROFILE_DATE_INVALID",
+          "PROFILE_EMPTY_EDIT",
           "PROFILE_UNAVAILABLE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
@@ -172369,7 +172424,7 @@
           }
         ],
         "x-human-only": true,
-        "summary": "Withdraw my pending date correction",
+        "summary": "Withdraw my pending or disputed profile correction",
         "tags": [
           "me"
         ],
@@ -172409,6 +172464,20 @@
                         "expired"
                       ]
                     },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "birth_date",
+                          "full_name",
+                          "address",
+                          "mailing_address"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 4
+                    },
                     "createdAt": {
                       "type": "integer",
                       "minimum": 0
@@ -172429,6 +172498,9 @@
                 "example": {
                   "caseId": "0193a1b2-7c00-7000-8000-04ad1d85222d",
                   "state": "disputed",
+                  "fields": [
+                    "birth_date"
+                  ],
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999
                 }
@@ -172846,6 +172918,7 @@
           "PROFILE_CHANGED",
           "PROFILE_CORRECTION_CHANGED",
           "PROFILE_DATE_INVALID",
+          "PROFILE_EMPTY_EDIT",
           "PROFILE_UNAVAILABLE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
@@ -268684,6 +268757,20 @@
                         "reviewUntil": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "birth_date",
+                              "full_name",
+                              "address",
+                              "mailing_address"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
                         }
                       },
                       "required": [
@@ -268709,7 +268796,10 @@
                     "revision": 3,
                     "state": "disputed",
                     "expiresAt": 1798790399999,
-                    "reviewUntil": 1798790399999
+                    "reviewUntil": 1798790399999,
+                    "fields": [
+                      "birth_date"
+                    ]
                   }
                 }
               }
@@ -268865,7 +268955,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:users",
-        "summary": "Review an attended date correction",
+        "summary": "Review an attended profile correction",
         "tags": [
           "users"
         ],
@@ -268961,6 +269051,91 @@
                         "type": "string",
                         "format": "date"
                       },
+                      "observedFullName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "observedAddress": {
+                        "type": "object",
+                        "properties": {
+                          "line1": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "line2": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "city": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "region": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "postalCode": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "country": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$"
+                          }
+                        },
+                        "required": [
+                          "line1",
+                          "city",
+                          "country"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "observedMailingAddress": {
+                        "type": "object",
+                        "properties": {
+                          "line1": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "line2": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "city": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "region": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "postalCode": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "country": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$"
+                          }
+                        },
+                        "required": [
+                          "line1",
+                          "city",
+                          "country"
+                        ],
+                        "additionalProperties": false
+                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -268990,7 +269165,6 @@
                       "expectedUserId",
                       "expectedRevision",
                       "decision",
-                      "observedDate",
                       "source",
                       "evidenceExpiresAt",
                       "holderMatched",
@@ -269032,6 +269206,20 @@
                         "expired"
                       ]
                     },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "birth_date",
+                          "full_name",
+                          "address",
+                          "mailing_address"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 4
+                    },
                     "createdAt": {
                       "type": "integer",
                       "minimum": 0
@@ -269052,6 +269240,9 @@
                 "example": {
                   "caseId": "0193a1b2-7c00-7000-8000-cdaedb1c6a6f",
                   "state": "disputed",
+                  "fields": [
+                    "birth_date"
+                  ],
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999
                 }
@@ -269090,6 +269281,7 @@
           "PROFILE_CORRECTION_CHANGED",
           "PROFILE_DATE_INVALID",
           "PROFILE_PROOF_EXPIRED",
+          "PROFILE_UNAVAILABLE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
