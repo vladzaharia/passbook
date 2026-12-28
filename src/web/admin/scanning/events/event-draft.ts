@@ -31,6 +31,8 @@ export const EVENT_FIELD_STEP: Record<string, EventStepId> = {
   timeZone: 'schedule',
   capacity: 'limits',
   hardLimit: 'limits',
+  unitAdmission: 'limits',
+  arrivals: 'limits',
   reentry: 'limits',
 };
 
@@ -41,6 +43,7 @@ export interface EventDraft {
   closes: DateTimeValue | null;
   capacity: string;
   hardLimit: boolean;
+  arrivals: string | null;
   note: string;
   reentry: boolean;
   matchInput: string;
@@ -59,6 +62,7 @@ export function eventDraft(event?: ScanEventDto): EventDraft {
     opens: local(event?.opensAt),
     closes: local(event?.closesAt),
     capacity: event?.capacity?.toString() ?? '',
+    arrivals: event?.unitAdmission?.arrivals.toString() ?? null,
     hardLimit: event?.hardLimit ?? false,
     note: event?.note ?? '',
     reentry: event?.reentry ?? false,
@@ -74,6 +78,14 @@ export function eventErrors(d: EventDraft, zone: string) {
   const opensAt = at(d.opens, zone);
   const closesAt = at(d.closes, zone);
   return {
+    limits:
+      d.arrivals === null
+        ? undefined
+        : !/^[1-9]\d*$/.test(d.capacity) || !Number.isSafeInteger(Number(d.capacity))
+          ? { capacity: 'Enter the maximum number inside.' }
+          : !/^[1-9]\d*$/.test(d.arrivals) || Number(d.arrivals) > 1_000_000
+            ? { arrivals: 'Enter a number from 1 to 1,000,000.' }
+            : undefined,
     event: d.name.trim() ? undefined : { name: 'Enter a name.' },
     passes: !d.templateIds.length
       ? { templateIds: 'Pick at least one template.' }
@@ -103,11 +115,33 @@ export function eventBody(d: EventDraft, orgId: string, zone: string) {
     closesAt: at(d.closes, zone),
     timeZone: d.opens?.zone ?? zone,
     capacity: d.capacity ? Number(d.capacity) : null,
-    hardLimit: Boolean(d.capacity) && d.hardLimit,
+    hardLimit: d.arrivals !== null || (Boolean(d.capacity) && d.hardLimit),
     note: d.note.trim() || null,
     reentry: d.reentry,
+    ...(d.arrivals !== null ? { unitAdmission: { arrivals: Number(d.arrivals) } } : {}),
     match: d.matchInput.trim() ? { input: d.matchInput.trim(), values } : null,
   };
+}
+
+export function eventPatch(d: EventDraft, orgId: string, zone: string, frozen: boolean) {
+  const body = eventBody(d, orgId, zone);
+  const common = {
+    name: body.name,
+    templateIds: body.templateIds,
+    note: body.note,
+    match: body.match,
+  };
+  return frozen
+    ? common
+    : {
+        ...common,
+        opensAt: body.opensAt,
+        closesAt: body.closesAt,
+        timeZone: body.timeZone,
+        capacity: body.capacity,
+        hardLimit: body.hardLimit,
+        reentry: body.reentry,
+      };
 }
 
 const ms = (v: DateTimeValue) => Date.parse(localToIso(v.local, v.zone) ?? '');

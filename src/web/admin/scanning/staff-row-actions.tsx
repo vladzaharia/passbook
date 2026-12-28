@@ -8,6 +8,7 @@ import {
   Pencil,
   RotateCcw,
   RotateCw,
+  ShieldCheck,
   Undo2,
   UserRoundCheck,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import { canReset, canSignOff, canUndo, type TrainingDialog } from './staff-trai
 export type StaffDialog =
   | { type: 'create' }
   | { type: 'edit'; staff: ScanStaff }
+  | { type: 'desk-permissions'; staff: ScanStaff }
   | { type: 'status'; staff: ScanStaff }
   | { type: 'reset'; staff: ScanStaff }
   | { type: 'pair'; staff: ScanStaff }
@@ -35,11 +37,13 @@ export type StaffDialog =
 /** A row's action menu: edit, link, pair a phone, open the badge, reset or unlock the PIN, disable. */
 export function StaffRowActions({
   person,
+  canDeskManage = false,
   setDialog,
   onBadge,
   training,
 }: {
   person: ScanStaff;
+  canDeskManage?: boolean;
   setDialog: (dialog: StaffDialog) => void;
   /** Opens the person's badge panel; absent without `scanning:read`. */
   onBadge: ((person: ScanStaff) => void) | undefined;
@@ -55,6 +59,15 @@ export function StaffRowActions({
           icon: Pencil,
           onSelect: () => setDialog({ type: 'edit', staff: person }),
         },
+        ...(canDeskManage && !disabled
+          ? [
+              {
+                label: 'Desk permissions',
+                icon: ShieldCheck,
+                onSelect: () => setDialog({ type: 'desk-permissions', staff: person }),
+              },
+            ]
+          : []),
         ...(disabled
           ? []
           : [

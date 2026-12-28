@@ -55,6 +55,7 @@ export interface ScannerDraft {
   /** Whether the camera starts on; staff and the person's own choice come first (`cameraOf`). */
   camera: 'on' | 'off';
   identify: ScanIdentifySetting;
+  tags: ScannerDto['settings']['tags'];
 }
 
 export const EMPTY_DRAFT: ScannerDraft = {
@@ -82,6 +83,7 @@ export const EMPTY_DRAFT: ScannerDraft = {
   sound: false,
   camera: 'on',
   identify: 'off',
+  tags: undefined,
 };
 
 export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
@@ -112,6 +114,7 @@ export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
     sound: s.settings.sound ?? false,
     camera: cameraOf(s.settings),
     identify: s.settings.identify ?? 'off',
+    tags: s.settings.tags,
   };
 }
 
@@ -164,6 +167,7 @@ export const settingsOf = (d: ScannerDraft) => ({
   direction: d.direction === 'pass' ? undefined : d.direction,
   showPhoto: d.showPhoto,
   camera: d.camera,
+  ...(d.tags === undefined ? {} : { tags: d.tags }),
   ...(d.deviceRole === 'scan' ? { identify: d.identify } : {}),
   ...(d.deviceRole === 'customer' ? { sound: d.sound } : {}),
 });

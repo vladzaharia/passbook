@@ -24,3 +24,25 @@ describe('Approvals and Hard limit in the session draft', () => {
     });
   });
 });
+
+describe('profile history location', () => {
+  it('round-trips the location and preserves unrelated settings', () => {
+    const saved = {
+      ...managedSession,
+      mode: 'test' as const,
+      settings: {
+        ...managedSession.settings,
+        profileHistoryZoneId: 'zone-1',
+        hardLimit: true,
+      },
+    };
+    const draft = sessionDraft(saved);
+    expect(sessionBody(draft).settings).toMatchObject({
+      profileHistoryZoneId: 'zone-1',
+      hardLimit: true,
+    });
+    expect(
+      sessionBody({ ...draft, profileHistoryZoneId: undefined }).settings.profileHistoryZoneId,
+    ).toBeUndefined();
+  });
+});

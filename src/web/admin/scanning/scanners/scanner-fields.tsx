@@ -14,6 +14,7 @@ import { CheckInFields } from '../check-in-fields.tsx';
 import { EligibleTemplatePicker } from '../eligible-template-picker.tsx';
 import { useNfcReaderOption } from '../reader-options.ts';
 import { useScanEvents } from '../scanner-api.ts';
+import { BasicConfirmation } from './basic-confirmation.tsx';
 import { IdentifyField } from './identify-field.tsx';
 import type { ScannerDraft } from './scanner-draft.ts';
 import { SetupFields, type SetupFieldsProps } from './setup-fields.tsx';
@@ -204,6 +205,9 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                   />
                 )}
               </FormField>
+              {mode === 'test' ? (
+                <BasicConfirmation tags={draft.tags} onChange={(tags) => onChange({ tags })} />
+              ) : null}
               <SwitchRow
                 label="Hard limit"
                 help="Full is final at this door, for everyone."

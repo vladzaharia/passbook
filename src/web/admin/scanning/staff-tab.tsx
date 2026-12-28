@@ -6,6 +6,7 @@ import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { useSession } from '@/web/lib/session.ts';
 import { ErrorState, FilterBar } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
@@ -13,6 +14,7 @@ import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
 import { useBadgePolicy } from './badges/badge-policy.ts';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
+import { StaffDeskPermissions } from './staff-desk-permissions.tsx';
 import {
   type ScanStaff,
   StaffPinDialog,
@@ -40,15 +42,18 @@ export function StaffTab({
   onBadge: (staffId: string | undefined) => void;
 }) {
   const { orgId, membership } = useOrgScope();
+  const mode = useMode();
+  const { authed } = useSession();
   if (!orgId) return <OrgChooser inline />;
   // Changing organizations closes all dialogs, including any one-time PIN reveal.
   const caps = membership?.capabilities ?? [];
   const canManage = caps.includes('scanning:manage');
   return (
     <OrganizationStaff
-      key={`${orgId}:${canManage}`}
+      key={`${orgId}:${canManage}:${mode}:${authed?.user.id ?? ''}:${authed?.amr === 'org_sso'}`}
       orgId={orgId}
       canManage={canManage}
+      canDeskManage={canManage && mode === 'test' && !!authed && authed.amr !== 'org_sso'}
       canRead={canManage || caps.includes('scanning:read')}
       canTurnOnPinOnly={caps.includes('org:manage')}
       badgeFor={badgeFor}
@@ -60,6 +65,7 @@ export function StaffTab({
 function OrganizationStaff({
   orgId,
   canManage,
+  canDeskManage,
   canRead,
   canTurnOnPinOnly,
   badgeFor,
@@ -67,6 +73,7 @@ function OrganizationStaff({
 }: {
   orgId: string;
   canManage: boolean;
+  canDeskManage: boolean;
   /** `scanning:read`: opens the badge panel read-only. */
   canRead: boolean;
   /** `org:manage`: also links badges and issues setup codes. */
@@ -181,6 +188,7 @@ function OrganizationStaff({
             zone={zone}
             policy={policy}
             canManage={canManage}
+            canDeskManage={canDeskManage}
             loading={staff.isPending || settling}
             fetching={staff.isFetching && !staff.isPending}
             hasMore={narrowed ? false : staff.hasNextPage}
@@ -207,6 +215,13 @@ function OrganizationStaff({
             setDialog({ type: 'pin', name, pin });
             refresh();
           }}
+        />
+      ) : null}
+      {canDeskManage && dialog?.type === 'desk-permissions' ? (
+        <StaffDeskPermissions
+          orgId={orgId}
+          staff={dialog.staff}
+          onClose={() => setDialog(undefined)}
         />
       ) : null}
       {canManage && dialog?.type === 'status' ? (

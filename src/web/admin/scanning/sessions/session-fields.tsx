@@ -1,5 +1,6 @@
 import { Monitor } from 'lucide-react';
 import { useState } from 'react';
+import { useMode } from '@/web/lib/mode.ts';
 import { zoneOptions } from '@/web/lib/timezones.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import {
@@ -15,6 +16,7 @@ import { CheckInFields } from '../check-in-fields.tsx';
 import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { useNfcReaderOption } from '../reader-options.ts';
+import { BasicConfirmation } from '../scanners/basic-confirmation.tsx';
 import { AdmitsPicker } from './admits-picker.tsx';
 import { AdmitsRules } from './admits-rules.tsx';
 import type { SessionDraft as ScannerDraft } from './draft.ts';
@@ -143,6 +145,7 @@ export function SessionFields({
   step: SessionBodyId;
   errors?: Errors;
 }) {
+  const mode = useMode();
   if (step === 'passes') return <SessionScope draft={draft} set={set} errors={errors} />;
   if (step === 'rules')
     return (
@@ -156,6 +159,9 @@ export function SessionFields({
           onChange={(checkIn) => set({ checkIn })}
         />
         <SessionOfflineFields draft={draft} set={set} />
+        {mode === 'test' ? (
+          <BasicConfirmation tags={draft.tags} onChange={(tags) => set({ tags })} />
+        ) : null}
       </>
     );
   if (step === 'access') return <SessionAccessFields draft={draft} set={set} />;
