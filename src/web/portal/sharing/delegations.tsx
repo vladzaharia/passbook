@@ -224,7 +224,7 @@ export function ManageDelegations({
       {grants.map((grant) => (
         <div key={grant.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>
-            {labels[grant.action]} · {grant.accepted ? 'Accepted' : 'Invited'} ·{' '}
+            {labels[grant.action]} · {grant.accepted ? 'Invitation accepted' : 'Invited'} ·{' '}
             {formatDateTime(grant.expiresAt)}
           </span>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => revoke(grant)}>

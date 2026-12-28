@@ -344,6 +344,9 @@ it('issues an account-bound preview code and revokes its current accepted revisi
   await user.click(await screen.findByRole('button', { name: 'Create invitation' }));
   expect(await screen.findByText(`pass.${invitation}`)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Close invitation' }));
+  expect(await screen.findByText(/Review request · Invitation accepted/)).toBeVisible();
+  expect(screen.getByText(/When added · Needs a decision/)).not.toHaveClass('line-clamp-3');
+  expect(screen.getByRole('button', { name: 'Allow' })).toBeVisible();
   await user.click(await screen.findByRole('button', { name: 'Revoke' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull());
   expect(screen.queryByText(`pass.${invitation}`)).toBeNull();
@@ -466,6 +469,7 @@ it('never opens a first-scan question during addition', async () => {
   vi.stubGlobal('fetch', fetch);
   mount(true);
   await screen.findByRole('button', { name: 'Review' });
+  expect(screen.getByText(/At first scan/)).not.toHaveTextContent('First scan · At first scan');
   expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(1);
 });

@@ -10,7 +10,9 @@ const states: Record<ProfileSharingItem['state'], string> = {
   expired: 'Expired',
 };
 export function stateLabel(item: ProfileSharingItem, state: ProfileSharingItem['state']) {
-  return state === 'used' && item.policy.purpose === 'visit_receipt'
-    ? 'Captured once'
-    : states[state];
+  if (state === 'upcoming' && item.askAt === 'first_scan') return states.upcoming;
+  const when = item.askAt === 'when_added' ? 'When added' : 'First scan';
+  const status =
+    state === 'used' && item.policy.purpose === 'visit_receipt' ? 'Captured once' : states[state];
+  return `${when} · ${status}`;
 }

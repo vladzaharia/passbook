@@ -17,12 +17,12 @@ export function SharingList({ items, notice, opening, busy, passId, review }: Pr
         <ListRow
           key={item.requestId}
           title={item.policy.recipient}
+          fullMeta
           meta={
             <>
               {!passId && <span className="block">{passLabel(item)}</span>}
               {purpose(item.policy.purpose)} · {item.required ? 'Required' : 'Optional'}
               <br />
-              {item.askAt === 'when_added' ? 'When added' : 'First scan'} ·{' '}
               {stateLabel(item, notice?.requestId === item.requestId ? notice.state : item.state)}
             </>
           }

@@ -25,7 +25,7 @@ function RequestedTerms({ request: r }: { request: ReviewRequest }) {
   return (
     <>
       <strong>{r.recipient}</strong>
-      <p>Required for check-in · {r.audience}</p>
+      <p>Required to check in with this pass · {r.audience}</p>
       <ul className="profile-terms">
         {r.outputs.map((o) => (
           <li key={o}>{sharedField(o, r.ageThreshold)}</li>

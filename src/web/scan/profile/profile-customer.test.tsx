@@ -12,7 +12,7 @@ const request: ReviewRequest = {
   required: true,
   askAt: 'first_scan',
   outputs: ['portrait', 'age_threshold', 'city'],
-  use: 'once',
+  use: 'ongoing',
   history: 'permitted_portraits',
   updates: 'follow_updates',
   durationSeconds: 300,
@@ -33,6 +33,7 @@ function mount(kiosk = false) {
 }
 it('rotates the complete panel, only asks for named outputs, and sends a hold without creating account consent', async () => {
   const { user, container, profileCustomer, finish } = mount();
+  expect(screen.getByText('Required to check in with this pass · Front desk')).toBeVisible();
   expect(screen.getByText('Age 18 or older')).toBeVisible();
   expect(screen.queryByText('Date of birth')).toBeNull();
   expect(screen.getByText('Previous photos')).toBeVisible();
