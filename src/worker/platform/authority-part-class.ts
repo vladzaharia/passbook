@@ -25,6 +25,7 @@ import {
   MODE_BEARING_TABLES,
   ORG_BEARING_TABLES,
   PASS_BEARING_TABLES,
+  TRIGGER_WRITES_GUARDED,
 } from './authority-tables.ts';
 
 const override = (message: string) => new AuthorityError('GRANT_SCOPE_OVERRIDE', message);
@@ -69,7 +70,7 @@ export function classOf(table: string, ctes: ReadonlySet<string>): TieClass {
     table === 'retired_api_key_ids'
   )
     return FREE;
-  if (PLATFORM_PART_TABLES.includes(table))
+  if (PLATFORM_PART_TABLES.includes(table) || TRIGGER_WRITES_GUARDED.includes(table))
     throw override(`${table} is platform data: a tenant part cannot name it.`);
   if ((AUTHORITY_TABLES as readonly string[]).includes(table))
     throw override(`${table} is the engine's own: a part cannot name it.`);

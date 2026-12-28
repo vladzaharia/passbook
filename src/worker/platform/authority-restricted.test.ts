@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
+import { nfcRestricted } from './authority-restricted/nfc.ts';
+import { profileRestricted } from './authority-restricted/profile.ts';
 import {
   INSERT_ONLY_PURPOSES,
   mergeColumnRules,
@@ -45,7 +47,23 @@ const RETENTION = 'org.job.billing_money_retention';
 const BILLING_CHANGE = ['org.billing.plan_change', 'org.billing.close', 'platform.billing.close'];
 
 describe('assembled restricted tables', () => {
-  it('match the lists before the split', () => {
+  it('pins each credential writer and its insert-only grants independently of assembly', async () => {
+    const tables = { ...nfcRestricted.restricted, ...profileRestricted.restricted };
+    const lines: string[] = [];
+    for (const table of Object.keys(tables).sort()) {
+      const inserts = profileRestricted.insertOnly?.[table] ?? [];
+      lines.push(table);
+      for (const purpose of [...(tables[table] ?? [])].sort()) {
+        const kind = inserts.includes(purpose) ? 'insert' : 'write';
+        lines.push(`  ${kind} ${purpose}`);
+      }
+    }
+    await expect(`${lines.join('\n')}\n`).toMatchFileSnapshot(
+      '__snapshots__/credential-purposes.txt',
+    );
+  });
+
+  it('preserve the original lists and include the NFC and profile additions', () => {
     expect(RESTRICTED_TABLES).toEqual({
       wallet_credential_checks: ['platform.job.wallet.credential_check'],
       org_entitlements: [
@@ -152,11 +170,14 @@ describe('assembled restricted tables', () => {
       billing_inbound_events: ['platform.job.billing_inbound_ingest', APPLY, ACTORS[2]],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],
+      ...nfcRestricted.restricted,
+      ...profileRestricted.restricted,
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
       status_incident_orgs: ['platform.status.incident_open', 'platform.status.incident_edit'],
     });
     expect(INSERT_ONLY_PURPOSES).toEqual({
+      ...profileRestricted.insertOnly,
       billing_accounts: CREATE,
       billing_subscriptions: CREATE,
       billing_credits: ['platform.billing.credit'],

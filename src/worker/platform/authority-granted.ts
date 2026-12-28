@@ -13,6 +13,7 @@ import {
   type Principal,
   principalLabel,
 } from './authority-principal.ts';
+import { assertProfileGrant } from './authority-profile.ts';
 import { assertRequesterGrant } from './authority-requester.ts';
 import { assertStaffLinkGrant } from './authority-staff-link.ts';
 import { assertBudget, type BuiltStatement, PARAM_BUDGET } from './authority-statements.ts';
@@ -175,6 +176,7 @@ export function scopeOf(input: GrantInput): GrantScope {
     );
   if (p.kind === 'holder') assertHolderGrant(scope, p, input);
   assertJoinGrant(scope, p, input);
+  assertProfileGrant(scope, p, input);
   assertRequesterGrant(scope, p, input);
   assertStaffLinkGrant(scope, p, input);
   if (scope === 'platform' && p.kind === 'api_key' && p.orgId !== undefined)
@@ -245,6 +247,7 @@ function assertHolderGrant(
 export const JOIN_PURPOSE = 'org_mode.pass.join';
 export const JOIN_TABLES: readonly string[] = [
   'passes',
+  'pass_profile_policies',
   'pass_events',
   'pass_issuance_deliveries',
   'pass_token_seals',

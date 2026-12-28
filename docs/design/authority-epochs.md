@@ -548,6 +548,10 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 - `identities/{repo-runs,repo-handles}.ts`
 - `audit/repo.ts` (the tenant read repeats the captured authority)
 
+**WP-PEOPLE:** `people/{repo,repo-fields,repo-correction-commit,repo-retention}.ts` (the account bootstrap and each private field write bind the affected rows to the captured user and revision)
+
+**WP-CARRIERS:** `carriers/repo-projected.ts` (the tenant reads only the pass and scoped subject for a current handle under its captured authority), `carriers/repo-stock.ts` (prepared Test stock for one managed pass, with current tenant and step-up checks), `nfc/{repo-record-assignments,repo-record-write}.ts` (Test record assignments and writes recheck both organization management and pass operation authority)
+
 **WP-PM:** `idp/{repo-platform-admin,service-platform-admin}.ts` (platform admin grant rows are `platform_role_grants`, not a guarded table; `changes()` gates the revoke's audit row; the `last_roles` drop is a `platform.user.admin_role_drop` grant, compare-and-set on the old value)
 
 **WP-AI:** `assistant/{repo-runs,repo-turns,tools/repo-draft,loop/repo-loop}.ts` (the run ledger grants nothing; `SET updated_at = ?` stamps only, and the reservation reads `changes()` for its own insert)
