@@ -45,6 +45,19 @@ const WORKER_RULES: Record<string, (config: AuxConfig, main: MainFacts) => strin
       out.push('the EMAIL send_email binding is missing.');
     return out;
   },
+  'record-issuer': (config) => {
+    const out: string[] = [];
+    if (
+      config.observability?.traces?.enabled !== false ||
+      config.observability?.logs?.invocation_logs !== false
+    )
+      out.push('Disable traces and invocation logs for private record requests.');
+    if (config.services?.length || config.d1_databases?.length)
+      out.push('Keep the record issuer separate from application data.');
+    if (config.vars && 'TEST_RECORD_KEYRING' in config.vars)
+      out.push('TEST_RECORD_KEYRING must be an issuer-only secret.');
+    return out;
+  },
   'polaris-binding': (config, main) => {
     const out: string[] = [];
     if (config.observability?.traces?.enabled !== false)

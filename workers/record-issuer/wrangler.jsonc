@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "record-issuer",
+  "main": "src/index.ts",
+  "account_id": "07a2eb0d4916b220da1f9c1387b5f6d8",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "upload_source_maps": true,
+  // No Test records can be signed without the optional private TEST_RECORD_KEYRING secret.
+  "tail_consumers": [{ "service": "alerts" }],
+  // RPC inputs include tag identifiers. Suppress traces and invocation payloads.
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": false },
+    "logs": { "invocation_logs": false }
+  }
+}
