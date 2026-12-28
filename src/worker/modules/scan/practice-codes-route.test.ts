@@ -139,19 +139,6 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
     `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode) VALUES (?,?,?,'test')`,
     [unmirrored.id, 'plain-test', kit.org.id],
   );
-  const ended = await ready();
-  await run(kit.env.DB, `UPDATE scanning_sessions SET status='ended' WHERE id=?`, [
-    ended.testSessionId,
-  ]);
-  const deleted = await ready();
-  await run(kit.env.DB, 'UPDATE scanning_sessions SET deleted_at=? WHERE id=?', [
-    1,
-    deleted.liveSessionId,
-  ]);
-  const endedLive = await ready();
-  await run(kit.env.DB, `UPDATE scanning_sessions SET status='ended' WHERE id=?`, [
-    endedLive.liveSessionId,
-  ]);
   const terminal = await makeScanner(kit.fx, {
     orgId: kit.org.id,
     mode: 'test',
@@ -165,9 +152,6 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
   );
   const cases: Record<string, Record<string, string>> = {
     terminal: terminal.headers,
-    endedSession: ended.headers,
-    deletedLiveSession: deleted.headers,
-    endedLiveSession: endedLive.headers,
     live: await device(r.liveSessionId, { mode: 'live', staffId: r.staffId }),
     liveOtherSession: await device(plainTest, { mode: 'live', staffId: r.staffId }),
     otherOrg: await device(otherLive, { orgId: other.id, mode: 'live' }),
@@ -190,6 +174,30 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
   for (const [name, out] of Object.entries(seen)) expect(out, name).toEqual(first);
   expect(JSON.stringify(first)).toContain('PRACTICE_CODES_NOT_FOUND');
 });
+
+it.each(['ended Test', 'ended Live', 'deleted Live'] as const)(
+  'returns the Live refusal when a working mirror loses its session (%s)',
+  async (change) => {
+    const r = await ready();
+    expect((await kit.get(r.headers, PATH)).status).toBe(200);
+    const live = await device(r.liveSessionId, { mode: 'live', staffId: r.staffId });
+    const baseline = await refusal(await kit.get(live, PATH));
+    expect(baseline.status).toBe(404);
+    expect(baseline.rest).toMatchObject({ code: 'PRACTICE_CODES_NOT_FOUND' });
+
+    if (change === 'deleted Live') {
+      await run(kit.env.DB, 'UPDATE scanning_sessions SET deleted_at=? WHERE id=?', [
+        1,
+        r.liveSessionId,
+      ]);
+    } else {
+      await run(kit.env.DB, `UPDATE scanning_sessions SET status='ended' WHERE id=?`, [
+        change === 'ended Test' ? r.testSessionId : r.liveSessionId,
+      ]);
+    }
+    expect(await refusal(await kit.get(r.headers, PATH))).toEqual(baseline);
+  },
+);
 
 it('leaves out a Test pass no kit registered, and a Live pass', async () => {
   const r = await ready();
