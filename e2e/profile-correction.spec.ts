@@ -150,6 +150,7 @@ test('only an assigned reviewer can apply a correction after checking the holder
     expect(rawCase.request?.caseId === caseId).toBe(true);
     await installCamera(page, [...(await testPixels()), await passportFrame(page)]);
     await openCase(page, subject.id);
+    await expect(page.getByText(caseId, { exact: true })).toBeVisible();
     await expect(button(page, 'Open ID scanner')).toBeVisible();
     await page.addInitScript(() => {
       if (location.pathname !== '/scan' || location.hash !== '#identity-review') return;
@@ -163,6 +164,7 @@ test('only an assigned reviewer can apply a correction after checking the holder
     });
     await button(page, 'Open ID scanner').click();
     await page.waitForURL((url) => url.pathname === '/scan' && url.hash === '#identity-review');
+    await expect(page.getByText(caseId, { exact: true })).toBeVisible();
     const calls: string[] = [];
     const artifacts: string[] = [];
     page.on('request', (req) => {
@@ -250,6 +252,8 @@ test('only an assigned reviewer can apply a correction after checking the holder
       await openCase(page, passport.id);
       await button(page, 'Open ID scanner').click();
       await page.waitForURL((url) => url.pathname === '/scan' && url.hash === '#identity-review');
+      await expect(page.getByText(passportCase, { exact: true })).toBeVisible();
+      await expect(page.getByText(caseId, { exact: true })).toHaveCount(0);
       await selectEvidence(page, 'Passport');
       await showBarcode(page, 3);
       await page.getByLabel('Birth date', { exact: true }).fill(observed);

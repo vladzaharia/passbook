@@ -6,7 +6,15 @@ import {
 } from '@/shared/contracts/person-corrections.ts';
 import { BirthDateSchema } from '@/shared/contracts/person-details.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
-import { Button, CheckboxField, FormField, Input, Select } from '@/web/ui/index.ts';
+import {
+  Button,
+  CheckboxField,
+  FormField,
+  Input,
+  ListRow,
+  ListRows,
+  Select,
+} from '@/web/ui/index.ts';
 import { Capture } from './capture.tsx';
 import { usePassportWorker } from './passport-support.ts';
 
@@ -63,6 +71,9 @@ export function ReviewForm({
           Revision {request.revision} · Expires {formatDateTime(request.expiresAt)}
         </span>
       </div>
+      <ListRows label="Correction request">
+        <ListRow title="Case number" meta={<span className="break-all">{request.caseId}</span>} />
+      </ListRows>
       <FormField label="Evidence">
         {(props) => (
           <Select

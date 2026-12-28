@@ -79,6 +79,7 @@ it.each(['identity', 'session', 'case', 'revision', 'state', 'expired', 'reviewe
     render(<IdentityScan ticket={ref} />);
     await screen.findByText('Open the case again from Users.');
     expect(screen.queryByLabelText('Birth date')).toBeNull();
+    expect(screen.queryByText(current.caseId)).toBeNull();
     expect(get).toHaveBeenCalledTimes(reason === 'identity' || reason === 'session' ? 1 : 2);
   },
 );
@@ -123,12 +124,14 @@ it('clears the capture page on loss of visibility, including during a case refre
   const post = vi.spyOn(api, 'post');
   render(<IdentityScan ticket={ref} />);
   await screen.findByLabelText('Birth date');
+  expect(screen.getByText(current.caseId)).toBeVisible();
   get.mockImplementationOnce(async () => {
     fireEvent(window, new Event('pagehide'));
     return self;
   });
   await user.click(screen.getByRole('button', { name: 'Reject' }));
   await waitFor(() => expect(screen.queryByLabelText('Birth date')).toBeNull());
+  expect(screen.queryByText(current.caseId)).toBeNull();
   expect(post).not.toHaveBeenCalled();
 });
 

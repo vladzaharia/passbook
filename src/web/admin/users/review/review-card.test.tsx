@@ -37,6 +37,7 @@ describe('private identity review', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }));
     const approve = await screen.findByRole('button', { name: 'Approve' });
     expect(approve).toBeDisabled();
+    expect(screen.getByText(request.caseId)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Open ID scanner' })).toBeEnabled();
     await user.click(screen.getByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Government ID' }));
