@@ -85,6 +85,8 @@ function beatFor(o: ScanOutcome): BuddyBeat | null {
 
 export function announcementFor(o: ScanOutcome): string | null {
   if (o.tickets) return 'Choose a seat';
+  if (o.reason === 'basic_listed' || o.reason === 'basic_unverified')
+    return `${headlineOf(o.reason)}. Saved offline`;
   if (o.kind === 'ready') return o.card?.title ?? null;
   if (o.kind === 'ok' || o.kind === 'queued') {
     const who = o.card?.title ?? o.display?.identity.holder ?? null;

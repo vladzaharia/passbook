@@ -1,5 +1,6 @@
 import { Check, CloudUpload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { formatCount, formatTime } from '../../lib/format.ts';
 import { Button } from '../../ui/button.tsx';
@@ -10,6 +11,14 @@ import type { QueueView } from '../offline/queue-view.ts';
 import { useOfflineOperations } from './offline-operations.ts';
 
 const Q = SCAN_HANDHELD_COPY.queue;
+
+function readTitle(row: QueueView) {
+  if (row.basic)
+    return row.door === 'listed'
+      ? SCAN_REASON_COPY.basic_listed.headline
+      : SCAN_REASON_COPY.basic_unverified.headline;
+  return row.tail ? Q.code.replace('{tail}', row.tail) : Q.savedRead;
+}
 
 /** One saved read: when, how and the door's call. Not confirmed until the server answers its key. */
 function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | undefined }) {
@@ -23,12 +32,14 @@ function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | 
           >
             {r.door === 'refused' ? (
               <X size={15} strokeWidth={2.5} />
+            ) : r.basic ? (
+              <CloudUpload size={15} strokeWidth={2.5} />
             ) : (
               <Check size={15} strokeWidth={2.5} />
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{Q.code.replace('{tail}', r.tail)}</span>
+            <span className="block font-medium">{readTitle(r)}</span>
             <span className="block text-sm text-fg-muted">
               {formatTime(r.at, timeZone)} · {Q.method[r.method]}
             </span>
@@ -36,7 +47,7 @@ function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | 
           <span className="flex-none text-sm font-medium text-fg-muted">
             {r.door === 'refused'
               ? Q.turnedAway
-              : r.door === 'unverified'
+              : !r.basic && r.door === 'unverified'
                 ? Q.byStaff
                 : Q.notConfirmed}
           </span>
@@ -102,8 +113,9 @@ export function OfflineStatus({
       {saved.length > 0 ? <QueueRows rows={saved} timeZone={timeZone} /> : null}
       {queue.conflicts > 0 ? (
         <p role="status" data-testid="offline-conflicts">
-          {formatCount(queue.conflicts)} {queue.conflicts === 1 ? 'entry was' : 'entries were'} let
-          in at the door and refused on sync.
+          {queue.conflicts === 1
+            ? Q.conflict
+            : Q.conflicts.replace('{n}', formatCount(queue.conflicts))}
         </p>
       ) : null}
     </section>

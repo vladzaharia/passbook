@@ -46,6 +46,28 @@ describe('the queue in This shift', () => {
     expect(screen.getByText('Turned away')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Sync now' })).toBeEnabled();
   });
+  it('distinguishes Basic evidence from a staff admission without exposing an identifier', async () => {
+    render(
+      <OfflineStatus
+        offline={{ mode: 'list', listAt: 1, syncing: false }}
+        queue={{ pending: 3, oldestAt: 1, conflicts: 2 }}
+        rows={async () => [
+          { key: 'a', at: 1, method: 'nfc', door: 'unverified', tail: '', basic: true },
+          { key: 'b', at: 2, method: 'nfc', door: 'listed', tail: '', basic: true },
+          { key: 'c', at: 3, method: 'manual', door: 'listed', tail: '' },
+        ]}
+        onSync={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText('Basic · unverified')).toBeVisible();
+    expect(screen.getByText('Basic · on list')).toBeVisible();
+    expect(screen.getByText('Saved read')).toBeVisible();
+    expect(screen.getAllByText('Not confirmed')).toHaveLength(3);
+    expect(screen.queryByText(/Code ending|Staff let in/)).toBeNull();
+    expect(screen.getByTestId('offline-conflicts')).toHaveTextContent(
+      '2 saved reads need review after sync.',
+    );
+  });
   it('shows no list when nothing reads the queue', () => {
     render(
       <OfflineStatus
@@ -63,6 +85,9 @@ describe('the queue in This shift', () => {
         queue={{ pending: 0, oldestAt: null, conflicts: 1 }}
         onSync={vi.fn()}
       />,
+    );
+    expect(screen.getByTestId('offline-conflicts')).toHaveTextContent(
+      '1 saved read needs review after sync.',
     );
     expect(screen.getByText('No list yet. Stay online until it loads.')).toBeVisible();
     rerender(

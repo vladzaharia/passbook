@@ -6,6 +6,8 @@ export interface QueueView {
   at: number;
   method: QueueRow['method'];
   door: QueueRow['door'];
+  /** A signed Basic record. No field from the sealed evidence goes to the shift sheet. */
+  basic?: true;
   /** The last four characters of the code, enough to tell two rows apart. */
   tail: string;
 }
@@ -19,5 +21,5 @@ export const queueView = (rows: readonly StoredRow[]): QueueView[] =>
       at: r.clientTs,
       method: r.method,
       door: r.door,
-      tail: r.tail,
+      ...(r.tag ? { basic: true as const, tail: '' } : { tail: r.tail }),
     }));

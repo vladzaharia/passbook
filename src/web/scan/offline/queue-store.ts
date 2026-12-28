@@ -16,7 +16,7 @@ export interface QueueRow {
   code: string;
   method: 'camera' | 'wedge' | 'nfc' | 'manual';
   clientTs: number;
-  /** `listed` was on the roster, `unverified` was staff's word, `refused` was turned away. */
+  /** `listed` was on the roster, `unverified` was staff's word or a rosterless Basic read, `refused` was turned away. */
   door: 'listed' | 'unverified' | 'refused';
   /** The staff signed in when the read was made; absent for a row queued before this was kept. */
   staffId?: string;

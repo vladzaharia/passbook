@@ -19,6 +19,9 @@ const CLIENT = [
   'server',
   'rate_limited',
   'saved_offline',
+  'basic_unverified',
+  'basic_listed',
+  'basic_repeat',
   'add_link',
 ] as const;
 

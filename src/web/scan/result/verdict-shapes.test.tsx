@@ -18,6 +18,9 @@ const CLIENT: [ClientReason, OutcomeKind, keyof typeof SHAPE_OF][] = [
   ['add_link', 'system', 'system'],
   ['offline_decide', 'heads_up', 'heads_up'],
   ['saved_offline', 'queued', 'ok'],
+  ['basic_listed', 'queued', 'ok'],
+  ['basic_unverified', 'heads_up', 'heads_up'],
+  ['basic_repeat', 'heads_up', 'heads_up'],
   ['not_listed', 'refused', 'refused'],
   ['forbidden', 'refused', 'refused'],
 ];

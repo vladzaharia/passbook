@@ -11,7 +11,7 @@ import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
 import type { CredentialReader } from './credential-reader.ts';
-import { decide } from './decide.ts';
+import { basicOutcome, decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
@@ -196,11 +196,8 @@ export function createOfflineController(d: OfflineDeps) {
         const answer =
           result === 'online' || result === 'repair'
             ? localOutcome('system', result === 'repair' ? TAG_REPAIR : 'network', d.counts())
-            : result === 'advisory'
-              ? localOutcome('queued', 'saved_offline', d.counts(), {
-                  at: now,
-                  action: { id: 'check_in', kind: 'check_in', label: 'Basic · unverified' },
-                })
+            : !d.units
+              ? basicOutcome(result, d.counts(), now)
               : decide({
                   mode: 'list',
                   unverified: false,

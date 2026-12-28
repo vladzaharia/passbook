@@ -20,6 +20,9 @@ export type ClientScanReason =
   | 'rate_limited'
   | 'forbidden'
   | 'saved_offline'
+  | 'basic_listed'
+  | 'basic_unverified'
+  | 'basic_repeat'
   | 'offline_decide'
   | 'quad_listed'
   | 'not_listed'
@@ -102,6 +105,9 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   rate_limited: { headline: 'Too many scans', sub: 'Try again in {seconds} s.' },
   forbidden: { headline: 'Not allowed', sub: "This device can't do that. Ask a manager." },
   saved_offline: { headline: '{action}', sub: 'Saved offline' },
+  basic_listed: { headline: 'Basic · on list', sub: 'Saved offline' },
+  basic_unverified: { headline: 'Basic · unverified', sub: 'Saved offline' },
+  basic_repeat: { headline: 'Already read', sub: 'No new entry.' },
   offline_decide: {
     headline: 'Offline',
     sub: 'Check it by eye. Tap {action} to save it for later.',

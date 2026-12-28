@@ -43,6 +43,7 @@ export function bandOf(
   else if (o.action?.id === 'undo') title = 'Undone';
   else if (approvalTitle(o)) title = approvalTitle(o) as string;
   else if (held) title = held.title;
+  else if (o.reason === 'basic_listed' && line) title = line.headline;
   else if (ok)
     title =
       o.action?.kind === 'check_in'

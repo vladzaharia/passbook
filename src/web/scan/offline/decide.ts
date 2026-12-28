@@ -77,6 +77,17 @@ function quadListed(i: DecideInput): Decision {
   };
 }
 
+/** A compact record proves repeatable eligibility. Only a separate unit allocation can spend a ticket. */
+export function basicOutcome(
+  result: 'advisory' | 'saved' | 'repeat',
+  counts: Counts | null,
+  at: number,
+): ScanOutcome {
+  if (result === 'repeat') return localOutcome('heads_up', 'basic_repeat', counts, { at });
+  if (result === 'advisory') return localOutcome('heads_up', 'basic_unverified', counts, { at });
+  return localOutcome('queued', 'basic_listed', counts, { at });
+}
+
 export function decide(i: DecideInput): Decision {
   if (i.mode === 'decide') {
     if (!i.unverified)
