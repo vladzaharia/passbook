@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import type { ScanAction } from '../../../passkit/types.ts';
+import { PartyResultSchema } from '../../../shared/contracts/scan-parties.ts';
 import { first } from '../../platform/db.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
 import { setupReviewedParty } from './party-profile-test-fixtures.ts';
@@ -23,9 +24,14 @@ it('records the member check-in and replays the same reviewed party without spen
   const body = { ...f.body, continuation: f.attempt };
   const result = await f.scan(body);
   expect(result.status, await result.clone().text()).toBe(200);
-  const receipt = await result.json<{ receiptId: string }>();
-  expect(receipt).toMatchObject({ admitted: 3, replay: false });
-  expect(await (await f.scan(body)).json()).toMatchObject({ ...receipt, replay: true });
+  const receipt = PartyResultSchema.parse(await result.json());
+  expect(receipt).toMatchObject({
+    admitted: 3,
+    replay: false,
+    counts: { event: { arrived: 3, inside: 3 } },
+  });
+  const replay = PartyResultSchema.parse(await (await f.scan(body)).json());
+  expect(replay).toEqual({ ...receipt, replay: true, counts: null });
   expect((await f.scan({ ...body, input: { ...f.input, method: 'wedge' } })).status).toBe(422);
   expect(
     await first(f.db, 'SELECT action_id, action_kind FROM scans WHERE id=?', [receipt.receiptId]),
