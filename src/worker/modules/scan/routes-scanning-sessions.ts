@@ -14,6 +14,7 @@ import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { registerStaffKitRoutes } from '../prints/staff-kit-routes.ts';
 import { registerDeviceTypeBulk } from './routes-device-type.ts';
+import { registerJoinCodes } from './routes-join-codes.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
 import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
@@ -39,6 +40,7 @@ registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
+registerJoinCodes(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
 register(
   scanningSessionsRoutes,

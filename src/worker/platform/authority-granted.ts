@@ -1,6 +1,7 @@
 // Grant plumbing shared by authority.ts: the opaque statement type and the grant-insert SQL.
 import type { Check } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
+import { assertJoinCodeGrant } from './authority-join-code.ts';
 import { HOLDER_BADGE_PIN_PURPOSE } from './authority-pin.ts';
 import { INACTIVE_OK_PLATFORM, PLATFORM_ADMIN_PURPOSES } from './authority-platform-purposes.ts';
 import {
@@ -168,7 +169,10 @@ export function scopeOf(input: GrantInput): GrantScope {
       'GRANT_BAD_PRINCIPAL',
       `${input.purpose} is held by a platform admin only.`,
     );
-  if (scope === 'platform' && ['membership', 'scanner', 'join', 'requester'].includes(p.kind))
+  if (
+    scope === 'platform' &&
+    ['membership', 'scanner', 'join', 'requester', 'join_code'].includes(p.kind)
+  )
     throw new AuthorityError(
       'GRANT_BAD_PRINCIPAL',
       'A membership, scanner, join link or requester cannot hold a platform grant.',
@@ -177,6 +181,7 @@ export function scopeOf(input: GrantInput): GrantScope {
   assertJoinGrant(scope, p, input);
   assertRequesterGrant(scope, p, input);
   assertStaffLinkGrant(scope, p, input);
+  assertJoinCodeGrant(scope, p, input);
   if (scope === 'platform' && p.kind === 'api_key' && p.orgId !== undefined)
     throw new AuthorityError('GRANT_BAD_PRINCIPAL', 'A platform grant names no org.');
   if (

@@ -3068,9 +3068,25 @@ __all__ = [
     "ScanHostsUpdateParams",
     "ScanHostsUpdateResponse",
     "ScanHostsUpdateResult",
+    "ScanJoinCode",
+    "ScanJoinCodeCreate",
+    "ScanJoinCodeList",
+    "ScanJoinCodeListItemsItem",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
+    "ScanPairResponse",
+    "ScanPairResponseHelp",
+    "ScanPairResponseIdentify",
+    "ScanPairResponseInputs",
+    "ScanPairResponseLevels",
+    "ScanPairResponseLinkedItem",
+    "ScanPairResponseLinkedItemLastScan",
+    "ScanPairResponseNoticesItem",
+    "ScanPairResponseOfflineSeal",
+    "ScanPairResponseStaffListItem",
+    "ScanPairResponseTemplatesItem",
+    "ScanPairResponseTemplatesItemActionsItem",
     "ScanPrevious",
     "ScanRecent",
     "ScanRecentItemsItem",
@@ -3498,6 +3514,8 @@ __all__ = [
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
     "ScanningSessionsArchiveResult",
+    "ScanningSessionsCreateJoinCodeBody",
+    "ScanningSessionsCreateJoinCodeResult",
     "ScanningSessionsCreateParams",
     "ScanningSessionsCreateParamsAccepts1",
     "ScanningSessionsCreateParamsAccepts2",
@@ -3689,6 +3707,7 @@ __all__ = [
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork",
     "ScanningSessionsKioskPresetsResult",
+    "ScanningSessionsListJoinCodesResult",
     "ScanningSessionsListResponse",
     "ScanningSessionsListResult",
     "ScanningSessionsOverrideHoursBody",
@@ -23361,6 +23380,25 @@ class ScanHostsUpdateResponse(_Model):
     active: bool
     createdAt: int
 
+class ScanJoinCode(_Model):
+    id: str
+    code: str | None
+    url: str | None
+    expiresAt: int
+
+class ScanJoinCodeCreate(_Model):
+    family: _Literal["staff", "guest"] | str
+    type: _Literal["customer", "kiosk"] | str | None = None
+
+class ScanJoinCodeList(_Model):
+    items: _List[ScanJoinCodeListItemsItem]
+
+class ScanJoinCodeListItemsItem(_Model):
+    id: str
+    family: _Literal["staff", "guest"] | str
+    expiresAt: int
+    createdAt: int
+
 class ScanLookupRow(_Model):
     passId: str
     title: str
@@ -23419,6 +23457,94 @@ class ScanOutcomeCheckIn(_Model):
     firstAt: int | None
     validFrom: int | None
     validUntil: int | None
+
+class ScanPairResponse(_Model):
+    workspace: ScanWorkspace | None = None
+    offlineSeal: ScanPairResponseOfflineSeal | None = None
+    principal: _Literal["scanner", "admin"] | str
+    state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
+    branding: ScanBranding | None = None
+    pausedBy: _Literal["door", "desk", "manager", "admin", None] | str = None
+    scanner: _Dict[str, _Any] | None
+    admin: _Dict[str, _Any] | None
+    event: _Dict[str, _Any] | None
+    templates: _List[ScanPairResponseTemplatesItem]
+    formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
+    staff: _Dict[str, _Any] | None
+    levels: ScanPairResponseLevels | None = None
+    badges: bool | None = None
+    staffEnded: _Dict[str, _Any] | None = None
+    staffList: _List[ScanPairResponseStaffListItem] | None
+    staffTruncated: bool | None = None
+    approvals: bool
+    csrfToken: str | None
+    undoWindowMinutes: int
+    counts: ScanCounts
+    identify: ScanPairResponseIdentify | None = None
+    noteSuggestions: _List[str] | None = None
+    resultFrame: bool | None = None
+    inputs: ScanPairResponseInputs | None = None
+    screenInfo: _Dict[str, _Any] | None = None
+    linked: _List[ScanPairResponseLinkedItem] | None = None
+    help: ScanPairResponseHelp | None = None
+    notices: _List[ScanPairResponseNoticesItem] | None = None
+    proposedType: _Literal["scanner", "operator", "customer", "kiosk"] | str | None = None
+
+class ScanPairResponseHelp(_Model):
+    available: bool
+
+class ScanPairResponseIdentify(_Model):
+    allowed: bool
+    start: _Literal["check_in", "identify"] | str
+
+class ScanPairResponseInputs(_Model):
+    nfc: bool | None = None
+    externalReaders: bool | None = None
+
+class ScanPairResponseLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+
+class ScanPairResponseLinkedItem(_Model):
+    id: str
+    name: str
+    role: _Literal["scanner"] | str
+    online: bool
+    lastScan: ScanPairResponseLinkedItemLastScan | None = None
+
+class ScanPairResponseLinkedItemLastScan(_Model):
+    verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    at: int
+
+class ScanPairResponseNoticesItem(_Model):
+    id: str
+    title: str
+    body: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    updatedAt: int
+
+class ScanPairResponseOfflineSeal(_Model):
+    kid: str
+    spki: str
+
+class ScanPairResponseStaffListItem(_Model):
+    id: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str | None = None
+
+class ScanPairResponseTemplatesItem(_Model):
+    id: str
+    name: str
+    style: str
+    formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
+    actions: _List[ScanPairResponseTemplatesItemActionsItem]
+
+class ScanPairResponseTemplatesItemActionsItem(_Model):
+    id: str
+    label: str
+    kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
 
 class ScanRecent(_Model):
     items: _List[ScanRecentItemsItem]
@@ -31966,6 +32092,10 @@ ScannersUpdateResult = Scanner
 
 ScanningSessionsArchiveResult = ScanningSessionDetail
 
+ScanningSessionsCreateJoinCodeBody = ScanJoinCodeCreate
+
+ScanningSessionsCreateJoinCodeResult = ScanJoinCode
+
 ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
 
 ScanningSessionsDevicesBulkSetTypeResult = ScanningSessionsDevicesBulkSetTypeResponse
@@ -31997,6 +32127,8 @@ ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 ScanningSessionsDevicesUpdateResult = ScanningDevice
 
 ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
+
+ScanningSessionsListJoinCodesResult = ScanJoinCodeList
 
 ScanningSessionsListResult = ScanningSessionsListResponse
 

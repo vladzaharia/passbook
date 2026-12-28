@@ -3024,6 +3024,15 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
+// CreateJoinCode Mint a join code for a door `POST /api/v1/scanning-sessions/{id}/join-codes`
+func (r *ScanningSessionsResource) CreateJoinCode(ctx context.Context, id string, body *ScanningSessionsCreateJoinCodeBody, opts ...RequestOption) (*ScanningSessionsCreateJoinCodeResult, error) {
+	var out ScanningSessionsCreateJoinCodeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/join-codes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -3036,6 +3045,15 @@ func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...Req
 // List Scanning sessions `GET /api/v1/scanning-sessions`
 func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSessionsListQuery, opts ...RequestOption) *Pager[ScanningSession] {
 	return newPager[ScanningSession](r.c, call{method: "GET", path: "/api/v1/scanning-sessions", query: queryValues(query)}, "cursor", opts)
+}
+
+// ListJoinCodes Live join codes of a door (never the codes) `GET /api/v1/scanning-sessions/{id}/join-codes`
+func (r *ScanningSessionsResource) ListJoinCodes(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsListJoinCodesResult, error) {
+	var out ScanningSessionsListJoinCodesResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/join-codes"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // OverrideHours Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`
@@ -3063,6 +3081,11 @@ func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts
 		return nil, err
 	}
 	return &out, nil
+}
+
+// RevokeJoinCode Revoke a join code: stops new joins, devices already joined stay until removed `DELETE /api/v1/scanning-sessions/{id}/join-codes/{codeId}`
+func (r *ScanningSessionsResource) RevokeJoinCode(ctx context.Context, id string, codeId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/join-codes/" + pathEscape(codeId)}, nil, opts)
 }
 
 // ScreenPresets Screen presets `GET /api/v1/screen-presets`

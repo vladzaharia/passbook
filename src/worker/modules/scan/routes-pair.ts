@@ -3,8 +3,9 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import {
   ScanPairPreviewSchema,
   ScanPairRequestSchema,
-  ScanSessionSchema,
+  ScanPairResponseSchema,
 } from '../../../shared/contracts/index.ts';
+import { ScanPairJoinRequestSchema } from '../../../shared/contracts/scan-device.ts';
 import { SCANNER_COOKIE } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -14,6 +15,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { clientRatePrefix, rateLimit } from '../../platform/rate-limit.ts';
 import { ownUse, wholeMountUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { joinWithCode } from './join-code-join.ts';
 import { completePairing, previewPairing } from './pairing.ts';
 import { pairedSession } from './pairing-session.ts';
 import { unpair } from './pairing-unpair.ts';
@@ -67,22 +69,26 @@ register(
   {
     method: 'post',
     path: '/pair',
-    summary: 'Pair this browser as a scanner',
-    body: ScanPairRequestSchema,
-    response: ScanSessionSchema,
+    summary: 'Pair this browser as a scanner, with a pairing code or a door join code',
+    body: ScanPairJoinRequestSchema,
+    response: ScanPairResponseSchema,
   },
   async (c) => {
     const ctx = serviceContext(c);
-    const paired = await completePairing(
-      ctx,
-      ipOf(c),
-      c.req.header('user-agent'),
-      c.req.valid('json').code,
-    );
+    const body = c.req.valid('json');
+    const agent = c.req.header('user-agent');
+    // A join code adds the device to its door and the code fixes the type; a pairing code pairs a row that exists.
+    const paired =
+      'joinCode' in body
+        ? await joinWithCode(ctx, ipOf(c), agent, body.joinCode)
+        : await completePairing(ctx, ipOf(c), agent, body.code);
     setScannerCookie(c, paired.token);
-    return c.json(await pairedSession(ctx, paired.scannerId, paired.csrfSecret), 200, {
-      'cache-control': 'no-store',
-    });
+    const session = await pairedSession(ctx, paired.scannerId, paired.csrfSecret);
+    return c.json(
+      'proposedType' in paired ? { ...session, proposedType: paired.proposedType } : session,
+      200,
+      { 'cache-control': 'no-store' },
+    );
   },
 );
 register(

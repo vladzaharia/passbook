@@ -16,6 +16,7 @@ export const WRITE_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org_mode.scan.event.assign',
   'org_mode.scan.scanner.update',
   'org_mode.scan.scanner.revoke',
+  'org_mode.scan.join_code.revoke',
   'org_mode.scan.visits.reset',
   SETUP_APPLY,
   'org_mode.scan.setup.create',
@@ -25,12 +26,14 @@ export const WRITE_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org.scan.scanner.mode',
 ]);
 
-/** What a live, org-bound `scanning:admin` key may hold: the setup, pairing codes, till tokens and staff. Never pair-here, redeem, unpair, an admin session or a tag. */
+/** What a live, org-bound `scanning:admin` key may hold: the setup, pairing codes, door join codes, till tokens and staff. Never pair-here, redeem, unpair, an admin session or a tag. */
 export const ADMIN_KEY_PURPOSES: ReadonlySet<string> = new Set([
   SETUP_APPLY,
   'org_mode.scan.setup.create',
   'org_mode.scan.scanner.create',
   'org_mode.scan.pairing.create',
+  'org_mode.scan.join_code.create',
+  'org_mode.scan.join_code.revoke',
   'org_mode.scan.pairing.token',
   'org.scan.staff.create',
   'org.scan.staff.update',

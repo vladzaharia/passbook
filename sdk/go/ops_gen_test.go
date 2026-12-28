@@ -3968,6 +3968,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.listJoinCodes", "GET", "/api/v1/scanning-sessions/id1/join-codes", false,
+		"", `{"items":[{"id":"x","family":"staff","expiresAt":0,"createdAt":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.ListJoinCodes(ctx, "id1")
+		},
+	},
+	{
+		"scanningSessions.createJoinCode", "POST", "/api/v1/scanning-sessions/id1/join-codes", false,
+		`{"family":"staff"}`, `{"id":"x","code":"x","url":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsCreateJoinCodeBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.CreateJoinCode(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanningSessions.revokeJoinCode", "DELETE", "/api/v1/scanning-sessions/id1/join-codes/id2", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.ScanningSessions.RevokeJoinCode(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanningSessions.restore", "POST", "/api/v1/scanning-sessions/id1/restore", false,
 		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

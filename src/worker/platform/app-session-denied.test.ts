@@ -40,6 +40,8 @@ const DENIED_WRITES = (): [string, string, string][] => [
   ['agreement version create', 'POST', '/api/v1/scan-agreements/a1/versions'],
   ['agreement version edit', 'PATCH', '/api/v1/scan-agreements/a1/versions/1'],
   ['agreement version publish', 'POST', '/api/v1/scan-agreements/a1/versions/1/publish'],
+  ['join code mint', 'POST', '/api/v1/scanning-sessions/s1/join-codes'],
+  ['join code revoke', 'DELETE', '/api/v1/scanning-sessions/s1/join-codes/c1'],
 ];
 
 describe('the deny class for an app session with a fresh sign-in', () => {
@@ -55,6 +57,15 @@ describe('the deny class for an app session with a fresh sign-in', () => {
       expect(await stateDigest(kit.env.DB)).toEqual(before);
     },
   );
+
+  it('refuses the join-code list with APP_SESSION_SCOPE', async () => {
+    const res = await auth.call(
+      '/api/v1/scanning-sessions/s1/join-codes',
+      await auth.session('app'),
+    );
+    expect(res.status).toBe(403);
+    expect(await codeOf(res)).toBe('APP_SESSION_SCOPE');
+  });
 
   it.each([
     ['platform scope', '/api/v1/settings?scope=platform'],

@@ -8,6 +8,7 @@ import { DeviceTypeSchema } from './scan-device-type.ts';
 import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
 import { ScreenWaySchema } from './scan-screen.ts';
+import { ScanPairRequestSchema } from './scan-session-device.ts';
 
 /**
  * A Staff device's layout: Handheld (`phone`) or Console (`operator`). Only `deviceRole: 'scan'`
@@ -169,17 +170,13 @@ export function staffDeviceFieldsValid(f: StaffDeviceFields): boolean {
 /** A door's join code (DIRECTION §7, D2): short-lived, shown once, stored hashed. */
 export const ScanJoinCodeValueSchema = z.string().min(8).max(32);
 /**
- * `POST /scan/pair` and `/pair/preview` with a join code as well as today's pairing code: exactly
- * one of the two. `ScanPairRequestSchema` stays the shape the routes take until the join route lands.
+ * `POST /scan/pair` with a pairing code or a join code: one shape or the other, nothing else.
+ * `/pair/preview` keeps `ScanPairRequestSchema`; a join code has no preview.
  */
-export const ScanPairJoinRequestSchema = z
-  .object({
-    code: z.string().min(10).max(16).optional(),
-    joinCode: ScanJoinCodeValueSchema.optional(),
-  })
-  .refine((body) => (body.code === undefined) !== (body.joinCode === undefined), {
-    message: 'Send a pairing code or a join code.',
-  });
+export const ScanPairJoinRequestSchema = z.union([
+  ScanPairRequestSchema.strict(),
+  z.strictObject({ joinCode: ScanJoinCodeValueSchema }),
+]);
 export type ScanPairJoinRequest = z.infer<typeof ScanPairJoinRequestSchema>;
 /** The type a join proposes from the report and the code's family. Only the Console sets a type. */
 export const ProposedDeviceTypeSchema = DeviceTypeSchema.exclude(['monitor']);

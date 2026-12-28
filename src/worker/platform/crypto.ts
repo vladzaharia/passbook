@@ -194,6 +194,7 @@ const ROTATABLE_LABELS: ReadonlySet<string> = new Set([
   'join-link-token.v1',
   'scan-pin',
   'scan-pair-code.v1',
+  'scan-join-code.v1',
   'scan-asset-grant-v2',
   'scan-asset-claim',
   'scan-asset-session-id',

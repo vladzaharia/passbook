@@ -19635,6 +19635,27 @@ export type ScanHostsUpdateResponse = {
   createdAt: number;
 };
 
+export type ScanJoinCode = {
+  id: string;
+  code: string | null;
+  url: string | null;
+  expiresAt: number;
+};
+
+export type ScanJoinCodeCreate = {
+  family: "staff" | "guest";
+  type?: "customer" | "kiosk";
+};
+
+export type ScanJoinCodeList = {
+  items: Array<{
+    id: string;
+    family: "staff" | "guest";
+    expiresAt: number;
+    createdAt: number;
+  }>;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -19949,6 +19970,134 @@ export type ScanOutcome = {
     };
   } | null;
   customer?: Record<string, unknown>;
+};
+
+export type ScanPairResponse = {
+  workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
+  principal: "scanner" | "admin";
+  state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
+  branding?: ScanBranding;
+  pausedBy?: "door" | "desk" | "manager" | "admin" | null;
+  scanner: {
+    id: string;
+    name: string;
+    kind: "device" | "terminal" | "display";
+    deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    mode: "live" | "test";
+    orgId: string;
+    orgName: string;
+    timeZone: string;
+    settings: ScannerSettings;
+    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view?: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      };
+    };
+  } | null;
+  admin: {
+    name: string;
+    orgs: Array<{
+      id: string;
+      name: string;
+    }>;
+  } | null;
+  event: {
+    id: string;
+    name: string;
+    opensAt: number;
+    closesAt: number;
+    timeZone: string;
+    reentry: boolean;
+    note: string | null;
+  } | null;
+  templates: Array<{
+    id: string;
+    name: string;
+    style: string;
+    formats: Array<"qr" | "pdf417" | "aztec" | "code128" | "code39" | "codabar" | "ean13" | "itf">;
+    actions: Array<{
+      id: string;
+      label: string;
+      kind: "check_in" | "add" | "take" | "set" | "use_up";
+    }>;
+  }>;
+  formats: Array<"qr" | "pdf417" | "aztec" | "code128" | "code39" | "codabar" | "ean13" | "itf">;
+  staff: {
+    id: string;
+    name: string;
+    role: "door" | "desk" | "manager";
+    pinResetRequired?: true;
+    assurance?: {
+      level: "low" | "medium" | "high" | "top";
+      via: {
+        factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+        pin: "personal" | "staff" | null;
+      };
+      stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
+    };
+    cameraDefault?: "on" | "off" | null;
+  } | null;
+  levels?: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+  };
+  badges?: boolean;
+  staffEnded?: {
+    by: string;
+    at: number;
+  } | null;
+  staffList: Array<{
+    id: string;
+    name: string;
+    role?: "door" | "desk" | "manager";
+  }> | null;
+  staffTruncated?: boolean;
+  approvals: boolean;
+  csrfToken: string | null;
+  undoWindowMinutes: number;
+  counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
+  inputs?: {
+    nfc?: boolean;
+    externalReaders?: boolean;
+  };
+  screenInfo?: Record<string, unknown>;
+  linked?: Array<{
+    id: string;
+    name: string;
+    role: "scanner";
+    online: boolean;
+    lastScan?: {
+      verdict: "ok" | "out" | "heads_up" | "refused" | "undone";
+      reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+      at: number;
+    };
+  }>;
+  help?: {
+    available: boolean;
+  };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
+  proposedType?: "scanner" | "operator" | "customer" | "kiosk";
 };
 
 export type ScanPrevious = {

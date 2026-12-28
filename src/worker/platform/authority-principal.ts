@@ -1,3 +1,4 @@
+import { joinCodeActorSql } from './authority-join-code.ts';
 import { PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
 import { staffLinkActorSql } from './authority-staff-link.ts';
 import type { SqlValue } from './db.ts';
@@ -82,6 +83,11 @@ export type Principal =
       scanningSessionId: string;
       mode: Mode;
     }
+  /**
+   * A device holding a live door join code, adding itself to that scanning session (`authority-join-code.ts`).
+   * `codeId`, `sessionId` and `mode` come from the code row the service found by its hash; the actor row re-reads them.
+   */
+  | { kind: 'join_code'; codeId: string; orgId: string; sessionId: string; mode: Mode }
   | {
       kind: 'platform';
       userId: string;
@@ -137,6 +143,8 @@ export function principalLabel(p: Principal): string {
       return `requester:${p.userId}`;
     case 'staff_link':
       return `staff_link:${p.userId}`;
+    case 'join_code':
+      return `join_code:${p.codeId}`;
     case 'platform':
       return `platform:${p.userId}`;
     case 'system':
@@ -206,8 +214,8 @@ function holderProof(proof: HolderProof, now: number, b: Binds): string {
  */
 /** `inactiveOk` and a requester are for grants only: a read fence never widens to a suspended org or a session. */
 export function assertNoInactiveOk(p: Principal): void {
-  if (p.kind === 'requester' || p.kind === 'staff_link')
-    throw new Error('A requester or staff link principal holds grants, not reads.');
+  if (p.kind === 'requester' || p.kind === 'staff_link' || p.kind === 'join_code')
+    throw new Error('A requester, staff link or join code principal holds grants, not reads.');
   if (p.kind === 'platform' && p.inactiveOk)
     throw new Error('inactiveOk is for grants, not reads.');
 }
@@ -277,6 +285,8 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
     }
     case 'staff_link':
       return staffLinkActorSql(p, now, b);
+    case 'join_code':
+      return joinCodeActorSql(p, now, b, developerTestOnly);
     case 'join': {
       const live = `jl.enabled = 1 AND jl.generation = ${b.bind(p.generation)} AND ${developerTestOnly('o', 'jl.mode')}`;
       return `SELECT jl.org_id AS org_id, jl.mode AS mode, ${flag(live)} AS actor_ok,

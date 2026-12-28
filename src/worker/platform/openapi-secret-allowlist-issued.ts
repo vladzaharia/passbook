@@ -23,6 +23,14 @@ const PRACTICE_KIT_OPS = [
 
 export const ISSUED: readonly Allowed[] = [
   // One-time secrets: allowed only on the operation that issues them.
+  once(
+    'code',
+    ['scanners.postScanningSessionsByIdJoinCodes'],
+    `door join code, ${SHOWN_ONCE}; only its hash is kept`,
+    {
+      at: [''],
+    },
+  ),
   once('setupCode', [BADGE_RESET], `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
     at: ['setup'],
   }),

@@ -94,14 +94,22 @@ describe('join codes', () => {
   });
 
   it('returns the code, its URL and expiry', () => {
-    const code = { code: 'ABCD2345', url: 'https://x.test/scan/join#ABCD2345', expiresAt: 1 };
+    const code = {
+      id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
+      code: 'ABCD2345JKMN',
+      url: 'https://x.test/scan#join=ABCD2345JKMN',
+      expiresAt: 1,
+    };
     expect(ScanJoinCodeSchema.parse(code)).toEqual(code);
+    expect(ok(ScanJoinCodeSchema, { ...code, url: 'not a url' })).toBe(false);
+    expect(ok(ScanJoinCodeSchema, { ...code, code: 'short' })).toBe(false);
   });
 
   it('pairs with a pairing code or a join code, never both or neither', () => {
     expect(ok(ScanPairJoinRequestSchema, { code: 'ABCDE23456' })).toBe(true);
     expect(ok(ScanPairJoinRequestSchema, { joinCode: 'ABCD2345' })).toBe(true);
     expect(ok(ScanPairJoinRequestSchema, { code: 'ABCDE23456', joinCode: 'ABCD2345' })).toBe(false);
+    expect(ok(ScanPairJoinRequestSchema, { joinCode: 'ABCD2345', extra: 1 })).toBe(false);
     expect(ok(ScanPairJoinRequestSchema, {})).toBe(false);
   });
 });
