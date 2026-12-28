@@ -175,6 +175,36 @@ describe('AAMVA licence and identification documents', () => {
     expect(pdf417Document(barcode(636000, 1, `${old}\nDABCONFLICT`))).toBeNull();
   });
 
+  it('checks a version 01 middle initial against the separate middle name', () => {
+    const old = 'DLDAQSAMPLE\nDAAHOLDER,USER,M,JR\nDBB20000229\nDBD20200101\nDBA20300101\nDAJVA';
+    expect(pdf417Document(barcode(636000, 1, `${old}\nDADMIDDLE`))).toMatchObject({
+      fullName: 'USER MIDDLE HOLDER JR',
+      birthDate: '2000-02-29',
+    });
+    expect(pdf417Document(barcode(636000, 1, `${old}\nDADOTHER`))).toBeNull();
+    const conflict = old.replace(',M,', ',MARK,');
+    expect(pdf417Document(barcode(636000, 1, `${conflict}\nDADMIDDLE`))).toBeNull();
+  });
+
+  it.each([2, 3])('removes only US ZIP padding from a version %i address candidate', (version) => {
+    const block = usa.replace('DACUSER\nDADNONE', 'DCTUSER');
+    const base = `${block}\nDAG1 SAMPLE\nDAITEST\nDAK`;
+    const result = pdf417Document(barcode(636045, version, `${base}01234000000`));
+    expect(result?.address?.postalCode).toBe('01234');
+    expect(result?.fields).toContainEqual({
+      code: 'DAK',
+      label: 'Postal code',
+      value: '01234000000',
+    });
+    expect(
+      pdf417Document(barcode(636045, version, `${base}12345678900`))?.address?.postalCode,
+    ).toBe('12345678900');
+    const other = base.replace('DAJWA', 'DAJBC');
+    expect(
+      pdf417Document(barcode(636045, version, `${other}01234000000`))?.address?.postalCode,
+    ).toBe('01234000000');
+  });
+
   it('reads combined given names and the 2003 and 2005 Canadian date formats', () => {
     const early = usa
       .replace('DACUSER\nDADNONE', 'DCTUSER MIDDLE')

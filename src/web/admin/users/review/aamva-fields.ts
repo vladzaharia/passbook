@@ -155,9 +155,12 @@ function nameParts({ version, fields }: Licence) {
     const parts = combined.split(',').map((part) => available(part.trim()));
     if (parts.length > 4 || !parts[0]) return null;
     if (
-      [familyName, givenNames, middleName, suffix].some(
-        (part, index) => part && parts[index] && part !== parts[index],
-      )
+      [familyName, givenNames, middleName, suffix].some((part, index) => {
+        const composite = parts[index];
+        if (!part || !composite || part === composite) return false;
+        // DL/ID-2000 DAA can give only the middle initial. DAD can spell it out.
+        return !(index === 2 && /^\p{L}$/u.test(composite) && part.startsWith(composite));
+      })
     )
       return null;
     familyName ??= parts[0];
@@ -178,15 +181,18 @@ function nameParts({ version, fields }: Licence) {
   };
 }
 
-function readAddress(fields: Map<string, string>, residence: boolean) {
+function readAddress({ fields, version }: Licence, residence: boolean) {
   const codes = residence
     ? ['DAL', 'DAM', 'DAN', 'DAO', 'DAP']
     : ['DAG', 'DAH', 'DAI', 'DAJ', 'DAK'];
   const [line1, line2, city, code, postal] = codes.map((key) => available(fields.get(key)));
   const region = code && addressRegion(code);
   if (!line1 || !city || !region) return undefined;
+  // Versions 02 and 03 have an eleven-position DAK. Keep the original for local review.
+  const paddedZip =
+    (version === 2 || version === 3) && !residence ? /^\d{5}(?:0000|000000)$/ : /^\d{5}0000$/;
   const postalCode =
-    region.country === 'US' && postal && /^\d{5}0000$/.test(postal) ? postal.slice(0, 5) : postal;
+    region.country === 'US' && postal && paddedZip.test(postal) ? postal.slice(0, 5) : postal;
   const parsed = PostalAddressSchema.safeParse({
     line1,
     city,
@@ -256,8 +262,8 @@ export function readLicence(input: Licence): DocumentRead | null {
     (version >= 4 && flags.some((flag) => flag !== 'N')) ||
     fields.get('DAD')?.toUpperCase() === 'UNAVL';
   // The 2000 directory defines separate residence (DAL–DAP) and mailing (DAG–DAK) groups.
-  const address = readAddress(fields, version === 1);
-  const mailingAddress = version === 1 ? readAddress(fields, false) : undefined;
+  const address = readAddress(input, version === 1);
+  const mailingAddress = version === 1 ? readAddress(input, false) : undefined;
   const birthDate = available(fields.get('DBB'));
   const expiryDate = available(fields.get('DBA'));
   const result = DocumentReadSchema.safeParse({
