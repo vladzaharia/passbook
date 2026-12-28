@@ -221,6 +221,7 @@ async function evaluateObserved(
           found,
           waive.override ? 'in' : configured ? waive.direction : 'in',
           extraReads,
+          configured && !options.prepareReads ? options.candidateRead?.eventAdmissions : undefined,
         )
       : null;
   const now = ctx.clock.now();

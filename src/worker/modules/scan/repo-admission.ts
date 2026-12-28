@@ -104,6 +104,32 @@ export function admissionFromMergedRow(
   };
 }
 
+/** Fixed-event candidate histories only. Selection never supplies the winning action's snapshot. */
+export async function eventAdmissionReads(
+  db: D1Database,
+  orgId: string,
+  eventId: string,
+  passIds: string[],
+): Promise<ReadonlyMap<string, AdmissionPreread> | undefined> {
+  if (passIds.length < 2) return;
+  const rows = await db.batch<NonNullable<Parameters<typeof admissionFromMergedRow>[0]>>(
+    passIds.map((id) => admissionMergedStmt(db, orgId, boundPassRef(id), eventId, true)),
+  );
+  // A partial read cannot be matched by position. Use the ordinary per-pass read instead.
+  if (rows.length !== passIds.length) return;
+  const admissions = new Map<string, AdmissionPreread>();
+  for (const [index, id] of passIds.entries()) {
+    const result = rows[index];
+    const row = result?.results[0];
+    if (!result?.success || !row || result.results.length !== 1) continue;
+    const read = admissionFromMergedRow(row);
+    const p = read.presence;
+    if (p && (p.org_id !== orgId || p.pass_id !== id || p.scope !== `event:${eventId}`)) continue;
+    admissions.set(id, { eventId, ...read });
+  }
+  return admissions;
+}
+
 export const presenceOf = (db: D1Database, orgId: string, passId: string, scope: string) =>
   first<PresenceRow>(db, 'SELECT * FROM scan_presence WHERE org_id=? AND pass_id=? AND scope=?', [
     orgId,

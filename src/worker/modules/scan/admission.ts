@@ -85,6 +85,7 @@ export async function planAdmission(
     finish(results: readonly D1Result[]): Promise<void>;
     admission?: AdmissionPreread;
   },
+  selection?: ReadonlyMap<string, AdmissionPreread>,
 ): Promise<{
   plan: AdmissionPlan;
   reason: ScanReason | null;
@@ -117,6 +118,7 @@ export async function planAdmission(
   const eventId = eventIds[0] ?? null;
   const knownEvent = actor.event?.id === eventId ? actor.event : null;
   const now = ctx.clock.now();
+  const prior = extraReads ? extraReads.admission : knownEvent && selection?.get(found.pass.id);
   const {
     history: rawHistory,
     presence,
@@ -130,7 +132,7 @@ export async function planAdmission(
     knownEvent,
     extraReads?.stmts,
     // Only for the event it was read for: any other is read as always.
-    extraReads?.admission?.eventId === eventId ? extraReads.admission : undefined,
+    prior?.eventId === eventId ? prior : undefined,
   );
   const day = localDayStart(now, event?.timeZone ?? actor.timeZone);
   const scope = event ? `event:${event.id}` : '';

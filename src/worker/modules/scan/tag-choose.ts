@@ -5,8 +5,10 @@ import { doorConfirm } from '../nfc/policy.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
 import { isGuestPass } from './access.ts';
 import type { ScanActor, ScanTagAuthority } from './actor.ts';
+import { hasAdmissionRules } from './admission.ts';
 import { narrowToPass } from './admits.ts';
 import type { TagFound } from './evaluate-tag.ts';
+import { eventAdmissionReads } from './repo-admission.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { accepts, matchesEvent } from './resolve-candidates.ts';
 import { dropNfcOff } from './resolve-channels.ts';
@@ -31,6 +33,25 @@ function ordered(found: Extract<TagFound, { stop: null }>, list: Candidate[]): C
     for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
     return a.pass.id < b.pass.id ? -1 : a.pass.id > b.pass.id ? 1 : 0;
   });
+}
+
+/** Only batch passes that need admission anyway. A list session may choose a different event per pass. */
+async function selectionHistory(db: D1Database, actor: ScanActor, tried: Candidate[]) {
+  const { event, orgId, mode, settings } = actor;
+  if (actor.events || !event || event.orgId !== orgId || event.mode !== mode) return;
+  const all =
+    hasAdmissionRules(settings.checkIn) ||
+    settings.direction === 'both' ||
+    settings.direction === 'out';
+  const ids = tried
+    .filter(
+      (c) =>
+        c.pass.orgId === orgId &&
+        c.pass.mode === mode &&
+        (all || hasAdmissionRules(c.checkInRules)),
+    )
+    .map((c) => c.pass.id);
+  return eventAdmissionReads(db, orgId, event.id, ids);
 }
 
 type Verdict = { kind: 'ok' | 'heads_up' | 'refused'; reason: string | null };
@@ -185,6 +206,7 @@ export async function chooseTagPass(
     if (!sole || options.ticket || (pin !== null && pin !== sole.pass.id)) return null;
     return choice(sole, { soleAction: requested, passes: details(sole) });
   }
+  const eventAdmissions = await selectionHistory(ctx.env.DB, actor, tried);
   const deferred: Candidate[] = [];
   const verdicts = new Map<string, Verdict>();
   for (const c of tried) {
@@ -196,7 +218,7 @@ export async function chooseTagPass(
     };
     const admitted = narrowToPass(actor, c.pass, ctx.clock.now());
     const evaluated = await evaluate(ctx, admitted, input, { direction: options.direction }, refs, {
-      candidateRead: { candidates: [structuredClone(c)] },
+      candidateRead: { candidates: [structuredClone(c)], eventAdmissions },
     });
     if (evaluated.stop) {
       verdicts.set(c.pass.id, { kind: evaluated.kind, reason: evaluated.reason });
