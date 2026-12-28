@@ -54,6 +54,7 @@ export type Loop =
   | {
       s: 'member';
       partyReady?: true;
+      partyTagCheck?: 'basic' | 'secure';
       input: ScanInput;
       card: Card;
       since: number;

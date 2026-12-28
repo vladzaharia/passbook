@@ -56,6 +56,7 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
   return [
     tenantSql(
       `(SELECT count(*) FROM admission_preselections approval
+      CROSS JOIN (SELECT ? AS at_ms) point
       JOIN passes p ON p.id=approval.pass_id AND p.org_id={org} AND p.mode={mode}
         AND p.owner_generation=approval.owner_generation AND p.credential_generation=approval.credential_generation
         AND p.lifecycle_generation=approval.lifecycle_generation AND p.status='active'
@@ -70,24 +71,24 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
         AND u.access_revision=approval.user_access_revision
       JOIN sessions sess ON sess.id_hash=approval.session_id_hash AND sess.user_id=u.id
         AND sess.revoked_at IS NULL AND sess.client='web' AND sess.amr='oidc' AND sess.scope_org_id IS NULL
-        AND sess.expires_at>? AND sess.idle_expires_at>?
+        AND sess.expires_at>point.at_ms AND sess.idle_expires_at>point.at_ms
       JOIN scan_events e ON e.id=approval.scope_id AND e.config_epoch=approval.event_generation
-        AND e.archived_at IS NULL AND e.opens_at<=? AND e.closes_at>?
-        AND ${partyGrantSql(partyEligibilitySql('e', 'p'))}
+        AND e.archived_at IS NULL AND e.opens_at<=point.at_ms AND e.closes_at>point.at_ms
+        AND ${partyGrantSql(partyEligibilitySql('e', 'p', 'point.at_ms'))}
       JOIN scanners s ON s.id=approval.scanner_id AND s.config_epoch=approval.scanner_generation
       JOIN scanning_sessions ss ON ss.id=approval.session_id AND ss.config_epoch=approval.session_generation
           AND ss.status='active'
       WHERE approval.org_id={org} AND approval.mode={mode} AND approval.scope_id=?
-        AND approval.id IN (SELECT value FROM json_each(?)) AND approval.expires_at>?
+        AND approval.id IN (SELECT value FROM json_each(?)) AND approval.expires_at>point.at_ms
         AND approval.revoked_at IS NULL AND approval.consumed_by IS NULL
         AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id=p.id AND t.state='pending')
         AND NOT EXISTS(SELECT 1 FROM admission_allocations unit WHERE unit.pass_id=p.id AND unit.state='active')
         AND NOT EXISTS(SELECT 1 FROM admission_units existing WHERE existing.scope_id=e.id AND existing.pass_id=p.id)
         AND (approval.role='member' OR EXISTS(SELECT 1 FROM ticket_reservations t
-          WHERE t.scope_id=e.id AND t.pass_id=p.id AND t.state='held' AND (t.expires_at IS NULL OR t.expires_at>?)))
+          WHERE t.scope_id=e.id AND t.pass_id=p.id AND t.state='held' AND (t.expires_at IS NULL OR t.expires_at>point.at_ms)))
         AND EXISTS(SELECT 1 FROM auth_identities identity WHERE identity.user_id=u.id
           AND identity.provider='pocketid' AND identity.created_at<=sess.created_at))=?`,
-      [now, now, now, now, now, member.scopeId, JSON.stringify(ids), now, now, ids.length],
+      [now, member.scopeId, JSON.stringify(ids), ids.length],
     ),
     tenantSql(
       `(SELECT count(*) FROM admission_capacity cap WHERE cap.org_id={org} AND cap.mode={mode}
@@ -98,11 +99,12 @@ export function partyChecks(member: Approval, guests: Approval[], now: number): 
       ? [
           tenantSql(
             `EXISTS(SELECT 1 FROM membership_allowances allowance
+      CROSS JOIN (SELECT ? AS at_ms) point
       JOIN admission_preselections approval ON approval.allowance_id=allowance.id
       WHERE allowance.org_id={org} AND allowance.mode={mode} AND allowance.scope_id=?
         AND approval.id=? AND approval.allowance_revision=allowance.revision
-        AND allowance.issued-allowance.used-allowance.delegated>=? AND allowance.from_ms<=? AND allowance.until_ms>?)`,
-            [member.scopeId, member.id, member.included, now, now],
+        AND allowance.issued-allowance.used-allowance.delegated>=? AND allowance.from_ms<=point.at_ms AND allowance.until_ms>point.at_ms)`,
+            [now, member.scopeId, member.id, member.included],
           ),
         ]
       : []),
@@ -124,8 +126,8 @@ export function writeParty(
   input: AdmissionParty,
   member: Approval,
   guests: Approval[],
+  now: number,
 ) {
-  const now = ctx.clock.now();
   const children = [...guests, ...Array.from({ length: member.included }, () => null)].map(
     (approval) => ({ approval, unitId: ctx.ids.id() }),
   );

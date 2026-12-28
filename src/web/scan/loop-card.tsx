@@ -96,6 +96,7 @@ export function loopCard({
       <VerdictCard
         key={s.card.id}
         outcome={result}
+        partyReady={l.s === 'member' && l.partyReady === true}
         offers={successOffers({ api, outcome: result })}
         density={handheld ? 'glance' : 'full'}
         onPass={(card, outcome) => {

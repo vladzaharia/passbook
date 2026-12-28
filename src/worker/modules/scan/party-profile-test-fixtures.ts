@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import type { ScanManifest } from '../../../passkit/types.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { StaffProfileViewSchema } from '../../../shared/contracts/scan-profile-view.ts';
 import { first } from '../../platform/db.ts';
@@ -8,16 +9,18 @@ import { confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { key } from './test-kit.ts';
 
 export async function setupReviewedParty(
-  mixed = false,
+  mixed: boolean | 'tickets' = false,
   askAt: 'when_added' | 'first_scan' = 'when_added',
   lists = false,
+  scanPolicy?: ScanManifest,
 ) {
-  const f = await partyFixture(true, lists, true, askAt);
+  const f = await partyFixture(true, lists, true, askAt, true, { scan: scanPolicy });
   const extra = mixed ? await f.invite() : null;
+  const additional = mixed === 'tickets' ? await f.invite(2) : null;
   const selection = {
     ...f.selection,
-    included: mixed ? 1 : 2,
-    guestApprovals: extra ? [extra.guestApproval.id] : [],
+    included: additional ? 0 : extra ? 1 : 2,
+    guestApprovals: [extra, additional].flatMap((line) => (line ? [line.guestApproval.id] : [])),
   };
   const preview = await previewAdmission(f.ctx, f.member.principal, selection);
   const approval = await confirmAdmission(f.ctx, f.member.principal, {

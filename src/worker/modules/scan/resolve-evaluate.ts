@@ -293,6 +293,7 @@ async function evaluateObserved(
   if (tagged || ((flagged.length > 0 || typed) && !waive.confirmed && !zoneExit && !found.inactive))
     return stop('gate', 'heads_up', 'check_required', {
       ...known,
+      ...(tagged && !flagged.length && !typed ? { tagCheckOnly: true } : {}),
       flags: [
         ...(tagged ? [tagged.flag] : []),
         ...(typed ? [TYPED_NUMBER_FLAG] : []),

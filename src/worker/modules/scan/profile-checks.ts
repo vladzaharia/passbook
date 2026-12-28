@@ -11,6 +11,7 @@ import { requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { narrowForCandidates } from './admits.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
+import { partyAction, partyDevice } from './party-action.ts';
 import { defaultAction } from './pick-action.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { profilePresentation } from './profile-presentation.ts';
@@ -65,9 +66,11 @@ export async function profilePreflight(
   }
   const found = evaluation.found;
   if (!found.liveCandidate) return { step: 'desk' };
+  let admission: ReturnType<typeof partyAction>;
   if (req.partyApproval) {
     if (
       lobby ||
+      !partyDevice(actor) ||
       (found.liveCandidate.profileRequired && !profileViewer(actor)) ||
       proof ||
       !('code' in input) ||
@@ -82,15 +85,18 @@ export async function profilePreflight(
       party.idempotencyKey !== req.idempotencyKey
     )
       throw invalid();
+    admission = partyAction(found);
+    if (!admission) throw invalid();
   }
   if (!found.liveCandidate.profileRequired) return { step: proof ? 'desk' : 'none' };
   if (!profileEnabledForScanner(ctx, 'views', actor)) return { step: 'desk' };
   // Selecting a record is enough for a desk referral, never evidence of a visit.
   if (!proof && 'passId' in input) return { step: 'desk' };
   const action =
-    req.actionId === 'auto'
+    admission ??
+    (req.actionId === 'auto'
       ? defaultAction(actor, found.scan)
-      : found.scan.actions.find((a) => a.id === req.actionId);
+      : found.scan.actions.find((a) => a.id === req.actionId));
   if (action?.kind !== 'check_in') return { step: 'desk' };
   const row = await reviewOf(ctx.env.DB, actor, found.pass.id);
   if (
@@ -137,6 +143,7 @@ export async function profilePreflight(
     if (
       current.actorDigest !== actorDigest ||
       current.inputDigest !== inputDigest ||
+      (req.partyApproval && current.actionId !== action.id) ||
       current.passId !== row.passId ||
       current.requestId !== row.requestId ||
       current.policyEpoch !== row.policyEpoch ||

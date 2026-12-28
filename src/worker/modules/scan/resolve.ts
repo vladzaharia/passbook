@@ -95,6 +95,7 @@ export interface Stop
   /** A held Auto flip: the place as read and the direction offered. */
   occupancy?: ScanOccupancy;
   flags: string[];
+  tagCheckOnly?: true;
   /** The channel a `channel_off` refusal names. */
   channel?: Channel;
   /** A refused inactive pass that is inside on a scanner that can tap out: the check-out is offered (OC4). */

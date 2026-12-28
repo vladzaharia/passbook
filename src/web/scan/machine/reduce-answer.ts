@@ -6,6 +6,7 @@ import type { PinNote } from './fail.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
+import { reviewTagCheck } from './party-input.ts';
 import { announcementFor } from './present.ts';
 import { begin, doorDraft } from './reduce-read.ts';
 import type { Cmd, Draft, FailCode, ScanEvent, ScanOutcome, Unsure } from './types.ts';
@@ -36,6 +37,10 @@ function enterMember(s: MachineState, ev: Answer, env: Env): Out {
     loop: {
       s: 'member',
       ...(ev.outcome.partyReady ? { partyReady: true as const } : {}),
+      ...(ev.outcome.kind === 'heads_up' &&
+      (ev.outcome.tag?.assurance === 'basic' || ev.outcome.tag?.assurance === 'secure')
+        ? { partyTagCheck: ev.outcome.tag.assurance }
+        : {}),
       // A party is pinned by its approval. Its review needs the original tap.
       input:
         l.input.tag && ev.outcome.tag && !ev.outcome.partyReady
@@ -83,7 +88,8 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
   const dropped = s.unsure.some((u) => u.key === ev.key);
   const base = dropped ? without(s, ev.key) : s;
   const drop: Cmd[] = dropped ? [{ c: 'unsure.drop', key: ev.key }] : [];
-  if (ev.outcome.kind === 'ready' && l.s === 'checking') {
+  const tagCheck = !sent && !ev.replay && reviewTagCheck(s, ev.outcome);
+  if ((ev.outcome.kind === 'ready' && l.s === 'checking') || tagCheck) {
     const m = enterMember(base, ev, env);
     return out(m.state, [...drop, ...m.cmds]);
   }

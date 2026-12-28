@@ -27,6 +27,8 @@ export function PartyActions({
           api={ctx.api}
           runtime={ctx.runtime}
           input={party.input}
+          onCounts={(counts) => ctx.machine({ type: 'counts', counts })}
+          tagCheck={party.partyTagCheck}
           done={() => ctx.machine({ type: 'dismiss' })}
         />
       </div>

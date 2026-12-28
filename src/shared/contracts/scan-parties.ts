@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
+import { ScanCountsSchema } from './scan-counts.ts';
 
 const guestCode = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const GuestCodeSchema = z.strictObject({ code: guestCode });
@@ -112,6 +113,8 @@ export const PartyReviewSchema = z.strictObject({
 });
 export const PartyResultSchema = z.strictObject({
   receiptId: IdSchema,
+  /** A replay confirms the receipt without publishing a new attendance reading. */
+  counts: ScanCountsSchema.nullable(),
   admitted: z.number().int().min(2).max(3),
   replay: z.boolean(),
 });

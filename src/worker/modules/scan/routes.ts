@@ -164,6 +164,7 @@ register(
         actor,
         input,
         'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+        evaluation.tagCheckOnly,
       ),
     );
   },

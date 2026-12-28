@@ -113,8 +113,15 @@ it.each(['first_scan', 'when_added'] as const)(
     const response = await f.admit();
     expect(response.status, await response.clone().text()).toBe(200);
     const receipt = await response.json<{ receiptId: string }>();
-    expect(receipt).toEqual({ receiptId: expect.any(String), admitted: 3, replay: false });
-    expect(await (await f.admit()).json()).toEqual({ ...receipt, replay: true });
+    expect(receipt).toEqual({
+      receiptId: expect.any(String),
+      admitted: 3,
+      replay: false,
+      counts: expect.objectContaining({
+        event: expect.objectContaining({ arrived: 3, inside: 3 }),
+      }),
+    });
+    expect(await (await f.admit()).json()).toEqual({ ...receipt, replay: true, counts: null });
     const unit = await first<{ id: string }>(
       f.db,
       'SELECT id FROM admission_units WHERE pass_id=?',

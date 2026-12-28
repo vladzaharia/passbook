@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { acceptsArrangementKey } from '../scan-arrangements.ts';
+import { canOfferParty } from '../scan-party-review.ts';
 import { LiveCodeOutcomeSchema, PresentedCodeSchema } from './accepted-codes.ts';
 import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
@@ -317,11 +318,10 @@ export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseO
         !outcome.value),
     { path: ['receiptOffer'], message: 'Only a new arrival can offer an optional action.' },
   )
-  .refine(
-    (o) =>
-      !o.partyReady || (o.kind === 'ready' && !o.replay && !o.choose && o.card?.mode === 'test'),
-    { path: ['partyReady'], message: 'A party needs a fresh, resolved Test membership.' },
-  );
+  .refine((o) => !o.partyReady || canOfferParty(o), {
+    path: ['partyReady'],
+    message: 'A party needs a fresh, resolved Test membership.',
+  });
 export type ScanOutcome = z.infer<typeof ScanOutcomeSchema>;
 export type ScanCard = z.infer<typeof ScanCardSchema>;
 export type ScanCounts = z.infer<typeof ScanCountsSchema>;

@@ -17,6 +17,7 @@ import { LoopMenu } from './loop-menu.tsx';
 import { LoopOverlays } from './loop-overlays.tsx';
 import { loopScreen, tintDismisses } from './loop-screen.tsx';
 import { stripActions } from './loop-strip.ts';
+import { canReviewParty } from './machine/party-input.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
 import { useHub } from './operator/floor/use-hub.ts';
@@ -39,8 +40,7 @@ import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
-import { PartyDock } from './ui/party-dock.tsx';
-import { canReviewParty } from './ui/party-input.ts';
+import { usePartyDock } from './ui/party-dock.tsx';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
@@ -180,6 +180,27 @@ export function ScanLoop({
   const screen = loopScreen(session, s.started || auto);
   const screenOf =
     screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
+  const partyDock = usePartyDock(
+    tags.dock == null &&
+      scanner?.mode === 'test' &&
+      access.direction?.value !== 'out' &&
+      session.event?.unitAdmission &&
+      handheld &&
+      s.online &&
+      session.staff &&
+      ['manager', 'desk'].includes(session.staff.role) &&
+      canReviewParty(l)
+      ? {
+          scope: sessionKey(session),
+          onCounts: (counts) => dispatch({ type: 'counts', counts }),
+          api,
+          runtime,
+          input: l.input,
+          tagCheck: l.partyTagCheck,
+          done: () => dispatch({ type: 'dismiss' }),
+        }
+      : null,
+  );
   const appView = (
     <ScanAppView
       branding={branding}
@@ -236,25 +257,7 @@ export function ScanLoop({
       actions={
         <LoopActions
           coach={practice.coach}
-          tagRow={
-            tags.dock ??
-            (scanner?.mode === 'test' &&
-            access.direction?.value !== 'out' &&
-            session.event?.unitAdmission &&
-            handheld &&
-            s.online &&
-            session.staff &&
-            ['manager', 'desk'].includes(session.staff.role) &&
-            canReviewParty(l) ? (
-              <PartyDock
-                key={`${sessionKey(session)}:${l.input.id}`}
-                api={api}
-                runtime={runtime}
-                input={l.input}
-                done={() => dispatch({ type: 'dismiss' })}
-              />
-            ) : null)
-          }
+          tagRow={tags.dock ?? partyDock}
           look={lk.actions}
           onNote={lk.onVerdictNote}
           outcome={result}

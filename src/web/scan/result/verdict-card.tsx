@@ -30,6 +30,7 @@ import './result-keyfact.css';
 
 function VerdictCardBase({
   outcome: o,
+  partyReady = false,
   phase,
   onAction,
   onGroup,
@@ -56,6 +57,7 @@ function VerdictCardBase({
   /** The scan was a tag read: an unknown one has its own words. */
   tagRead?: boolean;
   outcome: ScanOutcome;
+  partyReady?: boolean;
   phase?: string;
   onAction?: (actionId: string) => void;
   onGroup?: () => void;
@@ -101,6 +103,7 @@ function VerdictCardBase({
   });
   const { d, ok, chip, shown, ready, noExit, noReentry, line, held, admit, pill, title } = v;
   const { glance, nameInBand, customLine, CustomGlyph, layout, denied, notes } = v;
+  const showActions = ready && !partyReady;
   return (
     <section
       ref={root}
@@ -115,7 +118,7 @@ function VerdictCardBase({
       data-size={size}
       aria-labelledby="scan-result-heading"
     >
-      {!ready ? (
+      {!ready && !partyReady ? (
         <VerdictHead
           kind={shown}
           layout={layout}
@@ -142,7 +145,7 @@ function VerdictCardBase({
         />
       ) : (
         <h1 className="scan-ready-heading" id="scan-result-heading" tabIndex={-1}>
-          Choose an action
+          {partyReady ? 'Party admission' : 'Choose an action'}
         </h1>
       )}
       {d || o.card || o.tag || o.credential || notes.length || chip || offers ? (
@@ -170,7 +173,7 @@ function VerdictCardBase({
             }}
           />
           <CredentialRow credential={o.credential} unverified={o.kind === 'queued'} />
-          {ready && o.card && addPhoto && !d?.identity.photo?.url ? (
+          {showActions && o.card && addPhoto && !d?.identity.photo?.url ? (
             <AddPhoto api={addPhoto} passId={o.card.passId} />
           ) : null}
           {o.tag ? (
@@ -193,7 +196,7 @@ function VerdictCardBase({
               </div>
             </div>
           ) : null}
-          {ready && o.card && desk?.picker ? (
+          {showActions && o.card && desk?.picker ? (
             <ValuePicker
               card={o.card}
               draft={desk.picker}
@@ -203,7 +206,7 @@ function VerdictCardBase({
               onCancel={desk.onCancel}
             />
           ) : (
-            ready &&
+            showActions &&
             o.card?.actions.map((action) => (
               <Button
                 key={action.id}

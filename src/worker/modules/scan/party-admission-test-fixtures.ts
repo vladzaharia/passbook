@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import type { ScanManifest } from '../../../passkit/types.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
 import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
@@ -17,12 +18,18 @@ export async function partyFixture(
   protectedSponsor = false,
   protectedAskAt: 'when_added' | 'first_scan' = 'when_added',
   reentry = true,
+  {
+    included = 2,
+    scan,
+    guestInput,
+  }: { included?: 0 | 1 | 2; scan?: ScanManifest; guestInput?: Record<string, unknown> } = {},
 ) {
   const { kit, db, event, entry, templateId, totals, pass, act } = await occurrence(
     3,
     3,
     true,
     reentry,
+    scan,
   );
   const { ctx } = kit;
   const sessionId = ctx.ids.id();
@@ -46,7 +53,7 @@ export async function partyFixture(
   expect(
     (await kit.post(entry.headers, '/staff', { staffId: staff.id, pin: staff.pin })).status,
   ).toBe(200);
-  const admitMember = async (protectedPass = false) => {
+  const admitMember = async (protectedPass = false, inputs: Record<string, unknown> = {}) => {
     const member = await profileOwner(ctx);
     const user = member.owner;
     await run(
@@ -54,11 +61,10 @@ export async function partyFixture(
       "INSERT INTO user_emails(email,user_id,verified_via,verified_at) VALUES (?,?,'oidc',?)",
       [user.primary_email, user.id, ctx.clock.now()],
     );
-    const ticket = await kit.scanPass(
-      templateId,
-      {},
-      { mode: 'test', holderEmail: user.primary_email },
-    );
+    const ticket = await kit.scanPass(templateId, inputs, {
+      mode: 'test',
+      holderEmail: user.primary_email,
+    });
     if (protectedPass) {
       const policy = {
         ...sharingPolicyFixture,
@@ -125,7 +131,7 @@ export async function partyFixture(
         body: JSON.stringify({
           passId: ticket.id,
           ownerGeneration: ticket.ownerGeneration,
-          included: 2,
+          included,
           eventRevision,
         }),
       },
@@ -157,16 +163,22 @@ export async function partyFixture(
     operationKey: key(),
     expectedUserId: user.id,
     role: 'member' as const,
-    included: 2,
-    guestApprovals: [],
+    included,
+    guestApprovals: [] as string[],
   };
   const options = await partyOptions(ctx, member.principal);
   expect(options).toMatchObject([
-    { scopeId: event.id, sessionId, scannerId: entry.id, passId: ticket.id, maxGuests: 2 },
+    {
+      scopeId: event.id,
+      sessionId,
+      scannerId: entry.id,
+      passId: ticket.id,
+      maxGuests: 2,
+      maxIncluded: fromConsole ? included : 2,
+    },
   ]);
-  const preview = await previewAdmission(ctx, member.principal, selection);
   const prepareGuest = async (slot: 1 | 2 = 1, afterIssue?: (passId: string) => Promise<void>) => {
-    const { member: guest, ticket: paid, user: holder } = await admitMember();
+    const { member: guest, ticket: paid, user: holder } = await admitMember(false, guestInput);
     const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
     const path = `${ORIGIN}/api/v1/scan-events/${event.id}/guest-tickets`;
     const headers = { ...kit.fake.admin({ mode: 'test' }), 'content-type': 'application/json' };
@@ -240,9 +252,15 @@ export async function partyFixture(
     });
     return { guest, guestApproval, paid, reservation, invitation, guestSelection };
   };
+  if (included === 0) selection.guestApprovals.push((await invite()).guestApproval.id);
+  const preview = await previewAdmission(ctx, member.principal, selection);
   const mixed = async () => {
     const guest = await invite();
-    const mixedSelection = { ...selection, included: 1, guestApprovals: [guest.guestApproval.id] };
+    const mixedSelection = {
+      ...selection,
+      included: Math.min(included, 1),
+      guestApprovals: [guest.guestApproval.id],
+    };
     const result = await previewAdmission(ctx, member.principal, mixedSelection);
     const approval = await confirmAdmission(ctx, member.principal, {
       selection: mixedSelection,

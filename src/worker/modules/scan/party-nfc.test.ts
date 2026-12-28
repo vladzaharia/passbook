@@ -2,12 +2,22 @@ import { expect, it } from 'vitest';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
-import { cancelAdmission } from './party-preselection.ts';
+import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { enrolledSunTag, sunCounter, sunKeyset, sunTap } from './sun-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
-async function prepare(mixed = false) {
-  const f = await partyFixture(true);
+async function ticketPair(f: Awaited<ReturnType<typeof partyFixture>>) {
+  const second = await f.invite(2);
+  const selection = {
+    ...f.selection,
+    guestApprovals: [...f.selection.guestApprovals, second.guestApproval.id],
+  };
+  const { digest } = await previewAdmission(f.ctx, f.member.principal, selection);
+  return confirmAdmission(f.ctx, f.member.principal, { selection, digest });
+}
+
+async function prepare(mixed = false, setup: Parameters<typeof partyFixture>[5] = {}) {
+  const f = await partyFixture(true, false, false, 'when_added', true, setup);
   const { kit, db, entry, selection } = f;
   await run(
     db,
@@ -16,7 +26,8 @@ async function prepare(mixed = false) {
   );
   const uid = '04112233445566';
   const group = mixed ? await f.mixed() : undefined;
-  const approval = group?.approval ?? (await f.confirm());
+  const approval =
+    group?.approval ?? (setup.included === 0 ? await ticketPair(f) : await f.confirm());
   const post = (path: string, body: object) => kit.post(entry.headers, path, body);
   const review = (tag: object) => post('/parties/review', { method: 'nfc', tag });
   const admit = (tag: object) =>
@@ -155,3 +166,56 @@ it('declines an out-of-date TrueTag confirmation without admitting any party mem
   expect(await f.used()).toEqual({ used: 0 });
   expect(await f.totals()).toMatchObject([{ committed: 0 }, { committed: 0 }]);
 });
+it('checks two reserved guest tickets in the same TrueTag grant without using an allowance', async () => {
+  const f = await prepare(false, { included: 0 });
+  const { tag, counter } = await f.secure();
+  const review = await f.review(tag);
+  expect(review.status, await review.clone().text()).toBe(200);
+  expect(await review.json()).toMatchObject({ admitted: 3, included: 0 });
+  const admitted = await f.admit(tag);
+  expect(admitted.status, await admitted.clone().text()).toBe(200);
+  expect(await admitted.json()).toMatchObject({ admitted: 3, replay: false });
+  expect(await counter()).toBe(21);
+  expect(await f.used()).toEqual({ used: 0 });
+});
+
+it.each([false, true])(
+  'a user tag can confirm the party check but never waive a second stop (flag %s)',
+  async (flag) => {
+    const f = await prepare(false, {
+      scan: {
+        actions: [
+          { id: 'enter', kind: 'check_in', label: 'Let in' },
+          { id: 'guest_in', kind: 'take', label: 'Guest credit', input: 'balance' },
+        ],
+        ...(flag ? { flags: [{ input: 'memberName', label: 'Office review', stop: true }] } : {}),
+      },
+    });
+    const tag = { uid: f.uid, source: 'native', tech: 'a' };
+    const bound = await f.post('/tags/bind', {
+      idempotencyKey: key(),
+      card: { code: await f.kit.codeOf(f.selection.passId), method: 'camera' },
+      tag,
+      binding: 'user',
+    });
+    expect(bound.status, await bound.clone().text()).toBe(200);
+    const shown = await f.post('/resolve', {
+      input: { method: 'nfc', tag },
+      idempotencyKey: key(),
+      clientTs: f.ctx.clock.now(),
+    });
+    const pending = ScanOutcomeSchema.parse(await shown.json());
+    expect(pending).toMatchObject({
+      kind: 'heads_up',
+      reason: 'check_required',
+      tag: { scope: 'user' },
+    });
+    expect(pending.partyReady).toBe(flag ? undefined : true);
+    const review = await f.review(tag);
+    expect(review.status, await review.clone().text()).toBe(flag ? 409 : 200);
+    expect(await f.used()).toMatchObject({ used: 0 });
+    const result = await f.admit(tag);
+    expect(result.status, await result.clone().text()).toBe(flag ? 409 : 200);
+    expect(await f.used()).toMatchObject({ used: flag ? 0 : 2 });
+  },
+);

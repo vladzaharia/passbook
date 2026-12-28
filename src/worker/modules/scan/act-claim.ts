@@ -17,6 +17,8 @@ import type { Candidate } from './repo-lookup.ts';
 import { type Claim, pristineClaimFence, type ScanVia } from './repo-scans.ts';
 
 type ActBody = z.infer<typeof ScanActRequestSchema>;
+type PartyWrite = (g: Grant, scanId: string, won: GrantCond[]) => void;
+
 /** `approval` is the PIN form; `redeem` is the id of an approved help request (`approvalOf` splits the two). */
 export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
@@ -34,7 +36,12 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   kioskDesk?: import('../kiosk/profile-desk-types.ts').KioskDeskOpen & { caseId: string };
   /** Admission request checked against the actual presentation, with its own single-use approval. */
   partyApproval?: string | undefined;
-  afterWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  /** The approved member's check-in. The request hash still binds the wire action and approval. */
+  partyAction?: { passId: string; scopeId: string; actionId: string } | undefined;
+  /** Each guest's current policy must still hold in the sponsor's admission grant. */
+  partyGuests?: ((now: number) => import('../../platform/authority-checks.ts').Check[]) | undefined;
+  /** Bind guest expiry checks and ledger timestamps to the same instant as the gate decision. */
+  partyGrant?: ((at: number) => { gateConds: GrantCond[]; afterWin: PartyWrite }) | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   /** Server-side only: read conditions the gate write also waits for (a grant a rival can spend first). */

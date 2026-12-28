@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import type { ScanManifest } from '../../../passkit/types.ts';
 import { createApp } from '../../app.ts';
 import { admissionTotals } from './repo-admission-units.ts';
 import { key, ORIGIN, setupScanKit } from './test-kit.ts';
@@ -8,12 +9,13 @@ export async function occurrence(
   arrivals: number,
   staffed = false,
   reentry = true,
+  scan: ScanManifest = {
+    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
+  },
 ) {
   const kit = await setupScanKit();
   const db = kit.env.DB;
-  const templateId = await kit.scanTemplate('Unit ticket', {
-    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
-  });
+  const templateId = await kit.scanTemplate('Unit ticket', scan);
   const app = createApp({ stores: kit.fake.stores, clock: kit.clock });
   const create = (mode: 'test' | 'live') =>
     app.request(

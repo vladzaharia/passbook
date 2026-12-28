@@ -3,11 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
-import { fixtureCard, fixtureInput, fixtureState } from '../machine/fixtures.test-support.ts';
+import {
+  fixtureCard,
+  fixtureCounts,
+  fixtureInput,
+  fixtureState,
+} from '../machine/fixtures.test-support.ts';
+import { canReviewParty, partyInput } from '../machine/party-input.ts';
 import { answerOf, at, requestKey, step } from '../machine/reduce.test-support.ts';
 import { setup as visitSetup } from '../profile/visit-test-fixtures.ts';
-import { PartyDock } from './party-dock.tsx';
-import { canReviewParty, partyInput } from './party-input.ts';
+import { PartyDock, usePartyDock } from './party-dock.tsx';
 
 const tag = { uid: '04112233445566', tech: 'a' as const, source: 'native' as const };
 const read = { method: 'nfc' as const, tag };
@@ -75,10 +80,12 @@ it('keeps the same tag only in memory through review and explicit staff confirma
     admitted: 3,
     included: 2,
   };
+  const counts = fixtureCounts();
+  const update = vi.fn();
   const request = vi
     .fn()
     .mockResolvedValueOnce(review)
-    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: false });
+    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: false, counts });
   const loop = resolveMember(true);
   expect(canReviewParty(loop)).toBe(true);
   const input = loop.input;
@@ -88,6 +95,7 @@ it('keeps the same tag only in memory through review and explicit staff confirma
     <PartyDock
       api={{ request } as unknown as ScanApi}
       input={input}
+      onCounts={update}
       runtime={visitSetup()}
       done={() => undefined}
     />,
@@ -106,9 +114,57 @@ it('keeps the same tag only in memory through review and explicit staff confirma
   });
   expect(request.mock.calls[1]?.[4].sensitive).toBe(true);
   expect(await screen.findByText('Admitted 3')).toBeVisible();
+  expect(update).toHaveBeenCalledWith(counts);
   unmount();
   expect(request.mock.calls[1]?.[4].signal.aborted).toBe(true);
 });
+it('keeps the newer count if a prior session refresh comes back after the receipt', () => {
+  const prior = fixtureCounts({ asOf: 1 });
+  const current = fixtureCounts({ asOf: 2 });
+  const state = fixtureState({ counts: prior });
+  const next = step(state, { type: 'counts', counts: current }).state;
+  expect(next.counts).toEqual(current);
+  expect(step(next, { type: 'counts', counts: prior }).state.counts).toEqual(current);
+});
+
+it('keeps review through a layout change and drops it when the desk or read changes', async () => {
+  const api = {
+    request: vi.fn().mockResolvedValue({
+      approvalId: 'approved',
+      idempotencyKey: '01900000-0000-7000-8000-000000000001',
+      admitted: 2,
+      included: 1,
+    }),
+  };
+  const runtime = visitSetup();
+  function Desk({ scope, wide, id }: { scope: string; wide?: boolean; id: string }) {
+    const actions = usePartyDock({
+      scope,
+      input: { ...physical(), id },
+      api: api as unknown as ScanApi,
+      done: () => undefined,
+      runtime,
+    });
+    return wide ? <aside>{actions}</aside> : <div>{actions}</div>;
+  }
+  const user = userEvent.setup();
+  const { rerender } = render(<Desk scope="first" id="one" />);
+  const review = () => screen.getByRole('button', { name: 'Review party' });
+  await user.click(review());
+  await screen.findByRole('button', { name: /Admit 2/ });
+  rerender(<Desk scope="first" id="one" wide />);
+  expect(screen.getByRole('button', { name: /Admit 2/ })).toBeVisible();
+  expect(api.request).toHaveBeenCalledOnce();
+  rerender(<Desk scope="second" id="one" wide />);
+  expect(api.request.mock.calls[0]?.[4].signal.aborted).toBe(true);
+  await user.click(review());
+  await screen.findByRole('button', { name: /Admit 2/ });
+  rerender(<Desk scope="second" id="two" wide />);
+  expect(review()).toBeVisible();
+  expect(api.request.mock.calls[1]?.[4].signal.aborted).toBe(true);
+  expect(api.request).toHaveBeenCalledTimes(2);
+});
+
 it('never recasts a typed ID, partial NFC read, local stop or code as a physical tag', () => {
   const input = physical();
   expect(partyInput({ ...input, passId: 'picked' })).toBeNull();
@@ -132,13 +188,15 @@ it('retries the same approved admission after a lost response without reopening 
     .mockRejectedValueOnce(
       new ScanApiError({ code: 'network', status: 0, detail: 'No connection.' }),
     )
-    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 2, replay: true });
+    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 2, replay: true, counts: null });
+  const update = vi.fn();
   const user = userEvent.setup();
   render(
     <PartyDock
       api={{ request } as unknown as ScanApi}
       runtime={visitSetup()}
       input={physical()}
+      onCounts={update}
       done={() => undefined}
     />,
   );
@@ -146,10 +204,107 @@ it('retries the same approved admission after a lost response without reopening 
   await user.click(await screen.findByRole('button', { name: /Admit 2/ }));
   await user.click(await screen.findByRole('button', { name: 'Retry admission' }));
   expect(await screen.findByText('Already admitted')).toBeVisible();
+  expect(update).not.toHaveBeenCalled();
   expect(request.mock.calls[2]?.[3]).toEqual(request.mock.calls[1]?.[3]);
   expect(request.mock.calls.map((row) => row[1])).toEqual([
     '/parties/review',
     '/parties',
     '/parties',
   ]);
+});
+
+it.each(['basic', 'secure'] as const)(
+  'opens explicit party review for a %s tag check',
+  async (assurance) => {
+    const request = step(fixtureState({ posture: 'desk' }), { type: 'read', input: physical() });
+    const event = answerOf(requestKey(request.cmds), 'heads_up', 'check_required', {
+      scanId: null,
+      card: fixtureCard({ mode: 'test' }),
+      partyReady: true,
+      tag: { hint: '5566', assurance, scope: 'pass' },
+      flags: ['Tag check'],
+      overridable: false,
+    });
+    const result = step(request.state, event, at(5));
+    expect(result.state.loop.s).toBe('member');
+    if (result.state.loop.s !== 'member') throw new Error('Expected member');
+    expect(result.state.loop.input).toEqual(physical());
+    expect(result.state.loop.partyTagCheck).toBe(assurance);
+    expect(canReviewParty(result.state.loop)).toBe(true);
+    expect(result.cmds.some((cmd) => cmd.c === 'act')).toBe(false);
+    const api = vi.fn();
+    render(
+      <PartyDock
+        api={{ request: api } as unknown as ScanApi}
+        input={result.state.loop.input}
+        tagCheck={result.state.loop.partyTagCheck}
+        runtime={visitSetup()}
+        done={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByRole('button', {
+        name:
+          assurance === 'basic' ? /Review party.*Check Basic tag/ : /Review party.*Check TrueTag/,
+      }),
+    ).toBeVisible();
+    expect(api).not.toHaveBeenCalled();
+  },
+);
+
+it('keeps other holds, ambiguous results and action answers out of party review', () => {
+  const base = {
+    scanId: null,
+    card: fixtureCard({ mode: 'test' }),
+    partyReady: true as const,
+    tag: { hint: '5566', assurance: 'basic' as const, scope: 'pass' as const },
+    flags: ['Tag check'],
+    overridable: false,
+  };
+  const variants = [
+    { partyReady: undefined },
+    { flags: [] },
+    { flags: ['Tag check', 'Other'] },
+    { replay: true },
+    { scanId: 'scan' },
+    { overridable: true },
+    { card: fixtureCard({ mode: 'live' }) },
+    { tag: null },
+  ];
+  for (const variant of variants) {
+    const request = step(fixtureState({ posture: 'desk' }), { type: 'read', input: physical() });
+    const result = step(
+      request.state,
+      answerOf(requestKey(request.cmds), 'heads_up', 'check_required', { ...base, ...variant }),
+      at(5),
+    );
+    expect(result.state.loop.s).not.toBe('member');
+  }
+  for (const reason of ['needs_approval', 'not_found'] as const) {
+    const request = step(fixtureState({ posture: 'desk' }), { type: 'read', input: physical() });
+    expect(
+      step(request.state, answerOf(requestKey(request.cmds), 'heads_up', reason, base), at(5)).state
+        .loop.s,
+    ).not.toBe('member');
+  }
+  for (const input of [
+    { ...physical(), method: 'wedge' as const },
+    { ...physical(), passId: 'picked' },
+    { ...physical(), tag: { ...tag, incomplete: true } },
+  ]) {
+    const request = step(fixtureState({ posture: 'desk' }), { type: 'read', input });
+    expect(
+      step(
+        request.state,
+        answerOf(requestKey(request.cmds), 'heads_up', 'check_required', base),
+        at(5),
+      ).state.loop.s,
+    ).not.toBe('member');
+  }
+  const action = step(fixtureState({ posture: 'door' }), { type: 'read', input: physical() });
+  expect(action.cmds).toContainEqual(expect.objectContaining({ c: 'act' }));
+  expect(
+    step(action.state, answerOf(requestKey(action.cmds), 'heads_up', 'check_required', base), at(5))
+      .state.loop.s,
+  ).not.toBe('member');
 });

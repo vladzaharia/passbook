@@ -67,8 +67,9 @@ export async function openCheckInGrant(
     profileAdmission: req.profileAdmission,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
     ...originOpts(req, [
-      ...(req.afterWin && req.gateConds && req.partyApproval
+      ...(req.partyGrant && req.gateConds && req.partyApproval
         ? [
+            ...(req.partyGuests?.(i.now) ?? []),
             condCheck(
               'lineage',
               ...req.gateConds,

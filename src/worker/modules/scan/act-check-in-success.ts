@@ -67,12 +67,14 @@ interface CheckInSuccessInput {
  * give one `ok` and nine `already_done`, and nothing is half written.
  */
 export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<ScanOutcome> {
-  const { ctx, actor, found, req, history, photo, reservation, action } = input;
+  const { ctx, actor, found, history, photo, reservation, action } = input;
   const { undoWindow, gate, claim, presencePlan, stopAuthority, originalCandidate } = input;
   const { facts, approver, specHold, onFailureCommitted } = input;
   const { scanId, claimAt, effect } = claim;
   const { actor: authorityActor, approvedBy, event } = claim.authority;
   const now = ctx.clock.now();
+  const party = input.req.partyGrant?.(now);
+  const req = party ? { ...input.req, gateConds: party.gateConds } : input.req;
   const access = found.access && gate.actionId === ACCESS_GATE ? found.access : null;
   const overrideOf = req.overrideOf ?? null;
   const occupancy = found.occupancy ?? null;
@@ -178,7 +180,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     finalized,
     gateConds: req.gateConds,
     onWin: originOnWin(req),
-    afterWin: req.afterWin,
+    afterWin: party?.afterWin,
     occupancy: occ,
     access: access
       ? {

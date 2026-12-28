@@ -1,5 +1,7 @@
 import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
+import type { ActRequest } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
+import { partyAction } from './party-action.ts';
 import type { Found } from './resolve.ts';
 
 /** The scanner's default action, else the template's first. */
@@ -32,8 +34,23 @@ function pickAction(
   return scan.actions.find((a) => a.id === id);
 }
 
-export type PickReq = { actionId: string; direction?: 'in' | 'out' | undefined };
+export type PickReq = Pick<ActRequest, 'actionId' | 'direction' | 'partyApproval' | 'partyAction'>;
 
 /** The action this request runs on this Found. */
-export const pickFor = (actor: ScanActor, found: Found, req: PickReq) =>
-  pickAction(actor, found.scan, req.actionId, tapsOut(actor, req, found));
+export function pickFor(actor: ScanActor, found: Found, req: PickReq) {
+  if (req.partyApproval) {
+    const expected = req.partyAction;
+    if (
+      !expected ||
+      req.actionId !== 'check_in' ||
+      req.direction !== 'in' ||
+      found.pass.id !== expected.passId ||
+      !actor.event?.unitAdmission ||
+      actor.event.id !== expected.scopeId
+    )
+      return;
+    const action = partyAction(found);
+    return action?.id === expected.actionId ? action : undefined;
+  }
+  return pickAction(actor, found.scan, req.actionId, tapsOut(actor, req, found));
+}

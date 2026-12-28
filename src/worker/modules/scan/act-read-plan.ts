@@ -63,6 +63,7 @@ export function planActionReads(
     },
     async prepare(found) {
       const picked = pickFor(actor, found, req);
+      if (req.partyApproval && !picked) throw new StaleScanAuthority();
       const action = picked === 'choose' ? undefined : picked;
       // A hit answers from the claim's reads. Anything that differs (or a read this plan adds) is a miss.
       const speculated =

@@ -39,8 +39,9 @@ export async function authorizeProfileAdmission(
   if (
     party &&
     (!profileViewer(actor) ||
-      !req.afterWin ||
-      !req.gateConds ||
+      !req.partyGrant ||
+      !req.partyAction ||
+      req.gateConds ||
       !req.onWinTables ||
       req.onWin ||
       req.presentation ||
@@ -77,7 +78,7 @@ export async function authorizeProfileAdmission(
     (!kiosk && req.via) ||
     req.unverified ||
     req.onWin ||
-    (!party && req.gateConds) ||
+    (!party && (req.gateConds || req.partyGrant)) ||
     (!party && req.onWinTables)
   )
     throw declined();
@@ -186,6 +187,10 @@ export async function authorizeProfileAdmission(
   if (
     !attempt ||
     attempt.id !== req.continuation ||
+    (party &&
+      (attempt.actionId !== req.partyAction?.actionId ||
+        attempt.passId !== req.partyAction?.passId ||
+        attempt.sourceActionId !== req.actionId)) ||
     attempt.state !== 'ready' ||
     attempt.expiresAt <= ctx.clock.now() ||
     attempt.inputDigest !== inputDigest ||

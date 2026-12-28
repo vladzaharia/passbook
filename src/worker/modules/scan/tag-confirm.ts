@@ -60,7 +60,9 @@ export function tagCheck(
   if (confirm === 'none') return null;
   const flag = TAG_CONFIRM_FLAG[tag.assurance];
   if (confirm === 'staff')
-    return waive.confirmed && actor.role !== null && ROLE_RANK[actor.role] >= ROLE_RANK.desk
+    return (waive.confirmed || waive.tagConfirmed) &&
+      actor.role !== null &&
+      ROLE_RANK[actor.role] >= ROLE_RANK.desk
       ? null
       : { kind: 'staff', flag };
   return waive.approved || actor.role === 'manager' ? null : { kind: 'manager', flag };

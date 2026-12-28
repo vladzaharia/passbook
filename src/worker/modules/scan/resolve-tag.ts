@@ -222,7 +222,7 @@ export async function actTag(
         found,
         {
           pin,
-          actionId: req.actionId,
+          actionId: req.partyAction?.actionId ?? req.actionId,
           direction: req.direction,
           confirmed: req.confirmed,
           requireProof: actor.mode === 'test' && !req.partyApproval && !req.overrideOf,

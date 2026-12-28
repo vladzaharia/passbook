@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { shownDirection } from '../../machine/direction-view.ts';
-import { canReviewParty } from '../../ui/party-input.ts';
+import { canReviewParty } from '../../machine/party-input.ts';
 import type { RecordContext } from './record.tsx';
 import type { Source } from './record-model.ts';
 

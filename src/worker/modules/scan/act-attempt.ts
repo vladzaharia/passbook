@@ -92,7 +92,8 @@ export async function attempt(
     {
       window: !!capturedOverride && !!WINDOW_REASONS[capturedOverride.reason],
       access: capturedOverride?.reason,
-      confirmed: req.confirmed === true,
+      confirmed: req.confirmed === true && !req.partyApproval,
+      tagConfirmed: req.confirmed === true && !!req.partyApproval,
       approved: !!req.approval || !!req.approveAs,
       direction: req.direction,
       override: !!req.overrideOf,
@@ -184,15 +185,13 @@ export async function attempt(
       ? (preparedPassFence ?? (await stoppedPassFence(ctx, evaluated, pass)))
       : null;
     if (pass && !passFence) throw raced();
-    const named = evaluated.found?.scan.actions.find((a) => a.id === req.actionId);
     const picked = evaluated.found ? pickFor(actor, evaluated.found, req) : null;
     const action =
-      named ??
-      (picked && picked !== 'choose'
+      picked && picked !== 'choose'
         ? picked
-        : evaluated.found
+        : evaluated.found && !req.partyApproval
           ? defaultAction(actor, evaluated.found.scan)
-          : null);
+          : null;
     return {
       outcome: await finishStop(
         {

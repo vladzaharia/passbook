@@ -8,10 +8,14 @@ import { eventMatchSql } from './repo-event-match.ts';
 import { walletSnapshotPredicateSql } from './repo-wallet-snapshot.ts';
 
 /** A party line must meet the same event filter and current Wallet validity as a solo entry. */
-export function partyEligibilitySql(event: 'e' | 'event', pass: 'p' | 'paid' | 'pass') {
+export function partyEligibilitySql(
+  event: 'e' | 'event',
+  pass: 'p' | 'paid' | 'pass',
+  nowSql: '?' | 'point.at_ms' = '?',
+) {
   return `EXISTS(SELECT 1 FROM scan_event_templates et WHERE et.event_id=${event}.id AND et.template_id=${pass}.template_id)
     AND ${eventMatchSql(event, pass)}
-    AND ${walletSnapshotPredicateSql({ passAlias: pass, nowSql: '?' })}`;
+    AND ${walletSnapshotPredicateSql({ passAlias: pass, nowSql })}`;
 }
 
 export interface Target {

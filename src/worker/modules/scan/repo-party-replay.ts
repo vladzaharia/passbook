@@ -48,7 +48,7 @@ export async function currentPartyReceipt(
           AND identity.provider='pocketid' AND identity.created_at<=session.created_at)
         AND NOT EXISTS(SELECT 1 FROM pass_credential_transfers transfer WHERE transfer.pass_id=p.id AND transfer.state='pending')
     ), sponsor_review AS MATERIALIZED (
-      SELECT attempt.id FROM profile_review_attempts attempt
+      SELECT attempt.id, attempt.action_id FROM profile_review_attempts attempt
       JOIN passes p ON p.org_id=attempt.org_id AND p.mode=attempt.mode AND p.id=attempt.pass_id
       JOIN profile_viewer_receipts receipt ON receipt.org_id=p.org_id AND receipt.mode=p.mode AND receipt.pass_id=p.id
         AND receipt.attempt_id=attempt.id AND receipt.outcome='matched' AND receipt.actor_digest=?
@@ -77,7 +77,7 @@ export async function currentPartyReceipt(
         AND checkrow.recipient_id=json_extract(pin.terms_json,'$.recipientId') AND checkrow.action=pin.action
         AND checkrow.revision>=receipt.check_revision
       WHERE attempt.org_id=? AND attempt.mode=? AND attempt.pass_id=? AND attempt.id=? AND attempt.state='used'
-        AND attempt.scanner_id=? AND attempt.session_id=? AND attempt.operation_key=? AND attempt.action_id='check_in'
+        AND attempt.scanner_id=? AND attempt.session_id=? AND attempt.operation_key=? AND attempt.source_action_id='check_in'
         AND attempt.actor_digest=receipt.actor_digest AND attempt.relationship_id=r.id
         AND attempt.relationship_generation=r.relationship_generation
         AND receipt.profile_revision=person.profile_revision AND receipt.recovery_epoch=person.recovery_epoch
@@ -123,11 +123,12 @@ export async function currentPartyReceipt(
     `SELECT 1 AS ok FROM ${guard.rows} admission_parties party
       JOIN scans scan ON scan.id=party.id AND scan.org_id=party.org_id AND scan.mode=party.mode
         AND scan.state='done' AND scan.outcome='ok' AND scan.scanner_id=? AND scan.session_id=? AND scan.staff_id=?
+        AND scan.action_kind='check_in'
       JOIN passes sponsor ON sponsor.id=scan.pass_id AND sponsor.org_id=party.org_id AND sponsor.mode=party.mode
       CROSS JOIN party_members members
       WHERE ${guard.present} AND ${guard.tenantOnce('party', 'admission_parties')} AND party.id=?
         AND party.preselection_id=? AND party.operation_key=? AND members.n=?
-        AND (sponsor.profile_required=0 OR EXISTS(SELECT 1 FROM sponsor_review))`,
+        AND (sponsor.profile_required=0 OR EXISTS(SELECT 1 FROM sponsor_review WHERE action_id=scan.action_id))`,
     [
       actor.scanner?.id ?? null,
       actor.scanningSession?.id ?? null,

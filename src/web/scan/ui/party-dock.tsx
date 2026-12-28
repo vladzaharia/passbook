@@ -9,9 +9,10 @@ import {
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ScanInput } from '../input/types.ts';
+import { partyInput } from '../machine/party-input.ts';
+import type { Counts } from '../machine/types.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { ActionButton } from './action-button.tsx';
-import { partyInput } from './party-input.ts';
 
 type Review = z.infer<typeof PartyReviewSchema>;
 
@@ -23,17 +24,24 @@ function partyDetails(review: Review) {
   return parts.join(' · ');
 }
 
-export function PartyDock({
-  api,
-  input,
-  runtime,
-  done,
-}: {
+interface Props {
   api: ScanApi;
   input: ScanInput;
   runtime: Pick<ScanRuntime, 'visit' | 'claims'>;
   done: () => void;
-}) {
+  onCounts?: (counts: Counts) => void;
+  tagCheck?: 'basic' | 'secure' | undefined;
+}
+
+export function PartyDock(props: Props) {
+  return usePartyDock(props);
+}
+
+/** A resize can move the buttons between the sheet and tray during confirmation. Only a new read
+ * or a change of authority should clear the selection or its pending retry. */
+export function usePartyDock(props: (Props & { scope?: string }) | null) {
+  const key = props ? `${props.scope ?? ''}:${props.input.id}` : null;
+  const [lastKey, setLastKey] = useState(key);
   const [selection, setSelection] = useState<{
     review: Review;
     input: AdmissionParty['input'];
@@ -45,13 +53,24 @@ export function PartyDock({
   const [result, setResult] = useState<string>();
   const active = useRef<AbortController | null>(null);
   useLayoutEffect(() => {
+    if (key === null) return;
     const controller = new AbortController();
     active.current = controller;
     return () => {
       active.current = null;
       controller.abort();
     };
-  }, []);
+  }, [key]);
+  if (key !== lastKey) {
+    setLastKey(key);
+    setSelection(undefined);
+    setBusy(false);
+    setRetry(undefined);
+    setResult(undefined);
+    return null;
+  }
+  if (!props) return null;
+  const { api, input, runtime, done, tagCheck, onCounts } = props;
   function finish(status: string) {
     setSelection(undefined);
     setRetry(undefined);
@@ -98,8 +117,10 @@ export function PartyDock({
           signal: controller.signal,
           sensitive: true,
         });
-        if (stillCurrent())
+        if (stillCurrent()) {
+          if (receipt.counts) onCounts?.(receipt.counts);
           finish(receipt.replay ? 'Already admitted' : `Admitted ${receipt.admitted}`);
+        }
       }
     } catch (error) {
       if (!stillCurrent()) return;
@@ -141,6 +162,13 @@ export function PartyDock({
             <span className="grid justify-items-center">
               <span>Admit {review.admitted}</span>
               <span className="text-xs leading-4">{partyDetails(review)}</span>
+            </span>
+          ) : tagCheck ? (
+            <span className="grid justify-items-center">
+              <span>Review party</span>
+              <span className="text-xs leading-4">
+                Check {tagCheck === 'basic' ? 'Basic tag' : 'TrueTag'}
+              </span>
             </span>
           ) : (
             'Review party'
