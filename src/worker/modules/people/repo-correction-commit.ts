@@ -23,6 +23,10 @@ export async function commitCorrection(
   const guard = reviewGuard(session, now);
   const { writeId } = approved;
   const next = target.revision + 1;
+  const birthLock =
+    target.mask === 1
+      ? 'AND EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=people.id)'
+      : '';
   const statements = [
     stmt(
       db,
@@ -32,7 +36,7 @@ export async function commitCorrection(
       AND EXISTS (SELECT 1 FROM person_corrections c WHERE c.id=? AND c.person_id=people.id
         AND c.revision=people.profile_revision AND c.recovery_epoch=people.recovery_epoch
         AND c.first_review IS ? AND c.proposal_digest=? AND c.field_mask=? AND c.state=? AND c.expires_at>?)
-      AND (?<>1 OR EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=people.id))
+      ${birthLock}
       AND ?>?
       AND ? IN (${guard.sql})`,
       [
@@ -49,7 +53,6 @@ export async function commitCorrection(
         target.mask,
         target.stage,
         now,
-        target.mask,
         approved.until,
         now,
         target.reviewer,

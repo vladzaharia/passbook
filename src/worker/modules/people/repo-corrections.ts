@@ -38,6 +38,9 @@ export async function createCorrection(
   c: { id: string; key: string; expires: number; proposal: string; mask: number },
 ) {
   const guard = profileGuard(session, profile, now, true);
+  const birthLock =
+    c.mask === 1 ? 'AND EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?)' : '';
+  const dispute = c.mask & 1 ? '' : 'AND (previous IS NULL OR (old_mask & 1)=0)';
   await batch(db, [
     stmt(
       db,
@@ -55,8 +58,7 @@ export async function createCorrection(
         FROM person_corrections WHERE person_id=? AND recovery_epoch=?
         ORDER BY revision DESC,created_at DESC,rowid DESC LIMIT 1) AS prior ON 1
       WHERE ${guard.sql}
-      AND (?<>1 OR EXISTS(SELECT 1 FROM person_birth_locks WHERE person_id=?))
-      AND (previous IS NULL OR (old_mask & 1)=0 OR (? & 1)<>0)
+      ${birthLock} ${dispute}
       ON CONFLICT DO NOTHING`,
       [
         c.id,
@@ -71,9 +73,7 @@ export async function createCorrection(
         profile.id,
         profile.recoveryEpoch,
         ...guard.params,
-        c.mask,
-        profile.id,
-        c.mask,
+        ...(birthLock ? [profile.id] : []),
       ],
     ),
   ]);
