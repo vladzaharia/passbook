@@ -219,7 +219,8 @@ class Lane:
         if result.state in ("pending", "verified") or not self._authorized(intent):
             self._recovery = True
             return "pending"
-        if result.state == "approved" and prior != "verified" and not self._recovery:
+        # A lost reply can hide an admission only after the proof was durably verified.
+        if result.state == "approved" and prior != "verified":
             raise StationError("The admission lacks a verified proof.")
         self._advance(intent, prior, "closed", result.reference)
         visible = self._live(intent) and self._clock() - (self._started or 0) < 1_000_000_000

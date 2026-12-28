@@ -3,7 +3,7 @@
 import pytest
 from test_lane import Host
 
-from passbook.station import StationError
+from passbook.station import Decision, StationError
 
 
 @pytest.mark.parametrize("delayed_journal", [False, True])
@@ -72,3 +72,38 @@ def test_revocation_latches_status_only(tmp_path, stage, events, unavailable):
         host.authorize = authorize
         assert host.lane.recover(intent) == "recovered"
         assert host.events == events + ["recover"]
+
+
+@pytest.mark.parametrize("stage", ["armed", "capturing", "submitted"])
+@pytest.mark.parametrize("cancel", [False, True])
+def test_recovery_requires_journaled_verification_before_approval(tmp_path, stage, cancel):
+    host = Host(tmp_path)
+    intent = host.start()
+    if stage == "capturing":
+        def interrupted(slot):
+            raise ConnectionError
+
+        host.connect_lane = interrupted
+        assert host.capture() == "pending"
+    if stage == "submitted":
+        host.lost = "verify"
+        assert host.capture() == "pending"
+    pending = host.journal.current()
+    assert pending[1] == stage
+    prior_commands = list(host.card.commands)
+    host.restart()
+    host.lane.removed()
+    real_cancel = host.cancel
+    host.last = Decision(intent.operation, intent.encounter, "approved", b"receipt")
+    host.cancel = host.recover
+    with pytest.raises(StationError, match="lacks a verified proof"):
+        host.lane.recover(intent, cancel=cancel)
+    assert host.journal.current() == pending
+    assert "admit" not in host.events and "approved" not in host.events
+    with pytest.raises(StationError):
+        host.lane.arm(host.intent("other"))
+    host.cancel = real_cancel
+    assert host.lane.recover(intent, cancel=True) == "recovered"
+    assert host.journal.current() is None
+    assert host.card.commands == prior_commands
+    host.journal.close()
