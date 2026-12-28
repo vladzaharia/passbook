@@ -1,0 +1,20 @@
+{
+  "name": "carrier-programmer-fixture",
+  "main": "worker.ts",
+  "compatibility_date": "2026-08-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "INVENTORY",
+      "database_name": "carrier-fixture-inventory",
+      "database_id": "local-inventory"
+    },
+    {
+      "binding": "CUSTODY",
+      "database_name": "carrier-fixture-custody",
+      "database_id": "local-custody"
+    }
+  ]
+}
