@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ScanReasonSchema } from '../../../shared/contracts/scan.ts';
 import { LOCAL_REASON_COPY } from '../../../shared/copy/scan-local.ts';
 import { accessInfo, occupancyInfo } from './access-fixtures.test-support.ts';
-import { FIXTURE_NOW, fixtureOutcome } from './fixture-data.test-support.ts';
+import { FIXTURE_NOW, fixtureCounts, fixtureOutcome } from './fixture-data.test-support.ts';
 import type { ScanOutcome } from './types.ts';
 import { lineValues, verdictLine } from './verdict-lines.ts';
 
@@ -99,6 +99,20 @@ describe('what the lines say', () => {
     );
     expect(line('ended', { event: EVENT })?.headline).toBe('Summer Gala ended');
   });
+
+  it.each([
+    [0, 0],
+    [2, 2],
+    [null, 3],
+  ] as const)(
+    'uses event occupancy (%s) before total arrivals when the result has no place',
+    (inside, shown) => {
+      const counts = fixtureCounts({ event: { arrived: 3, inside, expected: 8, capacity: 4 } });
+      expect(line('capacity_full', { event: EVENT, occupancy: null, counts })?.sub).toBe(
+        `${shown} of 4 in.`,
+      );
+    },
+  );
 
   it('fills no_balance from the value, with currency', () => {
     const l = line('no_balance', { value: VALUE });

@@ -67,7 +67,9 @@ export function lineValues(o: ScanOutcome, now: number): Values {
     time: o.at ? formatTime(o.at, o.admit?.timeZone) : '',
     ago: o.previous ? agoText(Math.max(0, now - o.previous.at)) : '',
     scanner: o.previous?.scannerName ?? (o.reason === 'still_inside' ? 'Entry recorded' : ''),
-    in: o.occupancy ? (o.occupancy.inNow ?? 0) : (o.counts.event?.arrived ?? 0),
+    in: o.occupancy
+      ? (o.occupancy.inNow ?? 0)
+      : (o.counts.event?.inside ?? o.counts.event?.arrived ?? 0),
     capacity: o.occupancy?.capacity ?? o.counts.event?.capacity ?? 0,
     seconds: Math.ceil((o.retryAfterMs ?? 1000) / 1000),
     wait: `${Math.max(1, Math.ceil((o.cooldownRemainingMs ?? 0) / 60000))} min`,
