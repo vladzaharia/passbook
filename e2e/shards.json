@@ -125,11 +125,13 @@
     "e2e/connections-file.spec.ts": 16.3,
     "e2e/connections-rest-explorer.spec.ts": 9,
     "e2e/profile-account.spec.ts": 10.7,
+    "e2e/profile-card-only.spec.ts": 10.7,
     "e2e/profile-card.spec.ts": 10.7,
     "e2e/profile-consent.spec.ts": 10.7,
     "e2e/profile-correction.spec.ts": 10.7,
     "e2e/profile-desk.spec.ts": 10.7,
     "e2e/profile-followup.spec.ts": 10.7,
+    "e2e/profile-lobby.spec.ts": 10.7,
     "e2e/profile-party.spec.ts": 10.7,
     "e2e/profile-receipt.spec.ts": 10.7,
     "e2e/profile-sharing.spec.ts": 10.7,
@@ -172,7 +174,8 @@
       "e2e/rehearsal-api-key.spec.ts",
       "e2e/99-kiosk-screen.spec.ts",
       "e2e/profile-desk.spec.ts",
-      "e2e/profile-consent.spec.ts"
+      "e2e/profile-consent.spec.ts",
+      "e2e/profile-lobby.spec.ts"
     ],
     [
       "e2e/06-user-magic-link.spec.ts",
@@ -208,7 +211,8 @@
       "e2e/bl20-livecode.spec.ts",
       "e2e/99-kiosk-badge.spec.ts",
       "e2e/profile-correction.spec.ts",
-      "e2e/profile-receipt.spec.ts"
+      "e2e/profile-receipt.spec.ts",
+      "e2e/profile-card-only.spec.ts"
     ],
     [
       "e2e/02-create-pass.spec.ts",
