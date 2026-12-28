@@ -33,6 +33,8 @@ function ordered(found: Extract<TagFound, { stop: null }>, list: Candidate[]): C
   });
 }
 
+type Verdict = { kind: 'ok' | 'heads_up' | 'refused'; reason: string | null };
+
 interface Selection {
   passes?: ScanTag['passes'];
   consuming?: boolean;
@@ -126,7 +128,6 @@ export async function chooseTagPass(
   const tried = inside ? ordering.filter((c) => found.inside.has(c.pass.id)) : ordering;
   if (inside && options.ticket) return null;
   if (inside && tried.length > 1) return 'ambiguous';
-  if (inside && pin !== null && pin !== tried[0]?.pass.id) return null;
   const reusable: Candidate[] = [];
   const ordinary: Candidate[] = [];
   const consuming: Candidate[] = [];
@@ -144,27 +145,47 @@ export async function chooseTagPass(
     direction: options.direction,
     choosing,
   };
-  if (all.length === 1 || inside) {
-    // One possible pass. Evaluate it once, including any new use during a tracked visit.
+  function details(pick: Candidate, verdicts?: Map<string, Verdict>): ScanTag['passes'] {
+    if (!desk || inside || all.length > 8) return;
+    return [
+      ...tried.map((c) => {
+        const verdict = verdicts?.get(c.pass.id);
+        const state =
+          c === pick
+            ? 'used'
+            : !verdict
+              ? 'unchecked'
+              : verdict.kind === 'ok'
+                ? 'lets_in'
+                : 'refused';
+        return {
+          passId: c.pass.id,
+          templateName: resolveCandidateReadTemplates(c)?.active.manifest.name ?? null,
+          state,
+          reason: state === 'refused' ? (verdict?.reason ?? null) : null,
+        } as const;
+      }),
+      ...all
+        .filter((c) => !tried.includes(c))
+        .map(
+          (c) =>
+            ({
+              passId: null,
+              templateName: null,
+              state: 'not_here',
+              reason: taken.includes(c) ? 'wrong_event' : 'not_accepted',
+            }) as const,
+        ),
+    ];
+  }
+  if (tried.length === 1) {
+    // The authoritative pass evaluation also checks any new use during a tracked visit.
     const sole = tried[0];
-    if (!sole || options.ticket) return null;
-    const selection: Selection = { soleAction: requested };
-    if (desk && !inside)
-      selection.passes = [
-        {
-          passId: sole.pass.id,
-          templateName: resolveCandidateReadTemplates(sole)?.active.manifest.name ?? null,
-          state: 'used',
-          reason: null,
-        },
-      ];
-    return choice(sole, selection);
+    if (!sole || options.ticket || (pin !== null && pin !== sole.pass.id)) return null;
+    return choice(sole, { soleAction: requested, passes: details(sole) });
   }
   const deferred: Candidate[] = [];
-  const verdicts = new Map<
-    string,
-    { kind: 'ok' | 'heads_up' | 'refused'; reason: string | null }
-  >();
+  const verdicts = new Map<string, Verdict>();
   for (const c of tried) {
     const input = { passId: c.pass.id, method: 'nfc' as const };
     const refs = {
@@ -225,36 +246,5 @@ export async function chooseTagPass(
   }
   if (spends && best.length > 1 && (!pinned || !options.confirmed || options.requireProof))
     return canChoose ? { tickets } : 'ambiguous';
-  if (all.length > 8) return choice(pick, { consuming: spends });
-  const passes: NonNullable<ScanTag['passes']> = [
-    ...tried.map((c) => {
-      const verdict = verdicts.get(c.pass.id);
-      const state =
-        c === pick
-          ? 'used'
-          : !verdict
-            ? 'unchecked'
-            : verdict.kind === 'ok'
-              ? 'lets_in'
-              : 'refused';
-      return {
-        passId: c.pass.id,
-        templateName: resolveCandidateReadTemplates(c)?.active.manifest.name ?? null,
-        state,
-        reason: state === 'refused' ? (verdict?.reason ?? null) : null,
-      } as const;
-    }),
-    ...all
-      .filter((c) => !tried.includes(c))
-      .map(
-        (c) =>
-          ({
-            passId: null,
-            templateName: null,
-            state: 'not_here',
-            reason: taken.includes(c) ? 'wrong_event' : 'not_accepted',
-          }) as const,
-      ),
-  ];
-  return choice(pick, { passes, consuming: spends });
+  return choice(pick, { passes: details(pick, verdicts), consuming: spends });
 }

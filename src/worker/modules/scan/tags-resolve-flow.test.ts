@@ -81,9 +81,10 @@ describe('tag round trips (design §4.3)', () => {
       templateIds: [access],
       settings: { roleWithoutSignIn: 'desk', tags: { confirmBasic: 'none' } },
     });
-    async function measure(scope: 'pass' | 'user') {
+    async function measure(scope: 'pass' | 'user', elsewhere = false) {
       const userId = await holder();
       const pass = await ownedPass(access, userId, { plan: 'gold' });
+      if (elsewhere) await ownedPass(tpl, userId);
       const uid = nextUid();
       await bindTag(uid, pass, scope === 'user' ? { userId } : {});
       const resolve = await trips(async () => {
@@ -91,8 +92,13 @@ describe('tag round trips (design §4.3)', () => {
         expect(answer).toMatchObject({ kind: 'ready', tag: { scope } });
         if (scope === 'user')
           expect(answer.tag).toMatchObject({
-            count: 1,
-            passes: [{ passId: pass.id, state: 'used' }],
+            count: elsewhere ? 2 : 1,
+            passes: [
+              { passId: pass.id, state: 'used' },
+              ...(elsewhere
+                ? [{ passId: null, templateName: null, state: 'not_here', reason: 'not_accepted' }]
+                : []),
+            ],
           });
       });
       const admission = await trips(async () => {
@@ -104,6 +110,7 @@ describe('tag round trips (design §4.3)', () => {
     const bound = await measure('pass');
     const only = await measure('user');
     expect(only).toEqual(bound);
+    expect(await measure('user', true)).toEqual(bound);
     expect(only.resolve).toBeLessThanOrEqual(TAG_TRIPS);
     expect(only.admission).toBeLessThanOrEqual(TAG_TRIPS);
   });
