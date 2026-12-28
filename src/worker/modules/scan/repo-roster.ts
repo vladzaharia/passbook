@@ -65,7 +65,8 @@ export const rosterPage = (
               WHERE tv.template_id = p.template_id AND tv.version = p.template_version) AS template_codes,
             (SELECT json_extract(ci.rules, '$.acceptedCodes') FROM pass_check_in ci WHERE ci.pass_id = p.id) AS pass_codes
      FROM passes p
-     WHERE p.org_id = ? AND p.mode = ? AND p.id > ?
+     WHERE p.org_id = ? AND p.mode = ? AND p.id > ? AND p.profile_required = 0
+       AND NOT EXISTS (SELECT 1 FROM admission_allocations unit WHERE unit.pass_id=p.id AND unit.state='active')
        AND p.template_id IN (SELECT value FROM json_each(?))
        ${
          scope.since === null || scope.all
@@ -138,13 +139,17 @@ export const rotatedCodesSince = (
 /** The offline record of a key, if any: whether it exists, and the scan its first run produced (a replay after the session closed returns that answer). A record with no scan means the first run stopped before it. */
 export const offlineReadOf = async (db: D1Database, actorKey: string, key: string) => {
   const row = (
-    await all<{ scan_id: string | null }>(
+    await all<{ scan_id: string | null; reason: string | null }>(
       db,
-      'SELECT scan_id FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
+      'SELECT scan_id, reason FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
       [actorKey, key],
     )
   )[0];
-  return { recorded: row !== undefined, scanId: row?.scan_id ?? null };
+  return {
+    recorded: row !== undefined,
+    scanId: row?.scan_id ?? null,
+    tagImport: row?.reason?.startsWith('tag_import_') === true,
+  };
 };
 
 export interface OfflineRead {
