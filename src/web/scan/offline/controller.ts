@@ -1,7 +1,4 @@
-/**
- * Offline check-in for one scanning session: decides reads while the connection is down, keeps the
- * list fresh and the queue draining while it is up. The machine only sees verdicts and counts.
- */
+/** Offline check-in for one scanning session. */
 
 import { normalisePrintCode } from '../../../shared/print-code.ts';
 import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
@@ -85,7 +82,10 @@ export function createOfflineController(d: OfflineDeps) {
   let conflicts = 0;
 
   async function publish(syncing = false) {
+    // Disposal closes the database while an earlier transaction may still be completing.
+    if (stopped) return;
     const stamp = await d.roster.meta();
+    if (stopped) return;
     const live =
       !d.exclusive &&
       d.mode === 'list' &&
@@ -93,7 +93,9 @@ export function createOfflineController(d: OfflineDeps) {
       stamp.scopeKey === d.scope() &&
       stamp.validUntil > d.clock.now();
     d.emit.status({ listAt: live ? stamp.asOf : null, syncing });
-    d.emit.queue({ ...pendingOf(await d.queue.all()), conflicts });
+    if (stopped) return;
+    const rows = await d.queue.all();
+    if (!stopped) d.emit.queue({ ...pendingOf(rows), conflicts });
   }
 
   /** One pass: top up the list, then send what is queued. A failure backs the next pass off. */
@@ -170,6 +172,7 @@ export function createOfflineController(d: OfflineDeps) {
     units: d.units,
     /** Loads what a reload left, then starts the loop. */
     async start() {
+      if (stopped) return;
       conflicts = (await d.meta.get(CONFLICTS)) ?? 0;
       await publish();
       void cycle();
