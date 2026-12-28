@@ -3,6 +3,7 @@ package im.plrs.passbook.reader.protocol;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -67,6 +68,12 @@ public final class ReaderModel {
         }
         String result = text.toString().trim();
         return result.isEmpty() ? null : result;
+    }
+
+    /** Type 2 uses the normal CCID page reads. This grants no pass-through or extra file access. */
+    public static List<String> recordReads(String model, String state, boolean requested) {
+        return requested && "acr1555u".equals(model) && ("ready".equals(state) || "card".equals(state))
+            ? List.of("tagReadRecord") : List.of();
     }
 
     /** True only for an ACR1555U at or above the documented floor. The ACR1552U floor is unrecorded (G9), so it is false. */

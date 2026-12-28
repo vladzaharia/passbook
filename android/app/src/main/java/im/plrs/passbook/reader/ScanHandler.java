@@ -54,12 +54,18 @@ final class ScanHandler implements BridgeHandler {
         if (ctx.foreground) resumeReader();
     }
 
+    @Override public void onPageStarted() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
+    }
+
     @Override public void onReset() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
         ctx.keepAwake.accept(false);
         gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry); endOneShot(); vasOn = true; tagOn = false; nfc.controller.stop();
     }
 
     @Override public void onPause() {
+        if (ctx.sharedCapture.getAsBoolean()) armed = false;
         ctx.keepAwake.accept(false);
         endOneShot(); nfc.controller.stop(); gate.reset(); verdicts.clear(); ctx.handler.removeCallbacks(expiry);
     }
@@ -67,6 +73,7 @@ final class ScanHandler implements BridgeHandler {
     @Override public void onResume() { resumeReader(); }
 
     @Override public void handle(JSONObject json, BridgeEmitter reply) {
+        if (ctx.sharedCapture.getAsBoolean() && !Set.of("start", "stop").contains(json.optString("op"))) return;
         switch (json.optString("op")) {
             case "start": case "stop": startStop(json); break;
             case "tagRead": tagRead(json); break;
@@ -129,6 +136,9 @@ final class ScanHandler implements BridgeHandler {
             if (start) { armed = true; vasOn = vas; tagOn = tags; }
             else { vasOn &= !vas; tagOn &= !tags; armed = vasOn || tagOn; }
         }
+        // A terminal reply can precede physical removal. Remember the last request but leave
+        // the antenna alone until the managed host releases the field.
+        if (ctx.sharedCapture.getAsBoolean()) return;
         resumeReader(); ctx.report.run();
     }
 
@@ -165,7 +175,7 @@ final class ScanHandler implements BridgeHandler {
 
     void resumeReader() {
         boolean vas = armed && vasOn, tags = (armed && tagOn) || oneShot != null;
-        if (!ctx.foreground || !ctx.isReady() || ctx.configuring || !(vas || tags)) nfc.controller.stop();
+        if (!ctx.foreground || !ctx.isReady() || ctx.configuring || ctx.sharedCapture.getAsBoolean() || !(vas || tags)) nfc.controller.stop();
         else nfc.controller.start(ctx.config.passTypeIds(), vas, tags);
         nfc.noteAvailability();
         ctx.keepAwake.accept(InsetsPlan.keepAwake(armed, ctx.foreground, ctx.isReady(), ctx.configuring));
@@ -186,6 +196,7 @@ final class ScanHandler implements BridgeHandler {
 
     /** Starts one read: the gate admits it, the page gets the event. False when it was dropped. */
     boolean deliver(JSONObject event, String fingerprint) {
+        if (ctx.sharedCapture.getAsBoolean()) return false;
         if (!ctx.foreground || !ctx.isReady()) { ctx.notice("Connect the verifier before scanning."); return false; }
         boolean acks = ctx.feature("scanAck") && !ctx.config.isLocal();
         ScanGate.Begin begin = gate.begin(event.optString("source"), fingerprint, SystemClock.elapsedRealtime(), acks);

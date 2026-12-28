@@ -5,6 +5,7 @@ import android.os.SystemClock;
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
 import im.plrs.passbook.reader.protocol.ReaderArms;
 import im.plrs.passbook.reader.protocol.ReaderCard;
+import im.plrs.passbook.reader.protocol.ReaderModel;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,7 +59,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        if (ctx.version() != 2 || !ctx.feature(FEATURE) || usb() == null) return;
+        if (ctx.sharedCapture.getAsBoolean() || ctx.version() != 2 || !ctx.feature(FEATURE) || usb() == null) return;
         if (!ctx.page.open()) {
             if (message.optString("op").equals("readerApdu") && valid(message.optString("id"))) apdu(message.optString("id"), valid(message.optString("session")) ? message.optString("session") : message.optString("id"), List.of(), true, null);
             return;
@@ -201,7 +202,10 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     private JSONObject state(UsbReaders.Reader reader) {
         JSONObject json = new JSONObject();
         ReaderContext.put(json, "id", reader.id); ReaderContext.put(json, "model", reader.model);
-        ReaderContext.put(json, "transport", "usb"); ReaderContext.put(json, "state", reader.shownState());
+        String state = reader.shownState();
+        ReaderContext.put(json, "transport", "usb"); ReaderContext.put(json, "state", state);
+        List<String> reads = ReaderModel.recordReads(reader.model, state, ctx.feature("tagReadRecord"));
+        if (!reads.isEmpty()) ReaderContext.put(json, "recordReads", new JSONArray(reads));
         ReaderContext.put(json, "active", reader.id.equals(arms.active()));
         ReaderContext.put(json, "mode", "app"); ReaderContext.put(json, "pinned", false); ReaderContext.put(json, "pinnedBy", "device");
         ReaderContext.put(json, "passThrough", reader.passThrough);
@@ -242,7 +246,11 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
 
     // Lifecycle: reader access belongs to the resumed activity and the current page.
 
-    @Override public void onResume() { if (usb() != null) usb().resume(); }
+    boolean busy() { return !sessions.isEmpty() || (usb != null && !usb.list().isEmpty()); }
+
+    @Override public void onResume() {
+        if (!ctx.sharedCapture.getAsBoolean() && usb() != null) usb().resume();
+    }
     @Override public void onPause() { end(); if (usb != null) usb.pause(); }
     @Override public void onHello() { end(); readers(); }
     @Override public void onReset() { end(); }

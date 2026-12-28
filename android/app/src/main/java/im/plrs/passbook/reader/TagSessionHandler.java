@@ -55,7 +55,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE, HOLD_FEATURE, LIFT_FEATURE) : List.of(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;
+        if (ctx.sharedCapture.getAsBoolean() || ctx.version() != 2 || !ctx.feature(FEATURE)) return;
         switch (message.optString("op")) {
             case "tagSession" -> start(message);
             case "apdu" -> relay(message);
@@ -128,7 +128,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     @Override public void tag(String opId, String sessionId, NdefReader.Tag tag) { handler.post(() -> sendTag(opId, sessionId, tag)); }
 
     private void sendTag(String id, String sessionId, NdefReader.Tag tag) {
-        JSONObject read = NfcHandler.tagJson(tag);
+        JSONObject read = NfcHandler.tagJson(tag, ctx.version() == 2 && ctx.feature("tagReadRecord"));
         ReaderContext.put(read, "source", "native");
         JSONObject event = ctx.message("tagSession");
         ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", sessionId); ReaderContext.put(event, "tag", read);

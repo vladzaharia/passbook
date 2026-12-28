@@ -11,6 +11,8 @@ import static org.mockito.Mockito.when;
 
 import android.app.Activity;
 import android.os.Handler;
+import im.plrs.passbook.reader.protocol.NdefReader;
+import im.plrs.passbook.reader.protocol.Type2Capture;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -18,6 +20,46 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 public final class TagSessionHandlerTest {
+    @Test public void sessionReadIncludesOnlyNegotiatedCompleteRecordBytes() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        boolean[] negotiated = {false};
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return name.equals("tagReadRecord") && negotiated[0]; }
+            @Override public boolean isReady() { return true; }
+        };
+        TagSessionHandler tags = new TagSessionHandler(ctx, mock(NfcController.class));
+        String link = "https://passbook.mobile/t/abcdefghijklmnopqrstuv";
+        // Payload of "record 1" in test/vectors/tag-record-read.json.
+        String bytes = "EQoACAUgGAALCBgoOEhYaHgBABcACQAKygQttbZh-CaUUeMqtNDEGsWzDuwq7iD6FmQUtEAXZY8IWfpmpC3uiuvUoWwZyA0hXk5n9dDVEHvmJnIf6m5lMg";
+        var uri = new NdefReader.Ndef("U", link, new Type2Capture("present", bytes));
+        var tag = new NdefReader.Tag("04a2240bff6e80", false, "a", uri, "type2", null, null, null, null);
+        tags.tag("r1", "s1", tag);
+        var legacy = sent.get(0).getJSONObject("tag");
+        assertTrue(legacy.getBoolean("incomplete"));
+        assertFalse(legacy.has("record"));
+
+        negotiated[0] = true;
+        tags.tag("r2", "s2", tag);
+        var read = sent.get(1).getJSONObject("tag");
+        assertFalse(read.has("incomplete"));
+        assertEquals(bytes, read.getJSONObject("record").getString("bytes"));
+        assertEquals("type2", read.getJSONObject("record").getString("location"));
+        assertEquals("native", read.getString("source"));
+
+        var malformed = new NdefReader.Ndef("U", link, new Type2Capture("malformed", null));
+        tags.tag("r3", "s3", new NdefReader.Tag("04a2240bff6e80", false, "a", malformed, "type2", null, null, null, null));
+        var failed = sent.get(2).getJSONObject("tag");
+        assertTrue(failed.getBoolean("incomplete"));
+        assertEquals("malformed", failed.getJSONObject("record").getString("state"));
+        assertFalse(failed.getJSONObject("record").has("bytes"));
+        tags.onDestroy();
+    }
+
     @Test public void apduAfterDestroyGetsOneRefusedReply() throws Exception {
         Handler handler = mock(Handler.class);
         when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });

@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat;
 import im.plrs.passbook.reader.protocol.NdefReader;
 import im.plrs.passbook.reader.protocol.VasReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.json.JSONObject;
 
 /** The bridge-facing side of {@link NfcController}: turns reads into scan events and adapter errors into status text. */
@@ -29,6 +30,10 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
 
     NfcHandler(ReaderContext ctx) { this.ctx = ctx; controller = new NfcController(ctx.activity, this); }
 
+    @Override public List<String> features() {
+        return controller.available() ? List.of("tagReadRecord") : List.of();
+    }
+
     void bind(ScanHandler scan) { this.scan = scan; }
     void noteAvailability() { lastAvailable = controller.available(); }
 
@@ -41,6 +46,10 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
 
     /** The contract's {@code TagRead} without {@code source}: the caller adds it where the shape needs it. */
     static JSONObject tagJson(NdefReader.Tag tag) {
+        return tagJson(tag, false);
+    }
+
+    static JSONObject tagJson(NdefReader.Tag tag, boolean recordEnabled) {
         JSONObject read = new JSONObject();
         ReaderContext.put(read, "uid", tag.uid()); ReaderContext.put(read, "uidRandom", tag.uidRandom());
         ReaderContext.put(read, "tech", tag.tech());
@@ -53,15 +62,33 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
             JSONObject ndef = new JSONObject();
             ReaderContext.put(ndef, "type", tag.ndef().type()); ReaderContext.put(ndef, "value", tag.ndef().value());
             ReaderContext.put(read, "ndef", ndef);
+            var capture = tag.ndef().capture();
+            if (capture != null) {
+                boolean present = capture.state().equals("present");
+                boolean validId = tag.uid() != null && !tag.uidRandom() && tag.uid().length() != 16;
+                boolean complete = validId && "a".equals(tag.tech()) && "type2".equals(tag.type());
+                String state = complete ? capture.state() : "malformed";
+                if (recordEnabled) {
+                    JSONObject record = new JSONObject();
+                    ReaderContext.put(record, "location", "type2");
+                    ReaderContext.put(record, "state", state);
+                    if (complete && present) ReaderContext.put(record, "bytes", capture.bytes());
+                    ReaderContext.put(read, "record", record);
+                }
+                if (!state.equals("absent") && (!present || !complete || !recordEnabled))
+                    ReaderContext.put(read, "incomplete", true);
+            }
         }
         return read;
     }
 
     @Override public void tag(NdefReader.Tag tag) {
         if (ctx.version() != 2) return;
-        JSONObject read = tagJson(tag);
+        JSONObject read = tagJson(tag, ctx.feature("tagReadRecord"));
         String data = tag.uid() == null ? "" : tag.uid();
         if (tag.ndef() != null) data += ":" + tag.ndef().type() + ":" + tag.ndef().value();
+        if (tag.ndef() != null && tag.ndef().capture() != null)
+            data += ":" + tag.ndef().capture().state() + ":" + tag.ndef().capture().bytes();
         JSONObject event = ctx.message("scan");
         ReaderContext.put(event, "source", "nfc-tag"); ReaderContext.put(event, "tag", read);
         // The gate drops the same tag read again within two seconds.

@@ -3,10 +3,51 @@ package im.plrs.passbook.reader.protocol;
 import static org.junit.Assert.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Base64;
+import org.json.JSONArray;
 import org.junit.Test;
 
 public class NdefReaderTest {
+    @Test public void compactRecordsUseTheSameType2FramesAsTheWebReader() throws Exception {
+        Path root = Paths.get("").toAbsolutePath();
+        while (root != null && !Files.exists(root.resolve("test/vectors/tag-record-read.json"))) root = root.getParent();
+        assertNotNull(root);
+        JSONArray vectors = new JSONArray(new String(Files.readAllBytes(root.resolve("test/vectors/tag-record-read.json")), StandardCharsets.UTF_8));
+        int tested = 0;
+        for (int i = 0; i < vectors.length(); i++) {
+            var vector = vectors.getJSONObject(i);
+            if (!vector.getString("location").equals("type2")) continue;
+            byte[] message = CcidTest.hex(vector.getString("hex"));
+            String name = vector.getString("name");
+            var capture = Type2Capture.read(message);
+            assertEquals(name, vector.getString("state"), capture.state());
+            if (vector.has("payload"))
+                assertArrayEquals(name, CcidTest.hex(vector.getString("payload")), Base64.getUrlDecoder().decode(capture.bytes()));
+            else assertNull(name, capture.bytes());
+            if (name.equals("chunked URI")) {
+                assertThrows(IOException.class, () -> NdefReader.readType2(type2(message)));
+            } else {
+                var read = NdefReader.readType2(type2(message));
+                assertEquals(name, "https://passbook.mobile/t/abcdefghijklmnopqrstuv", read.value());
+                assertEquals(name, capture, read.capture());
+            }
+            if (name.equals("record 1")) {
+                var channel = type2(message);
+                assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
+                    if (command[1] >= 16) throw new IOException("lost after URI");
+                    return channel.exchange(command);
+                }));
+                assertEquals(capture, NdefReader.readType2(channel).capture());
+            }
+            tested++;
+        }
+        assertTrue(tested >= 12);
+    }
+
     private static final byte[] OK = {(byte) 0x90, 0};
 
     private static byte[] ascii(String value) { return value.getBytes(StandardCharsets.US_ASCII); }
@@ -73,7 +114,7 @@ public class NdefReaderTest {
         System.arraycopy(new byte[] {(byte) 0xe1, 0x10, (byte) 0xff, 0}, 0, memory, 12, 4);
         System.arraycopy(new byte[] {3, (byte) 0xff, 0x03, (byte) 0xf0}, 0, memory, 16, 4);
         int[] reads = {0};
-        assertNull(NdefReader.readType2(command -> {
+        assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
             reads[0]++;
             int offset = (command[1] & 255) * 4;
             return Arrays.copyOfRange(memory, offset, offset + 16);
@@ -87,8 +128,43 @@ public class NdefReaderTest {
         assertEquals(new NdefReader.Ndef("U", "http://example.com/a/" + "x".repeat(60)), ndef);
     }
 
+    @Test public void type4DynamicPassProofMustFitInOneResponse() throws Exception {
+        for (String query : new String[] {"p=" + "a".repeat(32), "m=" + "b".repeat(16),
+                "x=1&p=" + "a".repeat(32) + "&m=" + "b".repeat(16)}) {
+            String uri = "passbook.mobile/t/pass123?" + query;
+            byte[] message = uriRecord(4, uri);
+            assertThrows(IOException.class, () -> NdefReader.readType4(type4(message, 16, OK)));
+            assertEquals("https://" + uri, NdefReader.readType4(type4(message, 255, OK)).value());
+        }
+        for (String uri : new String[] {"example.com/other?p=" + "x".repeat(60),
+                "example.com/t/pass123?other=" + "x".repeat(60),
+                "example.com/t/pass123/extra?m=" + "x".repeat(60)}) {
+            assertEquals("https://" + uri, NdefReader.readType4(type4(uriRecord(4, uri), 16, OK)).value());
+        }
+    }
+
+    @Test public void neverReturnsEvidenceMixedAcrossDynamicResponses() throws Exception {
+        byte[] message = uriRecord(4, "passbook.mobile/t/pass123?p=" + "a".repeat(32) + "&m=" + "b".repeat(16));
+        VasReader.Channel tag = type4(message, 32, OK);
+        int[] reads = {0};
+        assertThrows(IOException.class, () -> NdefReader.readType4(command -> {
+            byte[] response = tag.exchange(command);
+            int offset = (command[2] & 255) << 8 | (command[3] & 255);
+            if ((command[1] & 255) == 0xb0 && offset >= 2 && ++reads[0] > 1)
+                response[0] = response[0] == 'a' ? (byte) 'b' : (byte) 'a';
+            return response;
+        }));
+        assertTrue(reads[0] > 1);
+    }
+
     @Test public void readsType4Text() throws Exception {
         assertEquals(new NdefReader.Ndef("T", "hello"), NdefReader.readType4(type4(textRecord("hello"), 255, OK)));
+    }
+
+    @Test public void partialReadsCannotBecomePlainTags() {
+        assertThrows(IOException.class, () -> NdefReader.readType4(command -> new byte[] {(byte) 0x90}));
+        assertThrows(IOException.class, () -> NdefReader.readType2(command -> new byte[15]));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(new byte[] {(byte) 0xd1, 1, 12}, 255, OK)));
     }
 
     @Test public void type4WithoutNdefApplicationIsPlainTag() throws Exception {
@@ -114,7 +190,7 @@ public class NdefReaderTest {
     }
 
     @Test public void messagesOver1280BytesAreNotRead() throws Exception {
-        assertNull(NdefReader.readType4(type4(new byte[1281], 1300, OK)));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(new byte[1281], 1300, OK)));
     }
 
     @Test public void valuesWithControlCharactersAreNotReported() {
@@ -129,7 +205,7 @@ public class NdefReaderTest {
     }
 
     @Test public void type4RefusesAnMleBelow15() throws Exception {
-        assertNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
+        assertThrows(IOException.class, () -> NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
         assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 15, OK)));
     }
 
@@ -153,11 +229,13 @@ public class NdefReaderTest {
         assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 16, OK), () -> now[0]));
     }
 
-    @Test public void parsesLongFormRecordsAndSkipsUnknownOnes() {
+    @Test public void requiresTheFirstRecordToBeUsable() {
         byte[] other = shortRecord(0x91, "x", new byte[] {1});
         byte[] payload = BerTlv.concat(new byte[] {0}, ascii("tag"));
         byte[] last = BerTlv.concat(new byte[] {0x41, 1, 0, 0, 0, (byte) payload.length}, ascii("U"), payload);
-        assertEquals(new NdefReader.Ndef("U", "tag"), NdefReader.parse(BerTlv.concat(other, last)));
+        assertNull(NdefReader.parse(BerTlv.concat(other, last)));
+        last[0] = (byte) 0xc1;
+        assertEquals(new NdefReader.Ndef("U", "tag"), NdefReader.parse(last));
         assertNull(NdefReader.parse(new byte[] {(byte) 0xd1, 1}));
         assertNull(NdefReader.parse(new byte[0]));
     }

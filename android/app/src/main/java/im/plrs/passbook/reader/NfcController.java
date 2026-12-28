@@ -55,6 +55,7 @@ public final class NfcController {
     }
     public boolean available() { return supported() && adapter.isEnabled(); }
     public boolean isReading() { return enabled && available(); }
+    boolean occupied() { return reading.get() || sink != null; }
 
     public void start(List<String> identifiers) { start(identifiers, true, false); }
 
@@ -171,18 +172,14 @@ public final class NfcController {
         if (id == null || !enabled || current != generation) return null;
         String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null, nfcV, nfcF);
         NdefReader.Ndef ndef = null;
-        try {
-            if (isoDep != null) {
-                if (!isoDep.isConnected()) { active = isoDep; isoDep.setTimeout(2500); isoDep.connect(); }
-                ndef = NdefReader.readType4(isoDep::transceive);
-            } else if (nfcA != null && nfcA.getSak() == 0) {
-                active = null;
-                nfcA.setTimeout(1000);
-                nfcA.connect();
-                ndef = NdefReader.readType2(nfcA::transceive);
-            }
-        } catch (IOException | IllegalArgumentException exception) {
-            ndef = null; // The tag left mid-read: report what was read, the UID.
+        if (isoDep != null) {
+            if (!isoDep.isConnected()) { active = isoDep; isoDep.setTimeout(2500); isoDep.connect(); }
+            ndef = NdefReader.readType4(isoDep::transceive);
+        } else if (nfcA != null && nfcA.getSak() == 0) {
+            active = null;
+            nfcA.setTimeout(1000);
+            nfcA.connect();
+            ndef = NdefReader.readType2(nfcA::transceive);
         }
         String uid = NdefReader.uidReportable(id) ? canonicalUid(id, tech) : null;
         if (uid == null && ndef == null) throw new VasReader.ReadException("UNSUPPORTED_TAG");

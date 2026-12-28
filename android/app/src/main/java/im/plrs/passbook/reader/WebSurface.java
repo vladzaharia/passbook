@@ -275,6 +275,8 @@ public final class WebSurface implements BridgeEmitter {
                 if (!withinInboundCap(data)) return;
                 try {
                     JSONObject json = new JSONObject(data);
+                    if (SharedSunProtocol.operation(json.optString("op")) && !data.equals(StrictJson.normalize(data)))
+                        return;
                     if (session.accept(json, proxy)) listener.command(json);
                 } catch (JSONException exception) {
                     listener.notice("Verifier sent an invalid reader message.");

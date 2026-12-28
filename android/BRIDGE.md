@@ -185,6 +185,7 @@ Offered when the device has USB host. Contract: `src/shared/contracts/reader-bri
 - A reader unplugged mid-command ends the card: the pending `readerApdu` carries `code:'READER_DISCONNECTED'`, then one `readerCardGone`. A card lost mid-exchange carries `CARD_LOST`.
 - A reader that reappears within 2 s with the same ATR on it is the card already read, not a new one, until it is removed.
 - `readerDiscover` and `readerPair` (Bluetooth) answer `readerError{id, code:'READER_UNSUPPORTED'}`. `readerMode` answers `readerModeSet{ok:false}`: the app does not switch a reader's interface mode. `readerForget` closes the reader until it is plugged in again.
+- When the page requests `tagReadRecord`, an ACR1555U in `ready` or `card` state reports `recordReads:["tagReadRecord"]`. This lets the page retain the compact Type 2 record from the existing CCID reads. The USB slot negotiates independently of built-in NFC. It never advertises `tagReadE105`.
 - `passThrough` is true only for an ACR1555U with firmware 1.3.1 or later. Without it the shell sends no `FF 00 00 00` frames and the chip stays `unknown`.
 - `apdus` and `responses` are never logged or put in crash reports.
 

@@ -12,11 +12,12 @@ import java.util.function.Supplier;
  * the live URL: {@code pushState} changes that, and the scanner is its own document, so script in another page of the
  * app cannot inherit the flag. The live main-frame URL is checked too, when each message arrives: {@code onPageStarted} may
  * fire before the old document is gone, and the live URL changes only on commit, so both must name the scanner.
- * Pure apart from the one volatile flag.
+ * Managed handover also checks the exact recorded and current holder paths.
  */
 final class PageGate implements Consumer<String> {
     private final String devOrigin;
     private volatile boolean scan;
+    private volatile String holderPath = "";
     private volatile String origin = "";
     private volatile String trustedOrigin = "";
     private volatile Supplier<String> live;
@@ -35,9 +36,28 @@ final class PageGate implements Consumer<String> {
         } catch (URISyntaxException malformed) { return false; }
     }
 
+    private String trustedPath(String url) {
+        if (url == null) return "";
+        try {
+            URI uri = new URI(url);
+            String path = uri.getRawPath();
+            return TrustedOrigin.isTrusted(ReaderConfig.originOf(url), devOrigin) && path != null ? path : "";
+        } catch (URISyntaxException malformed) { return ""; }
+    }
+
+    /** The exact holder document must agree at navigation start and at capture and delivery. */
+    boolean holderFor(String configuredOrigin, String passId) {
+        if (passId == null || !passId.matches("[A-Za-z0-9_-]{1,64}")) return false;
+        String path = holderPath;
+        Supplier<String> source = live;
+        return (path.equals("/account") || path.equals("/passes/" + passId))
+            && trustedPage(configuredOrigin) && (source == null || path.equals(trustedPath(source.get())));
+    }
+
     /** A main-frame document began loading. */
     void pageStarted(String url) {
         scan = scanPage(url);
+        holderPath = trustedPath(url);
         origin = scan ? ReaderConfig.originOf(url) : "";
         String page = url == null ? "" : ReaderConfig.originOf(url);
         trustedOrigin = TrustedOrigin.isTrusted(page, devOrigin) ? page : "";
@@ -46,7 +66,7 @@ final class PageGate implements Consumer<String> {
     @Override public void accept(String url) { pageStarted(url); }
 
     /** The page is gone: nothing is allowed until the next document starts. */
-    void reset() { scan = false; origin = ""; trustedOrigin = ""; }
+    void reset() { scan = false; holderPath = ""; origin = ""; trustedOrigin = ""; }
 
     /** Where the live main-frame URL comes from (the WebView, on the UI thread); unset in tests that have none. */
     void live(Supplier<String> url) { live = url; }

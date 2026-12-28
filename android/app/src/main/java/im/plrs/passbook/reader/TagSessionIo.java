@@ -81,9 +81,11 @@ final class TagSessionIo {
                 if (readNdef) ndef = NdefReader.readType2(nfcA::transceive);
             }
         } catch (IOException | RuntimeException exception) {
-            // The tag left, went stale or answered oddly: report what the tag layer gave, the ID. Never log the message.
+            // A partial discovery cannot authorize a UID-only read or a write.
             Log.w("PassBook", "tag_session.open_failed");
-            ndef = null;
+            closeQuietly(isoDep == null ? null : isoDep::close);
+            closeQuietly(nfcA == null ? null : nfcA::close);
+            return null;
         }
         String uid = NdefReader.uidReportable(id) ? NfcController.canonicalUid(id, tech) : null;
         Held held = new Held(new NdefReader.Tag(uid, id != null && NdefReader.isRandomUid(id), tech, ndef,
