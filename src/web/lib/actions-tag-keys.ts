@@ -27,6 +27,7 @@ export const TAG_KEY_ACTIONS = {
   'tag_keyset.rekeyed': a('Tag keys replaced', ACTION_ICON.rotate, 'warning'),
   'nfc_tag.program_started': a('Tag setup started', ShieldCheck, 'info'),
   'nfc_tag.programmed': a('Tag set up', ShieldCheck, 'success'),
+  'tag.commissioned': a('Test card added', ImagePlus, 'success'),
   'tag.written': a('Tag written', Link2, 'success'),
   'tag.password.opened': a('Tag passwords opened', KeyRound, 'info'),
   'tag.job.created': a('Tag job started', Link2, 'info'),

@@ -53,7 +53,7 @@ export function restoreOpener(opener: { current: HTMLElement | null } | null) {
 }
 
 /** The scrim behind every dialog, sheet and bottom sheet (menus use the same colour in CSS). */
-const OVERLAY = 'wl-overlay fixed inset-0 z-40 bg-black/60';
+const OVERLAY = 'wl-overlay fixed inset-0 z-50 bg-black/60';
 
 export function DialogOverlay({
   className,

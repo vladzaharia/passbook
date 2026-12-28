@@ -7,6 +7,7 @@ import { fixtureOperation, HOLDER_RESEND } from '../ui/operation/fixtures.test-s
 import { cachedOperation, trackOperation } from '../ui/operation/store.ts';
 import { hideAskBuddy } from './ask-buddy-flag.ts';
 import { fetchPreview } from './preview-batch.ts';
+import { saveReceiptEntry, takeReceiptEntry } from './receipt-entry.ts';
 import { clearSavedPasses } from './saved-passes.ts';
 import { leaveSignedOut, membershipsQuery, sessionQuery, useInvalidateSession } from './session.ts';
 import {
@@ -198,6 +199,21 @@ describe('session and membership scope', () => {
     trackOperation(op);
     leaveSignedOut('/login');
     expect(cachedOperation('op-a')).toBeUndefined();
+  });
+
+  it('clears visit receipt navigation on an account switch and on explicit sign-out', async () => {
+    const client = clientWith('user');
+    const session = sessionFixture('user');
+    if (!session.authenticated) throw new Error('Expected an authenticated fixture');
+    stubFetch({
+      '/api/v1/session': () => json({ ...session, user: { ...session.user, id: 'u2' } }),
+    });
+    saveReceiptEntry('a'.repeat(32));
+    await client.fetchQuery({ ...sessionQuery, staleTime: 0 });
+    expect(takeReceiptEntry()).toBeNull();
+    saveReceiptEntry('b'.repeat(32));
+    leaveSignedOut('/login');
+    expect(takeReceiptEntry()).toBeNull();
   });
 
   it('cancels queued template previews before sign-out navigation', async () => {
