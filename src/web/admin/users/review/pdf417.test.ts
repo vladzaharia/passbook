@@ -58,6 +58,15 @@ describe('local PDF417 candidate extraction', () => {
     expect(pdf417BirthDate(Uint8Array.of(...frame, ...frame))).toBeNull();
   });
 
+  it('clears numeric illustration data without guessing a name or birth date', () => {
+    // Both illustrations in Québec’s 2023 licence guide decode to 253 digits with no directory.
+    const bytes = encode('60442820000229'.padEnd(253, '0'));
+    const bytesECI = bytes.slice();
+    const symbol = { format: 'PDF417', bytes, bytesECI, hasECI: false, isValid: true };
+    expect(observedDocument([symbol])).toBeNull();
+    expect([...bytes, ...bytesECI].every((b) => b === 0)).toBe(true);
+  });
+
   it('never accepts multiple symbols, an ECI transform or an invalid read and clears all byte copies', () => {
     const sample = () => ({
       format: 'PDF417',
