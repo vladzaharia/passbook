@@ -70,7 +70,19 @@ it('accepts one complete native card only after explicit arming and drops inputs
   view.result.current.start();
   expect(native.tagRead).toHaveBeenCalledOnce();
   feed?.({ method: 'camera', code: 'guest' });
-  feed?.({ method: 'nfc', tag: { ...card, ndef: undefined } });
+  feed?.({ method: 'nfc', tag: { ...card, ndef: undefined, incomplete: true } });
+  feed?.({ method: 'nfc', tag: { ...card, ndef: undefined, source: 'keyboard' } });
+  feed?.({
+    method: 'nfc',
+    tag: {
+      ...card,
+      ndef: undefined,
+      tech: 'isodep',
+      type: 'type4',
+      chip: 'NTAG 424 DNA',
+      record: { state: 'absent', location: 'e105' },
+    },
+  });
   feed?.({ method: 'nfc', tag: { ...card, uidRandom: true } });
   expect(dispatch).not.toHaveBeenCalled();
   feed?.({ method: 'nfc', tag: card });
@@ -79,6 +91,17 @@ it('accepts one complete native card only after explicit arming and drops inputs
   feed?.({ method: 'nfc', tag: card });
   expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: 'managerTap', epoch: 1, tag: card });
   expect(native.dispose).toHaveBeenCalledOnce();
+});
+it('forwards a complete UID-only Basic presentation once for server-side review', () => {
+  vi.stubGlobal('PassBookNative', {});
+  const dispatch = vi.fn();
+  const view = renderHook(() => useManagerReader(true, 3, dispatch));
+  const basic = { uid: card.uid, tech: card.tech, source: card.source };
+  act(() => view.result.current.start());
+  native.options?.read?.({ method: 'nfc', tag: basic });
+  native.options?.read?.({ method: 'nfc', tag: basic });
+  view.unmount();
+  expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: 'managerTap', epoch: 3, tag: basic });
 });
 it('accepts a ready external reader only under kiosk settings and does not start the built-in reader', () => {
   vi.stubGlobal('PassBookNative', {});
