@@ -89,13 +89,20 @@ describe('private identity review', () => {
     expect(scan).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Birth date'), { target: { value: '2000-02-29' } });
     expect(scan).toBeEnabled();
+    const expiry = screen.getByLabelText('Evidence valid until (UTC)');
+    fireEvent.change(expiry, { target: { value: '2030-12-01' } });
     await user.click(screen.getByLabelText('I matched the holder to this account'));
     await user.click(screen.getByLabelText('I checked the original and its printed date'));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
     await user.click(scan);
     await user.click(await screen.findByRole('button', { name: 'Enter manually' }));
     expect(screen.getByLabelText('Birth date')).toHaveValue('2000-02-29');
+    expect(screen.getByLabelText('Evidence valid until (UTC)')).toHaveValue('');
     expect(screen.getByLabelText('I matched the holder to this account')).not.toBeChecked();
     expect(screen.getByLabelText('I checked the original and its printed date')).not.toBeChecked();
+    await user.click(screen.getByLabelText('I matched the holder to this account'));
+    await user.click(screen.getByLabelText('I checked the original and its printed date'));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
     expect(post).not.toHaveBeenCalled();
   });
 

@@ -99,6 +99,7 @@ export function ReviewForm({
             variant="outline"
             disabled={source === 'passport' && !BirthDateSchema.safeParse(date).success}
             onClick={() => {
+              setExpiry('');
               changeDate(source === 'passport' ? date : '');
               setCamera(true);
             }}

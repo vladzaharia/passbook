@@ -13,7 +13,7 @@ afterEach(() => {
   else Reflect.deleteProperty(navigator, 'mediaDevices');
 });
 
-async function startCapture() {
+async function startCapture(videoWidth = 640, videoHeight = 480) {
   const stop = vi.fn();
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
@@ -52,8 +52,8 @@ async function startCapture() {
   const callbacks: VideoFrameRequestCallback[] = [];
   const cancel = vi.fn();
   Object.defineProperties(video, {
-    videoWidth: { value: 640 },
-    videoHeight: { value: 480 },
+    videoWidth: { value: videoWidth },
+    videoHeight: { value: videoHeight },
     requestVideoFrameCallback: {
       value: (callback: VideoFrameRequestCallback) => callbacks.push(callback),
     },
@@ -69,8 +69,8 @@ async function startCapture() {
     if (!callback) throw new Error('Missing requested video frame.');
     act(() => {
       callback(0, {
-        width: 640,
-        height: 480,
+        width: videoWidth,
+        height: videoHeight,
         presentedFrames,
         presentationTime: 0,
         expectedDisplayTime: 0,
@@ -79,8 +79,21 @@ async function startCapture() {
     });
   }
 
-  return { present, cancel, frames, worker, stop, onDate };
+  return { present, cancel, frames, worker, stop, onDate, video, drawImage: context.drawImage };
 }
+
+it('fits the middle third of a 4K feed to the passport worker limit without stretching it', async () => {
+  const { present, frames, video, drawImage, worker } = await startCapture(3840, 2160);
+  present(1, 17);
+  present(2, 18);
+  expect(frames).toHaveLength(2);
+  for (const { width, height } of frames) {
+    expect(width * height).toBeLessThanOrEqual(2_000_000);
+    expect(width / height).toBeCloseTo(3840 / 720);
+    expect(drawImage).toHaveBeenCalledWith(video, 0, 720, 3840, 720, 0, 0, width, height);
+  }
+  expect(worker.postMessage).toHaveBeenCalledOnce();
+});
 
 it('sends only two successively presented passport crops to the prepared worker', async () => {
   const { present, frames, worker, stop, onDate } = await startCapture();

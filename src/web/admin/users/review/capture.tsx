@@ -4,25 +4,21 @@ import { Button } from '@/web/ui/index.ts';
 import pdfUrl from './decode.worker.ts?worker&url';
 
 function frame(video: HTMLVideoElement, passport = false) {
+  const width = video.videoWidth;
+  const height = passport ? Math.round(video.videoHeight / 3) : video.videoHeight;
+  const pixels = width * height;
+  if (!pixels || pixels > 12_000_000) return null;
+  // Fit the middle third to the passport worker's limit before allocating a canvas.
+  const scale = passport && pixels > 2_000_000 ? Math.sqrt(2_000_000 / pixels) : 1;
   const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth;
-  canvas.height = passport ? Math.round(video.videoHeight / 3) : video.videoHeight;
+  canvas.width = Math.floor(width * scale);
+  canvas.height = Math.floor(height * scale);
   try {
     const context = canvas.getContext('2d');
-    if (!context || canvas.width * canvas.height > 12_000_000) return null;
+    if (!context) return null;
     if (passport) {
-      const top = Math.round((video.videoHeight - canvas.height) / 2);
-      context.drawImage(
-        video,
-        0,
-        top,
-        canvas.width,
-        canvas.height,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      );
+      const top = Math.round((video.videoHeight - height) / 2);
+      context.drawImage(video, 0, top, width, height, 0, 0, canvas.width, canvas.height);
     } else context.drawImage(video, 0, 0);
     return context.getImageData(0, 0, canvas.width, canvas.height);
   } finally {
