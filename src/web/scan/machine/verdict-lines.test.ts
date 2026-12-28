@@ -1,23 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ScanReasonSchema } from '../../../shared/contracts/scan.ts';
+import { LOCAL_REASON_COPY } from '../../../shared/copy/scan-local.ts';
 import { accessInfo, occupancyInfo } from './access-fixtures.test-support.ts';
 import { FIXTURE_NOW, fixtureOutcome } from './fixture-data.test-support.ts';
 import type { ScanOutcome } from './types.ts';
 import { lineValues, verdictLine } from './verdict-lines.ts';
 
-const CLIENT = [
-  'network',
-  'timeout',
-  'unconfirmed',
-  'still_unconfirmed',
-  'server',
-  'rate_limited',
-  'saved_offline',
-  'basic_unverified',
-  'basic_listed',
-  'basic_repeat',
-  'add_link',
-] as const;
+const CLIENT = Object.keys(LOCAL_REASON_COPY) as (keyof typeof LOCAL_REASON_COPY)[];
 const REASONS = [...ScanReasonSchema.options, ...CLIENT] as ScanOutcome['reason'][];
 const NOW = FIXTURE_NOW + 3 * 60_000;
 const EVENT = { name: 'Summer Gala', startsAt: Date.UTC(2026, 10, 14, 18, 0) };
