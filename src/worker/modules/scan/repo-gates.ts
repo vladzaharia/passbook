@@ -6,6 +6,7 @@ import type { ScanActor } from './actor.ts';
 import type { AdmissionPlan } from './admission-types.ts';
 import { RACE_GATES_OF_PASS } from './race-tags.ts';
 import type { ActionPassFence } from './repo-act-pass-fence.ts';
+import { admissionFullSql } from './repo-admission-units.ts';
 import { noCredentialTombstonesSql } from './repo-credential-tombstones.ts';
 import { verifiedPresenceCtesSql } from './repo-event-attendance.ts';
 import type { ScanEffectSnapshot } from './repo-scan-effect.ts';
@@ -86,7 +87,14 @@ export function capacityFullPredicate(
   max: number,
   reentry: boolean,
   passId: string,
+  unitAdmission = false,
 ) {
+  if (unitAdmission)
+    return {
+      sql: `(WITH capacity_scope AS MATERIALIZED (SELECT ? AS org_id, ? AS mode, ? AS event_id, ? AS pass_id)
+        SELECT ${admissionFullSql()} FROM capacity_scope)`,
+      params: [orgId, mode, eventId, passId],
+    };
   const eligible = reentry ? "WHERE verified.state='in'" : '';
   return {
     sql: `(WITH capacity_scope AS MATERIALIZED (

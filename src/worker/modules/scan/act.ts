@@ -43,9 +43,11 @@ import type { ScanActor } from './guard.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
 import { unknownOutcome } from './outcome.ts';
+import { authorizeProfileAdmission } from './profile-admission.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { planClaimSettings } from './repo-claim-settings.ts';
 import { approverForRequest } from './repo-staff.ts';
+import { tagStateOf } from './repo-tags-resolve.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
 import { readRollingQuad, spendRollingQuad } from './rolling-quad-verify.ts';
@@ -98,23 +100,21 @@ async function actOnce(
   // Once the read or the claim grant held, a later refusal is a real race, not a stale guard cache.
   let held = false;
   try {
-    const [hash, derived, originRow] = await Promise.all([
+    const [initialHash, derived, originRow] = await Promise.all([
       requestHashOf(request, tag?.ref),
       credentialTombstoneRefsForInput(ctx, actor.orgId, actor.mode, request.input, true, 'defer'),
       readOrigin(ctx, actor, request),
     ]);
+    let hash = initialHash;
     const identified = boundOrigin(ctx, actor, request, originRow);
     const captured = captureCredentialTombstoneSnapshot(derived);
     credentials = captured;
     // A device with no role or an invalid scope accepts nothing; the rest of the actor is read now.
     if (actor.role === null || actor.invalidScannerScope) throw staleScanAuthority();
-    // The door fast path (no tag, one event) skips the first batch: the claim's grant is the same
-    // authority check, and settings, entitlements, the replay and the tombstone clear ride its reads.
     const direct = 'tag' in request.input ? null : request.input;
-    const fast = denied === null && direct !== null && !actor.events;
+    const fast = denied === null && direct !== null && !actor.events && !request.continuation;
     let initial: D1Result[] = [];
     let req: ActRequest;
-    // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
     const unchosen = actor;
     let undoWindow = 0;
     if (fast) req = { ...request, input: direct, identified };
@@ -138,11 +138,12 @@ async function actOnce(
       );
       if ('tag' in request.input) {
         if (!tag) throw staleScanAuthority();
-        // A finished scan replays with its stored pass (none for a refused tag), whatever the tag reads
-        // now. A claim that did not finish is retried on the pass the tag chooses now.
+        const state = tagStateOf(initial[6]);
+        if (state?.managed && state.binding)
+          hash = await requestHashOf(request, `${tag.ref}:${state.binding.id}`);
         const replayed = replayScanFromResult(initial[0]);
         const chosen =
-          replayed?.state === 'done'
+          replayed?.state === 'done' && !state?.managed
             ? { actor, input: { passId: replayed.passId ?? '', method: 'nfc' as const } }
             : await tag.choose(initial.slice(5));
         if (!('input' in chosen))
@@ -166,6 +167,7 @@ async function actOnce(
         row: previous,
         credentialsClear: !!initial[3]?.results?.length,
       });
+    if (req.continuation) await authorizeProfileAdmission(ctx, actor, req);
     const scanId = ctx.ids.ordered();
     const claimBase = claimOf(ctx, actor, req, scanId, hash);
     const plan = await planCandidateReads(
@@ -184,7 +186,7 @@ async function actOnce(
       ...(actor.tag?.sun ? { sun: actor.tag.sun } : {}),
     };
     const overrideQuery = overrideEvidenceStmt(ctx, actor, req);
-    const g = claimGrant(ctx, actor, claim);
+    const g = claimGrant(ctx, actor, claim, plan.matchInput, req.profileAdmission);
     // A fast claim, on a credential of its own, reads the preflight of the pass it names in the same trip.
     const spec =
       fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
@@ -225,7 +227,6 @@ async function actOnce(
       // replay, a stale actor and a lost credential are told apart as they always were.
       if (fast && error instanceof AppError && GRANT_DENIED.has(error.code))
         throw new FastClaimDenied(error);
-      // A read used in between: recorded against the tag, like a sequential replay, without using anything up.
       if (tagId && error instanceof AppError && error.code === 'TAG_SUN_REPLAY') {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_SUN_REPLAY' });
         return await recordTagStop(ctx, unchosen, request, hash, captured, {

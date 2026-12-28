@@ -141,7 +141,7 @@ export async function planAdmission(
   if (extraReads) await extraReads.finish(additional);
   const setupDirection = actor.settings.direction ?? (mode === 'in_out' ? 'both' : 'in');
   const place =
-    event?.reentry &&
+    (event?.reentry || event?.unitAdmission) &&
     event.archivedAt === null &&
     event.mode === actor.mode &&
     actor.event?.id === event.id
@@ -197,7 +197,8 @@ export async function planAdmission(
     scope,
     zone,
     event,
-    tracked,
+    // An allowed repeat at a plain door cannot erase the in/out door's checkout state.
+    tracked: tracked || (event?.reentry === false && presence?.tracking === 1),
     rules,
     previousScanId: presence?.last_scan_id ?? null,
     presence: presenceSnapshot(presence),
@@ -229,8 +230,6 @@ export async function planAdmission(
     reason = 'still_inside';
     at = presence?.entered_at ?? null;
   } else if (
-    !place &&
-    tracked &&
     direction === 'in' &&
     presence?.tracking === 1 &&
     presence.state === 'out' &&

@@ -202,6 +202,7 @@ export async function finishHeldGate(input: HeldGateInput): Promise<ScanOutcome>
                 claim.capacity.max,
                 claim.capacity.reentry,
                 claim.passId,
+                claim.authority.event?.unitAdmission,
               ),
             ),
           )
@@ -213,6 +214,7 @@ export async function finishHeldGate(input: HeldGateInput): Promise<ScanOutcome>
               claim.capacity.max,
               claim.capacity.reentry,
               claim.passId,
+              claim.authority.event?.unitAdmission,
             ),
           ),
     ]);

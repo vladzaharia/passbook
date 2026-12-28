@@ -18,6 +18,7 @@ import type { ScanRow } from './repo-scan-map.ts';
 import { scanPasslessSnapshotPredicate } from './repo-scan-passless.ts';
 import { scanRetentionCandidateSql } from './repo-scan-retention.ts';
 import type { ScanEventRow } from './repo-scope.ts';
+import { managedBinding } from './repo-tags-resolve.ts';
 import { scanConjunction } from './scan-conjunction.ts';
 import { predicateStmt, type ScanPredicate } from './scan-predicate.ts';
 
@@ -85,6 +86,12 @@ export async function replayCurrent(
     params: [...matchParams, ...part.params],
   });
   const receiptParts: ScanPredicate[] = [receiptPart(tombstones)];
+  if (actor.tag?.managed)
+    receiptParts.push(
+      receiptPart(
+        managedBinding(actor.tag, ctx.clock.now(), 't.org_id=q.org_id AND t.mode=q.mode'),
+      ),
+    );
   if (evidence.ledger) {
     const l = evidence.ledger;
     const joins = `JOIN passes p ON p.id=q.pass_id AND p.org_id=q.org_id AND p.mode=q.mode AND p.test_data_quarantined=0
