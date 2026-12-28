@@ -11,7 +11,12 @@ import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
 import { ApprovalsSection } from './approvals-card.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
+import { BeneficiaryClaim } from './beneficiary-claim.tsx';
 import { MyRequestsCard } from './privacy/my-requests-card.tsx';
+import { AdmissionDetails } from './profile/admission-details.tsx';
+import { PersonalDetails } from './profile/personal-details.tsx';
+import { AccountSharing } from './sharing/account-sharing.tsx';
+import { VisitSharing } from './sharing/visit-sharing.tsx';
 import './portal.css';
 
 export interface AccountPageProps {
@@ -57,6 +62,9 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
     <>
       <PageHeader title="Account" />
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+        {authed?.amr === 'oidc' ? (
+          <VisitSharing key={authed.user.id} userId={authed.user.id} />
+        ) : null}
         <div className="min-w-0 lg:col-span-2">
           <AccessSection />
         </div>
@@ -90,6 +98,19 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
                 </Badge>
               </CardBody>
             </Card>
+          ) : null}
+          {authed?.profileEditing !== undefined ? (
+            <PersonalDetails
+              key={`${authed.user.id}:${authed.amr}:${authed.profileEditing}`}
+              session={authed}
+            />
+          ) : null}
+          {authed?.amr === 'oidc' ? (
+            <Fragment key={authed.user.id}>
+              <AccountSharing userId={authed.user.id} />
+              <BeneficiaryClaim userId={authed.user.id} />
+              <AdmissionDetails userId={authed.user.id} />
+            </Fragment>
           ) : null}
           <EmailsSection focusAdd={focusAdd} userId={authed?.user.id} />
         </div>

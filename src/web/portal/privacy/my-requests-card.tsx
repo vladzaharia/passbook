@@ -21,6 +21,7 @@ import {
   toast,
 } from '@/web/ui/index.ts';
 import { AskDialog } from './ask-dialog.tsx';
+import { ProfilePrivacyActions } from './profile-privacy.tsx';
 import { exportPath, myRequestsKey, useMyRequests, useWithdrawRequest } from './queries.ts';
 
 const save = (r: MyDataRequest) =>
@@ -116,6 +117,7 @@ export function MyRequestsCard() {
             ))}
           </ListRows>
         )}
+        <ProfilePrivacyActions />
       </CardBody>
       <AskDialog open={asking} onOpenChange={setAsking} />
       <ConfirmDialog
