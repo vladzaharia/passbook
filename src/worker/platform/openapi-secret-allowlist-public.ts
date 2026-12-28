@@ -1,4 +1,5 @@
 import { type Allowed, meta, once, typed } from './openapi-secret-allowlist.ts';
+import { PROFILE_METADATA } from './openapi-secret-allowlist-profiles.ts';
 
 const SESSION_OPS = [
   'scan.deleteScanStaff',
@@ -45,6 +46,7 @@ const CONFIG_KEY_LIST_OPS = [
 ];
 
 export const PUBLIC: readonly Allowed[] = [
+  ...PROFILE_METADATA,
   // Sessions, receipts, public values and descriptors.
   once(
     'csrfToken',

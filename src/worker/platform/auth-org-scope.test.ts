@@ -11,7 +11,7 @@ import {
 import { OrgActor, orgActorOf } from '../modules/orgs/org-actor.ts';
 import { tenantAuthorityOf } from '../modules/passes/http.ts';
 import { assertOrgAccess } from './auth.ts';
-import { assertScopeOrg, orgSsoOf, orgSsoUnchecked } from './auth-org-scope.ts';
+import { assertScopeOrg, orgSsoOf, orgSsoStatusOf, orgSsoUnchecked } from './auth-org-scope.ts';
 import type { SessionAuth } from './auth-types.ts';
 import { assertWorkbenchOrg } from './auth-workbench.ts';
 import { ManualClock } from './clock.ts';
@@ -241,6 +241,18 @@ describe('org sign-on: the org checks', () => {
 });
 
 describe('org sign-on: the route declaration', () => {
+  it('refuses organization sign-in on explicitly personal routes, including setup', async () => {
+    const personal = { human: true, orgSso: false } as const;
+    expect(orgSsoStatusOf(personal)).toBe('none');
+    expect(orgSsoOf(personal)).toBeUndefined();
+    for (const route of [
+      '/api/v1/me/profile',
+      '/api/v1/me/profile/sharing',
+      '/api/v1/me/admission-preselections',
+    ])
+      await expectProblem(await call('get', route, sso()), 403, 'ORG_SSO_SCOPE');
+  });
+
   it('refuses an undeclared route with ORG_SSO_SCOPE', async () => {
     await expectProblem(await call('get', '/api/v1/probe/undeclared', sso()), 403, 'ORG_SSO_SCOPE');
     expect((await call('get', '/api/v1/probe/undeclared', fake.user(userId))).status).toBe(200);

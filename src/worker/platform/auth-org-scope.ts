@@ -46,6 +46,7 @@ export function orgSsoOf(auth: RouteAuth | undefined): OrgSsoDecl | undefined {
 /** For the route inventory: `undecided` is a session-capable route that says nothing (refused until it does); `none` takes no org sign-on. */
 export function orgSsoStatusOf(auth: RouteAuth | undefined): OrgSsoDecl | 'undecided' | 'none' {
   if (!auth || 'platform' in auth || ('session' in auth && auth.session === 'admin')) return 'none';
+  if ('human' in auth && auth.orgSso === false) return 'none';
   return orgSsoOf(auth) ?? 'undecided';
 }
 

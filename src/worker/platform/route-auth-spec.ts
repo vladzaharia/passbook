@@ -119,7 +119,8 @@ export type RouteAuth =
       stepUp?: StepUp;
       /** Needs developer access (the `developer` role, or a platform admin): else 403 DEVELOPER_ACCESS_REQUIRED. */
       developer?: true;
-      orgSso?: OrgSsoDecl;
+      /** false explicitly requires a personal sign-in, even for a member of the named org. */
+      orgSso?: OrgSsoDecl | false;
     }
   /**
    * A platform admin session. `key` opts a Platform key in (one holding the scope, or `platform:read` for GET and
