@@ -92,10 +92,14 @@ export function passportFields(data: PassportFields, printed: string): DocumentR
   ];
   if (name.givenNames)
     fields.push({ code: 'givenNames', label: 'Secondary names', value: name.givenNames });
+  // ICAO 9303-4 §4.2.2.2 note f uses the UN affiliation in place of nationality.
+  const unOfficial =
+    (issuingCountry === 'UNO' || issuingCountry === 'UNA') &&
+    (nationality === 'UNO' || nationality === 'UNA');
   fields.push(
     {
       code: 'nationality',
-      label: 'Nationality',
+      label: unOfficial ? 'Official of' : 'Nationality',
       value: nationality === '<<<' ? 'Unspecified' : nationality.replace(/<+$/, ''),
     },
     printed

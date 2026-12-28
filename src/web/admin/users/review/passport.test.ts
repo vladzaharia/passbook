@@ -150,7 +150,15 @@ describe('TD3 passport optical cross-check', () => {
     const upper = 'PLXESEXAMPLE<<TEST'.padEnd(44, '<');
     const result = await read(upper, line(undefined, undefined, undefined, 'LCA'));
     expect(result).toMatchObject({ issuingCountry: 'XES', birthDate: printed });
-    expect(result?.fields.find(({ code }) => code === 'nationality')?.value).toBe('LCA');
+    expect(result?.fields.find(({ code }) => code === 'nationality')).toMatchObject({
+      label: 'Nationality',
+      value: 'LCA',
+    });
+    const un = await read(upper.replace('XES', 'UNO'), line());
+    expect(un?.fields.find(({ code }) => code === 'nationality')).toMatchObject({
+      label: 'Nationality',
+      value: 'USA',
+    });
   });
 
   it('handles single names and flags a full name field as potentially truncated', async () => {

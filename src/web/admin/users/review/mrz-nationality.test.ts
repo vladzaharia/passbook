@@ -11,11 +11,11 @@ function image(width: number, height: number) {
 }
 
 // Use intact synthetic ink bands to exercise the optical veto without a text recognizer.
-function frame(offset = 2) {
+function frame(offset = 2, letterColumn = 11) {
   const result = image(960, 155);
-  for (const i of [11, 13, 14, 15, 23, 25]) {
+  for (const i of [letterColumn, 13, 14, 15, 23, 25]) {
     const x = 40 + 20 * i;
-    for (let y = 70 + (i === 11 ? offset : 0); y < 94; y++) {
+    for (let y = 70 + (i === letterColumn ? offset : 0); y < 94; y++) {
       for (let j = x + 5; j <= x + 15; j++) {
         if (j > x + 7 && j < x + 13 && y > 75 && y < 91) continue;
         const p = (y * result.width + j) * 4;
@@ -26,8 +26,8 @@ function frame(offset = 2) {
   return result;
 }
 
-function boxes(bottom: string) {
-  return [top, bottom].map((rawValue, i) => ({
+function boxes(bottom: string, upper = top) {
+  return [upper, bottom].map((rawValue, i) => ({
     rawValue,
     boundingBox: { x: 40, y: 36 + 34 * i, width: 880, height: 24 },
   }));
@@ -76,6 +76,23 @@ afterEach(() => {
 });
 
 describe('a separate optical read of a TD3 nationality', () => {
+  it('labels the UN affiliation on a laissez-passer and retains the encoded organization', async () => {
+    for (const issuer of ['UNO', 'UNA']) {
+      for (const affiliation of ['UNO', 'UNA']) {
+        const upper = `PL${issuer}EXAMPLE<<TEST`.padEnd(44, '<');
+        const result = await readPassportDocument(
+          { frames: [frame(2, 12), frame(2, 12)], printed },
+          { detect: async () => boxes(row.replace('C0D', affiliation), upper) },
+        );
+        expect(result?.fields.find(({ code }) => code === 'nationality')).toEqual({
+          code: 'nationality',
+          label: 'Official of',
+          value: affiliation,
+        });
+      }
+    }
+  });
+
   it('requires two fresh reads of a distinct field and erases every crop', async () => {
     const { read, detect, crops } = reader();
     const first = frame(),
