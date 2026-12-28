@@ -21,6 +21,11 @@ class Card(Protocol):
     def transmit(self, apdu: bytes) -> bytes: ...
 
 
+class ReadCard(Card, Protocol):
+    def begin_capture(self) -> bytes:
+        """One acquisition per connection. Return the ATR before any tag command."""
+
+
 class Reader(Protocol):
     name: str
 
@@ -47,11 +52,34 @@ class _PcscCard:
     def __init__(self, connection: object, lost: tuple[type[BaseException], ...]) -> None:
         self._connection = connection
         self._lost = lost
+        self._captured = False
+        self._closed = False
+
+    def begin_capture(self) -> bytes:
+        if self._closed or self._captured:
+            raise CardLost()
+        self._captured = True
+        try:
+            return bytes(self._connection.getATR())  # type: ignore[attr-defined]
+        except self._lost:
+            self._closed = True
+            raise CardLost() from None
+
+    def close(self) -> None:
+        self._closed = True
+        try:
+            self._connection.disconnect()  # type: ignore[attr-defined]
+        except self._lost:
+            raise CardLost() from None
 
     def transmit(self, apdu: bytes) -> bytes:
+        # A lost hold cannot deliver a command to a replacement card on the same connection.
+        if self._closed:
+            raise CardLost()
         try:
             data, sw1, sw2 = self._connection.transmit(list(apdu))  # type: ignore[attr-defined]
         except self._lost:
+            self._closed = True
             # `from None`: pyscard's own message is dropped with its traceback.
             raise CardLost() from None
         return bytes(data) + bytes((sw1, sw2))
@@ -65,12 +93,25 @@ class PcscReader:
 
         self._lost: tuple[type[BaseException], ...] = (CardConnectionException, NoCardException)
 
-    def connect(self) -> Card | None:
+    def connect(self) -> ReadCard | None:
         connection = self._reader.createConnection()  # type: ignore[attr-defined]
         try:
             connection.connect()
         except self._lost:
             return None
+        return _PcscCard(connection, self._lost)
+
+    def connect_lane(self, pinned_slot: str) -> _PcscCard:
+        """The resident watcher supplies an approved, exact slot after stable detection."""
+        if pinned_slot != self.name:
+            raise NoReader("The commissioned reader changed.")
+        from smartcard.scard import SCARD_SHARE_EXCLUSIVE
+
+        connection = self._reader.createConnection()  # type: ignore[attr-defined]
+        try:
+            connection.connect(mode=SCARD_SHARE_EXCLUSIVE)
+        except self._lost:
+            raise CardLost() from None
         return _PcscCard(connection, self._lost)
 
     def present(self) -> bool:
