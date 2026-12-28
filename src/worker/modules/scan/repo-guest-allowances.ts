@@ -109,10 +109,11 @@ export function createAllowance(
     event.id,
     ['membership_admission_rules', 'membership_allowances'],
   );
+  // The visit limit counts ticketed guests too. Only included guests spend the allowance.
   g.insertSelect(
     'membership_admission_rules',
     ['id', 'scope_id', 'sponsor_pass_id', 'visit_guest_max', 'period_guest_max'],
-    [ruleId, event.id, input.passId, input.included, input.included],
+    [ruleId, event.id, input.passId, 2, input.included],
   );
   g.insertSelect(
     'membership_allowances',

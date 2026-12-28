@@ -286845,6 +286845,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -287343,6 +287344,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -287762,6 +287764,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -288682,6 +288685,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -289108,6 +289112,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -304310,6 +304315,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -310219,6 +310225,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -310597,6 +310604,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -313182,6 +313190,19 @@
                       "minLength": 1,
                       "maxLength": 64
                     },
+                    "counts": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ScanCounts"
+                        },
+                        {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        }
+                      ]
+                    },
                     "admitted": {
                       "type": "integer",
                       "minimum": 2,
@@ -313193,6 +313214,7 @@
                   },
                   "required": [
                     "receiptId",
+                    "counts",
                     "admitted",
                     "replay"
                   ],
@@ -313200,6 +313222,30 @@
                 },
                 "example": {
                   "receiptId": "0193a1b2-7c00-7000-8000-000000000043",
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  },
                   "admitted": 2,
                   "replay": false
                 }
@@ -330568,6 +330614,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -330928,6 +330975,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -331288,6 +331336,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -332261,6 +332310,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -332652,6 +332702,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -333043,6 +333094,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -337837,6 +337889,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_MATCH_INPUT",
           "EVENT_NEEDS_CAPACITY",
           "EVENT_NOT_FOUND",
@@ -338250,6 +338303,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -338648,6 +338702,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -338975,7 +339030,7 @@
                               },
                               "included": {
                                 "type": "integer",
-                                "minimum": 1,
+                                "minimum": 0,
                                 "maximum": 2
                               },
                               "remaining": {
@@ -339103,6 +339158,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -339348,7 +339404,7 @@
         ]
       },
       "post": {
-        "summary": "Include guests on a membership for one event",
+        "summary": "Allow up to two guests per membership, with zero to two included",
         "tags": [
           "scan-events"
         ],
@@ -339386,7 +339442,7 @@
                   },
                   "included": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 2
                   }
                 },
@@ -339427,7 +339483,7 @@
                     },
                     "included": {
                       "type": "integer",
-                      "minimum": 1,
+                      "minimum": 0,
                       "maximum": 2
                     },
                     "remaining": {
@@ -339515,6 +339571,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -339920,6 +339977,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -340261,6 +340319,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -343673,6 +343732,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -344082,6 +344142,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -344491,6 +344552,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -345773,6 +345835,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
@@ -346114,6 +346177,7 @@
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
+          "EVENT_ADMISSION_FIXED",
           "EVENT_ARCHIVED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",

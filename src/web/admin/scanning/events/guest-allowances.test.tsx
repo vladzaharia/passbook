@@ -70,6 +70,25 @@ describe('Member and guests', () => {
     );
     expect(screen.queryByRole('button', { name: 'Include 2 guests' })).toBeNull();
   });
+  it('requires explicit opt-in for ticket-only guests and shows the saved setting', async () => {
+    const ticketsOnly = { ...allowance, included: 0, remaining: 0 };
+    post.mockImplementation(() => {
+      get.mockResolvedValue({ ...page, items: [{ ...row, allowance: ticketsOnly }] });
+      return ticketsOnly;
+    });
+    const { user, choose } = show();
+    await choose('Membership', /Winter/);
+    await choose('Included guests', /Tickets only/);
+    expect(post).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Require guest tickets' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Guest tickets required');
+    expect(post).toHaveBeenCalledWith(
+      '/api/v1/scan-events/skate/guest-allowances',
+      expect.anything(),
+      { passId: row.passId, ownerGeneration: 4, eventRevision: 7, included: 0 },
+    );
+    expect(screen.queryByRole('button', { name: 'Require guest tickets' })).toBeNull();
+  });
   it('never applies a previous choice to another owner generation', async () => {
     const { client, choose } = show();
     await choose('Membership', /Winter/);

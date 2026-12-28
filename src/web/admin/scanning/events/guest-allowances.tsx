@@ -99,8 +99,9 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
         {picked ? (
           picked.allowance ? (
             <p role="status" className="text-sm">
-              {picked.allowance.remaining} of {picked.allowance.included}{' '}
-              {picked.allowance.included === 1 ? 'guest' : 'guests'} remaining
+              {picked.allowance.included === 0
+                ? 'Guest tickets required'
+                : `${picked.allowance.remaining} of ${picked.allowance.included} ${picked.allowance.included === 1 ? 'guest' : 'guests'} remaining`}
             </p>
           ) : (
             <>
@@ -112,6 +113,7 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
                     value={guests}
                     onValueChange={setGuests}
                     options={[
+                      { value: '0', label: '0 · Tickets only' },
                       { value: '1', label: '1 guest' },
                       { value: '2', label: '2 guests' },
                     ]}
@@ -129,7 +131,9 @@ export function GuestAllowances({ eventId }: { eventId: string }) {
                   })
                 }
               >
-                {guests === '1' ? 'Include 1 guest' : 'Include 2 guests'}
+                {guests === '0'
+                  ? 'Require guest tickets'
+                  : `Include ${guests} ${guests === '1' ? 'guest' : 'guests'}`}
               </Button>
             </>
           )

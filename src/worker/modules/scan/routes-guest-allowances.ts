@@ -93,7 +93,7 @@ export function registerGuestAllowances(routes: ReturnType<typeof createRouter>,
     {
       method: 'post',
       path: '/{id}/guest-allowances',
-      summary: 'Include guests on a membership for one event',
+      summary: 'Allow up to two guests per membership, with zero to two included',
       params: IdParamSchema,
       body: GuestAllowanceRequestSchema,
       response: GuestAllowanceSchema,

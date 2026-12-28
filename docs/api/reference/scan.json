@@ -8417,6 +8417,30 @@
     },
     "response": {
       "receiptId": "0193a1b2-7c00-7000-8000-000000000043",
+      "counts": {
+        "today": 142,
+        "event": {
+          "arrived": 46,
+          "inside": 38,
+          "expected": 128,
+          "capacity": 120
+        },
+        "place": null,
+        "byType": [
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+            "name": "Monthly membership",
+            "count": 96
+          },
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+            "name": "Quickstart ticket",
+            "count": 35
+          }
+        ],
+        "asOf": 1795570500000,
+        "configRev": 7
+      },
       "admitted": 2,
       "replay": false
     }
