@@ -220,6 +220,8 @@ describe('email anatomy', () => {
       )?.[1];
     expect(body({ href: `${BASE}/t`, label: 'Open' })).toBe('0 0 24px');
     expect(body()).toBe('0');
+    // A link the email refuses to draw leaves no gap either.
+    expect(body({ href: 'ftp://w.test', label: 'Open' })).toBe('0');
   });
 
   it('a staff email wears the Rule: a solid bar cell and the surface word, no gradient or clip', () => {
