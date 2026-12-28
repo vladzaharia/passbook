@@ -26,7 +26,7 @@ import { addScanningSessionInsert } from './repo-scanning-sessions.ts';
 import { addSessionZones } from './repo-zones.ts';
 import { type CheckedAdmits, checkAccepts } from './scanner-validation.ts';
 import { newTiming } from './session-hours-write.ts';
-import { eventOnly, sessionZoneChecks } from './session-zones.ts';
+import { eventOnly, historyZoneChecks, sessionZoneChecks } from './session-zones.ts';
 import { newCapture, type SetupCapture } from './setup-capture.ts';
 
 export const SESSION_CODES = {
@@ -123,6 +123,7 @@ export async function planSession(
       ...eventsOpen([...(accepts?.eventIds ?? []).map(stored), stored(settings.checkIn?.eventId)]),
       ...templatesUsable(accepts?.templateIds ?? []),
       ...zoneChecks,
+      ...(await historyZoneChecks(ctx, orgId, mode, settings.profileHistoryZoneId)),
     ],
   };
 }

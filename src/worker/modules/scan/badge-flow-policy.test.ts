@@ -22,6 +22,30 @@ async function signedIn() {
 }
 
 describe('the org badge policy and bindings', () => {
+  it('shows only the current badge capability and minimums on staffed scanner sessions', async () => {
+    const d = await f.device();
+    await f.policy('low');
+    await f.setting('scan.levels.approve', 'high');
+    const read = async () => {
+      const response = await f.session(d);
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+    expect(await read()).toMatchObject({
+      badges: true,
+      levels: { signIn: 'low', approve: 'high' },
+    });
+    const p = await f.person();
+    expect((await f.badge(d, p.read)).status).toBe(200);
+    await f.policy('medium');
+    expect(await read()).toMatchObject({
+      badges: true,
+      levels: { signIn: 'medium', approve: 'high' },
+      staff: { id: p.staffId },
+    });
+    await f.policy('low', false);
+    expect(await read()).not.toHaveProperty('badges', true);
+  });
   it('the badge switch ends every binding of the org', async () => {
     const a = await signedIn();
     const b = await signedIn();

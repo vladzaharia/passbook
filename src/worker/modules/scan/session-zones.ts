@@ -1,9 +1,32 @@
 import type { Admits } from '../../../shared/contracts/scanners.ts';
+import { ScanningSessionSettingsReadSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import type { Check } from '../../platform/authority-checks.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { parseJsonValue } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { storedAdmits } from './admits.ts';
 import { sessionZoneIds, zonesInOrg, zonesOpen } from './repo-zones.ts';
+
+/** A history location never grants access or joins the session's access zone list. */
+export async function historyZoneChecks(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: string,
+  zoneId: string | null | undefined,
+): Promise<Check[]> {
+  if (zoneId === undefined) return [];
+  if (mode !== 'test') throw new ForbiddenError();
+  return zoneId === null ? [] : sessionZoneChecks(ctx, orgId, [zoneId], null);
+}
+
+export function storedHistoryZone(raw: string) {
+  const settings = parseJsonValue(raw, 'scanning_sessions.settings');
+  if (!settings || typeof settings !== 'object' || !('profileHistoryZoneId' in settings)) return {};
+  const id = ScanningSessionSettingsReadSchema.shape.profileHistoryZoneId.safeParse(
+    settings.profileHistoryZoneId,
+  );
+  return id.success && id.data ? { profileHistoryZoneId: id.data } : {};
+}
 
 /**
  * Zones a session may check: each is a zone of the session's org (a foreign or unknown id is a 404),

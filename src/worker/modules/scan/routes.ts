@@ -19,6 +19,7 @@ import { retryOnStaleGuard } from './guard-retry.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { ActLevelQuerySchema, outcomeCustomer } from './outcome-customer.ts';
+import { withPartyReview } from './party-admission.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
 import { practicePrintAliasOf } from './practice-print-alias.ts';
@@ -39,7 +40,11 @@ import { registerScanIdentifyRoutes } from './routes-identify.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
 import { registerScanOverrideRoutes } from './routes-override.ts';
+import { registerPartyRoutes } from './routes-party-admission.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
+import { registerPresentationRoutes } from './routes-presentations.ts';
+import { registerProfileCheckRoutes } from './routes-profile-checks.ts';
+import { registerProfileDeskRoutes } from './routes-profile-desk.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanReadRoutes } from './routes-read.ts';
 import { registerScanScreenActRoutes } from './routes-screen-act.ts';
@@ -49,6 +54,7 @@ import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
 import { registerScanTrainingRoutes } from './routes-training.ts';
+import { registerUnitRoutes } from './routes-unit-allocation.ts';
 import { capturingContext } from './scan-capture.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
@@ -108,6 +114,11 @@ registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanTrainingRoutes(scanRoutes);
+registerUnitRoutes(scanRoutes);
+registerPartyRoutes(scanRoutes);
+registerProfileCheckRoutes(scanRoutes);
+registerProfileDeskRoutes(scanRoutes);
+registerPresentationRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 registerScanSessionInfoRoutes(scanRoutes);
 registerScanAcceptedRoutes(scanRoutes);
@@ -148,7 +159,12 @@ register(
       actor.scanner ? { id: await liveReadyId(actor.scanner.id, req.idempotencyKey) } : {},
     );
     return c.json(
-      'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+      await withPartyReview(
+        ctx,
+        actor,
+        input,
+        'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+      ),
     );
   },
 );

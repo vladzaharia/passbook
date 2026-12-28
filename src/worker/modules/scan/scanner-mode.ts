@@ -176,6 +176,7 @@ export async function changeMode(
       : undefined;
   addScannerMode(g, id, input.mode, detach, now, cleared);
   if (device) {
+    const { profileHistoryZoneId, ...sessionSettings } = JSON.parse(parent?.settings ?? '{}');
     addDeviceModeSync(g, id, input.mode);
     addScannerPatchSessionSync(
       g,
@@ -183,7 +184,11 @@ export async function changeMode(
       {
         mode: input.mode,
         ...(detach ? { accepts: null } : {}),
-        ...(cleared === undefined ? {} : { settings: cleared }),
+        ...(cleared !== undefined
+          ? { settings: cleared }
+          : profileHistoryZoneId === undefined
+            ? {}
+            : { settings: JSON.stringify(sessionSettings) }),
       },
       now,
     );

@@ -39,6 +39,17 @@ const SCREEN_REACHABLE = [
   'POST /kiosk/staff/pause',
   'POST /kiosk/staff/resume',
   'POST /kiosk/staff/exit',
+  'POST /kiosk/staff/profile-attempt/action',
+  'POST /kiosk/staff/profile-desk/challenge',
+  'POST /kiosk/staff/profile-desk/open',
+  'POST /kiosk/staff/profile-desk/resolve',
+  'POST /kiosk/staff/profile-desk/challenge/cancel',
+  'POST /kiosk/staff/profile-desk/cancel',
+  'POST /kiosk/staff/profile-desk/admit',
+  'POST /kiosk/staff/profile-desk/card-only/preview',
+  'POST /kiosk/staff/profile-desk/card-only/save',
+  'POST /kiosk/staff/profile-desk/card-only/view',
+  'POST /kiosk/staff/profile-desk/card-only/outcome',
   'POST /kiosk/lookup',
   'POST /kiosk/code',
   'POST /kiosk/confirm',
@@ -140,5 +151,36 @@ describe('no acting monitor (SD12)', () => {
     }
     // Routes that take a screen (or answer it with their own gate) by design; a new route must join this list on purpose.
     expect(seen).toEqual(SCREEN_REACHABLE);
+  });
+
+  it('refuses valid kiosk staff profile requests from a customer screen', async () => {
+    const screen = await kit.scanner({ deviceRole: 'customer', templateIds: [tpl] });
+    const id = key();
+    const base = { caseId: id, presentationId: id, expectedRevision: 1, idempotencyKey: key() };
+    const card = { ...base, evidence: { kind: 'basic', uid: '01020304' } };
+    const cases = [
+      ['/profile-attempt/action', { attemptId: id }],
+      ['/profile-desk/challenge', { attemptId: id, idempotencyKey: key() }],
+      ['/profile-desk/open', { challengeId: id, idempotencyKey: key(), presentation: id }],
+      ['/profile-desk/resolve', { ...base, choice: { action: 'reset', reason: 'reconsider' } }],
+      ['/profile-desk/challenge/cancel', { challengeId: id, idempotencyKey: key() }],
+      ['/profile-desk/cancel', base],
+      ['/profile-desk/admit', { caseId: id, continuation: id, idempotencyKey: key() }],
+      ['/profile-desk/card-only/preview', card],
+      [
+        '/profile-desk/card-only/save',
+        { ...card, presentation: id, values: {}, volunteered: true },
+      ],
+      ['/profile-desk/card-only/view', { ...card, presentation: id }],
+      [
+        '/profile-desk/card-only/outcome',
+        { receiptId: id, outcome: 'matched', idempotencyKey: key() },
+      ],
+    ] as const;
+    for (const [path, body] of cases) {
+      const res = await kit.post(screen.headers, `/kiosk/staff${path}`, body);
+      expect(res.status, path).toBe(403);
+      expect(await res.text(), path).toContain('KIOSK_ONLY');
+    }
   });
 });

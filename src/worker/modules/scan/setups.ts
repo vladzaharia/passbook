@@ -34,6 +34,7 @@ import {
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner } from './scanner-views.ts';
 import type { DeviceEnrollment } from './scanning-enrollment.ts';
+import { storedHistoryZone } from './session-zones.ts';
 import { applySettingsPatch } from './settings-patch.ts';
 import { newCapture, slotChecks } from './setup-capture.ts';
 import {
@@ -170,7 +171,14 @@ export async function updateSetup(
       id,
       {
         ...(input.name === undefined ? {} : { name: input.name }),
-        ...(parentSettings ? { settings: JSON.stringify(parentSettings) } : {}),
+        ...(parentSettings
+          ? {
+              settings: JSON.stringify({
+                ...parentSettings,
+                ...storedHistoryZone(parent.settings),
+              }),
+            }
+          : {}),
         ...(input.accepts === undefined
           ? {}
           : { accepts: accepts ? admitsJson(accepts.admits) : null }),

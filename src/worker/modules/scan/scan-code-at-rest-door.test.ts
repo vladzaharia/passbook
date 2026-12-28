@@ -74,14 +74,18 @@ describe.each(STATES)('the door with %s', (_name, state) => {
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const roster = await rosterHash(pass.scanCode ?? '');
     const digest = await sha256Hex(pass.scanCode ?? '');
+    const tag = { sealed: 'AAAA', entryHash: roster };
+    expect((await batch(door.headers, [item('t:-', { tag })])).status).toBe(422);
     const items = [
       item(pass.scanCode ?? ''),
       item(roster),
       item(digest),
-      item('t:-', { tag: { sealed: 'AAAA', entryHash: roster } }),
+      item('t:-', { method: 'nfc', door: 'listed', tag }),
     ];
     const body = await batchOf(await batch(door.headers, items));
+    expect(body.items).toHaveLength(items.length);
     expect(body.items[0]?.outcome).toMatchObject({ kind: 'ok' });
+    expect(body.items[3]).toMatchObject({ conflict: true, tag: { disposition: 'rejected' } });
     for (const entry of body.items.slice(1))
       expect(entry.outcome).toMatchObject({ kind: 'refused', reason: 'not_found' });
   });

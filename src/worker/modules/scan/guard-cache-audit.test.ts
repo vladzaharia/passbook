@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { EPOCH_TABLES } from '../../platform/authority-columns.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import {
   DEVICE_BUMP_COLUMNS,
   DEVICE_JOINED,
@@ -93,6 +93,8 @@ const DERIVED = new Set([
   'scanners.config_epoch',
   'scanning_sessions.org_name',
   'scan_events.tpl',
+  // Scope insertion and removal both advance the cached event epoch.
+  'scan_events.unit_admission',
   'scanning_devices.admin_name',
   // The scanner's config_epoch by join (K2e): a hit evicts the entry when that epoch moves.
   'scanning_devices.scanner_epoch',
@@ -146,6 +148,32 @@ describe('guard cache: every cached field is guarded by an epoch or is a display
     expect(REVALIDATED_COLUMNS.scan_events).toEqual(
       expect.arrayContaining(['config_epoch', 'archived_at']),
     );
+  });
+
+  it('invalidates a cached event when the admission scope appears or disappears', async () => {
+    const db = kit.env.DB;
+    const { id } = await kit.event({ mode: 'test' });
+    await run(db, 'UPDATE scan_events SET capacity=30,hard_limit=1,reentry=1 WHERE id=?', [id]);
+    const epoch = async () =>
+      (
+        await first<{ epoch: number }>(
+          db,
+          'SELECT config_epoch AS epoch FROM scan_events WHERE id=?',
+          [id],
+        )
+      )?.epoch;
+    const initial = await epoch();
+    if (initial === undefined) throw new Error('Missing event.');
+    await run(
+      db,
+      `INSERT INTO admission_scopes(id,org_id,mode,opens_at,closes_at,places,arrivals)
+       SELECT id,org_id,mode,opens_at,closes_at,capacity,60 FROM scan_events WHERE id=?`,
+      [id],
+    );
+    expect(await epoch()).toBe(initial + 1);
+    await run(db, 'DELETE FROM admission_capacity WHERE scope_id=?', [id]);
+    await run(db, 'DELETE FROM admission_scopes WHERE id=?', [id]);
+    expect(await epoch()).toBe(initial + 2);
   });
 
   it('puts each column in a bump set, the revalidated list or the display allowlist', () => {
