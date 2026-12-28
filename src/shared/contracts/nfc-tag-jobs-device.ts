@@ -95,6 +95,8 @@ export const ScanTagJobSchema = z.object({
   expiresAt: TimestampSchema,
   /** Leave a busy scan now. */
   takeOver: z.boolean(),
+  /** This Test job has an issuer-reserved Basic record. */
+  compact: z.literal(true).optional(),
 });
 export type ScanTagJob = z.infer<typeof ScanTagJobSchema>;
 /** `GET /scan/tag-jobs/current`. */
@@ -107,6 +109,8 @@ export const ScanTagJobCurrentSchema = z.object({ job: ScanTagJobSchema.nullable
 export const ScanTagJobStartSchema = z.strictObject({
   idem: z.string().min(8).max(100),
   read: TagReadSchema,
+  /** Explicit operator consent to program this job’s signed image. */
+  compact: z.literal(true).optional(),
 });
 export type ScanTagJobStart = z.infer<typeof ScanTagJobStartSchema>;
 

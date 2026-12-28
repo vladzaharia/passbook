@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 /**
- * On-tag records (design `work/tag-records/design.md`). Byte layout, signing and vectors are in
+ * Compact v1. Byte layout, signing and vectors are in
  * `src/shared/tag-record*.ts`; this file holds the wire shapes the other contracts reference:
  * `TagRead.record`, `TagWriteStarted.record`, the `B` native write record, roster keys and subject entries,
  * the batch `tag` item, the `choose` outcome and its follow-up, scan-row fields and two scanner settings.
@@ -10,18 +10,32 @@ import { IdSchema, TimestampSchema } from './common.ts';
  * never shown as "verified" or "genuine", and never changes a tag's assurance level.
  */
 
-/** A record body (header, 1 to 8 handles, 64-byte signature) is at most 137 bytes: 184 base64url characters. */
-export const TAG_RECORD_B64_MAX = 200;
+/** A record body (header, 1 to 8 entries, 64-byte signature) is at most 137 bytes: 183 unpadded base64url characters. */
+export const TAG_RECORD_B64_MAX = 183;
 export const TagRecordBytesSchema = z
   .string()
-  .min(1)
+  .min(118)
   .max(TAG_RECORD_B64_MAX)
-  .regex(/^[A-Za-z0-9_-]+$/, 'A record is base64url.');
+  .regex(/^[A-Za-z0-9_-]+$/, 'A record is base64url.')
+  .refine((value) => {
+    const bytes = Math.floor((value.length * 3) / 4);
+    if ((bytes - 81) % 7 !== 0) return false;
+    switch (value.length % 4) {
+      case 0:
+        return true;
+      case 2:
+        return /[AQgw]$/.test(value);
+      case 3:
+        return /[AEIMQUYcgkosw048]$/.test(value);
+      default:
+        return false;
+    }
+  }, 'Use an unpadded compact v1 record.');
 
 const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-f]{${bytes * 2}}$`));
 
-/** What `start` returns: the signed bytes to write and their record id (16 bytes, hex). */
-export const TagRecordRefSchema = z.strictObject({ bytes: TagRecordBytesSchema, id: Hex(16) });
+/** What `start` returns: the signed bytes to write and the digest of the signed context and body (32 bytes, hex). */
+export const TagRecordRefSchema = z.strictObject({ bytes: TagRecordBytesSchema, id: Hex(32) });
 export type TagRecordRef = z.infer<typeof TagRecordRefSchema>;
 
 /** `pending` until `complete` reads it back; a mismatch or abort makes it `revoked`; a rewrite makes the old one `superseded`. */
@@ -38,8 +52,8 @@ export const TAG_ROSTER_MAX = 50_000;
 export const RosterKeySchema = z.strictObject({
   kid: z.number().int().min(0).max(255),
   use: TagRecordKeyUseSchema,
-  /** For `sign` keys: 1 = ECDSA P-256 / SHA-256 (the only one implemented), 2 = Ed25519 (reserved). For `seal` keys it is the key's curve, 1 = P-256 ECDH. */
-  alg: z.number().int().min(1).max(2),
+  /** ECDSA P-256 for verification or ECDH P-256 for sealing. */
+  alg: z.literal(1),
   /** First character `B` (byte 0x04), last character one whose low 2 bits are zero (65 bytes leave 2 spare bits). */
   x: z
     .string()
@@ -52,15 +66,15 @@ export type RosterKey = z.infer<typeof RosterKeySchema>;
 
 /**
  * A tag's subject in the offline roster, in a store apart from the code entries. `k` is
- * `SHA-256(0x01 || handle)[0..16]`, so no scanned text can produce one. `r` is the first 8 bytes of the
- * active record id: an exact match, no deny list. `p` lists the passes the tag could open at Basic strength
+ * `SHA-256(0x01 || handle)[0..16]`, so no scanned text can produce one. `r` is the full contextual
+ * record digest: an exact match, no deny list. `p` lists the passes the tag could open at Basic strength
  * in server rank order; `t` indexes the session's template list. No pass ids, names or labels.
  */
 export const RosterSubjectSchema = z.strictObject({
   k: Hex(16),
-  r: Hex(8),
+  r: Hex(32),
   until: TimestampSchema,
-  p: z.array(z.strictObject({ h: Hex(16), t: z.number().int().min(0).max(255) })).max(8),
+  p: z.array(z.strictObject({ h: Hex(16), t: z.number().int().min(0).max(255) })).max(96),
 });
 export type RosterSubject = z.infer<typeof RosterSubjectSchema>;
 
@@ -83,7 +97,7 @@ export const ScanBatchTagSchema = z.strictObject({
   entryHash: Hex(16).nullable(),
 });
 /** The batch item `code` of a tag read (see `ScanBatchTagSchema`). */
-export const TAG_BATCH_CODE_RE = /^t:(?:[0-9a-f]{32}|-)$/;
+export const TAG_BATCH_CODE_RE = /^t:(?:[0-9a-f]{64}|-)$/;
 
 /** The strength a tag decision was made at. An offline Secure tag is `basic`; it is never raised later. */
 export const DecidedLevelSchema = z.enum(['basic', 'secure']);
@@ -112,6 +126,19 @@ export const ScanChooseSchema = z.strictObject({
 });
 export type ScanChoose = z.infer<typeof ScanChooseSchema>;
 
+/** Test staff only. A choice is valid for one original tap and one check-in action. */
+export const ScanTicketChoicesSchema = z
+  .array(
+    z.strictObject({
+      seat: z.string().min(1).max(40),
+      actionId: z.string().min(1).max(32),
+      ticketProof: z.string().min(1).max(2048),
+    }),
+  )
+  .min(2)
+  .max(32)
+  .optional();
+
 /**
  * A `choose` outcome is a non-overridable `heads_up` with no action, so a client that does not know `choose`
  * shows a refusal, never `ok`. Candidates are indexed 0..n-1 in order. Used by `ScanOutcomeSchema`.
@@ -122,10 +149,32 @@ export function refineChooseOutcome(
     overridable: boolean;
     action?: unknown;
     reason?: unknown;
+    tickets?: unknown;
+    card?: unknown;
+    tag?: unknown;
+    display?: unknown;
+    replay?: boolean;
     choose?: { candidates: { index: number }[] } | null;
   },
   ctx: { addIssue: (issue: { code: 'custom'; message: string; path?: string[] }) => void },
 ): void {
+  if (
+    o.tickets &&
+    (o.kind !== 'refused' ||
+      o.reason !== 'ambiguous' ||
+      o.card ||
+      o.display ||
+      o.action ||
+      o.overridable ||
+      o.replay ||
+      o.tag ||
+      o.choose)
+  )
+    ctx.addIssue({
+      code: 'custom',
+      path: ['tickets'],
+      message: 'Ticket choices require a bare ambiguous refusal.',
+    });
   if (o.choose == null) return;
   if (o.kind !== 'heads_up' || o.overridable || o.action != null || !o.reason)
     ctx.addIssue({
