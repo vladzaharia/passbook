@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  type PresentationReceipt,
+  PresentationReceiptSchema,
+} from '../../../shared/contracts/scan-credentials.ts';
 import { ProfilePreflightResultSchema } from '../../../shared/contracts/scan-profile-checks.ts';
 import { SharedPresentationSchema } from '../../../shared/contracts/shared-sun-presentation.ts';
 import { first, run } from '../../platform/db.ts';
@@ -155,34 +159,56 @@ describe('private shared SUN verifier', () => {
         (await kit.post(scanner.headers, '/presentations/shared', candidate.input)).status,
       ).toBe(409);
     }
-    const raced = await Promise.allSettled([a.verify(), b.verify()]);
-    expect(raced.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
-    const winner = raced[0]?.status === 'fulfilled' ? a : b;
+    const reserve = async (candidate: typeof a) => {
+      const { kit, scanner, ctx } = candidate.tenant;
+      kit.env.CARRIER_VERIFIER = { reserve: (input) => verifyRpc(ctx, candidate.verifier, input) };
+      const response = await kit.post(scanner.headers, '/presentations/shared', candidate.input);
+      // The scanner loses the response body and retains only the operation key.
+      return response.status;
+    };
+    const [firstStatus, secondStatus] = await Promise.all([reserve(a), reserve(b)]);
+    const winner = firstStatus === 200 ? a : b;
     const other = winner === a ? b : a;
     const { tenant: t } = winner;
     const { kit, scanner } = t;
-    kit.env.CARRIER_VERIFIER = { reserve: (input) => verifyRpc(t.ctx, winner.verifier, input) };
-    const recovered = await kit.post(scanner.headers, '/presentations/status', {
-      idempotencyKey: t.body.idempotencyKey,
-    });
-    expect(recovered.status).toBe(200);
-    const receipt = await recovered.json<{ presentation: string }>();
-    await expect(
-      winner.verify({ ...winner.input, intent: { ...winner.input.intent, actionId: 'different' } }),
-    ).rejects.toMatchObject({ status: 409 });
-    expect(
-      await first(f.db, 'SELECT pass_id FROM shared_sun_active_handles WHERE pass_id=?', [
-        other.tenant.pass.id,
-      ]),
-    ).toEqual({ pass_id: other.tenant.pass.id });
-    expect(
-      await (
-        await kit.post(scanner.headers, '/presentations/status', {
-          idempotencyKey: t.body.idempotencyKey,
-        })
-      ).json(),
-    ).toEqual(receipt);
-    delete kit.env.CARRIER_VERIFIER;
+    const operation = { idempotencyKey: t.body.idempotencyKey };
+    const recover = () => kit.post(scanner.headers, '/presentations/status', operation);
+    let receipt: PresentationReceipt;
+    try {
+      expect([firstStatus, secondStatus]).toEqual(winner === a ? [200, 409] : [409, 200]);
+      const rejected = await other.tenant.kit.post(
+        other.tenant.scanner.headers,
+        '/presentations/status',
+        operation,
+      );
+      expect(rejected.status).toBe(403);
+      const recovered = await recover();
+      expect(recovered.status).toBe(200);
+      receipt = PresentationReceiptSchema.parse(await recovered.json());
+      expect(receipt).toMatchObject({
+        state: 'reserved',
+        expiresAt: winner.input.intent.expiresAt,
+      });
+      expect(
+        await first(f.db, 'SELECT reference_digest FROM shared_sun_verdicts WHERE pass_id=?', [
+          t.pass.id,
+        ]),
+      ).toEqual({ reference_digest: await sha256Hex(receipt.presentation) });
+      const changed = await kit.post(scanner.headers, '/presentations/shared', {
+        ...winner.input,
+        intent: { ...winner.input.intent, actionId: 'different' },
+      });
+      expect(changed.status).toBe(409);
+      expect(
+        await first(f.db, 'SELECT pass_id FROM shared_sun_active_handles WHERE pass_id=?', [
+          other.tenant.pass.id,
+        ]),
+      ).toEqual({ pass_id: other.tenant.pass.id });
+      expect(await (await recover()).json()).toEqual(receipt);
+    } finally {
+      delete a.tenant.kit.env.CARRIER_VERIFIER;
+      delete b.tenant.kit.env.CARRIER_VERIFIER;
+    }
     const body = {
       idempotencyKey: t.body.idempotencyKey,
       actionId: t.body.actionId,
