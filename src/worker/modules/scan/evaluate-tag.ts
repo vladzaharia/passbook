@@ -9,13 +9,13 @@ import { UID_SYSTEM } from '../nfc/systems/uid.ts';
 import { doorCodesOf, orgCodesOf } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
-import { type Candidate, candidatesOf } from './repo-lookup.ts';
+import type { Candidate } from './repo-lookup.ts';
+import { loadTagCandidates, tagCandidatesStmt, tagDetailsStmt } from './repo-tag-selection.ts';
 import {
   otherModeTagStmt,
   overriddenPassStmt,
   passIdsOf,
   type TagState,
-  tagCandidatesStmt,
   tagInsideStmt,
   tagStateOf,
   tagStateStmt,
@@ -34,6 +34,7 @@ export function tagReadOf(
   const found = recogniseTag(read, env);
   if (found?.system === 'uid') return { uid: found.uid };
   if (found?.system === 'sun') return { sun: true };
+  if (read.record?.location === 'e105') return null;
   if (read.ndef) return { code: read.ndef.value };
   return null;
 }
@@ -42,7 +43,7 @@ export interface TagPlan {
   /** The keyed ref of the tag in the actor's mode; the request hash names it, never the UID. */
   ref: string;
   stmts: D1PreparedStatement[];
-  read(results: readonly D1Result[]): TagFound;
+  read(results: readonly D1Result[]): Promise<TagFound>;
 }
 
 export type TagFound =
@@ -81,9 +82,10 @@ export async function planTagReads(
   const sessionId = actor.scanningSession?.id;
   const stmts: D1PreparedStatement[] = [
     tagsSwitchStmt(db, actor.orgId),
-    tagStateStmt(db, actor.orgId, actor.mode, own.ref),
+    tagStateStmt(db, actor.orgId, actor.mode, own.ref, ctx.clock.now()),
     otherModeTagStmt(db, actor.orgId, other, otherRef.ref),
     tagCandidatesStmt(db, actor.orgId, actor.mode, own.ref),
+    tagDetailsStmt(db, actor.orgId, actor.mode, own.ref),
   ];
   const sunAt = sun ? stmts.length : -1;
   if (sun) stmts.push(sunStoredStmt(db, actor.orgId, actor.mode, own.ref));
@@ -97,7 +99,7 @@ export async function planTagReads(
   return {
     ref: own.ref,
     stmts,
-    read(results) {
+    async read(results) {
       const tag = tagStateOf(results[1]);
       if (!tagsOn(results[0]))
         return tag ? { stop: 'tag_not_allowed', tagId: tag.id } : { stop: 'tag_not_allowed' };
@@ -156,7 +158,20 @@ export async function planTagReads(
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_TYPE_NOT_ALLOWED' });
         return halt('tag_not_allowed');
       }
-      let candidates = candidatesOf(results[3]);
+      let candidates = await loadTagCandidates(
+        db,
+        actor.orgId,
+        actor.mode,
+        own.ref,
+        {
+          id: tag.id,
+          bindingId: binding.id,
+          revision: binding.revision,
+        },
+        results[3],
+        results[4],
+      );
+      if (!candidates) return halt('ambiguous');
       if (candidates.some((c) => c.credentialKeysetCommitment !== refs.credentialKeysetCommitment))
         return halt('not_found');
       for (const c of candidates) Object.assign(c, refs);

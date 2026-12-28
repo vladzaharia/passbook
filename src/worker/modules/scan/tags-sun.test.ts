@@ -131,6 +131,45 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
 });
 
 describe('a SUN read at the door', () => {
+  it('refuses malformed and unverifiable SUN evidence even with a bound Basic UID', async () => {
+    const { card } = await f.pass();
+    const desk = await f.desk();
+    const tag = f.read();
+    expect((await f.bind(desk, { card, tag })).status).toBe(200);
+    const bad = [
+      { ...tag, ndef: { type: 'U', value: 'https://passbook.mobile/t/key?p=truncated' } },
+      await sunTap(ks, tag.uid, 6, { slug: 'unknown' }),
+      await sunTap(ks, tag.uid, 6, { m: '0000000000000000' }),
+      { ...(await sunTap(ks, uid7(), 6)), uid: tag.uid },
+    ];
+    for (const read of bad) {
+      expect(await resolve(desk, read)).toMatchObject({ reason: 'tag_invalid' });
+      expect(await act(desk, read)).toMatchObject({ reason: 'tag_invalid' });
+    }
+    expect(await resolve(desk, tag)).toMatchObject({ kind: 'ready' });
+  });
+
+  it('keeps interrupted and downgraded secure observations off the independent code path', async () => {
+    const t = await setup();
+    const code = await f.kit.codeOf(t.pass.id);
+    const ordinary = { ...f.read(t.uid), ndef: { type: 'T', value: code } };
+    const valid = await sunTap(ks, t.uid, 6);
+    const interrupted = { ...valid, incomplete: true };
+    for (const read of [ordinary, interrupted, { ...ordinary, incomplete: true }]) {
+      expect(await resolve(t.door, read)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+      expect(await act(t.door, read)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+    }
+    expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+    const qr = await f.kit.post(t.door.headers, '/resolve', {
+      input: { method: 'camera', code },
+      clientTs: f.kit.clock.now(),
+      idempotencyKey: key(),
+    });
+    expect(await qr.json()).toMatchObject({ kind: 'ready', card: { passId: t.pass.id } });
+    expect(await resolve(t.door, valid)).toMatchObject({ kind: 'ready' });
+    expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+  });
+
   it('resolves without using the read, and act uses it', async () => {
     const t = await setup();
     const tap = await sunTap(ks, t.uid, 6);

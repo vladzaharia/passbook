@@ -2,30 +2,32 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { tenantMatch } from '../../platform/authority-checks.ts';
 import { type SqlValue, stmt } from '../../platform/db.ts';
+import { eligibleCarrierSql } from '../carriers/repo-eligibility.ts';
 import type { TagTypeFacts } from '../nfc/policy.ts';
 import type { TagSystemId } from '../nfc/systems/types.ts';
 import type { ScanTagAuthority } from './actor.ts';
-import { byIdsInStmt } from './repo-lookup.ts';
 import { missWindow } from './repo-miss-authority.ts';
-
-/** At most this many of a user's passes are read for one tag (design §3.5). */
-const TAG_CANDIDATES_READ = 8;
+import { tagSelectionRevision } from './repo-tag-selection.ts';
 
 /** The tag row and its active binding, in the actor's org and mode. */
 export interface TagState {
   id: string;
   system: TagSystemId;
+  ref: string;
   status: string;
   hint: string;
   lostAt: number | null;
   /** The tag's type; null is Standard. */
   type: TagTypeFacts | null;
+  managed: boolean;
   binding: {
     id: string;
+    managed?: true;
     scope: 'pass' | 'user';
     passId: string;
     userId: string | null;
     userActive: boolean;
+    revision: string | null;
     /** The binding ends by itself at this time (the type's `binding_days`). */
     expiresAt: number | null;
   } | null;
@@ -53,17 +55,31 @@ function tagPassIds(orgId: string, mode: Mode, ref: string): { sql: string; para
   };
 }
 
-export const tagStateStmt = (db: D1Database, orgId: string, mode: Mode, ref: string) =>
+// Only the ordinary Test scan path may resolve a managed Basic. Badge lookups never opt in.
+export const tagStateStmt = (
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  ref: string,
+  now?: number,
+) =>
   stmt(
     db,
-    `SELECT t.id, t.system, t.status, t.hint, t.lost_at, b.id AS binding_id, b.scope, b.pass_id, b.user_id,
+    `SELECT t.id, t.tag_ref AS ref, t.system, t.status, t.hint, t.lost_at, ce.id AS managed,
+      coalesce(cb.id, b.id) AS binding_id, CASE WHEN cb.id IS NOT NULL THEN 'pass' ELSE b.scope END AS scope,
+      coalesce(cb.pass_id, b.pass_id) AS pass_id, b.user_id,
+      CASE WHEN b.scope = 'user' THEN ${tagSelectionRevision('t', 'b')} END AS selection_revision,
       b.expires_at, (SELECT u.status FROM users u WHERE u.id = b.user_id) AS user_status,
       y.id AS type_id, y.name AS type_name, y.use AS type_use, y.confirm AS type_confirm,
       (SELECT group_concat(tt.template_id) FROM nfc_tag_type_templates tt WHERE tt.type_id = y.id) AS type_templates
     FROM nfc_tags t LEFT JOIN nfc_tag_types y ON y.id = t.type_id
-    LEFT JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
+    LEFT JOIN carrier_environments ce ON ce.tag_id=t.id
+    LEFT JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL AND ce.id IS NULL
+    LEFT JOIN credential_bindings cb ON cb.id = (
+      SELECT b.id ${eligibleCarrierSql}
+      AND b.credential_id=ce.id AND c.profile='basic' AND t.system='uid' AND t.mode='test')
     WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ?`,
-    [orgId, mode, ref],
+    [now ?? null, now ?? null, orgId, mode, ref],
   );
 
 /** The same UID is a live tag with a binding in the other mode: `test_pass` / `live_pass`. */
@@ -85,17 +101,6 @@ export const tagsSwitchStmt = (db: D1Database, orgId: string) =>
     `SELECT key, value FROM settings
      WHERE (scope = ? AND key = 'nfc.tags') OR (scope = 'platform' AND key = 'nfc.tagsEnabled')`,
     [`org:${orgId}`],
-  );
-
-/** Full candidate rows for the tag's passes: active before voided or removed, then oldest. */
-export const tagCandidatesStmt = (db: D1Database, orgId: string, mode: Mode, ref: string) =>
-  byIdsInStmt(
-    db,
-    orgId,
-    mode,
-    tagPassIds(orgId, mode, ref),
-    "(p.status <> 'voided' AND p.removed_at IS NULL) DESC, p.created_at, p.id",
-    TAG_CANDIDATES_READ,
   );
 
 /** Which of the tag's passes are inside one of the session's zones now (an exit prefers them). */
@@ -125,8 +130,10 @@ export const overriddenPassStmt = (db: D1Database, orgId: string, mode: Mode, sc
   ]);
 
 interface RawTag {
+  managed: string | null;
   id: string;
   system: TagSystemId;
+  ref: string;
   status: string;
   hint: string;
   lost_at: number | null;
@@ -135,6 +142,7 @@ interface RawTag {
   pass_id: string | null;
   user_id: string | null;
   user_status: string | null;
+  selection_revision: string | null;
   expires_at: number | null;
   type_id: string | null;
   type_name: string | null;
@@ -150,9 +158,11 @@ export function tagStateOf(result: D1Result | undefined): TagState | null {
   return {
     id: row.id,
     system: row.system,
+    ref: row.ref,
     status: row.status,
     hint: row.hint,
     lostAt: row.lost_at,
+    managed: !!row.managed,
     type:
       row.type_id && row.type_name && row.type_use && row.type_confirm
         ? {
@@ -167,10 +177,12 @@ export function tagStateOf(result: D1Result | undefined): TagState | null {
       row.binding_id && row.scope && row.pass_id
         ? {
             id: row.binding_id,
+            ...(row.managed ? { managed: true as const } : {}),
             scope: row.scope,
             passId: row.pass_id,
             userId: row.user_id,
             userActive: row.user_status === 'active',
+            revision: row.selection_revision,
             expiresAt: row.expires_at,
           }
         : null,
@@ -203,7 +215,16 @@ export const passIdsOf = (result: D1Result | undefined): Set<string> =>
  * active and not lost, the binding active, and the pass is the bound pass or one the bound user still owns
  * in the tag's org and mode with an active account. A transfer or a lost report racing the scan refuses it.
  */
-export function tagBindingCheck(tag: ScanTagAuthority): Check {
+export function tagBindingCheck(tag: ScanTagAuthority, now: number): Check {
+  if (tag.managed)
+    return {
+      reason: 'lineage',
+      ok: (b, scope) => {
+        const { sql, params } = managedBinding(tag, now, tenantMatch('nfc_tags', 't', scope));
+        let i = 0;
+        return sql.replaceAll('?', () => b.bind(params[i++]));
+      },
+    };
   return {
     reason: 'lineage',
     ok: (b, scope) =>
@@ -211,12 +232,39 @@ export function tagBindingCheck(tag: ScanTagAuthority): Check {
         JOIN passes tp ON tp.id = ${b.bind(tag.passId)}
         WHERE tb.id = ${b.bind(tag.bindingId)} AND tb.tag_id = ${b.bind(tag.tagId)}
           AND tb.ended_at IS NULL AND tb.scope = ${b.bind(tag.scope)}
+          AND tb.expires_at IS ${b.bind(tag.expiresAt)} AND (tb.expires_at IS NULL OR tb.expires_at > ${b.bind(now)})
+          AND t.tag_ref = ${b.bind(tag.tagRef)} AND t.system = ${b.bind(tag.system)}
+          AND t.type_id IS ${b.bind(tag.type?.id ?? null)}
           AND t.status = 'active' AND t.lost_at IS NULL AND ${tenantMatch('nfc_tags', 't', scope)}
+          AND NOT EXISTS (SELECT 1 FROM carrier_environments e WHERE e.tag_id=t.id)
           AND tp.org_id = t.org_id AND tp.mode = t.mode AND tp.deleted_at IS NULL
+          AND tp.owner_generation = ${b.bind(tag.ownerGeneration)}
+          AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers pending
+            WHERE pending.pass_id = tp.id AND pending.state = 'pending')
           AND (tb.scope = 'pass' AND tb.pass_id = tp.id
               AND tp.credential_generation = tb.holder_generation AND tp.owner_user_id IS tb.holder_owner
             OR tb.scope = 'user' AND tp.owner_user_id = tb.user_id
+              AND ${tagSelectionRevision('t', 'tb')} = ${b.bind(tag.selectionRevision)}
               AND EXISTS (SELECT 1 FROM users tu WHERE tu.id = tb.user_id AND tu.status = 'active')))`,
+  };
+}
+
+export function managedBinding(tag: ScanTagAuthority, now: number, tenant: string) {
+  return {
+    sql: `EXISTS (SELECT 1 ${eligibleCarrierSql}
+      AND t.mode='test' AND t.system='uid' AND c.profile='basic' AND ${tenant}
+      AND t.id=? AND t.tag_ref=? AND t.type_id IS ?
+      AND b.id=? AND b.pass_id=? AND p.owner_generation=?)`,
+    params: [
+      now,
+      now,
+      tag.tagId,
+      tag.tagRef,
+      tag.type?.id ?? null,
+      tag.bindingId,
+      tag.passId,
+      tag.ownerGeneration,
+    ],
   };
 }
 

@@ -36,6 +36,8 @@ export interface Candidate extends CredentialTombstoneSnapshot {
   identityRevision: number | null;
   /** Whether a credential transfer was pending in the evaluated database snapshot. */
   transferPending: boolean;
+  profileRequired?: boolean;
+  profileFirstUse?: boolean;
   /** Exact-lookup key, kept server-side for query/snapshot revalidation. */
   lookupHash: string | null;
   /** Connection generation captured with the pass; null for passes without a connection. */

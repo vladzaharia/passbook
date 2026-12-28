@@ -239,7 +239,8 @@ async function evaluateObserved(
     : null;
   // A re-entry event is a place too: its admission rules still apply, the builder decides in and out.
   const eventPlaced = !placed ? (planned?.place ?? null) : null;
-  const admission = configured && !placed ? planned : null;
+  // A plain door can still encounter a tracked visit established at another event entrance.
+  const admission = !placed && (configured || planned?.reason === 'already_done') ? planned : null;
   const place = placed ?? eventPlaced;
   const zoneExit = place?.found.direction === 'out';
   const exiting = admission?.plan.state.direction === 'out' || zoneExit;

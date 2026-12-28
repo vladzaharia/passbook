@@ -22,9 +22,10 @@ import { defaultAction, resolveOutcome } from './resolve-outcome.ts';
 import { resolveObserved, unknown } from './resolve-outcome-observed.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
-import { chooseTagPass } from './tag-choose.ts';
+import { chooseTagPass, type TagChoice } from './tag-choose.ts';
 import { countTagMiss, type TagAct, tagRefusal, tagUnknown, withTagView } from './tag-scan.ts';
 import { type TagId, verifiedSunId } from './tags-sun.ts';
+import { offerTickets, openTicket } from './ticket-choice.ts';
 
 type TagInput = Extract<ActRequestInput['input'], { tag: unknown }>;
 type ResolveRequest = Omit<z.infer<typeof ScanResolveRequestSchema>, 'input'>;
@@ -72,7 +73,7 @@ export async function resolveTag(
   overrideDeps(env, depsOf(ctx.env));
   ctx = { ...ctx, env };
   actor = cloneObservedScanActor(actor);
-  const read = await readOf(ctx, actor, req.input);
+  const read = req.input.ticketProof ? null : await readOf(ctx, actor, req.input);
   if (!read || 'refused' in read)
     return {
       outcome: tagRefusal(read ? read.refused : 'tag_invalid'),
@@ -105,14 +106,25 @@ export async function resolveTag(
   if (!settingsResult) return refused;
   const countResults = results.slice(1 + n, 1 + n + m);
   const counts = { stmts: [], read: () => countPlan.read(countResults) };
-  const found = plan.read(results.slice(1, 1 + n));
+  const found = await plan.read(results.slice(1, 1 + n));
   if (found.stop) {
     if (found.unknown) await countTagMiss(ctx, actor, plan.ref);
     const outcome = tagRefusal(found.stop, await counts.read());
     return { outcome, evaluatedSnapshot: null, credentialContext: null };
   }
-  const choice = await chooseTagPass(ctx, actor, found);
+  const choice = await chooseTagPass(ctx, actor, found, { offer: true });
   if (!choice) return refused;
+  if (choice === 'ambiguous' || 'tickets' in choice) {
+    const outcome = tagRefusal('ambiguous', await counts.read());
+    if (choice !== 'ambiguous') {
+      const tickets = await offerTickets(ctx, actor, req.input.tag, {
+        read: found,
+        tickets: choice.tickets,
+      });
+      if (tickets) outcome.tickets = tickets;
+    }
+    return { ...refused, outcome };
+  }
   const { unconfirmed, ...result } = await resolveObserved(
     ctx,
     choice.actor,
@@ -135,14 +147,40 @@ export async function actTag(
   actor: ScanActor,
   req: ActRequestInput & { input: TagInput },
 ): Promise<ScanEvaluation> {
-  const read = await readOf(ctx, actor, req.input);
+  const proof = req.input.ticketProof;
+  const ticket =
+    proof &&
+    req.confirmed &&
+    !req.partyApproval &&
+    !req.overrideOf &&
+    !req.group &&
+    !req.continuation &&
+    req.direction !== 'out'
+      ? await openTicket(ctx, actor, req.input.tag, proof)
+      : null;
+  const invalid = proof && (!ticket || req.actionId !== ticket.actionId);
+  const read = invalid
+    ? null
+    : ticket?.sun
+      ? (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'secure'))
+        ? { id: { sun: ticket.sun } }
+        : { refused: 'tag_not_allowed' as const }
+      : await readOf(ctx, actor, req.input);
   if (!read || 'refused' in read)
     return {
       outcome: tagRefusal(read ? read.refused : 'tag_invalid'),
       evaluatedSnapshot: null,
       credentialContext: null,
     };
-  if ('code' in read) return act(ctx, actor, { ...req, input: { code: read.code, method: 'nfc' } });
+  if ('code' in read) {
+    if (req.partyApproval || proof || req.input.passId)
+      return {
+        outcome: tagRefusal('tag_invalid'),
+        evaluatedSnapshot: null,
+        credentialContext: null,
+      };
+    return act(ctx, actor, { ...req, input: { code: read.code, method: 'nfc' } });
+  }
   const credentials = await credentialTombstoneRefsForInput(
     ctx,
     actor.orgId,
@@ -152,14 +190,18 @@ export async function actTag(
     'defer',
   );
   // Only a follow-up of a heads-up may present a read its device already used.
-  const followUp = !!(req.confirmed || req.overrideOf || req.approval || req.approveAs);
+  const followUp =
+    !proof &&
+    !req.partyApproval &&
+    !!(req.confirmed || req.overrideOf || req.approval || req.approveAs);
   const plan = await planTagReads(ctx, actor, read.id, credentials, req.overrideOf, followUp);
-  let view: Awaited<ReturnType<typeof chooseTagPass>> = null;
+  let view: TagChoice | null = null;
+  let tickets: Awaited<ReturnType<typeof offerTickets>>;
   const tag: TagAct = {
     ref: plan.ref,
     stmts: plan.stmts,
     async choose(results) {
-      const found = plan.read(results);
+      const found = await plan.read(results);
       if (found.stop)
         return {
           reason: found.stop,
@@ -168,13 +210,52 @@ export async function actTag(
           ...(found.sun ? { sun: found.sun } : {}),
         };
       // An override acts on the pass of the scan it overrides: no re-selection.
-      const pin = req.input.passId ?? (req.overrideOf ? (found.overridden ?? '') : null);
-      view = await chooseTagPass(ctx, actor, found, { pin, actionId: req.actionId });
-      if (!view) return { reason: 'not_found', tagId: found.tag.id, miss: false };
-      return { actor: view.actor, input: { passId: view.chosen.pass.id, method: 'nfc' } };
+      const pin =
+        ticket?.passId ?? req.input.passId ?? (req.overrideOf ? (found.overridden ?? '') : null);
+      const choice = await chooseTagPass(
+        ctx,
+        {
+          ...actor,
+          credentialKeysetCommitment: credentials.credentialKeysetCommitment,
+        },
+        found,
+        {
+          pin,
+          actionId: req.actionId,
+          direction: req.direction,
+          confirmed: req.confirmed,
+          requireProof: actor.mode === 'test' && !req.partyApproval && !req.overrideOf,
+          ...(ticket ? { ticket } : {}),
+          offer: !req.partyApproval && !req.overrideOf && !req.group && !req.continuation && !pin,
+        },
+      );
+      if (choice && choice !== 'ambiguous' && 'tickets' in choice) {
+        tickets = await offerTickets(ctx, actor, req.input.tag, {
+          read: found,
+          tickets: choice.tickets,
+        });
+        if (tickets) return { reason: 'ambiguous', tagId: found.tag.id, miss: false };
+        return {
+          reason: 'ambiguous',
+          tagId: found.tag.id,
+          miss: false,
+          ...(found.sun && !found.sun.followUp ? { sun: found.sun } : {}),
+        };
+      }
+      if (!choice || choice === 'ambiguous')
+        return {
+          reason: choice ?? 'not_found',
+          tagId: found.tag.id,
+          miss: false,
+          ...(found.sun && !found.sun.followUp ? { sun: found.sun } : {}),
+        };
+      view = choice;
+      return { actor: choice.actor, input: { passId: choice.chosen.pass.id, method: 'nfc' } };
     },
   };
   const result = await act(ctx, actor, req, tag);
-  const chosen = view as Awaited<ReturnType<typeof chooseTagPass>>;
+  if (tickets && result.outcome.reason === 'ambiguous' && !result.outcome.replay)
+    return { ...result, outcome: { ...result.outcome, tickets } };
+  const chosen = view as TagChoice | null;
   return withTagView(result, chosen?.view ?? null);
 }

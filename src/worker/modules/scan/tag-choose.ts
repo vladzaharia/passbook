@@ -4,6 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { doorConfirm } from '../nfc/policy.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
 import { isGuestPass } from './access.ts';
+import { pickFor } from './act-override.ts';
 import type { ScanActor, ScanTagAuthority } from './actor.ts';
 import { narrowToPass } from './admits.ts';
 import type { TagFound } from './evaluate-tag.ts';
@@ -12,9 +13,7 @@ import { accepts, matchesEvent } from './resolve-candidates.ts';
 import { dropNfcOff } from './resolve-channels.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
-
-/** At most this many of a user's passes are evaluated for one tag read (design §3.5). */
-const EVALUATED = 4;
+import { seatOf, type Ticket, type TicketProof, ticketRevision } from './ticket-choice.ts';
 
 /** Step 5: inside first, active, members before guests, the anchor, oldest, id. */
 function ordered(found: Extract<TagFound, { stop: null }>, list: Candidate[]): Candidate[] {
@@ -41,26 +40,38 @@ export interface TagChoice {
 }
 
 /**
- * Steps 4-7. A pass binding is today's single pass. A user binding never answers `ambiguous`: its passes this
- * scanner takes are evaluated in order; the first valid wins, else the first heads-up, else the first one's
- * refusal. A pin (the pass a resolve showed, a replayed scan's or an overridden scan's) is used as is, and
- * must still be one of the binding's passes.
+ * Evaluate the complete eligible set before choosing. Inside wins for exit and anti-passback.
+ * A pin may narrow an eligible set, but cannot bypass a reusable benefit or an outstanding visit.
  */
 export async function chooseTagPass(
   ctx: ServiceContext,
   actor: ScanActor,
   found: Extract<TagFound, { stop: null }>,
-  options: { pin?: string | null; actionId?: string } = {},
-): Promise<TagChoice | null> {
+  options: {
+    pin?: string | null;
+    actionId?: string;
+    direction?: 'in' | 'out';
+    confirmed?: boolean;
+    ticket?: TicketProof;
+    offer?: boolean;
+    requireProof?: boolean;
+  } = {},
+): Promise<TagChoice | { tickets: Ticket[] } | 'ambiguous' | null> {
   const { tag } = found;
   const all = await dropNfcOff(ctx, found.candidates);
-  const choice = (chosen: Candidate, passes?: ScanTag['passes']): TagChoice => {
+  const choice = (chosen: Candidate, passes?: ScanTag['passes'], consuming = false): TagChoice => {
     const authority: ScanTagAuthority = {
       tagId: tag.id,
       bindingId: tag.binding.id,
+      ...(tag.binding.managed ? { managed: true as const } : {}),
       scope: tag.binding.scope,
       userId: tag.binding.userId,
       passId: chosen.pass.id,
+      ownerGeneration: chosen.pass.ownerGeneration,
+      selectionRevision: tag.binding.revision,
+      tagRef: tag.ref,
+      system: tag.system,
+      expiresAt: tag.binding.expiresAt,
       assurance: assuranceOfSystem(tag.system),
       type: tag.type,
       confirm: doorConfirm(
@@ -71,6 +82,7 @@ export async function chooseTagPass(
       ),
       ...(found.sun ? { sun: found.sun } : {}),
     };
+    if (consuming && authority.confirm === 'none') authority.confirm = 'staff';
     const desk = actor.role === 'desk' || actor.role === 'manager';
     const view: ScanTag | null = desk
       ? {
@@ -81,7 +93,7 @@ export async function chooseTagPass(
           scope: tag.binding.scope,
         }
       : null;
-    if (view && tag.binding.scope === 'user') {
+    if (view && tag.binding.scope === 'user' && all.length <= 8) {
       view.count = all.length;
       if (passes) view.passes = passes;
     }
@@ -89,26 +101,39 @@ export async function chooseTagPass(
     return { chosen, actor: { ...admitted, tag: authority }, view };
   };
   const pin = options.pin ?? null;
-  if (pin !== null) {
-    const pinned = all.find((c) => c.pass.id === pin);
-    return pinned ? choice(pinned) : null;
-  }
   const first = all[0];
-  if (!first) return null;
-  if (tag.binding.scope === 'pass' || all.length === 1) return choice(first);
+  if (!first || (pin !== null && !all.some((c) => c.pass.id === pin))) return null;
+  if (tag.binding.scope === 'pass') return options.ticket ? null : choice(first);
   const taken = all.filter((c) => accepts(actor, c.pass));
   const matched = taken.filter((c) => matchesEvent(actor, c.pass));
   // None here: the first pass gives today's not_accepted or wrong_event.
   const ordering = ordered(found, matched);
-  if (!ordering.length) return choice(taken[0] ?? first);
+  if (options.ticket && !ordering.length) return null;
+  if (!ordering.length) return choice(all.find((c) => c.pass.id === pin) ?? taken[0] ?? first);
   // One fob is one person: a pass already inside answers alone, so a second pass never admits again.
   const inside = ordering[0] && found.inside.has(ordering[0].pass.id);
-  const tried = inside ? ordering.slice(0, 1) : ordering;
+  const tried = inside ? ordering.filter((c) => found.inside.has(c.pass.id)) : ordering;
+  if (inside && options.ticket) return null;
+  if (inside && tried.length > 1) return 'ambiguous';
+  if (inside && pin !== null && pin !== tried[0]?.pass.id) return null;
+  const reusable: Candidate[] = [];
+  const ordinary: Candidate[] = [];
+  const consuming: Candidate[] = [];
+  const tickets: Ticket[] = [];
+  const choosing =
+    actor.mode === 'test' &&
+    (actor.role === 'desk' || actor.role === 'manager') &&
+    !actor.terminal &&
+    !isKioskRole(actor.scanner?.deviceRole) &&
+    actor.settings.direction !== 'out' &&
+    options.direction !== 'out' &&
+    !!(options.offer || options.ticket);
+  const deferred: Candidate[] = [];
   const verdicts = new Map<
     string,
     { kind: 'ok' | 'heads_up' | 'refused'; reason: string | null }
   >();
-  for (const c of tried.slice(0, EVALUATED)) {
+  for (const c of tried) {
     const input = { passId: c.pass.id, method: 'nfc' as const };
     const refs = {
       credentialKeysetCommitment: c.credentialKeysetCommitment,
@@ -116,29 +141,77 @@ export async function chooseTagPass(
       otherModeCredentialTombstoneRefs: [],
     };
     const admitted = narrowToPass(actor, c.pass, ctx.clock.now());
-    const evaluated = await evaluate(ctx, admitted, input, {}, refs, {
+    const evaluated = await evaluate(ctx, admitted, input, { direction: options.direction }, refs, {
       candidateRead: { candidates: [structuredClone(c)] },
     });
-    const lacksAction =
-      !evaluated.stop &&
-      options.actionId !== undefined &&
-      options.actionId !== 'auto' &&
-      !evaluated.found.scan.actions.some((a) => a.id === options.actionId);
-    verdicts.set(
-      c.pass.id,
-      evaluated.stop
-        ? { kind: evaluated.kind, reason: evaluated.reason }
-        : lacksAction
-          ? { kind: 'refused', reason: 'not_accepted' }
-          : { kind: 'ok', reason: null },
-    );
-    if (!evaluated.stop && !lacksAction) break;
+    const result = evaluated.found;
+    let action =
+      result &&
+      pickFor(admitted, result, {
+        actionId: options.actionId ?? 'auto',
+        direction: options.direction,
+      });
+    if (action === 'choose' && choosing && result?.scan.actions.length === 1)
+      action = result.scan.actions[0];
+    if (evaluated.stop) {
+      verdicts.set(c.pass.id, { kind: evaluated.kind, reason: evaluated.reason });
+      if (evaluated.kind === 'heads_up') deferred.push(c);
+      continue;
+    }
+    if (!action) {
+      verdicts.set(c.pass.id, { kind: 'refused', reason: 'not_accepted' });
+      continue;
+    }
+    verdicts.set(c.pass.id, { kind: 'ok', reason: null });
+    if (inside) return choice(c);
+    if (
+      choosing &&
+      admitted.event &&
+      action !== 'choose' &&
+      action.kind === 'check_in' &&
+      action.repeat === 'once' &&
+      !evaluated.found.access &&
+      !c.inBundle
+    ) {
+      const seat = seatOf(evaluated.found, admitted);
+      if (seat)
+        tickets.push({ passId: c.pass.id, seat, actionId: action.id, eventId: admitted.event.id });
+    }
+    if (
+      action === 'choose' ||
+      action.kind !== 'check_in' ||
+      action.confirm ||
+      evaluated.found.access?.limit != null ||
+      evaluated.found.passJson.eventTicket ||
+      evaluated.found.admission?.event ||
+      (admitted.event && action.repeat === 'once')
+    )
+      consuming.push(c);
+    else if (evaluated.found.access || action.repeat === 'always' || action.repeat === 'daily')
+      reusable.push(c);
+    else ordinary.push(c);
   }
-  const pick =
-    tried.find((c) => verdicts.get(c.pass.id)?.kind === 'ok') ??
-    tried.find((c) => verdicts.get(c.pass.id)?.kind === 'heads_up') ??
-    tried[0];
+  const best = [reusable, ordinary, deferred, consuming].find((group) => group.length) ?? [];
+  const pinned = best.find((c) => c.pass.id === pin);
+  if (pin !== null && !pinned && best.length) return null;
+  const pick = pinned ?? best[0] ?? tried.find((c) => c.pass.id === pin) ?? tried[0];
   if (!pick) return null;
+  const spends = consuming.includes(pick);
+  const canChoose = spends && best.length > 1 && tickets.length === best.length;
+  if (options.ticket) {
+    if (
+      !canChoose ||
+      !options.confirmed ||
+      !pinned ||
+      options.ticket.expiresAt <= ctx.clock.now() ||
+      options.ticket.revision !== (await ticketRevision({ tickets, read: found }))
+    )
+      return null;
+    return choice(pinned, undefined, true);
+  }
+  if (spends && best.length > 1 && (!pinned || !options.confirmed || options.requireProof))
+    return canChoose ? { tickets } : 'ambiguous';
+  if (all.length > 8) return choice(pick, undefined, spends);
   const passes: NonNullable<ScanTag['passes']> = [
     ...tried.map((c) => {
       const verdict = verdicts.get(c.pass.id);
@@ -169,5 +242,5 @@ export async function chooseTagPass(
           }) as const,
       ),
   ];
-  return choice(pick, passes);
+  return choice(pick, passes, spends);
 }

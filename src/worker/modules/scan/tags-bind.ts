@@ -4,6 +4,7 @@ import type {
   ScanTagBindResultSchema,
   ScanTagWarningSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import {
@@ -15,12 +16,14 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { managedTag } from '../carriers/repo.ts';
 import { assertTakesTag } from '../nfc/pass-state.ts';
 import { assertSessionLevel, bindPolicy, tagsRefusal } from '../nfc/policy.ts';
 import { activeBinding, type PassFacts } from '../nfc/repo-tag-bindings.ts';
 import { orgTagCount, tagByRef } from '../nfc/repo-tags.ts';
 import { addBind, type BindPlan, bindChecks, type TagActor } from '../nfc/repo-tags-write.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
+import { assertLinkMatches } from '../nfc/tag-write-match.ts';
 import { decideBind, TAGS_PER_ORG_MODE, triggerRefusal } from '../nfc/tags.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import type { ScanActor } from './guard.ts';
@@ -81,6 +84,8 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   await ensureCredentialRefKeyset(db, ctx.env);
   const identity = await identifyRead(ctx, sunWhoOf(actor), req.tag, actor);
   const { ref, hint } = identity;
+  if (identity.system === 'uid' && req.tag.uid)
+    await assertLinkMatches(ctx, actor, req.tag.uid, req.tag.ndef?.value);
   const replayed = await replay(ctx, scannerId, req, ref);
   if (replayed) return replayed;
   assertSessionLevel(actor.settings.checkIn?.acceptedCodes, identity.system);
@@ -146,6 +151,8 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   for (let attempt = 1; ; attempt++) {
     const tag = await tagByRef(db, orgId, mode, ref);
     await assertReadMatches(ctx, actor, identity, tag);
+    if (tag && (await managedTag(db, orgId, mode, tag.id)))
+      throw new ConflictError('Use the card handoff for this tag.', 'CARRIER_MANAGED');
     const active = tag ? await activeBinding(db, tag.id) : null;
     const warnings: Warning[] = [];
     let decision: ReturnType<typeof decideBind> | null = null;
@@ -266,7 +273,14 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
       pass: { id: pass.id, facts: { pass, credential: {} } },
       credentialRefs: refs.credentialTombstoneRefs,
       approver,
-      checks: [...bindChecks(plan), ...(plan.userId ? [ownerActiveCheck(plan.userId)] : [])],
+      checks: [
+        ...bindChecks(plan),
+        rowIs('passes', pass.id, { owner_generation: pass.ownerGeneration }, 'lineage'),
+        ...(tag
+          ? [rowIs('nfc_tags', tag.id, { tag_ref: ref, system: identity.system }, 'lineage')]
+          : []),
+        ...(plan.userId ? [ownerActiveCheck(plan.userId)] : []),
+      ],
       codes: CODES,
       tables: TABLES,
     });
