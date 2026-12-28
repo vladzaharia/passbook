@@ -3,7 +3,7 @@ import { accessRequestEmail } from './access-request.ts';
 import { renderBundleEmail } from './bundle.ts';
 import { identityLinkedEmail } from './identity-linked.ts';
 import { kioskHostEmail } from './kiosk-host.ts';
-import { orgClosedEmail, orgReopenedEmail } from './org-closed.ts';
+import { notice, orgClosedEmail, orgReopenedEmail } from './org-closed.ts';
 import { orgScimTokenEmail } from './org-scim-token.ts';
 import { renderPassEmail } from './pass.ts';
 import { pinDigestEmail, pinOrgCapEmail } from './pin-digest.ts';
@@ -211,6 +211,15 @@ describe('email anatomy', () => {
       expect(html).toContain('@media (prefers-color-scheme:dark)');
       expect(html).toContain('.e-page{background:');
     });
+  });
+
+  it('keeps a notice’s button off the line above it', () => {
+    const body = (action?: { href: string; label: string }) =>
+      /<p style="margin:([^;]*);[^>]*>Body\.<\/p>/.exec(
+        notice(BASE, 'Subject', 'Body.', ORG, undefined, action).html,
+      )?.[1];
+    expect(body({ href: `${BASE}/t`, label: 'Open' })).toBe('0 0 24px');
+    expect(body()).toBe('0');
   });
 
   it('a staff email wears the Rule: a solid bar cell and the surface word, no gradient or clip', () => {
