@@ -3,7 +3,8 @@ import { useId, useState } from 'react';
 import type { CorrectionField } from '@/shared/contracts/person-corrections.ts';
 import { type PostalAddress, PostalAddressSchema } from '@/shared/contracts/person-details.ts';
 import { AddressFields } from '@/web/ui/address-fields.tsx';
-import { Button, FormField, Input } from '@/web/ui/index.ts';
+import { Button, FormField } from '@/web/ui/index.ts';
+import { WrappingInput } from '@/web/ui/wrapping-input.tsx';
 import type { DocumentRead } from './document-read.ts';
 import type { Draft } from './document-values.ts';
 
@@ -89,7 +90,7 @@ export function ImportFields({
           error={truncated && !draft.fullName ? 'Check the full name on the original.' : undefined}
         >
           {(props) => (
-            <Input
+            <WrappingInput
               {...props}
               autoComplete="off"
               dir="auto"
@@ -104,6 +105,7 @@ export function ImportFields({
         <fieldset className="min-w-0">
           <legend className="mb-2 text-sm font-semibold">Address</legend>
           <AddressFields
+            wrap
             draft={draft.address}
             set={(address) => update({ address })}
             errors={scanned ? addressErrors(draft.address) : {}}
@@ -114,6 +116,7 @@ export function ImportFields({
         <fieldset className="min-w-0">
           <legend className="mb-2 text-sm font-semibold">Mailing address</legend>
           <AddressFields
+            wrap
             draft={draft.mailing}
             set={(mailing) => update({ mailing })}
             errors={scanned ? addressErrors(draft.mailing) : {}}

@@ -98,7 +98,22 @@ for (const source of ['passport', 'government_id'] as const) {
         ).click();
         await button(page, passport ? 'Check passport lines' : 'Read barcode').click();
         const name = passport ? 'TEST PERSON ALPHA BETA SAMPLE EXAMPLE' : 'CASEY LEE HOLDER';
-        await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(name);
+        const fullName = page.getByLabel('Full name', { exact: true });
+        await expect(fullName).toHaveValue(name);
+        const viewport = page.viewportSize();
+        if (viewport && passport) {
+          await page.setViewportSize({ width: 320, height: 568 });
+          await expect
+            .poll(() =>
+              fullName.evaluate(
+                (field) =>
+                  field.scrollHeight <= field.clientHeight + 1 &&
+                  field.scrollWidth <= field.clientWidth + 1,
+              ),
+            )
+            .toBe(true);
+          await page.setViewportSize(viewport);
+        }
         const details = page.getByRole('button', { name: /Document fields/ });
         const number = page.getByText(passport ? 'X12345678' : 'TESTONLY459', { exact: true });
         await expect(number).toHaveCount(0);

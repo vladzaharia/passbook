@@ -85,6 +85,22 @@ async function review(fields: CorrectionField[], passport = false) {
   return { submit, user, approve, until, check, replace: () => rerender(mount('case-2')) };
 }
 
+it('wraps imported values without putting line breaks into a name or address', async () => {
+  const { user } = await review(['full_name', 'address']);
+  const fullName = screen.getByLabelText('Full name');
+  expect(fullName).toHaveAttribute('maxlength', '160');
+  expect(fullName).toHaveAttribute('spellcheck', 'false');
+  await user.click(fullName);
+  await user.keyboard('{Enter}');
+  expect(fullName).toHaveValue(card.fullName);
+  fireEvent.change(fullName, { target: { value: 'Alex\r\nExample' } });
+  expect(fullName).toHaveValue('Alex Example');
+  const street = screen.getByLabelText('Street address');
+  fireEvent.change(street, { target: { value: '1 Example\nRoad' } });
+  expect(street).toHaveValue('1 Example Road');
+  expect(street).toHaveAttribute('maxlength', '120');
+});
+
 it('exposes other fields only on request and applies exactly the owner’s selection', async () => {
   const { user, submit, approve, until, check } = await review(['full_name', 'address']);
   expect(screen.queryByText('CARD-TEST')).toBeNull();
