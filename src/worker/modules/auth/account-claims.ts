@@ -1,23 +1,31 @@
 import { isUnverifiedEmail, knownEmail, maskEmail, normalizeEmail } from '../../../shared/email.ts';
 import { identityLinkedEmail } from '../../email/identity-linked.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
+import { batch } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, IdpEmailNotPrimaryError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
+import { insertNewPersonStmt } from '../people/repo.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';
 
 export async function createUser(ctx: ServiceContext, email: string, name: string | null) {
   const id = ctx.ids.id();
-  await repo.insertUser(ctx.env.DB, { id, name, email, now: ctx.clock.now() });
+  const now = ctx.clock.now();
+  const db = ctx.env.DB;
+  const [inserted] = await batch(db, [
+    repo.insertUserStmt(db, { id, name, email, now }),
+    insertNewPersonStmt(db, { id: ctx.ids.id(), userId: id, email, now }),
+  ]);
   const user = await repo.findUserByPrimaryEmail(ctx.env.DB, email);
   if (!user) throw new Error('user insert lost');
   // Another request took the address between our lookup and insert: do not sign into its account.
-  if (user.id !== id) throw new ForbiddenError('Email conflict.', 'EMAIL_CONFLICT');
+  if (!inserted?.meta.changes || user.id !== id)
+    throw new ForbiddenError('Email conflict.', 'EMAIL_CONFLICT');
   return user;
 }
 

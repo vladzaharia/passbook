@@ -26,6 +26,16 @@ export interface IdentityRow {
 export const getUser = (db: Db, id: string) =>
   first<UserRow>(db, 'SELECT * FROM users WHERE id = ?', [id]);
 
+/** The account page needs a maintenance link after editing is turned off, never field contents. */
+export const getSessionUser = (db: Db, id: string) =>
+  first<Pick<UserRow, 'id' | 'name' | 'primary_email'> & { has_profile: number }>(
+    db,
+    `SELECT u.id,u.name,u.primary_email,
+       EXISTS(SELECT 1 FROM people p WHERE p.user_id=u.id AND p.profile_revision>0) AS has_profile
+     FROM users u WHERE u.id=?`,
+    [id],
+  );
+
 export const findUserByEmail = (db: Db, email: string) =>
   first<UserRow>(
     db,
@@ -137,13 +147,6 @@ export function insertUserStmt(
     'INSERT OR IGNORE INTO users (id, name, primary_email, created_at) VALUES (?, ?, ?, ?)',
     [user.id, user.name, user.email, user.now],
   );
-}
-
-export async function insertUser(
-  db: Db,
-  user: { id: string; name: string | null; email: string; now: number },
-): Promise<void> {
-  await insertUserStmt(db, user).run();
 }
 
 export type EmailVia = 'magic_link' | 'oidc' | 'admin';

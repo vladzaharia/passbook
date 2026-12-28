@@ -11,6 +11,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { wantsHtml } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { recordAudit } from '../audit/service.ts';
+import { privateProfileEnabled } from '../people/profile-rollout.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import { clearSessionCookie, ipPrefix, readCookie, setNextCookie } from './cookies.ts';
@@ -31,12 +32,24 @@ export async function getSession(c: Context<AppBindings>): Promise<SessionRespon
   const user = auth ? await findUser(ctx, auth.userId) : null;
   if (auth && user) {
     const expiresAt = 'expiresAt' in auth ? Number(auth.expiresAt) : ctx.clock.now();
+    const personal =
+      auth.client === 'web' &&
+      auth.mode === 'live' &&
+      !auth.scopeOrg &&
+      !auth.via &&
+      !auth.workbench;
+    const editing =
+      personal &&
+      (auth.amr === 'oidc' || auth.amr === 'magic_link') &&
+      privateProfileEnabled(ctx, user.id);
+    const maintenance = personal && auth.amr === 'oidc' && user.has_profile === 1;
     return {
       authenticated: true,
       user: { id: user.id, name: user.name, primaryEmail: knownEmail(user.primary_email) },
       roles: auth.roles,
       csrfToken: auth.csrfSecret,
       amr: auth.amr,
+      ...(editing || maintenance ? { profileEditing: editing } : {}),
       consoleUntil: auth.consoleUntil ?? null,
       authTime: auth.authTime ?? null,
       consoleGroupRequired: c.env.OIDC_CONSOLE_GROUP_REQUIRED === 'true',
