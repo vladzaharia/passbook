@@ -25,6 +25,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/scan/admission-door-change.test.ts',
       'src/worker/modules/scan/party-final-exit.test.ts',
       'src/worker/modules/scan/admission-unit-counts.test.ts',
+      'src/worker/modules/scan/read-corpus.test.ts',
       'src/worker/modules/carriers/blank-stock.test.ts',
       'src/worker/modules/scan/credential-roster.test.ts',
       'src/worker/modules/scan/credential-device.test.ts',

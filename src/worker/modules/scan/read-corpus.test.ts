@@ -175,7 +175,7 @@ describe('scan read corpus', () => {
     expect(await read(forged)).toEqual([{ authorized: 0 }]);
   });
 
-  it('a place read fences the event to the actor org whatever org the binds name', async () => {
+  it('shows only tracked events in the actor org even when the binds name another org', async () => {
     const { real } = await maximal();
     const auth = scanReadAuthority(real, { now: clock.now() });
     const own = await makeScanEvent(f, { orgId, mode: real.mode });
@@ -183,7 +183,12 @@ describe('scan read corpus', () => {
     const foreign = await makeScanEvent(f, { orgId: other.id, mode: real.mode });
     const read = async (org: string, id: string) =>
       livePlaceEventStmt(env.DB, auth, org, real.mode, id).first();
-    expect(await read(orgId, own.id)).not.toBeNull();
+    expect(await read(orgId, own.id)).toBeNull();
+    // Both events must qualify or the tracking check alone would hide the foreign event.
+    for (const id of [own.id, foreign.id]) {
+      await runOne(env.DB, 'UPDATE scan_events SET reentry = 1 WHERE id = ?', [id]);
+    }
+    expect(await read(orgId, own.id)).toEqual({ name: 'Event', capacity: null });
     expect(await read(other.id, foreign.id)).toBeNull();
   });
 
