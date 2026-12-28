@@ -77,7 +77,7 @@ export async function selectParty(
   const choices = await member.api.get<z.infer<typeof PartyOptionsSchema>>(admissions);
   const choice = choices.find((row) => row.passId === member.passId);
   if (!choice) throw new Error('Missing Test admission');
-  expect(choice.maxIncluded).toBe(2);
+  expect(choice).toMatchObject({ maxIncluded: 1, maxGuests: 2 });
   const { scopeId, scannerId, sessionId, operationKey } = choice;
   const desk = { scopeId, scannerId, sessionId, operationKey };
   const sponsor: GuestInvite = {

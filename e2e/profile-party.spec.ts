@@ -40,7 +40,13 @@ for (const scenario of [
           if ('lookup' in manifest.scan) delete manifest.scan.lookup;
           manifest.scan = {
             ...manifest.scan,
-            actions: [{ id: 'check_in', kind: 'check_in', label: 'Check in' }],
+            actions: [
+              {
+                id: scenario === 'admitted' ? 'enter' : 'check_in',
+                kind: 'check_in',
+                label: 'Check in',
+              },
+            ],
           };
         },
         'test',
@@ -77,10 +83,10 @@ for (const scenario of [
         passId: member.passId,
         ownerGeneration: member.ownerGeneration,
         eventRevision,
-        included: 2,
+        included: 1,
       };
       const allowance = await admin.send('POST', allowancePath, grant, TEST);
-      expect(allowance.remaining).toBe(2);
+      expect(allowance.remaining).toBe(1);
       await admin.send(
         'POST',
         `${path}/guest-tickets`,
@@ -145,10 +151,14 @@ for (const scenario of [
         if (success) {
           await expect(screen.getByText('Admitted 3', { exact: true })).toBeVisible();
           const receipt = await response.json();
-          expect(receipt).toMatchObject({ admitted: 3, replay: false });
+          expect(receipt).toMatchObject({
+            admitted: 3,
+            replay: false,
+            counts: { event: { arrived: 3, inside: 3 } },
+          });
           const replay = await deviceCall(screen, 'POST', '/parties', body);
           expect(replay.status).toBe(200);
-          expect(replay.body).toEqual({ ...receipt, replay: true });
+          expect(replay.body).toEqual({ ...receipt, replay: true, counts: null });
         } else {
           await expect(screen.getByText('See desk', { exact: true })).toBeVisible();
           const retry = await deviceCall(screen, 'POST', '/parties', body);
@@ -164,7 +174,7 @@ for (const scenario of [
         );
         expect(remaining.items.find((item) => item.passId === member.passId)?.allowance).toEqual({
           ...allowance,
-          remaining: success ? 1 : 2,
+          remaining: success ? 0 : 1,
         });
         const visits = await deviceCall<IncludedGuest[]>(
           screen,
