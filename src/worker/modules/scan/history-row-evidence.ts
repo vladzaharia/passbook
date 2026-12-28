@@ -1,10 +1,9 @@
-import type { TemplateManifest } from '../../../passkit/types.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
+import { manifestOf } from './history-manifest.ts';
 import {
   currentHistoryTitle,
-  type HistoryManifest,
   type HistoryPolicy,
   type HistoryPolicyInput,
   historyPolicy,
@@ -17,13 +16,10 @@ import {
   scanReferenceOf,
 } from './history-row.ts';
 import { pinKeyset } from './keyset-pin.ts';
-import {
-  loadManifests,
-  type ManifestCache,
-  type ManifestKey,
-  manifestCacheKey,
-} from './repo-template-manifests.ts';
+import { loadManifests, type ManifestCache, type ManifestKey } from './repo-template-manifests.ts';
 import { checkScanEventShape, type ScanEventProofCache } from './scan-event-proof.ts';
+
+export { manifestOf } from './history-manifest.ts';
 
 /** Request-local: event shape checks and immutable template manifests are verified and read once. */
 export interface HistoryEvidenceCache {
@@ -116,24 +112,6 @@ export function privateValues(
     };
     collect(JSON.parse(raw.current_wallet_private_values));
     return values;
-  } catch {
-    return null;
-  }
-}
-
-export function manifestOf(
-  cache: ManifestCache,
-  org: string,
-  template: string | null,
-  version: string | null,
-): HistoryManifest | null {
-  if (!template || !version) return null;
-  const raw = cache.get(manifestCacheKey({ orgId: org, templateId: template, version }));
-  if (!raw) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-    return { version, manifest: value as TemplateManifest };
   } catch {
     return null;
   }

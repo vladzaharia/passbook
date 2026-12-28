@@ -1,8 +1,9 @@
-import type { ScanRole, TemplateManifest } from '../../../passkit/types.ts';
+import type { ScanRole } from '../../../passkit/types.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { EventRow } from '../events/repo.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
 import { verifyEventScannerNameHash, verifyEventTitleHash } from './event-safe-projection.ts';
+import { type HistoryManifest, snapshotManifest } from './history-manifest.ts';
 import { evaluatedHistoryPolicy } from './history-policy-evaluation.ts';
 import { deriveCurrentHistoryTitle } from './history-policy-title.ts';
 import { validCredentialKeysetCommitment } from './repo-credential-tombstones.ts';
@@ -14,10 +15,7 @@ import {
   verifiedScanPersonalizationSource,
 } from './scan-event-proof.ts';
 
-export interface HistoryManifest {
-  version: string;
-  manifest: TemplateManifest;
-}
+export type { HistoryManifest } from './history-manifest.ts';
 
 export interface HistoryPolicyInput {
   event: EventRow;
@@ -160,17 +158,15 @@ export async function historyPolicy(
   request: HistoryPolicyInput,
 ): Promise<HistoryPolicy | null> {
   const keys = captureCredentialKeyEnv(env);
-  const snapshot = (source: HistoryManifest | null | undefined): HistoryManifest | null =>
-    source ? { version: source.version, manifest: structuredClone(source.manifest) } : null;
   const input: HistoryPolicyInput = {
     ...request,
     event: { ...request.event },
     scan: { ...request.scan },
-    eventPinned: snapshot(request.eventPinned),
-    eventWallet: snapshot(request.eventWallet),
-    eventActive: snapshot(request.eventActive),
-    currentPinned: snapshot(request.currentPinned),
-    currentActive: snapshot(request.currentActive),
+    eventPinned: snapshotManifest(request.eventPinned),
+    eventWallet: snapshotManifest(request.eventWallet),
+    eventActive: snapshotManifest(request.eventActive),
+    currentPinned: snapshotManifest(request.currentPinned),
+    currentActive: snapshotManifest(request.currentActive),
     ...(request.privateValues === undefined ? {} : { privateValues: [...request.privateValues] }),
   };
   const { event, scan, eventPinned, eventActive, currentPinned, currentActive } = input;
