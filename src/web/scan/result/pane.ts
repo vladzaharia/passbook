@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useSyncExternalStore } from 'react';
 import { CONSOLE_MIN_WIDTH } from '../../../shared/scan-surfaces.ts';
 
 /** The camera keeps room for the reticle and controls when the result sits beside it. */
@@ -16,18 +16,28 @@ export function paneWidthFor(viewportWidth: number): number | null {
   return Math.min(PANE_WIDTH, viewportWidth - CAMERA_MIN_WIDTH);
 }
 
-const query = () => window.matchMedia(`(min-width: ${CONSOLE_MIN_WIDTH}px)`);
+/** The window the scanner is drawn in. A portal into a frame runs here but shows there. */
+export const PaneWindow = createContext<Window | null>(null);
 
-function subscribe(onChange: () => void) {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const mq = query();
-  mq.addEventListener('change', onChange);
-  return () => mq.removeEventListener('change', onChange);
-}
-
-const snapshot = () => typeof window.matchMedia === 'function' && query().matches;
+const query = (win: Window) =>
+  typeof win.matchMedia === 'function'
+    ? win.matchMedia(`(min-width: ${CONSOLE_MIN_WIDTH}px)`)
+    : null;
 
 /** True from the console floor up: the result is a side pane there, a bottom sheet below. */
 export function useWideLayout(): boolean {
-  return useSyncExternalStore(subscribe, snapshot, () => false);
+  const win = useContext(PaneWindow) ?? window;
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mq = query(win);
+      mq?.addEventListener('change', onChange);
+      return () => mq?.removeEventListener('change', onChange);
+    },
+    [win],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => query(win)?.matches ?? false,
+    () => false,
+  );
 }
