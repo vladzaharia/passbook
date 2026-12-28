@@ -25,6 +25,7 @@ import { useAccess } from './access/queries.ts';
 import { UserOperation } from './access/user-operation.tsx';
 import { UserClaimsCard } from './claims/user-claims-card.tsx';
 import { useUser, useUserMutations } from './queries.ts';
+import { ReviewCard } from './review/review-card.tsx';
 import { UserPassesCard } from './user-passes-card.tsx';
 import { AccountCard, EmailsCard, IdentitiesCard, SessionsCard } from './user-sections.tsx';
 
@@ -141,6 +142,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
             onStarted={setOpId}
           />
         ) : null}
+        {!self && !disabled && authed?.roles.includes('admin') && authed.amr === 'oidc' && (
+          <ReviewCard
+            key={`${authed.user.id}:${user.id}`}
+            userId={user.id}
+            adminId={authed.user.id}
+          />
+        )}
         <UserTagsCard
           userId={user.id}
           name={name}

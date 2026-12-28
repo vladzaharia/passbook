@@ -7,6 +7,7 @@
     "src/web/marketing/pages/*.ts!",
     "src/web/developers/render.tsx!",
     "src/web/scan/camera/decode-worker.ts!",
+    "src/web/scan/offline/credential-device-test-fixtures.ts",
     "src/web/ui/operation/{index,story-main,story-jobs-main}.ts*",
     "src/web/ui/brand-mark-story-main.tsx",
     "src/web/ui/webhook-setup/{index,story-main}.ts*",

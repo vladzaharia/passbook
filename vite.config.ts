@@ -335,7 +335,8 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-  optimizeDeps: { include: ['zxing-wasm/reader'] },
+  // Discover camera-worker dependencies before opening a one-use review. A dev reload consumes it.
+  optimizeDeps: { include: ['zxing-wasm/reader', 'tesseract-wasm'] },
   resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
   plugins: [
     devPublicAtSign(),
@@ -409,6 +410,11 @@ export default defineConfig(({ command }) => ({
                   ...c.vars,
                   // Declared so the e2e vars file can set it: Polaris ID's SCIM push (test/mock-oidc/scim-push.ts).
                   SCIM_BEARER_TOKEN: '',
+                  // The Test rollout switches exist only on the throwaway e2e Worker.
+                  PROFILE_PRIVATE_ENABLED: '1',
+                  PROFILE_PROMPTS_ENABLED: '1',
+                  PROFILE_VIEWS_ENABLED: '1',
+                  PROFILE_DELIVERY_ENABLED: '1',
                   SIGNER_PLATFORM_INTERMEDIATE: '',
                   ADMIN_SYNC_BUCKET_MS: '',
                   // Declared so the e2e vars file can set it: the per-address sign-in discovery cap (auth/discover.ts).
