@@ -23,7 +23,7 @@ const job = {
   takeOver: false,
   targetCount: 1,
   doneCount: 0,
-  expiresAt: 9e12,
+  expiresAt: Date.now() + 120_000,
 };
 const bridge = {
   features: () => [],

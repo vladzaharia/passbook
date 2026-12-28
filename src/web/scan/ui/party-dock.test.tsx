@@ -1,0 +1,191 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
+import { expect, it, vi } from 'vitest';
+import { ScanApiError } from '../api/errors.ts';
+import type { ScanApi } from '../api/scan-api.ts';
+import { fixtureInput } from '../machine/fixtures.test-support.ts';
+import {
+  review as customer,
+  grant,
+  staff,
+  setup as visitSetup,
+} from '../profile/visit-test-fixtures.ts';
+import { PartyDock } from './party-dock.tsx';
+
+const review = {
+  approvalId: 'approved',
+  idempotencyKey: '01900000-0000-7000-8000-000000000001',
+  admitted: 3,
+  included: 0,
+};
+function setup(method: 'camera' | 'wedge' = 'camera') {
+  const runtime = visitSetup();
+  runtime.api.profilePreflight.mockResolvedValue({ step: 'none' });
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(review)
+    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: false });
+  const api = { request } as unknown as ScanApi;
+  const input = { ...fixtureInput(), method, code: 'member' };
+  const view = render(
+    <StrictMode>
+      <PartyDock api={api} input={input} runtime={runtime} done={() => undefined} />
+    </StrictMode>,
+  );
+  return { ...runtime, request, view, user: userEvent.setup() };
+}
+
+it('shows two independently approved tickets and sends only the exact confirmed party', async () => {
+  const { request, user, view, api } = setup();
+  await user.click(screen.getByRole('button', { name: 'Review party' }));
+  expect(request.mock.calls[0]?.[4].signal.aborted).toBe(false);
+  expect(request.mock.calls[0]?.[3]).toEqual({ code: 'member', method: 'camera' });
+  expect(request).toHaveBeenCalledOnce();
+  await user.click(await screen.findByRole('button', { name: 'Admit 3 2 tickets' }));
+  expect(api.profilePreflight).toHaveBeenCalledExactlyOnceWith(
+    {
+      input: { code: 'member', method: 'camera' },
+      actionId: 'check_in',
+      idempotencyKey: review.idempotencyKey,
+      partyApproval: review.approvalId,
+    },
+    expect.any(AbortSignal),
+  );
+  expect(request.mock.calls[1]?.[3]).toEqual({
+    approvalId: review.approvalId,
+    idempotencyKey: review.idempotencyKey,
+    input: { code: 'member', method: 'camera' },
+    actionId: 'check_in',
+  });
+  expect(await screen.findByText('Admitted 3')).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(2);
+  view.unmount();
+  expect(request.mock.calls[0]?.[4].signal.aborted).toBe(true);
+});
+
+it.each(['camera', 'wedge'] as const)(
+  'joins a matched %s sponsor and included guests once',
+  async (method) => {
+    const { request, user, api, visit, claims, act: single } = setup(method);
+    request
+      .mockReset()
+      .mockResolvedValueOnce({ ...review, included: 2 })
+      .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 3, replay: false });
+    api.profilePreflight
+      .mockResolvedValueOnce(customer)
+      .mockResolvedValueOnce(staff)
+      .mockResolvedValueOnce(grant);
+    await user.click(screen.getByRole('button', { name: 'Review party' }));
+    expect(api.profilePreflight).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole('button', { name: 'Admit 3 2 included' }));
+    expect(visit.snapshot()).toEqual(customer);
+    expect(claims.route({ method: 'camera', code: 'next guest' })).toBe(true);
+    expect(request).toHaveBeenCalledOnce();
+    await act(async () => visit.respond('refresh'));
+    expect(visit.snapshot()).toEqual({ step: 'staff', attemptId: 'attempt' });
+    visit.respond('staff');
+    expect(request).toHaveBeenCalledOnce();
+    await act(async () => visit.respond('matched'));
+    expect(await screen.findByText('Admitted 3')).toBeVisible();
+    const input = { method, code: 'member' };
+    const expected = { input, actionId: 'check_in', idempotencyKey: review.idempotencyKey };
+    expect(api.profilePreflight.mock.calls.map(([body]) => body)).toEqual(
+      Array(3).fill({ ...expected, partyApproval: review.approvalId }),
+    );
+    expect(request.mock.calls[1]?.[3]).toEqual({
+      ...expected,
+      approvalId: review.approvalId,
+      continuation: 'attempt',
+    });
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(single).not.toHaveBeenCalled();
+    expect(claims.held()).toBe(false);
+  },
+);
+
+it('recovers a lost matched admission response using only the original approved body', async () => {
+  const { request, user, api, visit } = setup();
+  request
+    .mockReset()
+    .mockResolvedValueOnce({ ...review, admitted: 2, included: 1 })
+    .mockRejectedValueOnce(
+      new ScanApiError({ status: 0, code: 'network', detail: 'Lost response.' }),
+    )
+    .mockResolvedValueOnce({ receiptId: 'receipt', admitted: 2, replay: true });
+  api.profilePreflight.mockResolvedValueOnce(staff).mockResolvedValueOnce(grant);
+  await user.click(screen.getByRole('button', { name: 'Review party' }));
+  await user.click(await screen.findByRole('button', { name: 'Admit 2 1 included' }));
+  visit.respond('staff');
+  await act(async () => visit.respond('matched'));
+  await user.click(await screen.findByRole('button', { name: 'Retry admission' }));
+  expect(await screen.findByText('Already admitted')).toBeVisible();
+  expect(request.mock.calls[1]?.[3]).toMatchObject({ continuation: 'attempt' });
+  expect(request.mock.calls[2]?.[3]).toEqual(request.mock.calls[1]?.[3]);
+  expect(api.profilePreflight).toHaveBeenCalledTimes(2);
+});
+
+it('does not admit a late review on the next visit', async () => {
+  const { request, user, view } = setup();
+  let release: () => void = () => {};
+  request.mockReset().mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = () => resolve(review);
+      }),
+  );
+  await user.click(screen.getByRole('button', { name: 'Review party' }));
+  view.unmount();
+  await act(async () => release());
+  expect(request.mock.calls[0]?.[4].signal.aborted).toBe(true);
+  expect(request).toHaveBeenCalledOnce();
+});
+
+it('invalidates a reviewed party on a staff change before any consent or submission', async () => {
+  const { request, user, api, visit } = setup();
+  await user.click(screen.getByRole('button', { name: 'Review party' }));
+  const confirm = await screen.findByRole('button', { name: 'Admit 3 2 tickets' });
+  visit.invalidate();
+  await user.click(confirm);
+  expect(await screen.findByText('See desk')).toBeVisible();
+  expect(api.profilePreflight).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledOnce();
+});
+
+it('drops a late group answer after a claim reset and leaves only a way to close', async () => {
+  const { request, user, claims } = setup();
+  let answer: () => void = () => {};
+  request
+    .mockReset()
+    .mockResolvedValueOnce(review)
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve({ receiptId: 'receipt', admitted: 3, replay: false });
+        }),
+    );
+  await user.click(screen.getByRole('button', { name: 'Review party' }));
+  await user.click(await screen.findByRole('button', { name: 'Admit 3 2 tickets' }));
+  expect(claims.route({ method: 'wedge', code: 'next' })).toBe(true);
+  claims.reset();
+  expect(request.mock.calls[1]?.[4].signal.aborted).toBe(true);
+  await act(async () => answer());
+  expect(await screen.findByText('See desk')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled();
+  expect(screen.queryByText('Admitted 3')).toBeNull();
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  [1, '1 included · 1 ticket'],
+  [2, '2 included'],
+] as const)(
+  'distinguishes %i included guests from independent tickets',
+  async (included, summary) => {
+    const { request, user } = setup();
+    request.mockReset().mockResolvedValueOnce({ ...review, included });
+    await user.click(screen.getByRole('button', { name: 'Review party' }));
+    expect(await screen.findByRole('button', { name: `Admit 3 ${summary}` })).toBeEnabled();
+    expect(request).toHaveBeenCalledOnce();
+  },
+);

@@ -15,7 +15,7 @@ export function trackedPlace(
 ): TrackedPlace | null {
   if (counts.place) return counts.place;
   const e = counts.event;
-  if (e && e.inside !== null && event?.reentry)
+  if (e && e.inside !== null && (event?.reentry || event?.unitAdmission))
     return { name: event.name, inNow: e.inside, capacity: e.capacity };
   return null;
 }

@@ -1,12 +1,15 @@
 /** Words for a tag read at a door or desk that the reason table does not carry. */
+import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
-import { TAG_OFFLINE } from '../machine/assign-state.ts';
+import { TAG_OFFLINE, TAG_REPAIR } from '../machine/assign-state.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import type { Line } from './assign-lines.ts';
 import type { ScanTag } from './types.ts';
 
 /** `tagRead`: the scan that made this outcome was a tag. */
 export function tagReasonLine(o: ScanOutcome, tagRead: boolean): Line | null {
+  if (o.local && o.reason === TAG_REPAIR)
+    return { headline: SCAN_COPY.actions.pairAgain, sub: SCAN_TAG_COPY.offlinePaused };
   if (o.reason === TAG_OFFLINE)
     return {
       headline: SCAN_TAG_COPY.needsConnection,

@@ -31,9 +31,11 @@ export function Capsule({
   mode,
   direction,
   look = false,
+  compact = false,
 }: {
   /** Look up is on: the status reads "◆ Look up" in place of Scanning (offline still shows). */
   look?: boolean;
+  compact?: boolean;
   /** The device's mode, shown beside the state. */
   mode?: string;
   /** The way it reads, after the state: Scanning · Out. A handheld's word; the chip does it elsewhere. */
@@ -64,7 +66,9 @@ export function Capsule({
           {mode ? `${mode} · ` : ''}
           {look && state !== 'offline' && state !== 'keying'
             ? SCAN_IDENTIFY_COPY.status
-            : STATE_TEXT[state]}
+            : compact && state === 'keying'
+              ? 'Writing Test tag'
+              : STATE_TEXT[state]}
           {direction ? ` · ${direction}` : ''}
         </span>
       </button>
