@@ -73,7 +73,7 @@ export async function createCorrection(
     ),
   ]);
 }
-export function cancelCorrection(
+export async function cancelCorrection(
   db: D1Database,
   session: SessionAuth,
   profile: ProfileAccess,
@@ -81,13 +81,23 @@ export function cancelCorrection(
   id: string,
 ) {
   const guard = profileGuard(session, profile, now, true);
-  return first<CorrectionReceipt>(
-    db,
-    `UPDATE person_corrections SET state='cancelled'
-    WHERE id=? AND person_id=? AND recovery_epoch=? AND state IN ('pending','cancelled') AND ${guard.sql}
-    RETURNING ${receipt}`,
-    [id, profile.id, profile.recoveryEpoch, ...guard.params],
-  );
+  const scope = `id=? AND person_id=? AND recovery_epoch=? AND ${guard.sql}`;
+  const params = [id, profile.id, profile.recoveryEpoch, ...guard.params];
+  // A completed correction is immutable. Recover a lost response from the same guarded case.
+  const [, result] = await batch(db, [
+    stmt(
+      db,
+      `UPDATE person_corrections SET state='cancelled'
+       WHERE ${scope} AND state='pending' AND revision=? AND expires_at>?`,
+      [...params, profile.revision, now],
+    ),
+    stmt(
+      db,
+      `SELECT ${receipt} FROM person_corrections WHERE ${scope} AND state='cancelled'`,
+      params,
+    ),
+  ]);
+  return (result?.results[0] as CorrectionReceipt | undefined) ?? null;
 }
 
 const adminGrant = `SELECT a.id FROM platform_role_grants a

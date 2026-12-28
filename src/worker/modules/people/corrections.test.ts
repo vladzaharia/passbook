@@ -174,6 +174,42 @@ describe('Attended correction', () => {
       )?.n,
     ).toBe(2);
   });
+  it('replays only the owner’s cancellation after losing the first response', async () => {
+    const { f, caseId, receipt, start, read, initial } = await request();
+    const other = await profileHttp(ctx);
+    const cancel = (actor = f) =>
+      actor.app.request(
+        `${actor.url}/corrections/${caseId}/cancel`,
+        { method: 'POST', headers: actor.headers },
+        ctx.env,
+      );
+    const cancelled = { ...receipt, state: 'cancelled' };
+    expect(await (await cancel()).json()).toEqual(cancelled);
+    expect((await cancel(other)).status).toBe(409);
+    const next = await start(observedDate, initial.etag, 'next-correction');
+    const pending = CorrectionReceiptSchema.parse(await next.json());
+    expect(pending.caseId).not.toBe(caseId);
+    expect(pending.state).toBe('pending');
+    const again = await cancel();
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(cancelled);
+    expect(await (await start(observedDate, initial.etag, 'next-correction')).json()).toEqual(
+      pending,
+    );
+    expect((await read()).fields.birthDate).toBe('1999-11-30');
+  });
+  it('keeps an outdated pending request expired when withdrawal arrives after an edit', async () => {
+    const { f, caseId, initial } = await request();
+    expect((await f.patch({ preferredName: 'Updated' }, initial.etag, 'older')).status).toBe(200);
+    const response = await f.app.request(
+      `${f.url}/corrections/${caseId}/cancel`,
+      { method: 'POST', headers: f.headers },
+      ctx.env,
+    );
+    expect(response.status).toBe(409);
+    const current = await f.app.request(`${f.url}/corrections`, { headers: f.headers }, ctx.env);
+    expect(await current.json()).toMatchObject({ request: { caseId, state: 'expired' } });
+  });
   it('rejects a disputed case until an independent reviewer observes the proposed value', async () => {
     const { caseId, f, read, approval, subject } = await request();
     const d = await admin();
