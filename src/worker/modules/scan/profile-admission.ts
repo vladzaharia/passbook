@@ -1,0 +1,269 @@
+import { ProfileSharingPolicySchema } from '../../../shared/contracts/profile-sharing.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
+import type { Check } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { kioskAdmissionChecks } from '../kiosk/repo-profile-admit.ts';
+import { cardReview } from '../people/card-outcome.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
+import { stopCaseOf } from '../people/repo-profile-stop.ts';
+import { type ActRequest, requestHashOf } from './act-claim.ts';
+import type { ScanActor } from './actor.ts';
+import { approvalChecks, declined } from './profile-approval.ts';
+import { profileActorDigest, requireProfileScanner } from './profile-checks.ts';
+import { bindDeskAdmission } from './profile-desk-admission.ts';
+import { profilePresentation } from './profile-presentation.ts';
+import { authorizeResetAdmission } from './profile-reset-admission.ts';
+import { profileViewer } from './profile-scanner.ts';
+import { hasCardReview } from './repo-card-admission.ts';
+import { attemptOf, currentReview, reviewOf } from './repo-profile-checks.ts';
+import { viewerReceipt } from './repo-profile-outcome.ts';
+import { resetReview } from './repo-profile-reset.ts';
+import { deskSkipCheck, deskSkipOf } from './repo-profile-skip.ts';
+
+export interface ProfileAdmission {
+  passId: string;
+  checks: Check[];
+  commitFence?: Check[];
+}
+
+export async function authorizeProfileAdmission(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+) {
+  if (!req.continuation) return;
+  if (!profileEnabledForScanner(ctx, 'views', actor)) throw declined();
+  const kiosk = req.kioskDesk;
+  const party = Boolean(req.partyApproval);
+  if (
+    party &&
+    (!profileViewer(actor) ||
+      !req.afterWin ||
+      !req.gateConds ||
+      !req.onWinTables ||
+      req.onWin ||
+      req.presentation ||
+      req.direction !== 'in' ||
+      req.actionId !== 'check_in' ||
+      !('code' in req.input) ||
+      !['camera', 'wedge'].includes(req.input.method))
+  )
+    throw declined();
+  if (!kiosk) requireProfileScanner(actor);
+  else if (
+    !isKioskRole(actor.scanner?.deviceRole) ||
+    req.via !== 'kiosk_scan' ||
+    req.presentation ||
+    req.input.method !== 'nfc' ||
+    !('passId' in req.input) ||
+    req.input.passId !== kiosk.handoff.attempt.passId ||
+    req.actionId !== kiosk.handoff.attempt.actionId ||
+    req.idempotencyKey !== kiosk.handoff.attempt.operationKey ||
+    req.direction !== 'in' ||
+    kiosk.handoff.manager.expiresAt <= ctx.clock.now()
+  )
+    throw declined();
+  if (
+    actor.mode !== 'test' ||
+    (req.input.method === 'nfc') !== !!(req.presentation || kiosk) ||
+    req.group ||
+    req.origin ||
+    req.approval ||
+    req.overrideOf ||
+    req.redeem ||
+    req.override ||
+    req.approveAs ||
+    (!kiosk && req.via) ||
+    req.unverified ||
+    req.onWin ||
+    (!party && req.gateConds) ||
+    (!party && req.onWinTables)
+  )
+    throw declined();
+  if (await hasCardReview(ctx.env.DB, actor, req.continuation)) {
+    if (party) throw declined();
+    const { receipt, checks, now } = await cardReview(ctx, actor, req.continuation, kiosk);
+    if (
+      receipt.outcome !== 'matched' ||
+      (kiosk && (receipt.caseId !== kiosk.caseId || receipt.actionId !== req.actionId)) ||
+      (!kiosk && !req.presentation && req.input.method !== 'manual') ||
+      !('passId' in req.input) ||
+      req.input.passId !== receipt.passId ||
+      req.idempotencyKey !== receipt.operationKey
+    )
+      throw declined();
+    req.profileAdmission = { passId: receipt.passId, checks };
+    req.onWinTables = ['profile_card_views'];
+    req.onWin = (g, _scanId, won) => {
+      g.update('profile_card_views', {
+        where: { id: receipt.id, pass_id: receipt.passId, used_at: null, outcome: 'matched' },
+        set: { used_at: now },
+        when: won,
+      });
+      g.assert('lineage', [exists('profile_card_views', { id: receipt.id, used_at: now })], {
+        when: won,
+      });
+    };
+    if (kiosk) {
+      checks.push(...kioskAdmissionChecks(kiosk, now, receipt.id));
+      return;
+    }
+    return bindDeskAdmission(ctx, actor, req, receipt);
+  }
+  const skip = await deskSkipOf(ctx.env.DB, actor, req.continuation);
+  if (skip) {
+    if (party) throw declined();
+    const now = ctx.clock.now();
+    const digest = await profileActorDigest(actor);
+    const row = await reviewOf(ctx.env.DB, actor, skip.passId);
+    const stop =
+      row?.suppressed !== 1 ? await stopCaseOf(ctx.env.DB, actor, skip.caseId, now) : null;
+    if (
+      !row ||
+      (kiosk && (skip.caseId !== kiosk.caseId || skip.actionId !== req.actionId)) ||
+      skip.usedAt !== null ||
+      skip.expiresAt <= now ||
+      skip.actorDigest !== digest ||
+      skip.scannerId !== actor.scanner?.id ||
+      skip.sessionId !== actor.scanningSession?.id ||
+      skip.staffId !== actor.staff?.id ||
+      skip.admissionOperationKey !== req.idempotencyKey ||
+      skip.requestId !== row.requestId ||
+      skip.relationshipId !== row.relationshipId ||
+      skip.relationshipGeneration !== row.relationshipGeneration ||
+      skip.policyEpoch !== row.policyEpoch ||
+      skip.checkRevision !== (row.checkRevision ?? 0) ||
+      skip.requestRevision !== row.requestRevision ||
+      (stop
+        ? row.suppressed === 1 ||
+          stop.passId !== row.passId ||
+          stop.requestId !== row.requestId ||
+          stop.requestRevision !== row.requestRevision ||
+          stop.actionId !== req.actionId ||
+          stop.operationKey !== req.idempotencyKey ||
+          (!!kiosk &&
+            (stop.attemptId !== kiosk.handoff.attempt.id ||
+              stop.guestDigest !== kiosk.handoff.attempt.guestDigest))
+        : row.suppressed !== 1)
+    )
+      throw declined();
+    const policy = ProfileSharingPolicySchema.parse(JSON.parse(row.terms));
+    if (!policy.deskSkip?.allowed || skip.expiresAt > policy.deskSkip.notAfter) throw declined();
+    req.profileAdmission = {
+      passId: row.passId,
+      checks: [
+        deskSkipCheck(row, skip, now, stop ?? undefined),
+        ...(stop ? [currentReview(row)] : []),
+      ],
+    };
+    req.onWinTables = ['profile_check_exceptions'];
+    req.onWin = (g, _scanId, won) => {
+      g.update('profile_check_exceptions', {
+        where: { id: skip.id, pass_id: row.passId, used_at: null },
+        set: { used_at: now },
+        when: won,
+      });
+      g.assert('lineage', [exists('profile_check_exceptions', { id: skip.id, used_at: now })], {
+        when: won,
+      });
+    };
+    if (kiosk) {
+      req.profileAdmission.checks.push(...kioskAdmissionChecks(kiosk, now));
+      return;
+    }
+    return bindDeskAdmission(ctx, actor, req, skip);
+  }
+  if (kiosk) throw declined();
+  const resetRef = await resetReview(ctx.env.DB, actor, req.continuation);
+  if (resetRef && party) throw declined();
+  if (resetRef) return authorizeResetAdmission(ctx, actor, req, req.continuation);
+  const [attempt, inputDigest, actorDigest] = await Promise.all([
+    attemptOf(ctx.env.DB, actor, req.idempotencyKey),
+    requestHashOf({ ...req, continuation: undefined }),
+    profileActorDigest(actor),
+  ]);
+  if (
+    !attempt ||
+    attempt.id !== req.continuation ||
+    attempt.state !== 'ready' ||
+    attempt.expiresAt <= ctx.clock.now() ||
+    attempt.inputDigest !== inputDigest ||
+    attempt.actorDigest !== actorDigest
+  )
+    throw declined();
+  const [row, receipt] = await Promise.all([
+    reviewOf(ctx.env.DB, actor, attempt.passId),
+    viewerReceipt(ctx.env.DB, actor, attempt.id),
+  ]);
+  if (!row || !receipt || receipt.outcome !== 'matched' || receipt.state !== 'ready')
+    throw declined();
+  const { checks, once } = await approvalChecks(ctx, actor, row, receipt);
+  const reserved = req.presentation
+    ? await profilePresentation(ctx, actor, req.presentation)
+    : undefined;
+  const proof = reserved?.proof;
+  if (
+    proof &&
+    (proof.passId !== row.passId ||
+      proof.operationKey !== req.idempotencyKey ||
+      proof.actionId !== req.actionId ||
+      proof.relationshipId !== row.relationshipId ||
+      proof.subjectId !== row.subjectId ||
+      proof.policyEpoch !== row.policyEpoch)
+  )
+    throw declined();
+  const now = ctx.clock.now();
+  if (party && checks.length !== 3) throw declined();
+  req.profileAdmission = party
+    ? { passId: row.passId, checks: checks.slice(0, 2), commitFence: checks.slice(2) }
+    : { passId: row.passId, checks: reserved ? [...checks, ...reserved.checks(now)] : checks };
+  req.onWinTables = [
+    ...(party ? (req.onWinTables ?? []) : []),
+    'profile_review_attempts',
+    'profile_observations',
+    ...(reserved ? [reserved.table] : []),
+    ...(once ? ['profile_requests'] : []),
+  ];
+  req.onWin = (g, scanId, won) => {
+    if (reserved) reserved.consume(g, ctx.clock.now(), won);
+    g.update('profile_review_attempts', {
+      where: { id: attempt.id, pass_id: row.passId, state: 'ready' },
+      set: { state: 'used' },
+      when: won,
+    });
+    g.assert('lineage', [exists('profile_review_attempts', { id: attempt.id, state: 'used' })], {
+      when: won,
+    });
+    g.insertSelect(
+      'profile_observations',
+      ['pass_id', 'scan_id', 'view_id', 'created_at'],
+      [row.passId, scanId, receipt.viewId, ctx.clock.now()],
+      { when: won },
+    );
+    if (once) {
+      g.update('profile_requests', {
+        where: {
+          id: row.requestId,
+          pass_id: row.passId,
+          state: 'approved',
+          revision: row.requestRevision,
+        },
+        set: { state: 'used' },
+        inc: ['revision'],
+        when: won,
+      });
+      g.assert(
+        'lineage',
+        [
+          exists('profile_requests', {
+            id: row.requestId,
+            state: 'used',
+            revision: row.requestRevision + 1,
+          }),
+        ],
+        { when: won },
+      );
+    }
+  };
+}
