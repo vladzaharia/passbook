@@ -23,6 +23,31 @@ interface Failure {
   message: string;
 }
 
+type Probe = Omit<Failure, 'message'> & { sql: string };
+
+async function compile(db: D1Database, probes: Probe[]): Promise<Failure[]> {
+  const failures: Failure[] = [];
+  const batchSize = 32;
+  for (let i = 0; i < probes.length; i += batchSize) {
+    const batch = probes.slice(i, i + batchSize);
+    try {
+      await db.batch(batch.map(({ sql }) => db.prepare(sql)));
+    } catch (batchError) {
+      // D1 stops at the first error. Replay every no-op to identify all failing statements.
+      const before = failures.length;
+      for (const { table, statement, column, sql } of batch) {
+        try {
+          await db.prepare(sql).run();
+        } catch (error) {
+          failures.push({ table, statement, column, message: (error as Error).message });
+        }
+      }
+      if (failures.length === before) throw batchError;
+    }
+  }
+  return failures;
+}
+
 /**
  * SQLite compiles a trigger's body, and the triggers it fires, when a statement is compiled: on the
  * table, and on any table whose foreign keys fire it. A trigger that names a column or table a later
@@ -31,40 +56,45 @@ interface Failure {
  * (WHERE 0: no row changes).
  */
 async function probe(db: D1Database): Promise<Failure[]> {
-  const tables = await db
+  // Keep tables with no ordinary columns. Generated and hidden columns cannot be assigned.
+  const rows = await db
     .prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name",
+      `SELECT m.name AS table_name, p.name AS column_name
+       FROM sqlite_master m LEFT JOIN pragma_table_xinfo(m.name) p ON p.hidden = 0
+       WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%' AND m.name NOT LIKE '_cf_%'
+       ORDER BY m.name, p.cid`,
     )
-    .all<{ name: string }>();
-  const failures: Failure[] = [];
-  for (const { name: table } of tables.results) {
-    // hidden = 0: ordinary columns. Generated and virtual-table columns cannot be assigned.
-    const columns = (
-      await db
-        .prepare('SELECT name FROM pragma_table_xinfo(?) WHERE hidden = 0')
-        .bind(table)
-        .all<{ name: string }>()
-    ).results.map((c) => c.name);
+    .all<{ table_name: string; column_name: string | null }>();
+  const tables = new Map<string, string[]>();
+  for (const { table_name, column_name } of rows.results) {
+    const columns = tables.get(table_name) ?? [];
+    if (column_name !== null) columns.push(column_name);
+    tables.set(table_name, columns);
+  }
+  const probes: Probe[] = [];
+  for (const [table, columns] of tables) {
     const t = quote(table);
     const list = columns.map(quote).join(', ');
-    const statements: [Statement, string | null, string][] = [
-      ['DELETE', null, `DELETE FROM ${t} WHERE 0`],
-      ['INSERT', null, `INSERT INTO ${t} (${list}) SELECT ${list} FROM ${t} WHERE 0`],
-      ...columns.map((c): [Statement, string, string] => [
-        'UPDATE',
-        c,
-        `UPDATE ${t} SET ${quote(c)} = ${quote(c)} WHERE 0`,
-      ]),
-    ];
-    for (const [statement, column, sql] of statements) {
-      try {
-        await db.prepare(sql).run();
-      } catch (error) {
-        failures.push({ table, statement, column, message: (error as Error).message });
-      }
+    probes.push(
+      { table, statement: 'DELETE', column: null, sql: `DELETE FROM ${t} WHERE 0` },
+      {
+        table,
+        statement: 'INSERT',
+        column: null,
+        sql: `INSERT INTO ${t} (${list}) SELECT ${list} FROM ${t} WHERE 0`,
+      },
+    );
+    for (const column of columns) {
+      const c = quote(column);
+      probes.push({
+        table,
+        statement: 'UPDATE',
+        column,
+        sql: `UPDATE ${t} SET ${c} = ${c} WHERE 0`,
+      });
     }
   }
-  return failures;
+  return compile(db, probes);
 }
 
 interface Known {
@@ -173,15 +203,18 @@ describe('migration prefixes', () => {
   it('the probe fails on a trigger that reads a missing column, for each statement', async () => {
     const db = databases.KEYSET_TEST_DB_1;
     if (!db) throw new Error('No isolated D1 binding');
-    await db.exec('CREATE TABLE control (a INTEGER, b INTEGER)');
+    await db.exec('CREATE TABLE control (a INTEGER, b INTEGER, c INTEGER AS (a + b))');
+    await db.exec('CREATE TABLE control_clean (a INTEGER)');
     for (const when of ['INSERT', 'UPDATE', 'DELETE']) {
       const row = when === 'INSERT' ? 'NEW' : 'OLD';
       await db.exec(
         `CREATE TRIGGER control_${when} BEFORE ${when} ON control BEGIN SELECT RAISE(ABORT, 'x') WHERE ${row}.later_column = 1; END`,
       );
     }
-    const failures = (await probe(db)).filter((f) => f.table === 'control');
-    expect(failures.map((f) => `${f.statement} ${f.column ?? ''}`.trim()).sort()).toEqual([
+    const results = await probe(db);
+    expect(results.some((f) => f.table === 'control_clean')).toBe(false);
+    const failures = results.filter((f) => f.table === 'control');
+    expect(failures.map((f) => `${f.statement} ${f.column ?? ''}`.trim())).toEqual([
       'DELETE',
       'INSERT',
       'UPDATE a',
