@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barcode } from './aamva-fixtures.ts';
+import { draftFor } from './document-values.ts';
 import { pdf417Document } from './pdf417.ts';
 
 const virginia =
@@ -25,6 +26,30 @@ describe('AAMVA legacy field conventions', () => {
     }
     expect(pdf417Document(barcode(636000, 1, virginia.replace('DL', 'ID') + lists))).toBeNull();
     expect(pdf417Document(barcode(636000, 2, legacy + lists))).toBeNull();
+  });
+
+  it('keeps the initial for comparison but only prefills a spelled-out name', () => {
+    for (const extra of ['', '\nDADM', '\nDADUNAVL']) {
+      const result = pdf417Document(barcode(636000, 1, virginia + extra));
+      expect(result).toMatchObject({ fullName: 'USER M HOLDER', truncated: true });
+      expect(draftFor(['full_name', 'birth_date'], result ?? undefined)).toMatchObject({
+        fullName: '',
+        date: '2000-02-29',
+      });
+    }
+    const full = pdf417Document(barcode(636000, 1, virginia + '\nDADMIDDLE'));
+    expect(draftFor(['full_name'], full ?? undefined).fullName).toBe('USER MIDDLE HOLDER');
+  });
+
+  it('handles a missing postal code in only one of two address groups', () => {
+    const block = virginia + '\nDAL1 MAIN\nDANHOME\nDAOMD\nDAP22345';
+    const noHome = pdf417Document(barcode(636000, 1, block.replace('DAP22345', 'DAPUNAVL')));
+    expect(noHome?.address).toBeUndefined();
+    expect(noHome?.mailingAddress?.postalCode).toBe('123456789');
+    const noMail = pdf417Document(barcode(636000, 1, block.replace('DAK123456789  ', 'DAKNONE')));
+    expect(noMail?.address?.postalCode).toBe('22345');
+    expect(noMail?.mailingAddress).toBeUndefined();
+    expect(draftFor(['mailing_address'], noMail ?? undefined).mailing).toEqual({});
   });
 
   it.each([2, 3])('keeps unavailable markers local on version %i', (version) => {

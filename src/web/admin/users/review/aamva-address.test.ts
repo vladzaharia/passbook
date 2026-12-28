@@ -40,6 +40,17 @@ describe('AAMVA partial licence data', () => {
     expect(read(conflict)).toBeNull();
   });
 
+  it('preserves partial street data for review without proposing a replacement address', () => {
+    for (const suffix of ['', '\nDAKNONE', '\nDAKunavl']) {
+      const result = read(usa + '\nDAG1 SAMPLE\nDAITEST' + suffix);
+      expect(result?.address).toBeUndefined();
+      expect(result?.fields).toContainEqual(
+        expect.objectContaining({ code: 'DAG', value: '1 SAMPLE' }),
+      );
+      expect(result?.fullName).toBe('USER HOLDER');
+    }
+  });
+
   it('retains an unknown address region without guessing a country', () => {
     for (const region of ['XX', 'NONE', 'unavl']) {
       const block = `${usa.replace('DAJWA', `DAJ${region}`)}\nDAG1 SAMPLE\nDAITEST`;

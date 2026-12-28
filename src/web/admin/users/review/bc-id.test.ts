@@ -47,6 +47,13 @@ describe('BC government ID barcode', () => {
     expect(result?.fields).toContainEqual({ code: 'city', label: 'City', value: 'A'.repeat(13) });
   });
 
+  it('retains the printed BC fields but needs review when the postal code is blank', () => {
+    const result = readBcId(specimen().replace('V0V 0V0', ' '.repeat(7)));
+    expect(result).toMatchObject({ birthDate: '2000-02-29', fullName: 'ALEX EXAMPLE' });
+    expect(result?.address).toBeUndefined();
+    expect(result?.fields).toContainEqual({ code: 'city', label: 'City', value: 'VICTORIA' });
+  });
+
   it('rejects malformed framing and invalid dates', () => {
     expect(readBcId(specimen().replace('636028', '636012'))).toBeNull();
     expect(readBcId(specimen().replace('3104', '3113'))).toBeNull();

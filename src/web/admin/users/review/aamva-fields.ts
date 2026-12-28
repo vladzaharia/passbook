@@ -194,18 +194,18 @@ function readAddress({ fields, version }: Licence, residence: boolean) {
     available(version, fields.get(key)),
   );
   const region = code && addressRegion(code);
-  if (!line1 || !city || !region) return undefined;
+  if (!line1 || !city || !region || !postal) return undefined;
   // Versions 02 and 03 have an eleven-position DAK. Keep the original for local review.
   const paddedZip =
     (version === 2 || version === 3) && !residence ? /^\d{5}(?:0000|000000)$/ : /^\d{5}0000$/;
   const postalCode =
-    region.country === 'US' && postal && paddedZip.test(postal) ? postal.slice(0, 5) : postal;
+    region.country === 'US' && paddedZip.test(postal) ? postal.slice(0, 5) : postal;
   const parsed = PostalAddressSchema.safeParse({
     line1,
     city,
     ...region,
     ...(line2 && { line2 }),
-    ...(postalCode && { postalCode }),
+    postalCode,
   });
   return parsed.success ? parsed.data : undefined;
 }
@@ -267,6 +267,8 @@ export function readLicence(input: Licence): DocumentRead | null {
     !name.familyName ||
     !name.givenNames ||
     (version >= 4 && flags.some((flag) => flag !== 'N')) ||
+    // DL/ID-2000 permits initials in both DAA and DAD. Keep them in the local preview.
+    (version === 1 && /^\p{L}\.?$/u.test(name.middleName ?? '')) ||
     unavailable(version, fields.get('DAD'));
   // The 2000 directory defines separate residence (DAL–DAP) and mailing (DAG–DAK) groups.
   const address = readAddress(input, version === 1);

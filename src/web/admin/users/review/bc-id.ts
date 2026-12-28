@@ -74,7 +74,7 @@ export function readBcId(data: string): DocumentRead | null {
   for (const [code, label, raw] of appearance) {
     if (raw.trim()) fields.push({ code, label, value: raw.trim() });
   }
-  const completeAddress = street.value.length < 29 && city.value.length < 13 && line1;
+  const completeAddress = street.value.length < 29 && city.value.length < 13 && line1 && postalCode;
   const result = DocumentReadSchema.safeParse({
     kind: 'id',
     issuingCountry: 'CAN',
@@ -91,7 +91,7 @@ export function readBcId(data: string): DocumentRead | null {
         city: city.value.trim(),
         region: 'BC',
         country: 'CA',
-        ...(postalCode && { postalCode }),
+        postalCode,
       },
     }),
     fields,
