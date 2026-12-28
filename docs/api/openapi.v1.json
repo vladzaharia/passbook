@@ -153138,7 +153138,8 @@
                           "type.proposed_operator",
                           "type.proposed_guest",
                           "approvals.managers",
-                          "approvals.admins"
+                          "approvals.admins",
+                          "accepted.none"
                         ]
                       },
                       "heldBy": {
@@ -153195,7 +153196,8 @@
                     "type.proposed_operator",
                     "type.proposed_guest",
                     "approvals.managers",
-                    "approvals.admins"
+                    "approvals.admins",
+                    "accepted.none"
                   ]
                 },
                 "heldBy": {

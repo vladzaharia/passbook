@@ -5,14 +5,12 @@ import type { ScanBecause } from './contracts/scan-settings-because.ts';
 export interface DerivePlan {
   /** `scanning.desk` */
   desk: boolean;
-  /** `scanning.approvals` (Test mode waives it before it gets here) */
+  /** `scanning.approvals` (Test mode waives it before it gets here). Greenlight reads it too (§6). */
   approvals: boolean;
   /** `scanning.staff` above zero */
   staff: boolean;
   /** `nfc.tags` */
   nfcTags: boolean;
-  /** The plan includes Greenlight. */
-  greenlight: boolean;
 }
 
 /** What the device reported. `null` is "has not reported", never "has none". */
