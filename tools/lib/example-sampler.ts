@@ -405,6 +405,8 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
       return 'daypass';
     case 'reason':
       return /Apns/.test(ctx.op) ? 'BadDeviceToken' : undefined;
+    case 'profileActionId':
+      return 'check_in';
     case 'actionId':
     case 'defaultActionId':
       return 'admit';
@@ -482,6 +484,8 @@ const t =
 const id12: Maker = (ctx, path) => `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}${path}`, 12)}`;
 /** Plain strings with no better rule: a real value for each field, never the field's name. */
 const FIELD: Record<string, Maker> = {
+  jurisdiction: t('US-WA'),
+  necessity: t('Required to match the beneficiary record'),
   turnstileToken: t('0.demo-turnstile-response-northwind'),
   turnstileSiteKey: t('0x4AAAAAAAdemoNorthwind'),
   csrfToken: t('csrf_demo_northwind'),
@@ -800,6 +804,13 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
   if (s.pattern === '^[0-9]{2}$') return '42';
   if (s.pattern === '^[0-9a-f]{6}$') return 'a1b2c3';
   if (s.pattern === '^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$') return 'K7M2 R9WX';
+  // Two public P-256 points for offline allocation examples. Their private keys were discarded.
+  if (s.pattern === '^B[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$') {
+    if (key === 'issuerKey')
+      return 'BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw';
+    if (key === 'readerKey')
+      return 'BDBRgfU035jYQdqHu3doVgYSWXdWWqe5l6PE4SM_mNjCiUbL-iXjKYJF-cJvI8OPNt5oCVc4IlM7pdH0XOG9Eyo';
+  }
   if (key === 'quadCode') return 'K7M2 R9WX';
   if (key === 'maskedEmail' || key === 'holderEmailMasked')
     return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';
@@ -891,6 +902,10 @@ const PATTERNS: [string, (seed: string) => string][] = [
   ['^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$', () => '09:00-21:00'],
   ['^(zone|event):\\S{1,64}$', () => 'zone:main-hall'],
   ['^[0-9A-F]{4}$', (s) => hex(s, 4).toUpperCase()],
+  ['^[A-Za-z0-9_-]{32,128}$', (s) => hex(s, 43)],
+  ['^[a-zA-Z0-9_-]{32,128}$', (s) => hex(s, 43)],
+  ['^"[A-Za-z0-9_-]{43}"$', (s) => `"${hex(s, 43)}"`],
+  ['^[0-9a-f]{128}$', (s) => hex(s, 128)],
   ['^[0-9a-f]{40}$', (s) => hex(s, 40)],
   ['^[0-9a-f]{64}$', (s) => hex(s, 64)],
   ['^[0-9a-f]{8}$', (s) => hex(s, 8)],

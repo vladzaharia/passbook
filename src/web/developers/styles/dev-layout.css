@@ -137,7 +137,15 @@
 [data-menubar] button[data-search][aria-label]:not([data-search-open]) {
   display: none;
 }
+/* Reserve the extra width of “Developers” when the wordmark's container chooses its compact form. */
+[data-menubar] .dev-brand {
+  padding-inline-end: 1.5rem;
+}
 @media (min-width: 1181px) {
+  [data-menubar] .dev-brand {
+    flex: none;
+    width: 14rem;
+  }
   [data-menubar] .dev-menu-btn {
     display: none;
   }

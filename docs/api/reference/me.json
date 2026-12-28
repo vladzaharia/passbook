@@ -526,5 +526,767 @@
         }
       ]
     }
+  },
+  "me.postMeProfilePassesByIdTestEnrollment": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "optIn": true,
+      "invitation": "6c1b77c7cdeaee3d7aeda64f14d170d49c1af8c9d89"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfilePassesByIdInvitations": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "mode": "live",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind"
+    },
+    "response": {
+      "invitation": "b661318b133195a3e326d036546d4988ea9b9c05d62",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfilePassesByIdBeneficiaries": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "mode": "live",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "invitation": "9093f41d2551c512885a038ff462b0595c966112b97"
+    },
+    "response": {
+      "relationshipId": "0193a1b2-7c00-7000-8000-3dfae82a4189",
+      "relationshipGeneration": 3,
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "mode": "live"
+    }
+  },
+  "me.postMeProfilePassesByIdDelegations": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "requestId": "0193a1b2-7c00-7000-8000-8123c53889a4",
+      "action": "list",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-5f37e087a62a",
+      "revision": 3,
+      "action": "list",
+      "requestId": "0193a1b2-7c00-7000-8000-8123c53889a4",
+      "expiresAt": 1798790399999,
+      "invitation": "8afc28929fe30eb9ade605b9efadfa2c4a96d3af09a"
+    }
+  },
+  "me.postMeProfilePassesByIdDelegationsAccept": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "invitation": "4cd37b9f718b0cb65a5cc3e287e627e48dd4f1f997a"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-395d4b84a603",
+      "revision": 3,
+      "action": "list",
+      "requestId": "0193a1b2-7c00-7000-8000-848e2d916191",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfilePassesByIdDelegationsByDelegationIdRevoke": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "revision": 3
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfilePassesByIdCarriers": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "handoff": "d82721a023ba4b02a1b104c8a68659af62ddd9545e1",
+      "sharedProof": {
+        "intent": {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "actionId": "check_in",
+          "expiresAt": 1796083200000,
+          "signature": "d14ca8dcc321486caaa386614de8acbdf77a0fbe2e4"
+        },
+        "sealed": {
+          "version": 1,
+          "readerId": "0193a1b2-7c00-7000-8000-000000000031",
+          "readerGeneration": 1,
+          "ephemeral": "723567ebdc6ce39741e0e6ee3f9c207662bebcf1af540ae22df98fc9ff5a36e834de15cb05fbcf4dd397094",
+          "iv": "47e0194ec44c2b3b",
+          "ciphertext": "9a9de38ad39e3a4afd96eb69e47972d0db102f2047404e9ba35b3f3bea54db23320a36196858c590846726c2dcc335339e58650fdcaca87171ad125d51bfa072a684a48982dd89e3d5d999467e92cf76b558a848ea8742d9ab6aaa1c3000c1ba411bda9849ce841185ead2c768fde38770541ec16090769d",
+          "signature": "2dc84e5670f2dfa0a004551225b81d5428655a6fce48f2e94372ac5419f0764177a73642b7d73e4ef0a061"
+        }
+      }
+    },
+    "response": {
+      "bindingId": "0193a1b2-7c00-7000-8000-2386716d8e80",
+      "assignmentId": "0193a1b2-7c00-7000-8000-311415114ef6",
+      "generation": 3
+    }
+  },
+  "me.getMeProfile": {
+    "response": {
+      "state": "setup",
+      "signInUrl": "/auth/oidc/start?next=/account"
+    }
+  },
+  "me.patchMeProfile": {
+    "request": {
+      "preferredName": "Sam Rivera",
+      "fullName": "Sam Rivera",
+      "birthDate": "2026-12-01"
+    },
+    "response": {
+      "etag": "\"522707b440712b38ff7be04dda140fe3f1158da6086\""
+    }
+  },
+  "me.getMeProfileActivity": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0d69f56e0263",
+          "field": "preferred_name",
+          "operation": "set",
+          "createdAt": 1794362400000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "me.getMeProfileHistory": {
+    "response": {
+      "items": [
+        {
+          "revision": 3,
+          "changedAt": 1795570500000,
+          "value": "Day pass"
+        }
+      ]
+    }
+  },
+  "me.getMeProfileCorrections": {
+    "response": {
+      "request": {
+        "caseId": "0193a1b2-7c00-7000-8000-e5d1f4d1cc51",
+        "state": "disputed",
+        "createdAt": 1794362400000,
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "me.postMeProfileCorrections": {
+    "request": {
+      "birthDate": "2026-12-01"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-d79368eb8c03",
+      "state": "disputed",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfileCorrectionsByIdCancel": {
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-04ad1d85222d",
+      "state": "disputed",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.getMeProfilePhotos": {
+    "response": {
+      "etag": "\"70bd80a8611b89c29f9dd939685d2bb2f36b8ce8def\"",
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc7530c3be83",
+          "changedAt": 1795570500000,
+          "operation": "set",
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfilePhotos": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-fdf84f0b0a4b",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.putMeProfilePhotosById": {
+    "request": {
+      "image": "northwind"
+    },
+    "response": {
+      "etag": "\"e28b4092b7b6cf0710d30813964bab54f92b30aa19f\""
+    }
+  },
+  "me.deleteMeProfilePhoto": {
+    "response": {
+      "etag": "\"7b7594b613cde67fb62a211946e124f979cbe191468\""
+    }
+  },
+  "me.getMeProfileSharingById": {
+    "response": {
+      "requestId": "0193a1b2-7c00-7000-8000-e9bbf401f379",
+      "state": "pending",
+      "revision": 1,
+      "required": true,
+      "deskRequired": false,
+      "askAt": "when_added",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfileSharingById": {
+    "request": {
+      "operation": "accept",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "decisionId": "0193a1b2-7c00-7000-8000-e8f1f5f6a174",
+      "requestId": "0193a1b2-7c00-7000-8000-b303382f0dda",
+      "state": "approved",
+      "revision": 2
+    }
+  },
+  "me.getMeDataRequestsProfile": {
+    "response": {
+      "status": "active",
+      "etag": "\"0afeb939d714fc023cb63f7a4a6ca94e4b248e9bf96\""
+    }
+  },
+  "me.postMeDataRequestsProfile": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "status": "suspended"
+    },
+    "response": {
+      "status": "active",
+      "etag": "\"aac6e3a069f7a7811a88f8040413cb94b9f09d607f5\""
+    }
+  },
+  "me.getMeDataRequestsProfileExport": {
+    "response": {
+      "profile": {
+        "state": "ready",
+        "etag": "\"953f668fa945c8247357f1a2fc6a42cdd1e5f1c225c\"",
+        "preferredNameChangedAt": 1795570500000,
+        "fields": {
+          "preferredName": "Alex",
+          "fullName": "Alex Example",
+          "birthDate": null,
+          "email": null,
+          "address": {
+            "line1": "14 Example Way",
+            "line2": "Apt 4",
+            "city": "Seattle",
+            "region": "WA",
+            "postalCode": "98101",
+            "country": "US"
+          },
+          "mailingAddress": null
+        },
+        "verification": {
+          "birthDateLocked": false,
+          "birthDateSource": null,
+          "verifiedUntil": null,
+          "emailChoices": []
+        }
+      },
+      "preferredNames": {
+        "items": []
+      },
+      "portraits": {
+        "etag": "\"ffd0720851a6a5a412cc88820b91e312318cb8bcfcf\"",
+        "items": []
+      },
+      "sharing": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "state": "pending",
+          "createdAt": 1794362400000,
+          "lastAccess": null
+        }
+      ]
+    }
+  },
+  "me.getMeProfileSharing": {
+    "response": {
+      "items": [
+        {
+          "requestId": "0193a1b2-7c00-7000-8000-4d4e023aa1d8",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "templateName": "Public skating",
+          "state": "pending",
+          "required": true,
+          "askAt": "when_added",
+          "policy": {
+            "policyId": "rink-entry",
+            "version": 1,
+            "familyId": "rink-check-in",
+            "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "recipient": "Northwind Ice Arena",
+            "audienceId": "front-desk",
+            "audience": "Front desk",
+            "action": "check_in",
+            "beneficiary": "pass_beneficiary",
+            "assurance": "self",
+            "use": "once",
+            "channel": "staff_view",
+            "durationSeconds": 300,
+            "history": "none",
+            "retention": "Until checkout",
+            "updates": "reauthorize",
+            "alternative": "Show ID at the desk",
+            "allowedAskAt": ["when_added", "first_scan"],
+            "purpose": "day_pass_eligibility",
+            "outputs": ["full_name"],
+            "allowedRequired": [true]
+          }
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "me.getMeAdmissionPreselections": {
+    "response": [
+      {
+        "event": "Public skating",
+        "device": "West entrance",
+        "title": "Season membership",
+        "maxGuests": 2,
+        "maxIncluded": 2,
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+      }
+    ]
+  },
+  "me.postMeAdmissionPreselections": {
+    "request": {
+      "selection": {
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+        "role": "member",
+        "included": 1,
+        "guestApprovals": []
+      },
+      "digest": "7d3228bb3bef4bae86610b1cf06437f3ffaa66cf9b3989ee9ddc558621765e68"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-30f3186d53f4",
+      "expiresAt": 1796083200000
+    }
+  },
+  "me.postMeAdmissionPreselectionsPreview": {
+    "request": {
+      "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "role": "member",
+      "included": 1,
+      "guestApprovals": []
+    },
+    "response": {
+      "event": "Public skating",
+      "device": "West entrance",
+      "role": "member",
+      "entrants": 2,
+      "included": 1,
+      "remaining": 2,
+      "digest": "7d3228bb3bef4bae86610b1cf06437f3ffaa66cf9b3989ee9ddc558621765e68"
+    }
+  },
+  "me.deleteMeAdmissionPreselectionsById": {
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeProfileSharingByIdDeskPreview": {
+    "request": {
+      "locator": "demo-token-northwind-203156575752a2bc99c5b3"
+    },
+    "response": {
+      "challengeId": "0193a1b2-7c00-7000-8000-000000000091",
+      "device": "West entrance",
+      "site": "Ice arena",
+      "expiresAt": 1796083200000,
+      "requestRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    }
+  },
+  "me.postMeProfileSharingByIdDeskAuthorize": {
+    "request": {
+      "locator": "demo-token-northwind-b7897b50ae1505a7dc8934",
+      "challengeId": "0193a1b2-7c00-7000-8000-000000000091",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "ok": true,
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeProfileSharingVisitPreview": {
+    "request": {
+      "locator": "demo-token-northwind-cfd7cda1554800b6043af0"
+    },
+    "response": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Weekend pass",
+      "device": "West entrance",
+      "site": "Northwind Ice Arena",
+      "expiresAt": 1796083200000,
+      "notice": {
+        "requestId": "0193a1b2-7c00-7000-8000-aa19d3db6591",
+        "state": "pending",
+        "revision": 1,
+        "required": true,
+        "deskRequired": false,
+        "askAt": "first_scan",
+        "policy": {
+          "policyId": "rink-entry",
+          "version": 1,
+          "familyId": "rink-check-in",
+          "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "recipient": "Northwind Ice Arena",
+          "audienceId": "front-desk",
+          "audience": "Front desk",
+          "action": "check_in",
+          "beneficiary": "pass_beneficiary",
+          "assurance": "self",
+          "use": "once",
+          "channel": "staff_view",
+          "durationSeconds": 300,
+          "history": "none",
+          "retention": "Until checkout",
+          "updates": "reauthorize",
+          "alternative": "Show ID at the desk",
+          "allowedAskAt": ["when_added", "first_scan"],
+          "purpose": "day_pass_eligibility",
+          "outputs": ["full_name"],
+          "allowedRequired": [true]
+        },
+        "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+        "fields": [
+          {
+            "output": "full_name",
+            "available": true,
+            "assurance": "self"
+          }
+        ]
+      }
+    }
+  },
+  "me.postMeProfileSharingVisitDecision": {
+    "request": {
+      "operation": "accept",
+      "expectedRevision": 1,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "locator": "demo-token-northwind-3356537afc1583a5ce1ca3"
+    },
+    "response": {
+      "decisionId": "0193a1b2-7c00-7000-8000-88635f0c3238",
+      "requestId": "0193a1b2-7c00-7000-8000-1e18536393c4",
+      "state": "approved",
+      "revision": 3
+    }
+  },
+  "me.getMeProfileSharingByIdDeskReset": {
+    "response": {
+      "invitationId": "0193a1b2-7c00-7000-8000-28cd653cbaa4",
+      "expiresAt": 1796083200000,
+      "revision": 2,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfileSharingByIdDeskReset": {
+    "request": {
+      "invitationId": "0193a1b2-7c00-7000-8000-714e5a1f0132",
+      "expectedRevision": 2,
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2"
+    },
+    "response": {
+      "approvalId": "0193a1b2-7c00-7000-8000-738f61dee652",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.getMeProfilePassesBeneficiaryCards": {
+    "response": [
+      {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "name": "Skating membership",
+        "organization": "Northwind Ice Arena"
+      }
+    ]
+  },
+  "me.postMeProfilePassesSeatPreview": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "invitation": "f52786e7283d9c78479f2755a0fb379f3fe07760483"
+    },
+    "response": {
+      "conditions": [
+        {
+          "recipient": "Northwind Ice Arena",
+          "audience": "Front desk",
+          "fields": ["Full name"],
+          "askAt": "when_added",
+          "alternative": "Show ID at the desk"
+        }
+      ],
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "ownerGeneration": 3,
+      "beneficiarySlot": "northwind",
+      "mode": "test"
+    }
+  },
+  "me.getMeProfilePassesByIdCards": {
+    "response": {
+      "conditions": [
+        {
+          "recipient": "Northwind Ice Arena",
+          "audience": "Front desk",
+          "fields": ["Full name"],
+          "askAt": "when_added",
+          "alternative": "Show ID at the desk"
+        }
+      ],
+      "ownerGeneration": 3,
+      "beneficiary": false,
+      "canClaim": true,
+      "canInvite": true,
+      "preferenceRevision": 3,
+      "cards": [
+        {
+          "assignmentId": "0193a1b2-7c00-7000-8000-1c8ba0acefc1",
+          "bindingId": "0193a1b2-7c00-7000-8000-fcfc454c0861",
+          "generation": 3,
+          "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+          "label": "Member wristband",
+          "hint": "3777",
+          "profile": "basic",
+          "assignedAt": 1795570500000,
+          "preferred": false
+        }
+      ]
+    }
+  },
+  "me.postMeProfilePassesByIdCards": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "assignmentId": "0193a1b2-7c00-7000-8000-4d9d8e04c11e",
+      "bindingId": "0193a1b2-7c00-7000-8000-328084677b03",
+      "generation": 3,
+      "preferenceRevision": 3,
+      "operation": "primary"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.postMeAdmissionPreselectionsInvite": {
+    "request": {
+      "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-385a346455b6",
+      "code": "demo-token-northwind-37472c98119e87ea451d12",
+      "expiresAt": 1798790399999
+    }
+  },
+  "me.postMeAdmissionPreselectionsGuestOptions": {
+    "request": {
+      "code": "demo-token-northwind-5d04187cb1d2adea22ce47"
+    },
+    "response": [
+      {
+        "event": "Public skating",
+        "device": "West entrance",
+        "title": "Guest ticket",
+        "scopeId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "operationKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+      }
+    ]
+  },
+  "me.postMeAdmissionPreselectionsInviteStatus": {
+    "request": {
+      "id": "0193a1b2-7c00-7000-8000-4deb14c3f295"
+    },
+    "response": {
+      "status": "waiting"
+    }
+  },
+  "me.postMeProfileSharingByIdSample": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "expectedRevision": 3,
+      "sampleRevision": 3
+    },
+    "response": {
+      "requestId": "0193a1b2-7c00-7000-8000-87e55d594086",
+      "state": "pending",
+      "revision": 1,
+      "required": true,
+      "deskRequired": false,
+      "sample": {
+        "revision": 2,
+        "projection": "inactive"
+      },
+      "askAt": "when_added",
+      "policy": {
+        "policyId": "rink-entry",
+        "version": 1,
+        "familyId": "rink-check-in",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "front-desk",
+        "audience": "Front desk",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "self",
+        "use": "once",
+        "channel": "staff_view",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until checkout",
+        "updates": "reauthorize",
+        "alternative": "Show ID at the desk",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "day_pass_eligibility",
+        "outputs": ["full_name"],
+        "allowedRequired": [true]
+      },
+      "noticeDigest": "0e88db351755a532743516ff7280afd93e1a265b966c097b6fa0283fdcc7fda2",
+      "fields": [
+        {
+          "output": "full_name",
+          "available": true,
+          "assurance": "self"
+        }
+      ]
+    }
+  },
+  "me.postMeProfileSharingReceiptPreview": {
+    "request": {
+      "locator": "810d41cc8ee22a08cd218c81d1b9a37b"
+    },
+    "response": {
+      "requestId": "0193a1b2-7c00-7000-8000-94dc8e60ab34",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Public skating",
+      "state": "pending",
+      "required": false,
+      "askAt": "first_scan",
+      "policy": {
+        "policyId": "rink-receipt",
+        "version": 1,
+        "familyId": "rink-visit-receipt",
+        "recipientId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "recipient": "Northwind Ice Arena",
+        "audienceId": "beneficiary",
+        "audience": "Beneficiary",
+        "action": "check_in",
+        "beneficiary": "pass_beneficiary",
+        "assurance": "endpoint",
+        "use": "once",
+        "channel": "email_delivery",
+        "durationSeconds": 300,
+        "history": "none",
+        "retention": "Until the receipt is sent",
+        "updates": "reauthorize",
+        "alternative": "No receipt",
+        "allowedAskAt": ["when_added", "first_scan"],
+        "purpose": "visit_receipt",
+        "outputs": ["email"],
+        "allowedRequired": [false]
+      }
+    }
   }
 }

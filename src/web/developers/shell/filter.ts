@@ -37,8 +37,10 @@ export function initChangelogFilter(): void {
     }
   };
   select.addEventListener('change', () => {
-    for (const row of root.querySelectorAll<HTMLElement>('.cl-item'))
-      row.hidden = select.value !== '' && row.dataset.area !== select.value;
+    for (const group of root.querySelectorAll<HTMLElement>('.cl-group')) {
+      const hidden = select.value !== '' && group.dataset.area !== select.value;
+      for (const row of group.querySelectorAll<HTMLElement>('.cl-item')) row.hidden = hidden;
+    }
     for (const day of root.querySelectorAll<HTMLElement>('.cl-day'))
       day.hidden = !day.querySelector('.cl-item:not([hidden])');
     refold();

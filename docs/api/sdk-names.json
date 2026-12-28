@@ -4536,5 +4536,701 @@
   "scans.postScansPassesByPassIdNotes": {
     "resource": "scans.notes",
     "method": "create"
+  },
+  "me.postMeProfilePassesByIdTestEnrollment": {
+    "resource": "me.profile.passes",
+    "method": "enableTest",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdInvitations": {
+    "resource": "me.profile.passes",
+    "method": "createInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdBeneficiaries": {
+    "resource": "me.profile.passes",
+    "method": "acceptInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegations": {
+    "resource": "me.profile.passes",
+    "method": "assignDelegate",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegationsAccept": {
+    "resource": "me.profile.passes",
+    "method": "acceptDelegation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdDelegationsByDelegationIdRevoke": {
+    "resource": "me.profile.passes",
+    "method": "revokeDelegation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdCarriers": {
+    "resource": "me.profile.passes",
+    "method": "linkCard",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfile": {
+    "resource": "me.profile",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.patchMeProfile": {
+    "resource": "me.profile",
+    "method": "update",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileActivity": {
+    "resource": "me.profile.activity",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileHistory": {
+    "resource": "me.profile.history",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "templates.getTemplatesProfilePolicies": {
+    "resource": "templates.profilePolicies",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "templates.postTemplatesProfilePolicies": {
+    "resource": "templates.profilePolicies",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "passes.getPassesByIdProfilePolicies": {
+    "resource": "passes.profilePolicies",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "passes.postPassesByIdProfilePolicies": {
+    "resource": "passes.profilePolicies",
+    "method": "attach",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriers": {
+    "resource": "nfc.carriers",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersHandoffs": {
+    "resource": "nfc.carriers",
+    "method": "createHandoff",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersIssues": {
+    "resource": "nfc.carriers",
+    "method": "issue",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrust": {
+    "resource": "nfc.recordTrust",
+    "method": "submitProposal",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdApprove": {
+    "resource": "nfc.recordTrust",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsTrustByIdCompromise": {
+    "resource": "nfc.recordTrust",
+    "method": "markCompromised",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogs": {
+    "resource": "nfc.recordCatalogs",
+    "method": "submitProposal",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsByIdApprove": {
+    "resource": "nfc.recordCatalogs",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.deleteMeProfilePhoto": {
+    "resource": "me.profile.photos",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileCorrections": {
+    "resource": "me.profile.corrections",
+    "method": "current",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePhotos": {
+    "resource": "me.profile.photos",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePhotosById": {
+    "resource": "me.profile.photos",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileSharingById": {
+    "resource": "me.profile.sharing",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileCorrections": {
+    "resource": "me.profile.corrections",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileCorrectionsByIdCancel": {
+    "resource": "me.profile.corrections",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePhotos": {
+    "resource": "me.profile.photos",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingById": {
+    "resource": "me.profile.sharing",
+    "method": "submitDecision",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.putMeProfilePhotosById": {
+    "resource": "me.profile.photos",
+    "method": "upload",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "users.postUsersProfileCorrectionsByIdReview": {
+    "resource": "users.profileCorrections",
+    "method": "submitReview",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "users.postUsersProfileCorrectionsReviewers": {
+    "resource": "users.profileCorrections",
+    "method": "assignReviewer",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.getMeDataRequestsProfile": {
+    "resource": "me.profile.requests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeDataRequestsProfileExport": {
+    "resource": "me.profile.requests",
+    "method": "retrieveExport",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfileSharing": {
+    "resource": "me.profile.sharing",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeDataRequestsProfile": {
+    "resource": "me.profile.requests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileChecks": {
+    "resource": "scan.profileChecks",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdOutcome": {
+    "resource": "scan.profileChecks",
+    "method": "recordOutcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdView": {
+    "resource": "scan.profileChecks",
+    "method": "retrieveView",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "users.getUsersProfileCorrectionsSubjectByUserId": {
+    "resource": "users.profileCorrections",
+    "method": "retrieveSubject",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.deleteMeAdmissionPreselectionsById": {
+    "resource": "me.admissionPreselections",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeAdmissionPreselections": {
+    "resource": "me.admissionPreselections",
+    "method": "list",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselections": {
+    "resource": "me.admissionPreselections",
+    "method": "create",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsPreview": {
+    "resource": "me.admissionPreselections",
+    "method": "preview",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskAuthorize": {
+    "resource": "me.profileSharing",
+    "method": "approveDesk",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskPreview": {
+    "resource": "me.profileSharing",
+    "method": "previewDesk",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan-staff.getScanStaffByIdDeskPermissions": {
+    "resource": "scanStaff.deskPermissions",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-staff.putScanStaffByIdDeskPermissions": {
+    "resource": "scanStaff.deskPermissions",
+    "method": "update",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.getScanPartiesIncluded": {
+    "resource": "scan.parties",
+    "method": "listIncludedGuests",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPartiesIncludedVisit": {
+    "resource": "scan.parties",
+    "method": "updateIncludedGuestVisit",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanParties": {
+    "resource": "scan.parties",
+    "method": "commitAdmission",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPartiesReview": {
+    "resource": "scan.parties",
+    "method": "previewAdmission",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentations": {
+    "resource": "scan.presentations",
+    "method": "createReservation",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsCancel": {
+    "resource": "scan.presentations",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsIntent": {
+    "resource": "scan.presentations",
+    "method": "createIntent",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsRedeem": {
+    "resource": "scan.presentations",
+    "method": "consumeReservation",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsShared": {
+    "resource": "scan.presentations",
+    "method": "createSharedReservation",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanPresentationsStatus": {
+    "resource": "scan.presentations",
+    "method": "checkStatus",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskChallenge": {
+    "resource": "scan.profileDesk",
+    "method": "createChallenge",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskChallengeCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancelChallenge",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskOpen": {
+    "resource": "scan.profileDesk",
+    "method": "open",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskReceipt": {
+    "resource": "scan.profileDesk",
+    "method": "retrieveReceipt",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.getMeProfileSharingByIdDeskReset": {
+    "resource": "me.profileSharing",
+    "method": "previewReset",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdDeskReset": {
+    "resource": "me.profileSharing",
+    "method": "approveReset",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingReceiptPreview": {
+    "resource": "me.profileSharing",
+    "method": "previewReceipt",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingVisitDecision": {
+    "resource": "me.profileSharing",
+    "method": "submitVisitDecision",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingVisitPreview": {
+    "resource": "me.profileSharing",
+    "method": "previewVisit",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileChecksByIdCustomer": {
+    "resource": "scan.profileChecks",
+    "method": "submitCustomerAction",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetOutcome": {
+    "resource": "scan.profileDesk",
+    "method": "resetOutcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetView": {
+    "resource": "scan.profileDesk",
+    "method": "resetView",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResolve": {
+    "resource": "scan.profileDesk",
+    "method": "resolve",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanUnitAllocations": {
+    "resource": "scan.unitAllocations",
+    "method": "createReservation",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanUnitAllocationsClose": {
+    "resource": "scan.unitAllocations",
+    "method": "close",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.getMeProfilePassesBeneficiaryCards": {
+    "resource": "me.profile.passes",
+    "method": "listBeneficiaryPasses",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.getMeProfilePassesByIdCards": {
+    "resource": "me.profile.passes",
+    "method": "listCards",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesByIdCards": {
+    "resource": "me.profile.passes",
+    "method": "updateCard",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfilePassesSeatPreview": {
+    "resource": "me.profile.passes",
+    "method": "previewSeat",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanProfileDeskResetCancel": {
+    "resource": "scan.profileDesk",
+    "method": "cancelReset",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileChecksByIdReferral": {
+    "resource": "scan.profileChecks",
+    "method": "createReferral",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyOutcome": {
+    "resource": "scan.profileDesk",
+    "method": "recordCardOutcome",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyPreview": {
+    "resource": "scan.profileDesk",
+    "method": "previewCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlySave": {
+    "resource": "scan.profileDesk",
+    "method": "saveCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskCardOnlyView": {
+    "resource": "scan.profileDesk",
+    "method": "retrieveCard",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileReferralsCancel": {
+    "resource": "scan.profileReferrals",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileReferralsExchange": {
+    "resource": "scan.profileReferrals",
+    "method": "consumeReferral",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "me.postMeAdmissionPreselectionsGuestOptions": {
+    "resource": "me.admissionPreselections",
+    "method": "listGuestOptions",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsInvite": {
+    "resource": "me.admissionPreselections",
+    "method": "createInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeAdmissionPreselectionsInviteStatus": {
+    "resource": "me.admissionPreselections",
+    "method": "checkInvitation",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "me.postMeProfileSharingByIdSample": {
+    "resource": "me.profile.sharing",
+    "method": "updateSample",
+    "sdk": false,
+    "reason": "Requires the account holder's personal browser session."
+  },
+  "scan.postScanKioskStaffProfileAttemptAction": {
+    "resource": "terminal.kiosk",
+    "method": "resolveProfileAction",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentations": {
+    "resource": "terminal.kiosk",
+    "method": "holdProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsIntent": {
+    "resource": "terminal.kiosk",
+    "method": "startProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsCancel": {
+    "resource": "terminal.kiosk",
+    "method": "cancelProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfilePresentationsStatus": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveProfileTap",
+    "sdk": false,
+    "reason": "Requires a paired kiosk and a current staff session."
+  },
+  "scan.postScanKioskStaffProfileDeskAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "completeProfileAdmission",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCancel": {
+    "resource": "terminal.kiosk",
+    "method": "cancelProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyOutcome": {
+    "resource": "terminal.kiosk",
+    "method": "recordCardComparison",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyPreview": {
+    "resource": "terminal.kiosk",
+    "method": "previewCardDetails",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlySave": {
+    "resource": "terminal.kiosk",
+    "method": "saveCardDetails",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskCardOnlyView": {
+    "resource": "terminal.kiosk",
+    "method": "revealCardDetails",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskChallenge": {
+    "resource": "terminal.kiosk",
+    "method": "startProfileHandoff",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskChallengeCancel": {
+    "resource": "terminal.kiosk",
+    "method": "cancelProfileHandoff",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskOpen": {
+    "resource": "terminal.kiosk",
+    "method": "openProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanKioskStaffProfileDeskResolve": {
+    "resource": "terminal.kiosk",
+    "method": "resolveProfileDesk",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.getScanEventsByIdGuestAllowances": {
+    "resource": "scanEvents",
+    "method": "listGuestAllowances",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.postScanEventsByIdGuestAllowances": {
+    "resource": "scanEvents",
+    "method": "issueGuestAllowance",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-tags.getNfcOrgsByOrgIdCarriersStockByPassId": {
+    "resource": "nfc.carriers",
+    "method": "listStock",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.getScanEventsByIdGuestTickets": {
+    "resource": "scanEvents",
+    "method": "listGuestTickets",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan-events.postScanEventsByIdGuestTickets": {
+    "resource": "scanEvents",
+    "method": "issueGuestTicket",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "scan.postScanProfileDeskResetTarget": {
+    "resource": "scan.profileDesk",
+    "method": "assignResetTarget",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
+  },
+  "nfc-keysets.postNfcRecordCatalogsAssignments": {
+    "resource": "nfc.recordCatalogs",
+    "method": "exportAssignment",
+    "sdk": false,
+    "reason": "Requires a Test organization management session with pass operator access."
+  },
+  "nfc-keysets.postNfcRecordCatalogsIssue": {
+    "resource": "nfc.recordCatalogs",
+    "method": "issueRecord",
+    "sdk": false,
+    "reason": "Requires an authorized operator session."
   }
 }

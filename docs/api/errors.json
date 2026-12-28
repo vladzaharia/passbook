@@ -129,6 +129,15 @@
       ]
     },
     {
+      "code": "ADMISSION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -1773,6 +1782,42 @@
       ]
     },
     {
+      "code": "CARD_REVIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "CARRIER_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "carriers"
+      ]
+    },
+    {
+      "code": "CARRIER_MANAGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "CARRIER_UNAVAILABLE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "carriers"
+      ]
+    },
+    {
       "code": "CATALOG_CURRENT",
       "statuses": [
         409
@@ -2763,6 +2808,15 @@
       ]
     },
     {
+      "code": "EVENT_ADMISSION_FIXED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "EVENT_ARCHIVED",
       "statuses": [
         422
@@ -3415,6 +3469,15 @@
       ]
     },
     {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
       "code": "IDEMPOTENCY_IN_PROGRESS",
       "statuses": [
         409
@@ -3444,6 +3507,7 @@
         "billing",
         "identities",
         "passes",
+        "people",
         "templates",
         "workbench"
       ]
@@ -3469,6 +3533,7 @@
         "idp",
         "operations",
         "passes",
+        "people",
         "platform",
         "scan"
       ]
@@ -6466,6 +6531,15 @@
       ]
     },
     {
+      "code": "PASSAGE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "credential-offline"
+      ]
+    },
+    {
       "code": "PASSKEY_REQUIRED",
       "statuses": [
         403
@@ -6747,6 +6821,15 @@
       ]
     },
     {
+      "code": "PERSONAL_SESSION_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
       "code": "PERSON_REQUIRED",
       "statuses": [
         403
@@ -6932,6 +7015,24 @@
       ]
     },
     {
+      "code": "PORTRAIT_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PORTRAIT_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
       "code": "PRACTICE_CODES_NOT_FOUND",
       "statuses": [
         404
@@ -7046,6 +7147,16 @@
       ],
       "modules": [
         "rehearsal"
+      ]
+    },
+    {
+      "code": "PRESENTATION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "carriers",
+        "scan"
       ]
     },
     {
@@ -7274,6 +7385,216 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PROFILE_ACCOUNT_CHANGED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_ATTEMPT_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_CHANGED",
+      "statuses": [
+        412
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_CONTACT_REQUIRED",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_CORRECTION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DATE_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DATE_LOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DECISION_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DESK_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DESK_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_DESK_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_DESK_UNAVAILABLE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk",
+        "people",
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_EMPTY_EDIT",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_OUTPUT_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_OUTPUT_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_PROOF_EXPIRED",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_REFERRAL_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_REFERRAL_UNAVAILABLE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_RESET_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_RESET_UNAVAILABLE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_REVIEW_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PROFILE_UNAVAILABLE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "data-requests",
+        "people"
+      ]
+    },
+    {
+      "code": "PROFILE_VIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7583,6 +7904,42 @@
       ],
       "modules": [
         "sandbox"
+      ]
+    },
+    {
+      "code": "RECORD_ASSIGNMENTS_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "RECORD_ISSUER_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "RECORD_POLICY_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "credential-offline"
+      ]
+    },
+    {
+      "code": "RECORD_TRUST_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "credential-offline"
       ]
     },
     {
@@ -10601,6 +10958,7 @@
       "modules": [
         "connections",
         "passes",
+        "people",
         "scan",
         "templates"
       ]
@@ -10915,6 +11273,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "UNIT_ALLOCATION_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "credential-offline"
       ]
     },
     {

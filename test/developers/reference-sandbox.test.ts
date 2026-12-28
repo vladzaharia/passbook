@@ -38,11 +38,17 @@ const deep = (v: unknown, test: (key: string, value: unknown) => boolean): boole
     ? v.some((x) => deep(x, test))
     : isDict(v) && Object.entries(v).some(([k, x]) => test(k, x) || deep(x, test));
 
+const attendanceExamples = [
+  ['scan.postScanParties', '/api/v1/scan/parties'],
+  ['scan.postScanProfileChecks', '/api/v1/scan/profile-checks'],
+] as const;
+
 /** The scanner's `input` is a scanned code, not template input. */
 const SCAN_INPUT = new Set([
   'scan.postScanResolve',
   'scan.postScanActions',
   'scan.postScanIdentify',
+  ...attendanceExamples.map(([id]) => id),
   // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
   'scan.postScanHelp',
   // Device-only: the override starts at the requester's scanner session; a key gets 403 API_KEY_ROUTE.
@@ -209,6 +215,17 @@ const stillBroken = (status: number, body: Dict): boolean =>
   (Array.isArray(body.problems) && body.problems.length > 0);
 
 describe('reference examples in a fresh sandbox', () => {
+  it.each(attendanceExamples)(
+    '%s requires a paired scanner even in a sandbox',
+    async (id, path) => {
+      const body = requests.get(id);
+      expect(body?.input).toMatchObject({ method: 'camera' });
+      const result = await call('POST', path, JSON.stringify(body));
+      expect(result.status).toBe(403);
+      expect(await result.json()).toMatchObject({ code: 'API_KEY_ROUTE' });
+    },
+  );
+
   it('selects exactly these examples', () => {
     expect(examples.map((e) => e.id).sort()).toEqual(PINNED);
   });

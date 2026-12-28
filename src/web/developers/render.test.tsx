@@ -14,6 +14,7 @@ const files = renderSite(
   site,
   ORIGIN,
   '<script type="module" src="/assets/developers.js"></script>',
+  loadGuideInputs(root),
 );
 const byFile = new Map(files.map((f) => [f.file, f]));
 const body = (file: string) => byFile.get(file)?.body ?? '';
@@ -209,8 +210,7 @@ describe('"On this page"', () => {
   });
 
   it("lists a guide's sections and an operation's Parameters, Returns and Errors, with no Examples", () => {
-    const withGuides = renderSite(site, ORIGIN, '', loadGuideInputs(root));
-    const guide = withGuides.find(
+    const guide = files.find(
       (f) => f.url?.startsWith(`${PATHS.guides}/`) && f.file.endsWith('.html'),
     );
     const listed = guide?.body.match(/<li><a href="#[^"]+">[^<]+<\/a><\/li>/g) ?? [];
