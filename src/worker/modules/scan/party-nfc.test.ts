@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
+import { makeSession } from '../../../../test/helpers/index.ts';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
+import { resolveSession } from '../auth/sessions.ts';
+import { tagAuthorityOf } from '../nfc/tags-admin.ts';
+import { changeBinding } from '../nfc/tags-rebind.ts';
+import { tenantAuthorityOf } from '../passes/http.ts';
 import { partyFixture } from './party-admission-test-fixtures.ts';
 import { cancelAdmission, confirmAdmission, previewAdmission } from './party-preselection.ts';
 import { enrolledSunTag, sunCounter, sunKeyset, sunTap } from './sun-test-fixtures.ts';
@@ -40,14 +45,19 @@ async function prepare(mixed = false, setup: Parameters<typeof partyFixture>[5] 
   const used = () => first(db, 'SELECT used FROM membership_allowances WHERE id=?', [f.allowance]);
   async function secure() {
     const ks = await sunKeyset(kit, kit.org.id, { mode: 'test' });
-    const { tagId } = await enrolledSunTag(
+    const { tagId, bindingId } = await enrolledSunTag(
       kit,
       ks,
       uid,
       { id: selection.passId, orgId: kit.org.id, mode: 'test' },
       20,
     );
-    return { tag: await sunTap(ks, uid, 21), tagId, counter: () => sunCounter(kit, tagId) };
+    return {
+      tag: await sunTap(ks, uid, 21),
+      tagId,
+      bindingId,
+      counter: () => sunCounter(kit, tagId),
+    };
   }
   return { ...f, uid, post, approval, review, admit, used, secure, group };
 }
@@ -133,6 +143,42 @@ it.each(['admitted', 'revoked', 'capacity'])(
     ]);
   },
 );
+
+it('admits a member, an included guest and a ticket holder on one user-bound TrueTag tap', async () => {
+  const f = await prepare(true);
+  const { kit, ctx } = f;
+  const { tag, bindingId, counter } = await f.secure();
+  const session = await makeSession(kit.fx, { userId: 'admin-1', roles: ['admin'] });
+  const auth = await resolveSession(kit.env, kit.clock, session.cookieValue);
+  if (!auth) throw new Error('Missing admin session');
+  const authority = await tenantAuthorityOf(
+    ctx,
+    { ...auth, mode: 'test' },
+    kit.org.id,
+    'passes:operate',
+  );
+  const bound = await changeBinding(ctx, tagAuthorityOf(authority), bindingId, { binding: 'user' });
+  expect(bound.binding).toMatchObject({ scope: 'user', userId: f.selection.expectedUserId });
+
+  const review = await f.review(tag);
+  expect(review.status, await review.clone().text()).toBe(200);
+  expect(await review.json()).toMatchObject({
+    approvalId: f.approval.id,
+    included: 1,
+    admitted: 3,
+  });
+  expect(await counter()).toBe(20);
+  expect(await f.used()).toEqual({ used: 0 });
+  const admitted = await f.admit(tag);
+  expect(admitted.status, await admitted.clone().text()).toBe(200);
+  expect(await admitted.json()).toMatchObject({ admitted: 3, replay: false });
+  expect(await counter()).toBe(21);
+  expect(await f.used()).toEqual({ used: 1 });
+  expect(await f.totals()).toMatchObject([
+    { committed: 3, counted: 3 },
+    { committed: 3, counted: 3 },
+  ]);
+});
 
 it('accepts an explicitly reviewed Basic membership and rejects an unbound NDEF pass link', async () => {
   const f = await prepare();
