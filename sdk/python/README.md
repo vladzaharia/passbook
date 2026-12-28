@@ -86,6 +86,8 @@ Pass the body exactly as received. The signature is HMAC-SHA256 over `<timestamp
 
 `Lane` requires a paired fixed reader, trusted field watcher, protected journal, local sealer, authority and separate cue and result callbacks. The programming loop cannot supply them. `Lane.removed()` records a confirmed empty RF field. A disconnect never establishes that condition.
 
+`Authority.authorize` checks the signed intent against the current pairing and local authorization state. Keep this check local and free of side effects. The lane repeats it around journal writes and authority calls. A detection already one second old cannot start a read. Loss of authorization leaves the operation pending. Recovery can query or cancel the original operation only after authorization returns.
+
 After the cue, continuing without a card requires an independent lane controller. Supply `encounter_present` only when that controller can confirm continuously that the armed encounter is current. The callback receives its identifier and must return exactly `True` from a current local observation. Never substitute a constant, a cached approval or an antenna's detection flag. A changed encounter, unavailable sensor or late reply prevents a visible approval. The controller must independently fence and deduplicate passage commands. The SDK does not operate a barrier.
 
 ### Local Test lane report

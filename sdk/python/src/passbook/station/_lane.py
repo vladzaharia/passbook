@@ -108,7 +108,7 @@ class Lane:
         if not intent.operation or not intent.encounter or not 0 < intent.expires_ms - self._now() <= 30_000:
             raise StationError("The lane intent is invalid.")
         self._pairing.layout.prefix()
-        if not self._authority.authorize(self._pairing, intent):
+        if self._authority.authorize(self._pairing, intent) is not True:
             raise StationError("The lane intent was refused.")
         self._advance(intent, None, "armed", intent.signed)
         self._intent = intent
@@ -146,31 +146,49 @@ class Lane:
                 return False
         return self._now() < intent.expires_ms
 
+    def _authorized(self, intent: Intent) -> bool:
+        try:
+            if self._authority.authorize(self._pairing, intent) is True:
+                return True
+        except Exception:
+            log.warning("lane.authorization_unavailable")
+        self._recovery = True
+        return False
+
+    def _ready(self, intent: Intent, detected_ns: int) -> bool:
+        return self._live(intent) and 0 <= self._clock() - detected_ns < 1_000_000_000
+
     def capture(self, reader: LaneReader, detected_ns: int, *, single: bool) -> str:
         """The watcher must observe one stable field and supply its timestamp before activation."""
         intent = self._intent
         if self._held or self._recovery or not intent or self._started is not None:
             raise StationError("The lane is not armed.")
-        if not self._authority.authorize(self._pairing, intent):
-            return self.cancel()
+        if not self._authorized(intent):
+            return "pending"
         self._held = True
         self._cleared = False
         self._started = detected_ns
-        if not single or not self._live(intent) or detected_ns < 0 or detected_ns > self._clock():
+        if not single or detected_ns < 0 or not self._ready(intent, detected_ns):
             return self.cancel()
         self._advance(intent, "armed", "capturing", intent.signed)
         try:
+            if not self._authorized(intent):
+                return "pending"
+            if not self._ready(intent, detected_ns):
+                return self.cancel()
             uid, uri = read_once(reader.connect_lane(self._pairing.reader), self._pairing.layout)
-            if not self._live(intent) or self._clock() - detected_ns >= 1_000_000_000:
+            if not self._ready(intent, detected_ns):
                 return self.cancel()
             self._cue()
             self._released = True
             self._mark("release")
-            if not self._live(intent) or self._clock() - detected_ns >= 1_000_000_000:
+            if not self._ready(intent, detected_ns):
                 return self.cancel()
             envelope = self._sealer.seal(self._pairing, intent, uid, uri)
             self._advance(intent, "capturing", "submitted", envelope)
-            if not self._live(intent) or self._clock() - detected_ns >= 1_000_000_000:
+            if not self._authorized(intent):
+                return "pending"
+            if not self._ready(intent, detected_ns):
                 return self.cancel()
             verdict = self._authority.verify(intent, envelope)
             self._check(intent, verdict)
@@ -178,7 +196,9 @@ class Lane:
                 return self._finish(intent, verdict, "submitted")
             self._mark("verified")
             self._advance(intent, "submitted", "verified", verdict.reference)
-            if not self._live(intent) or self._clock() - detected_ns >= 1_000_000_000:
+            if not self._authorized(intent):
+                return "pending"
+            if not self._ready(intent, detected_ns):
                 return self.cancel()
             decision = self._authority.admit(intent, verdict)
             return self._finish(intent, decision, "verified")
@@ -196,7 +216,7 @@ class Lane:
 
     def _finish(self, intent: Intent, result: Decision, prior: str) -> str:
         self._check(intent, result)
-        if result.state in ("pending", "verified"):
+        if result.state in ("pending", "verified") or not self._authorized(intent):
             self._recovery = True
             return "pending"
         if result.state == "approved" and prior != "verified" and not self._recovery:
@@ -219,10 +239,11 @@ class Lane:
 
     def recover(self, intent: Intent, *, cancel: bool = False) -> str:
         current = self._journal.current()
-        if (not current or current[0] != intent.key() or current[3] != intent.digest()
-                or not self._authority.authorize(self._pairing, intent)):
+        if not current or current[0] != intent.key() or current[3] != intent.digest():
             raise StationError("The pending encounter changed.")
         self._recovery = True
+        if not self._authorized(intent):
+            return "pending"
         if current[1] == "closed":
             return "closed"
         if current[1] in ("armed", "capturing") and current[2] != intent.signed:

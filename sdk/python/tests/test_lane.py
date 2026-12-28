@@ -270,7 +270,8 @@ def test_trusted_visitor_can_remove_card_at_the_cue(tmp_path):
 
 
 @pytest.mark.parametrize("change", ["visitor", "sensor", "unknown"])
-def test_current_visitor_is_checked_again_after_the_authority_returns(tmp_path, change):
+@pytest.mark.parametrize("removed", [False, True])
+def test_current_visitor_is_checked_again_after_the_authority_returns(tmp_path, change, removed):
     host = Host(tmp_path)
 
     def present(encounter):
@@ -285,7 +286,7 @@ def test_current_visitor_is_checked_again_after_the_authority_returns(tmp_path, 
     host.encounter_present = present
     host.restart()
     host.start()
-    host.lost = "removed"
+    host.lost = "removed" if removed else None
     assert host.capture() == "recovered"
     assert host.events == ["release", "verify", "admit"]
     assert "decision" not in host.lane.milestones_ns
