@@ -42,8 +42,8 @@ export async function livePlaces(
       actor.orgId,
       actor.mode,
       eventId,
-    ).first<{ name: string; capacity: number | null; reentry: number }>();
-    if (event?.reentry !== 1) continue;
+    ).first<{ name: string; capacity: number | null }>();
+    if (!event) continue;
     const totals = await livePlaceTotalsStmt(ctx.env.DB, actor.orgId, actor.mode, eventId).first<{
       inside: number | null;
     }>();

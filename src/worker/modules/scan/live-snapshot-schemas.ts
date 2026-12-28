@@ -59,6 +59,7 @@ export const eventSnapshot = z.strictObject({
   capacity: z.number().nullable(),
   reentry: z.boolean(),
   hardLimit: z.boolean().optional(),
+  unitAdmission: z.boolean().optional(),
   acceptedCodes: AcceptedCodesSchema.nullable().optional(),
   note: z.string().nullable(),
   updatedAt: TimestampSchema,

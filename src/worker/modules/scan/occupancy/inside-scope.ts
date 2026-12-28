@@ -77,7 +77,7 @@ export async function sessionInsideScope(
   if (ids.length)
     Object.assign(scope, zoneScope(await orgZoneRows(db, actor.orgId), [...new Set(ids)], o.max));
   const { event } = actor;
-  if (event?.reentry && event.archivedAt === null)
+  if ((event?.reentry || event?.unitAdmission) && event.archivedAt === null)
     scope.places.push({
       place: eventPlace(event.id),
       name: event.name,

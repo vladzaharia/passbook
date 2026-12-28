@@ -77,7 +77,9 @@ export const passTitlesRead = (orgId: string, mode: string, ids: readonly string
 /** An event as a place: its name, capacity and whether it tracks exits. */
 export const eventPlaceRead = (orgId: string, mode: string, id: string): AfterRead =>
   afterRead(
-    `SELECT name, capacity, reentry FROM scan_events
-     WHERE org_id = ? AND mode = ? AND id = ? AND archived_at IS NULL`,
+    `SELECT e.name, e.capacity, e.reentry OR EXISTS (
+       SELECT 1 FROM admission_scopes a WHERE a.id=e.id AND a.org_id=e.org_id AND a.mode=e.mode
+     ) AS tracks_exits FROM scan_events e
+     WHERE e.org_id = ? AND e.mode = ? AND e.id = ? AND e.archived_at IS NULL`,
     [orgId, mode, id],
   );

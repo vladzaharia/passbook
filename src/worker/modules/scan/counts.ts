@@ -185,7 +185,7 @@ function buildCounts(
         const expected = expectedCountFromResults(results[3], results[4]);
         eventCounts = {
           arrived: totals?.arrived ?? 0,
-          inside: event.reentry ? (totals?.inside ?? 0) : null,
+          inside: event.reentry || event.unitAdmission ? (totals?.inside ?? 0) : null,
           expected,
           capacity: event.capacity,
         };
