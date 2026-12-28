@@ -2,7 +2,6 @@ import type { JobOf } from '../../jobs/types.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
-import { isPassHeld } from '../retention/holds.ts';
 import { prepareReceipt, recordHead } from '../retention/receipt-service.ts';
 import {
   claimLease,
@@ -16,6 +15,7 @@ import { erasePass, type Outcome, parseCounts, type Tally } from './erase-passes
 import { expireExports } from './export.ts';
 import {
   eraseRequest,
+  erasureHeld,
   phaseCounts,
   receiptGate,
   refsOf,
@@ -71,7 +71,8 @@ async function runLeased(ctx: ServiceContext, requestId: string, after: string):
   const orgId = req.org_id;
   if (req.state === 'on_hold') {
     const left = await unfinishedPasses(db, requestId, '', 1000);
-    for (const row of left) if (row.pass_id && (await isPassHeld(ctx, orgId, row.pass_id))) return;
+    for (const row of left)
+      if (row.pass_id && (await erasureHeld(ctx.env.DB, orgId, row.pass_id))) return;
     if (!(await resumeRequest(ctx, orgId, requestId))) return;
     req = await eraseRequest(db, requestId);
     if (!req) return;

@@ -5,7 +5,6 @@ import type { Pass } from '../passes/repo-map.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { softDeletePass } from '../passes/repo-pass-trusted.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
-import { isPassHeld } from '../retention/holds.ts';
 import { providerRetirementPending } from '../wallet-providers/repo-sync-retention.ts';
 import { markPass, markProvidersSlow, releasePass } from './erase-grants.ts';
 import type { RequestRow } from './repo.ts';
@@ -13,6 +12,7 @@ import {
   type ErasePassRow,
   type ErasePhase,
   eraseRequest,
+  erasureHeld,
   loadPass,
   passObjectKeys,
   signatureKeys,
@@ -109,12 +109,12 @@ export async function erasePass(
   let phase = row.phase;
   if (phase === 'pending') {
     if (await moved(ctx, row, pass)) return release(ctx, req, row, 'pending');
-    if (await isPassHeld(ctx, orgId, pass.id)) return 'held';
+    if (await erasureHeld(ctx.env.DB, orgId, pass.id)) return 'held';
     await suppressHolder(ctx, orgId, pass.holderEmail, id);
     if (!(pass.removedAt !== null && pass.status === 'voided')) await voidOne(ctx, pass);
     const fresh = (await loadPass(ctx.env.DB, orgId, pass.id)) ?? pass;
     if (fresh.deletedAt === null && !(await softDeletePass(ctx.env.DB, fresh, now, true))) {
-      if (await isPassHeld(ctx, orgId, pass.id)) return 'held';
+      if (await erasureHeld(ctx.env.DB, orgId, pass.id)) return 'held';
       ctx.log.warn('data_request.pass_refused', {
         orgId,
         requestId: id,
@@ -159,7 +159,7 @@ export async function erasePass(
   });
   const files = await deleteOne(ctx, current, keyset, staged);
   if (files === null) {
-    if (!(await isPassHeld(ctx, orgId, pass.id))) return 'waiting';
+    if (!(await erasureHeld(ctx.env.DB, orgId, pass.id))) return 'waiting';
     await markPass(ctx, orgId, id, row.pass_ref, 'retired', 'pending');
     return 'held';
   }

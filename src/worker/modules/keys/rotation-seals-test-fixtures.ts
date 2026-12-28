@@ -1,10 +1,18 @@
-import { makeScanner, makeUser } from '../../../../test/helpers/index.ts';
+import { makeScanner, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import { toBase64 } from '../../platform/ids.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
+import { resolveSession } from '../auth/sessions.ts';
 import { newTagPassword, sealTagPassword } from '../nfc/tag-write-seal.ts';
+import { tenantAuthorityOf } from '../passes/http.ts';
+import { assign, desk, policy, uid } from '../people/card-only-test-fixtures.ts';
+import { profileOwner } from '../people/profile-test-fixtures.ts';
+import { myProfile, saveProfile } from '../people/service.ts';
+import { fixture } from '../scan/profile-checks-test-fixtures.ts';
 import { insertSealKey } from '../scan/repo-offline-seal.ts';
+import { provisionTagSeal } from '../scan/tag-import-seal.ts';
+import { grantScanMembership } from '../scan/test-kit.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
 
@@ -17,6 +25,36 @@ import type { Samsung } from './rotation-test-fixtures.ts';
 export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
   const { kit } = t;
   const db = kit.env.DB;
+  const f = await fixture(true, true, policy, undefined, { db, env: { KEK_V1: kek1 } });
+  await f.decide('decline');
+  await assign(f, uid);
+  await (await desk(f)).save();
+  const issuer = await makeUser(f.kit.fx);
+  await grantScanMembership(f.kit.fx, f.kit.org.id, issuer.id, ['org_admin']);
+  const token = await makeSession(f.kit.fx, {
+    userId: issuer.id,
+    roles: ['user'],
+    amr: 'oidc',
+    authTime: f.kit.clock.now(),
+  });
+  const session = await resolveSession(f.ctx.env, f.kit.clock, token.cookieValue);
+  if (!session) throw new Error('Missing Test issuer');
+  const admin = await tenantAuthorityOf(
+    f.ctx,
+    { ...session, mode: 'test' },
+    f.kit.org.id,
+    'org:manage',
+  );
+  if (admin.kind !== 'session') throw new Error('Missing Test administrator');
+  await provisionTagSeal(f.ctx, admin, 7, f.kit.clock.now() + 3_600_000);
+  await provisionTagSeal(f.ctx, admin, 8, f.kit.clock.now() + 3_600_000, 'roster');
+  const { principal } = await profileOwner(kit.ctx);
+  const profile = await myProfile(kit.ctx, principal);
+  await saveProfile(kit.ctx, principal, {
+    key: kit.ctx.ids.id(),
+    ifMatch: profile.etag,
+    body: { preferredName: 'Rotation' },
+  });
   const ring = await loadKekRing({ KEK_V1: kek1 });
   const pass = await kit.pass();
   const device = `seal-${kit.ctx.ids.id()}`;

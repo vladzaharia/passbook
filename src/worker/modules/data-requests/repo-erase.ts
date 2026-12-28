@@ -77,13 +77,24 @@ export async function signatureKeys(
   return rows.map((r) => r.signature_key);
 }
 
+/** An erasure can also retire an invitation on a different pass held by that organization. */
+export async function erasureHeld(db: D1Database, orgId: string, passId: string) {
+  return (
+    (await first(
+      db,
+      'SELECT 1 FROM pass_erasure_holds WHERE org_id=? AND (pass_id IS NULL OR pass_id=?) LIMIT 1',
+      [orgId, passId],
+    )) !== null
+  );
+}
+
 /** Requests the sweep picks up: `erasing` ones, and `on_hold` ones whose unfinished passes are all free. */
 export const sweepable = (db: D1Database, limit: number, now: number) =>
   all<{ id: string }>(
     db,
     `SELECT r.id FROM data_requests r
      WHERE r.kind = 'erasure' AND (r.erase_lease_until IS NULL OR r.erase_lease_until < ?) AND (r.state = 'erasing' OR (r.state = 'on_hold' AND NOT EXISTS (
-       SELECT 1 FROM retention_holds h WHERE h.released_at IS NULL AND h.org_id = r.org_id
+       SELECT 1 FROM pass_erasure_holds h WHERE h.org_id = r.org_id
          AND (h.pass_id IS NULL OR h.pass_id IN (
            SELECT p.pass_id FROM data_request_passes p
            WHERE p.request_id = r.id AND p.released_at IS NULL AND p.phase IN ('pending', 'voided', 'retired') AND p.pass_id IS NOT NULL)))))
