@@ -4,10 +4,27 @@ import { practiceCalls } from './api.ts';
 
 describe('practiceCalls', () => {
   it('reads this person’s progress, filtered by round when given', async () => {
-    const request = vi.fn(async (..._args: unknown[]) => []);
+    const items = [
+      {
+        staffId: 'dee',
+        round: 'desk',
+        state: 'not_started',
+        run: null,
+        currentStep: null,
+        chapter: null,
+        stepsDone: [],
+        kitEdition: null,
+        practisedAt: null,
+        updatedAt: 1,
+      },
+    ];
+    const request = vi.fn(async (...args: unknown[]) => {
+      const schema = args[2] as { parse: (value: unknown) => unknown };
+      return schema.parse({ items });
+    });
     const api = practiceCalls(request as unknown as ScanRequest);
-    await api.getProgress();
-    await api.getProgress('desk');
+    expect(await api.getProgress()).toEqual(items);
+    expect(await api.getProgress('desk')).toEqual(items);
     expect(request.mock.calls.map((c) => [c[0], c[1]])).toEqual([
       ['GET', '/practice/progress'],
       ['GET', '/practice/progress?round=desk'],

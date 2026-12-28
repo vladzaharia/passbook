@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
+import { reviewHash, takeIdScan } from '../admin/users/review/handoff.ts';
 import { installChunkReload } from '../lib/chunk-reload.ts';
 import { CoreProviders } from '../lib/core-providers.tsx';
 import { installInputModality } from '../lib/input-modality.ts';
@@ -14,6 +15,13 @@ import { logNativeCode } from './platform/native-shell-log.ts';
 import { ScanApp } from './scan-app.tsx';
 import { prefetchScanErrorCard } from './ui/scan-error-card.tsx';
 
+const reviewingIdentity = location.hash === reviewHash;
+const IdentityScanPage = lazy(async () => {
+  const ticket = takeIdScan();
+  const { IdentityScan } = await import('../admin/users/review/identity-scan.tsx');
+  return { default: () => <IdentityScan ticket={ticket} /> };
+});
+
 const CustomerDisplayPage = lazy(() =>
   import('./customer-display.tsx').then((module) => ({ default: module.CustomerDisplayPage })),
 );
@@ -25,7 +33,7 @@ installInputModality();
 installChunkReload();
 // One native connection for the page's life (scanner, customer screen, kiosk); null on the web.
 // Loaded after the first paint so its schemas stay out of the first load; the app only speaks after `hello`.
-if ((globalThis as { PassBookNative?: unknown }).PassBookNative) {
+if (!reviewingIdentity && (globalThis as { PassBookNative?: unknown }).PassBookNative) {
   const startBridge = (retry: boolean) =>
     void import('./platform/page-bridge.ts')
       .then((m) => m.connectPageBridge())
@@ -62,7 +70,11 @@ prefetchScanErrorCard();
 createRoot(root).render(
   <StrictMode>
     <CoreProviders queryClient={queryClient}>
-      {visual && VisualGallery ? (
+      {reviewingIdentity ? (
+        <Suspense fallback={null}>
+          <IdentityScanPage />
+        </Suspense>
+      ) : visual && VisualGallery ? (
         <Suspense fallback={null}>
           <VisualGallery />
         </Suspense>

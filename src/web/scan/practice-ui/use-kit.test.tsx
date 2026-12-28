@@ -4,6 +4,7 @@ import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
 import '../../lib/test-utils.tsx';
+import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { initialState } from '../machine/initial-state.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
@@ -150,6 +151,26 @@ describe('practice codes after Switch staff', () => {
     expect(hook.result.current?.codes).toEqual({});
     err.mockRestore();
   });
+});
+
+it.each([
+  [404, 'PRACTICE_KIT_NOT_FOUND', 0],
+  [404, 'not_found', 1],
+  [500, 'server_error', 1],
+] as const)('handles kit sync failure %i %s', async (status, code, logCount) => {
+  const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const syncKit = vi.fn().mockRejectedValue(new ScanApiError({ status, code }));
+  const calls = { syncKit } as unknown as PracticeApi;
+  try {
+    const hook = renderHook(() => useKit(calls, true, 'dee'));
+    await act(async () => {
+      await syncKit.mock.results[0]?.value.catch(() => undefined);
+    });
+    expect(hook.result.current).toBeNull();
+    expect(err).toHaveBeenCalledTimes(logCount);
+  } finally {
+    err.mockRestore();
+  }
 });
 
 describe('the printed pack in the kit', () => {

@@ -3,11 +3,14 @@ import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ErrorSlug } from '../../shared/errors/slugs.ts';
 import { Button } from '../ui/button.tsx';
 import type { ScanApi } from './api/scan-api.ts';
+import { withoutReceipt } from './machine/outcome.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import type { useScanMachine } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { canAddPhoto } from './result/add-photo.tsx';
 import type { PassInspection } from './result/pass-inspector.tsx';
+import { successOffers } from './result/success-offers.tsx';
+import { TicketChoice } from './result/ticket-choice.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import { CheckingSlot } from './ui/checking/checking-slot.tsx';
 import { UI_COPY } from './ui/copy.ts';
@@ -86,14 +89,22 @@ export function loopCard({
         }}
       />
     );
+  if (result?.tickets && l.s === 'verdict')
+    return <TicketChoice tickets={result.tickets} dispatch={dispatch} online={s.online} />;
   if (result && s.card)
     return (
       <VerdictCard
         key={s.card.id}
         outcome={result}
+        offers={successOffers({ api, outcome: result })}
         density={handheld ? 'glance' : 'full'}
         onPass={(card, outcome) => {
-          setPass({ outcome, card, live: true, ...('input' in l ? { input: l.input } : {}) });
+          setPass({
+            outcome: withoutReceipt(outcome),
+            card,
+            live: true,
+            ...('input' in l ? { input: l.input } : {}),
+          });
           dispatch({ type: 'overlay', open: 'settings' });
         }}
         phase={s.card.phase}

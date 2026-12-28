@@ -145,7 +145,7 @@ export function StaffStart({
             {(p) => (
               <Select
                 {...p}
-                value={staffId || undefined}
+                value={staffId}
                 onValueChange={setStaffId}
                 options={people.map((s) => ({ value: s.id, label: s.name }))}
               />
