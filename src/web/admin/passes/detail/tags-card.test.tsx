@@ -97,7 +97,7 @@ describe('Tags card', () => {
     expect(rows[1]).toHaveTextContent('This pass');
     expect(rows[1]).toHaveTextContent(/•• 7F3A.*Assigned .+ by Ana R\. with Front desk iPad/);
     expect(rows[1]).toHaveTextContent(TAG_COPY.neverUsed);
-    expect(within(rows[1] as HTMLElement).getByText('ends 7 F 3 A')).toBeInTheDocument();
+    expect(within(rows[1] as HTMLElement).getByText('code 7 F 3 A')).toBeInTheDocument();
   });
 
   it('shows the empty state with an Assign action', async () => {

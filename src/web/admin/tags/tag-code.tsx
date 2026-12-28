@@ -1,7 +1,7 @@
 import { cn } from '@/web/lib/cn.ts';
 import { hintSpoken } from './words.ts';
 
-/** "•• 7F3A" for the eye, "ends 7 F 3 A" for a screen reader. */
+/** "•• 7F3A" for the eye, "code 7 F 3 A" for a screen reader. */
 export function TagCode({ hint, className }: { hint: string; className?: string }) {
   return (
     <span className={cn('font-mono', className)}>
