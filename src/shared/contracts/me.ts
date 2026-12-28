@@ -16,6 +16,7 @@ export type WalletOffer = z.infer<typeof WalletOfferSchema>;
 
 /** A tag the holder sees on a pass: its tier, but not who bound it or where it was seen. */
 export const MyTagSchema = z.object({
+  managed: z.literal(true).optional(),
   id: IdSchema,
   label: z.string().nullable(),
   /** `secure` shows as TrueTag, `basic` as Basic tag. */
