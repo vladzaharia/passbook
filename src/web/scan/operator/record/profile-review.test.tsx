@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StaffProfileView } from '../../../../shared/contracts/scan-profile-view.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
-import { ProfileReview } from './profile-review.tsx';
+import { ProfileReview, ProfileReviewFields } from './profile-review.tsx';
 
 function setup() {
   const show: Extract<StaffProfileView, { step: 'display' }> = {
@@ -66,6 +66,37 @@ describe('private profile review', () => {
       expect.objectContaining({ receiptId: 'test-receipt', outcome: 'matched' }),
       expect.anything(),
     );
+  });
+  it('explains a restored name on demand without repeating it or disclosing intermediate names', async () => {
+    const { api } = setup();
+    await screen.findByText('Alex Example');
+    expect(screen.queryByText('Changed, then restored')).not.toBeInTheDocument();
+    api.profileView.mockResolvedValueOnce({
+      step: 'history',
+      receiptId: 'test-receipt',
+      previousName: 'Alex Example',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Name changed' }));
+    await screen.findByText('Changed, then restored');
+    expect(screen.getAllByText('Alex Example')).toHaveLength(1);
+  });
+  it('shows distinct Test portraits even after the sample rotation repeats', () => {
+    const photos = (current: string, earlier: string[]) => (
+      <ProfileReviewFields
+        outputs={[{ output: 'portrait', version: current }]}
+        earlierPortraits={earlier}
+      />
+    );
+    const { rerender, container } = render(
+      photos('sample-4', ['sample-3', 'sample-2', 'sample-1']),
+    );
+    const sources = () => new Set(Array.from(container.querySelectorAll('img'), (img) => img.src));
+    expect(sources().size).toBe(4);
+    rerender(photos('sample-9', ['sample-5', 'sample-6', 'sample-2']));
+    expect(screen.getAllByRole('img', { name: 'Previous photo' })).toHaveLength(1);
+    expect(sources().size).toBe(2);
+    rerender(photos('unknown', ['sample-1']));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
   it('unmounts on a subject change and cancels on background', async () => {
     const { api, finish, ui, panel } = setup();

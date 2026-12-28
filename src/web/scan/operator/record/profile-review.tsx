@@ -41,16 +41,25 @@ function fact(o: Exclude<StaffOutput, { output: 'portrait' }>): [string, string]
 }
 
 // The Test service returns synthetic versions. Never treat a version as a fetch URL.
-function SamplePhoto({ version, current = false }: { version: string; current?: boolean }) {
+const samples = ['curious-dark', 'm-happy-dark', 'happy-dark', 'curious-light'] as const;
+function sampleArt(version: string) {
   const n = Number(/^sample-(\d+)$/.exec(version)?.[1]);
-  if (!Number.isSafeInteger(n) || n < 1) return null;
-  const art = ['happy', 'curious', 'm-happy'][n % 3];
+  return Number.isSafeInteger(n) && n >= 1 ? samples[(n - 1) % samples.length] : undefined;
+}
+
+function SamplePhoto({
+  art,
+  current = false,
+}: {
+  art: (typeof samples)[number];
+  current?: boolean;
+}) {
   const label = current ? 'Current photo' : 'Previous photo';
   return (
     <span role="img" aria-label={label} data-current={current}>
       <PersonAvatar
         name={label}
-        photoUrl={`/email/buddy-${art}-dark-top-2x.png`}
+        photoUrl={`/email/buddy-${art}-top-2x.png`}
         size={current ? 'lg' : 'sm'}
       />
     </span>
@@ -69,14 +78,15 @@ export function ProfileReviewFields({
   onHistory?: (() => void) | undefined;
 }) {
   const portrait = outputs.find((o) => o.output === 'portrait');
+  const current = portrait && sampleArt(portrait.version);
+  const earlier = new Set(earlierPortraits?.map(sampleArt));
+  earlier.delete(current);
   return (
     <>
-      {portrait ? (
+      {current ? (
         <div className="op-profile-photos">
-          <SamplePhoto version={portrait.version} current />
-          {earlierPortraits?.map((v) => (
-            <SamplePhoto key={v} version={v} />
-          ))}
+          <SamplePhoto art={current} current />
+          {Array.from(earlier, (art) => art && <SamplePhoto key={art} art={art} />)}
         </div>
       ) : null}
       <dl className="op-profile-outputs">
@@ -90,8 +100,10 @@ export function ProfileReviewFields({
               {o.output === 'full_name' && onHistory ? (
                 previousName ? (
                   <>
-                    <dt>Previous name</dt>
-                    <dd dir="auto">{previousName}</dd>
+                    <dt>{previousName === value ? 'Name history' : 'Previous name'}</dt>
+                    <dd dir="auto">
+                      {previousName === value ? 'Changed, then restored' : previousName}
+                    </dd>
                   </>
                 ) : (
                   <dd>

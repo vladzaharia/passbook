@@ -210,6 +210,24 @@ describe('private visit history', () => {
     await f.decide('withdraw');
     expect(await (await history()).text()).not.toContain('Alex Sample');
   });
+  it('marks a restored sample name without disclosing edits between approved visits', async () => {
+    const f = await setup('permitted_names');
+    expect((await f.outcome()).status).toBe(200);
+    expect((await f.act()).status).toBe(200);
+    await f.edit();
+    await f.edit();
+    const { view, history } = await f.open();
+    expect(view.outputs).toContainEqual({ output: 'full_name', value: 'Alex Sample' });
+    expect(view.nameChanged).toBe(true);
+    expect(view).not.toHaveProperty('earlierPortraits');
+    expect(JSON.stringify(view)).not.toContain('Alex Example');
+    expect(await (await history()).json()).toEqual({
+      step: 'history',
+      receiptId: view.receiptId,
+      previousName: 'Alex Sample',
+    });
+  });
+
   it('clears the changed name after a successful visit and retains separately permitted photos', async () => {
     const f = await setup();
     expect((await f.outcome()).status).toBe(200);

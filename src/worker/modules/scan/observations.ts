@@ -39,7 +39,16 @@ export async function compareVisits(
     const earlier = staffOutputs(policy, visit.revision, now);
     if (!earlier) continue;
     const previousName = name(earlier);
-    if (index === 0 && canReadNames && currentName && previousName && currentName !== previousName)
+    // Each Test sample edit rotates the name. Two rotations can restore the same value.
+    // Only the name from the last authorized visit can ever be returned on a history click.
+    const restored = actor.mode === 'test' && receipt.profileRevision - visit.revision >= 2;
+    if (
+      index === 0 &&
+      canReadNames &&
+      currentName &&
+      previousName &&
+      (currentName !== previousName || restored)
+    )
       prior = { scanId: visit.scanId, name: previousName };
     const portrait = earlier.find((o) => o.output === 'portrait')?.version;
     if (current && portrait && portrait !== current && policy.history !== 'permitted_names')
