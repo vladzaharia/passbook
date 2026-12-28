@@ -3,7 +3,6 @@ import type {
   ScanCodeInput,
   ScanResolveRequestSchema,
 } from '../../../shared/contracts/scan-act.ts';
-import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import {
@@ -21,21 +20,13 @@ import {
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
+import { defaultAction } from './pick-action.ts';
 import { planCandidateReads } from './resolve-candidates.ts';
 import { resolveObserved, unknown } from './resolve-outcome-observed.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
 import { peekRollingQuad } from './rolling-quad-verify.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
-
-/** The scanner's default action, else the template's first. */
-export function defaultAction(
-  actor: ScanActor,
-  scan: ResolvedScanManifest,
-): ResolvedScanAction | null {
-  const wanted = actor.settings.defaultActionId;
-  return scan.actions.find((a) => a.id === wanted) ?? scan.actions[0] ?? null;
-}
 
 /** Resolve without creating a scan row; the original credential context stays worker-only. */
 export async function resolveOutcome(

@@ -1,6 +1,6 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ActRequest, historyCapacity } from './act-claim.ts';
-import { pickFor, StaleScanAuthority } from './act-override.ts';
+import { StaleScanAuthority } from './act-override.ts';
 import {
   type ActionHistoryPreflight,
   type ActionPreflightReadPlan,
@@ -17,6 +17,7 @@ import {
   rebindDisplayHistoryRead,
 } from './display-history-plan.ts';
 import type { ScanActor } from './guard.ts';
+import { pickFor } from './pick-action.ts';
 import { type ActionPassFence, prepareActionPassFence } from './repo-act-pass-fence.ts';
 import type { Found } from './resolve.ts';
 import type { EvaluationReadPlan } from './resolve-evaluate.ts';

@@ -11,6 +11,7 @@ import { requestHashOf } from './act-claim.ts';
 import type { ScanActor } from './actor.ts';
 import { narrowForCandidates } from './admits.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
+import { defaultAction } from './pick-action.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { profilePresentation } from './profile-presentation.ts';
 import { profileActorDigest, profileViewer, requireReviewDevice } from './profile-scanner.ts';
@@ -20,7 +21,6 @@ import { customerHold } from './repo-profile-customer.ts';
 import { staffStopForReview, staffStopOf } from './repo-profile-staff-stop.ts';
 import { findCandidates } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
-import { defaultAction } from './resolve-outcome.ts';
 
 export { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 

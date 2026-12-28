@@ -283,7 +283,7 @@ async function evaluateObserved(
   const held = exiting || found.access ? null : windowStop(actor, found, now, waive);
   if (held) return held;
   // A tag that asks for a second factor: a Manager's PIN stops the tap alone, a staff check joins the flags.
-  const tagged = exiting ? null : tagCheck(actor, waive);
+  const tagged = exiting ? null : tagCheck(actor, waive, found);
   if (tagged?.kind === 'manager')
     return stop('gate', 'heads_up', 'needs_approval', { ...known, at: null, flags: [tagged.flag] });
   if (!exiting && (await lookupNeedsApproval(ctx, actor, one, input, matchedBy, waive)))

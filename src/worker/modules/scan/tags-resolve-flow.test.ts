@@ -10,6 +10,7 @@ import {
   holder,
   nextUid,
   ownedPass,
+  resolveTag,
   tagInput,
   tagsOn,
 } from './tags-resolve-test-fixtures.ts';
@@ -73,6 +74,39 @@ describe('tag round trips (design §4.3)', () => {
   const TAG_TRIPS = 4;
   const trips = async (work: () => Promise<unknown>) =>
     (await tripsFrom(kit.env, /FROM scans|nfc_tags/, work)).trips;
+
+  it('uses one access evaluation for a user with one matching membership', async () => {
+    const access = await accessTemplate();
+    const desk = await kit.scanner({
+      templateIds: [access],
+      settings: { roleWithoutSignIn: 'desk', tags: { confirmBasic: 'none' } },
+    });
+    async function measure(scope: 'pass' | 'user') {
+      const userId = await holder();
+      const pass = await ownedPass(access, userId, { plan: 'gold' });
+      const uid = nextUid();
+      await bindTag(uid, pass, scope === 'user' ? { userId } : {});
+      const resolve = await trips(async () => {
+        const answer = await resolveTag(desk.headers, uid);
+        expect(answer).toMatchObject({ kind: 'ready', tag: { scope } });
+        if (scope === 'user')
+          expect(answer.tag).toMatchObject({
+            count: 1,
+            passes: [{ passId: pass.id, state: 'used' }],
+          });
+      });
+      const admission = await trips(async () => {
+        const done = await actTag(desk.headers, uid);
+        expect(done).toMatchObject({ kind: 'ok', tag: { scope } });
+      });
+      return { resolve, admission };
+    }
+    const bound = await measure('pass');
+    const only = await measure('user');
+    expect(only).toEqual(bound);
+    expect(only.resolve).toBeLessThanOrEqual(TAG_TRIPS);
+    expect(only.admission).toBeLessThanOrEqual(TAG_TRIPS);
+  });
 
   it('a pass-bound tag takes four trips; each further pass at most two', async () => {
     const scanner = await kit.scanner({

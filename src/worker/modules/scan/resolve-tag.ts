@@ -17,8 +17,9 @@ import {
 } from './credential-input.ts';
 import { planTagReads, tagReadOf } from './evaluate-tag.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
+import { defaultAction } from './pick-action.ts';
 import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
-import { defaultAction, resolveOutcome } from './resolve-outcome.ts';
+import { resolveOutcome } from './resolve-outcome.ts';
 import { resolveObserved, unknown } from './resolve-outcome-observed.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';

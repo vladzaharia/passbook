@@ -1,6 +1,9 @@
 import type { Confirm, TagTypeFacts } from '../nfc/policy.ts';
 import type { SunSeen } from '../nfc/repo-sun.ts';
 import type { TagAssurance } from '../nfc/systems/types.ts';
+import type { PickReq } from './pick-action.ts';
+
+export type TagAction = PickReq & { choosing: boolean };
 
 /** The tag a scan was read from, its active binding and the pass the scan acts on. */
 export interface ScanTagAuthority {
@@ -21,6 +24,8 @@ export interface ScanTagAuthority {
   type?: TagTypeFacts | null;
   /** The second factor this door asks of the tag: its type's, and the session's for a Basic tag. */
   confirm?: Confirm;
+  /** With only one candidate, check for consumption during the authoritative pass evaluation. */
+  soleAction?: TagAction;
   /** A SUN read: the counter the scan's claim consumes, in the same batch. */
   sun?: SunSeen;
 }

@@ -6,6 +6,7 @@ import { kioskSettingsOf } from '../kiosk/lookup-gate.ts';
 import { type KioskManagerProof, kioskManagerProof } from '../kiosk/profile-manager-proof.ts';
 import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import type { ScanActor } from './actor.ts';
+import { defaultAction } from './pick-action.ts';
 import { presentationChanged } from './presentation-proof.ts';
 import { profileActorDigest, requireProfileScanner } from './profile-scanner.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
@@ -13,7 +14,6 @@ import { candidateById } from './repo-lookup.ts';
 import { findReservation } from './repo-presentation-proof.ts';
 import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { foundOf } from './resolve.ts';
-import { defaultAction } from './resolve-outcome.ts';
 
 export type PresentationSurface = 'staff' | 'kiosk';
 

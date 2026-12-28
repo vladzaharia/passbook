@@ -4,7 +4,6 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { doorConfirm } from '../nfc/policy.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
 import { isGuestPass } from './access.ts';
-import { pickFor } from './act-override.ts';
 import type { ScanActor, ScanTagAuthority } from './actor.ts';
 import { narrowToPass } from './admits.ts';
 import type { TagFound } from './evaluate-tag.ts';
@@ -12,6 +11,8 @@ import type { Candidate } from './repo-lookup.ts';
 import { accepts, matchesEvent } from './resolve-candidates.ts';
 import { dropNfcOff } from './resolve-channels.ts';
 import { evaluate } from './resolve-evaluate.ts';
+import type { TagAction } from './tag-authority.ts';
+import { consumesBenefit, tagAction } from './tag-confirm.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 import { seatOf, type Ticket, type TicketProof, ticketRevision } from './ticket-choice.ts';
 
@@ -30,6 +31,12 @@ function ordered(found: Extract<TagFound, { stop: null }>, list: Candidate[]): C
     for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
     return a.pass.id < b.pass.id ? -1 : a.pass.id > b.pass.id ? 1 : 0;
   });
+}
+
+interface Selection {
+  passes?: ScanTag['passes'];
+  consuming?: boolean;
+  soleAction?: TagAction;
 }
 
 export interface TagChoice {
@@ -59,7 +66,11 @@ export async function chooseTagPass(
 ): Promise<TagChoice | { tickets: Ticket[] } | 'ambiguous' | null> {
   const { tag } = found;
   const all = await dropNfcOff(ctx, found.candidates);
-  const choice = (chosen: Candidate, passes?: ScanTag['passes'], consuming = false): TagChoice => {
+  const desk = actor.role === 'desk' || actor.role === 'manager';
+  const choice = (
+    chosen: Candidate,
+    { passes, consuming, soleAction }: Selection = {},
+  ): TagChoice => {
     const authority: ScanTagAuthority = {
       tagId: tag.id,
       bindingId: tag.binding.id,
@@ -80,10 +91,10 @@ export async function chooseTagPass(
         actor.settings.tags?.confirmBasic,
         actor.role === 'door' || isKioskRole(actor.scanner?.deviceRole),
       ),
+      ...(soleAction ? { soleAction } : {}),
       ...(found.sun ? { sun: found.sun } : {}),
     };
     if (consuming && authority.confirm === 'none') authority.confirm = 'staff';
-    const desk = actor.role === 'desk' || actor.role === 'manager';
     const view: ScanTag | null = desk
       ? {
           hint: tag.hint,
@@ -128,6 +139,27 @@ export async function chooseTagPass(
     actor.settings.direction !== 'out' &&
     options.direction !== 'out' &&
     !!(options.offer || options.ticket);
+  const requested = {
+    actionId: options.actionId ?? 'auto',
+    direction: options.direction,
+    choosing,
+  };
+  if (all.length === 1 || inside) {
+    // One possible pass. Evaluate it once, including any new use during a tracked visit.
+    const sole = tried[0];
+    if (!sole || options.ticket) return null;
+    const selection: Selection = { soleAction: requested };
+    if (desk && !inside)
+      selection.passes = [
+        {
+          passId: sole.pass.id,
+          templateName: resolveCandidateReadTemplates(sole)?.active.manifest.name ?? null,
+          state: 'used',
+          reason: null,
+        },
+      ];
+    return choice(sole, selection);
+  }
   const deferred: Candidate[] = [];
   const verdicts = new Map<
     string,
@@ -144,26 +176,17 @@ export async function chooseTagPass(
     const evaluated = await evaluate(ctx, admitted, input, { direction: options.direction }, refs, {
       candidateRead: { candidates: [structuredClone(c)] },
     });
-    const result = evaluated.found;
-    let action =
-      result &&
-      pickFor(admitted, result, {
-        actionId: options.actionId ?? 'auto',
-        direction: options.direction,
-      });
-    if (action === 'choose' && choosing && result?.scan.actions.length === 1)
-      action = result.scan.actions[0];
     if (evaluated.stop) {
       verdicts.set(c.pass.id, { kind: evaluated.kind, reason: evaluated.reason });
       if (evaluated.kind === 'heads_up') deferred.push(c);
       continue;
     }
+    const action = tagAction(admitted, evaluated.found, requested);
     if (!action) {
       verdicts.set(c.pass.id, { kind: 'refused', reason: 'not_accepted' });
       continue;
     }
     verdicts.set(c.pass.id, { kind: 'ok', reason: null });
-    if (inside) return choice(c);
     if (
       choosing &&
       admitted.event &&
@@ -177,16 +200,7 @@ export async function chooseTagPass(
       if (seat)
         tickets.push({ passId: c.pass.id, seat, actionId: action.id, eventId: admitted.event.id });
     }
-    if (
-      action === 'choose' ||
-      action.kind !== 'check_in' ||
-      action.confirm ||
-      evaluated.found.access?.limit != null ||
-      evaluated.found.passJson.eventTicket ||
-      evaluated.found.admission?.event ||
-      (admitted.event && action.repeat === 'once')
-    )
-      consuming.push(c);
+    if (consumesBenefit(admitted, evaluated.found, action)) consuming.push(c);
     else if (evaluated.found.access || action.repeat === 'always' || action.repeat === 'daily')
       reusable.push(c);
     else ordinary.push(c);
@@ -207,11 +221,11 @@ export async function chooseTagPass(
       options.ticket.revision !== (await ticketRevision({ tickets, read: found }))
     )
       return null;
-    return choice(pinned, undefined, true);
+    return choice(pinned, { consuming: true });
   }
   if (spends && best.length > 1 && (!pinned || !options.confirmed || options.requireProof))
     return canChoose ? { tickets } : 'ambiguous';
-  if (all.length > 8) return choice(pick, undefined, spends);
+  if (all.length > 8) return choice(pick, { consuming: spends });
   const passes: NonNullable<ScanTag['passes']> = [
     ...tried.map((c) => {
       const verdict = verdicts.get(c.pass.id);
@@ -242,5 +256,5 @@ export async function chooseTagPass(
           }) as const,
       ),
   ];
-  return choice(pick, passes, spends);
+  return choice(pick, { passes, consuming: spends });
 }
