@@ -10,6 +10,7 @@ final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
     private var session: NFCTagReaderSession?
 
     static var available: Bool { NFCTagReaderSession.readingAvailable }
+    static var isActive: Bool { current != nil }
 
     static func start(owner: ScannerHardware) {
         guard available else { owner.onCancelled?(); return }

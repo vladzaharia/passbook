@@ -7,6 +7,62 @@ enum TagRecordParser {
         let value: String
     }
 
+    struct Capture: Equatable, Sendable {
+        let state: String
+        var bytes: String? = nil
+    }
+
+    static func captureType2(_ message: [UInt8]) -> Capture {
+        guard let first = message.first else { return Capture(state: "absent") }
+        guard first & 0x80 != 0, first & 0x20 == 0 else { return Capture(state: "malformed") }
+        if first != 0x91 && first != 0xd1 {
+            return Capture(state: first & 0x40 != 0 && first & 7 != 5 ? "absent" : "unsupported")
+        }
+        let truncated = Capture(state: "truncated")
+        guard message.count >= 4 else { return truncated }
+        let end = 3 + Int(message[1]) + Int(message[2])
+        guard end <= message.count else { return truncated }
+        if first == 0xd1 { return Capture(state: end == message.count ? "absent" : "malformed") }
+        let unsupported = Capture(state: "unsupported")
+        guard message[1] == 1, message[3] == 0x55, message[2] > 0 else { return unsupported }
+        guard message.count >= end + 3 else { return truncated }
+        let duplicate = Capture(state: "duplicate")
+        if message[end] == 0x15 { return duplicate }
+        guard message[end] == 0x55, message[end + 1] == 0 else { return unsupported }
+        let start = end + 3
+        let size = start + Int(message[end + 2])
+        guard message.count >= size else { return truncated }
+        guard message.count == size else { return duplicate }
+        return compact(Data(message[start...]))
+    }
+
+    private static func compact(_ payload: Data) -> Capture {
+        let bytes = [UInt8](payload)
+        guard let version = bytes.first else { return Capture(state: "truncated") }
+        guard version == 0x11 else { return Capture(state: "unsupported") }
+        let malformed = Capture(state: "malformed")
+        guard bytes.count >= 88 else { return malformed }
+        let count = Int(bytes[2]) + 1
+        guard count <= 8, bytes.count == 81 + count * 7 else { return malformed }
+        var aliases = Set<Int>()
+        var previous = -1
+        for i in 0..<count {
+            let at = 17 + i * 7
+            let catalog = Int(bytes[at])
+            let product = Int(bytes[at + 1]) << 8 | Int(bytes[at + 2])
+            let unit = Int(bytes[at + 3]) << 8 | Int(bytes[at + 4])
+            let duration = Int(bytes[at + 6])
+            let position = (catalog << 32) | (product << 16) | unit
+            guard duration > 0, Int(bytes[at + 5]) + duration <= Int(bytes[6]),
+                  position > previous, aliases.insert((catalog << 16) | unit).inserted else { return malformed }
+            previous = position
+        }
+        let encoded = payload.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return Capture(state: "present", bytes: encoded)
+    }
+
     static let maxTagNDEFBytes = 1024
     private static let uriPrefixes = ["", "http://www.", "https://www.", "http://", "https://", "tel:", "mailto:"]
 

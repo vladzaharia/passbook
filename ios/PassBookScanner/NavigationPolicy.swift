@@ -49,6 +49,10 @@ enum NavigationPolicy {
     /// same page. A `nil` name asks about the scanner page itself; an `anyPageNames` entry needs only the origin.
     static func trustsPage(_ url: URL?, name: String? = nil, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
         guard isBridgeURL(url, debugOrigin: debugOrigin) else { return false }
+        if let name, ["sharedSunCapture", "sharedSunCancel", "sharedSunCancelled", "capabilities"].contains(name) {
+            let path = SharedCapturePaths.raw(url)
+            return SharedCapturePaths.surface(recorded: path, current: url) != nil
+        }
         if let name, anyPageNames.contains(name) { return true }
         return isScanPath(url?.path)
     }

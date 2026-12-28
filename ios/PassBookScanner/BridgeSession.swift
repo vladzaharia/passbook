@@ -10,6 +10,7 @@ struct BridgeHandshake: Equatable {
     private(set) var ready = false
     private(set) var wireVersion = 1
     private(set) var scanAck = false
+    private(set) var tagReadRecord = false
     private var lastSnapshot: Data?
 
     /// Back to the state of a page that has not said hello. Called when a navigation starts.
@@ -19,6 +20,7 @@ struct BridgeHandshake: Equatable {
     mutating func hello(version: Int, versions: [Int]?, features: [String]?) {
         wireVersion = version == 2 && versions?.contains(2) == true ? 2 : 1
         scanAck = features?.contains("scanAck") == true
+        tagReadRecord = wireVersion == 2 && features?.contains("tagReadRecord") == true
         ready = true
         lastSnapshot = nil
     }

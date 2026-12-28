@@ -68,6 +68,7 @@ final class TagSessionMachineTests: XCTestCase {
     private var active: [Bool] = []
     private var machine: TagSessionMachine!
     private var holds: StubHolds!
+    private let state = BridgeState()
 
     override func setUp() async throws {
         emitter = RecordingEmitter()
@@ -77,7 +78,8 @@ final class TagSessionMachineTests: XCTestCase {
         active = []
         holds = StubHolds(now: { [clock] in clock.nowMs })
         machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port },
-                                    newSessionId: { "S1" }, onActiveChange: { [unowned self] in active.append($0) }, holds: holds)
+                                    newSessionId: { "S1" }, onActiveChange: { [unowned self] in active.append($0) },
+                                    holds: holds, recordEnabled: { [state] in state.handshake.tagReadRecord })
     }
 
     private func request(_ intent: ReaderIntent = .read, expiresIn: Int? = nil) -> TagSessionRequest {
@@ -112,6 +114,34 @@ final class TagSessionMachineTests: XCTestCase {
         let wire = event["tag"] as? [String: Any]
         XCTAssertEqual(wire?["uid"] as? String, "04010203040506")
         XCTAssertEqual(wire?["source"] as? String, "native")
+    }
+
+    func testSessionReadIncludesOnlyNegotiatedCompleteRecordBytes() async throws {
+        tag.read = TagReadResult(uid: "04A2240BFF6E80", uidRandom: false, tech: "a",
+            ndef: .init(type: "U", value: "https://passbook.mobile/t/abcdefghijklmnopqrstuv"))
+        tag.read.type = "type2"
+        // Payload of "record 1" in test/vectors/tag-record-read.json.
+        let bytes = "EQoACAUgGAALCBgoOEhYaHgBABcACQAKygQttbZh-CaUUeMqtNDEGsWzDuwq7iD6FmQUtEAXZY8IWfpmpC3uiuvUoWwZyA0hXk5n9dDVEHvmJnIf6m5lMg"
+        tag.read.capture = .init(state: "present", bytes: bytes)
+        state.handshake.hello(version: 2, versions: [1, 2], features: ["tagProgram"])
+        await open()
+        let legacy = try XCTUnwrap(events("tagSession").last?["tag"] as? [String: Any])
+        XCTAssertNil(legacy["record"])
+        XCTAssertEqual(legacy["incomplete"] as? Bool, true)
+        machine.end(session: "S1", message: nil)
+
+        state.handshake.hello(version: 2, versions: [1, 2], features: ["tagProgram", "tagReadRecord"])
+        await open()
+        let read = try XCTUnwrap(events("tagSession").last?["tag"] as? [String: Any])
+        XCTAssertEqual(read["record"] as? [String: String], ["location": "type2", "state": "present", "bytes": bytes])
+        XCTAssertNil(read["incomplete"])
+        machine.end(session: "S1", message: nil)
+
+        tag.read.capture = .init(state: "malformed")
+        await open()
+        let failed = try XCTUnwrap(events("tagSession").last?["tag"] as? [String: Any])
+        XCTAssertEqual(failed["record"] as? [String: String], ["location": "type2", "state": "malformed"])
+        XCTAssertEqual(failed["incomplete"] as? Bool, true)
     }
 
     func testSecondSessionIsRefusedWhileOneIsOpen() async {

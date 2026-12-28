@@ -167,6 +167,7 @@ final class TagSessionMachine: TagSessionEvents {
     private let makePort: (TagSessionRequest, TagSessionEvents) -> TagSessionPort?
     private let newSessionId: () -> String
     private let onActiveChange: (Bool) -> Void
+    private let recordEnabled: () -> Bool
     var current: Active?
     /// Where holds come from. Nil means no hold ever verifies.
     let holds: HoldFetching?
@@ -180,7 +181,7 @@ final class TagSessionMachine: TagSessionEvents {
 
     init(emitter: BridgeEmitter, clock: TagSessionClock, makePort: @escaping (TagSessionRequest, TagSessionEvents) -> TagSessionPort?,
          newSessionId: @escaping () -> String = { UUID().uuidString }, onActiveChange: @escaping (Bool) -> Void = { _ in },
-         holds: HoldFetching? = nil, transport: SessionTransport = .builtin) {
+         holds: HoldFetching? = nil, transport: SessionTransport = .builtin, recordEnabled: @escaping () -> Bool = { false }) {
         self.holds = holds
         self.transport = transport
         self.emitter = emitter
@@ -188,6 +189,7 @@ final class TagSessionMachine: TagSessionEvents {
         self.makePort = makePort
         self.newSessionId = newSessionId
         self.onActiveChange = onActiveChange
+        self.recordEnabled = recordEnabled
     }
 
     func start(_ request: TagSessionRequest) -> Start {
@@ -227,7 +229,8 @@ final class TagSessionMachine: TagSessionEvents {
         active.sessionId = newSessionId()
         // A hold bounds a write or program from the first tap; a read keeps its sheet timeout until it ends.
         if active.request.intent != .read, let sheet = active.timers.first { sheet.cancel() }
-        emitter.emit(["event": "tagSession", "id": active.request.id, "session": active.sessionId, "tag": tag.read.wire])
+        let read = tag.read.wire(recordEnabled: active.request.intent == .read && recordEnabled())
+        emitter.emit(["event": "tagSession", "id": active.request.id, "session": active.sessionId, "tag": read])
         if active.request.intent != .read, let hold = active.request.hold {
             active.holdId = hold
             verifyHold(active, hold: hold, intent: active.request.intent, opId: active.request.id, atStart: true)

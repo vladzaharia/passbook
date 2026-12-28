@@ -31,6 +31,8 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     private let blankWaiter = BlankWaiter()
     private var blankingAllowed = false
+    private var pendingMainPath: String?
+    private var mainNavigationInFlight = false
 
     /// Stops the page and loads `about:blank`, then returns once it committed (or after a short grace). The
     /// release path wipes only after this, so nothing live can write its state back.
@@ -85,6 +87,9 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         }
         let plan = plan(for: navigationAction)
         if plan == .allow {
+            if navigationAction.targetFrame?.isMainFrame == true, !mainNavigationInFlight {
+                pendingMainPath = SharedCapturePaths.raw(navigationAction.request.url)
+            }
             decisionHandler(.allow)
         } else {
             decisionHandler(.cancel)
@@ -140,16 +145,29 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        router.context.mainDocumentPath = mainNavigationInFlight ? nil : pendingMainPath
+        pendingMainPath = nil
+        mainNavigationInFlight = true
         router.pageStarted()
     }
 
+    func webView(_ webView: WKWebView, didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!) {
+        // A redirect is not the document the native caller chose, even when its final path looks valid.
+        router.context.invalidateDocument()
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pendingMainPath = nil
+        mainNavigationInFlight = false
+        router.context.mainDocumentPath = nil
         Log.bridge.error("web.terminated")
         router.webContentTerminated()
         load.processTerminated()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pendingMainPath = nil
+        mainNavigationInFlight = false
         if blankWaiter.isWaiting {
             // Only the blank page's own commit ends the wait; any other finish is a stale load.
             if webView.url?.absoluteString == "about:blank" { blankWaiter.finish() }
@@ -161,10 +179,16 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        pendingMainPath = nil
+        mainNavigationInFlight = false
+        router.context.mainDocumentPath = nil
         failed(error)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        pendingMainPath = nil
+        mainNavigationInFlight = false
+        router.context.mainDocumentPath = nil
         failed(error)
     }
 
