@@ -74,8 +74,14 @@ for (const source of ['passport', 'government_id'] as const) {
       try {
         const owner = await other.newPage();
         const caseId = await requestReview(owner, subject.sub, passport);
-        const image = passport ? await passportFrame(page, 'CAN') : await licenceImage();
-        await installCamera(page, [image]);
+        const images = passport
+          ? [
+              await passportFrame(page, 'CAN'),
+              await passportFrame(page, 'TON', 'T0N'),
+              await passportFrame(page, 'COD'),
+            ]
+          : [await licenceImage()];
+        await installCamera(page, images);
         await openCase(page, subject.id, 'Update from ID');
         await button(page, 'Open ID scanner').click();
         await page.waitForURL((url) => url.pathname === '/scan' && url.hash === '#identity-review');
@@ -84,13 +90,35 @@ for (const source of ['passport', 'government_id'] as const) {
         page.on('request', (req) => {
           if (new URL(req.url()).protocol === 'data:') return;
           if (
-            /X12345678|TESTONLY459|DAQTESTONLY|P<CAN|M1M 1M1.*DAYBRO|data:image/.test(
+            /X12345678|TESTONLY459|DAQTESTONLY|P<(?:CAN|TON|COD)|M1M 1M1.*DAYBRO|data:image/.test(
               req.url() + (req.postData() ?? ''),
             )
           )
             documents.push(req.method());
         });
         await selectEvidence(page, passport ? 'Passport' : 'Government ID');
+        if (passport) {
+          await showBarcode(page, 1);
+          await button(page, 'Check passport with consent').click();
+          await button(page, 'Check passport lines').click();
+          await expect(
+            page.getByText('Couldn’t read the document. Try again or enter it manually.', {
+              exact: true,
+            }),
+          ).toBeVisible();
+          await button(page, 'Enter manually').click();
+          const details = page.getByRole('button', { name: /Document fields/ });
+          await expect(details).toHaveCount(0);
+          await showBarcode(page, 2);
+          await button(page, 'Check passport with consent').click();
+          await button(page, 'Check passport lines').click();
+          await details.click();
+          await expect(page.getByText('COD', { exact: true })).toHaveCount(2);
+          await expect(button(page, 'Approve')).toBeDisabled();
+          await button(page, 'Clear scan').click();
+          await expect(details).toHaveCount(0);
+          await expect(page.getByText('COD', { exact: true })).toHaveCount(0);
+        }
         await showBarcode(page, 0);
         await button(
           page,
@@ -176,7 +204,7 @@ for (const source of ['passport', 'government_id'] as const) {
         expect(documents).toEqual([]);
         expect(
           await page.evaluate(() =>
-            /TESTONLY459|X12345678|P<CAN|CASEY LEE HOLDER/.test(
+            /TESTONLY459|X12345678|P<(?:CAN|TON|COD)|CASEY LEE HOLDER/.test(
               JSON.stringify([localStorage, sessionStorage]),
             ),
           ),
