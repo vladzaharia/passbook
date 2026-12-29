@@ -31,6 +31,10 @@ export async function makeEnv(overrides: Partial<AppEnv> = {}): Promise<AppEnv> 
   };
   return {
     ...rest,
+    PROFILE_PRIVATE_ENABLED: '1',
+    PROFILE_PROMPTS_ENABLED: '1',
+    PROFILE_VIEWS_ENABLED: '1',
+    PROFILE_DELIVERY_ENABLED: '1',
     SIGNER_PLATFORM_CERTIFICATE: id.certificate,
     SIGNER_PLATFORM_PRIVATE_KEY: id.privateKey,
     SIGNER_PLATFORM_INTERMEDIATE: id.intermediate,

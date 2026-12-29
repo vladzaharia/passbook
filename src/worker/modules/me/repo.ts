@@ -22,6 +22,7 @@ export interface MyPassRow {
   row_version: number;
   link_generation: number;
   credential_generation: number;
+  owner_generation: number;
   lifecycle_generation: number;
   holder_email: string | null;
   connection_id: string | null;
@@ -56,7 +57,7 @@ export interface MyPassRow {
 // newest stored version at or below it, like every other reader of the current pass.json.
 const SELECT = `
   SELECT p.id, p.org_id, p.identity_id, p.template_id, p.template_version, p.display_title, p.display_subtitle, p.status, p.mode, p.modified_at, p.removed_at, p.removal_message, p.last_refreshed_at,
-         p.version, p.revision, p.row_version, p.release_id, p.link_generation, p.credential_generation, p.lifecycle_generation,
+         p.version, p.revision, p.row_version, p.release_id, p.link_generation, p.credential_generation, p.owner_generation, p.lifecycle_generation,
          p.holder_email, p.connection_id, p.external_ref, p.test_data_quarantined, p.deleted_at,
          p.refresh_requested_at, p.download_token, p.personalization, p.brand_id, p.scan_code, EXISTS (SELECT 1 FROM pass_rolling pr WHERE pr.pass_id = p.id AND pr.org_id = p.org_id) AS rolling, t.name AS template_name, o.name AS org_name, o.status AS org_status,
          COALESCE((SELECT pv.pass_json FROM pass_versions pv

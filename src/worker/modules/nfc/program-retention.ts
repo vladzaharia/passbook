@@ -28,6 +28,8 @@ const grantFor = (ctx: ServiceContext, orgId: string, mode: 'live' | 'test') =>
  */
 export async function sweepPrograms(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
+  const issuer = ctx.env as { CARRIER_PROGRAMMER?: { expireHolds(): Promise<number> } };
+  if (issuer.CARRIER_PROGRAMMER) await issuer.CARRIER_PROGRAMMER.expireHolds();
   let closed = 0;
   for (const row of await lapsedPrograms(ctx.env.DB, now, SWEEP_BATCH)) {
     const to = row.hasKeys ? 'interrupted' : 'failed';

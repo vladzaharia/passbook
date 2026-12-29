@@ -53,6 +53,8 @@ export type Loop =
     }
   | {
       s: 'member';
+      partyReady?: true;
+      partyTagCheck?: 'basic' | 'secure';
       input: ScanInput;
       card: Card;
       since: number;
@@ -179,6 +181,7 @@ export type ScanEvent =
   | { type: 'answer'; key: string; outcome: ScanOutcome; replay?: boolean }
   | {
       type: 'fail';
+      privateVisit?: 'stopped' | 'submitted';
       key: string;
       error: FailCode;
       retryAfterMs?: number;
@@ -237,7 +240,7 @@ import type { BuddyBeat } from './types-beats.ts';
 
 export type Cmd =
   | { c: 'resolve'; key: string; input: ScanInput }
-  | { c: 'act'; key: string; input: ScanInput; draft: Draft | 'auto' }
+  | { c: 'act'; key: string; input: ScanInput; draft: Draft | 'auto'; continuation?: string }
   | { c: 'undo'; key: string; scanId: string; approval?: Approval }
   | { c: 'unsure.keep'; entry: Unsure }
   | { c: 'unsure.drop'; key: string }

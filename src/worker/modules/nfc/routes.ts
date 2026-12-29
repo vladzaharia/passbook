@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CursorQuerySchema, IdSchema } from '../../../shared/contracts/common.ts';
 import {
+  TagDetailSchema,
   TagListQuerySchema,
   TagListSchema,
   TagSchema,
@@ -10,6 +11,7 @@ import { limitBody } from '../../platform/body-limit.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerCarrierRoutes } from '../carriers/routes.ts';
 import { authOf, orgIdOf } from '../passes/http.ts';
 import { bindingTarget, passFacts } from './repo-tag-bindings.ts';
 import { listTags, passTagViews, tagView } from './repo-tags.ts';
@@ -20,6 +22,7 @@ import {
   keyReachesPass,
   limitedKeyRefusal,
   mayReadKeying,
+  mayReadStockEligibility,
   orgNotFound,
   passNotFound,
   tagNotFound,
@@ -29,6 +32,7 @@ import { registerEnrollmentRoutes } from './routes-enrollments.ts';
 import { registerKeysetRoutes } from './routes-keysets.ts';
 import { registerTagMoreRoutes } from './routes-more.ts';
 import { registerKeyProgramRoutes } from './routes-programs.ts';
+import { registerRecordCatalogs } from './routes-record-catalogs.ts';
 import { registerTagJobRoutes } from './routes-tag-jobs.ts';
 import { registerTagRetireRoutes } from './routes-tags-retire.ts';
 import { registerTagTypeRoutes } from './routes-types.ts';
@@ -168,7 +172,7 @@ register(
     summary: 'Get a tag',
     auth: { scope: 'nfc:read', capability: 'passes:read' },
     params: IdParam,
-    response: TagSchema,
+    response: TagDetailSchema,
   },
   async (c) => {
     const id = c.req.valid('param').id;
@@ -178,14 +182,20 @@ register(
       'passes:read',
       tagNotFound,
     );
+    const [withKeying, withStock] = await Promise.all([
+      mayReadKeying(c, authority, authority.orgId),
+      mayReadStockEligibility(c, authority),
+    ]);
     const tag = await tagView(
       ctx.env.DB,
       authority.orgId,
       authority.mode,
       id,
-      await mayReadKeying(c, authority, authority.orgId),
+      withKeying,
+      withStock,
     );
     if (!tag) throw tagNotFound();
+    c.header('cache-control', 'private, no-store');
     return c.json(tag);
   },
 );
@@ -264,10 +274,12 @@ for (const [action, summary, act] of [
     },
   );
 
+registerCarrierRoutes(nfcRoutes);
 registerEnrollmentRoutes(nfcRoutes);
 registerTagJobRoutes(nfcRoutes);
 registerTagMoreRoutes(nfcRoutes);
 registerTagRetireRoutes(nfcRoutes);
 registerTagTypeRoutes(nfcRoutes);
 registerKeysetRoutes(nfcRoutes);
+registerRecordCatalogs(nfcRoutes);
 registerKeyProgramRoutes(nfcRoutes);

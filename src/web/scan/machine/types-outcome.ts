@@ -1,23 +1,12 @@
 /** The outcome the machine shows, the buddy's view and the reducer's inputs: moved out of `types.ts` to keep it small. */
 import type { ScanOutcome as ServerOutcome } from '../../../shared/contracts/scan.ts';
+import type { ClientScanReason } from '../../../shared/copy/scan.ts';
 import type { BuddyBeat } from './types-beats.ts';
 
 export type OutcomeKind = ServerOutcome['kind'] | 'system' | 'queued';
 
 /** Client-only reasons. A reason the client does not know renders as a generic refusal. */
-export type ClientReason =
-  | 'network'
-  | 'timeout'
-  | 'unconfirmed'
-  | 'still_unconfirmed'
-  | 'server'
-  | 'rate_limited'
-  | 'forbidden'
-  | 'saved_offline'
-  | 'offline_decide'
-  | 'quad_listed'
-  | 'not_listed'
-  | 'add_link';
+export type ClientReason = ClientScanReason;
 
 /** The server's outcome, widened by the client-only kinds `system` and `queued`. */
 export interface ScanOutcome extends Omit<ServerOutcome, 'kind' | 'reason'> {
@@ -42,5 +31,6 @@ export interface BuddyView {
 
 export interface ScanMachineDeps {
   now: number;
+  privateReview?: boolean;
   id: () => string;
 }

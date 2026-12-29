@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.Test;
 
 public final class ReaderModelTest {
@@ -51,6 +52,17 @@ public final class ReaderModelTest {
         assertNull(ReaderModel.firmware(new byte[] {(byte) 0xE1, 0, 0, 0, 0}));
         assertNull(ReaderModel.firmware(new byte[] {0x00, 0, 0, 0, 3, 'a', 'b', 'c'}));
         assertNull(ReaderModel.firmware(null));
+    }
+
+    @Test public void compactReadsAreNegotiatedPerUsbSlot() {
+        String model = ReaderModel.model("ACS ACR1555U-A1 Reader");
+        assertEquals(List.of("tagReadRecord"), ReaderModel.recordReads(model, "ready", true));
+        assertEquals(List.of("tagReadRecord"), ReaderModel.recordReads(model, "card", true));
+        assertTrue(ReaderModel.recordReads(model, "ready", false).isEmpty());
+        assertTrue(ReaderModel.recordReads(model, "disconnected", true).isEmpty());
+        assertTrue(ReaderModel.recordReads(model, "needs-permission", true).isEmpty());
+        assertTrue(ReaderModel.recordReads("ccid", "ready", true).isEmpty());
+        assertTrue(ReaderModel.recordReads("acr1552u", "ready", true).isEmpty());
     }
 
     @Test public void passThroughFloor() {

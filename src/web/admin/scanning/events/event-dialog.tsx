@@ -4,6 +4,7 @@ import { type ScanEventDto, ScanEventSchema } from '@/shared/contracts/scanners.
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { useSeededZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
+import { useMode } from '@/web/lib/mode.ts';
 import { useWizard, WizardDialog } from '@/web/ui/index.ts';
 import {
   EVENT_FIELD_STEP,
@@ -13,6 +14,7 @@ import {
   eventBody,
   eventDraft,
   eventErrors,
+  eventPatch,
   eventSummaries,
 } from './event-draft.ts';
 import { EventReview } from './event-review.tsx';
@@ -30,6 +32,7 @@ export function EventDialog({
   const zone = event?.timeZone ?? DEFAULT_TIME_ZONE;
   const client = useQueryClient();
   const edit = Boolean(event);
+  const test = useMode() === 'test';
   const [initial] = useState(() => JSON.stringify(eventDraft(event)));
   const [draft, setDraft] = useState<EventDraft>(() => eventDraft(event));
   const set = (patch: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -41,12 +44,15 @@ export function EventDialog({
   const dirty = JSON.stringify(draft) !== initial;
   const save = useMutation({
     mutationFn: async () => {
-      const body = eventBody(draft, orgId, zone);
       if (event) {
-        await api.action('PATCH', `/api/v1/scan-events/${encodeURIComponent(event.id)}`, body);
+        await api.action(
+          'PATCH',
+          `/api/v1/scan-events/${encodeURIComponent(event.id)}`,
+          eventPatch(draft, orgId, zone, Boolean(event.unitAdmission)),
+        );
         return;
       }
-      await api.post('/api/v1/scan-events', ScanEventSchema, body);
+      await api.post('/api/v1/scan-events', ScanEventSchema, eventBody(draft, orgId, zone));
     },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ['admin', 'scanning', 'events'] });
@@ -58,7 +64,11 @@ export function EventDialog({
     open: true,
     mode: edit ? 'edit' : 'create',
     dirty,
-    steps: EVENT_STEPS.filter((s) => !edit || s.id !== 'review').map((s) => ({
+    steps: EVENT_STEPS.filter((s) => {
+      if (!edit) return true;
+      if (event?.unitAdmission && (s.id === 'schedule' || s.id === 'limits')) return false;
+      return s.id !== 'review';
+    }).map((s) => ({
       ...s,
       summary: summary[s.id as keyof typeof summary],
     })),
@@ -83,7 +93,7 @@ export function EventDialog({
       {w.id === 'event' ? <StepEvent {...step} /> : null}
       {w.id === 'passes' ? <StepPasses {...step} orgId={orgId} /> : null}
       {w.id === 'schedule' ? <StepSchedule {...step} zone={zone} /> : null}
-      {w.id === 'limits' ? <StepLimits {...step} /> : null}
+      {w.id === 'limits' ? <StepLimits {...step} allowGuests={test && !edit} /> : null}
       {w.id === 'review' ? <EventReview draft={draft} onEdit={w.go} /> : null}
     </WizardDialog>
   );

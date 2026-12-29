@@ -1,4 +1,8 @@
 import type { z } from 'zod';
+import {
+  type CustomerReviewCommand,
+  CustomerReviewResultSchema,
+} from '../../../shared/contracts/profile-customer.ts';
 import type { BadgePinSchema, BadgeSignInSchema } from '../../../shared/contracts/scan-badges.ts';
 import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
 import {
@@ -31,6 +35,10 @@ import type {
   KioskApprovePinSchema,
   KioskApproveSchema,
 } from '../../../shared/contracts/scan-kiosk-approval.ts';
+import {
+  type ProfilePreflight,
+  ProfilePreflightResultSchema,
+} from '../../../shared/contracts/scan-profile-checks.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { badgeSend } from '../api/scan-api-badge.ts';
 import { type Call, rosterQuery } from '../api/scan-api-support.ts';
@@ -51,6 +59,18 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
       request('GET', '/kiosk/config', KioskConfigReadSchema, undefined, call),
     heartbeat: (body: Body<typeof KioskHeartbeatSchema>, call?: Call) =>
       request('POST', '/kiosk/heartbeat', KioskHeartbeatResultSchema, body, call),
+    profilePreflight: (body: ProfilePreflight, signal: AbortSignal) =>
+      request('POST', '/profile-checks', ProfilePreflightResultSchema, body, {
+        signal,
+        sensitive: true,
+        retry: false,
+      }),
+    profileCustomer: (id: string, body: CustomerReviewCommand, signal?: AbortSignal) =>
+      request('POST', `/profile-checks/${seg(id)}/customer`, CustomerReviewResultSchema, body, {
+        sensitive: true,
+        retry: false,
+        ...(signal ? { signal } : {}),
+      }),
     scan: (body: Body<typeof KioskScanSchema>, call?: Call) =>
       request('POST', '', KioskViewSchema, body, call),
     lookup: (body: Body<typeof KioskLookupSchema>, call?: Call) =>

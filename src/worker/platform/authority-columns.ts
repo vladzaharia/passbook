@@ -1,6 +1,6 @@
 /**
  * Column classes of every epoch'd table (authority-epochs.md section 1.1). Each column is in exactly
- * one class: a bump set (one per epoch), volatile (never moves an epoch) or fixed (immutable after
+ * one class: a bump set (possibly shared by multiple epochs), volatile (never moves an epoch) or fixed (immutable after
  * insert, guarded by a trigger). `authority-columns.test.ts` checks this against the live schema and
  * the migrated triggers. `conditional` columns bump only once they are set.
  */
@@ -97,7 +97,7 @@ export const EPOCH_TABLES: EpochTable[] = [
   },
   {
     table: 'passes',
-    epochs: { row_version: passBump },
+    epochs: { row_version: passBump, owner_generation: ['owner_user_id', 'holder_email'] },
     conditional: ['scan_code', 'barcode_hash', 'lookup_hash'],
     volatile: [
       'next_sync_at',
@@ -117,6 +117,9 @@ export const EPOCH_TABLES: EpochTable[] = [
       'object_size',
       'content_hash',
       'download_token_rotated_at',
+      // Attachment triggers set these once. The scan grant checks them directly.
+      'profile_required',
+      'profile_first_use',
     ],
     fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },

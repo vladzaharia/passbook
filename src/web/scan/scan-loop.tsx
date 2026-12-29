@@ -4,7 +4,7 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
-import { CallManagerHost } from './help/call-manager-host.tsx';
+import { CallManagerHost, useHandheldManager } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
 import { LoopBuddy } from './loop-buddy.tsx';
@@ -17,18 +17,22 @@ import { LoopMenu } from './loop-menu.tsx';
 import { LoopOverlays } from './loop-overlays.tsx';
 import { loopScreen, tintDismisses } from './loop-screen.tsx';
 import { stripActions } from './loop-strip.ts';
+import { canReviewParty } from './machine/party-input.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
 import { useHub } from './operator/floor/use-hub.ts';
 import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
+import { sessionKey } from './platform/session-key.ts';
 import { useScanThermal } from './platform/use-scan-thermal.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
+import { VisitHost } from './profile/visit-host.tsx';
 import { deskOf, resultOf, useApprovedBy, verdictKeyOf } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
+import { OfferHost } from './result/success-offers.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { useLoopTags } from './tag-job/use-loop-tags.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
@@ -36,6 +40,7 @@ import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
+import { usePartyDock } from './ui/party-dock.tsx';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
@@ -98,6 +103,9 @@ export function ScanLoop({
   const verdictKey = verdictKeyOf(l);
   const hub = useHub(s.online && s.started);
   const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
+  const handheldOnline = handheld && !workspace && s.online && s.started;
+  const manager = useHandheldManager(help, session, handheldOnline, runtime.visit);
+  const canApprove = handheldOnline && !!session.staff && session.badges === true;
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
@@ -136,18 +144,7 @@ export function ScanLoop({
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
-      {...{
-        s,
-        session,
-        api,
-        runtime,
-        tags,
-        dispatch,
-        refetch,
-        leave,
-        operator,
-        duoLayout,
-      }}
+      {...{ s, session, api, runtime, tags, dispatch, refetch, leave, operator, duoLayout }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
       onAccepted={acc.entry?.open}
       practice={practice.menuItem}
@@ -183,6 +180,28 @@ export function ScanLoop({
   const screen = loopScreen(session, s.started || auto);
   const screenOf =
     screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
+  const partyDock = usePartyDock(
+    tags.dock == null &&
+      scanner?.mode === 'test' &&
+      access.direction?.value !== 'out' &&
+      session.event?.unitAdmission &&
+      handheld &&
+      s.online &&
+      session.staff &&
+      ['manager', 'desk'].includes(session.staff.role) &&
+      canReviewParty(l)
+      ? {
+          scope: sessionKey(session),
+          configRev: session.counts.configRev,
+          onCounts: (counts) => dispatch({ type: 'counts', counts }),
+          api,
+          runtime,
+          input: l.input,
+          tagCheck: l.partyTagCheck,
+          done: () => dispatch({ type: 'dismiss' }),
+        }
+      : null,
+  );
   const appView = (
     <ScanAppView
       branding={branding}
@@ -196,6 +215,7 @@ export function ScanLoop({
         ...{ session, logoUrl, menu, s, auto },
         direction: handheld ? access.direction : null,
         keying: keyJob.keying,
+        compact: keyJob.handle.state.job?.compact === true,
         chips: (
           <>
             {testChip}
@@ -238,7 +258,7 @@ export function ScanLoop({
       actions={
         <LoopActions
           coach={practice.coach}
-          tagRow={tags.dock}
+          tagRow={tags.dock ?? partyDock}
           look={lk.actions}
           onNote={lk.onVerdictNote}
           outcome={result}
@@ -262,11 +282,7 @@ export function ScanLoop({
           accepted={acc.button}
         />
       }
-      callManager={
-        handheld && !workspace ? (
-          <CallManagerHost help={help} session={session} online={s.online && s.started} />
-        ) : null
-      }
+      callManager={manager ? <CallManagerHost handle={manager} /> : null}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -277,20 +293,23 @@ export function ScanLoop({
   );
   return (
     <DeskPracticeProvider practice={practice}>
-      {workspace ? (
-        <LazyOperatorWorkspace
-          {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
-          modeLabel={modeLabel(session)}
-          chips={chipsNode}
-          testing={testChip}
-          scanCard={result && s.card && !s.block && !tagCard ? null : cardNode}
-          dock={tags.dock}
-          videoRef={videoRef}
-          onTitle={() => showPanel('shift')}
-        />
-      ) : (
-        appView
-      )}
+      <OfferHost state={s} session={session} dispatch={dispatch}>
+        {workspace ? (
+          <LazyOperatorWorkspace
+            {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
+            modeLabel={modeLabel(session)}
+            chips={chipsNode}
+            testing={testChip}
+            scanCard={result && s.card && !s.block && !tagCard ? null : cardNode}
+            dock={tags.dock}
+            videoRef={videoRef}
+            onTitle={() => showPanel('shift')}
+          />
+        ) : (
+          appView
+        )}
+      </OfferHost>
+      {runtime.visit ? <VisitHost visit={runtime.visit} {...{ api, manager, canApprove }} /> : null}
       {access.layer}
       {practice.layer}
       {acc.layer}

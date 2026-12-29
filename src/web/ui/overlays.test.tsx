@@ -31,6 +31,34 @@ import { Sheet, SheetContent, SheetTrigger } from './sheet.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.tsx';
 
 describe('Dialog', () => {
+  it('places a nested dialog scrim above its parent sheet', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sheet defaultOpen>
+        <SheetContent title="Parent">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button>Open child</Button>
+            </DialogTrigger>
+            <DialogContent title="Child">Content</DialogContent>
+          </Dialog>
+        </SheetContent>
+      </Sheet>,
+    );
+    const parent = await screen.findByRole('dialog', { name: 'Parent' });
+    await user.click(screen.getByRole('button', { name: 'Open child' }));
+    const child = await screen.findByRole('dialog', { name: 'Child' });
+    const scrims = document.querySelectorAll('.wl-overlay');
+    expect(scrims).toHaveLength(2);
+    expect(scrims.item(1).className).toContain('z-50');
+    expect(parent.className).toContain('z-50');
+    expect(
+      parent.compareDocumentPosition(scrims.item(1)) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      scrims.item(1).compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
   it('traps focus, closes on Escape and returns focus to the trigger', async () => {
     const user = userEvent.setup();
     render(

@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import vectors from '../../../../test/vectors/tag-record-read.json';
+import { TagReadSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import type { ReaderState } from '../../../shared/contracts/reader-bridge.ts';
 import { resetPageShell } from '../platform/page-shell.ts';
@@ -127,6 +129,55 @@ describe('native readers', () => {
     expect(s.sent.some((o) => o.op === 'readerCardDone' && o.session === 's1')).toBe(true);
   });
 
+  it.each([true, false])(
+    'keeps the NTAG213 evidence on the negotiated USB slot only (%s)',
+    async (requested) => {
+      const s = setup();
+      const row = vectors.find((v) => v.name === 'record 1' && v.location === 'type2');
+      if (!row?.payload) throw new Error('Missing compact Type 2 vector');
+      // Lock control TLV, NDEF TLV, 136-byte message, terminator.
+      const image = Buffer.from(`0103A00C340388${row.hex}FE`, 'hex');
+      expect(image.byteLength).toBe(144);
+      s.ev({
+        event: 'readers',
+        readers: [
+          reader({
+            pinned: false,
+            passThrough: false,
+            ...(requested ? { recordReads: ['tagReadRecord'] } : {}),
+          }),
+        ],
+      });
+      s.ev({ event: 'readerCard', reader: 'r-0123abcd', session: 'usb1', atr: ATR_A });
+      await s.serve((apdu) => {
+        if (apdu === 'FFCA000000') return '04A1B2C3D4E5F69000';
+        if (apdu === 'FFB0000010') return `${'00'.repeat(12)}E11012009000`;
+        if (!/^FFB000[0-9A-F]{2}10$/.test(apdu)) throw new Error('Unexpected command');
+        const start = (Number.parseInt(apdu.slice(6, 8), 16) - 4) * 4;
+        return `${image
+          .subarray(start, start + 16)
+          .toString('hex')
+          .toUpperCase()}9000`;
+      }, 'usb1');
+      expect(s.errors).toEqual([]);
+      expect(s.reads).toHaveLength(1);
+      const read = TagReadSchema.parse(s.reads[0]?.tag);
+      expect(read.ndef?.value).toBe('https://passbook.mobile/t/abcdefghijklmnopqrstuv');
+      if (requested) {
+        expect(read.incomplete).toBeUndefined();
+        expect(read.record).toEqual({
+          location: 'type2',
+          state: 'present',
+          bytes: Buffer.from(row.payload, 'hex').toString('base64url'),
+        });
+      } else {
+        expect(read.incomplete).toBe(true);
+        expect(read.record).toBeUndefined();
+      }
+      expect(s.sent.filter((op) => op.op === 'readerCardDone')).toHaveLength(1);
+    },
+  );
+
   it('reads a Type 4 card (UID and NDEF URL)', async () => {
     const s = setup();
     s.ev({ event: 'readers', readers: [reader()] });
@@ -147,7 +198,11 @@ describe('native readers', () => {
       if (a.startsWith('00A4')) return '9000';
       if (a.startsWith('00B000000F')) return `${cc}9000`;
       if (a.startsWith('00B00000')) return `${file.slice(0, 4)}9000`;
-      if (a.startsWith('00B0')) return `${file.slice(4)}9000`;
+      if (a.startsWith('00B0')) {
+        const offset = Number.parseInt(a.slice(4, 8), 16) * 2;
+        const length = Number.parseInt(a.slice(8), 16) * 2;
+        return `${file.slice(offset, offset + length)}9000`;
+      }
       return '6A82';
     }, 's2');
     expect(s.reads[0]?.tag.uid).toBe('04A1B2C3D4E5F6');
@@ -169,7 +224,11 @@ describe('native readers', () => {
       if (a.startsWith('00A4')) return '9000';
       if (a.startsWith('00B000000F')) return '000F20003B00340406E10400FF00009000';
       if (a.startsWith('00B00000')) return `${file.slice(0, 4)}9000`;
-      if (a.startsWith('00B0')) return `${file.slice(4)}9000`;
+      if (a.startsWith('00B0')) {
+        const offset = Number.parseInt(a.slice(4, 8), 16) * 2;
+        const length = Number.parseInt(a.slice(8), 16) * 2;
+        return `${file.slice(offset, offset + length)}9000`;
+      }
       return '6A82';
     }, 's3');
     expect(s.reads[0]?.tag.ndef?.value).toContain('u=04A1B2C3D4E5F6');

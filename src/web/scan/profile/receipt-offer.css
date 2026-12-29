@@ -1,0 +1,13 @@
+.scan-receipt-offer {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 16rem);
+  margin-inline: auto;
+  padding: 12px;
+}
+.scan-receipt-offer button {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}

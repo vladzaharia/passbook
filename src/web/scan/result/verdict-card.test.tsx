@@ -6,6 +6,7 @@ import {
   SCAN_HEADS_UP_REASONS,
   SCAN_REFUSED_REASONS,
 } from '../../../shared/contracts/scan-reasons.ts';
+import type { ScanApi } from '../api/scan-api.ts';
 import { full, grant, heldIn, heldOut } from '../machine/access-fixtures.test-support.ts';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
 import { VerdictCard } from './verdict-card.tsx';
@@ -36,6 +37,22 @@ describe('a refused counter', () => {
 });
 
 describe('the scanner result interface', () => {
+  it('keeps member details but hides individual actions during party admission', () => {
+    const outcome = fixtureOutcome('ready', null, { display: fixtureDisplay('ready') });
+    const api = {} as ScanApi;
+    const { rerender } = render(
+      <VerdictCard outcome={outcome} density="glance" addPhoto={api} partyReady />,
+    );
+    expect(screen.getByRole('heading', { name: 'Party admission' })).toBeVisible();
+    expect(screen.getByText('Anna Popescu')).toBeVisible();
+    expect(screen.queryByTestId('scan-action-add_stamp')).toBeNull();
+    expect(screen.queryByTestId('scan-add-photo')).toBeNull();
+
+    rerender(<VerdictCard outcome={outcome} density="glance" addPhoto={api} />);
+    expect(screen.getByRole('heading', { name: 'Choose an action' })).toBeVisible();
+    expect(screen.getByTestId('scan-action-add_stamp')).toBeVisible();
+    expect(screen.getByTestId('scan-add-photo')).toBeVisible();
+  });
   it('uses the outcome display and keeps meta under the identity', () => {
     const outcome = fixtureOutcome('ok', null, {
       card: fixtureCard(),

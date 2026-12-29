@@ -1,5 +1,6 @@
 import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
 import type { NativeReadersDeps } from '../input/native-readers.ts';
 import {
@@ -46,6 +47,28 @@ interface Deps {
     /** Whether hello lists `nfcReaders` for this device. */
     advertise?: () => boolean;
   };
+}
+
+export function managedShared(s: ScanSession) {
+  return (
+    s.principal === 'scanner' &&
+    s.state === 'ready' &&
+    !s.pausedBy &&
+    s.scanner?.mode === 'test' &&
+    isStaffDeviceRole(s.scanner.deviceRole) &&
+    !!s.workspace?.session.id &&
+    s.workspace.session.mode === 'test' &&
+    s.workspace.session.orgId === s.scanner.orgId &&
+    s.workspace.session.status === 'active' &&
+    !s.workspace.session.hoursInvalid &&
+    s.workspace.session.window?.open !== false &&
+    s.workspace.device.id === s.scanner.id &&
+    s.workspace.device.sessionId === s.workspace.session.id &&
+    isStaffDeviceRole(s.workspace.device.deviceRole) &&
+    !!s.staff &&
+    !s.staff.pinResetRequired &&
+    ['manager', 'desk'].includes(s.staff.role)
+  );
 }
 
 /** The app bridge: reads in, verdicts and customer display status out. Null outside a native shell. */
@@ -111,6 +134,7 @@ export function createNativeRuntime(d: Deps) {
       usbReader: () => usbKeyReader(native?.readers?.readers() ?? []),
     },
     advertiseReaders: d.readers?.advertise,
+    managedShared: () => managedShared(d.session()),
     shell: {
       crashReports: (reports) => void forward(reports),
     },

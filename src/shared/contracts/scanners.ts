@@ -13,9 +13,6 @@ import {
   ScannerSettingsSchema,
   ScannerSettingsWriteSchema,
   ScanReasonSchema,
-  ScanRecordKindSchema,
-  ScanRecordMethodSchema,
-  ScanRecordOutcomeSchema,
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
@@ -160,6 +157,7 @@ const EventMatchSchema = z.object({
   input: z.string().min(1).max(64),
   values: z.array(z.string().min(1).max(120)).min(1).max(20),
 });
+const unitAdmission = z.strictObject({ arrivals: z.number().int().min(1).max(1_000_000) });
 export const ScanEventSchema = z.object({
   id: IdSchema,
   orgId: IdSchema,
@@ -172,6 +170,7 @@ export const ScanEventSchema = z.object({
   timeZone: z.string(),
   capacity: z.number().int().nullable(),
   reentry: z.boolean(),
+  unitAdmission: unitAdmission.optional(),
   /** Full is final for every role. Needs a capacity. */
   hardLimit: z.boolean().optional(),
   /** The staff note. No other display field lives on an event (SA D21). */
@@ -201,7 +200,11 @@ const eventFields = {
 const closesAfterOpens = (v: { opensAt?: number; closesAt?: number }) =>
   v.opensAt === undefined || v.closesAt === undefined || v.closesAt > v.opensAt;
 export const CreateScanEventSchema = z
-  .object({ orgId: IdSchema, ...eventFields })
+  .object({
+    orgId: IdSchema,
+    ...eventFields,
+    unitAdmission: unitAdmission.optional(),
+  })
   .refine(closesAfterOpens, { path: ['closesAt'], message: 'Closing must be after opening.' });
 export const UpdateScanEventSchema = z
   .object(eventFields)
@@ -307,24 +310,4 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
-/** For API keys with `scans:read`: no pass titles, no staff names. */
-export const ScanFeedRowSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  passId: IdSchema.nullable(),
-  externalId: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  eventId: IdSchema.nullable(),
-  actionId: z.string().nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  method: ScanRecordMethodSchema,
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  undoneAt: TimestampSchema.nullable(),
-});
-export const ScanFeedSchema = pageOf(ScanFeedRowSchema);
+export { ScanFeedRowSchema, ScanFeedSchema } from './scanners-records.ts';

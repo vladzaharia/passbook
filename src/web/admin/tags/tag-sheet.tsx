@@ -5,6 +5,7 @@ import { formatDateTime } from '@/web/lib/format.ts';
 import { Button, KeyValue, Sheet, SheetContent, SkeletonKeyValue } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTag } from './api.ts';
+import { BasicStock } from './basic-stock.tsx';
 import { KindPill } from './enroll-result.tsx';
 import { useTagActions } from './tag-actions.tsx';
 import { TagCode } from './tag-code.tsx';
@@ -20,10 +21,12 @@ import { lastUsedLine, metaLine, tagName } from './words.ts';
 export function TagSheet({
   id,
   readOnly,
+  inInventory,
   onClose,
 }: {
   id: string;
   readOnly: boolean;
+  inInventory: boolean;
   onClose: () => void;
 }) {
   const query = useTag(id);
@@ -86,6 +89,9 @@ export function TagSheet({
                     { label: 'Added', value: formatDateTime(tag.createdAt) },
                   ]}
                 />
+                {!readOnly && inInventory && tag.id === id ? (
+                  <BasicStock tag={tag} fresh={query.isFetchedAfterMount && !query.isFetching} />
+                ) : null}
                 <TagHistory tagId={tag.id} />
                 {readOnly ? null : (
                   <div className="flex flex-wrap gap-2">

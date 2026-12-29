@@ -1,5 +1,6 @@
 import { defaultNfcReaderSettings } from '../../../shared/contracts/nfc-reader.ts';
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import type { ProfilePreflightResult } from '../../../shared/contracts/scan-profile-checks.ts';
 import { initialState } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import type { KioskEffect, KioskEvent, KioskState } from './types.ts';
@@ -123,4 +124,24 @@ export const SCREEN_EMPTY: NonNullable<KioskConfig['screen']> = {
   passes: [],
   more: 0,
   ways: [],
+};
+
+export const privateReview: Extract<ProfilePreflightResult, { step: 'review' }> = {
+  step: 'review',
+  request: {
+    attemptId: 'attempt',
+    termsDigest: 'A'.repeat(43),
+    recipient: 'Arc',
+    audience: 'Front desk',
+    required: true,
+    purpose: 'day_pass_eligibility',
+    askAt: 'first_scan',
+    outputs: ['full_name'],
+    use: 'once',
+    history: 'none',
+    updates: 'reauthorize',
+    durationSeconds: 120,
+    retention: 'Until checkout',
+    expiresAt: T0 + 60000,
+  },
 };

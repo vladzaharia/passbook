@@ -1,8 +1,14 @@
+import { useMemo } from 'react';
+import { ProfileCustomer } from '../../profile/profile-customer.tsx';
+import { ReceiptOffer } from '../../profile/receipt-offer.tsx';
+import type { KioskApi } from '../api.ts';
 import type { KioskState } from '../types.ts';
 import { ChooserPanel } from './chooser-panel.tsx';
 import { CodePanel } from './code-panel.tsx';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { LookupPanel } from './lookup-panel.tsx';
+import { ManagerPanel } from './manager-panel.tsx';
+import { PanelShell } from './panel-shell.tsx';
 import type { KioskPanels } from './panels.ts';
 import { WalkinPanel } from './walkin-panel.tsx';
 
@@ -10,6 +16,8 @@ import { WalkinPanel } from './walkin-panel.tsx';
 export function panelOpen(state: KioskState): boolean {
   const sc = state.screen;
   if (
+    sc.s === 'manager' ||
+    sc.s === 'profile' ||
     sc.s === 'lookup' ||
     sc.s === 'code' ||
     sc.s === 'staff' ||
@@ -29,14 +37,49 @@ export function GuestPanel({
   dispatch,
   panels,
   orgName,
+  profileCustomer,
 }: {
   state: KioskState;
   dispatch: Dispatch;
   panels: KioskPanels;
   /** The brand the guest sees: what they consent to. */
   orgName?: string;
+  profileCustomer?: KioskApi['profileCustomer'] | undefined;
 }) {
   const sc = state.screen;
+  const api = useMemo(() => (profileCustomer ? { profileCustomer } : null), [profileCustomer]);
+  if (sc.s === 'manager')
+    return <ManagerPanel screen={sc} epoch={state.epoch} dispatch={dispatch} />;
+  if (sc.s === 'profile') {
+    const close = () => dispatch({ type: 'done' });
+    if (sc.step === 'review' && api)
+      return (
+        <ProfileCustomer
+          key={sc.request.attemptId}
+          api={api}
+          request={sc.request}
+          kiosk
+          parentCancels
+          onFinish={(result) => dispatch({ type: 'profileFinish', epoch: state.epoch, result })}
+        />
+      );
+    if (sc.step === 'receipt')
+      return (
+        <PanelShell title="Visit receipt" testId="kiosk-receipt" onBack={close}>
+          <ReceiptOffer
+            key={state.epoch}
+            locator={sc.locator}
+            expiresAt={sc.until}
+            onClose={close}
+          />
+        </PanelShell>
+      );
+    return (
+      <PanelShell title="Checking…" testId="kiosk-checking-profile" onBack={close}>
+        <span role="status" aria-label="Checking"></span>
+      </PanelShell>
+    );
+  }
   if (sc.s === 'lookup' && panels.lookup)
     return (
       <LookupPanel

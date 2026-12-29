@@ -1,6 +1,7 @@
 import { Cloud, Undo2 } from 'lucide-react';
 import { groupLine } from '../../../shared/copy/scan-group.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
+import { basicReadLine } from '../machine/outcome.ts';
 import type { Recent, ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import { verdictLine } from '../machine/verdict-lines.ts';
@@ -26,8 +27,12 @@ export function RecentList({ onPick }: { onPick: (row: Recent) => void }) {
         <ol className="scan-recent" data-testid="scan-recent">
           {state.recent.slice(0, 20).map((row) => {
             const tone = toneOf(row.outcome.kind);
+            const basic = basicReadLine(row.outcome);
             const who =
-              row.outcome.display?.identity.holder ?? row.outcome.card?.title ?? 'Unknown code';
+              basic?.headline ??
+              row.outcome.display?.identity.holder ??
+              row.outcome.card?.title ??
+              'Unknown code';
             const canUndo = row.undoable && row.scanId && (row.outcome.undoUntil ?? 0) > now;
             return (
               <li key={row.scanId ?? row.at} className="scan-recent-row">
@@ -36,12 +41,12 @@ export function RecentList({ onPick }: { onPick: (row: Recent) => void }) {
                     <VerdictGlyph kind={tone} size="disc" />
                   </span>
                   <span className="scan-recent-text">
-                    <span className="scan-recent-name">{who}</span>
+                    <span className="scan-recent-name">{who}</span>{' '}
                     <span className="scan-recent-meta">
-                      {rowLabel(row.outcome, now)}
+                      {basic?.sub ?? rowLabel(row.outcome, now)}
                       {row.outcome.group ? ` · ${groupLine(row.outcome.group)}` : ''} ·{' '}
                       {sessionTime(row.at)}
-                      {row.outcome.kind === 'queued' ? (
+                      {!basic && row.outcome.kind === 'queued' ? (
                         <>
                           {' · '}
                           <Cloud aria-hidden size={13} className="inline" /> {COPY.notConfirmed}

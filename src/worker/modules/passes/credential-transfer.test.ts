@@ -6,6 +6,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createSession, resolveSession } from '../auth/sessions.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
+import { getMyPass } from '../me/repo.ts';
 import { setupSamsungCallbacks } from '../wallet-providers/callbacks-test-fixtures.ts';
 import {
   claimWalletOperation,
@@ -93,6 +94,7 @@ describe('credential transfer', () => {
     if (!changed) throw new Error('Missing transferred pass');
     expect(changed).toMatchObject({
       credentialGeneration: pass.credentialGeneration + 1,
+      ownerGeneration: pass.ownerGeneration + 1,
       linkGeneration: pass.linkGeneration + 1,
       holderEmail: target.holderEmail,
       ownerUserId: null,
@@ -662,9 +664,12 @@ describe('credential transfer', () => {
 
   it('leaves the transfer pending and deletes the losing artifact if the target owner loses eligibility', async () => {
     const kit = await setupKit();
-    const pass = await kit.pass();
+    const previous = await makeUser(kit.fx);
+    const pass = await kit.pass({ holderEmail: previous.primaryEmail });
     const user = await makeUser(kit.fx);
     const expected = await source(kit, pass.id);
+    expect(expected.ownerUserId).toBe(previous.id);
+    expect(await getMyPass(kit.env.DB, previous.id, pass.id)).not.toBeNull();
     const gate = uploadGate(kit, pass.id);
     try {
       const work = startCredentialTransfer(
@@ -682,6 +687,8 @@ describe('credential transfer', () => {
         [pass.id],
       );
       if (!reserved) throw new Error('Missing pending reservation');
+      expect(await getMyPass(kit.env.DB, previous.id, pass.id)).toBeNull();
+      expect(await getMyPass(kit.env.DB, user.id, pass.id)).toBeNull();
       await run(kit.env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [user.id]);
       gate.release();
       expect(await work).toEqual({ transferId: reserved.id, state: 'pending' });
@@ -691,13 +698,17 @@ describe('credential transfer', () => {
         serial: pass.serial,
         authToken: pass.authToken,
         ownerUserId: pass.ownerUserId,
+        ownerGeneration: pass.ownerGeneration,
       });
       await run(kit.env.DB, "UPDATE users SET status = 'active' WHERE id = ?", [user.id]);
       expect(await finishCredentialTransfer(jobCtxOf(kit), reserved.id)).toEqual({
         transferId: reserved.id,
         state: 'completed',
       });
-      expect((await getPass(kit.env.DB, pass.id))?.ownerUserId).toBe(user.id);
+      expect(await getPass(kit.env.DB, pass.id)).toMatchObject({
+        ownerUserId: user.id,
+        ownerGeneration: pass.ownerGeneration + 1,
+      });
     } finally {
       gate.release();
       gate.spy.mockRestore();

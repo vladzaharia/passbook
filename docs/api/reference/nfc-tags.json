@@ -591,7 +591,8 @@
         "jobId": "0193a1b2-7c00-7000-8000-000000000063",
         "creatorId": "0193a1b2-7c00-7000-8000-72b6bbbe4072",
         "at": 1795570500000
-      }
+      },
+      "canRegisterStock": true
     }
   },
   "nfc-tags.postNfcTagsByIdRetire": {
@@ -911,6 +912,8 @@
       "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
       "binding": "pass",
       "lock": "password",
+      "compact": true,
+      "recordId": "14b8845660ca40067f70fec5ef3925e29ef70ab225f5b2b35e214df698bf130d",
       "targetCount": 19,
       "doneCount": 16,
       "hints": ["C3AA"],
@@ -947,6 +950,8 @@
       "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
       "binding": "pass",
       "lock": "password",
+      "compact": true,
+      "recordId": "ca07e508e72286b8de2893c1fc0b8992ed433d370f5d1a02dd71d0ebc064ec8f",
       "targetCount": 19,
       "doneCount": 16,
       "hints": ["F4CF"],
@@ -983,6 +988,8 @@
       "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
       "binding": "pass",
       "lock": "password",
+      "compact": true,
+      "recordId": "7f97b94a3af28b37e4fafbdd94787b63b081ca7bf5b1f878ad80f134c729ae31",
       "targetCount": 19,
       "doneCount": 16,
       "hints": ["7454"],
@@ -1019,6 +1026,8 @@
       "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
       "binding": "pass",
       "lock": "password",
+      "compact": true,
+      "recordId": "3f6aa696f821c894c00129e8e01ab832d226d864a54953c8927e80491dc249a2",
       "targetCount": 19,
       "doneCount": 16,
       "hints": ["073E"],
@@ -1048,6 +1057,68 @@
     "response": {
       "retired": 31,
       "remaining": 17
+    }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriers": {
+    "request": {
+      "blank": {
+        "uid": "04010203040506"
+      },
+      "lotId": "Lot-05",
+      "condition": "verified_stock"
+    },
+    "response": {
+      "carrierId": "0193a1b2-7c00-7000-8000-a9abcc2eeb6b",
+      "generation": 0,
+      "state": "commissioned",
+      "hint": "7F3A"
+    }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersHandoffs": {
+    "request": {
+      "carrierId": "0193a1b2-7c00-7000-8000-f617d386bd75",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "expectedGeneration": 3,
+      "relationshipId": "0193a1b2-7c00-7000-8000-b6831899d68e"
+    },
+    "response": {
+      "handoff": "557e3367a1dff95b02c55464afdd08d817f826ced45",
+      "expiresAt": 1798790399999
+    }
+  },
+  "nfc-tags.postNfcOrgsByOrgIdCarriersIssues": {
+    "request": {
+      "carrierId": "0193a1b2-7c00-7000-8000-416b1b461493",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "expectedGeneration": 3,
+      "kind": "bearer",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "bindingId": "0193a1b2-7c00-7000-8000-2a5bbcbc5c5c",
+      "assignmentId": "0193a1b2-7c00-7000-8000-3470892c0e7f",
+      "generation": 3
+    }
+  },
+  "nfc-tags.getNfcOrgsByOrgIdCarriersStockByPassId": {
+    "response": {
+      "cards": [
+        {
+          "carrierId": "0193a1b2-7c00-7000-8000-f6d2a6204ada",
+          "expectedGeneration": 3,
+          "profile": "basic",
+          "hint": "6CDE",
+          "label": "Member wristband"
+        }
+      ],
+      "nextCursor": "c1.4812",
+      "beneficiaries": [
+        {
+          "relationshipId": "0193a1b2-7c00-7000-8000-d9b0682a92ff",
+          "slot": "logo"
+        }
+      ],
+      "anonymous": false
     }
   }
 }

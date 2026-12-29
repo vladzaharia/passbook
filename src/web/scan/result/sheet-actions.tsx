@@ -75,6 +75,8 @@ export function SheetActions({
 }) {
   const { state, dispatch } = useScanMachine();
   if (!outcome) return null;
+  if (outcome.tickets)
+    return <ActionButton onClick={() => dispatch({ type: 'dismiss' })}>Cancel</ActionButton>;
   // Check in more is for entry: an Out door has no group to let in.
   const group = handheld && direction?.value !== 'out' ? groupAction(outcome) : null;
   if (group)

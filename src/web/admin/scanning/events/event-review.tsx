@@ -1,5 +1,13 @@
-import { CalendarClock, DoorOpen, Layers, StickyNote, Ticket, Users } from 'lucide-react';
-import { formatWallTime } from '@/web/lib/format.ts';
+import {
+  CalendarClock,
+  DoorClosed,
+  DoorOpen,
+  Layers,
+  StickyNote,
+  Ticket,
+  Users,
+} from 'lucide-react';
+import { formatCount, formatWallTime } from '@/web/lib/format.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import type { DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { WizardReview } from '@/web/ui/index.ts';
@@ -69,10 +77,31 @@ export function EventReview({
           rows: [
             {
               icon: Users,
-              title: draft.capacity ? `Cap ${draft.capacity}` : 'No cap',
-              line: draft.capacity ? (draft.hardLimit ? 'Full refuses' : 'Full warns') : undefined,
+              title:
+                draft.arrivals !== null
+                  ? `${formatCount(Number(draft.capacity))} maximum inside`
+                  : draft.capacity
+                    ? `Cap ${draft.capacity}`
+                    : 'No cap',
+              line:
+                draft.capacity && draft.arrivals === null
+                  ? draft.hardLimit
+                    ? 'Full refuses'
+                    : 'Full warns'
+                  : undefined,
             },
-            { icon: DoorOpen, title: draft.reentry ? 'Re-entry allowed' : 'No re-entry' },
+            ...(draft.arrivals !== null
+              ? [
+                  {
+                    icon: Users,
+                    title: `${formatCount(Number(draft.arrivals))} ${Number(draft.arrivals) === 1 ? 'first admission' : 'first admissions'}`,
+                  },
+                ]
+              : []),
+            {
+              icon: draft.reentry ? DoorOpen : DoorClosed,
+              title: draft.reentry ? 'Re-entry allowed' : 'No re-entry',
+            },
           ],
         },
       ]}

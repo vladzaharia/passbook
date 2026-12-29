@@ -21,8 +21,9 @@ import { createTemplateRegistry } from '../../src/worker/modules/templates/regis
 import { ManualClock } from '../../src/worker/platform/clock.ts';
 import { createServiceContext } from '../../src/worker/platform/service-context.ts';
 import { MOVED_AWAY_PASS, type Shape } from './legacy-seed.ts';
-import { type Cutover, NOW, runCutover } from './setup.ts';
+import { beforeCutover, type Cutover, NOW } from './setup.ts';
 
+const cutover = beforeCutover(29);
 let c: Cutover;
 let kit: ScanKit;
 const SERVED: Shape[] = [
@@ -37,7 +38,7 @@ const SERVED: Shape[] = [
 const ALL: Shape[] = [...SERVED, 'uploaded-archived'];
 
 beforeAll(async () => {
-  c = await runCutover(29);
+  c = cutover();
   // The kit serves the migrated database as the newest build: the binding's real timestamp would
   // read as a later build than the fixed-clock cutover and archive its fixtures.
   kit = await withKitDatabase(c.legacy.db, () =>

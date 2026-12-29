@@ -90,6 +90,7 @@ export interface DesignerHost {
   orgId: string | undefined;
   /** Shown beside the logo on the card, as an issued pass shows it. */
   orgName: string | undefined;
+  canApproveProfilePolicies?: boolean;
   /** Every call is in this mode. The Workbench and anonymous hosts are Test. */
   mode: Mode;
   api: ToolApi;

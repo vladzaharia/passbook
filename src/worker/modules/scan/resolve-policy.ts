@@ -10,6 +10,8 @@ import { ROLE_RANK } from './rules.ts';
 export interface Waive {
   window?: boolean;
   confirmed?: boolean;
+  /** A party confirmation covers the tag, never an independent stop flag. */
+  tagConfirmed?: boolean;
   /** A Manager's PIN came with the request; the action's own check verifies it. */
   approved?: boolean;
   direction?: 'in' | 'out';

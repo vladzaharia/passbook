@@ -127,7 +127,17 @@ export function planOccupancyCommit(
     const e = spec.event;
     const full =
       e.capacity !== null && !waivers.cap
-        ? capacityOpen(capacityFullPredicate(e.orgId, e.mode, e.id, e.capacity, e.reentry, passId))
+        ? capacityOpen(
+            capacityFullPredicate(
+              e.orgId,
+              e.mode,
+              e.id,
+              e.capacity,
+              e.reentry,
+              passId,
+              e.unitAdmission,
+            ),
+          )
         : null;
     const entry = eventEntryPlan(e);
     const r = i.repeat;

@@ -42,11 +42,13 @@ final class TagWriteHandler implements BridgeHandler {
         this.ctx = ctx; this.sessions = sessions; this.nfc = nfc;
     }
 
+    boolean busy() { return busy; }
+
     @Override public Set<String> ops() { return Set.of("tagCommand", "tagWrite"); }
     @Override public List<String> features() { return nfc.available() ? List.of(FEATURE, RECORD_FEATURE) : List.of(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;
+        if (ctx.sharedCapture.getAsBoolean() || ctx.version() != 2 || !ctx.feature(FEATURE)) return;
         String id = message.optString("id");
         if (!validId(id)) return;
         if (!ctx.page.open()) {

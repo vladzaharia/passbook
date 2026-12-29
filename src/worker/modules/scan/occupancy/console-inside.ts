@@ -38,12 +38,12 @@ async function consoleScope(
   if (t.kind === 'zone') return zoneScope(await orgZoneRows(ctx.env.DB, orgId), [t.id]);
   const [res] = await runReads(ctx.env.DB, [eventPlaceRead(orgId, mode, t.id)]);
   const e = (res?.results ?? [])[0] as
-    | { name: string; capacity: number | null; reentry: number }
+    | { name: string; capacity: number | null; tracks_exits: number }
     | undefined;
   return {
     nested: {},
     places:
-      e?.reentry === 1
+      e?.tracks_exits === 1
         ? [
             {
               place: `event:${t.id}`,

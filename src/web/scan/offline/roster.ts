@@ -4,6 +4,7 @@
  */
 import type { z } from 'zod';
 import type { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
+import type { CredentialCache } from './credential-cache.ts';
 import type { KeyValue } from './wipe.ts';
 
 type Page = z.infer<typeof ScanRosterSchema>;
@@ -99,6 +100,7 @@ export function createRosterStore(
   meta: KeyValue<RosterMeta>,
   /** Holds the QuadCode key. Its collection is wiped with the rest on sign-out and unpair. A kiosk passes none. */
   keys?: KeyValue<CryptoKey>,
+  credentials?: CredentialCache,
 ): RosterStore {
   const entry = async (h: string) => (await rows.get(h)) as RosterEntry | undefined;
   return {
@@ -221,13 +223,15 @@ export function createRosterStore(
         if (quadKey) await keys.set(QUAD_KEY, await importQuadKey(quadKey));
         else if (!delta) await keys.remove(QUAD_KEY);
       }
-      await meta.set(META, {
+      const stamp = {
         asOf: first.asOf,
         validUntil: first.validUntil,
         sig: first.sig,
         scopeKey,
         fullAt: delta && before ? before.fullAt : first.asOf,
-      });
+      };
+      await credentials?.replace(first.credentialDownload, stamp);
+      await meta.set(META, stamp);
     },
   };
 }

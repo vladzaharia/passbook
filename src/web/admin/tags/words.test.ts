@@ -16,7 +16,7 @@ describe('tag words', () => {
   });
 
   it('reads a code digit by digit', () => {
-    expect(hintSpoken('7F3A')).toBe('ends 7 F 3 A');
+    expect(hintSpoken('7F3A')).toBe('code 7 F 3 A');
   });
 
   it('names what a tag works with', () => {

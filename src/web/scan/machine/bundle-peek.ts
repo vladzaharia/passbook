@@ -11,8 +11,10 @@ import type { MachineEvent } from './access-events.ts';
 import { groupAction } from './group-view.ts';
 import type { MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
+import { withoutReceipt } from './outcome.ts';
 import { GROUP_HOLD } from './present.ts';
 import type { Cmd, ScanOutcome } from './types.ts';
+import { hasVisitOffer } from './visit-offer.ts';
 
 export type BundleEvent = {
   type: 'bundle';
@@ -59,12 +61,22 @@ export function bundleKnown(s: MachineState, ev: BundleEvent, now: number): Out 
   // No one left to check in: the hold the peek stretched goes back to the plain one.
   const closeAt = wait
     ? Math.max(l.closeAt ?? 0, now + GROUP_HOLD)
-    : l.closeAt === null
-      ? null
+    : l.closeAt === null || hasVisitOffer(outcome)
+      ? l.closeAt
       : Math.max(l.since + SCAN_TIMING.OK_HOLD, Math.min(l.closeAt, now));
   return out({
     ...s,
     loop: { ...l, outcome, closeAt },
-    recent: attach(outcome),
+    recent: attach(withoutReceipt(outcome)),
   });
+}
+
+/**
+ * Check in more answers as the first pass it made. The card should still be about the person scanned:
+ * their display and card come from the verdict the group was started from, the newest scan.
+ */
+export function leadOf(s: MachineState, o: ScanOutcome): ScanOutcome {
+  const lead = s.recent[0]?.outcome;
+  if (!o.group || !lead?.bundle || !lead.display) return o;
+  return { ...o, display: lead.display, template: lead.template ?? o.template, card: lead.card };
 }

@@ -3,7 +3,10 @@ import { CheckInPolicySchema } from './contracts/check-in.ts';
 import { SCREEN_SECTIONS } from './contracts/scan-settings-base.ts';
 import { ScreenPresetListSchema } from './contracts/scan-settings-presets.ts';
 import { checkPresetReplaces, overlappingPaths } from './contracts/scan-settings-spec.ts';
-import { ScanningSessionSettingsWriteSchema } from './contracts/scanning-sessions.ts';
+import {
+  ScanningSessionSettingsWriteSchema,
+  ScanWorkspaceSchema,
+} from './contracts/scanning-sessions.ts';
 import {
   arrangementPresets,
   devicePresets,
@@ -85,8 +88,20 @@ describe('presetReplaces', () => {
     ).toThrow();
   });
 
-  it("maps every session setting key to a group, or to another kind's screen", () => {
-    for (const key of Object.keys(ScanningSessionSettingsWriteSchema.partial().shape)) {
+  const workspace = ScanWorkspaceSchema.shape.session.shape.settings.shape;
+
+  it('keeps only the explicit history location outside the device workspace and presets', () => {
+    const session = Object.keys(ScanningSessionSettingsWriteSchema.shape);
+    expect(session.filter((key) => !Object.hasOwn(workspace, key))).toEqual([
+      'profileHistoryZoneId',
+    ]);
+    expect(() => groupOfSetting('profileHistoryZoneId')).toThrow();
+    for (const spec of Object.values(PRESET_SPECS))
+      expect(spec.more).not.toHaveProperty('profileHistoryZoneId');
+  });
+
+  it("maps every workspace setting key to a group, or to another kind's screen", () => {
+    for (const key of Object.keys(workspace)) {
       if (OTHER_KIND.has(key)) continue;
       const leaves = key === 'checkIn' ? CHECK_IN_LEAVES.map((l) => `checkIn.${l}`) : [key];
       for (const path of leaves) expect(groupOfSetting(path), path).toBeTruthy();

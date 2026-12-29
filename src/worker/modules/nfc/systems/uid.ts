@@ -7,12 +7,13 @@ export interface UidSystem extends TagSystem {
   identify(env: object, orgId: string, mode: Mode, uid: string): Promise<TagIdentity>;
 }
 
-/** Basic: the fixed UID is the proof. */
+/** A Basic UID identifies a tag. It does not authenticate the chip. */
 export const UID_SYSTEM: UidSystem = {
   id: 'uid',
   assurance: 'basic',
   ready: true,
   recognise(read) {
+    if (read.record?.location === 'e105') return null;
     const uid = readableUid(read);
     return uid ? { system: 'uid', uid } : null;
   },

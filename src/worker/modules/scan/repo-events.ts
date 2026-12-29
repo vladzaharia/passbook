@@ -22,6 +22,7 @@ export interface ConsoleEventRow {
   timeZone: string;
   capacity: number | null;
   reentry: boolean;
+  unitAdmission?: { arrivals: number };
   hardLimit: boolean;
   acceptedCodes: AcceptedCodes | null;
   note: string | null;
@@ -53,6 +54,7 @@ interface Raw {
   time_zone: string;
   capacity: number | null;
   reentry: number;
+  arrivals: number | null;
   hard_limit: number;
   accepted_codes: string | null;
   note: string | null;
@@ -88,6 +90,8 @@ const eventSelect = (expectedSql: string, arrivedSql: string, from = '') => `${R
       'e.mode',
     )} AS release_heads,
     ${arrivedSql} AS arrived,
+    (SELECT a.arrivals FROM admission_scopes a WHERE e.mode='test' AND a.id=e.id
+      AND a.org_id=e.org_id AND a.mode=e.mode) AS arrivals,
     (SELECT count(*) FROM scanners s WHERE s.event_id=e.id AND s.org_id=e.org_id
        AND s.mode=e.mode AND s.revoked_at IS NULL) AS scanners
   FROM ${from}scan_events e`;
@@ -111,6 +115,7 @@ const toRow = (r: Raw): ConsoleEventRow => ({
   timeZone: r.time_zone,
   capacity: r.capacity,
   reentry: r.reentry === 1,
+  ...(r.arrivals != null ? { unitAdmission: { arrivals: r.arrivals } } : {}),
   hardLimit: r.hard_limit === 1,
   acceptedCodes: parseAcceptedCodes(r.accepted_codes),
   note: r.note,

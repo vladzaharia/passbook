@@ -14,18 +14,24 @@ import { chooseFollowComplete, ScanChooseFollowShape } from './tag-records.ts';
 
 /** What a scanner sends to resolve and act on a read. */
 export const ScanInputSchema = z.union([
-  z.object({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
-  z.object({ passId: IdSchema, method: z.literal('manual') }),
+  z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
+  z.strictObject({ passId: IdSchema, method: z.literal('manual') }),
   /** `passId` pins the pass a resolve showed; act only. */
   z
-    .object({
+    .strictObject({
       tag: TagReadSchema,
       method: z.literal('nfc'),
       passId: IdSchema.optional(),
+      /** An opaque ticket choice from this exact tap. */
+      ticketProof: z.string().min(1).max(2048).optional(),
       /** The follow-up to a `choose` outcome: the first scan's id and the candidate index. */
       ...ScanChooseFollowShape,
     })
-    .refine(chooseFollowComplete, 'Send chooseOf and choice together, without passId.'),
+    .refine(chooseFollowComplete, 'Send chooseOf and choice together, without passId.')
+    .refine(
+      (i) => !i.ticketProof || (!i.passId && !i.chooseOf),
+      'Send a ticket choice with its tap alone.',
+    ),
 ]);
 export type ScanInput = z.infer<typeof ScanInputSchema>;
 /** What the code and pass-id paths take: a tag read arrives as its pass by NFC (worker only). */
@@ -44,6 +50,7 @@ export const ScanResolveRequestSchema = z.strictObject(request);
 export type ScanResolveRequest = z.infer<typeof ScanResolveRequestSchema>;
 export const ScanActRequestBaseSchema = z.strictObject({
   ...request,
+  continuation: IdSchema.optional(),
   actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
   amount: z.number().finite().optional(),
   value: JsonSchema.optional(),

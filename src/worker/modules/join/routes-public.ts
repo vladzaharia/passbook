@@ -92,6 +92,7 @@ async function formPage(
     brand,
     askName: open ? open.readiness.nameInput !== null : link.nameInput !== null,
     askEmail: link.askEmail,
+    ...(open?.sharing ? { sharing: open.sharing } : {}),
     test: link.mode === 'test',
     card,
     siteKey: c.env.TURNSTILE_SITE_KEY,

@@ -3,14 +3,18 @@ import type { ScanCounts } from '../../../shared/contracts/scan.ts';
 import { ScanApiError } from '../api/errors.ts';
 import { toFail } from '../api/to-fail.ts';
 import { SCAN_TIMING } from '../timing.ts';
-import { states } from './fixtures.test-support.ts';
+import { FIXTURE_NOW, fixtureCounts, states } from './fixtures.test-support.ts';
 import { resetIds } from './reduce.test-support.ts';
 import { fakeClock, fakeDeps, flush } from './store.test-support.ts';
 import { createScanStore } from './store.ts';
 
 beforeEach(resetIds);
 
-const COUNTS: ScanCounts = { today: 4, event: null, asOf: 1, configRev: 1 };
+const COUNTS = fixtureCounts({
+  today: 4,
+  event: null,
+  asOf: FIXTURE_NOW + 2 * SCAN_TIMING.COUNTS_POLL,
+});
 
 function boot(stats: () => Promise<ScanCounts>) {
   const clock = fakeClock();
@@ -46,6 +50,18 @@ describe('scan store counts poll', () => {
       expect(store.getSnapshot().state.block).toBeNull();
     },
   );
+
+  it('a poll started before a guest checks out cannot restore the old occupancy', async () => {
+    const event = { arrived: 3, inside: 3, expected: 3, capacity: 3 };
+    const before = fixtureCounts({ today: 3, event, asOf: FIXTURE_NOW + SCAN_TIMING.COUNTS_POLL });
+    const after = { ...before, event: { ...event, inside: 2 }, asOf: before.asOf + 1 };
+    const { clock, store, stats } = boot(async () => before);
+    clock.advance(SCAN_TIMING.COUNTS_POLL);
+    expect(stats).toHaveBeenCalledTimes(1);
+    store.dispatch({ type: 'counts', counts: after });
+    await flush();
+    expect(store.getSnapshot().state.counts).toEqual(after);
+  });
 
   it('a 401 SCANNER_REPAIR (credential gone) blocks and wipes, as the control', async () => {
     const { clock, store, stats, deps } = boot(refused(401, 'SCANNER_REPAIR'));

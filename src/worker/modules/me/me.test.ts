@@ -371,9 +371,9 @@ describe('passes', () => {
     it('remove returns the holders seam outcome', async () => {
       const { user, org, own } = await setup();
       const mine = await own();
-      const stored = await first<{ revision: number }>(
+      const stored = await first<{ revision: number; owner_generation: number }>(
         h.env.DB,
-        'SELECT revision FROM passes WHERE id = ?',
+        'SELECT revision, owner_generation FROM passes WHERE id = ?',
         [mine.id],
       );
       if (!stored) throw new Error('Missing pass fixture');
@@ -395,6 +395,7 @@ describe('passes', () => {
             ownerUserId: user.id,
             version: 1,
             revision: stored.revision,
+            ownerGeneration: stored.owner_generation,
             rowVersion: expect.any(Number),
             lifecycleGeneration: 0,
             credentialGeneration: 1,

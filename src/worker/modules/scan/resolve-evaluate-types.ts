@@ -12,7 +12,11 @@ export interface EvaluationReadPlan {
 }
 
 export interface EvaluationOptions {
-  candidateRead?: { candidates: Candidate[] | null; live?: 'verified' | 'stale' };
+  candidateRead?: {
+    candidates: Candidate[] | null;
+    live?: 'verified' | 'stale';
+    eventAdmissions?: ReadonlyMap<string, AdmissionPreread> | undefined;
+  };
   /** Filled with what the door read, for the outcome's `code`. */
   seen?: SeenRead;
   prepareReads?: (found: Found) => Promise<EvaluationReadPlan | undefined>;

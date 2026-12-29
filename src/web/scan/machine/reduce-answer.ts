@@ -1,11 +1,12 @@
 /** Answers, failures, late answers and unsure expiry (AC 3.4). */
 import { CODE128_SINGLE_READ } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
-import { bundleCmd, wantsPeek } from './bundle-peek.ts';
+import { bundleCmd, leadOf, wantsPeek } from './bundle-peek.ts';
 import type { PinNote } from './fail.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
+import { reviewTagCheck } from './party-input.ts';
 import { announcementFor } from './present.ts';
 import { begin, doorDraft } from './reduce-read.ts';
 import type { Cmd, Draft, FailCode, ScanEvent, ScanOutcome, Unsure } from './types.ts';
@@ -35,7 +36,16 @@ function enterMember(s: MachineState, ev: Answer, env: Env): Out {
     ...raised.patch,
     loop: {
       s: 'member',
-      input: l.input,
+      ...(ev.outcome.partyReady ? { partyReady: true as const } : {}),
+      ...(ev.outcome.kind === 'heads_up' &&
+      (ev.outcome.tag?.assurance === 'basic' || ev.outcome.tag?.assurance === 'secure')
+        ? { partyTagCheck: ev.outcome.tag.assurance }
+        : {}),
+      // A party is pinned by its approval. Its review needs the original tap.
+      input:
+        l.input.tag && ev.outcome.tag && !ev.outcome.partyReady
+          ? { ...l.input, passId: card.passId }
+          : l.input,
       card,
       since: now,
       band: null,
@@ -51,16 +61,6 @@ function enterMember(s: MachineState, ev: Answer, env: Env): Out {
   if (s.pipe || !l.next) return out(opened, cmds);
   const next = begin(opened, l.next, env);
   return out(next.state, [...cmds, ...next.cmds]);
-}
-
-/**
- * Check in more answers as the first pass it made. The card should still be about the person scanned:
- * their display and card come from the verdict the group was started from, the newest scan.
- */
-function leadOf(s: MachineState, o: ScanOutcome): ScanOutcome {
-  const lead = s.recent[0]?.outcome;
-  if (!o.group || !lead?.bundle || !lead.display) return o;
-  return { ...o, display: lead.display, template: lead.template ?? o.template, card: lead.card };
 }
 
 const withoutApproval = ({ approval: _pin, ...draft }: Draft): Draft => draft;
@@ -88,7 +88,8 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
   const dropped = s.unsure.some((u) => u.key === ev.key);
   const base = dropped ? without(s, ev.key) : s;
   const drop: Cmd[] = dropped ? [{ c: 'unsure.drop', key: ev.key }] : [];
-  if (ev.outcome.kind === 'ready' && l.s === 'checking') {
+  const tagCheck = !sent && !ev.replay && reviewTagCheck(s, ev.outcome);
+  if ((ev.outcome.kind === 'ready' && l.s === 'checking') || tagCheck) {
     const m = enterMember(base, ev, env);
     return out(m.state, [...drop, ...m.cmds]);
   }
@@ -192,7 +193,7 @@ export function fail(s: MachineState, ev: Fail, env: Env): Out {
   let state = s;
   const cmds: Cmd[] = [];
   if (ev.error === 'network' || ev.error === 'timeout') {
-    if (act && s.offline.mode !== 'stop' && l.input.code !== undefined) {
+    if (!ev.privateVisit && act && s.offline.mode !== 'stop' && l.input.code !== undefined) {
       // The request may have reached the server: the queued read keeps its key, so it replays, not repeats.
       return out(s, [{ c: 'offline.decide', key: l.key, input: l.input }]);
     }

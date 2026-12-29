@@ -37,7 +37,7 @@ export interface Deadline {
  * All pending deadlines. A `reader` deadline only changes what the view derives, so it is listed only
  * while it is still ahead; every other kind stays listed until its handler has run.
  */
-export function deadlines(s: MachineState, now: number): Deadline[] {
+export function deadlines(s: MachineState, now: number, privateReview = false): Deadline[] {
   const out: Deadline[] = [];
   const l = s.loop;
   const cardAt = s.cardAt ?? 0;
@@ -91,6 +91,7 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
       break;
     case 'checking':
     case 'applying':
+      if (privateReview) break;
       if (!l.slow) out.push({ kind: 'slow', at: l.since + SCAN_TIMING.SPINNER_DELAY });
       out.push({ kind: 'timeout', at: l.since + SCAN_TIMING.LOOKUP_TIMEOUT });
       break;
@@ -100,7 +101,7 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
       if (l.next && !s.pipe) out.push({ kind: 'open', at: l.openFrom });
       break;
     case 'member':
-      if (!l.picker && !s.prefs.holdResults)
+      if (!privateReview && !l.picker && !s.prefs.holdResults)
         out.push({ kind: 'clear', at: s.lastActivity + SCAN_TIMING.CARD_IDLE_CLEAR });
       break;
     default:
@@ -109,7 +110,7 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
   return out;
 }
 
-export function nextDeadline(s: MachineState, now: number): number | null {
-  const all = deadlines(s, now);
+export function nextDeadline(s: MachineState, now: number, privateReview = false): number | null {
+  const all = deadlines(s, now, privateReview);
   return all.length === 0 ? null : Math.min(...all.map((d) => d.at));
 }

@@ -17,6 +17,7 @@ import {
 } from '../../../ui/index.ts';
 import { passKeys, usePassActions, usePassHolder } from '../api.ts';
 import { ChangeHolderDialog } from './change-holder-dialog.tsx';
+import { ProfileAttachment } from './profile-attachment.tsx';
 import { ResetPersonalization } from './reset-personalization.tsx';
 
 /** One card: the holder's state and who it is, with Change. Clear lives in the header's More. */
@@ -145,6 +146,7 @@ export function HolderTab({ pass, readOnly }: { pass: PassDetailDto; readOnly: b
             </ListRows>
           </div>
         ) : null}
+        {!readOnly && holder.isSuccess && !pending ? <ProfileAttachment pass={pass} /> : null}
       </CardBody>
       {readOnly ? null : (
         <ChangeHolderDialog key={opened} pass={pass} open={changing} onOpenChange={setChanging} />

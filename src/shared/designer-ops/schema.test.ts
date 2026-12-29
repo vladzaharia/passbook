@@ -57,6 +57,7 @@ const EXAMPLES: Record<Op['op'], Op> = {
     },
   },
   'scan-lookup': { op: 'scan-lookup', input: 'tier' },
+  'profile-checks': { op: 'profile-checks', checks: [] },
   'scan-rolling': { op: 'scan-rolling', interval: 300 },
   'live-code': { op: 'live-code', anchor: 'top-left' },
   list: { op: 'list', key: 'locations', items: [{ latitude: 1, longitude: 2 }] },
@@ -155,7 +156,7 @@ describe('designer ops schemas', () => {
 
   it('keeps the full schema stable (hash only; the model sees AssistantOpSchema)', () => {
     const json = JSON.stringify(z.toJSONSchema(OpSchema));
-    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('4e0a5c99c5a6db5a');
+    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('edd79b91ef46620f');
   });
 
   it('stays pure: no web imports, DOM or window', () => {

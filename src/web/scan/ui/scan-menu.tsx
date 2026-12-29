@@ -85,6 +85,7 @@ export interface ScanMenuProps {
   /** Manager PIN or admin principal: opens the admin scanning pages. */
   onManage?: () => void;
   onAddScanner?: () => void;
+  onShared?: (() => void) | undefined;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
   /** Accepted passes: absent where the sheet is hidden. */
@@ -120,6 +121,12 @@ export function ScanMenu(p: ScanMenuProps) {
             <Wallet aria-hidden />
             Accepted passes
             <ChevronRight aria-hidden className="ms-auto" />
+          </DropdownMenuItem>
+        ) : null}
+        {p.onShared ? (
+          <DropdownMenuItem onSelect={p.onShared}>
+            <Nfc aria-hidden />
+            Shared TrueTag
           </DropdownMenuItem>
         ) : null}
         {p.tags ? (

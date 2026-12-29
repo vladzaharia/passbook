@@ -11,6 +11,7 @@ import { hoursBody, hoursProblem, weekOf } from './session-hours.ts';
 
 export type SessionDraft = ScannerDraft & {
   timeZone: string;
+  profileHistoryZoneId?: string;
   /** Desk may approve from the session, not only at the door. */
   remoteApprovals: boolean;
   /** What the door does with no connection (O8). */
@@ -45,6 +46,7 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
   return {
     ...emptySessionDraft(),
     name: s.name,
+    profileHistoryZoneId: s.settings.profileHistoryZoneId,
     timeZone: s.timeZone,
     orgId: s.orgId,
     remoteApprovals: s.remoteApprovals,
@@ -56,6 +58,7 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
     reader: s.settings.reader,
     lookup: s.settings.lookup,
     identify: s.settings.identify ?? 'off',
+    tags: s.settings.tags,
     staffSignIn: s.settings.staffSignIn,
     roleWithoutSignIn: s.settings.roleWithoutSignIn,
     letInAgain: s.settings.letInAgain,
@@ -81,6 +84,7 @@ export const sessionBody = (d: SessionDraft) => ({
     d.accepts === 'all' ? null : admitsWire({ templateIds: d.templateIds, eventIds: d.eventIds }),
   settings: {
     ...settingsOf(d),
+    profileHistoryZoneId: d.profileHistoryZoneId || undefined,
     whenOffline: d.whenOffline,
     offline: d.whenOffline === 'list',
     ...(d.customer === undefined ? {} : { customer: cleanCustomer(d.customer) }),

@@ -32,6 +32,16 @@ describe('input bus', () => {
     });
   });
 
+  it('drops document bytes before dedupe or queue dispatch', () => {
+    const { bus, events } = make();
+    for (const code of ['@\n\x1e\rANSI 636054110102DL0041PRIVATE', '@ANSI 6360541101PRIVATE']) {
+      const input = bus.emit({ method: 'camera', code, format: 'pdf417' });
+      expect(input).toMatchObject({ sig: 'document', local: 'not_found' });
+      expect(input.code).toBeUndefined();
+    }
+    expect(JSON.stringify(events)).not.toContain('PRIVATE');
+  });
+
   it('marks our /p/ link as a local refusal and still dispatches it (so it looks like any refusal)', () => {
     const { bus, events } = make();
     bus.emit({ method: 'camera', code: 'https://passbook.mobile/p/abc', format: 'qr' });

@@ -40,22 +40,24 @@
 }
 /* The pill is out: it takes the room, and the other controls step aside. The toggle stays. */
 .scan-cm-group[data-expanded="true"] {
+  flex: 1 0 min(100%, 264px);
+}
+.scan-bar-end:has(.scan-cm-group[data-expanded="true"]) {
   flex: 1;
 }
-.scan-input-bar:has(.scan-cm-group[data-expanded="true"])
-  > :not(.scan-cm-group, .scan-mode-toggle) {
+.scan-input-bar:has(.scan-cm-group[data-expanded="true"]) > :not(.scan-bar-end) {
   display: none;
 }
 .scan-cm-pill {
   display: none;
   flex: 1;
   align-items: center;
-  height: 40px;
+  height: 48px;
   min-width: 0;
   box-sizing: border-box;
   padding: 0 16px;
   border: 1.5px solid var(--sd-line);
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--scan-glass-solid);
   color: var(--sd-strong);
   font: 600 15px / 20px var(--pk-font-sans);
@@ -95,17 +97,6 @@
     opacity: 0;
   }
 }
-@media (max-width: 420px) {
-  /* A short bar gives the reader chip up its icon first: the status dot stays. */
-  .scan-input-bar:has(.scan-cm) .scan-bar-reader > svg {
-    display: none;
-  }
-  .scan-input-bar:has(.scan-cm) .scan-bar-reader {
-    padding-inline: 12px;
-    min-width: 32px;
-  }
-}
-
 /* Wide: the result pane is full height on the right; the bar stops at it so its controls stay reachable. */
 .scan-shell[data-wide]:has(> .scan-card-layer[data-mode="result"]) > .scan-input-bar {
   inset-inline-end: var(--pane-w);

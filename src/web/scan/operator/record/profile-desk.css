@@ -1,0 +1,16 @@
+.profile-desk {
+  display: grid;
+  gap: 0.75rem;
+  padding: 16px 20px;
+  border-top: 1px solid var(--op-line);
+}
+.profile-desk-code {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.profile-desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

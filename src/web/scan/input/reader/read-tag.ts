@@ -5,6 +5,7 @@ import {
 } from '../../../../shared/contracts/nfc-tag-read.ts';
 import { atrInfo, CARD_NAME, CLASSIC_NAMES } from './atr.ts';
 import { type CardSession, ok, send, toHex } from './card-link.ts';
+import { type CaptureOptions, failedCapture } from './read-e105.ts';
 import { readType2 } from './read-type2.ts';
 import { readType4 } from './read-type4.ts';
 import { ReaderError } from './reader-error.ts';
@@ -21,7 +22,7 @@ import { ReaderError } from './reader-error.ts';
  * An ISO 15693 card needs the reader's `uidOrder`; a random ID (ISO 14443-3A starting `08`, any Type B PUPI)
  * is left off and flagged `uidRandom`, and a card with a random ID and no NDEF throws `CARD_NO_STABLE_ID`.
  */
-export async function readTag(card: CardSession): Promise<TagRead> {
+export async function readTag(card: CardSession, capture: CaptureOptions = {}): Promise<TagRead> {
   try {
     const { tech, cardName } = atrInfo(card.atr);
     const idReply = await send(card, 'FFCA000000');
@@ -39,9 +40,11 @@ export async function readTag(card: CardSession): Promise<TagRead> {
     else tag.uid = stableUid(card, id, tech);
     let lost = false;
     try {
-      await readFacts(card, tag, cardName);
+      await readFacts(card, tag, cardName, capture);
     } catch (e) {
       if (!(e instanceof ReaderError) || e.code !== 'CARD_LOST') throw e;
+      if (capture.e105 && tag.type === 'type4') failedCapture(tag, 'e105');
+      if (capture.type2 && tag.type === 'type2') failedCapture(tag, 'type2');
       lost = true;
       tag.incomplete = true;
     }
@@ -67,10 +70,17 @@ async function readFacts(
   card: CardSession,
   tag: TagRead,
   cardName: number | undefined,
+  capture: CaptureOptions,
 ): Promise<void> {
+  if (
+    capture.e105 &&
+    (tag.tech !== 'isodep' || tag.uid?.toUpperCase() !== capture.e105.uid.toUpperCase())
+  ) {
+    return failedCapture(tag, 'e105', 'unsupported');
+  }
   if (tag.tech === 'isodep') {
     tag.type = 'type4';
-    await readType4(card, tag);
+    await readType4(card, tag, capture.e105);
   } else if (tag.tech === 'v') tag.type = 'type5';
   else if (tag.tech === 'f') tag.type = 'type3';
   else if (tag.tech === 'a') {
@@ -78,7 +88,7 @@ async function readFacts(
     if (classic) Object.assign(tag, { type: 'classic', chip: classic });
     else if (cardName === CARD_NAME.ultralight || cardName === CARD_NAME.ultralightC) {
       tag.type = 'type2';
-      await readType2(card, cardName, tag);
+      await readType2(card, cardName, tag, capture.type2);
     }
   }
 }

@@ -6,12 +6,13 @@ import { effectiveReleaseIdSql } from '../../src/worker/modules/templates/repo-r
 import { revealToken } from '../../src/worker/platform/capability-token.ts';
 import { dataFingerprint, type Legacy, MOVED_AWAY_PASS, OWNER, SHAPES } from './legacy-seed.ts';
 import { runBootstrap } from './run-bootstrap.ts';
-import { type Cutover, effective, NOW, runCutover, TABLES } from './setup.ts';
+import { beforeCutover, type Cutover, effective, NOW, TABLES } from './setup.ts';
 
+const cutover = beforeCutover(30);
 let c: Cutover;
 let legacy: Legacy;
-beforeAll(async () => {
-  c = await runCutover(30);
+beforeAll(() => {
+  c = cutover();
   legacy = c.legacy;
 });
 

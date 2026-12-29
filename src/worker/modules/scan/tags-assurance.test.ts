@@ -165,6 +165,11 @@ describe('evaluateObserved', () => {
     const tag = {
       tagId: 't',
       bindingId: 'b',
+      ownerGeneration: pass.ownerGeneration,
+      tagRef: 'a'.repeat(64),
+      selectionRevision: null,
+      system: 'uid' as const,
+      expiresAt: null,
       scope: 'pass' as const,
       userId: null,
       passId: pass.id,

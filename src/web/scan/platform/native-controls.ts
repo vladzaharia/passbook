@@ -12,6 +12,7 @@ export function nativeControls(
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>,
 ) {
   return {
+    sharedCapture: native()?.shared,
     readNfc() {
       native()?.readNfc();
     },

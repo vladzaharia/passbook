@@ -98,7 +98,7 @@ export function setter(s: MachineState, ev: ScanEvent, env: Env): Out | null {
     case 'prefs':
       return out({ ...s, prefs: { ...s.prefs, ...ev.prefs } });
     case 'counts':
-      return out({ ...s, counts: ev.counts });
+      return out({ ...s, counts: ev.counts.asOf >= (s.counts?.asOf ?? 0) ? ev.counts : s.counts });
     case 'reader':
       return out({ ...s, reader: { ...s.reader, ...ev.reader } });
     default:

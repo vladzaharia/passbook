@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { PracticeKitSchema } from '../../../shared/contracts/scan-practice-kit.ts';
 import { PERSONA_IDS, type PersonaId } from '../../../shared/staff-training/personas.ts';
+import { ScanApiError } from '../api/errors.ts';
 import type { PracticeApi } from '../practice/api.ts';
 import { logPracticeCode } from '../practice/log.ts';
 import type { PracticeKit } from './kit.ts';
@@ -37,7 +38,17 @@ export function useKit(
     calls
       .syncKit()
       .then((res) => live && setKit(kitOf(res, staffId)))
-      .catch(() => logPracticeCode('scan.practice_kit_failed'));
+      .catch((error: unknown) => {
+        // A Test session can run without a training kit.
+        if (
+          error instanceof ScanApiError &&
+          error.status === 404 &&
+          error.code === 'PRACTICE_KIT_NOT_FOUND'
+        ) {
+          return;
+        }
+        logPracticeCode('scan.practice_kit_failed');
+      });
     return () => {
       live = false;
     };

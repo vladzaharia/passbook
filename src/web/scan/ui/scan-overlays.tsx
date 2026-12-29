@@ -134,6 +134,7 @@ export function ScanOverlays({
               queue: state.queue,
               onSync: runtime.syncNow,
               rows: runtime.queueRows,
+              units: runtime.units?.(),
             }}
             onClose={() => showPanel(null)}
             onEnd={() => location.reload()}

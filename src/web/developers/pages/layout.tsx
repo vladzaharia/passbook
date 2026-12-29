@@ -62,8 +62,7 @@ export function TopBar({
         />
       }
       brand={
-        // The box decides compact by its own width (wordmark.css); a fixed 12.5rem once the nav sits beside it.
-        <div className="wl-lk-box min-w-0 flex-1 min-[1180px]:w-[12.5rem] min-[1180px]:flex-none">
+        <div className="wl-lk-box min-w-0 flex-1 dev-brand">
           <Wordmark to={PATHS.home} reload hello={false} surface={surface} />
         </div>
       }

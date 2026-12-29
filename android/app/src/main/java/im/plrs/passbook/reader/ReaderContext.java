@@ -39,6 +39,8 @@ final class ReaderContext implements BridgeEmitter {
     final Ui ui;
     ReaderConfig config;
     boolean foreground;
+    /** A managed encounter keeps ordinary readers quiet through physical removal. */
+    BooleanSupplier sharedCapture = () -> false;
     boolean configuring;
     /** Where events go: the current WebSurface in the app, a capture in tests. */
     BridgeEmitter out = NONE;
@@ -98,7 +100,13 @@ final class ReaderContext implements BridgeEmitter {
         webHooks.pageStarted = page;
     }
 
-    @Override public boolean send(JSONObject message) { return out.send(message); }
+    @Override public boolean send(JSONObject message) {
+        if (sharedCapture.getAsBoolean() && switch (message.optString("event")) {
+            case "scan", "tagSession", "apdu", "readerCard", "readerApdu", "tagCommand" -> true;
+            default -> false;
+        }) return false;
+        return out.send(message);
+    }
     @Override public int version() { return out.version(); }
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }

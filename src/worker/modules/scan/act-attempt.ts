@@ -13,7 +13,6 @@ import {
   commitsExit,
   invalid,
   type Override,
-  pickFor,
   StaleScanAuthority,
 } from './act-override.ts';
 import { planActionReads } from './act-read-plan.ts';
@@ -27,12 +26,12 @@ import type { ScanActor } from './guard.ts';
 import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import { knownPhotoUrl, type PreparedPhotoGrant } from './member-photo.ts';
 import { unknownOutcome } from './outcome.ts';
+import { defaultAction, pickFor } from './pick-action.ts';
 import { invalidAttemptAuthority } from './repo-act-attempt-authority.ts';
 import { scanTemplateSnapshotPredicate } from './repo-live-template-snapshot.ts';
 import type { Candidate } from './repo-lookup.ts';
 import type { Found, Stop } from './resolve.ts';
 import { evaluate } from './resolve-evaluate.ts';
-import { defaultAction } from './resolve-outcome.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import type { PinStaffSnapshot } from './staff-pin.ts';
 
@@ -93,7 +92,8 @@ export async function attempt(
     {
       window: !!capturedOverride && !!WINDOW_REASONS[capturedOverride.reason],
       access: capturedOverride?.reason,
-      confirmed: req.confirmed === true,
+      confirmed: req.confirmed === true && !req.partyApproval,
+      tagConfirmed: req.confirmed === true && !!req.partyApproval,
       approved: !!req.approval || !!req.approveAs,
       direction: req.direction,
       override: !!req.overrideOf,
@@ -185,15 +185,13 @@ export async function attempt(
       ? (preparedPassFence ?? (await stoppedPassFence(ctx, evaluated, pass)))
       : null;
     if (pass && !passFence) throw raced();
-    const named = evaluated.found?.scan.actions.find((a) => a.id === req.actionId);
     const picked = evaluated.found ? pickFor(actor, evaluated.found, req) : null;
     const action =
-      named ??
-      (picked && picked !== 'choose'
+      picked && picked !== 'choose'
         ? picked
-        : evaluated.found
+        : evaluated.found && !req.partyApproval
           ? defaultAction(actor, evaluated.found.scan)
-          : null);
+          : null;
     return {
       outcome: await finishStop(
         {

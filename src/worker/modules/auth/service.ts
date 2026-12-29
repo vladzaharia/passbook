@@ -307,4 +307,5 @@ export const saveOidcFlow = (ctx: ServiceContext, flow: NewOidcFlow) =>
 export const takeOidcFlow = (ctx: ServiceContext, stateHash: string, bindingHash: string) =>
   flows.consumeFlow(ctx.env.DB, stateHash, bindingHash, ctx.clock.now());
 
-export const findUser = (ctx: ServiceContext, userId: string) => repo.getUser(ctx.env.DB, userId);
+export const findUser = (ctx: ServiceContext, userId: string) =>
+  repo.getSessionUser(ctx.env.DB, userId);

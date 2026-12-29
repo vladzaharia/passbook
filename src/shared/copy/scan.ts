@@ -1,29 +1,17 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
-import { QUAD_COPY } from './quad.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
 import { SCAN_IDENTIFY_COPY } from './scan-identify.ts';
+import { LOCAL_REASON_COPY } from './scan-local.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
 export { scanLine } from './scan-line.ts';
 /** Reasons that only the client makes: they never reach the wire. */
-export type ClientScanReason =
-  | 'network'
-  | 'timeout'
-  | 'unconfirmed'
-  | 'still_unconfirmed'
-  | 'server'
-  | 'rate_limited'
-  | 'forbidden'
-  | 'saved_offline'
-  | 'offline_decide'
-  | 'quad_listed'
-  | 'not_listed'
-  | 'add_link';
+export type ClientScanReason = keyof typeof LOCAL_REASON_COPY;
 
 export interface ScanLine {
   headline: string;
@@ -94,21 +82,7 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   still_inside: { headline: 'Already in', sub: 'Since {time} · {scanner}. Check ID.' },
   not_inside: { headline: 'Not tapped in', sub: 'No entry recorded. Tap them in first.' },
   choose: { headline: 'Choose an action', sub: 'Pick what to do with this pass.' },
-  network: { headline: 'Offline', sub: 'Not checked. Hold them and scan again.' },
-  timeout: { headline: 'No answer', sub: 'Not checked. Hold them and scan again.' },
-  unconfirmed: { headline: 'Not confirmed', sub: "Checking again when you're back online." },
-  still_unconfirmed: { headline: 'Still not confirmed', sub: 'Check Recent before trying again.' },
-  server: { headline: 'Something went wrong', sub: 'Scan again.' },
-  rate_limited: { headline: 'Too many scans', sub: 'Try again in {seconds} s.' },
-  forbidden: { headline: 'Not allowed', sub: "This device can't do that. Ask a manager." },
-  saved_offline: { headline: '{action}', sub: 'Saved offline' },
-  offline_decide: {
-    headline: 'Offline',
-    sub: 'Check it by eye. Tap {action} to save it for later.',
-  },
-  quad_listed: QUAD_COPY.offlineListed,
-  not_listed: { headline: 'Not found', sub: 'Not on the offline list from {time}.' },
-  add_link: { headline: 'Add-to-Wallet link', sub: 'Ask them to open the pass in Wallet.' },
+  ...LOCAL_REASON_COPY,
 };
 
 /** The display's system captions (DM 3.5). */

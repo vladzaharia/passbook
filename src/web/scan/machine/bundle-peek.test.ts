@@ -51,6 +51,16 @@ describe('asking which bundle stands behind a check-in', () => {
     expect(r.state.recent[0]?.outcome.bundle).toEqual(bundle);
   });
 
+  it('keeps the optional receipt on the live visit when a bundle arrives', () => {
+    const receipt = { receiptOffer: true as const, receiptLocator: '7'.repeat(32) };
+    const v = okVerdict({ inBundle: true, ...receipt });
+    const scanId = v.state.recent[0]?.scanId as string;
+    const r = step(v.state, { type: 'bundle', scanId, bundle }, at(300));
+    expect(r.state.loop).toMatchObject({ s: 'verdict', outcome: { bundle, ...receipt } });
+    expect(r.state.recent[0]?.outcome).not.toHaveProperty('receiptOffer');
+    expect(r.state.recent[0]?.outcome).not.toHaveProperty('receiptLocator');
+  });
+
   it('ignores a bundle for a verdict that is no longer on screen', () => {
     const v = okVerdict();
     const r = step(v.state, { type: 'bundle', scanId: 'someone-else', bundle }, at(300));

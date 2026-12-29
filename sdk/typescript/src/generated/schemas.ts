@@ -5965,6 +5965,8 @@ export type NfcTagJobsCancelResponse = {
   keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
+  compact?: true;
+  recordId?: string;
   targetCount: number;
   doneCount: number;
   hints?: Array<string>;
@@ -5995,6 +5997,7 @@ export type NfcTagJobsCreateParams = {
   tagId?: string;
   keysetId?: string;
   lock?: "none" | "password" | "permanent";
+  compact?: true;
 };
 
 export type NfcTagJobsCreateResponse = {
@@ -6010,6 +6013,8 @@ export type NfcTagJobsCreateResponse = {
   keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
+  compact?: true;
+  recordId?: string;
   targetCount: number;
   doneCount: number;
   hints?: Array<string>;
@@ -6044,6 +6049,8 @@ export type NfcTagJobsRetrieveResponse = {
   keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
+  compact?: true;
+  recordId?: string;
   targetCount: number;
   doneCount: number;
   hints?: Array<string>;
@@ -6078,6 +6085,8 @@ export type NfcTagJobsTakeOverResponse = {
   keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
+  compact?: true;
+  recordId?: string;
   targetCount: number;
   doneCount: number;
   hints?: Array<string>;
@@ -6138,7 +6147,14 @@ export type NfcTagProgramsCompleteParams = {
       value: string;
     };
     incomplete?: boolean;
-    record?: string;
+    record?: {
+      state: "present";
+      location: "type2" | "e105";
+      bytes: string;
+    } | {
+      state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+      location: "type2" | "e105";
+    };
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   prove?: Array<string>;
@@ -6862,6 +6878,7 @@ export type NfcTagsRetrieveResponse = {
     creatorId?: string;
     at: number;
   } | null;
+  canRegisterStock?: boolean;
 };
 
 export type NfcTagsUpdateParams = {
@@ -18965,6 +18982,12 @@ export type ScanBatchResult = {
     outcome: ScanOutcome;
     conflict?: boolean;
     unreadable?: boolean;
+    tag?: {
+      disposition: "verified" | "rejected" | "gap" | "disputed";
+      decidedLevel: "basic";
+      sunCheck: "missing" | "bad" | null;
+      sequence: number | null;
+    };
   }>;
 };
 
@@ -19399,6 +19422,9 @@ export type ScanEvent = {
   timeZone: string;
   capacity: number | null;
   reentry: boolean;
+  unitAdmission?: {
+    arrivals: number;
+  };
   hardLimit?: boolean;
   note: string | null;
   acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
@@ -19428,6 +19454,9 @@ export type ScanEventsCreateParams = {
   hardLimit?: boolean;
   note?: string | null;
   acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
+  unitAdmission?: {
+    arrivals: number;
+  };
 };
 
 export type ScanEventsListInsideResponse = {
@@ -19649,6 +19678,10 @@ export type ScanLookupRow = {
 };
 
 export type ScanOutcome = {
+  receiptOffer?: true;
+  receiptLocator?: string;
+  optionalView?: true;
+  partyReady?: true;
   checkIn?: {
     mode: "single" | "daily" | "unlimited" | "in_out";
     direction: "in" | "out";
@@ -19791,6 +19824,11 @@ export type ScanOutcome = {
     }>;
     autoPickAt: number;
   } | null;
+  tickets?: Array<{
+    seat: string;
+    actionId: string;
+    ticketProof: string;
+  }>;
   occupancy?: {
     place: {
       kind: "zone" | "event";
@@ -20047,7 +20085,7 @@ export type ScanRoster = {
   keys?: Array<{
     kid: number;
     use: "sign" | "seal";
-    alg: number;
+    alg: 1;
     x: string;
   }>;
   subjects?: Array<{
@@ -20060,9 +20098,155 @@ export type ScanRoster = {
     }>;
   }>;
   subjectsEnded?: Array<string>;
+  credentialDownload?: {
+    anchor: {
+      trust: {
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        keys: Array<{
+          purpose: "record" | "catalog" | "snapshot";
+          kid: number;
+          publicKey: string;
+          validFrom: number;
+          validUntil: number;
+          retireAfter: number;
+        }>;
+      };
+      signingKey: {
+        kid: number;
+        use: "sign";
+        alg: 1;
+        x: string;
+      };
+    };
+    roster: {
+      manifest: {
+        version: 1;
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        purpose: "admission";
+        standalone?: true;
+        standalonePermit?: string;
+        standaloneDay?: string;
+        scannerId: string;
+        generation: number;
+        scopeKey: string;
+        resources: Array<string>;
+        policyDigest: string;
+        issuedAt: number;
+        expiresAt: number;
+        seal: {
+          kid: number;
+          use: "seal";
+          alg: 1;
+          x: string;
+        };
+        signer: number;
+        pageDigests: Array<string>;
+        count: number;
+      };
+      signature: string;
+      snapshot: {
+        scope: {
+          orgId: string;
+          mode: "test";
+          audience: string;
+          profile: "basic" | "sun";
+          epoch: number;
+        };
+        issuedAt: number;
+        expiresAt: number;
+        trustDigest: string;
+        dictionaryDigest: string;
+        subjectsDigest: string;
+        denialWatermark: number;
+        denials: Array<{
+          ordinal: number;
+          subjectDigest: string;
+          effectiveAt: number;
+        }>;
+        keys: Array<{
+          purpose: "record" | "catalog" | "snapshot";
+          kid: number;
+          publicKey: string;
+          validFrom: number;
+          validUntil: number;
+          retireAfter: number;
+        }>;
+        catalogs: Array<{
+          catalog: {
+            scope: {
+              orgId: string;
+              mode: "test";
+              audience: string;
+              profile: "basic" | "sun";
+              epoch: number;
+            };
+            version: number;
+            validFrom: number;
+            validUntil: number;
+            products: Array<{
+              product: number;
+              resource: string;
+              purpose: "admission" | "eligibility";
+              action: string;
+              rosterRequired: boolean;
+              exposureCap?: number;
+              risk: "repeatable" | "staffed";
+              minimumProof: "record" | "record-and-sun";
+              validFrom: number;
+              validUntil: number;
+            }>;
+          };
+          kid: number;
+          signature: string;
+        }>;
+        kid: number;
+        signature: string;
+      };
+      pages: Array<{
+        index: number;
+        subjects: Array<{
+          k: string;
+          r: string;
+          until: number;
+          p: Array<{
+            h: string;
+            t: number;
+          }>;
+          generation: number;
+          permit: string;
+        }>;
+      }>;
+    };
+  };
 };
 
 export type ScanSession = {
+  unitAuthority?: {
+    orgId: string;
+    mode: "test";
+    scopeId: string;
+    scannerId: string;
+    sessionId: string;
+    staffId: string;
+    staffGeneration: number;
+    scannerGeneration: number;
+    configGeneration: number;
+    sessionGeneration: number;
+    eventGeneration: number;
+    issuerKey: string;
+  };
   workspace?: ScanWorkspace;
   offlineSeal?: {
     kid: string;
@@ -20105,6 +20289,7 @@ export type ScanSession = {
     closesAt: number;
     timeZone: string;
     reentry: boolean;
+    unitAdmission?: boolean;
     note: string | null;
   } | null;
   templates: Array<{
@@ -20407,6 +20592,7 @@ export type ScanSetupAnswer = {
         showReady?: boolean;
         showDraft?: boolean;
       };
+      profileHistoryZoneId?: string;
     };
     devices: Array<{
       ref: string;
@@ -21479,7 +21665,113 @@ export type ScanTemplateRef = {
 } | null;
 
 export type ScanWorkspace = {
-  session: ScanningSession;
+  session: {
+    id: string;
+    orgId: string;
+    orgName: string;
+    mode: "live" | "test";
+    name: string;
+    status: "active" | "paused" | "ended";
+    accepts: {
+      templateIds: Array<string>;
+      eventIds: Array<string>;
+    } | {
+      eventId: string;
+    } | {
+      templateIds: Array<string>;
+    } | null;
+    settings: {
+      checkIn?: {
+        mode?: "single" | "daily" | "unlimited" | "in_out";
+        eventId?: string | null;
+        validFrom?: number | null;
+        validUntil?: number | null;
+        durationMinutes?: number | null;
+        durationFrom?: "first_scan" | "issued";
+        days?: number | null;
+        acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print">;
+      };
+      direction?: "in" | "out" | "both";
+      showPhoto?: boolean;
+      acceptAllTemplates?: boolean;
+      flow: "auto" | "choose";
+      defaultActionId: string | null;
+      roleWithoutSignIn: "door" | "desk";
+      staffSignIn: boolean;
+      letInAgain: "anyone" | "manager" | "never";
+      reader: "none" | "barcode" | "nfc";
+      lookup: boolean;
+      offline: boolean;
+      whenOffline?: "stop" | "decide" | "list";
+      dailyAmount: number | null;
+      hardLimit?: boolean;
+      approvals?: "managers" | "desk";
+      tags?: {
+        assign?: "desk" | "manager" | "never";
+        assignAll?: "desk" | "manager" | "never";
+        types?: Array<string | "standard">;
+        confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      };
+      appearance?: "system" | "light" | "dark";
+      monitorAudience?: "public" | "staff";
+      sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
+      display?: Record<string, unknown>;
+      customer?: {
+        welcome?: string;
+        refusedLine?: string;
+        verdict?: {
+          words?: {
+            in?: string;
+            out?: string;
+            value?: string;
+            hold?: string;
+            desk?: string;
+          };
+        };
+        greet?: boolean;
+        showReady?: boolean;
+        showDraft?: boolean;
+      };
+    };
+    zoneIds?: Array<string>;
+    timeZone: string;
+    hours?: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    hoursInvalid?: true;
+    hold?: {
+      state: "open" | "closed";
+      until: number;
+      source?: "console" | "door";
+    } | null;
+    window?: {
+      open: boolean;
+      by: "always" | "hours" | "hold";
+      opensAt: number | null;
+      closesAt: number | null;
+    };
+    remoteApprovals: boolean;
+    requirePractice: "off" | "offer" | "required";
+    createdAt: number;
+    updatedAt: number;
+    deviceCount: number;
+    onlineCount: number;
+    today: number;
+    archivedAt?: number | null;
+    lastActivityAt?: number;
+  };
   device: {
     id: string;
     sessionId: string;
@@ -22623,6 +22915,7 @@ export type ScanningSession = {
       showReady?: boolean;
       showDraft?: boolean;
     };
+    profileHistoryZoneId?: string;
   };
   zoneIds?: Array<string>;
   timeZone: string;
@@ -22731,6 +23024,7 @@ export type ScanningSessionDetail = {
       showReady?: boolean;
       showDraft?: boolean;
     };
+    profileHistoryZoneId?: string;
   };
   zoneIds?: Array<string>;
   timeZone: string;
@@ -22872,6 +23166,7 @@ export type ScanningSessionsCreateParams = {
       showReady?: boolean;
       showDraft?: boolean;
     };
+    profileHistoryZoneId?: string;
   };
   zoneIds?: Array<string>;
   hours?: {
@@ -24306,6 +24601,8 @@ export type ScanningSessionsScreenPreviewResponse = {
 } | {
   kind: "kiosk";
   view: {
+    receiptOffer?: true;
+    receiptLocator?: string;
     screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "staff_approve" | "locked" | "paused" | "closed";
     greet?: string;
     hostName?: string;
@@ -24555,6 +24852,7 @@ export type ScanningSessionsSetupParams = {
         showReady?: boolean;
         showDraft?: boolean;
       };
+      profileHistoryZoneId?: string;
     };
   }>;
 };
@@ -24646,6 +24944,7 @@ export type ScanningSessionsUpdateParams = {
       showReady?: boolean;
       showDraft?: boolean;
     };
+    profileHistoryZoneId?: string | null;
   };
   zoneIds?: Array<string>;
   hours?: {
@@ -26205,11 +26504,19 @@ export type TerminalActParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    ticketProof?: string;
     chooseOf?: string;
     choice?: number;
   };
@@ -26222,6 +26529,7 @@ export type TerminalActParams = {
     templateIds?: Array<string>;
     timeZone: string;
   };
+  continuation?: string;
   actionId: string | "auto";
   amount?: number;
   value?: unknown;
@@ -26269,11 +26577,19 @@ export type TerminalIdentifyParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    ticketProof?: string;
     chooseOf?: string;
     choice?: number;
   };
@@ -26502,11 +26818,19 @@ export type TerminalResolveParams = {
         value: string;
       };
       incomplete?: boolean;
-      record?: string;
+      record?: {
+        state: "present";
+        location: "type2" | "e105";
+        bytes: string;
+      } | {
+        state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+        location: "type2" | "e105";
+      };
       source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
+    ticketProof?: string;
     chooseOf?: string;
     choice?: number;
   };
@@ -26559,7 +26883,14 @@ export type TerminalSignOutEverywhereParams = {
       value: string;
     };
     incomplete?: boolean;
-    record?: string;
+    record?: {
+      state: "present";
+      location: "type2" | "e105";
+      bytes: string;
+    } | {
+      state: "absent" | "unsupported" | "truncated" | "malformed" | "duplicate";
+      location: "type2" | "e105";
+    };
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";

@@ -221,6 +221,7 @@ async function evaluateObserved(
           found,
           waive.override ? 'in' : configured ? waive.direction : 'in',
           extraReads,
+          configured && !options.prepareReads ? options.candidateRead?.eventAdmissions : undefined,
         )
       : null;
   const now = ctx.clock.now();
@@ -239,7 +240,8 @@ async function evaluateObserved(
     : null;
   // A re-entry event is a place too: its admission rules still apply, the builder decides in and out.
   const eventPlaced = !placed ? (planned?.place ?? null) : null;
-  const admission = configured && !placed ? planned : null;
+  // A plain door can still encounter a tracked visit established at another event entrance.
+  const admission = !placed && (configured || planned?.reason === 'already_done') ? planned : null;
   const place = placed ?? eventPlaced;
   const zoneExit = place?.found.direction === 'out';
   const exiting = admission?.plan.state.direction === 'out' || zoneExit;
@@ -282,7 +284,7 @@ async function evaluateObserved(
   const held = exiting || found.access ? null : windowStop(actor, found, now, waive);
   if (held) return held;
   // A tag that asks for a second factor: a Manager's PIN stops the tap alone, a staff check joins the flags.
-  const tagged = exiting ? null : tagCheck(actor, waive);
+  const tagged = exiting ? null : tagCheck(actor, waive, found);
   if (tagged?.kind === 'manager')
     return stop('gate', 'heads_up', 'needs_approval', { ...known, at: null, flags: [tagged.flag] });
   if (!exiting && (await lookupNeedsApproval(ctx, actor, one, input, matchedBy, waive)))
@@ -292,6 +294,7 @@ async function evaluateObserved(
   if (tagged || ((flagged.length > 0 || typed) && !waive.confirmed && !zoneExit && !found.inactive))
     return stop('gate', 'heads_up', 'check_required', {
       ...known,
+      ...(tagged && !flagged.length && !typed ? { tagCheckOnly: true } : {}),
       flags: [
         ...(tagged ? [tagged.flag] : []),
         ...(typed ? [TYPED_NUMBER_FLAG] : []),

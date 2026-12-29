@@ -307,5 +307,41 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "users.postUsersProfileCorrectionsReviewers": {
+    "request": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "action": "designate"
+    },
+    "response": {
+      "active": true
+    }
+  },
+  "users.postUsersProfileCorrectionsByIdReview": {
+    "request": {
+      "expectedUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "expectedRevision": 3,
+      "decision": "reject"
+    },
+    "response": {
+      "caseId": "0193a1b2-7c00-7000-8000-cdaedb1c6a6f",
+      "state": "disputed",
+      "fields": ["birth_date"],
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999
+    }
+  },
+  "users.getUsersProfileCorrectionsSubjectByUserId": {
+    "response": {
+      "designation": "unavailable",
+      "request": {
+        "caseId": "0193a1b2-7c00-7000-8000-68498cb593bb",
+        "revision": 3,
+        "state": "disputed",
+        "expiresAt": 1798790399999,
+        "reviewUntil": 1798790399999,
+        "fields": ["birth_date"]
+      }
+    }
   }
 }

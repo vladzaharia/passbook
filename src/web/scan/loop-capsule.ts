@@ -17,6 +17,7 @@ export function capsuleOf({
   auto,
   direction,
   keying = false,
+  compact = false,
   chips,
   onTitle,
 }: {
@@ -28,6 +29,7 @@ export function capsuleOf({
   direction: { value: ShownDirection; onCycle?: unknown } | null | undefined;
   /** A key job is on screen: the capsule says so until it ends. */
   keying?: boolean;
+  compact?: boolean;
   chips: ReactNode;
   onTitle: () => void;
 }) {
@@ -44,6 +46,7 @@ export function capsuleOf({
     ...(direction && !direction.onCycle ? { direction: SCAN_COPY.direction[direction.value] } : {}),
     look: inLook(s),
     state,
+    compact,
     menu,
     onTitle,
     chips,

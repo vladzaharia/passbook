@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import { TagListSchema, TagSchema } from '@/shared/contracts/nfc-tags.ts';
+import { TagDetailSchema, TagListSchema, TagSchema } from '@/shared/contracts/nfc-tags.ts';
 import { api, listQuery } from '@/web/lib/api.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { removeWithTransition } from '@/web/lib/motion.ts';
@@ -62,7 +62,8 @@ export function useTag(id: string | undefined) {
   return useQuery({
     queryKey: tagKeys.detail(id ?? ''),
     enabled: Boolean(id),
-    queryFn: ({ signal }) => api.get(tagPath(id ?? ''), TagSchema, { signal }),
+    refetchOnMount: 'always',
+    queryFn: ({ signal }) => api.get(tagPath(id ?? ''), TagDetailSchema, { signal }),
   });
 }
 

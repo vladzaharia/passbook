@@ -1,4 +1,4 @@
-"""`passbook station program`: keys factory NTAG 424 tags on a PC/SC reader through the program relay."""
+"""PC/SC station commands and local Test lane reports."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from ._errors import PassBookError
 from .client import PassBook
 from .station._card import NoReader, pick_reader, pcsc_readers
+from .station._lane_report import print_lane_report
 from .station._loop import describe, run
 from .station._relay import Relay
 
@@ -56,7 +57,7 @@ def station_key() -> tuple[str, str]:
 
 def _parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="passbook")
-    station = root.add_subparsers(dest="group", required=True).add_parser("station", help="Key tags on a reader")
+    station = root.add_subparsers(dest="group", required=True).add_parser("station", help="Manage readers and review Test lane timing")
     sub = station.add_subparsers(dest="command", required=True)
     program = sub.add_parser("program", help="Key factory NTAG 424 tags, one after another")
     program.add_argument("--count", "-n", type=int, help="Stop after this many tags")
@@ -64,6 +65,7 @@ def _parser() -> argparse.ArgumentParser:
     program.add_argument("--keyset", help="Keyset id. Use one keyset per station; default: the org's active one")
     program.add_argument("--base-url", default=os.environ.get("PASSBOOK_BASE_URL", "https://passbook.mobile"))
     sub.add_parser("readers", help="List PC/SC readers")
+    sub.add_parser("report", help="Summarize one local Test lane trial from JSON lines on stdin")
     sub.add_parser("key", help="Store the station's API key in the keychain")
     return root
 
@@ -73,6 +75,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         logging.getLogger(noisy).setLevel(logging.WARNING)
     args = _parser().parse_args(argv)
     try:
+        if args.command == "report":
+            return print_lane_report(sys.stdin, sys.stdout, sys.stderr)
         if args.command == "readers":
             for i, r in enumerate(pcsc_readers()):
                 print(f"{i}  {r.name}")

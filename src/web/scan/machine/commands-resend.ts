@@ -50,6 +50,7 @@ interface RetryParts {
   ): void;
   answerOf(key: string): (outcome: ScanOutcome) => ScanEvent;
   actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody;
+  submit?(req: ActBody, signal: AbortSignal): Promise<ScanOutcome>;
 }
 
 /** The unsure retry loop: resends every entry that still has no answer, with its original key and body. */
@@ -83,7 +84,8 @@ export function createRetry(p: RetryParts) {
       const req = p.actBody(entry.key, body.wire, body.draft);
       p.send(
         entry.key,
-        (signal) => afterSync(() => deps.api.act(req, { signal })),
+        (signal) =>
+          afterSync(() => (p.submit ? p.submit(req, signal) : deps.api.act(req, { signal }))),
         p.answerOf(entry.key),
       );
     }

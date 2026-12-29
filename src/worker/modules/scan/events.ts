@@ -51,6 +51,7 @@ function toDto(row: ConsoleEventRow, now: number): ScanEventDto {
     timeZone: row.timeZone,
     capacity: row.capacity,
     reentry: row.reentry,
+    ...(row.unitAdmission ? { unitAdmission: row.unitAdmission } : {}),
     hardLimit: row.hardLimit,
     acceptedCodes: row.acceptedCodes,
     note: row.note,

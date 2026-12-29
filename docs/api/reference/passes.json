@@ -2026,5 +2026,34 @@
     "response": {
       "ok": true
     }
+  },
+  "passes.getPassesByIdProfilePolicies": {
+    "response": {
+      "expectedPolicyEpoch": 14,
+      "expectedOwnerGeneration": 3,
+      "policies": [
+        {
+          "policyId": "0193a1b2-7c00-7000-8000-a72fe3145c03",
+          "policyVersion": 3,
+          "required": false,
+          "askAt": "when_added"
+        }
+      ]
+    }
+  },
+  "passes.postPassesByIdProfilePolicies": {
+    "request": {
+      "check": {
+        "policyId": "0193a1b2-7c00-7000-8000-6175efd2ff68",
+        "policyVersion": 3,
+        "required": false,
+        "askAt": "when_added"
+      },
+      "expectedPolicyEpoch": 14,
+      "expectedOwnerGeneration": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1"
+    }
   }
 }

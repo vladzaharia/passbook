@@ -119,7 +119,8 @@ final class BridgeRouterTests: XCTestCase {
         let emitter = RecordingEmitter()
         let kit = BridgeFactory.make(hardware: ScannerHardware(), state: BridgeState(), context: BridgeContext(emitter: emitter))
         XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle", "nativeSignIn", "crashReports", "displays"])
-        XCTAssertEqual(kit.router.handlers.count, 15)
+        XCTAssertEqual(kit.router.handlers.count, 16)
+        XCTAssertTrue(kit.router.handlers.contains { $0 === kit.sharedCapture })
     }
 
     func testRegisteringHandlersAttachesTheContext() {

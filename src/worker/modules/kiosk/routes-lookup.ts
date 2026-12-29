@@ -22,6 +22,10 @@ import { registerKioskApproveRoutes } from './routes-approve.ts';
 import { kioskActor, registerKioskDeviceRoutes } from './routes-device.ts';
 import { registerKioskHandoffRoutes } from './routes-handoff.ts';
 import { registerKioskOfflineRoutes } from './routes-offline.ts';
+import { registerKioskProfileAdmitRoutes } from './routes-profile-admit.ts';
+import { registerKioskProfileAttemptRoutes } from './routes-profile-attempt.ts';
+import { registerKioskProfileCardRoutes } from './routes-profile-card.ts';
+import { registerKioskProfileDeskRoutes } from './routes-profile-desk.ts';
 import { registerKioskScanRoute } from './routes-scan.ts';
 import { registerKioskStaffMenuRoutes } from './routes-staff-menu.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
@@ -39,6 +43,10 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   registerKioskApproveRoutes(scanRoutes);
   registerKioskOfflineRoutes(scanRoutes);
   registerKioskStaffMenuRoutes(scanRoutes);
+  registerKioskProfileAttemptRoutes(scanRoutes);
+  registerKioskProfileDeskRoutes(scanRoutes);
+  registerKioskProfileAdmitRoutes(scanRoutes);
+  registerKioskProfileCardRoutes(scanRoutes);
   const device = requireScanActor({
     capability: 'passes:operate',
     staffOptional: true,

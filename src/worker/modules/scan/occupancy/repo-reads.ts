@@ -3,6 +3,7 @@
 import { type AfterRead, afterRead } from '../../../platform/authority-after.ts';
 import { all, type SqlValue, stmt } from '../../../platform/db.ts';
 import type { PresenceRow } from '../admission-types.ts';
+import { admissionTotalSql } from '../repo-admission-units.ts';
 import { eventOccupancySql } from '../repo-event-attendance.ts';
 import { HOLD_HORIZON_MS } from '../roll-call/hold.ts';
 import { LIVE, marks, VIA_JOIN, VIA_SQL } from './repo.ts';
@@ -51,9 +52,15 @@ export const countsRead = (
      GROUP BY x.scope`;
   const eventSql = `SELECT 'event:' || e.id AS place,
        ${eventOccupancySql('e.org_id', 'e.mode', 'e.id', true)} AS n
-     FROM scan_events e WHERE e.org_id = ? AND e.mode = ? AND e.id IN (${marks(events.length)})`;
+     FROM scan_events e WHERE e.org_id = ? AND e.mode = ? AND e.id IN (${marks(events.length)})
+       AND NOT EXISTS (SELECT 1 FROM admission_scopes a WHERE a.id=e.id)
+     UNION ALL SELECT 'event:' || e.id AS place,
+       ${admissionTotalSql('e.org_id', 'e.mode', 'e.id', true)} AS n
+     FROM scan_events e WHERE e.org_id = ? AND e.mode = ? AND e.id IN (${marks(events.length)})
+       AND EXISTS (SELECT 1 FROM admission_scopes a WHERE a.id=e.id)`;
   const zoneParams: SqlValue[] = [orgId, mode, ...zones, now];
-  const eventParams: SqlValue[] = [orgId, mode, ...events.map((p) => p.slice(6))];
+  const eventArgs: SqlValue[] = [orgId, mode, ...events.map((p) => p.slice(6))];
+  const eventParams = [...eventArgs, ...eventArgs];
   if (events.length === 0) return afterRead(zoneSql, zoneParams);
   if (zones.length === 0) return afterRead(eventSql, eventParams);
   return afterRead(`${zoneSql} UNION ALL ${eventSql}`, [...zoneParams, ...eventParams]);

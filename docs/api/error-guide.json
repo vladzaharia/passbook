@@ -11,6 +11,12 @@
     "fix": "Check the key's scopes and organization with GET /api/v1/api-keys/me, then send the request again.",
     "retryable": false
   },
+  "ADMISSION_CHANGED": {
+    "title": "Admission changed",
+    "when": "The group, capacity or authority changed after review.",
+    "fix": "Review the whole group and confirm again.",
+    "retryable": false
+  },
   "ADMITS_TOO_MANY": {
     "title": "Too many admitted pass types",
     "when": "The scanner's admits list names more pass types than allowed, counting each event's.",
@@ -201,6 +207,18 @@
     "title": "Badge PIN not set",
     "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
     "fix": "Set the badge PIN in the portal, then send the request again.",
+    "retryable": false
+  },
+  "CARD_REVIEW_CHANGED": {
+    "title": "Card review changed",
+    "when": "The card, pass or review changed before the decision was saved.",
+    "fix": "Start a new review with the same card and confirm the pass.",
+    "retryable": false
+  },
+  "CARRIER_MANAGED": {
+    "title": "Card handoff required",
+    "when": "A card assignment controls this tag.",
+    "fix": "Use the card handoff to change its assignment.",
     "retryable": false
   },
   "CONNECTION_KEY_CHANGED": {
@@ -879,6 +897,12 @@
     "title": "Entitlements changed",
     "when": "Another request changed the organization's features while yours was running.",
     "fix": "Fetch them with GET /api/v1/orgs/{id}/entitlements and send your change again.",
+    "retryable": false
+  },
+  "EVENT_ADMISSION_FIXED": {
+    "title": "Event admission settings locked",
+    "when": "A change to an event with unitAdmission would alter its schedule, time zone, capacity, hard limit or re-entry policy.",
+    "fix": "Omit those fields from the update or create a new event with the desired settings.",
     "retryable": false
   },
   "EVENT_ARCHIVED": {
@@ -2213,6 +2237,12 @@
     "fix": "List plans with GET /api/v1/catalog and send one of their ids.",
     "retryable": false
   },
+  "PRESENTATION_CHANGED": {
+    "title": "Presentation changed",
+    "when": "The presentation expired or no longer matches this operation.",
+    "fix": "Check for a receipt before asking for a fresh tap.",
+    "retryable": false
+  },
   "PRESET_MOVING": {
     "title": "Preset still moving",
     "when": "Organizations are still moving to the last change of this preset.",
@@ -2289,6 +2319,66 @@
     "title": "Kind and size missing",
     "when": "The list names no template, and leaves out the kind or the size.",
     "fix": "Pass templateId, or pass both kind and size.",
+    "retryable": false
+  },
+  "PROFILE_ATTEMPT_CHANGED": {
+    "title": "Check changed",
+    "when": "The visit expired or no longer matches the pass or device.",
+    "fix": "Close the visit and scan the same pass again.",
+    "retryable": false
+  },
+  "PROFILE_DESK_CLOSED": {
+    "title": "Desk request closed",
+    "when": "The desk request ended before the operator could cancel it.",
+    "fix": "Check the latest status before starting another review.",
+    "retryable": false
+  },
+  "PROFILE_DESK_UNAVAILABLE": {
+    "title": "Desk request unavailable",
+    "when": "The desk request ended or is unavailable to this device or account.",
+    "fix": "Start a new review at the desk.",
+    "retryable": false
+  },
+  "PROFILE_OUTPUT_INVALID": {
+    "title": "Invalid sharing request",
+    "when": "The request does not specify an allowed set of details.",
+    "fix": "Choose individual permitted details for the pass.",
+    "retryable": false
+  },
+  "PROFILE_REFERRAL_CONFLICT": {
+    "title": "Referral already used",
+    "when": "A staffed visit already used this referral.",
+    "fix": "Check the original visit or have the customer present the pass again.",
+    "retryable": false
+  },
+  "PROFILE_REFERRAL_UNAVAILABLE": {
+    "title": "Referral unavailable",
+    "when": "No active referral is available to the current operator.",
+    "fix": "Have the customer present the pass again at a staffed desk.",
+    "retryable": false
+  },
+  "PROFILE_RESET_STALE": {
+    "title": "Reset request changed",
+    "when": "The sharing check no longer matches the original staffed review.",
+    "fix": "Start a new review with the customer at the desk.",
+    "retryable": false
+  },
+  "PROFILE_RESET_UNAVAILABLE": {
+    "title": "Reset unavailable",
+    "when": "The reset invitation expired or does not match the account or staffed visit.",
+    "fix": "Start a new review for this pass at the desk.",
+    "retryable": false
+  },
+  "PROFILE_REVIEW_REQUIRED": {
+    "title": "Review required",
+    "when": "The pass requires a current check before admission.",
+    "fix": "Open the check on a paired scanner or direct the visitor to the desk.",
+    "retryable": false
+  },
+  "PROFILE_VIEW_CHANGED": {
+    "title": "Review changed",
+    "when": "The viewed information or the permission to see it changed.",
+    "fix": "Close the view and verify the pass again.",
     "retryable": false
   },
   "QUAD_RESET_COOLDOWN": {

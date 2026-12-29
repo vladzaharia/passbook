@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { all } from '../../platform/db.ts';
 import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
+import { sharingPolicyFixture } from '../passes/profile-policies-test-fixture.ts';
 import { EXPORT_ENTITIES, exportPage } from './repo-export.ts';
 import { EXPORT_EXCLUDED } from './repo-export-excluded.ts';
 import { PURGE_NOT_TENANT } from './repo-plan-keep.ts';
@@ -69,6 +70,73 @@ describe('the export against the migrated schema', () => {
     );
     expect(JSON.stringify(page)).toContain('br-exp-brand-a');
     expect(JSON.stringify(page)).not.toContain('br-exp-brand-b');
+  });
+
+  it('exports issuer terms only for the requested org, even for a reused policy id', async () => {
+    const policies = EXPORT_ENTITIES.find((entity) => entity.name === 'profile_sharing_policies');
+    if (!policies) throw new Error('Missing sharing policy export');
+    const orgs = ['exp-policy-a', 'exp-policy-b'];
+    for (const org of orgs) {
+      await env.DB.prepare(
+        "INSERT INTO orgs (id, slug, name, status, created_at, updated_at) VALUES (?, ?, ?, 'active', 1, 1)",
+      )
+        .bind(org, org, org)
+        .run();
+      await env.DB.prepare(
+        `INSERT INTO profile_sharing_policies
+          (org_id, mode, policy_id, version, terms_json, approved_by, approved_at)
+          VALUES (?, 'test', ?, 1, ?, ?, 1)`,
+      )
+        .bind(
+          org,
+          sharingPolicyFixture.policyId,
+          JSON.stringify({ ...sharingPolicyFixture, recipient: org }),
+          'private-approver',
+        )
+        .run();
+    }
+    const { rows } = await exportPage(env.DB, policies, 'exp-policy-a', 0, 10);
+    expect(rows).toEqual([
+      {
+        mode: 'test',
+        policy_id: sharingPolicyFixture.policyId,
+        version: 1,
+        terms_json: JSON.stringify({ ...sharingPolicyFixture, recipient: 'exp-policy-a' }),
+        approved_at: 1,
+        retired_at: null,
+      },
+    ]);
+  });
+
+  it('keeps private profiles, consent evidence and credential links out of every query', () => {
+    const privateTables = [
+      'people',
+      'test_people',
+      'person_fields',
+      'person_field_versions',
+      'person_media',
+      'subject_links',
+      'profile_relationships',
+      'profile_requests',
+      'profile_decisions',
+      'profile_grant_fields',
+      'profile_access_events',
+      'profile_card_details',
+      'carrier_assignments',
+      'credential_bindings',
+      'shared_sun_components',
+      'shared_sun_claims',
+      'tag_record_issues',
+      'scan_presentations',
+      'admission_preselections',
+      'admission_guest_invites',
+    ];
+    const exported = new Set(EXPORT_ENTITIES.flatMap((entity) => tablesOf(entity.select)));
+    for (const table of privateTables) expect(exported.has(table), table).toBe(false);
+    const identifiers =
+      /\b(?:person_id|test_person_id|profile_id|subject_id|relationship_id|inventory_ref|credential_id|handle_digest)\b/i;
+    for (const entity of EXPORT_ENTITIES)
+      expect(entity.select, entity.name).not.toMatch(identifiers);
   });
 
   it('every entity is valid SQL against the schema', async () => {

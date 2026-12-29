@@ -8,6 +8,7 @@ import { LiveCodeAnchorPicker } from './live-code-anchor.tsx';
 import { BARCODE_TEXT_EMPTY, barcodeTextMissing } from './local-issues.ts';
 import { LookupSettings } from './scan/lookup-settings.tsx';
 import { OfflineBarcodeNote } from './scan/offline-barcode-note.tsx';
+import { ProfileChecks } from './scan/profile-checks.tsx';
 
 const label = (f: string) =>
   f.replace('PKBarcodeFormat', '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
@@ -73,6 +74,7 @@ export function BarcodeSection() {
       <RollingField />
       <LiveCodeAnchorPicker />
       <LookupSettings />
+      <ProfileChecks />
     </div>
   );
 }

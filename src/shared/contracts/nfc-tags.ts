@@ -178,6 +178,10 @@ export const TagSchema = z.object({
   keyedBy: TagKeyedBySchema.nullable().optional(),
 });
 export type Tag = z.infer<typeof TagSchema>;
+
+/** Only the Test tag detail for a console operator carries stock eligibility. */
+export const TagDetailSchema = TagSchema.extend({ canRegisterStock: z.boolean().optional() });
+export type TagDetail = z.infer<typeof TagDetailSchema>;
 export const TagListQuerySchema = z.object({
   orgId: IdSchema.optional(),
   status: TagStateSchema.optional(),

@@ -9,6 +9,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound, resolveTemplate } from '../passes/builder.ts';
 import type { ScanActor } from './actor.ts';
 import { scopeSessionId } from './actor.ts';
+import { hasAdmissionScope } from './repo-admission-units.ts';
 import { captureTemplateStamps } from './repo-scope-releases.ts';
 import { sessionZoneIds } from './repo-zones.ts';
 
@@ -28,6 +29,8 @@ async function templatesOfflineVerdict(
   ctx: ServiceContext,
   actor: ScanActor,
 ): Promise<ListVerdict> {
+  if (await hasAdmissionScope(ctx.env.DB, actor))
+    return no('OFFLINE_NEEDS_CHECK_IN', 'This occurrence requires an online reader.');
   const stamps = await captureTemplateStamps(
     ctx.env.DB,
     actor.orgId,
@@ -47,7 +50,13 @@ async function templatesOfflineVerdict(
     const version = releases.get(id) ?? (legacy.length === 1 ? legacy[0] : undefined);
     if (!version) return bad;
     try {
-      const scan = scanOf((await resolveTemplate(ctx, actor.orgId, id, version)).manifest);
+      const { manifest } = await resolveTemplate(ctx, actor.orgId, id, version);
+      if (manifest.scan?.profileChecks?.some((pin) => pin.required))
+        return no(
+          'OFFLINE_NEEDS_CHECK_IN',
+          'A required private check needs a staffed online reader.',
+        );
+      const scan = scanOf(manifest);
       if (
         scan.access ||
         !scan.actions.every(

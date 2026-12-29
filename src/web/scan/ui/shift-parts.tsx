@@ -16,8 +16,8 @@ const fill = (text: string, values: Record<string, string | number>) =>
 export function shiftCount(counts: Counts | null) {
   if (!counts) return null;
   const e = counts.event;
-  const total = e ? (e.capacity ?? e.expected) : null;
-  const n = e ? e.arrived : counts.today;
+  const total = e?.inside === null ? (e.capacity ?? e.expected) : (e?.capacity ?? null);
+  const n = e ? (e.inside ?? e.arrived) : counts.today;
   return {
     n: formatCount(n),
     caption: [total ? fill(C.of, { cap: formatCount(total) }) : null, e ? C.in : C.today]

@@ -43,7 +43,7 @@ export const TAG_JOB_MAX_MS = 15 * 60_000;
 /** At most this many starts per tag in one job, so a landed seal stays inside the retention bound; the next is refused `TAG_JOB_TAG_RETRIES`. */
 export const TAG_JOB_STARTS_PER_TAG = 3;
 
-/** The last four hex digits of a tag's UID, as the device and Console show them. */
+/** Four hex digits from the organization- and mode-scoped tag reference. */
 export const TagHintSchema = z.string().regex(/^[0-9A-F]{4}$/);
 
 /** Stable codes of the job service, beside `TAG_WRITE_ERROR_CODES` and `TAG_ERROR_CODES`. */
@@ -101,10 +101,14 @@ export const CreateTagJobSchema = z
     /** `rekey` refuses it (the current live keyset); `key` names a `page_keying` keyset. */
     keysetId: IdSchema.optional(),
     lock: TagLockSchema.default('none'),
+    /** Test only. The device waits for a signed Basic record before showing this job. */
+    compact: z.literal(true).optional(),
   })
   .superRefine((job, ctx) => {
     const bad = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message });
+    if (job.compact && (job.kind !== 'write' || job.binding !== 'pass' || job.lock !== 'none'))
+      bad('compact', 'A compact Test write needs a pass and no lock.');
     if (job.kind === 'write') {
       if (job.passId === undefined) bad('passId', 'A write job needs a pass.');
       if (job.count !== undefined) bad('count', 'A write job writes one tag.');
@@ -149,9 +153,16 @@ export const TagJobSchema = z.object({
   keysetId: IdSchema.nullable().default(null),
   binding: TagScopeSchema.nullable(),
   lock: TagLockSchema,
+  /** Fixed at creation, including while the issuer is preparing the image. */
+  compact: z.literal(true).optional(),
+  /** Present only for an active record verified by this completed Test job. */
+  recordId: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
   targetCount: z.number().int().min(1).max(TAG_JOB_SPARES_MAX),
   doneCount: z.number().int().min(0).max(TAG_JOB_SPARES_MAX),
-  /** The last four hex digits of each tag finished so far, for the admin to check against the fobs. */
+  /** The scoped hints for tags finished so far. */
   hints: z.array(TagHintSchema).max(TAG_JOB_SPARES_MAX).default([]),
   /** A `rekey` job's tag, so staff pick the right fob. */
   tagHint: TagHintSchema.nullable(),

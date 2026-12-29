@@ -36,7 +36,7 @@ function parseJson(raw: string): unknown {
 
 /** The mirror keeps the live settings, less the check-in event: events are bound to one mode. */
 function mirrorSettings(raw: string): { value: Record<string, unknown>; dropped: boolean } {
-  const value = parseJson(raw) as Record<string, unknown>;
+  const { profileHistoryZoneId: _history, ...value } = parseJson(raw) as Record<string, unknown>;
   const checkIn = value.checkIn as Record<string, unknown> | undefined;
   if (!checkIn || checkIn.eventId === undefined) return { value, dropped: false };
   const { eventId: _dropped, ...rest } = checkIn;

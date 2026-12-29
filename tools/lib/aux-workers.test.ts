@@ -117,6 +117,23 @@ describe('configProblems exposure and per-Worker rules', () => {
     expect(configProblems('w', bad, main)).toHaveLength(4);
     expect(configProblems('w', { ...ok, route: 'a/*' }, main)).toHaveLength(1);
   });
+  it('isolates the record keyring from public variables, application bindings and tracing', () => {
+    const good = {
+      ...ok,
+      name: 'record-issuer',
+      d1_databases: [],
+      observability: { traces: { enabled: false }, logs: { invocation_logs: false } },
+    };
+    expect(configProblems('record-issuer', good, main)).toEqual([]);
+    const bad = {
+      ...good,
+      observability: {},
+      vars: { TEST_RECORD_KEYRING: 'example' },
+      services: [{ binding: 'OTHER', service: 'other' }],
+    };
+    expect(configProblems('record-issuer', bad, main)).toHaveLength(3);
+  });
+
   it('holds polaris-binding to its table', () => {
     const good = {
       ...ok,

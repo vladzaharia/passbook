@@ -20,7 +20,7 @@ export interface StripEntry {
   credential?: AssuranceFactor;
 }
 
-/** The dock's strip: 44 px on a handheld (the name over its meta), 48 on a tablet. It always holds its box: an empty strip shows a muted dash. */
+/** A pending queue keeps both times readable above the input bar. */
 export function LastScanStrip({
   entry,
   onOpen,
@@ -34,14 +34,14 @@ export function LastScanStrip({
 }) {
   const kind = entry?.icon === 'offline' ? 'system' : entry?.kind;
   return (
-    <div className="scan-dock-strip" data-testid="scan-last">
+    <div className="scan-dock-strip" data-testid="scan-last" data-queue={entry?.view || undefined}>
       <button
         type="button"
         className="scan-strip-main"
         onClick={entry?.view ? onView : onOpen}
         aria-label={
           entry?.view
-            ? `${entry.title}. ${entry.meta}`
+            ? `${entry.title}. ${entry.meta.replace('\n', '. ')}`
             : entry
               ? `Last scan: ${entry.title} ${entry.meta}. Open details`
               : `${SCAN_HANDHELD_COPY.noScansYet}. Open recent scans`

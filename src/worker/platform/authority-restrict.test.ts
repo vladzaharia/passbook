@@ -583,6 +583,62 @@ describe('the corpus: every table with a template column is covered', () => {
     template_version_bases: 'checked through its fork (an org-less child)',
     template_approvals: 'checked through its candidate (an org-less child)',
     pass_assets: 'checked through its pass (an org-less child)',
+    admission_guest_invites: 'a verified member may invite one guest for an exact lane',
+    admission_preselections: 'only an authenticated participant may approve party admission',
+    passage_commands: 'one command from an authorized committed admission',
+    passage_lanes: 'one named scanner installation',
+    admission_allocations: 'one screened unit delegated to a single device',
+    admission_units: 'occurrence-wide admission evidence',
+    ticket_reservations:
+      'only a Test console manager may assign one ticket to an eligible event pass',
+    beneficiary_invites: 'only a personal profile grant may issue or redeem an invitation',
+    profile_relationships: 'only a personal profile grant may link a beneficiary',
+    person_delegations: 'private delegation for an exact beneficiary and request',
+    pass_owner_generation_marks: 'trigger-local mark checked through its pass',
+    shared_sun_claims: 'only the Test platform issuer may activate a private handoff',
+    shared_sun_verdicts: 'only the scoped scanner grant may issue or redeem the verdict',
+    shared_sun_handles: 'the physical issuer links a tenant-local handle to a verified beneficiary',
+    shared_sun_holder_actions:
+      'the assigned beneficiary ends a pass link or reports their shared Test card lost',
+    carrier_holder_actions: 'an existing registered beneficiary controls one card',
+    carrier_handoffs: 'only an issuer or its designated beneficiary may handle a carrier handoff',
+    credential_bindings: 'only an authorized assignment may bind a credential',
+    kiosk_profile_card_views: 'a private staff view bound to the active kiosk case',
+    kiosk_profile_desk_cases: 'only the matched kiosk visit may open the staff decision',
+    kiosk_profile_desk_handoffs: 'only the active kiosk staff takeover may consume a handoff',
+    profile_desk_manager_cases: 'one desk case bound to the current manager approval',
+    profile_override_handoffs: 'a manager handoff for one verified attempt and card',
+    profile_override_approvals: 'a device-local approval for a single pass and visit',
+    profile_help_referrals: 'only one private help exchange may consume a referral',
+    profile_view_outbox: 'one approved pass destination, refreshed by a private job only',
+    profile_first_uses: 'first committed qualifying action only',
+    profile_deliveries: 'deduplicated private visit receipt capture',
+    profile_viewer_receipts: 'only an authorized viewer may record a profile outcome',
+    scan_presentations: 'only a paired scanner may reserve a protected presentation',
+    profile_review_attempts: 'only a paired scanner may prepare a private profile check',
+    profile_kiosk_reset_origins: 'the kiosk manager origin binds one private reset',
+    profile_reset_targets: 'a fresh staffed presentation binds one approved reset',
+    profile_reset_invitations: 'a named authorized desk session may issue one private invitation',
+    profile_reset_views: 'only the authorized reviewer may view or consume the invitation',
+    profile_reset_approvals: 'the beneficiary approved one exact private review',
+    profile_reset_fields: 'approved fields are limited to a single reset',
+    profile_check_exceptions: 'only an authorized desk may skip one admission',
+    profile_card_details: 'card-only details require a fresh verified presentation',
+    profile_card_views: 'card-only views are restricted to the named manager',
+    profile_desk_challenges:
+      'only a paired scanner may start a challenge for the current staff session',
+    profile_desk_proofs: 'the beneficiary authorizes one private attended handoff',
+    profile_desk_cases: 'only a paired staff session may open a private case',
+    profile_desk_presentations: 'one presentation is bound to one private case',
+    profile_desk_events: 'staff case events are private to the authorized session',
+    profile_requests: 'only a personal profile grant may initialize a request',
+    profile_decisions: 'private beneficiary decision for an exact request',
+    profile_grant_fields: 'private beneficiary output grants for an exact request',
+    profile_customer_returns: 'only a scoped scanner may request approval',
+    profile_customer_stops: 'an anonymous stop cannot approve disclosure',
+    profile_observations: 'only a committed admission advances the prior visit',
+    profile_history_views: 'history needs a current private view',
+    profile_access_events: 'private access records for an exact request',
     token_remac_marks: 'checked through its pass (an org-less child)',
     channel_apply_marks: 'reached through a run; no direct template read',
     data_request_passes: 'reached through a data request, which has no template',
@@ -612,6 +668,14 @@ describe('the corpus: every table with a template column is covered', () => {
     badge_move_acks:
       'no writer yet (BL15 adds the holder ack); the takeover notice only reads it; checked through its pass',
   };
+
+  it('keeps private desk handoffs outside template key access', () => {
+    for (const table of Object.keys(REFUSED).filter((name) => name.startsWith('profile_desk_'))) {
+      expect(GUARDED_TABLES[table]?.org, table).toBe('org_id');
+      expect(hasTemplateRef(table), table).toBe(false);
+      expect(keyMayWrite(table), table).toBe(false);
+    }
+  });
 
   it('a limited key cannot write a rolling seed or its schedule', () => {
     for (const table of ['pass_rolling', 'pass_rolling_state', 'pass_rolling_marks'])

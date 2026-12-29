@@ -28,6 +28,8 @@ export interface SelectProps {
   disabled?: boolean;
   /** A list of ten or so options: opens to 24rem before it scrolls, never past the window. */
   tall?: boolean;
+  /** Preserve the entire label when similar choices must be distinguishable. */
+  wrap?: boolean;
   className?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
@@ -47,6 +49,7 @@ export function Select({
   name,
   disabled,
   tall,
+  wrap,
   ...rest
 }: SelectProps) {
   // An accessible name must contain the visible value (WCAG 2.5.3 label in name).
@@ -68,8 +71,9 @@ export function Select({
         id={id}
         className={cn(
           CONTROL,
-          CONTROL_HEIGHT,
-          'flex items-center justify-between gap-2 whitespace-nowrap text-left',
+          wrap ? 'min-h-9 py-1.5 pointer-coarse:min-h-11' : CONTROL_HEIGHT,
+          'flex items-center justify-between gap-2 text-left',
+          !wrap && 'whitespace-nowrap',
           set && 'border-accent bg-accent-subtle text-fg-strong',
           className,
         )}
@@ -77,7 +81,7 @@ export function Select({
       >
         <span className="flex min-w-0 items-center gap-1">
           {prefix ? <span className="shrink-0 text-fg-muted">{prefix}:</span> : null}
-          <span className="min-w-0 truncate">
+          <span className={cn('min-w-0', wrap ? 'wrap-anywhere' : 'truncate')}>
             <SelectPrimitive.Value placeholder={placeholder} />
           </span>
         </span>
@@ -91,6 +95,7 @@ export function Select({
           sideOffset={4}
           className={cn(
             'wl-pop origin-(--radix-select-content-transform-origin) z-50 min-w-(--radix-select-trigger-width) overflow-auto overscroll-contain rounded-md border border-border bg-surface-overlay p-1 shadow-elevation-2',
+            wrap && 'max-w-(--radix-select-content-available-width) wrap-anywhere',
             tall
               ? 'max-h-[min(24rem,var(--radix-select-content-available-height))]'
               : 'max-h-[min(18rem,var(--radix-select-content-available-height))]',

@@ -161,6 +161,7 @@ async function resolveRead(
         photoUrl: proof.photoUrl,
       }),
       evaluatedSnapshot: found.liveCandidate ?? null,
+      ...(evaluated.tagCheckOnly ? { tagCheckOnly: true } : {}),
     };
   }
   const [results, displayHistory] = await Promise.all([

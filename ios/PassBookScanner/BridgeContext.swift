@@ -10,6 +10,33 @@ final class BridgeContext {
     weak var viewController: UIViewController?
     weak var webView: WKWebView?
     let emitter: BridgeEmitter
+    /// Raw path of the native-approved main document, before redirects or page history changes.
+    var mainDocumentPath: String?
+    var onDocumentInvalidated: (() -> Void)?
+    private var documentObserver: NSKeyValueObservation?
+
+    /// Any history move to another raw path invalidates this document until another native navigation.
+    func trackDocument(_ webView: WKWebView) {
+        documentObserver = webView.observe(\.url, options: [.new]) { [weak self] _, change in
+            let changed = SharedCapturePaths.raw(change.newValue ?? nil)
+            if Thread.isMainThread {
+                MainActor.assumeIsolated { self?.observeDocumentPath(changed) }
+            } else {
+                Task { @MainActor [weak self] in self?.observeDocumentPath(changed) }
+            }
+        }
+    }
+
+    func observeDocumentPath(_ path: String?) {
+        guard let recorded = mainDocumentPath else { return }
+        if path != recorded { invalidateDocument() }
+    }
+
+    func invalidateDocument() {
+        guard mainDocumentPath != nil else { return }
+        mainDocumentPath = nil
+        onDocumentInvalidated?()
+    }
 
     init(emitter: BridgeEmitter) { self.emitter = emitter }
 

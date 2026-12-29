@@ -1,0 +1,25 @@
+.scan-ticket-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 24px 16px 16px;
+  color: var(--sd-body);
+  background: var(--w-neu-sheet);
+}
+.scan-ticket-choice h2 {
+  margin: 0;
+  font-family: var(--pk-font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.scan-ticket-choice .scan-dock-btn {
+  width: 100%;
+  height: auto;
+  min-height: var(--scan-row-h, 50px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scan-ticket-choice .scan-dock-btn::after {
+  inset: 0;
+}

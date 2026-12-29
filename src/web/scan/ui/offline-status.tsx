@@ -1,5 +1,6 @@
 import { Check, CloudUpload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { formatCount, formatTime } from '../../lib/format.ts';
 import { Button } from '../../ui/button.tsx';
@@ -11,32 +12,46 @@ import { useOfflineOperations } from './offline-operations.ts';
 
 const Q = SCAN_HANDHELD_COPY.queue;
 
+function readTitle(row: QueueView) {
+  if (row.basic)
+    return row.door === 'listed'
+      ? SCAN_REASON_COPY.basic_listed.headline
+      : SCAN_REASON_COPY.basic_unverified.headline;
+  return row.tail ? Q.code.replace('{tail}', row.tail) : Q.savedRead;
+}
+
 /** One saved read: when, how and the door's call. Not confirmed until the server answers its key. */
 function QueueRows({ rows, timeZone }: { rows: QueueView[]; timeZone?: string | undefined }) {
   return (
     <ul className="flex flex-col gap-1" aria-label={Q.rows} data-testid="offline-rows">
       {rows.map((r) => (
-        <li key={r.key} className="flex items-center gap-3 py-1" data-door={r.door}>
+        <li
+          key={r.key}
+          className="flex items-center gap-x-3 gap-y-0.5 py-1 max-[20rem]:grid max-[20rem]:grid-cols-[auto_minmax(0,1fr)] max-[20rem]:gap-x-2"
+          data-door={r.door}
+        >
           <span
             aria-hidden
             className="grid size-7 flex-none place-items-center rounded-full bg-surface-sunken text-fg-muted"
           >
             {r.door === 'refused' ? (
               <X size={15} strokeWidth={2.5} />
+            ) : r.basic ? (
+              <CloudUpload size={15} strokeWidth={2.5} />
             ) : (
               <Check size={15} strokeWidth={2.5} />
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{Q.code.replace('{tail}', r.tail)}</span>
+            <span className="block font-medium">{readTitle(r)}</span>
             <span className="block text-sm text-fg-muted">
               {formatTime(r.at, timeZone)} · {Q.method[r.method]}
             </span>
           </span>
-          <span className="flex-none text-sm font-medium text-fg-muted">
+          <span className="flex-none text-sm font-medium text-fg-muted max-[20rem]:col-start-2">
             {r.door === 'refused'
               ? Q.turnedAway
-              : r.door === 'unverified'
+              : !r.basic && r.door === 'unverified'
                 ? Q.byStaff
                 : Q.notConfirmed}
           </span>
@@ -85,7 +100,7 @@ export function OfflineStatus({
       ) : null}
       {offline.mode === 'decide' ? <p>Offline: staff decide each entry.</p> : null}
       {queue.pending > 0 ? (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status">{formatCount(queue.pending)} waiting to sync</p>
           <Button
             variant="secondary"
@@ -102,8 +117,9 @@ export function OfflineStatus({
       {saved.length > 0 ? <QueueRows rows={saved} timeZone={timeZone} /> : null}
       {queue.conflicts > 0 ? (
         <p role="status" data-testid="offline-conflicts">
-          {formatCount(queue.conflicts)} {queue.conflicts === 1 ? 'entry was' : 'entries were'} let
-          in at the door and refused on sync.
+          {queue.conflicts === 1
+            ? Q.conflict
+            : Q.conflicts.replace('{n}', formatCount(queue.conflicts))}
         </p>
       ) : null}
     </section>

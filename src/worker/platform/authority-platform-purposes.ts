@@ -2,6 +2,10 @@ import { CREATOR_ORG_PURPOSE, PERSONAL_ORG_PURPOSE } from './authority-personal.
 
 /** Purposes only a platform admin session holds: no org principal, key or job. */
 export const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
+  'platform.carrier.stock',
+  'platform.carrier.assign',
+  'platform.carrier.link',
+  'platform.carrier.loss',
   PERSONAL_ORG_PURPOSE,
   CREATOR_ORG_PURPOSE,
   'org_mode.wallet.enrolment_hold',

@@ -11,6 +11,7 @@ export function sameSnapshot(row: MyPassRow, current: MyPassRow | undefined | nu
     current.release_id === row.release_id &&
     current.mode === row.mode &&
     current.holder_email === row.holder_email &&
+    current.owner_generation === row.owner_generation &&
     current.credential_generation === row.credential_generation &&
     current.lifecycle_generation === row.lifecycle_generation &&
     current.link_generation === row.link_generation &&

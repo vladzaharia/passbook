@@ -59,6 +59,14 @@ describe('the tier table', () => {
     expect((await j(done424)).code).toBe('TAG_SECURE_NEEDS_TAP');
   });
 
+  it('does not open a Basic write for a broken secure URI', async () => {
+    const p = await k.f.pass();
+    const tag = k.ntag(k.uidOf(), {
+      ndef: { type: 'U', value: 'https://passbook.mobile/t/key?p=broken' },
+    });
+    expect(await j(await k.start(mgr, p.pass.id, tag))).toMatchObject({ code: 'TAG_CHECK_FAILED' });
+  });
+
   it('refuses a read-only, a too small, an unknown and an incomplete read', async () => {
     const p = await k.f.pass();
     const code = async (t: object) => (await j(await k.start(mgr, p.pass.id, t))).code;
@@ -66,6 +74,7 @@ describe('the tier table', () => {
     expect(await code(k.ntag(k.uidOf(), { capacity: 20 }))).toBe('TAG_TOO_SMALL');
     expect(await code(k.ntag(k.uidOf(), { type: 'type3' }))).toBe('TAG_UNSUPPORTED');
     expect(await code(k.ntag(k.uidOf(), { incomplete: true }))).toBe('TAG_UNREADABLE');
+    expect(await code(k.ntag(k.uidOf(), { uidRandom: true }))).toBe('TAG_UID_RANDOM');
   });
 });
 
@@ -233,6 +242,19 @@ describe('the permanent lock', () => {
 });
 
 describe('the start key', () => {
+  it('does not reuse a Basic hold when a new read indicates a secure tag', async () => {
+    const p = await k.f.pass();
+    const uid = k.uidOf();
+    const body = { idem: k.idem() };
+    const basic = await j(await k.start(mgr, p.pass.id, k.ntag(uid), body));
+    expect(basic.tier).toBe('basic');
+    const secure = k.ntag(uid, { type: 'type4', chip: 'NTAG 424 DNA' });
+    expect(await j(await k.start(mgr, p.pass.id, secure, body))).toMatchObject({
+      code: 'TAG_WRITE_BUSY',
+    });
+    await k.abort(mgr, basic.id);
+  });
+
   it('answers a replay the same and re-checks it', async () => {
     const p = await k.f.pass();
     const uid = k.uidOf();

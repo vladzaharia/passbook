@@ -6,10 +6,12 @@
   inset-inline: 0;
   inset-block-end: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   box-sizing: border-box;
-  height: var(--bar-h);
+  min-height: calc(48px + 2 * var(--bar-pad) + env(safe-area-inset-bottom, 0px));
   padding: var(--bar-pad) max(16px, env(safe-area-inset-right, 0px))
     calc(var(--bar-pad) + env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
@@ -19,14 +21,36 @@
 .scan-mode-toggle {
   flex: none;
 }
-/* With no extras the bar's right edge is still the mode control (and Call manager before it). */
-.scan-bar-extras:empty + .scan-mode-toggle,
-.scan-bar-extras:empty + .scan-cm-group {
-  margin-inline-start: auto;
+.scan-input-bar .scan-bar-controls,
+.scan-bar-end {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  height: auto;
+  gap: 8px;
+}
+.scan-input-bar .scan-bar-controls {
+  margin-inline-end: auto;
+}
+.scan-bar-end {
+  flex: none;
+  justify-content: flex-end;
+}
+.scan-bar-end:empty {
+  display: none;
+}
+/* The hit area below a sheet action cannot extend into another row of bar controls. */
+.scan-bar-extras .scan-dock-btn::after {
+  content: none;
 }
 .scan-mode-toggle .wl-seg {
   height: 48px;
+  padding: 0;
+  border-width: 0;
   border-radius: 24px;
+  outline: 1px solid var(--pk-border-subtle);
+  outline-offset: -1px;
   overflow: hidden;
 }
 .scan-mode-toggle .wl-seg > [role="radio"] {
@@ -35,8 +59,25 @@
   border-radius: 24px;
   cursor: pointer;
 }
+.scan-mode-toggle .wl-seg > [role="radio"]:focus-visible {
+  outline-offset: -3px;
+}
+.scan-mode-toggle .wl-seg > [role="radio"][aria-checked="true"] {
+  min-width: 106px;
+}
 .scan-mode-toggle .wl-indicator {
   border-radius: 24px;
+}
+@media (max-width: 359px) {
+  .scan-bar-extras .scan-dock-btn:not([data-shape="square"]) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 299px), (max-height: 460px) {
+  .scan-input-bar {
+    max-height: calc(120px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
 }
 .scan-shell:has(.scan-sheet .scan-result) .scan-input-bar {
   background: var(--w-neu-sheet);

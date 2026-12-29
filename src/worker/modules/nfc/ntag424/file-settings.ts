@@ -5,6 +5,9 @@ import { fullCommand, plainCommand } from './secure-messaging.ts';
 
 export const PLAIN_WRITE_MAX = 248;
 
+/** Dedicated issuer file only: Full, RW never, change K0, read free, write K3. */
+export const issuerLocalFileSettings = () => Uint8Array.of(0x03, 0xf0, 0xe3);
+
 /**
  * SDM on file 02, as the verifier reads it (`sun.ts`): FileOption 40 (SDM, CommMode plain, so the read is free),
  * access rights 00 E0 (RW 0, Change 0, Read E, Write 0: byte 0 is RW then Change, byte 1 is Read then Write),

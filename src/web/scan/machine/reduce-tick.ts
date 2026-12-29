@@ -89,7 +89,7 @@ export function tick(s: MachineState, env: Env): Out {
   let state = s;
   const cmds: Cmd[] = [];
   for (let i = 0; i < MAX_STEPS; i++) {
-    const due = deadlines(state, env.now)
+    const due = deadlines(state, env.now, env.privateReview)
       .filter((d) => d.at <= env.now)
       .sort((a, b) => a.at - b.at)[0];
     if (!due) break;

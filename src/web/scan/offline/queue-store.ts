@@ -3,6 +3,7 @@
  * never a name or a card, and the code only sealed to the server (D13-04). It stays until the server
  * answers that key.
  */
+import type { UnitClose, UnitReceipt } from '../../../shared/contracts/scan-unit-allocation.ts';
 import { isSetupUrl } from '../input/setup-url.ts';
 import type { Sealed, Sealer } from './seal.ts';
 import { createMemoryKeyValue, type KeyValue } from './wipe.ts';
@@ -15,7 +16,7 @@ export interface QueueRow {
   code: string;
   method: 'camera' | 'wedge' | 'nfc' | 'manual';
   clientTs: number;
-  /** `listed` was on the roster, `unverified` was staff's word, `refused` was turned away. */
+  /** `listed` was on the roster, `unverified` was staff's word or a rosterless Basic read, `refused` was turned away. */
   door: 'listed' | 'unverified' | 'refused';
   /** The staff signed in when the read was made; absent for a row queued before this was kept. */
   staffId?: string;
@@ -24,11 +25,26 @@ export interface QueueRow {
 }
 
 /** What is kept: the sealed code and its last four characters, or `code` for a memory-only queue. */
-export type StoredRow = Omit<QueueRow, 'code'> & { tail: string; sealed?: Sealed; code?: string };
+export interface QueuedTag {
+  recordId: string;
+  sealed: string;
+  entryHash: string;
+  generation: number;
+  sequence: number;
+  stamp: { asOf: number; validUntil: number; sig: string };
+}
+export type StoredRow = Omit<QueueRow, 'code'> & {
+  tail: string;
+  sealed?: Sealed;
+  code?: string;
+  tag?: QueuedTag;
+  unit?: UnitReceipt | UnitClose;
+};
 
 export interface QueueStore {
   add(row: QueueRow): Promise<void>;
   remove(key: string): Promise<void>;
+  blockTag?(row: StoredRow): Promise<void>;
   /** Oldest first. */
   all(): Promise<StoredRow[]>;
 }
@@ -45,7 +61,8 @@ export const tailOf = (code: string) =>
   code.trim().length >= 12 ? code.trim().slice(-4).toUpperCase() : '';
 
 /** `all` newest-last by read time, as both stores return it. */
-const byTime = (rows: StoredRow[]) => rows.sort((a, b) => a.clientTs - b.clientTs);
+const byTime = (rows: StoredRow[]) =>
+  rows.sort((a, b) => a.clientTs - b.clientTs || (a.tag?.sequence ?? 0) - (b.tag?.sequence ?? 0));
 
 /**
  * The queue on disk. `sealer` null refuses every add. A row with a plaintext `code` (from a build that
@@ -63,6 +80,7 @@ export function createQueueStore(kv: KeyValue<StoredRow>, sealer: Sealer | null)
       await kv.set(row.key, { ...row, tail: tailOf(code), sealed });
     },
     remove: (key) => kv.remove(key),
+    ...(kv.blockTag ? { blockTag: kv.blockTag } : {}),
     async all() {
       const rows = await kv.all();
       const plain = rows.filter((r) => r.code !== undefined);

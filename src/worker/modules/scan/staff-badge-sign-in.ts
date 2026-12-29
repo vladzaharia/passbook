@@ -158,14 +158,16 @@ export async function signInWithBadge(
   ctx: ServiceContext,
   actor: ScanActor,
   read: unknown,
+  requirePersonalPin = false,
 ): Promise<BadgeSignInResult> {
   const scanner = requireSignIn(actor);
   await requireKioskStaffOn(ctx, scanner);
   await limitBadgeReads(ctx, scanner.id);
   // A kiosk is public: every read spends its wrong-attempt budget until it signs someone in.
-  if (!isKioskRole(scanner.deviceRole)) return signInWithBadgeRead(ctx, actor, scanner, read);
+  if (!isKioskRole(scanner.deviceRole))
+    return signInWithBadgeRead(ctx, actor, scanner, read, requirePersonalPin);
   const refund = await reserveKioskBadgeReadBudget(ctx, scanner);
-  const done = await signInWithBadgeRead(ctx, actor, scanner, read);
+  const done = await signInWithBadgeRead(ctx, actor, scanner, read, requirePersonalPin);
   await refundKioskBudget(ctx, actor, scanner, refund);
   return done;
 }
@@ -175,6 +177,7 @@ async function signInWithBadgeRead(
   actor: ScanActor,
   scanner: ScannerRow,
   read: unknown,
+  requirePersonalPin: boolean,
 ): Promise<BadgeSignInResult> {
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const resolved = await resolveBadgeRead(
@@ -211,7 +214,8 @@ async function signInWithBadgeRead(
     });
     throw notAccepted();
   }
-  if (needed === 'personal')
+  if (requirePersonalPin && !resolved.hasPersonalPin) throw notAccepted();
+  if (needed === 'personal' || requirePersonalPin)
     return { kind: 'pin', body: await issueBadgeChallenge(ctx, actor, resolved, 'sign_in') };
   const level = checkLevel(
     { factor: resolved.factor, pin: 'none' },

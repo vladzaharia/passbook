@@ -40,6 +40,7 @@ import type { EventScope, ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
+import { storedHistoryZone } from './session-zones.ts';
 import { withOverrides } from './settings-patch.ts';
 
 /**
@@ -286,6 +287,7 @@ export async function sessionDto(
       ? {
           ...settings,
           ...storedCustomer(row.settings),
+          ...(row.mode === 'test' && authority.tenant ? storedHistoryZone(row.settings) : {}),
           ...(scope.restricted ? { acceptAllTemplates: false } : {}),
         }
       : { ...parseSettings(row.settings), acceptAllTemplates: false, lookup: false },

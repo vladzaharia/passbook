@@ -12,18 +12,21 @@ export function TypePanel({
   value,
   onChange,
   error,
+  disabled,
 }: {
   value: string;
   onChange: (value: string) => void;
   error: string | undefined;
+  disabled?: boolean;
 }) {
   return (
-    <FormField label={TAG_COPY.type.field} error={error}>
+    <FormField label={TAG_COPY.type.field} error={error} required>
       {(control) => (
         <Input
           {...control}
           value={value}
           autoComplete="off"
+          disabled={disabled}
           autoCapitalize="characters"
           spellCheck={false}
           className="font-mono"

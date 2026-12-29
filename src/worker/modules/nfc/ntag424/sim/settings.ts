@@ -53,7 +53,13 @@ export function parseSettings(d: Uint8Array): Parsed | number {
 }
 
 export function encodeSettings(f: NdefFile): Uint8Array {
-  const head = [0x00, f.option, (f.rw << 4) | f.change, (f.read << 4) | f.write, 0x00, 0x01, 0x00];
+  const head = [
+    0x00,
+    f.option,
+    (f.rw << 4) | f.change,
+    (f.read << 4) | f.write,
+    ...u24(f.data.length),
+  ];
   const s = f.sdm;
   if (!s) return new Uint8Array(head);
   return new Uint8Array([

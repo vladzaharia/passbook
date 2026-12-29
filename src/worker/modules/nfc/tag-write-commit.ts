@@ -8,6 +8,8 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { completeRecordWrite } from './record-write.ts';
+import { uncommissioned } from './repo-record-reservations.ts';
 import { jobRow } from './repo-tag-jobs.ts';
 import { addJobItemDone } from './repo-tag-jobs-write.ts';
 import { spareCheck } from './repo-tag-write-cap.ts';
@@ -33,7 +35,9 @@ async function verifyReadback(
   req: TagWriteComplete,
 ): Promise<void> {
   const uid = uidOf(req.readback);
+  if (req.readback.record && req.readback.record.state !== 'absent') throw mismatch();
   if ((await tagRef(ctx.env, a.orgId, a.mode, uid)).ref !== row.tagRef) throw mismatch();
+  if (row.tier === 'link' && req.readback.ndef) throw mismatch();
   if (row.tier === 'basic') {
     const want = `${WRITE_PREFIX}${await writeRef(ctx.env, row.orgId, row.mode, row.id)}`;
     const got = req.readback.ndef;
@@ -100,6 +104,7 @@ async function commitWrite(
     ctx,
     a,
     [
+      uncommissioned(row.tagRef),
       ...bind.checks,
       ...(bind.newTag && !bind.plan ? [tagSlot()] : []),
       ...(job && spares ? [spareCheck(job.id, row.tagRef, row.id)] : []),
@@ -187,6 +192,8 @@ export async function completeWrite(
   req: TagWriteComplete,
 ): Promise<TagWriteDone> {
   const row = await ownWrite(ctx, a, id);
+  const record = await completeRecordWrite(ctx, a, row, req);
+  if (record) return record;
   if (row.state === 'completed') return doneOf(ctx, row, row.refusal);
   if (row.state !== 'started') throw writeGone();
   if (row.expiresAt <= ctx.clock.now()) {

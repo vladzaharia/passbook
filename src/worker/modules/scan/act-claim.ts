@@ -17,6 +17,8 @@ import type { Candidate } from './repo-lookup.ts';
 import { type Claim, pristineClaimFence, type ScanVia } from './repo-scans.ts';
 
 type ActBody = z.infer<typeof ScanActRequestSchema>;
+type PartyWrite = (g: Grant, scanId: string, won: GrantCond[]) => void;
+
 /** `approval` is the PIN form; `redeem` is the id of an approved help request (`approvalOf` splits the two). */
 export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
@@ -26,8 +28,20 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   override?: string | undefined;
   /** The staff id Approve as names (`never` mode, Desk-level acts). */
   approveAs?: string | undefined;
+  /** Internal result of validating a continuation. Never accepted from the client. */
+  presentation?: string | undefined;
+  profileAdmission?: import('./profile-admission.ts').ProfileAdmission | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
+  kioskDesk?: import('../kiosk/profile-desk-types.ts').KioskDeskOpen & { caseId: string };
+  /** Admission request checked against the actual presentation, with its own single-use approval. */
+  partyApproval?: string | undefined;
+  /** The approved member's check-in. The request hash still binds the wire action and approval. */
+  partyAction?: { passId: string; scopeId: string; actionId: string } | undefined;
+  /** Each guest's current policy must still hold in the sponsor's admission grant. */
+  partyGuests?: ((now: number) => import('../../platform/authority-checks.ts').Check[]) | undefined;
+  /** Bind guest expiry checks and ledger timestamps to the same instant as the gate decision. */
+  partyGrant?: ((at: number) => { gateConds: GrantCond[]; afterWin: PartyWrite }) | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   /** Server-side only: read conditions the gate write also waits for (a grant a rival can spend first). */
@@ -55,7 +69,8 @@ export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | S
  */
 export async function requestHashOf(req: ActRequestInput, tagRef?: string): Promise<string> {
   const input = req.input;
-  // A tag read hashes by its keyed ref, so a replay matches whichever pass it chose.
+  // Bind an explicit choice to this request, including the proof of the offered tickets.
+  const ticketProof = 'ticketProof' in input ? input.ticketProof : undefined;
   const target =
     'tag' in input
       ? `tag:${tagRef ?? ''}`
@@ -75,10 +90,17 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       req.group ?? null,
       req.approval?.staffId ?? null,
       req.scope ?? null,
+      ...('tag' in input && (input.passId || ticketProof)
+        ? ['selected', input.passId ?? null, ticketProof ?? null]
+        : []),
       // Only when given, so a request without one hashes as it always did.
       ...(req.expectedVersion === undefined ? [] : [req.expectedVersion]),
       ...(req.origin ? ['identify', req.origin.identifyId] : []),
       ...(req.approval?.alone ? ['alone'] : []),
+      ...(req.presentation ? ['presentation', req.presentation] : []),
+      ...(req.partyApproval ? ['party', req.partyApproval, input.method] : []),
+      ...(req.continuation ? ['profile', req.continuation] : []),
+      ...(req.kioskDesk ? ['kiosk_desk', req.kioskDesk.caseId] : []),
       ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),
   );

@@ -10,7 +10,7 @@ import {
   ScanRecordMethodSchema,
   TimeZoneSchema,
 } from './scan.ts';
-import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
+import { SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
 import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
 import {
   SessionCustomerSettingsReadSchema,
@@ -34,7 +34,7 @@ import {
 } from './scan-settings-patch.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
-import { DateKeySchema, orderedSpans } from './scanning-sessions-spans.ts';
+import { SessionHoursSchema } from './scanning-sessions-spans.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -51,6 +51,11 @@ export {
   ScanSurfaceChoiceSchema,
   ScanSurfaceSchema,
 } from './scan-device.ts';
+export {
+  SessionDatesSchema,
+  type SessionHours,
+  SessionHoursSchema,
+} from './scanning-sessions-spans.ts';
 
 /** Admission, staff rights, accepted passes and time zone always belong to the session. */
 export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
@@ -80,6 +85,8 @@ export {
 export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   display: SessionDisplaySettingsSchema.optional(),
   customer: SessionCustomerSettingsSchema.optional(),
+  /** Explicit Test location for the same pass's authorized comparisons. Does not change access. */
+  profileHistoryZoneId: IdSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
 });
@@ -92,33 +99,6 @@ export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.
   tags: SessionTagRulesWriteSchema.optional(),
 });
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
-/** Dated exceptions, in the session's zone: no spans is closed all day, else that date's own hours. */
-export const SessionDatesSchema = z
-  .record(
-    DateKeySchema,
-    z.array(HoursSpanSchema).max(4).refine(orderedSpans, 'Sort spans by start; none overlap.'),
-  )
-  .refine((dates) => Object.keys(dates).length <= 60, 'At most 60 closed dates.');
-const DaySpans = z.array(HoursSpanSchema).min(1).max(4).optional();
-/** When an active session scans, by the session's own clock. At least one span, none empty. */
-export const SessionHoursSchema = z
-  .strictObject({
-    mon: DaySpans,
-    tue: DaySpans,
-    wed: DaySpans,
-    thu: DaySpans,
-    fri: DaySpans,
-    sat: DaySpans,
-    sun: DaySpans,
-    dates: SessionDatesSchema.optional(),
-  })
-  .refine((hours) => {
-    const { dates, ...week } = hours;
-    const weekly = Object.values(week).flat();
-    const spans = [...weekly, ...Object.values(dates ?? {}).flat()];
-    return weekly.length > 0 && spans.every((s) => s !== undefined && s.slice(0, 5) !== s.slice(6));
-  }, 'Add at least one span; start and end differ.');
-export type SessionHours = z.infer<typeof SessionHoursSchema>;
 /** A manual override of the hours until `until` (an instant); `source` is absent on older holds. */
 export const SessionHoldSchema = z.strictObject({
   state: z.enum(['open', 'closed']),
@@ -311,7 +291,9 @@ export const JoinAdminScanningSessionSchema = z.strictObject({
   deviceKey: z.uuid(),
 });
 export const ScanWorkspaceSchema = z.object({
-  session: ScanningSessionSchema,
+  session: ScanningSessionSchema.extend({
+    settings: ScanningSessionSettingsReadSchema.omit({ profileHistoryZoneId: true }),
+  }),
   device: ScanningDeviceSchema.extend({
     overrides: ScanDeviceOverridesSchema.omit({ follows: true }),
   }),

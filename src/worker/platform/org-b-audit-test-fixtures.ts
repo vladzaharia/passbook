@@ -9,7 +9,7 @@ import {
 } from '../../../test/helpers/index.ts';
 import { createApp } from '../app.ts';
 import { ManualClock } from './clock.ts';
-import { all, run } from './db.ts';
+import { all, batch, chunk, run, stmt } from './db.ts';
 import type { AppEnv } from './env.ts';
 import { seedTwinRows, type TwinRows } from './org-b-audit-seed-test-fixtures.ts';
 
@@ -141,9 +141,16 @@ export async function dbDigest(db: D1Database): Promise<string> {
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name != 'd1_migrations' ORDER BY name",
   );
   const parts: string[] = [];
-  for (const { name } of tables) {
-    const rows = await all<Record<string, unknown>>(db, `SELECT * FROM "${name}"`);
-    parts.push(`${name}:${JSON.stringify(rows)}`);
+  for (const group of chunk(tables, 50)) {
+    const reads = group.map(({ name }) =>
+      stmt(db, `SELECT * FROM "${name.replaceAll('"', '""')}"`),
+    );
+    const results = await batch(db, reads);
+    for (const [index, { name }] of group.entries()) {
+      const result = results[index];
+      if (!result?.success) throw new Error(`Missing audit rows for ${name}`);
+      parts.push(`${name}:${JSON.stringify(result.results)}`);
+    }
   }
   return parts.join('\n');
 }

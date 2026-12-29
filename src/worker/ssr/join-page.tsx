@@ -1,7 +1,9 @@
 import { OctagonX } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
+import type { SharingCondition } from '../../shared/contracts/profile-sharing.ts';
 import { JOIN_COPY } from '../../shared/copy/join.ts';
+import { conditionText } from '../../shared/copy/profile-sharing.ts';
 import type { DeviceInfo } from '../../shared/device.ts';
 import { escapeHtml } from '../../shared/html.ts';
 import type { PassView } from '../../shared/pass-view/index.ts';
@@ -28,6 +30,7 @@ export type JoinPage =
       askName: boolean;
       askEmail: boolean;
       test: boolean;
+      sharing?: { conditions: SharingCondition[]; digest: string };
       values?: { name: string; email: string };
       /** One sentence for the top of the card (a refused form). */
       error?: string;
@@ -143,6 +146,16 @@ function JoinForm(page: Extract<JoinPage, { kind: 'form' }>) {
               data-join=""
               {...(page.siteKey ? { 'data-sitekey': page.siteKey } : {})}
             >
+              {page.sharing ? (
+                <>
+                  {page.sharing.conditions.map((condition) => (
+                    <p key={conditionText(condition)} role="note">
+                      {conditionText(condition)}
+                    </p>
+                  ))}
+                  <input type="hidden" name="sharing" defaultValue={page.sharing.digest} />
+                </>
+              ) : null}
               {page.askName ? (
                 <Field
                   id="name"

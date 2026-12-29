@@ -34,6 +34,8 @@ export async function setupSamsungCallbacks(
     db?: D1Database;
     /** The account is a real enrolment, not a legacy envelope. */
     enrolled?: boolean;
+    /** The offer kit publishes its own Live release even when these initial releases are skipped. */
+    approvedReleases?: boolean;
     /** Every database guard stays: the release rows are opened and the instance and reference insert through them. */
     guards?: boolean;
     /** The Samsung release is the platform's own (system author and reviewer), not a person's. */
@@ -49,6 +51,7 @@ export async function setupSamsungCallbacks(
     source: options.source,
     db: options.db,
     ...(options.enrolled ? { enrolled: true } : {}),
+    ...(options.approvedReleases === false ? { approvedReleases: false } : {}),
   });
   const { kit, pass, samsung } = fixture;
   const samsungRelease = options.system

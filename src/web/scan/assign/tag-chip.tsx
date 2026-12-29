@@ -1,7 +1,7 @@
 import { Nfc, ShieldCheck } from 'lucide-react';
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
 
-/** `⌁ •• 7F3A · Basic`: the tag's last two bytes, read digit by digit. */
+/** `⌁ •• 7F3A · Basic`: the tag code, read digit by digit. */
 export function TagChip({
   hint,
   assurance,
@@ -20,7 +20,7 @@ export function TagChip({
       <span className="scan-tag-chip-code" aria-hidden>
         •• {hint}
       </span>
-      <span className="sr-only">{`Tag ends ${spoken}`}</span>
+      <span className="sr-only">{`Tag code ${spoken}`}</span>
       <span className="scan-tag-pill" data-assurance={assurance}>
         {assurance === 'secure' ? <ShieldCheck aria-hidden size={12} /> : null}
         {assurance === 'secure' ? 'TrueTag' : 'Basic'}

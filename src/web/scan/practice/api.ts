@@ -1,11 +1,12 @@
-import { z } from 'zod';
-import {
-  PracticeProgressSchema,
-  type PracticeProgressUpdate,
-  type PracticeRound,
+import type { z } from 'zod';
+import type {
+  PracticeProgress,
+  PracticeProgressUpdate,
+  PracticeRound,
 } from '../../../shared/contracts/scan-practice.ts';
 import { PracticeCodesSchema } from '../../../shared/contracts/scan-practice-codes.ts';
 import { PracticeKitSchema } from '../../../shared/contracts/scan-practice-kit.ts';
+import { TrainingProgressListSchema } from '../../../shared/contracts/scan-training-progress.ts';
 import type { Call, ScanRequest } from '../api/scan-api-support.ts';
 
 /**
@@ -14,7 +15,7 @@ import type { Call, ScanRequest } from '../api/scan-api-support.ts';
  * Keep the paths here and nowhere else.
  */
 export interface PracticeApi {
-  getProgress(round?: PracticeRound, call?: Call): Promise<z.infer<typeof ProgressList>>;
+  getProgress(round?: PracticeRound, call?: Call): Promise<PracticeProgress[]>;
   sendUpdate(update: PracticeProgressUpdate, call?: Call): Promise<void>;
   /** The signed-in person's kit: digests and the salt, no codes. */
   syncKit(call?: Call): Promise<z.infer<typeof PracticeKitSchema>>;
@@ -22,18 +23,16 @@ export interface PracticeApi {
   getKitCodes(call?: Call): Promise<z.infer<typeof PracticeCodesSchema>>;
 }
 
-const ProgressList = z.array(PracticeProgressSchema);
-
 export function practiceCalls(request: ScanRequest): PracticeApi {
   return {
     getProgress: (round, call) =>
       request(
         'GET',
         `/practice/progress${round ? `?round=${encodeURIComponent(round)}` : ''}`,
-        ProgressList,
+        TrainingProgressListSchema,
         undefined,
         call,
-      ),
+      ).then(({ items }) => items),
     sendUpdate: async (update, call) => {
       await request('POST', '/practice/progress', null, update, call);
     },

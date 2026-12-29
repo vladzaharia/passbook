@@ -110,7 +110,7 @@ export async function fixture(
 }
 
 export async function stageVersion(
-  kit: ScanKit,
+  kit: Pick<ScanKit, 'registry' | 'org' | 'fx'>,
   templateId: string,
   version = 'v2',
   edit: (manifest: TemplateManifest) => void = () => {},

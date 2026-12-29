@@ -3,7 +3,7 @@ import type { ScanInput } from '../input/types.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { acceptedIgnore, addIgnore, refusedIgnore, settleShown, shownIgnore } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
-import { headlineOf } from './outcome.ts';
+import { headlineOf, withoutReceipt } from './outcome.ts';
 import { presentOutcome } from './present.ts';
 import type { Card, CardLayer, Cmd, Draft, PinNote, Recent, ScanOutcome } from './types.ts';
 
@@ -48,7 +48,14 @@ export function recentRow(o: ScanOutcome, at: number): Recent | null {
     (o.local && o.kind === 'refused')
   )
     return null;
-  return { scanId: o.scanId, at, outcome: o, undoable: o.kind === 'ok' && o.undoUntil !== null };
+  // The chooser is an offer, not a scan result, and its proof belongs only to the live verdict.
+  if (o.tickets) return null;
+  return {
+    scanId: o.scanId,
+    at,
+    outcome: withoutReceipt(o),
+    undoable: o.kind === 'ok' && o.undoUntil !== null,
+  };
 }
 
 /** Adds `row` newest first, or replaces the unconfirmed row made at `replaceAt`. */
@@ -97,7 +104,7 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
     holdResults: s.prefs.holdResults,
     retryAfterMs: outcome.retryAfterMs,
   });
-  const card = o.card ?? outcome.card;
+  const card = outcome.tickets ? null : (o.card ?? outcome.card);
   const settles =
     posture === 'desk' &&
     card !== null &&
@@ -110,7 +117,7 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
   let ignore = settleShown(s.ignore, now);
   if (outcome.kind === 'ok' || outcome.kind === 'queued')
     ignore = addIgnore(ignore, acceptedIgnore(input.sig, now));
-  else if (outcome.kind === 'refused')
+  else if (outcome.kind === 'refused' && !outcome.tickets)
     ignore = addIgnore(ignore, refusedIgnore(input.sig, now, headlineOf(outcome.reason)));
   else if (outcome.kind === 'heads_up') ignore = addIgnore(ignore, shownIgnore(input.sig));
 
@@ -148,8 +155,9 @@ export function enterVerdict(s: MachineState, o: VerdictOpts, env: Env): Out {
       closeAt,
       settleAt,
       // A timed red or amber stays up until its hold ends or a tap; a pass, or a hold that waits for staff, can be replaced early.
-      openFrom:
-        outcome.kind === 'refused' || outcome.kind === 'heads_up'
+      openFrom: outcome.tickets
+        ? now
+        : outcome.kind === 'refused' || outcome.kind === 'heads_up'
           ? (closeAt ?? now + SCAN_TIMING.NEXT_SCAN_AFTER_RED)
           : now + SCAN_TIMING.NEXT_SCAN_AFTER_VERDICT,
       next: o.next ?? null,

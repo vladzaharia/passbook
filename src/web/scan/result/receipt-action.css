@@ -1,0 +1,13 @@
+.scan-receipt-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(100% - 24px, 18rem);
+  max-height: calc(100dvh - 24px);
+  border: 0;
+  border-radius: var(--pk-radius-lg);
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+}
+.scan-receipt-dialog::backdrop {
+  background: var(--pk-surface-page);
+}

@@ -58,6 +58,7 @@ function parseForm(
   link: PublicLink,
   askName: boolean,
   fields: URLSearchParams,
+  expectedTerms?: string,
 ): Parsed | { error: string; raw: Parsed['raw'] } {
   const seen = new Map<string, string>();
   let repeated = false;
@@ -66,6 +67,9 @@ function parseForm(
     seen.set(key, value);
   }
   const raw = { name: seen.get('name') ?? '', email: seen.get('email') ?? '' };
+  if (seen.get('sharing') !== expectedTerms)
+    return { error: 'Review the current check-in requirements and try again.', raw };
+  seen.delete('sharing');
   const turnstile = seen.get('cf-turnstile-response');
   seen.delete('cf-turnstile-response');
   // Cloudflare's tokens stay within 2048 characters; anything longer is no token.
@@ -124,7 +128,7 @@ export async function submitJoin(ctx: ServiceContext, req: SubmitRequest): Promi
     return { kind: 'refused', reason: 'closed', link };
   }
   const askName = open.readiness.nameInput !== null;
-  const form = parseForm(link, askName, req.fields);
+  const form = parseForm(link, askName, req.fields, open.sharing?.digest);
   if ('error' in form) return { kind: 'form', link, askName, error: form.error, values: form.raw };
   const { name, email } = form;
   const env = ctx.env;

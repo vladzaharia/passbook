@@ -166,6 +166,35 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertTrue(emitter.events.isEmpty)
     }
 
+    func testAnIncompleteReadKeepsItsRefusalFlagOnTheWire() {
+        var read = TagReadResult(uid: "04A1B2C3", uidRandom: false, tech: "isodep", ndef: nil)
+        XCTAssertNil(read.wire["incomplete"])
+        read.incomplete = true
+        XCTAssertEqual(read.wire["incomplete"] as? Bool, true)
+    }
+
+    func testRecordReadRequiresNegotiationAndCompleteIdentity() throws {
+        hardware.nfcAvailable = { true }
+        hardware.tagReadingAvailable = { true }
+        var result = TagReadResult(uid: "04A2240BFF6E80", uidRandom: false, tech: "a",
+            ndef: .init(type: "U", value: "https://passbook.mobile/t/abcdefghijklmnopqrstuv"))
+        result.type = "type2"
+        result.capture = .init(state: "present", bytes: "AA")
+        hello()
+        XCTAssertTrue(router.features.contains("tagReadRecord"))
+        XCTAssertNil(result.wire["record"])
+        XCTAssertEqual(result.wire["incomplete"] as? Bool, true)
+        send("hello", ["versions": [1, 2], "features": ["tagReadRecord"]])
+        kit.scan.sendTagScan(id: "t", result: result)
+        let read = try XCTUnwrap(emitter.events.last?["tag"] as? [String: Any])
+        XCTAssertEqual(read["record"] as? [String: String], ["location": "type2", "state": "present", "bytes": "AA"])
+        XCTAssertNil(read["incomplete"])
+        result.incomplete = true
+        let failed = result.wire(recordEnabled: true)
+        XCTAssertEqual(failed["record"] as? [String: String], ["location": "type2", "state": "malformed"])
+        XCTAssertEqual(failed["incomplete"] as? Bool, true)
+    }
+
     func testAnNdefOnlyReadIsAnNfcTagScanOnV2() throws {
         arm()
         let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")

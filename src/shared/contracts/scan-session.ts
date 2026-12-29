@@ -17,13 +17,14 @@ import {
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
 import { ScanCameraSettingSchema } from './scan-base.ts';
-import { ScanBatchItemSchema } from './scan-batch-item.ts';
+import { ScanBatchItemSchema, TagImportReceiptSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
 import { ProposedDeviceTypeSchema } from './scan-device.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
 import { ScanRosterEntrySchema } from './scan-session-roster.ts';
+import { UnitAuthoritySchema } from './scan-unit-allocation.ts';
 
 export {
   ScanDevicePauseSchema,
@@ -33,6 +34,7 @@ export {
   ScanStaffSignInSchema,
 } from './scan-session-device.ts';
 
+import { CredentialDownloadSchema } from './credential-roster.ts';
 import { ScanSessionStatusShape } from './scan-session-notices.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
@@ -82,6 +84,7 @@ export const ScanInputFactsSchema = z.object({
 export type ScanInputFacts = z.infer<typeof ScanInputFactsSchema>;
 
 export const ScanSessionSchema = z.object({
+  unitAuthority: UnitAuthoritySchema.optional(),
   workspace: ScanWorkspaceSchema.nullable().optional(),
   offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),
@@ -114,6 +117,7 @@ export const ScanSessionSchema = z.object({
       closesAt: TimestampSchema,
       timeZone: z.string(),
       reentry: z.boolean(),
+      unitAdmission: z.boolean().optional(),
       /** The event's staff note: Start panel, heads_up and refused. */
       note: z.string().max(140).nullable(),
     })
@@ -276,6 +280,7 @@ export const ScanRosterSchema = z.object({
   /** This device's key for `q` (base64url, 32 bytes). One per roster epoch; never sent to a kiosk. */
   quadKey: z.string().max(64).optional(),
   ...ScanRosterTagShape,
+  credentialDownload: CredentialDownloadSchema.optional(),
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */
 export const ScanRosterStampSchema = z.object({
@@ -295,6 +300,7 @@ export const ScanBatchResultSchema = z.object({
       /** The door let this in and the server did not. */
       conflict: z.boolean().optional(),
       unreadable: z.boolean().optional(),
+      tag: TagImportReceiptSchema.optional(),
     }),
   ),
 });

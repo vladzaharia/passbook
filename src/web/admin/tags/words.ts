@@ -14,8 +14,8 @@ export function fill(template: string, vars: Record<string, string | number | nu
 
 export const tagName = (tag: Pick<Tag, 'label'>) => tag.label ?? 'Tag';
 
-/** The code as speech: "ends 7 F 3 A". */
-export const hintSpoken = (hint: string) => `ends ${hint.split('').join(' ')}`;
+/** The code as speech: "code 7 F 3 A". */
+export const hintSpoken = (hint: string) => `code ${hint.split('').join(' ')}`;
 
 export function worksWithLabel(binding: Pick<TagBinding, 'scope' | 'holderName'>): string {
   return binding.scope === 'user'

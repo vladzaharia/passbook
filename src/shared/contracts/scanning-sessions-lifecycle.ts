@@ -24,8 +24,10 @@ export const UpdateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80).optional(),
   timeZone: TimeZoneSchema.optional(),
   accepts: AdmitsSchema.nullable().optional(),
-  /** A key set to `null` is removed (Screen keys only): the session follows its parent for it again. */
-  settings: sessionSettingsPatch(ScanningSessionSettingsWriteSchema).optional(),
+  /** Null clears a Screen override or disables location history. */
+  settings: sessionSettingsPatch(ScanningSessionSettingsWriteSchema)
+    .extend({ profileHistoryZoneId: IdSchema.nullable().optional() })
+    .optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
   status: ScanningSessionStatusSchema.optional(),

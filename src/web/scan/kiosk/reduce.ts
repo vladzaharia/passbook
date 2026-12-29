@@ -36,6 +36,18 @@ export function holdOf(view: KioskView): number | null {
 
 /** What leaving a screen undoes on the server: a handoff, a help request (its admit grant too), a staff sign-in. */
 export function cleanupOf(screen: KioskScreen): KioskEffect[] {
+  if (screen.s === 'manager')
+    return [
+      ...('current' in screen ? [{ t: 'managerCancel' as const, current: screen.current }] : []),
+      ...(screen.step === 'handoff'
+        ? [{ t: 'managerDiscard' as const, challengeId: screen.challenge.challengeId }]
+        : 'challengeId' in screen
+          ? [{ t: 'managerDiscard' as const, challengeId: screen.challengeId }]
+          : []),
+      { t: 'staffSignOut' },
+    ];
+  if (screen.s === 'profile' && screen.step === 'review')
+    return [{ t: 'profileCancel', attemptId: screen.request.attemptId }];
   if (screen.s === 'view' && screen.view.handoff)
     return [{ t: 'handoffRevoke', id: screen.view.handoff.id }];
   if (screen.s === 'help' && screen.requestId) return [{ t: 'helpCancel', id: screen.requestId }];
@@ -60,6 +72,10 @@ export function toHome(state: KioskState, now: number): Step {
 
 const idleApplies = (screen: KioskScreen): boolean => {
   switch (screen.s) {
+    case 'manager':
+      return true;
+    case 'profile':
+      return screen.step === 'review';
     case 'lookup':
     case 'code':
     case 'walkin':
@@ -81,6 +97,9 @@ export function tick(state: KioskState, now: number): Step {
   if (s.lock.until !== null && now >= s.lock.until) s = { ...s, lock: { misses: 0, until: null } };
   const sc = s.screen;
   if (s.halt && sc.s !== 'staff') return { state: s, effects: [] };
+  if (sc.s === 'staff' && sc.privateReview && sc.challenge && now >= sc.challenge.expiresAt)
+    return toHome(s, now);
+  if ((sc.s === 'profile' || sc.s === 'manager') && now >= sc.until) return toHome(s, now);
   if (sc.s === 'checking' && !sc.visible && now - sc.since >= T.CHECKING_DELAY)
     return { state: { ...s, screen: { ...sc, visible: true } }, effects: [] };
   // A hung request: wipe (the epoch moves, so the answer is dropped and the request cancelled) and say see the desk.
@@ -126,6 +145,8 @@ export function nextDeadline(state: KioskState): number | null {
   if (!state.net.online && now < state.net.since + T.OFFLINE_AFTER)
     at.push(state.net.since + T.OFFLINE_AFTER);
   if (!state.halt || sc.s === 'staff') {
+    if (sc.s === 'staff' && sc.privateReview && sc.challenge) at.push(sc.challenge.expiresAt);
+    if (sc.s === 'profile' || sc.s === 'manager') at.push(sc.until);
     if (sc.s === 'checking' && !sc.visible) at.push(sc.since + T.CHECKING_DELAY);
     if (sc.s === 'checking') at.push(sc.since + T.CHECK_TIMEOUT);
     if (sc.s === 'view') {

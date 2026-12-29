@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { acceptsArrangementKey } from '../scan-arrangements.ts';
+import { canOfferParty } from '../scan-party-review.ts';
 import { LiveCodeOutcomeSchema, PresentedCodeSchema } from './accepted-codes.ts';
 import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { ScannerTagsSettingsSchema, ScannerTagsWriteSchema, ScanTagSchema } from './nfc-tags.ts';
+import { matchesReceiptOffer, ProfileOfferFields } from './profile-receipt.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
 import { ScanAdmitSchema } from './scan-admit.ts';
@@ -27,7 +29,7 @@ import { ArrangementKeyReadSchema } from './scan-displays.ts';
 import { ScanOccupancySchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
-import { refineChooseOutcome, ScanChooseSchema } from './tag-records.ts';
+import { refineChooseOutcome, ScanChooseSchema, ScanTicketChoicesSchema } from './tag-records.ts';
 
 export { type ScanAccess, ScanAccessSchema } from './scan-access.ts';
 export { type ScanActionInput, ScanActionInputSchema } from './scan-action-input.ts';
@@ -224,6 +226,9 @@ export const ScanCardSchema = z.object({
 });
 export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({
+  ...ProfileOfferFields,
+  /** One preselected group for this Test staff device, on the private resolve response only. */
+  partyReady: z.literal(true).optional(),
   checkIn: CheckInStateSchema.optional(),
   scanId: IdSchema.nullable(),
   kind: ScanOutcomeKindSchema,
@@ -280,6 +285,7 @@ export const ScanOutcomeBaseSchema = z.object({
   tag: ScanTagSchema.nullable().optional(),
   /** Two or more of the tag's passes would admit: pick one (`ScanChooseFollow`). */
   choose: ScanChooseSchema.nullable().optional(),
+  tickets: ScanTicketChoicesSchema,
   occupancy: ScanOccupancySchema.nullable().optional(),
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
@@ -290,7 +296,28 @@ export const ScanOutcomeBaseSchema = z.object({
   }),
 });
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
-export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome);
+export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome)
+  .refine(matchesReceiptOffer, {
+    path: ['receiptLocator'],
+    message: 'Expected a matching receipt offer.',
+  })
+  .refine(
+    (outcome) =>
+      (!outcome.receiptOffer && !outcome.optionalView) ||
+      (outcome.kind === 'ok' &&
+        !outcome.replay &&
+        !!outcome.scanId &&
+        outcome.action?.kind === 'check_in' &&
+        outcome.checkIn?.direction !== 'out' &&
+        outcome.occupancy?.direction !== 'out' &&
+        !outcome.group &&
+        !outcome.value),
+    { path: ['receiptOffer'], message: 'Only a new arrival can offer an optional action.' },
+  )
+  .refine((o) => !o.partyReady || canOfferParty(o), {
+    path: ['partyReady'],
+    message: 'A party needs a fresh, resolved Test membership.',
+  });
 export type ScanOutcome = z.infer<typeof ScanOutcomeSchema>;
 export type ScanCard = z.infer<typeof ScanCardSchema>;
 export type ScanCounts = z.infer<typeof ScanCountsSchema>;

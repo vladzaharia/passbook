@@ -46,12 +46,7 @@ function Line({ e, byId }: { e: ChangeEntry; byId: Map<string, SiteNotice> }) {
   const pill = cls === 'gated' ? 'warn' : 'neutral';
   const label = cls === 'gated' ? 'Breaking' : 'Pre-launch';
   return (
-    <div
-      className="lrow cl-item"
-      data-kind={e.kind}
-      data-gated={cls === 'gated' ? '1' : undefined}
-      data-area={e.area}
-    >
+    <div className="lrow cl-item" data-kind={e.kind} data-gated={cls === 'gated' ? '1' : undefined}>
       <span className={`pill ${e.kind === 'Added' ? 'accent' : 'neutral'}`}>{e.kind}</span>
       {cls ? (
         e.notice && byId.has(e.notice) ? (

@@ -12,6 +12,7 @@ import { billingQuotesRestricted } from './authority-restricted/billing-quotes.t
 import { billingStatementsRestricted } from './authority-restricted/billing-statements.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
+import { profileRestricted } from './authority-restricted/profile.ts';
 import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
 import { statusRestricted } from './authority-restricted/status.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
@@ -34,6 +35,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingProviderRestricted,
   billingStatementsRestricted,
   billingCollectionRestricted,
+  profileRestricted,
   scanTypeChangesRestricted,
   statusRestricted,
   userRolesRestricted,

@@ -1,15 +1,19 @@
 import type { NfcReaderRole, NfcReaderSettings } from '../../../../shared/contracts/nfc-reader.ts';
 import { readerMayRead } from '../../../../shared/contracts/nfc-reader.ts';
 import type { ReaderErrorCode, ReaderState } from '../../../../shared/contracts/reader-bridge.ts';
+import { canReadRecord } from '../../../../shared/contracts/tag-record-capture.ts';
 import type { ClockPort } from '../../machine/ports.ts';
 import type { InputSource, RawRead } from '../types.ts';
 import type { CardSession } from './card-link.ts';
+import type { CaptureOptions } from './read-e105.ts';
 import { readTag } from './read-tag.ts';
 import { ReaderError } from './reader-error.ts';
 
 /** One external reader (design 3.1). Cards come one call per card; a card held still is one session. */
 export interface ReaderSlot {
   readonly id: string;
+  /** A reserved antenna is owned exclusively by the resident host, even while disconnected. */
+  readonly resident?: true;
   state(): ReaderState;
   onCard(cb: (card: CardSession) => void): () => void;
   onState(cb: (state: ReaderState) => void): () => void;
@@ -22,6 +26,8 @@ export interface ReaderSourceDeps {
   role: NfcReaderRole;
   /** The device's reader setting, read per card. */
   settings: () => Pick<NfcReaderSettings, 'use'>;
+  /** Set only by an issuer-approved offline policy. No E105 probes on ordinary reads. */
+  e105?: () => CaptureOptions['e105'];
   /** A failed read, by code: the hardware pill shows it. Nothing is emitted for it. */
   onError?: (code: ReaderErrorCode, slot: ReaderSlot) => void;
 }
@@ -47,26 +53,48 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
   function watch(slot: ReaderSlot): () => void {
     let last: { uid: string; at: number } | null = null;
     let relinked = false;
+    let pending: { cancelled: boolean } | null = null;
     const offState = slot.onState((s) => {
       if (
         s.state === 'connecting' ||
         s.state === 'disconnected' ||
         s.state === 'error' ||
         s.state === 'standby'
-      )
+      ) {
         relinked = true;
+        if (pending) pending.cancelled = true;
+      }
     });
     const offCard = slot.onCard((card) => {
       if (
+        slot.resident ||
         !emit ||
         !readerMayRead({ role: deps.role, settings: deps.settings(), reader: slot.state() })
       ) {
         card.done();
         return;
       }
+      if (pending) {
+        pending.cancelled = true;
+        card.done();
+        deps.onError?.('CARD_LOST', slot);
+        return;
+      }
       const out = emit;
-      void readTag(card)
+      const read = { cancelled: false };
+      pending = read;
+      const reader = slot.state();
+      const features = reader.recordReads ?? [];
+      const e105 = deps.e105?.();
+      if (e105 && (!canReadRecord(features, 'e105') || reader.transport !== 'usb')) {
+        pending = null;
+        card.done();
+        deps.onError?.('READER_UNSUPPORTED', slot);
+        return;
+      }
+      void readTag(card, { type2: canReadRecord(features, 'type2'), ...(e105 ? { e105 } : {}) })
         .then((tag) => {
+          if (read.cancelled) return;
           const uid = tag.uid?.toLowerCase();
           const now = deps.clock.now();
           const again =
@@ -80,10 +108,15 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
           out({ method: 'nfc', tag });
         })
         .catch((e: unknown) => {
-          deps.onError?.(e instanceof ReaderError ? e.code : 'CARD_LOST', slot);
+          if (!read.cancelled)
+            deps.onError?.(e instanceof ReaderError ? e.code : 'CARD_LOST', slot);
+        })
+        .finally(() => {
+          pending = null;
         });
     });
     return () => {
+      if (pending) pending.cancelled = true;
       offState();
       offCard();
     };
@@ -92,6 +125,7 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
   return {
     method: 'nfc',
     attach(slot) {
+      if (slot.resident) return () => {};
       slots.add(slot);
       if (emit) stops.set(slot, watch(slot));
       return () => {

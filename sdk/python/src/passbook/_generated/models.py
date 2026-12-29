@@ -990,6 +990,8 @@ __all__ = [
     "NfcTagProgramsCompleteParamsBind",
     "NfcTagProgramsCompleteParamsReadback",
     "NfcTagProgramsCompleteParamsReadbackNdef",
+    "NfcTagProgramsCompleteParamsReadbackRecord1",
+    "NfcTagProgramsCompleteParamsReadbackRecord2",
     "NfcTagProgramsCompleteParamsScope",
     "NfcTagProgramsCompleteResponse",
     "NfcTagProgramsCompleteResponse1",
@@ -3021,6 +3023,7 @@ __all__ = [
     "ScanAgreementsUpdateVersionResult",
     "ScanBatchResult",
     "ScanBatchResultItemsItem",
+    "ScanBatchResultItemsItemTag",
     "ScanBranding",
     "ScanCard",
     "ScanCardAction",
@@ -3032,12 +3035,14 @@ __all__ = [
     "ScanDeviceCapabilities",
     "ScanDisplaysPreviewResponse",
     "ScanEvent",
+    "ScanEventUnitAdmission",
     "ScanEventsArchiveResult",
     "ScanEventsAttachScannersBody",
     "ScanEventsAttachScannersParams",
     "ScanEventsAttachScannersResult",
     "ScanEventsCreateBody",
     "ScanEventsCreateParams",
+    "ScanEventsCreateParamsUnitAdmission",
     "ScanEventsCreateResult",
     "ScanEventsListInsideResponse",
     "ScanEventsListInsideResponseItemsItem",
@@ -3071,12 +3076,34 @@ __all__ = [
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
+    "ScanOutcomeTicketsItem",
     "ScanPrevious",
     "ScanRecent",
     "ScanRecentItemsItem",
     "ScanRecord",
     "ScanRecordActor",
     "ScanRoster",
+    "ScanRosterCredentialDownload",
+    "ScanRosterCredentialDownloadAnchor",
+    "ScanRosterCredentialDownloadAnchorSigningKey",
+    "ScanRosterCredentialDownloadAnchorTrust",
+    "ScanRosterCredentialDownloadAnchorTrustKeysItem",
+    "ScanRosterCredentialDownloadAnchorTrustScope",
+    "ScanRosterCredentialDownloadRoster",
+    "ScanRosterCredentialDownloadRosterManifest",
+    "ScanRosterCredentialDownloadRosterManifestScope",
+    "ScanRosterCredentialDownloadRosterManifestSeal",
+    "ScanRosterCredentialDownloadRosterPagesItem",
+    "ScanRosterCredentialDownloadRosterPagesItemSubjectsItem",
+    "ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem",
+    "ScanRosterCredentialDownloadRosterSnapshot",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope",
+    "ScanRosterCredentialDownloadRosterSnapshotDenialsItem",
+    "ScanRosterCredentialDownloadRosterSnapshotKeysItem",
+    "ScanRosterCredentialDownloadRosterSnapshotScope",
     "ScanRosterEntriesItem",
     "ScanRosterKeysItem",
     "ScanRosterSubjectsItem",
@@ -3095,6 +3122,7 @@ __all__ = [
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
+    "ScanSessionUnitAuthority",
     "ScanSetupAnswer",
     "ScanSetupAnswer1",
     "ScanSetupAnswer1ChecksItem",
@@ -4056,6 +4084,8 @@ __all__ = [
     "TerminalActParamsInput3",
     "TerminalActParamsInput3Tag",
     "TerminalActParamsInput3TagNdef",
+    "TerminalActParamsInput3TagRecord1",
+    "TerminalActParamsInput3TagRecord2",
     "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
@@ -4066,6 +4096,8 @@ __all__ = [
     "TerminalIdentifyParamsInput3",
     "TerminalIdentifyParamsInput3Tag",
     "TerminalIdentifyParamsInput3TagNdef",
+    "TerminalIdentifyParamsInput3TagRecord1",
+    "TerminalIdentifyParamsInput3TagRecord2",
     "TerminalIdentifyParamsScope",
     "TerminalIdentifyResponse",
     "TerminalIdentifyResponseRecord",
@@ -4084,6 +4116,8 @@ __all__ = [
     "TerminalResolveParamsInput3",
     "TerminalResolveParamsInput3Tag",
     "TerminalResolveParamsInput3TagNdef",
+    "TerminalResolveParamsInput3TagRecord1",
+    "TerminalResolveParamsInput3TagRecord2",
     "TerminalResolveParamsScope",
     "TerminalResolveResult",
     "TerminalScansUndoBody",
@@ -4098,6 +4132,8 @@ __all__ = [
     "TerminalSignOutEverywhereParams",
     "TerminalSignOutEverywhereParamsRead",
     "TerminalSignOutEverywhereParamsReadNdef",
+    "TerminalSignOutEverywhereParamsReadRecord1",
+    "TerminalSignOutEverywhereParamsReadRecord2",
     "TerminalSignOutEverywhereResponse",
     "TerminalSignOutEverywhereResult",
     "TestEmailsListResult",
@@ -10143,6 +10179,8 @@ class NfcTagJobsCancelResponse(_Model):
     keysetId: str | None = None
     binding: _Literal["pass", "user", None] | str
     lock: _Literal["none", "password", "permanent"] | str
+    compact: _Literal[True] | None = None
+    recordId: str | None = None
     targetCount: int
     doneCount: int
     hints: _List[str] | None = None
@@ -10166,6 +10204,7 @@ class NfcTagJobsCreateParams(_Model):
     tagId: str | None = None
     keysetId: str | None = None
     lock: _Literal["none", "password", "permanent"] | str | None = None
+    compact: _Literal[True] | None = None
 
 class NfcTagJobsCreateResponse(_Model):
     id: str
@@ -10180,6 +10219,8 @@ class NfcTagJobsCreateResponse(_Model):
     keysetId: str | None = None
     binding: _Literal["pass", "user", None] | str
     lock: _Literal["none", "password", "permanent"] | str
+    compact: _Literal[True] | None = None
+    recordId: str | None = None
     targetCount: int
     doneCount: int
     hints: _List[str] | None = None
@@ -10207,6 +10248,8 @@ class NfcTagJobsRetrieveResponse(_Model):
     keysetId: str | None = None
     binding: _Literal["pass", "user", None] | str
     lock: _Literal["none", "password", "permanent"] | str
+    compact: _Literal[True] | None = None
+    recordId: str | None = None
     targetCount: int
     doneCount: int
     hints: _List[str] | None = None
@@ -10234,6 +10277,8 @@ class NfcTagJobsTakeOverResponse(_Model):
     keysetId: str | None = None
     binding: _Literal["pass", "user", None] | str
     lock: _Literal["none", "password", "permanent"] | str
+    compact: _Literal[True] | None = None
+    recordId: str | None = None
     targetCount: int
     doneCount: int
     hints: _List[str] | None = None
@@ -10287,12 +10332,21 @@ class NfcTagProgramsCompleteParamsReadback(_Model):
     locked: bool | None = None
     ndef: NfcTagProgramsCompleteParamsReadbackNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: NfcTagProgramsCompleteParamsReadbackRecord1 | NfcTagProgramsCompleteParamsReadbackRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class NfcTagProgramsCompleteParamsReadbackNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class NfcTagProgramsCompleteParamsReadbackRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class NfcTagProgramsCompleteParamsReadbackRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class NfcTagProgramsCompleteParamsScope(_Model):
     setupId: str | None = None
@@ -10802,6 +10856,7 @@ class NfcTagsRetrieveResponse(_Model):
     keysetId: str | None
     binding: _Dict[str, _Any] | None
     keyedBy: _Dict[str, _Any] | None = None
+    canRegisterStock: bool | None = None
 
 class NfcTagsUpdateParams(_Model):
     label: str | None = None
@@ -23028,6 +23083,13 @@ class ScanBatchResultItemsItem(_Model):
     outcome: ScanOutcome
     conflict: bool | None = None
     unreadable: bool | None = None
+    tag: ScanBatchResultItemsItemTag | None = None
+
+class ScanBatchResultItemsItemTag(_Model):
+    disposition: _Literal["verified", "rejected", "gap", "disputed"] | str
+    decidedLevel: _Literal["basic"] | str
+    sunCheck: _Literal["missing", "bad", None] | str
+    sequence: int | None
 
 class ScanBranding(_Model):
     accent: str | None
@@ -23094,6 +23156,7 @@ class ScanEvent(_Model):
     timeZone: str
     capacity: int | None
     reentry: bool
+    unitAdmission: ScanEventUnitAdmission | None = None
     hardLimit: bool | None = None
     note: str | None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
@@ -23101,6 +23164,9 @@ class ScanEvent(_Model):
     arrived: int
     expected: int
     scanners: int
+
+class ScanEventUnitAdmission(_Model):
+    arrivals: int
 
 class ScanEventsAttachScannersParams(_Model):
     scannerIds: _List[str]
@@ -23118,6 +23184,10 @@ class ScanEventsCreateParams(_Model):
     hardLimit: bool | None = None
     note: str | None = None
     acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+    unitAdmission: ScanEventsCreateParamsUnitAdmission | None = None
+
+class ScanEventsCreateParamsUnitAdmission(_Model):
+    arrivals: int
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -23374,6 +23444,10 @@ class ScanLookupRow(_Model):
     channelsOff: bool | None = None
 
 class ScanOutcome(_Model):
+    receiptOffer: _Literal[True] | None = None
+    receiptLocator: str | None = None
+    optionalView: _Literal[True] | None = None
+    partyReady: _Literal[True] | None = None
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str
@@ -23407,6 +23481,7 @@ class ScanOutcome(_Model):
     admit: _Dict[str, _Any] | None = None
     tag: _Dict[str, _Any] | None = None
     choose: _Dict[str, _Any] | None = None
+    tickets: _List[ScanOutcomeTicketsItem] | None = None
     occupancy: _Dict[str, _Any] | None = None
     display: _Dict[str, _Any] | None
     customer: _Dict[str, _Any] | None = None
@@ -23419,6 +23494,11 @@ class ScanOutcomeCheckIn(_Model):
     firstAt: int | None
     validFrom: int | None
     validUntil: int | None
+
+class ScanOutcomeTicketsItem(_Model):
+    seat: str
+    actionId: str
+    ticketProof: str
 
 class ScanRecent(_Model):
     items: _List[ScanRecentItemsItem]
@@ -23488,6 +23568,159 @@ class ScanRoster(_Model):
     keys: _List[ScanRosterKeysItem] | None = None
     subjects: _List[ScanRosterSubjectsItem] | None = None
     subjectsEnded: _List[str] | None = None
+    credentialDownload: ScanRosterCredentialDownload | None = None
+
+class ScanRosterCredentialDownload(_Model):
+    anchor: ScanRosterCredentialDownloadAnchor
+    roster: ScanRosterCredentialDownloadRoster
+
+class ScanRosterCredentialDownloadAnchor(_Model):
+    trust: ScanRosterCredentialDownloadAnchorTrust
+    signingKey: ScanRosterCredentialDownloadAnchorSigningKey
+
+class ScanRosterCredentialDownloadAnchorSigningKey(_Model):
+    kid: int
+    use: _Literal["sign"] | str
+    alg: _Literal[1]
+    x: str
+
+class ScanRosterCredentialDownloadAnchorTrust(_Model):
+    scope: ScanRosterCredentialDownloadAnchorTrustScope
+    keys: _List[ScanRosterCredentialDownloadAnchorTrustKeysItem]
+
+class ScanRosterCredentialDownloadAnchorTrustKeysItem(_Model):
+    purpose: _Literal["record", "catalog", "snapshot"] | str
+    kid: int
+    publicKey: str
+    validFrom: int
+    validUntil: int
+    retireAfter: int
+
+class ScanRosterCredentialDownloadAnchorTrustScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRoster(_Model):
+    manifest: ScanRosterCredentialDownloadRosterManifest
+    signature: str
+    snapshot: ScanRosterCredentialDownloadRosterSnapshot
+    pages: _List[ScanRosterCredentialDownloadRosterPagesItem]
+
+class ScanRosterCredentialDownloadRosterManifest(_Model):
+    version: _Literal[1]
+    scope: ScanRosterCredentialDownloadRosterManifestScope
+    purpose: _Literal["admission"] | str
+    standalone: _Literal[True] | None = None
+    standalonePermit: str | None = None
+    standaloneDay: str | None = None
+    scannerId: str
+    generation: int
+    scopeKey: str
+    resources: _List[str]
+    policyDigest: str
+    issuedAt: int
+    expiresAt: int
+    seal: ScanRosterCredentialDownloadRosterManifestSeal
+    signer: int
+    pageDigests: _List[str]
+    count: int
+
+class ScanRosterCredentialDownloadRosterManifestScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRosterManifestSeal(_Model):
+    kid: int
+    use: _Literal["seal"] | str
+    alg: _Literal[1]
+    x: str
+
+class ScanRosterCredentialDownloadRosterPagesItem(_Model):
+    index: int
+    subjects: _List[ScanRosterCredentialDownloadRosterPagesItemSubjectsItem]
+
+class ScanRosterCredentialDownloadRosterPagesItemSubjectsItem(_Model):
+    k: str
+    r: str
+    until: int
+    p: _List[ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem]
+    generation: int
+    permit: str
+
+class ScanRosterCredentialDownloadRosterPagesItemSubjectsItemPItem(_Model):
+    h: str
+    t: int
+
+class ScanRosterCredentialDownloadRosterSnapshot(_Model):
+    scope: ScanRosterCredentialDownloadRosterSnapshotScope
+    issuedAt: int
+    expiresAt: int
+    trustDigest: str
+    dictionaryDigest: str
+    subjectsDigest: str
+    denialWatermark: int
+    denials: _List[ScanRosterCredentialDownloadRosterSnapshotDenialsItem]
+    keys: _List[ScanRosterCredentialDownloadRosterSnapshotKeysItem]
+    catalogs: _List[ScanRosterCredentialDownloadRosterSnapshotCatalogsItem]
+    kid: int
+    signature: str
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItem(_Model):
+    catalog: ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog
+    kid: int
+    signature: str
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalog(_Model):
+    scope: ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope
+    version: int
+    validFrom: int
+    validUntil: int
+    products: _List[ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem]
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogProductsItem(_Model):
+    product: int
+    resource: str
+    purpose: _Literal["admission", "eligibility"] | str
+    action: str
+    rosterRequired: bool
+    exposureCap: int | None = None
+    risk: _Literal["repeatable", "staffed"] | str
+    minimumProof: _Literal["record", "record-and-sun"] | str
+    validFrom: int
+    validUntil: int
+
+class ScanRosterCredentialDownloadRosterSnapshotCatalogsItemCatalogScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
+
+class ScanRosterCredentialDownloadRosterSnapshotDenialsItem(_Model):
+    ordinal: int
+    subjectDigest: str
+    effectiveAt: int
+
+class ScanRosterCredentialDownloadRosterSnapshotKeysItem(_Model):
+    purpose: _Literal["record", "catalog", "snapshot"] | str
+    kid: int
+    publicKey: str
+    validFrom: int
+    validUntil: int
+    retireAfter: int
+
+class ScanRosterCredentialDownloadRosterSnapshotScope(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    audience: str
+    profile: _Literal["basic", "sun"] | str
+    epoch: int
 
 class ScanRosterEntriesItem(_Model):
     h: str
@@ -23502,7 +23735,7 @@ class ScanRosterEntriesItem(_Model):
 class ScanRosterKeysItem(_Model):
     kid: int
     use: _Literal["sign", "seal"] | str
-    alg: int
+    alg: _Literal[1]
     x: str
 
 class ScanRosterSubjectsItem(_Model):
@@ -23516,6 +23749,7 @@ class ScanRosterSubjectsItemPItem(_Model):
     t: int
 
 class ScanSession(_Model):
+    unitAuthority: ScanSessionUnitAuthority | None = None
     workspace: ScanWorkspace | None = None
     offlineSeal: ScanSessionOfflineSeal | None = None
     principal: _Literal["scanner", "admin"] | str
@@ -23605,6 +23839,20 @@ class ScanSessionTemplatesItemActionsItem(_Model):
     id: str
     label: str
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
+
+class ScanSessionUnitAuthority(_Model):
+    orgId: str
+    mode: _Literal["test"] | str
+    scopeId: str
+    scannerId: str
+    sessionId: str
+    staffId: str
+    staffGeneration: int
+    scannerGeneration: int
+    configGeneration: int
+    sessionGeneration: int
+    eventGeneration: int
+    issuerKey: str
 
 class ScanSetupAnswer1(_Model):
     replayed: bool
@@ -23805,6 +24053,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     resultFrame: bool | None = None
     display: ScanSetupAnswer2SessionsItemSettingsDisplay | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -26097,6 +26346,7 @@ class ScanningSessionDetailSettings(_Model):
     resultFrame: bool | None = None
     display: _Dict[str, _Any] | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -26166,6 +26416,7 @@ class ScanningSessionSettings(_Model):
     resultFrame: bool | None = None
     display: _Dict[str, _Any] | None = None
     customer: ScanningSessionSettingsCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -26254,6 +26505,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     resultFrame: bool | None = None
     display: ScanningSessionsCreateParamsSettingsDisplay | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -27743,6 +27995,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     resultFrame: bool | None = None
     display: ScanningSessionsSetupParamsDoorsItemMoreDisplay | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -27892,6 +28145,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     resultFrame: bool | None = None
     display: ScanningSessionsUpdateParamsSettingsDisplay | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
+    profileHistoryZoneId: str | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -29609,6 +29863,7 @@ class TerminalActParams(_Model):
     clientTs: int
     dayStart: int | None = None
     scope: TerminalActParamsScope | None = None
+    continuation: str | None = None
     actionId: str | _Literal["auto"] | str
     amount: float | None = None
     value: _Any | None = None
@@ -29646,6 +29901,7 @@ class TerminalActParamsInput3(_Model):
     tag: TerminalActParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    ticketProof: str | None = None
     chooseOf: str | None = None
     choice: int | None = None
 
@@ -29660,12 +29916,21 @@ class TerminalActParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalActParamsInput3TagRecord1 | TerminalActParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalActParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalActParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalActParamsOrigin(_Model):
     identifyId: str
@@ -29698,6 +29963,7 @@ class TerminalIdentifyParamsInput3(_Model):
     tag: TerminalIdentifyParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    ticketProof: str | None = None
     chooseOf: str | None = None
     choice: int | None = None
 
@@ -29712,12 +29978,21 @@ class TerminalIdentifyParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalIdentifyParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalIdentifyParamsInput3TagRecord1 | TerminalIdentifyParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalIdentifyParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalIdentifyParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalIdentifyParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalIdentifyParamsScope(_Model):
     setupId: str | None = None
@@ -29803,6 +30078,7 @@ class TerminalResolveParamsInput3(_Model):
     tag: TerminalResolveParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    ticketProof: str | None = None
     chooseOf: str | None = None
     choice: int | None = None
 
@@ -29817,12 +30093,21 @@ class TerminalResolveParamsInput3Tag(_Model):
     locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalResolveParamsInput3TagRecord1 | TerminalResolveParamsInput3TagRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalResolveParamsInput3TagRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalResolveParamsInput3TagRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalResolveParamsScope(_Model):
     setupId: str | None = None
@@ -29873,12 +30158,21 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
     incomplete: bool | None = None
-    record: str | None = None
+    record: TerminalSignOutEverywhereParamsReadRecord1 | TerminalSignOutEverywhereParamsReadRecord2 | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalSignOutEverywhereParamsReadRecord1(_Model):
+    state: _Literal["present"] | str
+    location: _Literal["type2", "e105"] | str
+    bytes: str
+
+class TerminalSignOutEverywhereParamsReadRecord2(_Model):
+    state: _Literal["absent", "unsupported", "truncated", "malformed", "duplicate"] | str
+    location: _Literal["type2", "e105"] | str
 
 class TerminalSignOutEverywhereResponse(_Model):
     passId: str

@@ -1200,11 +1200,26 @@ describe('sandbox native wallet retention', () => {
   it('advances past held candidates across bounded daily runs', async () => {
     const kit = await setupKit({ db: await testDatabase(), template: makeProviderTestTemplate });
     const before = kit.clock.now() - DAY;
-    const instances: Native[] = [];
-    for (let index = 0; index < 76; index++) {
-      const row = await pass(kit, 'test', before - 100 + index);
-      instances.push(await native(kit, row, 'test', 'samsung'));
-    }
+    // Exercise real issuance at both ends. Seed the intervening rows in one write so
+    // pagination doesn't depend on 74 unrelated package and credential builds.
+    const seed = await pass(kit, 'test', before - 100);
+    const ids = Array.from({ length: 74 }, () => kit.fx.ids.id());
+    await run(
+      kit.env.DB,
+      `INSERT INTO passes (id, org_id, identity_id, serial, template_id, template_version,
+        auth_token, download_token, web_service_url, personalization, holder_email,
+        object_key, modified_at, created_at, mode, release_id, pending_pass_json)
+       SELECT j.value, p.org_id, p.identity_id, j.value, p.template_id, p.template_version,
+        'h1:' || j.value, 'h1:' || j.value, p.web_service_url, p.personalization, p.holder_email,
+        'held/' || j.value, p.modified_at, p.created_at + j.key + 1, p.mode, p.release_id,
+        json_set(v.pass_json, '$.serialNumber', j.value)
+       FROM passes p JOIN pass_versions v ON v.pass_id=p.id AND v.version=p.version
+       CROSS JOIN json_each(?) j WHERE p.id=?`,
+      [JSON.stringify(ids), seed.id],
+    );
+    await native(kit, seed, 'test', 'samsung');
+    for (const id of ids) await native(kit, { ...seed, id }, 'test', 'samsung');
+    const last = await native(kit, await pass(kit, 'test', before - 25), 'test', 'samsung');
     expect(await purgeTestPasses(kit.ctx, before)).toBe(0);
     const count = () =>
       first<{ n: number }>(
@@ -1212,12 +1227,12 @@ describe('sandbox native wallet retention', () => {
         'SELECT COUNT(*) AS n FROM wallet_provider_instances WHERE retirement_requested_at IS NOT NULL',
       );
     expect((await count())?.n).toBe(75);
-    expect(await requestState(kit, instances[75]!)).toMatchObject({
+    expect(await requestState(kit, last)).toMatchObject({
       retirement_requested_at: null,
     });
     expect(await purgeTestPasses(kit.ctx, before)).toBe(0);
     expect((await count())?.n).toBe(76);
-    expect(await requestState(kit, instances[75]!)).toMatchObject({
+    expect(await requestState(kit, last)).toMatchObject({
       retirement_requested_at: kit.clock.now(),
     });
   });

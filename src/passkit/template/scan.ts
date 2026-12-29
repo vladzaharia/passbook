@@ -1,4 +1,5 @@
 import { AcceptedCodesSchema } from '../../shared/contracts/accepted-codes.ts';
+import { PassChecksSchema } from '../../shared/contracts/profile-sharing.ts';
 import type { PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
 import { accessIssues } from './access/index.ts';
 import {
@@ -22,6 +23,7 @@ export { nfcIssues };
 
 const SCAN_KEYS = new Set([
   'actions',
+  'profileChecks',
   'lookup',
   'window',
   'flags',
@@ -69,6 +71,9 @@ export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
   for (const key of Object.keys(scan))
     if (!SCAN_KEYS.has(key))
       error('SCAN_SHAPE', `scan.${key} is not a scan setting.`, `scan.${key}`);
+
+  if (scan.profileChecks !== undefined && !PassChecksSchema.safeParse(scan.profileChecks).success)
+    error('SCAN_PROFILE_CHECKS', 'Detail sharing checks are invalid.', 'scan.profileChecks');
 
   actionIssues(scan.actions, { error, warn, input, manifest });
 

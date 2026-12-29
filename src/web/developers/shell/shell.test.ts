@@ -216,8 +216,16 @@ describe('the changelog filter', () => {
   const page = () => {
     document.body.innerHTML = `<div data-changelog>
       <select data-area-filter hidden><option value="">All</option><option value="Passes">Passes</option></select>
-      <section class="cl-day" id="d1"><div class="cl-item" data-area="Passes"></div></section>
-      <section class="cl-day" id="d2"><div class="cl-item" data-area="Templates"></div></section>
+      <section class="cl-day" id="d1">
+        <div class="cl-group" data-area="Passes"><div class="cl-item"></div></div>
+        <details class="cl-more"><summary data-more-n>3</summary>
+          <div class="cl-group" data-area="Passes"><div class="cl-item"></div><div class="cl-item"></div></div>
+          <div class="cl-group" data-area="Templates"><div class="cl-item"></div></div>
+        </details>
+      </section>
+      <section class="cl-day" id="d2">
+        <div class="cl-group" data-area="Templates"><div class="cl-item"></div></div>
+      </section>
     </div>`;
   };
 
@@ -230,9 +238,12 @@ describe('the changelog filter', () => {
     select?.dispatchEvent(new Event('change'));
     expect(document.querySelector<HTMLElement>('#d1')?.hidden).toBe(false);
     expect(document.querySelector<HTMLElement>('#d2')?.hidden).toBe(true);
+    expect(document.querySelector('[data-more-n]')?.textContent).toBe('2');
+    expect(document.querySelectorAll('#d1 .cl-item:not([hidden])')).toHaveLength(3);
     if (select) select.value = '';
     select?.dispatchEvent(new Event('change'));
     expect(document.querySelector<HTMLElement>('#d2')?.hidden).toBe(false);
+    expect(document.querySelector('[data-more-n]')?.textContent).toBe('3');
   });
 
   it('does nothing without the filter markup', () => {

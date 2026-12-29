@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { stmt } from '../../platform/db.ts';
+import { admissionTotalSql } from './repo-admission-units.ts';
 import {
   scanLedgerCommonScopeSql,
   scanLedgerScopeSql,
@@ -100,12 +101,21 @@ export const eventTotalsStmt = (db: D1Database, orgId: string, mode: Mode, event
     )
     SELECT totals.arrived + ${retainedEventCountSql('scope.org_id', 'scope.mode', 'scope.event_id', false)} AS arrived,
       totals.inside + ${retainedEventCountSql('scope.org_id', 'scope.mode', 'scope.event_id', true)} AS inside
-    FROM totals CROSS JOIN scope`,
+    FROM totals CROSS JOIN scope WHERE NOT EXISTS (SELECT 1 FROM admission_scopes a WHERE a.id=scope.event_id)
+    UNION ALL SELECT ${admissionTotalSql('scope.org_id', 'scope.mode', 'scope.event_id', false)} AS arrived,
+      ${admissionTotalSql('scope.org_id', 'scope.mode', 'scope.event_id', true)} AS inside
+    FROM scope WHERE EXISTS (SELECT 1 FROM admission_scopes a WHERE a.id=scope.event_id)`,
     [orgId, mode, eventId],
   );
 };
 
 /** Correlated arrival total for an authorized event list/detail SELECT. */
 export function eventArrivedCountSql(eventAlias: string): string {
-  return eventOccupancySql(`${eventAlias}.org_id`, `${eventAlias}.mode`, `${eventAlias}.id`, false);
+  const event = `${eventAlias}.id`;
+  const org = `${eventAlias}.org_id`;
+  const mode = `${eventAlias}.mode`;
+  return `(SELECT ${eventOccupancySql(org, mode, event, false)} WHERE NOT EXISTS (
+    SELECT 1 FROM admission_scopes a WHERE a.id=${event})
+    UNION ALL SELECT ${admissionTotalSql(org, mode, event, false)} WHERE EXISTS (
+    SELECT 1 FROM admission_scopes a WHERE a.id=${event}))`;
 }

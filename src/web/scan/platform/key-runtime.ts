@@ -1,6 +1,7 @@
 import type { ReaderState } from '../../../shared/contracts/reader-bridge.ts';
 import type { connectNativeReader } from '../input/native-reader.ts';
 import type { BridgeView } from '../tag-job/caps.ts';
+import type { CompactBridge } from '../tag-job/perform-compact.ts';
 import type { KeyBridge } from '../tag-job/perform-key.ts';
 import { getNativeCapabilities, NATIVE_CAPABILITIES_EVENT } from './native-capabilities.ts';
 
@@ -27,10 +28,12 @@ export function createKeyRuntime(
   /** Inside a native shell: the only place a key job can run. */
   shell: boolean;
   bridge(transport: 'builtin' | 'usb'): KeyBridge | null;
+  compactBridge(): CompactBridge | null;
   view: BridgeView;
 } {
   return {
     shell: native !== null,
+    compactBridge: () => native?.compactBridge() ?? null,
     bridge: (transport) => native?.keyBridge(transport) ?? null,
     view: {
       features: () => native?.features() ?? [],

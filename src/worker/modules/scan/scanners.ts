@@ -42,6 +42,7 @@ import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
 import { assertWritable } from './scanning-session-fence.ts';
+import { storedHistoryZone } from './session-zones.ts';
 import { applySettingsPatch } from './settings-patch.ts';
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
@@ -235,7 +236,14 @@ export async function updateScanner(
       id,
       {
         ...(input.name === undefined ? {} : { name: input.name }),
-        ...(parentSettings ? { settings: JSON.stringify(parentSettings) } : {}),
+        ...(parentSettings
+          ? {
+              settings: JSON.stringify({
+                ...parentSettings,
+                ...storedHistoryZone(parent.settings),
+              }),
+            }
+          : {}),
         ...(accepts ? { accepts: admitsJson(accepts.admits) } : {}),
       },
       now,

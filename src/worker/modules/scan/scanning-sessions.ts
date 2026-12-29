@@ -55,7 +55,9 @@ import {
   assertNoZonesLeft,
   eventOfAccepts,
   eventOnly,
+  historyZoneChecks,
   sessionZoneChecks,
+  storedHistoryZone,
 } from './session-zones.ts';
 import { applySettingsPatch } from './settings-patch.ts';
 
@@ -194,6 +196,9 @@ export async function applyScanningSessionUpdate(
             input.settings,
             true,
           ),
+          ...(input.settings?.profileHistoryZoneId === undefined
+            ? storedHistoryZone(row.settings)
+            : { profileHistoryZoneId: input.settings.profileHistoryZoneId ?? undefined }),
           acceptAllTemplates:
             input.accepts === undefined
               ? (previousSettings?.acceptAllTemplates ?? false)
@@ -237,6 +242,7 @@ export async function applyScanningSessionUpdate(
       ...eventsOpen([...(accepted?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepted?.templateIds ?? [], attached),
       ...zoneChecks,
+      ...(await historyZoneChecks(ctx, row.org_id, row.mode, input.settings?.profileHistoryZoneId)),
       ...remoteApprovalChecks(row, input),
     ],
     SESSION_CODES,

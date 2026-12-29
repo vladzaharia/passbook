@@ -21,7 +21,15 @@ export function onStaffRead(
   return stay(
     { ...s, idle: { lastInputAt: e.now, warning: false } },
     { ...sc, busy: true, error: null },
-    [{ t: 'staffBadge', epoch: s.epoch, code: e.code, method: e.method }],
+    [
+      {
+        t: 'staffBadge',
+        epoch: s.epoch,
+        code: e.code,
+        method: e.method,
+        ...(sc.privateReview ? { privateReview: true as const } : {}),
+      },
+    ],
   );
 }
 
@@ -41,6 +49,7 @@ export function onStaff(s: KioskState, e: KioskEvent): Step {
           t: 'staffSignIn',
           epoch: s.epoch,
           pin: e.pin,
+          ...(sc.privateReview ? { privateReview: true as const } : {}),
           ...(sc.challenge ? { challenge: sc.challenge.id } : {}),
         },
       ],

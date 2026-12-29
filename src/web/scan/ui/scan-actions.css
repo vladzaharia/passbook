@@ -175,11 +175,7 @@
   display: none;
 }
 .scan-bar-extras {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-inline-start: auto;
-  height: 48px;
+  display: contents;
 }
 .scan-bar-extras .scan-dock-btn {
   flex: none;
@@ -193,10 +189,10 @@
   width: 48px;
   padding: 0;
 }
-.scan-bar-extras:empty {
-  display: none;
-}
 .scan-actions-tray .scan-dock-strip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   padding: 4px 4px 4px 14px;
   border-radius: 16px;
   background: var(--scan-glass-solid);

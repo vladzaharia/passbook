@@ -38,6 +38,18 @@ describe('ListRow and RowActions', () => {
     expect(within(li as HTMLElement).getByText('A long title').className).toContain('truncate');
     expect(screen.getByText('Pill').parentElement?.className).toContain('shrink-0');
     expect(screen.getByText('Act').parentElement?.className).toContain('ml-auto');
+    expect(screen.getByText('Meta')).toHaveClass('line-clamp-3');
+  });
+
+  it('keeps the entire explanation when a row has full metadata', () => {
+    render(
+      <ListRows>
+        <ListRow title="Sharing" meta="Needs a decision" fullMeta />
+      </ListRows>,
+    );
+    const meta = screen.getByText('Needs a decision');
+    expect(meta).not.toHaveClass('line-clamp-3');
+    expect(meta).toHaveClass('wrap-anywhere');
   });
 
   it('shows one safe action as a button, one destructive as an icon button, more in a menu', async () => {

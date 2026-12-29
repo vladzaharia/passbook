@@ -6,7 +6,8 @@ import type {
 } from './contracts/scan-setup-intent.ts';
 import { SCAN_SETUP_PRESET_LABELS } from './copy/scan-setup.ts';
 
-type More = NonNullable<SetupDoor['more']>;
+// A history location belongs to one explicit session. Presets must never copy it to another.
+type More = Omit<NonNullable<SetupDoor['more']>, 'profileHistoryZoneId'>;
 type Scanners = NonNullable<SetupDoor['scanners']>;
 
 /**

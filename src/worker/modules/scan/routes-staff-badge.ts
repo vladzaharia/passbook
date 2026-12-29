@@ -47,7 +47,8 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
     async (c) => {
       const ctx = serviceContext(c);
       const actor = scanActorOf(c);
-      const done = await signInWithBadge(ctx, actor, c.req.valid('json').read);
+      const body = c.req.valid('json');
+      const done = await signInWithBadge(ctx, actor, body.read, body.requirePersonalPin === true);
       c.header('cache-control', 'no-store');
       if (done.kind === 'pin') return c.json(done.body, 401) as never;
       // A kiosk is told who is in and when it ends, never the session or the workspace.

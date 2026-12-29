@@ -110,7 +110,7 @@ describe('Assign tag dialog', () => {
     expect(
       await screen.findByText(TAG_COPY.dialog.done, {}, { timeout: 4000 }),
     ).toBeInTheDocument();
-    expect(screen.getByText('ends 7 F 3 A')).toBeInTheDocument();
+    expect(screen.getByText('code 7 F 3 A')).toBeInTheDocument();
     expect(screen.getByText("It opens Maya Okafor's passes")).toBeInTheDocument();
     expect(screen.getByText('A tap shows their passes.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Undo' }));

@@ -1,4 +1,5 @@
 import { env as bindings } from 'cloudflare:workers';
+import { beforeAll } from 'vitest';
 import { basicPackage, makePng } from '../../src/worker/modules/templates/package/fixtures.ts';
 import { effectiveReleaseIdSql } from '../../src/worker/modules/templates/repo-release-heads.ts';
 import { resetBakedSync, syncBakedTemplates } from '../../src/worker/modules/templates/sync.ts';
@@ -7,15 +8,16 @@ import { ManualClock } from '../../src/worker/platform/clock.ts';
 import type { AppEnv } from '../../src/worker/platform/env.ts';
 import { createServiceContext } from '../../src/worker/platform/service-context.ts';
 import { makeEnv, TEST_NOW } from '../helpers/index.ts';
+import { beforeMigrations } from '../setup/migration-checkpoints.ts';
 import {
   addGrantLimitKey,
   dataFingerprint,
-  finishMigrations,
   type Legacy,
   legacyDatabase,
   migrateForward,
   OWNER,
   SCAN,
+  sealForMigrations,
   seedLegacy,
   starterPackage,
 } from './legacy-seed.ts';
@@ -72,14 +74,20 @@ export interface Cutover {
   bootstrapSql: string;
 }
 
-/**
- * 0024 data, then migrations 0025 to 0069, then the bootstrap, then the baked sync: the cutover in production order.
- * Then the token seal and 0070, which production ran after the promote.
- */
-export async function runCutover(
-  slot: number,
-  options: { bumpStarter?: boolean; bumpStarters?: boolean; production?: boolean } = {},
-): Promise<Cutover> {
+type Options = { bumpStarter?: boolean; bumpStarters?: boolean; production?: boolean };
+
+/** Promote the legacy seed, seal its tokens, then resume D1 from the actual migration journal. */
+export function beforeCutover(slot: number, options: Options = {}) {
+  let result: Cutover;
+  beforeAll(async () => {
+    result = await promote(slot, options);
+  });
+  beforeMigrations(() => result.legacy.db, bindings.TEST_MIGRATIONS);
+  return () => result;
+}
+
+/** 0024 data, migrations through 0069, bootstrap and baked sync in production order. */
+async function promote(slot: number, options: Options): Promise<Cutover> {
   const db = await legacyDatabase(slot);
   const legacy = await seedLegacy(db, bindings.BUCKET);
   if (options.production) await seedProduction(db, bindings.BUCKET, legacy);
@@ -151,6 +159,6 @@ export async function runCutover(
     );
     legacy.bumpedStarters = bumped.map((f) => f.template.version);
   }
-  await finishMigrations(db);
+  await sealForMigrations(db);
   return { legacy, before, beforeSync, env, build, bootstrapPlan: plan, bootstrapSql: sql };
 }

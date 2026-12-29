@@ -19,6 +19,7 @@ interface TagRaw {
   pass_id: string;
   bound_at: number;
   lost_at: number | null;
+  managed?: 1;
 }
 
 const COLUMNS = `t.id, t.label, t.hint, s.assurance AS tier, t.org_id, t.mode, b.scope, b.pass_id, b.bound_at, t.lost_at`;
@@ -36,7 +37,7 @@ export async function tagsByPass(
   const byPass = new Map<string, MyTag[]>();
   if (passes.length === 0) return byPass;
   const ids = JSON.stringify(passes.map((p) => p.id));
-  const [active, lost] = await Promise.all([
+  const [active, lost, registered] = await Promise.all([
     all<TagRaw>(
       db,
       `SELECT ${COLUMNS} FROM tag_bindings b JOIN nfc_tags t ON t.id = b.tag_id
@@ -63,10 +64,33 @@ export async function tagsByPass(
        ORDER BY t.lost_at DESC, t.id DESC`,
       [now - LOST_LISTED_MS, userId, userId, ids, userId],
     ),
+    all<TagRaw>(
+      db,
+      `SELECT t.id, t.label, t.hint, s.assurance AS tier, t.org_id, t.mode, 'pass' AS scope, 1 AS managed,
+         b.pass_id, a.starts_at AS bound_at, t.lost_at
+       FROM credential_bindings b JOIN carrier_assignments a ON a.id = b.assignment_id
+       JOIN carriers c ON c.id = a.carrier_id AND c.generation = a.generation AND c.custody_state = 'assigned'
+       JOIN carrier_environments e ON e.id = b.credential_id AND e.state = 'commissioned'
+       JOIN nfc_tags t ON t.id = e.tag_id AND t.status = 'active' AND t.lost_at IS NULL
+       JOIN nfc_tag_systems s ON s.id = t.system
+       JOIN passes p ON p.id = b.pass_id AND p.owner_generation = b.owner_generation
+         AND p.credential_generation = b.credential_generation
+       JOIN profile_relationships r ON r.pass_id = b.pass_id AND r.subject_id = b.subject_id AND r.ended_at IS NULL
+       JOIN subject_links l ON l.id = r.subject_link_id AND l.ended_at IS NULL AND l.test_person_id = a.test_person_id
+       JOIN test_people person ON person.id = a.test_person_id AND person.status = 'active'
+       JOIN credential_subjects cs ON cs.id = b.subject_id AND cs.status = 'active'
+       WHERE b.state = 'active' AND a.kind = 'registered' AND a.closed_at IS NULL AND person.user_id = ?
+         AND p.owner_user_id = ? AND p.status = 'active' AND p.deleted_at IS NULL AND p.removed_at IS NULL
+         AND p.test_data_quarantined = 0 AND p.id IN (SELECT value FROM json_each(?))
+         AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers tr WHERE tr.pass_id = p.id AND tr.state = 'pending')
+       ORDER BY a.starts_at DESC, t.id DESC`,
+      [userId, userId, ids],
+    ),
   ]);
-  for (const row of [...active, ...lost]) {
+  for (const row of [...active, ...lost, ...registered]) {
     const tag: MyTag = {
       id: row.id,
+      ...(row.managed === 1 ? { managed: true as const } : {}),
       label: row.label,
       tier: row.tier,
       hint: row.hint,

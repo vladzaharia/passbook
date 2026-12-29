@@ -50,6 +50,7 @@ export interface NewJob {
   binding: JobRow['binding'];
   lock: JobRow['lock'];
   targetCount: number;
+  compact: boolean;
   keysetId?: string | null;
   now: number;
 }
@@ -72,6 +73,7 @@ export function addJobInsert(g: Grant, j: NewJob): void {
       'binding',
       'lock',
       'target_count',
+      'compact',
       'keyset_id',
       'created_at',
     ],
@@ -89,6 +91,7 @@ export function addJobInsert(g: Grant, j: NewJob): void {
       j.binding,
       j.lock,
       j.targetCount,
+      j.compact ? 1 : 0,
       j.keysetId ?? null,
       j.now,
     ],

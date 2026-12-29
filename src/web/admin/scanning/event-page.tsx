@@ -26,6 +26,8 @@ import {
 } from '@/web/ui/index.ts';
 import { AddToSessionDialog } from './events/add-to-session-dialog.tsx';
 import { EventDialog } from './events/event-dialog.tsx';
+import { GuestAllowances } from './events/guest-allowances.tsx';
+import { GuestTickets } from './events/guest-tickets.tsx';
 import { useOrgTemplates } from './scanner-api.ts';
 import { useScanningSessions } from './sessions/api.ts';
 import { SessionStatePill } from './sessions/session-state.tsx';
@@ -220,13 +222,31 @@ function EventDetail({
                 />
               </div>
             </Card>
+            {editable &&
+            !over &&
+            event.mode === 'test' &&
+            event.hardLimit &&
+            event.unitAdmission &&
+            membership?.capabilities.includes('passes:operate') &&
+            membership.capabilities.includes('passes:read') ? (
+              <>
+                <GuestAllowances eventId={eventId} />
+                <GuestTickets eventId={eventId} />
+              </>
+            ) : null}
             <Card>
               <div className="flex flex-col gap-4 p-5">
                 <h2 className="font-semibold">Event</h2>
                 <KeyValue
                   items={[
                     { label: 'Time zone', value: zoneLabel(event.timeZone) },
-                    { label: 'Capacity', value: event.capacity ?? 'No limit' },
+                    {
+                      label: event.unitAdmission ? 'Maximum inside' : 'Capacity',
+                      value: event.capacity ?? 'No limit',
+                    },
+                    ...(event.unitAdmission
+                      ? [{ label: 'First admissions', value: event.unitAdmission.arrivals }]
+                      : []),
                     { label: 'Re-entry', value: event.reentry ? 'Allowed' : 'Off' },
                     {
                       label: 'Passes',

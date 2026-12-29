@@ -42,6 +42,7 @@
       "!/icons/*",
       "!/join.js",
       "!/manifest.webmanifest",
+      "!/ocr-notices.txt",
       "!/og-image.png",
       "!/pass-tilt.js",
       "!/rehearsal/*",
@@ -188,6 +189,7 @@
   "services": [
     { "binding": "ALERTS", "service": "alerts", "entrypoint": "Alerts" },
     { "binding": "APPLE", "service": "apple-provisioner", "entrypoint": "AppleProvisioner" },
+    { "binding": "RECORD_ISSUER", "service": "record-issuer", "entrypoint": "RecordIssuer" },
     { "binding": "IDP", "service": "polaris-binding", "entrypoint": "PolarisBinding" }
   ],
 

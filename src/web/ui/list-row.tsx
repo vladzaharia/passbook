@@ -34,8 +34,10 @@ export interface ListRowProps {
   title: ReactNode;
   /** Pills next to the title; they never shrink, the title truncates first. */
   pills?: ReactNode;
-  /** xs muted text under the title; wraps, up to three lines. */
+  /** Secondary text wraps to three lines by default. */
   meta?: ReactNode;
+  /** Show all lines if truncation could hide a required decision. */
+  fullMeta?: boolean;
   /** A pill or the row actions, right-aligned and vertically centred; never wraps. */
   trailing?: ReactNode;
   /** data-row-id, for removeWithTransition. */
@@ -51,6 +53,7 @@ export function ListRow({
   title,
   pills,
   meta,
+  fullMeta,
   trailing,
   rowId,
   isNew,
@@ -73,12 +76,16 @@ export function ListRow({
       ) : null}
       <div className="min-w-0 flex-1">
         {/* Narrow rows (phones): a pill that does not fit drops under the title, so the title
-            (an email) shows in full. The meta wraps, up to three lines. */}
+            (an email) shows in full. */}
         <div className="flex min-w-0 items-center gap-x-2 gap-y-1 @max-[24rem]:flex-wrap">
           <span className="min-w-0 truncate text-sm text-fg-strong">{title}</span>
           {pills ? <span className="flex shrink-0 items-center gap-1.5">{pills}</span> : null}
         </div>
-        {meta ? <p className="line-clamp-3 text-xs text-fg-muted">{meta}</p> : null}
+        {meta ? (
+          <p className={cn('text-xs text-fg-muted', fullMeta ? 'wrap-anywhere' : 'line-clamp-3')}>
+            {meta}
+          </p>
+        ) : null}
       </div>
       {trailing ? (
         <div className="ml-auto flex shrink-0 items-center justify-end gap-1">{trailing}</div>

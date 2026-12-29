@@ -7,6 +7,7 @@ export function matchesCredentialSource(s: TransferPass, e: CredentialTransferSo
     e.mode === p.mode &&
     e.holderEmail === p.holderEmail &&
     e.ownerUserId === p.ownerUserId &&
+    e.ownerGeneration === p.ownerGeneration &&
     e.rowVersion === p.rowVersion &&
     e.credentialGeneration === s.credentialGeneration &&
     e.lifecycleGeneration === s.lifecycleGeneration &&

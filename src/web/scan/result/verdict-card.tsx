@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
@@ -30,11 +30,13 @@ import './result-keyfact.css';
 
 function VerdictCardBase({
   outcome: o,
+  partyReady = false,
   phase,
   onAction,
   onGroup,
   eventNote,
   holdMs,
+  offers,
   onPass,
   clock,
   desk,
@@ -55,11 +57,13 @@ function VerdictCardBase({
   /** The scan was a tag read: an unknown one has its own words. */
   tagRead?: boolean;
   outcome: ScanOutcome;
+  partyReady?: boolean;
   phase?: string;
   onAction?: (actionId: string) => void;
   onGroup?: () => void;
   eventNote?: string | null;
   holdMs?: number | null;
+  offers?: ReactNode;
   onPass?: (card: ScanCard | null, outcome: ScanOutcome) => void;
   /** The machine's clock, for "3 min ago". */
   clock?: number;
@@ -99,6 +103,7 @@ function VerdictCardBase({
   });
   const { d, ok, chip, shown, ready, noExit, noReentry, line, held, admit, pill, title } = v;
   const { glance, nameInBand, customLine, CustomGlyph, layout, denied, notes } = v;
+  const showActions = ready && !partyReady;
   return (
     <section
       ref={root}
@@ -113,7 +118,7 @@ function VerdictCardBase({
       data-size={size}
       aria-labelledby="scan-result-heading"
     >
-      {!ready ? (
+      {!ready && !partyReady ? (
         <VerdictHead
           kind={shown}
           layout={layout}
@@ -140,10 +145,10 @@ function VerdictCardBase({
         />
       ) : (
         <h1 className="scan-ready-heading" id="scan-result-heading" tabIndex={-1}>
-          Choose an action
+          {partyReady ? 'Party admission' : 'Choose an action'}
         </h1>
       )}
-      {d || o.card || o.tag || o.credential || notes.length || chip ? (
+      {d || o.card || o.tag || o.credential || notes.length || chip || offers ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: the card's own button (below) is the keyboard path; this makes the scrolled body tappable too
         // biome-ignore lint/a11y/useKeyWithClickEvents: as above
         <div
@@ -152,7 +157,7 @@ function VerdictCardBase({
           onClick={
             glance && (o.card || o.scanId)
               ? (e) => {
-                  if (!(e.target as HTMLElement).closest('button, a')) onPass?.(o.card, o);
+                  if (!(e.target as HTMLElement).closest('button, a, dialog')) onPass?.(o.card, o);
                 }
               : undefined
           }
@@ -168,7 +173,7 @@ function VerdictCardBase({
             }}
           />
           <CredentialRow credential={o.credential} unverified={o.kind === 'queued'} />
-          {ready && o.card && addPhoto && !d?.identity.photo?.url ? (
+          {showActions && o.card && addPhoto && !d?.identity.photo?.url ? (
             <AddPhoto api={addPhoto} passId={o.card.passId} />
           ) : null}
           {o.tag ? (
@@ -191,7 +196,7 @@ function VerdictCardBase({
               </div>
             </div>
           ) : null}
-          {ready && o.card && desk?.picker ? (
+          {showActions && o.card && desk?.picker ? (
             <ValuePicker
               card={o.card}
               draft={desk.picker}
@@ -201,7 +206,7 @@ function VerdictCardBase({
               onCancel={desk.onCancel}
             />
           ) : (
-            ready &&
+            showActions &&
             o.card?.actions.map((action) => (
               <Button
                 key={action.id}
@@ -226,6 +231,7 @@ function VerdictCardBase({
           ) : chip ? (
             <GroupChip outcome={o} onGroup={onGroup} />
           ) : null}
+          {size === 'stage' ? offers : null}
           {o.reason === 'needs_approval' && desk && o.approvals && !glance ? (
             <DeskApproval desk={desk} action={o.action?.label} pin={pin} setPin={setPin} />
           ) : null}

@@ -14,6 +14,7 @@
     "workers/alerts/src",
     "workers/apple-provisioner/src",
     "workers/polaris-binding/src",
+    "workers/record-issuer/src",
     "test",
     "worker-configuration.d.ts"
   ],

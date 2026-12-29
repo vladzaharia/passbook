@@ -2,7 +2,9 @@ import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts'
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import { notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { profileEnabledForScanner } from '../people/profile-rollout.ts';
 import { scanAccessOf, waiveOf } from './access.ts';
+import { commitCheckInGrant, planCheckInOffers } from './act-check-in-commit.ts';
 import { commitConditions, lostReason } from './act-check-in-facts.ts';
 import { checkInFinalizer, planCheckInDisplay } from './act-check-in-finalize.ts';
 import { capacityOf, heldWhy, openCheckInGrant } from './act-check-in-grant.ts';
@@ -65,12 +67,14 @@ interface CheckInSuccessInput {
  * give one `ok` and nine `already_done`, and nothing is half written.
  */
 export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<ScanOutcome> {
-  const { ctx, actor, found, req, history, photo, reservation, action } = input;
+  const { ctx, actor, found, history, photo, reservation, action } = input;
   const { undoWindow, gate, claim, presencePlan, stopAuthority, originalCandidate } = input;
   const { facts, approver, specHold, onFailureCommitted } = input;
   const { scanId, claimAt, effect } = claim;
   const { actor: authorityActor, approvedBy, event } = claim.authority;
   const now = ctx.clock.now();
+  const party = input.req.partyGrant?.(now);
+  const req = party ? { ...input.req, gateConds: party.gateConds } : input.req;
   const access = found.access && gate.actionId === ACCESS_GATE ? found.access : null;
   const overrideOf = req.overrideOf ?? null;
   const occupancy = found.occupancy ?? null;
@@ -176,6 +180,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     finalized,
     gateConds: req.gateConds,
     onWin: originOnWin(req),
+    afterWin: party?.afterWin,
     occupancy: occ,
     access: access
       ? {
@@ -199,14 +204,25 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const done = doneOkPredicate(scanId);
   const bound = displayPlan.bind(finishAt, done);
   const places = occ ? occupancyReads(actor.orgId, found.pass.mode, occ) : null;
-  const committed = await g.commitWith([
+  const offers = planCheckInOffers(input, scanId, now, occupancy?.direction !== 'out');
+  const after = [
     ...afterReads([
       ...counts.stmts,
       ...bound.stmts,
       ...(access ? [accessCountStmt(ctx.env.DB, found.pass.id)] : []),
     ]),
     ...(places?.reads ?? []),
-  ]);
+    ...offers.reads,
+  ];
+  const committed = await commitCheckInGrant(
+    ctx,
+    authorityActor,
+    req,
+    found.pass.id,
+    now,
+    g,
+    after,
+  );
   reservation?.markRefunded();
   const results = committed.writes;
   const at = (s: Parameters<typeof g.indexOf>[0]) => results[g.indexOf(s)] as D1Result;
@@ -217,7 +233,10 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const admitLost = !!closed?.admit;
   if (!wonIt) onFailureCommitted();
   const read = await counts.read(committed.after);
-  const rest = committed.after.slice(counts.stmts.length);
+  const rest = committed.after.slice(
+    counts.stmts.length,
+    committed.after.length - offers.reads.length,
+  );
   const place =
     occ && places
       ? occupancyAfter(
@@ -284,6 +303,14 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
         })
       : null,
   });
+  if (
+    found.liveCandidate?.profileFirstUse &&
+    occupancy?.direction !== 'out' &&
+    profileEnabledForScanner(ctx, 'delivery', actor)
+  )
+    ctx.waitUntil(
+      ctx.env.JOBS.send({ kind: 'profile.first_use', orgId: actor.orgId, passId: found.pass.id }),
+    );
   deferTermStart({
     ctx,
     actor,
@@ -295,5 +322,5 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     specHold,
     approver: approver && { ...approver, sole: undefined, redeem: undefined },
   });
-  return outcome;
+  return offers.apply(outcome, committed.after);
 }

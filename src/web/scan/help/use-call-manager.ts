@@ -64,7 +64,12 @@ export function callLine(status: CallStatus, name: string | undefined, time?: st
 export const NONE_HOLD_MS = 3000;
 
 /** The scanner's Call manager: reads the device's one help store, scanner_help request only. */
-export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle {
+type Referral = { dispatchRef: string; expiresAt: number } | null;
+export function useCallManager(
+  { store, snapshot }: UseHelp,
+  takeReferral?: () => Referral | Promise<Referral>,
+  enabled = true,
+): CallManagerHandle {
   const [busy, setBusy] = useState(false);
   const [off, setOff] = useState(false);
   const [held, setHeld] = useState(false);
@@ -77,6 +82,7 @@ export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle 
       await op();
       return true;
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return false;
       if (isHelpOff(error)) setOff(true);
       else toast.error(error, SCAN_HELP_COPY.requester.callFailed);
       return false;
@@ -87,7 +93,7 @@ export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle 
   // Nobody can answer: say so at once, release the request so it holds no slot, and fold after a moment.
   const cancelNone = useRef(store.cancelScannerHelp);
   cancelNone.current = store.cancelScannerHelp;
-  const isNone = live === 'none';
+  const isNone = enabled && live === 'none';
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     if (!isNone) return;
@@ -107,7 +113,11 @@ export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle 
     raisedAt,
     busy,
     off,
-    call: () => void run(() => store.raiseScannerHelp()),
+    call: () =>
+      void run(async () => {
+        const referral = await takeReferral?.();
+        return store.raiseScannerHelp(referral ? { referral } : {});
+      }),
     cancel: () => run(() => store.cancelScannerHelp()),
     note: (text) => run(() => store.addScannerHelpNote(text)),
   };

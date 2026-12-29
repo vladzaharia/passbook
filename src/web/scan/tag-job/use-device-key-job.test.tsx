@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import '../../lib/test-utils.tsx';
+import { createLazyScanApi } from '../api/lazy-api.ts';
+import type { ScanApi } from '../api/scan-api.ts';
 import { ScanAppView } from '../app.tsx';
 import { sessionFixture } from '../boot/session.test-support.ts';
 import { capsuleOf } from '../loop-capsule.ts';
@@ -12,9 +14,13 @@ import { ScanStoreContext } from '../machine/use-scan-machine.ts';
 import type { KeyBridge } from './perform-key.ts';
 import { performKeyOn, useDeviceKeyJob } from './use-device-key-job.tsx';
 
-const s = vi.hoisted(() => ({ onOpen: null as null | (() => void) }));
-const connect = ((o: { onOpen(): void }) => {
+const s = vi.hoisted(() => ({
+  onOpen: null as null | (() => void),
+  onNudge: null as null | ((n: unknown) => void),
+}));
+const connect = ((o: { onOpen(): void; onNudge(n: unknown): void }) => {
   s.onOpen = o.onOpen;
+  s.onNudge = o.onNudge;
   return { close: vi.fn() };
 }) as never;
 
@@ -25,7 +31,7 @@ const KEY_JOB = {
   takeOver: false,
   targetCount: 10,
   doneCount: 2,
-  expiresAt: 9e12,
+  expiresAt: Date.now() + 120_000,
   binding: null,
 };
 const bridgeView = {
@@ -46,20 +52,48 @@ const waitingBridge = (): KeyBridge =>
     end: vi.fn(),
   }) as unknown as KeyBridge;
 
-function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
+function setup(
+  over: { shell?: boolean; role?: 'scan' | 'customer'; compact?: boolean; client?: ScanApi } = {},
+) {
+  const compact = vi.fn(async () => ({ type: 'aborted' as const }));
   const api = {
-    currentTagJob: vi.fn(async () => ({ job: KEY_JOB })),
+    currentTagJob: vi.fn(async () => ({
+      job:
+        over.compact !== undefined
+          ? {
+              ...KEY_JOB,
+              kind: 'write',
+              ...(over.compact ? { compact: true } : {}),
+              passTitle: 'Public skating',
+              targetCount: 1,
+              doneCount: 0,
+            }
+          : KEY_JOB,
+    })),
     shownTagJob: vi.fn(async () => undefined),
     abortItem: vi.fn(),
     cancelTagJob: vi.fn(async () => undefined),
     putTagDeviceCaps: vi.fn(async () => undefined),
   };
   const bridge = vi.fn((t: string) => (t === 'builtin' ? waitingBridge() : null));
-  const runtime = { keying: { shell: over.shell ?? true, bridge, view: bridgeView } } as never;
+  const runtime = {
+    keying: {
+      shell: over.shell ?? true,
+      bridge,
+      compactBridge: () => ({ open: compact }),
+      view: bridgeView,
+    },
+  } as never;
   const base = sessionFixture();
   const session: ScanSession = {
     ...base,
-    scanner: base.scanner ? { ...base.scanner, deviceRole: over.role ?? 'scan' } : null,
+    scanner: base.scanner
+      ? {
+          ...base.scanner,
+          mode: over.compact !== undefined ? 'test' : 'live',
+          deviceRole: over.role ?? 'scan',
+        }
+      : null,
   };
   // The nearest real container: the hook, the capsule builder and the app shell that ScanLoop composes.
   function Host() {
@@ -67,7 +101,7 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
     const job = useDeviceKeyJob({
       runtime,
       session,
-      api: { tagJobs: api } as never,
+      api: over.client ?? ({ tagJobs: api } as never),
       hub: { up: true, connect },
       busy: false,
     });
@@ -79,6 +113,7 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
             ...{ session, logoUrl: null, menu: null, s: initialState(Date.now()), auto: true },
             direction: null,
             keying: job.keying,
+            compact: job.handle.state.job?.compact === true,
             chips: null,
             onTitle: () => undefined,
           })}
@@ -88,13 +123,49 @@ function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
       </ScanStoreContext.Provider>
     );
   }
-  return { api, bridge, ...render(<Host />) };
+  return { api, bridge, compact, ...render(<Host />) };
 }
 const tick = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 
 beforeEach(() => vi.clearAllMocks());
 
 describe('the device key job, mounted', () => {
+  it.each(['key', 'write'] as const)(
+    'forwards %s device calls through the production lazy namespace',
+    async (kind) => {
+      const calls: string[] = [];
+      const job = {
+        ...KEY_JOB,
+        kind,
+        passTitle: null,
+        tagHint: null,
+        holderInitials: null,
+        lock: 'none',
+        requestedByName: null,
+        ...(kind === 'write'
+          ? { compact: true, binding: 'pass', targetCount: 1, doneCount: 0 }
+          : {}),
+      };
+      const client = createLazyScanApi({
+        csrf: () => 'fixture',
+        fetch: async (url, init) => {
+          calls.push(`${init?.method} ${String(url)}`);
+          return String(url).endsWith('/current')
+            ? Response.json({ job })
+            : new Response(null, { status: 204 });
+        },
+      });
+      setup({ client, ...(kind === 'write' ? { compact: true } : {}) });
+      act(() => s.onOpen?.());
+      await screen.findByTestId('scan-key-overlay');
+      await waitFor(() => expect(calls).toContain(`POST /api/v1/scan/tag-jobs/${job.id}/shown`));
+      expect(calls).toContain('PUT /api/v1/scan/tag-devices/me');
+      expect(calls).toContain('GET /api/v1/scan/tag-jobs/current');
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(calls).toContain(`POST /api/v1/scan/tag-jobs/${job.id}/cancel`));
+    },
+  );
+
   it('shows the overlay and "Keying tags", and gives the capsule back when Cancel ends the job', async () => {
     const t = setup();
     await tick();
@@ -107,6 +178,45 @@ describe('the device key job, mounted', () => {
     expect(t.api.cancelTagJob).toHaveBeenCalled();
     expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
     expect(screen.getByTestId('scan-capsule').textContent).not.toContain('Keying tags');
+  });
+
+  it('waits for the same Test job to be signed before showing it or requesting a tap', async () => {
+    const state = { compact: false };
+    const t = setup(state);
+    await tick();
+    act(() => s.onOpen?.());
+    await tick();
+    expect(t.api.shownTagJob).not.toHaveBeenCalled();
+    expect(t.api.cancelTagJob).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
+    const nudge = () => s.onNudge?.({ kind: 'tagJob', id: KEY_JOB.id, takeOver: false });
+    act(nudge);
+    await tick();
+    expect(t.api.shownTagJob).not.toHaveBeenCalled();
+    state.compact = true;
+    act(nudge);
+    await tick();
+    act(nudge);
+    await tick();
+    expect(t.api.shownTagJob).toHaveBeenCalledExactlyOnceWith(KEY_JOB.id);
+    expect(t.compact).not.toHaveBeenCalled();
+    expect(t.bridge).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Write or renew' }));
+    await tick();
+    expect(t.compact).toHaveBeenCalledOnce();
+  });
+
+  it('waits for an explicit Test write before opening the reader', async () => {
+    const t = setup({ compact: true });
+    await tick();
+    act(() => s.onOpen?.());
+    await tick();
+    expect(t.compact).not.toHaveBeenCalled();
+    expect(screen.getByTestId('scan-capsule').textContent).toContain('Writing Test tag');
+    fireEvent.click(screen.getByRole('button', { name: 'Write or renew' }));
+    await tick();
+    expect(t.compact).toHaveBeenCalledOnce();
+    expect(t.api.cancelTagJob).toHaveBeenCalled();
   });
 
   it('stays off outside a native shell and on a screen', async () => {

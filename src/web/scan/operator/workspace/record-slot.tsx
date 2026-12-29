@@ -4,21 +4,33 @@ import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
-import type { ScanOutcome } from '../../machine/types.ts';
+import type { Loop, ScanOutcome } from '../../machine/types.ts';
 import { deskOf } from '../../result/desk.ts';
+import { TicketChoice } from '../../result/ticket-choice.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
 import { nextToConfirm, rollOrder } from '../floor/floor-model.ts';
 import { RollCallStrip } from '../floor/roll-call-cards.tsx';
 import type { useFloor } from '../floor/use-floor.ts';
 import type { useRollMarks } from '../floor/use-roll-marks.ts';
 import { LookPane } from '../look-up/look-pane.tsx';
-import { passIdOf, type RecordContext, RecordPass, RecordScan } from '../record/record.tsx';
+import { type RecordContext, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import type { useOperator } from '../use-operator.ts';
 import { Kbd } from './command-field.tsx';
 import { useLearnedKeys } from './idle-keys.tsx';
 import { IdleView } from './idle-view.tsx';
 import { inNowOf, type SessionChip } from './session-state.ts';
+
+/** The pass a machine answer is of: the card it held, the read's own pass, else the card the answer carries. */
+export function passIdOf(loop: Loop, outcome: ScanOutcome): string | null {
+  const held = 'card' in loop ? loop.card : null;
+  return (
+    held?.passId ??
+    ('input' in loop ? loop.input.passId : undefined) ??
+    outcome.card?.passId ??
+    null
+  );
+}
 
 /** Back (compact, where the list is behind the record) and Close (split and wide): one Esc. */
 export function RecordNav({ onClose, keys }: { onClose: () => void; keys: boolean }) {
@@ -77,6 +89,8 @@ export function RecordSlot({
       </div>
     );
   }
+  if (op.live && result?.tickets)
+    return <TicketChoice tickets={result.tickets} dispatch={machine} online={state.online} />;
   if (op.live) {
     return result ? (
       <RecordScan

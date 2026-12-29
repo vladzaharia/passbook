@@ -43,6 +43,7 @@ import {
   registerVersions,
 } from './routes-more.ts';
 import { registerTemplateOps } from './routes-ops.ts';
+import { registerProfilePolicies } from './routes-profile-policies.ts';
 import { registerTemplateReleases } from './routes-releases.ts';
 import { registerTemplateReview } from './routes-reviews.ts';
 import { registerTemplateSample } from './routes-sample.ts';
@@ -136,6 +137,7 @@ register(
     ),
 );
 
+registerProfilePolicies(templatesRoutes);
 registerUploadList(templatesRoutes);
 registerTemplateBrand(templatesRoutes);
 registerPreviewBatch(templatesRoutes);

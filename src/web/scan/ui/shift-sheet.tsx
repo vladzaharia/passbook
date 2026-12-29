@@ -12,6 +12,7 @@ import { OfflineStatus } from './offline-status.tsx';
 import { ScanErrorCard } from './scan-error-card.tsx';
 import { Handover, type Scope, shiftCount, shiftYou, Totals } from './shift-parts.tsx';
 import { ShiftTray } from './shift-tray.tsx';
+import { UnitPermit } from './unit-permit.tsx';
 
 export function ShiftSheet({
   open,
@@ -49,6 +50,7 @@ export function ShiftSheet({
     onSync: () => void;
     /** What is saved on the device, read through the offline helpers. */
     rows?: () => Promise<QueueView[]>;
+    units?: import('../offline/unit-runtime.ts').UnitRuntime | undefined;
   };
 }) {
   const [scope, setScope] = useState<Scope>('device');
@@ -87,6 +89,9 @@ export function ShiftSheet({
   ) : null;
   const offlineNode = offline ? (
     <div ref={toQueue} className="scroll-mt-4">
+      {offline.units && !ending ? (
+        <UnitPermit units={offline.units} sync={offline.onSync} syncing={offline.state.syncing} />
+      ) : null}
       <OfflineStatus
         offline={offline.state}
         queue={offline.queue}

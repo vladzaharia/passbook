@@ -10,13 +10,14 @@ import { reissueStaleTemplates } from '../../src/worker/modules/passes/stale-rei
 import { type ScanKit, setupScanKit } from '../../src/worker/modules/scan/test-kit.ts';
 import { createTemplateRegistry } from '../../src/worker/modules/templates/registry.ts';
 import { activeRelease } from '../../src/worker/modules/templates/releases.ts';
-import { type Cutover, effective, NOW, runCutover } from './setup.ts';
+import { beforeCutover, type Cutover, effective, NOW } from './setup.ts';
 
+const cutover = beforeCutover(31, { bumpStarters: true });
 let c: Cutover;
 let kit: ScanKit;
 
 beforeAll(async () => {
-  c = await runCutover(31, { bumpStarters: true });
+  c = cutover();
   // The kit serves the migrated database as the newest build: the binding's real timestamp would
   // read as a later build than the fixed-clock cutover and archive its fixtures.
   kit = await withKitDatabase(c.legacy.db, () =>

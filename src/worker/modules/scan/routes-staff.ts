@@ -9,6 +9,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { wholeMountUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
+import { registerDeskPermissions } from './routes-profile-desk-permissions.ts';
 import { authorizedStaff, membershipFor, OrgQuery, staffAuthority } from './routes-staff-access.ts';
 import { registerStaffAdmin } from './routes-staff-admin.ts';
 import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
@@ -50,6 +51,7 @@ registerStaffBadgeInvite(scanStaffRoutes);
 // Dedicated prefix: the session guard covers every path (an anonymous unknown path is a 401), and the rate limit below needs the session.
 wholeMountUse(scanStaffRoutes, requireTenantSession);
 scanStaffRoutes.use('*', staffLimit);
+registerDeskPermissions(scanStaffRoutes);
 registerStaffBadgeReads(scanStaffRoutes);
 registerStaffLink(scanStaffRoutes);
 registerTrainingAdmin(scanStaffRoutes);

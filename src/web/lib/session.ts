@@ -9,6 +9,7 @@ import { ApiError, problemToError } from './errors.ts';
 import { clearLocalDrafts } from './local-drafts.ts';
 import { setTestOnlyOrgs } from './mode.ts';
 import { clearPreviewBatches } from './preview-batch.ts';
+import { clearReceiptEntry } from './receipt-entry.ts';
 import { loginHref } from './redirect.ts';
 import { clearSavedPasses } from './saved-passes.ts';
 import { announceSessionEnd } from './session-signal.ts';
@@ -40,6 +41,7 @@ export const sessionQuery = queryOptions({
           // Publish the new identity before cancelling old requests, so their late 401s cannot
           // end the new session. Observers see the identity and cache eviction in one batch.
           client.setQueryData<SessionResponse>(['session'], session);
+          if (previous.authenticated) clearReceiptEntry();
           clearPreviewBatches();
           // The old account's operations leave this tab's cache, tray and toasts with its queries.
           resetOperationCache();
@@ -252,6 +254,7 @@ export function leaveSignedOut(target: string, next?: string): void {
   announceSessionEnd();
   clearLocalDrafts();
   clearPendingEmails();
+  clearReceiptEntry();
   showAskBuddy();
   try {
     sessionStorage.setItem(BYE, String(Date.now()));

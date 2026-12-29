@@ -65,7 +65,7 @@ export function dockStrip(
       listAt !== null ? scanLine(q.list, { time: sessionTime(listAt) }) : null,
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join('\n');
     return { kind: 'system', icon: 'offline', title: scanLine(q.waiting, { n }), meta, view: true };
   }
   return {

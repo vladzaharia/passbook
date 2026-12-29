@@ -1,5 +1,4 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
-import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { EventRow } from '../events/repo.ts';
@@ -7,6 +6,7 @@ import { type ActRequest, failActionClaimStmt } from './act-claim.ts';
 import type { ScanActor } from './guard.ts';
 import { isOverridable } from './outcome.ts';
 import { OVERRIDE_WINDOW_MS } from './override-scope.ts';
+import { type PickReq, pickFor } from './pick-action.ts';
 import { overrideEvidenceForTargetStmt } from './repo-act-override.ts';
 import { type Raw as RawScan, toScan } from './repo-scan-map.ts';
 import {
@@ -17,7 +17,6 @@ import {
   type ScanRow,
 } from './repo-scans.ts';
 import type { Found, Stop } from './resolve.ts';
-import { defaultAction } from './resolve-outcome.ts';
 import { checkScanEventShape } from './scan-event-proof.ts';
 import { releaseClass } from './scan-event-proof-envelope.ts';
 
@@ -182,33 +181,6 @@ export async function checkOverride(
     );
   return captured;
 }
-
-/** A named tap-out of a voided or ended pass (OC4): the desk's Check out, which has no action to name. */
-const tapsOut = (actor: ScanActor, req: PickReq, found: Found): boolean =>
-  found.inactive !== undefined && (req.direction ?? actor.settings.direction) === 'out';
-
-/**
- * Which action this request runs: named, the scanner's default, or `choose` for the desk. A tap-out
- * (`exit`) never waits for a choice: it runs the check-in action.
- */
-export function pickAction(
-  actor: ScanActor,
-  scan: ResolvedScanManifest,
-  id: string,
-  exit = false,
-): ResolvedScanAction | 'choose' | undefined {
-  if (id === 'auto') {
-    if (exit) return scan.actions.find((a) => a.kind === 'check_in');
-    return actor.settings.flow === 'choose' ? 'choose' : (defaultAction(actor, scan) ?? undefined);
-  }
-  return scan.actions.find((a) => a.id === id);
-}
-
-type PickReq = { actionId: string; direction?: 'in' | 'out' | undefined };
-
-/** The action this request runs on this Found. */
-export const pickFor = (actor: ScanActor, found: Found, req: PickReq) =>
-  pickAction(actor, found.scan, req.actionId, tapsOut(actor, req, found));
 
 /** OC4: the relaxed pass fence of an inactive Found is only ever committed as a tap-out. */
 export function assertTapOut(found: Found, state: string): void {

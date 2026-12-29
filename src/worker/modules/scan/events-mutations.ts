@@ -26,6 +26,7 @@ import {
   adminGrant,
   audited,
   eventEpoch,
+  SCAN_ADMIN_TABLES,
   scannersAssignable,
 } from './repo-admin-grant.ts';
 import { attachedTemplateChecks } from './repo-event-authority.ts';
@@ -62,6 +63,7 @@ export async function createEvent(
     plan.checks,
     EVENT_CODES,
     plan.values.id,
+    plan.arrivals !== undefined ? [...SCAN_ADMIN_TABLES, 'admission_scopes'] : SCAN_ADMIN_TABLES,
   );
   const { id } = eventStatements(g, ctx, plan, capture);
   const committed = await commitEvent(ctx, g, id, input.orgId);
@@ -88,6 +90,20 @@ export async function updateEvent(
   checkWindow(opensAt, closesAt);
   const capacity = input.capacity === undefined ? row.capacity : input.capacity;
   const hardLimit = input.hardLimit ?? (capacity === null ? false : row.hardLimit);
+  if (
+    row.unitAdmission &&
+    (row.opensAt !== opensAt ||
+      row.closesAt !== closesAt ||
+      (input.timeZone !== undefined && input.timeZone !== row.timeZone) ||
+      row.capacity !== capacity ||
+      row.hardLimit !== hardLimit ||
+      row.reentry !== (input.reentry ?? row.reentry))
+  )
+    throw new ValidationError(
+      'Create a new event to change the schedule or admission limits.',
+      [],
+      'EVENT_ADMISSION_FIXED',
+    );
   if (hardLimit && capacity === null)
     throw new ValidationError('Set a capacity first.', [], 'EVENT_NEEDS_CAPACITY');
   if (

@@ -2,23 +2,15 @@ import { all } from '../../platform/db.ts';
 import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 
-/**
- * One NDJSON file of the archive. `select` binds the org as `?1`, the last rowid as `?2` and the page size as
- * `?3`. Columns are listed by hand: secrets (tokens, hashes, keys, sealed copies, PINs) never leave.
- */
-export interface ExportEntity {
-  name: string;
-  select: string;
-}
+import {
+  type ExportEntity,
+  inOrg,
+  keyed,
+  PHYSICAL_ENTITIES,
+  page,
+} from './repo-export-entities.ts';
 
-const page = (cols: string, from: string, where: string, rowid: string) =>
-  `SELECT ${rowid} AS rid, ${cols} FROM ${from} WHERE ${where} AND ${rowid} > ?2 ORDER BY ${rowid} LIMIT ?3`;
-const inOrg = (name: string, cols: string, table = name, extra = '') =>
-  ({ name, select: page(cols, table, `org_id = ?1${extra}`, 'rowid') }) satisfies ExportEntity;
-
-/** For WITHOUT ROWID tables: the cursor is the row's place in primary key order. */
-const keyed = (cols: string, from: string, where: string, order: string) =>
-  `SELECT rid, ${cols} FROM (SELECT ROW_NUMBER() OVER (ORDER BY ${order}) AS rid, ${cols} FROM ${from} WHERE ${where}) WHERE rid > ?2 ORDER BY rid LIMIT ?3`;
+export type { ExportEntity } from './repo-export-entities.ts';
 
 export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   {
@@ -293,6 +285,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'pass_events',
     ` AND kind NOT IN (${INTERNAL_EVENT_KINDS.map((k) => `'${k}'`).join(', ')})`,
   ),
+  ...PHYSICAL_ENTITIES,
   inOrg(
     'audit_log',
     'id, at, actor_type, actor_id, action, target_type, target_id, request_id, detail',

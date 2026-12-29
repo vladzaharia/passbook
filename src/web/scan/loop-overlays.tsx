@@ -54,7 +54,7 @@ export function LoopOverlays({
       where={scanner?.name ?? ''}
       extraActions={tagExtraActions(tags.addTag)}
       eventNote={session.event?.note}
-      reentry={session.event?.reentry ?? false}
+      reentry={!!(session.event?.reentry || session.event?.unitAdmission)}
       look={look}
       {...{ sheet, panel, pass, api, runtime, open, showPanel }}
       closePass={() => {

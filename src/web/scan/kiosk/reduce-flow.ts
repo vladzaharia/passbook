@@ -1,8 +1,11 @@
 import { entriesOf, type Step, startsFlow, tick, toHome } from './reduce.ts';
 import { approvesOf, onApprove } from './reduce-approve.ts';
 import { onStaff, onStaffRead } from './reduce-badge.ts';
+import { reduceManager } from './reduce-manager.ts';
+import { reduceProfile } from './reduce-profile.ts';
 import { onFail, onView, to } from './reduce-view.ts';
 import { reduceWalkin, walkInOpen } from './reduce-walkin.ts';
+import { KIOSK_TIMING } from './timing.ts';
 import type { KioskEffect, KioskEvent, KioskHelpView, KioskScreen, KioskState } from './types.ts';
 
 type Ev<K extends KioskEvent['type']> = Extract<KioskEvent, { type: K }>;
@@ -59,6 +62,7 @@ function onOpen(s: KioskState, e: Ev<'open'>): Step {
     case 'staff':
       return to(s, {
         s: 'staff',
+        ...(e.privateReview ? { privateReview: true as const } : {}),
         phase: 'pin',
         busy: false,
         refusals: 0,
@@ -94,6 +98,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
   if (e.type === 'tick') return tick(state, e.now);
   const s: KioskState = { ...state, now: e.now };
   const sc = s.screen;
+  const visit = reduceProfile(s, e) ?? reduceManager(s, e);
+  if (visit) return visit;
   switch (e.type) {
     case 'config':
       return { state: { ...s, config: e.config }, effects: [] };
@@ -191,7 +197,16 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
         };
       }
       return {
-        state: { ...home, screen: checking },
+        state: {
+          ...home,
+          screen:
+            s.config.mode === 'test' &&
+            e.method !== 'nfc' &&
+            !approves &&
+            s.config.direction === 'in'
+              ? { s: 'profile', step: 'checking', until: e.now + KIOSK_TIMING.CHECK_TIMEOUT }
+              : checking,
+        },
         effects: [
           ...effects,
           {
@@ -208,6 +223,13 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
       if (s.halt && e.to !== 'staff' && e.to !== 'help') return keep;
       const { state: home, effects } = toHome(s, e.now);
       const next = onOpen(home, e);
+      if (
+        e.to === 'help' &&
+        sc.s === 'view' &&
+        sc.protectedReferral &&
+        next.state.screen.s === 'help'
+      )
+        next.state = { ...next.state, screen: { ...next.state.screen, protectedReferral: true } };
       return { state: next.state, effects: [...effects, ...next.effects] };
     }
     case 'edit':

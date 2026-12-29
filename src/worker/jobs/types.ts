@@ -5,6 +5,7 @@ import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
 import { BadgeNoticePayloadSchema } from '../modules/delivery/badge-notice-payload.ts';
 import { RETENTION_AUDIT_JOB } from '../modules/scan/retention-audit-job.ts';
+import { billingJobs, profileJobs } from './types-domains.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -16,24 +17,10 @@ export const JobSchema = z.discriminatedUnion('kind', [
   }),
   /** Moves a published catalog version's plans to its values, one preset and 50 orgs per call. */
   z.object({ kind: z.literal('catalog.publish_move'), runId: z.string().min(1) }),
-  /** Refreshes the one-customer-many-orgs findings. */
-  z.object({
-    kind: z.literal('billing.linkage'),
-    /** When the pass began; findings not seen since then drop after the last slice. */
-    since: z.number().int().optional(),
-    /** The last org of the previous slice. */
-    after: z.string().optional(),
-  }),
-  /** Sends the org's due provider calls in order, a few per message. */
-  z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
-  /** Closes the org's oldest open billing period once it is due. */
-  z.object({ kind: z.literal('billing.close'), orgId: z.string().min(1) }),
-  /** Deletes a purged org's money rows once its seven years are over. */
-  z.object({ kind: z.literal('billing.money_retention'), orgId: z.string().min(1) }),
-  /** Applies one stored provider event to the refs. */
-  z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
+  ...billingJobs,
   /** One chunk of the daily scan retention audit (`modules/scan/retention-audit-job.ts`). */
   RETENTION_AUDIT_JOB,
+  ...profileJobs,
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),

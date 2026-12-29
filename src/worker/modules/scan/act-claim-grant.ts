@@ -13,6 +13,8 @@ import {
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { ScanActor } from './guard.ts';
 import { RACE_SCAN_CLAIM } from './race-tags.ts';
+import { profileCandidateChecks } from './repo-profile-checks.ts';
+import type { CandidateMatchInput } from './repo-resolve-candidates.ts';
 import type { Claim } from './repo-scans.ts';
 import { capturedStatement, capturingDb } from './scan-capture.ts';
 import { partSql, scanWriteGrant } from './scan-write-grant.ts';
@@ -24,7 +26,13 @@ const CLAIM_TABLES = ['scans', 'credential_ref_keyset'];
  * The grant that opens a key's claim. The actor must still be who the guard saw. A SUN read is consumed here:
  * the grant is refused (`TAG_SUN_REPLAY`) unless the read is still newer than the tag's counter.
  */
-export function claimGrant(ctx: ServiceContext, actor: ScanActor, claim: Claim): Grant {
+export function claimGrant(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  claim: Claim,
+  input: CandidateMatchInput | null = null,
+  admission?: import('./profile-admission.ts').ProfileAdmission,
+): Grant {
   const sun = claim.tagId && claim.sun ? { tagId: claim.tagId, seen: claim.sun } : null;
   return scanWriteGrant(ctx, actor, {
     purpose: 'org_mode.scan.claim',
@@ -34,14 +42,16 @@ export function claimGrant(ctx: ServiceContext, actor: ScanActor, claim: Claim):
       ...(claim.tagId ? ['nfc_tags'] : []),
       ...(sun ? ['nfc_tag_sun'] : []),
     ],
-    ...(sun
-      ? {
-          checks: sun.seen.followUp
-            ? sunFollowCheck(sun.tagId, sun.seen, actor.actorKey, claim.now - FOLLOW_UP_MS)
-            : sunFreshCheck(sun.tagId, sun.seen),
-          codes: { stale: 'TAG_SUN_REPLAY' },
-        }
-      : {}),
+    checks: [
+      ...profileCandidateChecks(actor, input, admission?.passId),
+      ...(admission?.checks ?? []),
+      ...(sun
+        ? sun.seen.followUp
+          ? sunFollowCheck(sun.tagId, sun.seen, actor.actorKey, claim.now - FOLLOW_UP_MS)
+          : sunFreshCheck(sun.tagId, sun.seen)
+        : []),
+    ],
+    ...(sun ? { codes: { stale: 'TAG_SUN_REPLAY' } } : {}),
   });
 }
 

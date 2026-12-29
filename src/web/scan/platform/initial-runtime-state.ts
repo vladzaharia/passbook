@@ -22,6 +22,11 @@ export function initialRuntimeState(
         ? 'barcode'
         : 'none';
   state.camera = cameraDisabled ? 'disabled' : 'off';
-  state.offline.mode = scanner ? offlineModeOf(scanner.settings) : 'stop';
+  state.offline.mode =
+    scanner?.mode === 'test' && session.event?.unitAdmission
+      ? 'list'
+      : scanner
+        ? offlineModeOf(scanner.settings)
+        : 'stop';
   return state;
 }

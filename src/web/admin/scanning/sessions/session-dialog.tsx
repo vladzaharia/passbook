@@ -28,6 +28,7 @@ function withOrganization(draft: SessionDraft, orgId: string): SessionDraft {
     templateIds: [],
     checkIn,
     zoneIds: draft.zoneIds && [],
+    profileHistoryZoneId: undefined,
   };
 }
 
@@ -137,6 +138,7 @@ export function NewSessionDialog({
           name: `${initial.name} copy`.slice(0, 80),
           // A list row carries no zones; a copy starts with none.
           zoneIds: initial.zoneIds ?? [],
+          profileHistoryZoneId: undefined,
         }
       : emptySessionDraft();
     // Keep the source rules until the initial membership request settles.
@@ -269,7 +271,19 @@ export function SessionRulesDialog({
         if (changed) throw new Error('Reload settings first.');
         const { orgId: _org, ...body } = sessionBody(draft);
         try {
-          await save.mutateAsync({ ...body, remoteApprovals: draft.remoteApprovals, revision });
+          await save.mutateAsync({
+            ...body,
+            settings: {
+              ...body.settings,
+              profileHistoryZoneId:
+                session.mode === 'test' &&
+                draft.profileHistoryZoneId !== session.settings.profileHistoryZoneId
+                  ? draft.profileHistoryZoneId || null
+                  : undefined,
+            },
+            remoteApprovals: draft.remoteApprovals,
+            revision,
+          });
         } catch (cause) {
           if (isApiError(cause) && cause.code === 'SCANNING_SESSION_CHANGED') setConflict(true);
           throw cause;

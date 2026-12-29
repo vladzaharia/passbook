@@ -10,6 +10,7 @@ import type { Cmd, ScanOutcome } from './types.ts';
 
 /** The reason of a tag read made without a connection. The result card words it (`assign/tag-lines.ts`). */
 export const TAG_OFFLINE = 'tag_offline' as unknown as NonNullable<ScanOutcome['reason']>;
+export const TAG_REPAIR = 'tag_repair' as unknown as NonNullable<ScanOutcome['reason']>;
 
 export const ASSIGN_TIMING = {
   /** Any input extends it (UX 7). */

@@ -1,3 +1,4 @@
+import { kioskProfileDeskCalls } from './scan-api-kiosk-profile-desk.ts';
 /**
  * The device API client (SA 5.1). Typed calls for every route under `/api/v1/scan`.
  *
@@ -47,10 +48,16 @@ import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.
 import { resendSealed } from './resend.ts';
 import { acceptedCalls } from './scan-api-accepted.ts';
 import { badgeCalls } from './scan-api-badge.ts';
+import { cardCalls } from './scan-api-card.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { identifyCalls } from './scan-api-identify.ts';
+import { kioskProfileAttemptCalls } from './scan-api-kiosk-profile-attempt.ts';
 import { personCalls } from './scan-api-person.ts';
+import { presentationCalls } from './scan-api-presentations.ts';
+import { profileCalls } from './scan-api-profile.ts';
+import { profileDeskCalls } from './scan-api-profile-desk.ts';
+import { profileReferralCalls } from './scan-api-profile-referral.ts';
 import { pushCalls } from './scan-api-push.ts';
 import { rollCallCalls } from './scan-api-roll-call.ts';
 import { askStepUp } from './scan-api-step-up.ts';
@@ -66,6 +73,7 @@ import {
   typedFetch,
 } from './scan-api-support.ts';
 import { tagCalls } from './scan-api-tags.ts';
+import { unitCalls } from './scan-api-unit.ts';
 import { noteServerDate } from './server-clock.ts';
 
 export { ScanApiError } from './errors.ts';
@@ -269,11 +277,19 @@ export function createScanApi(deps: ScanApiDeps) {
     request,
     tagJobs: tagJobCalls(request),
     ...personCalls(request),
+    ...kioskProfileAttemptCalls(request),
+    ...kioskProfileDeskCalls(request),
+    ...profileDeskCalls(request),
+    ...profileReferralCalls(request),
     ...helpCalls(request),
     ...identifyCalls(request),
     ...tagCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
+    ...presentationCalls(request),
+    ...profileCalls(request),
+    ...cardCalls(request),
+    ...unitCalls(request),
     ...rollCallCalls(request),
     ...acceptedCalls(request),
     ...typeCalls(request),

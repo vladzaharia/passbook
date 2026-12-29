@@ -16,6 +16,8 @@ final class CapabilitiesHandler: BridgeHandler {
     var pageIsTrusted: () -> Bool = { false }
     /// `/scan` only: a trusted page elsewhere (admin) gets `ready` with the feature names and nothing else.
     var pageIsScanner: () -> Bool = { false }
+    /// A holder page gets feature changes only, never the scanner hardware snapshot.
+    var holderCanReceiveChanges: () -> Bool = { false }
 
     init(hardware: ScannerHardware, state: BridgeState, emitter: BridgeEmitter) {
         self.hardware = hardware
@@ -35,12 +37,14 @@ final class CapabilitiesHandler: BridgeHandler {
         var capabilities = hardware.capabilities
         capabilities["layout"] = layout()
         capabilities.merge(router?.capabilityFields() ?? [:]) { _, new in new }
-        guard let data = try? JSONSerialization.data(withJSONObject: capabilities, options: [.sortedKeys]),
+        let features = router?.features ?? []
+        let snapshot: [String: Any] = ["capabilities": capabilities, "features": features]
+        guard let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys]),
               let kind = state.handshake.outgoing(snapshot: data) else { return }
         var message: [String: Any] = [
             "event": kind == .ready ? "ready" : "capabilities",
             "capabilities": capabilities,
-            "features": router?.features ?? [],
+            "features": features,
         ]
         if kind == .ready {
             let nfc = capabilities["nfc"] as? [String: Any]
@@ -55,7 +59,8 @@ final class CapabilitiesHandler: BridgeHandler {
     private func refreshFeaturesOnly() {
         let features = router?.features ?? []
         guard let data = try? JSONSerialization.data(withJSONObject: features),
-              state.handshake.outgoing(snapshot: data) == .ready else { return }
-        emitter.emit(["event": "ready", "features": features])
+              let kind = state.handshake.outgoing(snapshot: data) else { return }
+        if kind == .ready { emitter.emit(["event": "ready", "features": features]) }
+        else if holderCanReceiveChanges() { emitter.emit(["event": "capabilities", "features": features, "capabilities": [:]]) }
     }
 }

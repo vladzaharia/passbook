@@ -6,6 +6,7 @@ import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkTemplates } from './events-validation.ts';
 import { adminActorOf, audited, createdByOf, templatesUsable } from './repo-admin-grant.ts';
+import { addAdmissionScope } from './repo-admission-units.ts';
 import { eventReleaseChecks } from './repo-event-authority.ts';
 import { addEventInsert, addEventTemplates, type EventValues } from './repo-events-write.ts';
 import type { SetupCapture } from './setup-capture.ts';
@@ -20,6 +21,7 @@ export const EVENT_CODES = {
 
 export interface EventPlan {
   values: EventValues;
+  arrivals?: number;
   templateIds: string[];
   checks: Check[];
 }
@@ -38,6 +40,11 @@ export async function planEvent(
 ): Promise<EventPlan> {
   const { authority, mode } = capture;
   if (authority.orgId !== input.orgId || authority.mode !== mode) throw new ForbiddenError();
+  if (input.unitAdmission) {
+    if (authority.kind !== 'session' || mode !== 'test' || setupKey) throw new ForbiddenError();
+    if (!input.hardLimit || !input.capacity)
+      throw new ValidationError('Set a hard capacity.', [], 'EVENT_NEEDS_CAPACITY');
+  }
   if (input.hardLimit && input.capacity == null)
     throw new ValidationError('Set a capacity first.', [], 'EVENT_NEEDS_CAPACITY');
   const templateIds = [...new Set(input.templateIds)];
@@ -68,6 +75,7 @@ export async function planEvent(
   capture.events.set(values.id, templateIds);
   return {
     values,
+    ...(input.unitAdmission ? { arrivals: input.unitAdmission.arrivals } : {}),
     templateIds,
     checks: [...templatesUsable(templateIds), ...eventReleaseChecks(stamps, mode)],
   };
@@ -83,6 +91,7 @@ export function eventStatements(
   const { values, templateIds } = plan;
   addEventInsert(g, values, createdByOf(capture.authority, capture.userId), ctx.clock.now());
   addEventTemplates(g, values.id, templateIds, false);
+  if (plan.arrivals !== undefined) addAdmissionScope(g, values, plan.arrivals);
   g.add(
     audited(g, ctx, {
       orgId: capture.orgId,

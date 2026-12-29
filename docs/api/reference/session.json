@@ -13,6 +13,7 @@
       "consoleUntil": 1798790399999,
       "authTime": 5,
       "consoleGroupRequired": false,
+      "profileEditing": false,
       "expiresAt": 1798790399999
     }
   }

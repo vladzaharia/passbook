@@ -17,6 +17,42 @@ export const AMR_SITES: Record<string, { class: AmrSiteClass; why: string }> = {
   },
   'src/shared/contracts/session.ts': { class: 'widened', why: 'session response' },
   'src/shared/contracts/users.ts': { class: 'widened', why: 'sign-in methods and session rows' },
+  'src/shared/contracts/person-details.ts': {
+    class: 'not-amr',
+    why: 'contact verification source',
+  },
+  'src/worker/modules/credential-offline/record-keys.ts': {
+    class: 'refuse',
+    why: 'offline issuer keys require a personal administrator session',
+  },
+  'src/worker/modules/credential-offline/repo-record-trust.ts': {
+    class: 'refuse',
+    why: 'recheck the administrator session when writing issuer trust',
+  },
+  'src/worker/modules/me/routes-profile.ts': {
+    class: 'refuse',
+    why: 'a magic link can prompt personal sign-in but cannot open the profile',
+  },
+  'src/worker/modules/nfc/carrier-programmer/test-stock.ts': {
+    class: 'refuse',
+    why: 'Test stock needs an administrator signed in with Polaris ID',
+  },
+  'src/worker/modules/nfc/repo-record-write.ts': {
+    class: 'refuse',
+    why: 'only a Polaris ID issuer can confirm a completed Test record',
+  },
+  'src/worker/modules/people/profile-session.ts': {
+    class: 'refuse',
+    why: 'personal browser session only',
+  },
+  'src/worker/modules/people/repo-access.ts': {
+    class: 'refuse',
+    why: 'recheck the personal profile owner at read time',
+  },
+  'src/worker/platform/authority-profile.ts': {
+    class: 'refuse',
+    why: 'bind profile writes to the personal browser session',
+  },
   'src/shared/contracts/me.ts': { class: 'not-amr', why: 'email verification source' },
   'src/shared/contracts/status.ts': { class: 'not-amr', why: 'component kind' },
   'src/worker/modules/delivery/issuance-context.ts': {

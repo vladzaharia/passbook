@@ -3875,6 +3875,20 @@
       "deviceKey": "0193a1b2-7c00-7000-8000-000000000021"
     },
     "response": {
+      "unitAuthority": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "mode": "test",
+        "scopeId": "0193a1b2-7c00-7000-8000-ec986616fc16",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+        "staffGeneration": 3,
+        "scannerGeneration": 6,
+        "configGeneration": 9,
+        "sessionGeneration": 12,
+        "eventGeneration": 15,
+        "issuerKey": "BJN5NDbJ1OymbNDVKIKKwiT9XUrJHAizB7OByzELEEP6xWQwKr6alolgPBeVVtXEZYATL3lOWvpBKXlsqHICVCw"
+      },
       "workspace": {
         "session": {
           "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -4173,6 +4187,7 @@
         "closesAt": 1798162500000,
         "timeZone": "America/Los_Angeles",
         "reentry": false,
+        "unitAdmission": false,
         "note": "Doors open 30 minutes early for members."
       },
       "templates": [
@@ -4261,20 +4276,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {},
-      "linked": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
-          "name": "Evening shift",
-          "role": "scanner",
-          "online": false,
-          "lastScan": {
-            "verdict": "ok",
-            "reason": null,
-            "at": 1795570500000
-          }
-        }
-      ]
+      "screenInfo": {}
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {

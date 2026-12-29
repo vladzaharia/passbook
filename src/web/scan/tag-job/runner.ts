@@ -31,6 +31,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
   let [busy, takeOver, socketUp, seq, runs] = [false, false, true, 0, 0];
   let read: AbortController | null = null;
   let run: AbortController | null = null;
+  let finalCompact: ScanTagJob | null = null;
   /** What to become once the tag in hand is finished: a cancel or an end that arrived mid-write. */
   let pendingEnd: Partial<RunnerState> | null = null;
   const reasons = new WeakMap<AbortController, AbortReason>();
@@ -46,6 +47,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
     if (run) reasons.set(run, reason);
     run?.abort();
     run = null;
+    finalCompact = null;
   };
   const timers = createRunnerTimers(deps, {
     idle() {
@@ -101,12 +103,19 @@ export function createTagJobRunner(deps: RunnerDeps) {
       if (stale()) return;
       read?.abort();
       seq++;
+      // The compact receipt confirms both activation and the count. Current only lists live jobs.
+      if (!job && finalCompact)
+        return end({
+          phase: 'done',
+          job: { ...finalCompact, state: 'done', doneCount: started + 1 },
+        });
       if (!job) return end({ phase: 'cancelled', endedBy: 'system' });
       apply(job);
       if (state.phase !== 'waitingTag' || !state.job) return;
       if (state.job.doneCount > started) return void attempt(state.job);
     }
     if (stale()) return;
+    finalCompact = null;
     if (lastError) {
       // The count could not be read: not a failure of the tag. A later read picks the job up again.
       log('scan.tag_job.read_failed');
@@ -122,6 +131,8 @@ export function createTagJobRunner(deps: RunnerDeps) {
     const own = new AbortController();
     run = own;
     const started = job.doneCount;
+    const final =
+      job.compact && job.kind === 'write' && started + 1 === job.targetCount ? job : null;
     set({ phase: 'waitingTag', job, code: null, reason: null, canRetry: false, canNext: false });
     timers.armIdle();
     let result: PerformResult;
@@ -135,6 +146,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
           if (run !== own || state.phase !== 'waitingTag') return;
           timers.clearIdle();
           timers.armHold();
+          finalCompact = final;
           set({ phase: 'holding' });
         },
       });
@@ -151,6 +163,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
     }
     run = null;
     const ending = pendingEnd;
+    finalCompact = result.type === 'written' ? final : null;
     if (result.type === 'written') return ending ? end(ending) : afterWritten(started, job.id);
     if (session) abortItem(session, abortReason(result), result);
     if (result.type === 'cancelled') {
@@ -219,6 +232,8 @@ export function createTagJobRunner(deps: RunnerDeps) {
     if (mine !== seq || disposed) return;
     if (state.fail) set({ fail: null });
     if (!job) {
+      // A refresh can see the finished job disappear before the receipt or its follow-up read.
+      if (finalCompact) return;
       if (state.phase === 'fetching') set({ phase: 'idle', job: null });
       else if (LIVE.includes(state.phase)) finish({ phase: 'cancelled', endedBy: 'system' });
       return;

@@ -245,10 +245,11 @@ export async function scanWorkspace(
   );
   // Plan keys and switch history are for an admin or a staff device, not a customer screen or monitor.
   const { allowedTypes: _plans, typeStatus: _status, ...shown } = view;
+  const { profileHistoryZoneId: _location, ...settings } = session.settings;
   return {
     session: current
-      ? session
-      : { ...session, accepts: null, settings: { ...session.settings, acceptAllTemplates: false } },
+      ? { ...session, settings }
+      : { ...session, accepts: null, settings: { ...settings, acceptAllTemplates: false } },
     device: {
       ...(isStaffDeviceRole(observed.device.device_role) ? view : shown),
       allowedSurfaces,

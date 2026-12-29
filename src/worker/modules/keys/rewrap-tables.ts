@@ -1,12 +1,16 @@
+import { rosterKind, sealKind } from '../../../shared/credential-tag-seal.ts';
 import { credentialAad } from '../../platform/crypto.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
 import { writeKind } from '../nfc/tag-write-seal.ts';
+import { fieldAad } from '../people/field-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
+  | 'profile_card_details'
+  | 'person_field_versions'
   | 'credentials'
   | 'pass_personalizations'
   | 'apns_keys'
@@ -41,6 +45,7 @@ export type PlaceTable =
   | 'devices'
   | 'registrations'
   | 'connection_file_keys'
+  | 'scan_tag_seal_keys'
   | 'scan_offline_seal_keys'
   | 'scan_agreement_acceptances'
   | 'device_pass_devices';
@@ -219,6 +224,20 @@ export const PLACES: readonly Place[] = [
     // Workbench phone push tokens (workbench/device-pass-push-seal.ts): x1 device pass, x2 device; the key is the rowid as text.
     table: 'device_pass_devices',
     aad: (r) => devicePassPushAad(String(r.x1), String(r.x2)),
+  },
+  // The sweep persists table offsets. Append new places to keep existing positions stable.
+  {
+    table: 'profile_card_details',
+    aad: (r) => credentialAad(r.pk, String(r.x1), String(r.x2)),
+  },
+  {
+    table: 'person_field_versions',
+    aad: (r) => fieldAad(r.pk, String(r.x1), String(r.x2), Number(r.x3)),
+  },
+  {
+    table: 'scan_tag_seal_keys',
+    aad: (r) =>
+      credentialAad(r.pk, text(r.x1), (r.x3 === 'roster' ? rosterKind : sealKind)(Number(r.x2))),
   },
 ];
 

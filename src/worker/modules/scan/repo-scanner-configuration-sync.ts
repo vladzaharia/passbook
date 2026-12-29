@@ -50,10 +50,8 @@ export function addSessionPropagation(
   for (const device of devices) {
     const set: Record<string, SetValue> = {};
     if (patch.settings) {
-      const merged = withOverrides(
-        JSON.parse(session.settings),
-        withoutFollows(JSON.parse(device.overrides)),
-      );
+      const { profileHistoryZoneId: _history, ...deviceSettings } = JSON.parse(session.settings);
+      const merged = withOverrides(deviceSettings, withoutFollows(JSON.parse(device.overrides)));
       // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
       const own = ownDeviceKeys({ ...device, org_id: session.org_id }, log);
       if (own !== null) set.settings = JSON.stringify({ ...merged, ...own });

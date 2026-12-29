@@ -57,7 +57,14 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
     const v = enterVerdict(base, { input, card, outcome }, env);
     return { state: v.state, cmds: [...cmds, ...v.cmds] };
   }
-  if (!s.online && s.offline.mode !== 'stop' && input.code !== undefined && !input.tag) {
+  if (
+    !s.online &&
+    s.offline.mode !== 'stop' &&
+    ((input.code !== undefined && !input.tag) ||
+      (s.offline.mode === 'list' &&
+        input.method === 'nfc' &&
+        input.tag?.record?.state === 'present'))
+  ) {
     // O8: the door decides from the list, or asks staff. The controller answers under this key.
     const key = input.id;
     return {
@@ -69,7 +76,7 @@ export function begin(s: MachineState, input: ScanInput, env: Env): Out {
     };
   }
   if (!s.online) {
-    // Tags need a connection; a card can still wait for one.
+    // Unlisted tags need an online check.
     const outcome = input.tag
       ? localOutcome('system', TAG_OFFLINE, s.counts)
       : localOutcome('system', 'network', s.counts);

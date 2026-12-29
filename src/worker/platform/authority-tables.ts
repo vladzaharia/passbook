@@ -7,6 +7,7 @@ import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 import { NFC_TABLES } from './authority-tables-nfc.ts';
+import { PROFILE_TABLES } from './authority-tables-profile.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -48,8 +49,10 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   users: { org: null, platform: { columns: ['status', 'last_roles'] } },
   sessions: { org: null, platform: { columns: ['revoked_at'] } },
   passes: { org: 'org_id', mode: 'mode', pass: 'id' },
+  ...PROFILE_TABLES,
   pass_assets: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_credential_transfers: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  pass_owner_generation_marks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_credential_tombstones: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   // The mark a new scan code needs (0099); written with the pass update, in the publish grant.
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
@@ -249,6 +252,8 @@ export function restrictedWriteRefusal(
   op: 'insert' | 'change',
 ): string | null {
   const name = table.toLowerCase();
+  if (purpose === 'platform.job.profile.retention' && op === 'insert')
+    return 'Profile retention cannot create records.';
   const only = RESTRICTED_TABLES[name];
   if (only && !only.includes(purpose)) return `${table} is written only by ${only.join(' or ')}.`;
   if (op === 'change' && INSERT_ONLY_PURPOSES[name]?.includes(purpose))
@@ -260,6 +265,8 @@ export function restrictedWriteRefusal(
 export const AUTHORITY_TABLES = [
   'authority_grants',
   'template_release_heads',
+  'pass_profile_policy_epochs',
+  'profile_sharing_families',
   'retired_api_key_ids',
 ] as const;
 
@@ -287,26 +294,11 @@ export function epochColumns(table: string): Set<string> {
 /** Tables a grant may only append to (`Grant.audit`): no UPDATE or DELETE through any grant statement. */
 export const APPEND_ONLY_TABLES = ['audit_log'] as const;
 
-/**
- * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded table through the trigger, so parts refuse them.
- * `request_log`: its insert trigger stamps the guarded `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
- * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267). `scan_help_requests`: its opened, escalated, resolved
- * and expired triggers write help rows to the guarded `event_feed` (0350). `scan_kiosk_status`: its offline, online, locked and refused triggers write kiosk status
- * rows to `event_feed` (0489). A test derives the list from the migrated schema.
- */
-export const TRIGGER_WRITES_GUARDED: readonly string[] = [
-  'cli_sessions',
-  'connection_conflicts',
-  'connection_ops',
-  'request_log',
-  'scan_help_requests',
-  'scan_kiosk_status',
-];
-
 export {
   MODE_BEARING_TABLES,
   ORG_BEARING_TABLES,
   PASS_BEARING_TABLES,
+  TRIGGER_WRITES_GUARDED,
 } from './authority-bearing-tables.ts';
 export { ENTITLEMENT_EXPIRY_PURPOSE, RESTRICTED_TABLES };
 /**

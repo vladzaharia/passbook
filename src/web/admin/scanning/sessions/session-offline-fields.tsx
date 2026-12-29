@@ -26,7 +26,12 @@ export function SessionOfflineFields({
         options={[
           { value: 'stop', label: 'Stop' },
           { value: 'decide', label: 'Staff decide' },
-          { value: 'list', label: 'Use the offline list', disabled: !verdict.ok },
+          {
+            value: 'list',
+            label: 'Offline list',
+            title: 'Use the offline list',
+            disabled: !verdict.ok,
+          },
         ]}
         block
       />

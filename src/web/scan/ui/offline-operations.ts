@@ -5,8 +5,8 @@ import type { ScanState } from '../machine/types.ts';
 
 const LIST: LocalOperationDef = {
   kind: 'scan.offline-list',
-  title: 'Offline list',
-  steps: [{ key: 'list', label: 'Download the list' }],
+  title: 'Code list',
+  steps: [{ key: 'list', label: 'Download code list' }],
 };
 const SYNC: LocalOperationDef = {
   kind: 'scan.offline-sync',
@@ -28,7 +28,7 @@ export function useOfflineOperations(offline: ScanState['offline'], timeZone?: s
   const { driver: syncDriver } = sync;
   useEffect(() => {
     if (mode !== 'list') return;
-    if (listAt === null) listDriver.wait('list', 'No list yet. Stay online until it loads.');
+    if (listAt === null) listDriver.wait('list', 'Stay online to load the code list.');
     else {
       listDriver.step('list');
       listDriver.complete('list');

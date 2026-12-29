@@ -38,7 +38,8 @@ final class ScannerHardware {
 
     private var cachedCameras: [HardwareMap.Camera]?
     var tagSessionActive = false
-    var tagReading: Bool { TagReader.isActive || tagSessionActive }
+    var sharedCaptureActive = false
+    var tagReading: Bool { TagReader.isActive || NFCReader.isActive || tagSessionActive || SharedCaptureExclusive.isHeld }
 
     deinit { keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) } }
 
@@ -86,6 +87,7 @@ final class ScannerHardware {
 
     func start() { onChange?() }
     func stop() {
+        if sharedCaptureActive { return }
         if readingNFC { onCancelled?() }
         setNFCReading(false)
         NFCReader.stop()
@@ -105,11 +107,13 @@ final class ScannerHardware {
     var tagReadUsable: Bool { nfcAvailable() && tagsEnabled && tagReadingAvailable() }
     var nfcReadUsesTagReader: Bool { tagReadUsable }
     func readNFC() {
+        guard !SharedCaptureExclusive.isHeld else { return }
         if nfcReadUsesTagReader { readTag(id: UUID().uuidString, prompt: Self.nfcReadPrompt, timeoutMs: Self.nfcReadTimeoutMs) } else if let startLegacyNFC { startLegacyNFC() } else { NFCReader.start(owner: self) }
     }
     static let nfcReadPrompt = "Hold near a supported NFC tag."
     static let nfcReadTimeoutMs = 60000
     func readTag(id: String, prompt: String, timeoutMs: Int) {
+        guard !SharedCaptureExclusive.isHeld else { return }
         if let startTagReader { startTagReader(id, prompt, timeoutMs) } else { TagReader.start(owner: self, id: id, prompt: prompt, timeoutMs: timeoutMs) }
     }
     func cancelTag(id: String) { TagReader.cancel(id: id) }

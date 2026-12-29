@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { ModeToggle, type ScanMode } from './mode-toggle.tsx';
 import './input-bar.css';
 
@@ -27,16 +27,49 @@ export function InputBar({
   /** Keying: the bar stays in place but nothing in it can be focused or tapped. */
   inert?: boolean;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    const shell = bar?.closest<HTMLElement>('.scan-shell');
+    if (!bar || !shell || typeof ResizeObserver === 'undefined') return;
+    // Content excludes padding and the device inset. The sheet uses both, exactly once.
+    const reserve = (height: number) => {
+      if (height > 0) shell.style.setProperty('--bar-content-h', `${height}px`);
+    };
+    const css = getComputedStyle(bar);
+    reserve(
+      bar.clientHeight - Number.parseFloat(css.paddingTop) - Number.parseFloat(css.paddingBottom),
+    );
+    // Changing the dock also resizes the observed sheet. Write outside the observer delivery.
+    let frame: number | undefined;
+    const size = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        reserve(entry.contentRect.height);
+      });
+    });
+    size.observe(bar);
+    return () => {
+      size.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      shell.style.removeProperty('--bar-content-h');
+    };
+  }, []);
   return (
     <div
+      ref={ref}
       className="scan-input-bar"
       data-testid="scan-input-bar"
       {...(inert ? { inert: true, 'data-inert': '' } : {})}
     >
       {controls}
       <div className="scan-bar-extras">{extras}</div>
-      {callManager}
-      <ModeToggle mode={mode} onMode={onMode ?? (() => undefined)} canIdentify={canIdentify} />
+      <div className="scan-bar-end">
+        {callManager}
+        <ModeToggle mode={mode} onMode={onMode ?? (() => undefined)} canIdentify={canIdentify} />
+      </div>
     </div>
   );
 }

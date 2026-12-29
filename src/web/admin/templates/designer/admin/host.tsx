@@ -41,6 +41,7 @@ export function AdminDesignerHost({ children }: { children: ReactNode }) {
   const { orgId, membership } = useOrgScope();
   const mode = useMode();
   const publishLive = membership?.capabilities.includes('templates:publish') ?? false;
+  const canApproveProfilePolicies = membership?.capabilities.includes('templates:review') ?? false;
   const readsPasses = membership?.capabilities.includes('passes:read') ?? false;
   const orgName = membership?.orgName;
   const host = useMemo<DesignerHost>(
@@ -48,6 +49,7 @@ export function AdminDesignerHost({ children }: { children: ReactNode }) {
       kind: 'admin',
       orgId,
       orgName,
+      canApproveProfilePolicies,
       mode,
       api,
       loadAsset: sharedLoader((path) => fetchBytes(path, { credentials: 'same-origin' })),
@@ -85,7 +87,7 @@ export function AdminDesignerHost({ children }: { children: ReactNode }) {
             ],
       useReleaseStep: useAdminReleaseStep,
     }),
-    [orgId, orgName, mode, publishLive, readsPasses],
+    [orgId, orgName, mode, publishLive, readsPasses, canApproveProfilePolicies],
   );
   return <DesignerHostProvider host={host}>{children}</DesignerHostProvider>;
 }

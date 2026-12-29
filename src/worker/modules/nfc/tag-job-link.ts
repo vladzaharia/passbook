@@ -3,9 +3,10 @@ import type { ScanTagJobLinkedSchema } from '../../../shared/contracts/nfc-tag-j
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { managedTag } from '../carriers/repo.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { bumpTagCap } from '../scan/repo-tags-bind.ts';
 import { assertReadMatches, identifyRead, sunUsedMeanwhile, sunWhoOf } from '../scan/tags-sun.ts';
@@ -38,6 +39,9 @@ export async function linkJobTag(
   const identity = await identifyRead(ctx, sunWhoOf(actor), read, actor);
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, identity.ref);
   await assertReadMatches(ctx, actor, identity, tag);
+  if (tag?.system !== 'sun') throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
+  if (!identity.sun?.uidFixed || (await managedTag(ctx.env.DB, a.orgId, a.mode, tag.id)))
+    throw new ConflictError('Use a prepared spare.', 'TAG_JOB_MISMATCH');
   const bind = await planWriteBind(ctx, a, {
     tagRef: identity.ref,
     hint: identity.hint,

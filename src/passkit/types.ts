@@ -1,5 +1,7 @@
 /** Shared passkit types. No Cloudflare or Hono imports: this module runs in Node and in Workers. */
+
 import type { AcceptedCodes } from '../shared/contracts/accepted-codes.ts';
+import type { PassCheck } from '../shared/contracts/profile-sharing.ts';
 import type { LiveCodePlacementInput } from './art/placement.ts';
 import type { ArtManifest } from './art/schema.ts';
 import type { PassJson } from './schema/pass-types.ts';
@@ -186,6 +188,7 @@ export interface ScanAction {
 }
 
 export interface ScanManifest {
+  profileChecks?: PassCheck[];
   actions: ScanAction[]; // 1-6
   lookup?: { input: string; public?: boolean }; // a typed member, card or ticket number
   window?: { from?: string; until?: string; earlyMinutes?: number; lateMinutes?: number };

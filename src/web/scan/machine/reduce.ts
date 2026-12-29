@@ -17,12 +17,14 @@ import { assignRead, cancel as cancelAssign } from './reduce-assign.ts';
 import { amount, approve, cancel, confirm, value } from './reduce-desk.ts';
 import {
   arm,
+  confirmTicket,
   disarm,
   dismiss,
   groupAll,
   keepHeld,
   override,
   switchHeld,
+  toReady,
   undo,
   undoCancel,
   undone,
@@ -34,6 +36,7 @@ import { read, readFate } from './reduce-read.ts';
 import { assignEvent } from './reduce-tags.ts';
 import { tick } from './reduce-tick.ts';
 import type { ReduceResult, ScanMachineDeps, ScanState } from './types.ts';
+import { openVisitOffer } from './visit-offer.ts';
 
 const BLOCKING = new Set(['revoked', 'suspended', 'signed_out', 'staff_required']);
 
@@ -53,8 +56,11 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
   if (isAssignEvent(event)) return assignEvent(s, event, env);
   if (isIdentifyEvent(event)) return identifyEvent(s, event, env);
   if (isBundleEvent(event)) return bundleKnown(s, event, env.now);
-  if (isAccessEvent(event))
+  if (event.type === 'offer.open') return openVisitOffer(s, event.scanId, env.now);
+  if (isAccessEvent(event)) {
+    if (event.type === 'ticket.confirm') return confirmTicket(s, event.ticketProof, env);
     return event.type === 'turn' ? turn(s, event, env) : resolved(s, event, env);
+  }
   switch (event.type) {
     case 'start':
       return start(s, env, event.auto === true);
@@ -68,6 +74,16 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
     case 'answer':
       return s.pipe?.key === event.key ? pipeReply(s, event, env) : answer(s, event, env);
     case 'fail':
+      if (
+        event.privateVisit === 'stopped' &&
+        (s.loop.s === 'applying' || s.loop.s === 'checking') &&
+        s.loop.key === event.key
+      ) {
+        const stopped = toReady(s, env);
+        if (s.camera === 'live' && !s.pausedReason)
+          stopped.cmds.push({ c: 'camera', op: 'resume' });
+        return stopped;
+      }
       return s.pipe?.key === event.key && !BLOCKING.has(event.error)
         ? pipeReply(s, event, env)
         : fail(s, event, env);

@@ -1,4 +1,5 @@
 import type { Grant } from '../../platform/authority.ts';
+import { condCheck, exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type commitConditions, credentialFacts, heldReasons } from './act-check-in-facts.ts';
 import type { OccupancyCommit } from './act-check-in-occupancy.ts';
@@ -26,6 +27,7 @@ export function capacityOf(claim: gates.GateClaim) {
       claim.capacity.max,
       claim.capacity.reentry,
       claim.passId,
+      claim.authority.event?.unitAdmission,
     ),
   );
 }
@@ -62,8 +64,23 @@ export async function openCheckInGrant(
       },
     },
     approver: i.approver,
+    profileAdmission: req.profileAdmission,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
     ...originOpts(req, [
+      ...(req.partyGrant && req.gateConds && req.partyApproval
+        ? [
+            ...(req.partyGuests?.(i.now) ?? []),
+            condCheck(
+              'lineage',
+              ...req.gateConds,
+              exists('admission_preselections', {
+                id: req.partyApproval,
+                pass_id: found.pass.id,
+                scope_id: i.event?.id ?? null,
+              }),
+            ),
+          ]
+        : []),
       effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw, i.specHold),
       // The zone that let the pass in is still live and still the session's (C6).
       ...(access

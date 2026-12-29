@@ -10,8 +10,7 @@
   --ssheet-h: var(--kbtn-h);
 }
 .kiosk .kbtn,
-.kiosk .ssheet-btn,
-.kpanel .ssheet-btn {
+.kiosk .ssheet-btn {
   box-sizing: border-box;
   min-height: var(--kbtn-h);
   min-width: max(var(--kbtn-w), 56px);

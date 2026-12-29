@@ -21,8 +21,13 @@ final class HandlerRegistry {
     private final TagSessionHandler tagSessions;
     private final TagWriteHandler tagWrite;
     private final ReaderContext ctx;
+    private final SharedSunHandler sharedSun;
+    private final ReadersHandler readers;
 
-    HandlerRegistry(ReaderContext ctx) {
+    HandlerRegistry(ReaderContext ctx) { this(ctx, null); }
+
+    /** Only native managed provisioning may supply a host. Ordinary builds stay unavailable. */
+    HandlerRegistry(ReaderContext ctx, SharedSunHost host) {
         this.ctx = ctx;
         nfc = new NfcHandler(ctx);
         hardware = new HardwareHandler(ctx, nfc);
@@ -38,11 +43,18 @@ final class HandlerRegistry {
         handshake = new HandshakeHandler(ctx, nfc, hardware);
         tagSessions = new TagSessionHandler(ctx, nfc.controller);
         tagWrite = new TagWriteHandler(ctx, tagSessions, nfc.controller);
+        readers = new ReadersHandler(ctx);
+        sharedSun = new SharedSunHandler(ctx, host,
+            () -> !scan.busy() && !scan.oneShotActive() && !nfc.controller.occupied()
+                && !tagWrite.busy() && !readers.busy() && !ctx.windowBusy("shared"),
+            () -> { nfc.controller.stop(); readers.onPause(); },
+            () -> { readers.onResume(); scan.resumeReader(); });
     }
 
     List<BridgeHandler> all() {
         return List.of(
             handshake,
+            sharedSun,
             nfc,
             scan,
             barcode,
@@ -64,7 +76,7 @@ final class HandlerRegistry {
             deviceMode.lockTask,
             new BrightnessHandler(ctx, deviceMode::allowsBrightness),
             new ScanEngineHandler(ctx, hardware),
-            new ReadersHandler(ctx),
+            readers,
             new IgnoredOpsHandler());
     }
 }

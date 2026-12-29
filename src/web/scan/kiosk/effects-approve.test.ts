@@ -12,7 +12,7 @@ function env(api: object) {
     signal: () => new AbortController().signal,
     newId: () => 'id-1',
     scanSent,
-    state: () => ({ rosterQualifies: true }),
+    state: () => ({ screen: { s: 'approve' }, rosterQualifies: true }),
     offlineScan: vi.fn(),
     report: vi.fn(),
   } as unknown as EffectEnv;

@@ -10,17 +10,9 @@ import {
   SCAN_REASON_VARIANTS,
   scanLine,
 } from './scan.ts';
+import { LOCAL_REASON_COPY } from './scan-local.ts';
 
-const CLIENT = [
-  'network',
-  'timeout',
-  'unconfirmed',
-  'still_unconfirmed',
-  'server',
-  'rate_limited',
-  'saved_offline',
-  'add_link',
-] as const;
+const CLIENT = Object.keys(LOCAL_REASON_COPY) as (keyof typeof LOCAL_REASON_COPY)[];
 
 describe('SCAN_COPY', () => {
   it.each([...ScanReasonSchema.options, ...CLIENT])('has a headline and a sub for %s', (reason) => {

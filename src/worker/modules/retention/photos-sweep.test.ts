@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { stagePendingCredentialTransfer } from '../../../../test/helpers/credential-transfer.ts';
 import { all, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
 import { encoded } from '../passes/member-photo-test-fixtures.ts';
 import { passArtPrefix } from '../passes/pass-art-prefix.ts';
@@ -16,6 +17,7 @@ beforeAll(async () => {
   rk = await retentionKit();
 });
 const ctx = () => rk.kit.ctx;
+const sweep = () => dailyPhotos(createJobContext(rk.kit.env, 'cron', { clock: rk.kit.clock }));
 const db = () => rk.kit.env.DB;
 const system = { type: 'system' as const, id: null };
 
@@ -53,7 +55,7 @@ describe('photos sweep', () => {
     const fresh = await photoPass(o.orgId, 5);
     const live = await photoPass(o.orgId, 60, 'active');
     expect(await inR2(old.key)).toBe(true);
-    await dailyPhotos(ctx());
+    await sweep();
     expect(await rowCount(old.id)).toBe(0);
     expect(await inR2(old.key)).toBe(false);
     expect(await inR2(old.art)).toBe(false);
@@ -78,7 +80,7 @@ describe('photos sweep', () => {
       );
     await expiry(expired.id, 45);
     await expiry(valid.id, -45);
-    await dailyPhotos(ctx());
+    await sweep();
     expect(await rowCount(expired.id)).toBe(0);
     expect(await rowCount(valid.id)).toBe(1);
   });
@@ -97,7 +99,7 @@ describe('photos sweep', () => {
       { passId: heldPass.id, reason: 'dispute' },
       { kind: 'platform', admin },
     );
-    await dailyPhotos(ctx());
+    await sweep();
     expect(await rowCount(orgPhoto.id)).toBe(1);
     expect(await inR2(orgPhoto.key)).toBe(true);
     expect(await rowCount(heldPass.id)).toBe(1);
@@ -116,7 +118,7 @@ describe('photos sweep', () => {
       throw new Error('R2 down');
     };
     try {
-      await dailyPhotos(ctx());
+      await sweep();
     } finally {
       bucket.delete = realDelete;
     }
@@ -145,13 +147,13 @@ describe('photos sweep', () => {
       throw new Error('R2 down');
     };
     try {
-      await dailyPhotos(ctx());
+      await sweep();
     } finally {
       bucket.delete = realDelete;
     }
     expect(await rowCount(old.id)).toBe(1);
     expect(await inR2(old.art)).toBe(true);
-    await dailyPhotos(ctx());
+    await sweep();
     expect(await rowCount(old.id)).toBe(0);
     expect(await inR2(old.art)).toBe(false);
     expect(await inR2(old.key)).toBe(false);
@@ -165,7 +167,7 @@ describe('photos sweep', () => {
       token: rk.kit.fx.ids.token(),
       now: rk.kit.clock.now(),
     });
-    await dailyPhotos(ctx());
+    await sweep();
     expect(await rowCount(p.id)).toBe(1);
   });
 });

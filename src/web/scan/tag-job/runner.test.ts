@@ -222,6 +222,81 @@ describe('tag job runner', () => {
     expect(s.r.getState().phase).toBe('done');
   });
 
+  it('a confirmed final compact write finishes when the live job disappears', async () => {
+    const s = setup(
+      async () => {
+        s.set(null);
+        return { type: 'written' };
+      },
+      job({ compact: true }),
+    );
+    await s.r.restore();
+    await flush();
+    expect(s.r.getState()).toMatchObject({
+      phase: 'done',
+      endedBy: null,
+      job: { id: 'j1', state: 'done', doneCount: 1 },
+    });
+    expect(s.api.cancelTagJob).not.toHaveBeenCalled();
+  });
+
+  it.each(['written', 'failed', 'cancelled'] as const)(
+    'an empty refresh during a final compact hold waits for the %s outcome',
+    async (outcome) => {
+      const hold = pending();
+      const s = setup(
+        (j, ctx) => {
+          ctx.onHolding();
+          return hold.p(j, ctx);
+        },
+        job({ compact: true }),
+      );
+      await s.r.restore();
+      s.set(null);
+      await s.r.restore();
+      expect(s.r.getState().phase).toBe('holding');
+      if (outcome === 'cancelled') s.r.nudge({ kind: 'tagJobCancelled', id: 'j1' });
+      hold.finish(
+        outcome === 'failed'
+          ? { type: 'failed', code: 'TAG_READBACK_MISMATCH' }
+          : { type: 'written' },
+      );
+      await flush();
+      expect(s.r.getState().phase).toBe(outcome === 'written' ? 'done' : outcome);
+      expect(s.r.getState().job?.doneCount).toBe(outcome === 'written' ? 1 : 0);
+    },
+  );
+
+  it.each([job(), job({ compact: true, targetCount: 2 })])(
+    'a missing job after a non-compact or non-final write still cancels',
+    async (first) => {
+      const s = setup(async () => {
+        s.set(null);
+        return { type: 'written' };
+      }, first);
+      await s.r.restore();
+      await flush();
+      expect(s.r.getState()).toMatchObject({ phase: 'cancelled', endedBy: 'system' });
+    },
+  );
+
+  it('a different live job after a compact receipt takes over without inheriting its count', async () => {
+    const s = setup(
+      async (current) => {
+        if (current.id === 'j2') return new Promise<PerformResult>(() => undefined);
+        s.set(job({ id: 'j2' }));
+        return { type: 'written' };
+      },
+      job({ compact: true }),
+    );
+    await s.r.restore();
+    await flush();
+    expect(s.r.getState()).toMatchObject({
+      phase: 'waitingTag',
+      job: { id: 'j2', doneCount: 0 },
+    });
+  });
+
   it('a written tag with more to do waits for the next tag', async () => {
     let n = 0;
     const s = setup(

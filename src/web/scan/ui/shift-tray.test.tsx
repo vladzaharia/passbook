@@ -76,6 +76,17 @@ describe('This shift on a handheld', () => {
     expect((await axe(document.body)).violations).toEqual([]);
   });
 
+  it('shows an empty venue after all three party members leave', async () => {
+    phone({
+      counts: {
+        ...counts,
+        event: { arrived: 3, inside: 0, expected: 4, capacity: 6 },
+      },
+    });
+    expect(await screen.findByTestId('shift-count')).toHaveTextContent('0 of 6 in');
+    expect(screen.getByRole('img', { name: '0%' })).toBeVisible();
+  });
+
   it('keeps every other total one tap down', async () => {
     phone();
     expect(await screen.findByText('All numbers')).toBeVisible();

@@ -15,6 +15,7 @@ import { resetEpoch } from '../quad-codes/repo-reset.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
+import { credentialDownload } from './credential-roster.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import {
   acceptedCodesChangedSince,
@@ -128,13 +129,23 @@ async function entriesOf(
 const eventIds = (actor: ScanActor): string[] =>
   (actor.events ?? (actor.event ? [{ event: actor.event }] : [])).map((e) => e.event.id);
 
-function gateScopes(actor: ScanActor, now: number): string[] {
+export function gateScopes(actor: ScanActor, now: number): string[] {
   return [
     `day:${localDay(now, actor.timeZone)}`,
     ...(actor.events ?? (actor.event ? [{ event: actor.event }] : [])).map(
       (e) => `event:${e.event.id}`,
     ),
   ];
+}
+
+/** A mixed door can narrow to a different venue day. Keep the ordinary code list unchanged. */
+export function recordGateScopes(actor: ScanActor, now: number): string[] {
+  const scopes = new Set(gateScopes(actor, now));
+  for (const { event } of actor.events ?? (actor.event ? [{ event: actor.event }] : [])) {
+    if (event.opensAt <= now && now < event.closesAt)
+      scopes.add(`day:${localDay(now, event.timeZone)}`);
+  }
+  return [...scopes];
 }
 
 /**
@@ -260,8 +271,20 @@ export async function rosterFor(
     );
   const validUntil = now + ROSTER_TTL_MS;
   const last = rows[rows.length - 1];
+  const subjects =
+    cursor === null && actor.mode === 'test' && actor.principal === 'scanner'
+      ? await credentialDownload(
+          ctx,
+          actor,
+          now,
+          scopeKeyOf(actor),
+          recordGateScopes(actor, now),
+          daily,
+        )
+      : null;
   return {
     entries,
+    ...(subjects ? { credentialDownload: subjects } : {}),
     cursor: rows.length === PAGE && last ? `${last.id}.${count}` : null,
     asOf: now,
     validUntil,

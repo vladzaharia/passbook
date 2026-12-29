@@ -32,7 +32,7 @@ describe('column classification', () => {
   for (const t of EPOCH_TABLES) {
     it(`${t.table}: every column is in exactly one class`, async () => {
       const epochs = Object.keys(t.epochs);
-      const bump = Object.values(t.epochs).flat();
+      const bump = [...new Set(Object.values(t.epochs).flat())];
       const classes = [epochs, bump, t.volatile, t.fixed];
       const flat = classes.flat();
       expect(new Set(flat).size, `duplicates in ${t.table}`).toBe(flat.length);

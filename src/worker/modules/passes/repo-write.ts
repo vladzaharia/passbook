@@ -1,8 +1,10 @@
 import { ConnectionModeSchema } from '../../../shared/contracts/connections.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
+import { requireProfileActivation } from '../people/profile-rollout.ts';
 import { orgLocalMonth } from '../usage/org-month.ts';
 import { createGrant, createRefusal } from './create-grant.ts';
 import { addCreateStatements } from './create-records.ts';
+import { allowsProfileIssuance, validProfilePins } from './profile-policies.ts';
 import { starterFits } from './repo-bulk-principal.ts';
 import { overageRefusal } from './repo-create-checks.ts';
 import { validPassReleaseSnapshot } from './repo-release.ts';
@@ -18,6 +20,7 @@ export async function insertPass(
   ctx: ServiceContext,
   row: NewPassRow,
 ): Promise<false | { ownerUserId: string | null; revision: number }> {
+  if (!validProfilePins(row.profilePolicies ?? [])) return false;
   const execution = row.execution;
   if (
     !execution ||
@@ -29,6 +32,9 @@ export async function insertPass(
       execution.kind !== 'kiosk')
   )
     return false;
+  if (!allowsProfileIssuance(row.profilePolicies ?? [], execution)) return false;
+  if (row.profilePolicies?.some((pin) => pin.required))
+    requireProfileActivation(ctx, row.orgId, row.mode);
   if ((row.source === 'kiosk') !== (execution.kind === 'kiosk')) return false;
   if (
     execution.kind === 'kiosk' &&

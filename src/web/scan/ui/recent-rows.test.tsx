@@ -12,8 +12,9 @@ import { fakeDeps } from '../machine/store.test-support.ts';
 import { createScanStore } from '../machine/store.ts';
 import type { Recent } from '../machine/types.ts';
 import { ScanStoreContext } from '../machine/use-scan-machine.ts';
+import { basicOutcome } from '../offline/decide.ts';
 import { PassInspector } from '../result/pass-inspector.tsx';
-import { rowLabel } from './recent-scans.tsx';
+import { RecentList, rowLabel } from './recent-scans.tsx';
 import { stripOf } from './strip-of.ts';
 
 const row = (outcome: ReturnType<typeof fixtureOutcome>): Recent => ({
@@ -38,6 +39,23 @@ describe('Recent rows show copy, never a reason code', () => {
         FIXTURE_NOW,
       ),
     ).toBe('Undone');
+  });
+
+  it('names a Basic read by its local result without pretending it is an unknown code', () => {
+    const recent = (['saved', 'advisory', 'repeat'] as const).map((result, index) => ({
+      ...row(basicOutcome(result, null, FIXTURE_NOW + index)),
+      at: FIXTURE_NOW + index,
+    }));
+    const store = createScanStore(fakeDeps().deps, fixtureState({ recent }));
+    render(
+      <ScanStoreContext.Provider value={store}>
+        <RecentList onPick={() => undefined} />
+      </ScanStoreContext.Provider>,
+    );
+    expect(screen.getByRole('button', { name: /Basic · on list Saved offline/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: /Basic · unverified Saved offline/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: /Already read No new entry/ })).toBeVisible();
+    expect(screen.queryByText(/Unknown code|Checked in|Undo/)).toBeNull();
   });
 
   it('renders the list with headlines and passes axe', async () => {

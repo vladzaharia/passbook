@@ -10,6 +10,7 @@ import {
 import { keylessReadOk } from './reader-allow-key.ts';
 import { type Type4Gate, type4WriteOk } from './reader-allow-type4.ts';
 import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader-allow-write.ts';
+import { RecordReadFeaturesSchema } from './tag-record-capture.ts';
 
 /**
  * The `nfcReaders` bridge feature (wire v2, additive like `tagProgram`): external NFC readers as reader
@@ -67,6 +68,7 @@ export const ReaderStateSchema = z.object({
   id: ReaderIdSchema,
   model: ReaderModelSchema,
   transport: ReaderTransportSchema,
+  recordReads: RecordReadFeaturesSchema.optional(),
   state: z.enum([
     'connecting',
     'ready',

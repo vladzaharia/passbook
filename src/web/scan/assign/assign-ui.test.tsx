@@ -31,7 +31,7 @@ describe('the assign card', () => {
     expect(document.querySelector('[aria-current="step"]')?.textContent).toContain(
       SCAN_TAG_COPY.step.pass,
     );
-    expect(screen.getByTestId('scan-tag-chip').textContent).toContain('Tag ends 7 F 3 A');
+    expect(screen.getByTestId('scan-tag-chip').textContent).toContain('Tag code 7 F 3 A');
   });
   it('shows a banner and keeps the step', () => {
     show('assign-pass-banner');
